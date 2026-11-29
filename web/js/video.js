@@ -331,9 +331,13 @@ Vishay: ${topic}`;
         <button class="btn primary wide" id="vplan">✍️ Script banao</button>
         <div id="vmsg" class="small" style="margin-top:6px"></div>
       </div>
+      <div class="card" id="vref"><h3 style="margin-top:0">🎯 Is video jaisi apni script</h3>
+        <p class="muted small">Chalti hui YouTube video ka link daalo. AI use dekh kar sirf uske achhe pal ke <b>idea</b> nikaalega (unke dialogue/chutkule nahi). Aap chuno kaunse idea lene hain → Mohalla gang ki apni nayi script banegi → aakhir mein milaan hoga ki koi line unki jaisi na ho.</p>
+        <div class="row" style="align-items:flex-end"><label class="field" style="flex:1">Video ka link<input id="vrefu" placeholder="https://youtube.com/shorts/…"></label><button class="btn" id="vrefgo">🔍 Video dekho</button></div>
+        <div id="vrefout" class="small"></div></div>
       <div class="card" id="vauto"></div>
       <div id="vedit"></div></div>`;
-    $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule();
+    $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule(); bindRef();
     if ($("#vmine")) $("#vmine").onclick = myVideos;
     const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); if (/^gang/.test($("#vstyle").value) && $("#vtone")) $("#vtone").value = "mazedaar"; }; sn(); // gang = comedy by default
@@ -2281,6 +2285,63 @@ Vishay: ${topic}`;
       const txt = f === "title" ? r.title : f === "desc" ? r.description : (r.tags || []).join(", ");
       try { await navigator.clipboard.writeText(txt); toast("📋 Copy ho gaya"); } catch (e) { if (window.Native && window.Native.share) window.Native.share(txt); }
     });
+  }
+  // 🎯 owner: make our own script "like" a video that is doing well — clean-room way:
+  // 1) AI watches the video and writes only IDEAS in its own words (+ their key lines, kept only for the copy check)
+  // 2) our script is written from the chosen ideas (the writer never sees their lines)  3) lines too close to theirs get rewritten
+  let refLines = [];
+  const normT2 = t => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  const bigrams = t => { const w = normT2(t).split(" ").filter(Boolean), g = new Set(); for (let i = 0; i < w.length - 1; i++) g.add(w[i] + " " + w[i + 1]); return g; };
+  const likeness = (a, b) => { const A = bigrams(a), B = bigrams(b); if (A.size < 2 || B.size < 2) return 0; let n = 0; A.forEach(x => { if (B.has(x)) n++; }); return n / Math.min(A.size, B.size); };
+  function copiedLines() { if (!plan || !plan.slides || !refLines.length) return []; return plan.slides.map((sl, i) => [i, Math.max(...refLines.map(r => likeness(sl.narration, r)))]).filter(([, v]) => v >= 0.5).map(([i]) => i); }
+  async function refCheck(say) {
+    let bad = copiedLines(); if (!bad.length) { say("✅ Milaan ho gaya: koi line unki video jaisi nahi — script poori apni hai."); return; }
+    say(`🔁 ${bad.length} line unki video se milti-julti thi — nayi likhwa raha hoon…`);
+    try {
+      const r = await G.ask([{ role: "user", parts: [{ text: "Ye cartoon script ki kuch lines kisi aur ki video se milti-julti ho gayi hain. Har line ko BILKUL naye shabdon, nayi haalat aur nayi punchline ke saath dobara likho — matlab aur kirdaar wahi, mazaak aur desi bolchaal bani rahe. Devanagari Hindi, 1-2 chhote vakya.\nSirf JSON: {\"lines\":[\"(utni hi lines, isi kram mein)\"]}\n\n" + JSON.stringify(bad.map(i => ({ who: (plan.names || {})[plan.slides[i].who] || plan.slides[i].who, text: plan.slides[i].narration }))) }] }],
+        { system: "Tum ek desi comedy script writer ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {} });
+      const t = String(r.text || ""), j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+      (j.lines || []).forEach((x, k) => { const v = String(x || "").replace(/^\s*[^\s:：]{1,15}\s*[:：]\s*/, "").trim(); if (bad[k] != null && v) plan.slides[bad[k]].narration = v; }); // drop a "Name:" prefix
+    } catch (e) { /* fall through to the report below */ }
+    savePlan(); drawEditor();
+    bad = copiedLines();
+    say(bad.length ? `⚠️ ${bad.length} line ab bhi unki jaisi lag rahi hai (line ${bad.map(i => i + 1).join(", ")}) — editor mein apne shabdon mein badal do.` : "✅ Milaan ho gaya: milti-julti lines nayi likh di gayi — ab script poori apni hai.");
+  }
+  function bindRef() {
+    const b = $("#vrefgo"); if (!b) return;
+    const out = $("#vrefout"), say = t => { out.innerHTML = t; };
+    b.onclick = async () => {
+      const url = $("#vrefu").value.trim();
+      if (!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) { toast("YouTube video ka poora link daalo"); return; }
+      b.disabled = true; say('<span class="dots"><i></i><i></i><i></i></span> 🎬 AI video dekh raha hai… (1-2 minute)');
+      let a = null;
+      try {
+        const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: url } }, { text: "Ye YouTube video dhyaan se poori dekho. Hamein ISKI COPY NAHI karni — sirf samajhna hai ki ye kyun chal rahi hai, taaki hum apne kirdaaron (Mohalla gang) ke saath apni bilkul nayi video bana sakein.\n" +
+          "Sirf JSON do:\n{\"topic\":\"(2-5 shabd Hindi — vishay)\",\"title_pattern\":\"(title ka andaaz, jaise '___ ke fayde 😂')\",\"hook\":\"(shuru ke 3 second mein dhyaan kaise khinchti hai — APNE shabdon mein)\",\"structure\":\"(kahani/baatcheet ka dhaancha: kitne mod, punch kahan)\",\"format\":\"(kitne kirdaar, kis tarah ki baatcheet, lagbhag kitne second)\",\"moments\":[{\"idea\":\"(ek achha/mazedaar pal ka IDEA — apne shabdon mein, unki line ya dialogue NAHI)\",\"technique\":\"(ulta jawab | atishyokti | galatfehmi | teen ka niyam | callback | kirdaar ki aadat | shabdon ka khel | twist)\",\"why\":\"(kyun mazedaar/kaam ka)\"}],\"their_lines\":[\"(video ki 5-12 khaas boli gayi lines Devanagari mein — SIRF copy-check ke liye)\"]}\n" +
+          "moments mein 3-6 sabse achhe pal. Video na dekh pao to {\"error\":\"(wajah)\"} do." }] }],
+          { system: "Tum ek YouTube content analyst ho. Kisi ki rachna copy nahi karte — sirf format aur andaaz samjhaate ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {}, onStatus: t => say("🎬 " + esc(t)) });
+        const t = String(r.text || ""); a = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+      } catch (e) { say("❌ Video nahi dekh paya — " + esc(e.message || "Google ne mana kiya") + ". Video public ho, bahut lambi na ho (Short best), ya thodi der baad try karo."); b.disabled = false; return; }
+      b.disabled = false;
+      if (!a || a.error || !Array.isArray(a.moments) || !a.moments.length) { say("❌ Video samajh nahi aayi" + (a && a.error ? " — " + esc(a.error) : "") + ". Koi aur (public, chhoti) video try karo."); return; }
+      refLines = (a.their_lines || []).map(String).filter(Boolean).slice(0, 20);
+      const ms = a.moments.slice(0, 8);
+      say(`<div class="list-item" style="display:block"><b>Vishay:</b> ${esc(a.topic || "")}<br><b>Title ka andaaz:</b> ${esc(a.title_pattern || "")}<br><b>Hook:</b> ${esc(a.hook || "")}<br><b>Dhaancha:</b> ${esc(a.structure || "")}</div>
+        <b>Achhe pal ke idea — jo lene hain unpe ✔️ rakho:</b>
+        ${ms.map((m, k) => `<label class="row small" style="align-items:flex-start"><input type="checkbox" data-refm="${k}" checked> <span><b>${esc(m.idea || "")}</b> <span class="muted">(${esc(m.technique || "")}${m.why ? " — " + esc(m.why) : ""})</span></span></label>`).join("")}
+        <button class="btn primary wide" id="vrefmake" style="margin-top:6px">✍️ In ideas se apni script banao</button>
+        <p class="muted small">Script sirf in ideas se banegi — unki video ki lines likhne wale AI ko dikhaayi hi nahi jaati.</p>`);
+      $("#vrefmake").onclick = async () => {
+        const pick = ms.filter((m, k) => { const c = $(`[data-refm="${k}"]`); return c && c.checked; });
+        if (!pick.length) { toast("Kam se kam ek idea chuno"); return; }
+        $("#vq").value = String(a.topic || "").slice(0, 60);
+        const st = $("#vstyle"); if (st) { st.value = "gangfun"; if (st.onchange) st.onchange(); }
+        $("#vtopic").value = `PRERNA — sirf andaaz (is video ki koi line, dialogue, naam ya kahani ka kram mat lena; sab kuch naya aur Mohalla gang ki apni haalat mein):\nFormat: ${a.format || ""}\nTitle ka andaaz: ${a.title_pattern || ""}\nHook ka andaaz: ${a.hook || ""}\nDhaancha: ${a.structure || ""}\nMazaak ke IDEA (inhe apne naye shabdon, nayi haalat aur nayi punchline mein badlo):\n` + pick.map(m => `- ${m.idea} (${m.technique || ""})`).join("\n");
+        $("#vq").scrollIntoView({ behavior: "smooth", block: "center" });
+        const ok = await makePlan();
+        if (ok) await refCheck(t => { const o = $("#vrefout"); if (o) o.insertAdjacentHTML("beforeend", `<div class="banner small">${t}</div>`); toast(t.slice(0, 80)); });
+      };
+    };
   }
   // trend context for the facts box (used by 🔍 Latest search and Aaj ki Video)
   const trendFacts = (idea, topic) => `Aaj ka trend (Google India${idea.traffic ? ", " + idea.traffic + " search" : ""}): ${idea.search || topic}.${idea.why ? " " + idea.why : ""}${idea.news ? " Khabar: " + idea.news : ""}\nKahani ka angle: ${idea.angle || ""}\n(Ye khabar/trend hai, judgment nahi — sirf pakke tathya, kisi asli vyakti par ilzaam ya mazaak nahi.)`;
