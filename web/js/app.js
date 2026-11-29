@@ -6,6 +6,7 @@ const App = (() => {
 
   function go(v) {
     if (v === "global-auto") { go("global"); setTimeout(() => Video.autoRun(), 900); return; } // daily notification tapped
+    if (v === "video-auto") { go("video"); setTimeout(() => Video.autoRun("in"), 900); return; } // Hindi channel daily notification
     if (!VIEWS[v]) v = "chat";
     if (current === "chat" && v !== "chat") Chat.stopAll();
     current = v;

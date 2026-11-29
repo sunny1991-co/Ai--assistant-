@@ -232,7 +232,7 @@ const Video = (() => {
   }
   const W = 1280, H = 720;
 
-  const LENGTHS = { short: ["📱 Short (~35 sec, khadi) — subscriber badhane ko", 3], mid: ["▶️ 3 minute (aadi) — watch time / kamaai", 6], long: ["▶️ 6 minute (aadi) — watch time / kamaai", 10] };
+  const LENGTHS = { short: ["📱 Short (~60 sec, khadi) — subscriber badhane ko", 3], mid: ["▶️ 3 minute (aadi) — watch time / kamaai", 6], long: ["▶️ 6 minute (aadi) — watch time / kamaai", 10] };
   const IDEAS = [
     "Kya police bina warrant giraftar kar sakti hai?", "FIR na likhe to kya karein?", "Zero FIR kya hoti hai?",
     "Bail kaise milti hai aur kitne din lagte hain?", "Anticipatory bail kab leni chahiye?",
@@ -330,8 +330,9 @@ Vishay: ${topic}`;
         <button class="btn primary wide" id="vplan">✍️ Script banao</button>
         <div id="vmsg" class="small" style="margin-top:6px"></div>
       </div>
+      <div class="card" id="vauto"></div>
       <div id="vedit"></div></div>`;
-    $("#vplan").onclick = makePlan; bindActors(); bindMic();
+    $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule();
     if ($("#vmine")) $("#vmine").onclick = myVideos;
     const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); }; sn();
@@ -501,15 +502,15 @@ Vishay: ${topic}`;
     const RULES = `KADE NIYAM: rape/yaun shoshan/POCSO/juvenile case mein peedit ya bachche ka naam ya pehchaan KABHI nahi; judge ya court ki niyat pe ilzaam nahi; chalte case mein kisi ko doshi mat kaho; aam logon (parties) ke naam ki jagah 'A aur B' ya 'pati/patni'; ` +
       `sirf wahi tathya jo diye gaye hain ya pakke aam kanooni gyaan ke hain — case naam, dhara ya saal apni taraf se mat banao (pakka na ho to dhara ka zikr mat karo); vakil ka prachaar/phone number nahi; "pakka milega"/"case jeet jaoge" jaisi koi guarantee nahi.`;
     const HEAD = `"legal":(true agar vishay kanoon/police/court/sarkari haq se juda hai, warna false),"title":"(60 akshar tak, Hindi+English mix chalega)","description":"(3-5 line + aakhir mein: '⚠️ Ye video sirf jaankari ke liye hai, kanooni salah nahi. Kisi nateeje ki guarantee nahi — apne case ke liye vakil se salah lein.')","tags":["..."],"thumbnail_text":"(4-6 shabd, bada asar)"`;
-    const nl = (isK ? { short: 7, mid: 34, long: 64 } : { short: 6, mid: 30, long: 56 })[len], mins = { short: "35 second", mid: "3 minute", long: "6 minute" }[len];
+    const nl = (isK ? { short: 12, mid: 34, long: 64 } : { short: 11, mid: 30, long: 56 })[len], mins = { short: "60 second", mid: "3 minute", long: "6 minute" }[len];
     // spoken words needed for the length (English ~140/min, Hindi ~130/min incl. pauses)
-    const WORDS = { short: 85, mid: mode === "g" ? 440 : 400, long: mode === "g" ? 880 : 800 }[len];
+    const WORDS = { short: 140, mid: mode === "g" ? 440 : 400, long: mode === "g" ? 880 : 800 }[len];
     // What keeps people watching (retention). Shorts: under 40 s, hook first. Long: no intro, promise + open loops.
     const KEEP_EN = len === "short"
-      ? `\nSHORT VIDEO RULES (override anything above): this is a vertical YouTube Short — total spoken length UNDER 40 SECONDS (about 80-90 words in all), exactly ${nl} lines, max 12 words per line. Line 1 = the hook in under 8 words: a surprising fact, bold claim or question that creates curiosity (never a greeting, name or intro). Get to the payoff fast, one idea only. No "subscribe" outro — end on a punchline or a question that makes people comment or rewatch. Narrator lines only if really needed.`
+      ? `\nSHORT VIDEO RULES (override anything above): this is a vertical YouTube Short — total spoken length 55-70 SECONDS — never under 55 (about 135-150 words in all), exactly ${nl} lines, max 14 words per line. Line 1 = the hook in under 8 words: a surprising fact, bold claim or question that creates curiosity (never a greeting, name or intro). Get to the payoff fast, one idea only. No "subscribe" outro — end on a punchline or a question that makes people comment or rewatch. Narrator lines only if really needed.`
       : `\nRETENTION RULES (very important): no intro or greeting — line 1 jumps straight into the most interesting moment or question. Within the first 15 seconds, promise what the viewer will get ("and the third one shocked me"). Keep 2-3 open loops (tease something, pay it off later). Something new every 15-20 seconds: a twist, a fact, a joke, a scene change. Keep the best surprise for the second half so people stay. Lines stay short (max 2 sentences).\nLENGTH (must): the video must run ${mins} — about ${nl} lines and about ${WORDS} spoken words in total. Do NOT stop early; if you run out of points, add a real example, a mini-story or a "did you know" fact.`;
     const KEEP_HI = len === "short"
-      ? `\nSHORT KE NIYAM (upar ki har baat se zyada zaroori): ye khadi YouTube Short hai — poori bolne ki lambai 40 SECOND SE KAM (kul lagbhag 80-90 shabd), theek ${nl} lines, har line max 12 shabd. Line 1 = jhatka, 8 shabd se kam: chaunkane wala sach, bada daava ya sawaal (namaste/intro/naam bilkul nahi). Ek hi baat, jaldi jawab. Aakhir mein "subscribe" wali lambi line nahi — ek punchline ya sawaal jis par log comment karein. Narrator sirf zaroorat ho to.`
+      ? `\nSHORT KE NIYAM (upar ki har baat se zyada zaroori): ye khadi YouTube Short hai — poori bolne ki lambai 55-70 SECOND — 55 se kam BILKUL nahi (kul lagbhag 135-150 shabd), theek ${nl} lines, har line max 14 shabd. Line 1 = jhatka, 8 shabd se kam: chaunkane wala sach, bada daava ya sawaal (namaste/intro/naam bilkul nahi). Ek hi baat, jaldi jawab. Aakhir mein "subscribe" wali lambi line nahi — ek punchline ya sawaal jis par log comment karein. Narrator sirf zaroorat ho to.`
       : `\nLOG RUKE RAHEIN (bahut zaroori): koi intro/namaste nahi — pehli line seedha sabse dilchasp pal ya sawaal. Pehle 15 second mein vaada karo ki aage kya milega ("aur teesri baat sunke chaunk jaoge"). 2-3 jagah utsukta chhodo jo baad mein poori ho. Har 15-20 second mein kuch naya: mod, tathya, mazaak ya jagah badle. Sabse bada surprise doosre aadhe mein rakho. Lines chhoti (max 2 vakya).\nLAMBAI (zaroori): video ${mins} ki honi chahiye — lagbhag ${nl} lines aur kul lagbhag ${WORDS} bole jaane wale shabd. Jaldi khatam mat karo; baatein kam padein to ek asli udaharan, chhoti kahani ya "kya aap jaante ho" wala tathya jodo.`;
     // Writing standard (owner: scripts felt generic / AI-like) — every line must earn its place
     const STD_HI = `\nLIKHNE KA STANDARD (sabse zaroori): har line ek NAYI, khaas aur kaam ki baat de ya kahani aage badhaye — koi baat dohrao mat. Aam gol-mol baaton ki jagah khaas cheez: sahi number, asli zindagi ka udaharan, saaf step, aam galti aur sach. Aise likho jaise log asli mein bolte hain — chhote vakya, "aap" se seedhi baat, Hindi-English mix. Ye shabd/vakya BILKUL nahi: "aaiye jaante hain", "dosto", "is video mein", "bahut zaroori hai", "jaisa ki hum sab jaante hain", "aakhir mein" — aur koi bhi bharti ki line jo kuch naya na bataye. Tathya pakke na hon to number/naam mat banao, baat aam rakho. "Ye sirf jaankari hai", "kanooni salah nahi", "disclaimer" jaisi line video ki script mein KABHI mat likho — wo description mein apne aap hai.`;
@@ -551,7 +552,7 @@ Vishay: ${topic}`;
       `FORMULA: hook within 5 seconds; setup (who/where/what they want); a problem (culture shock or a mistake, with humor); a new twist at 25%, 50% and 75%; resolution where B explains with accurate, well-established facts; ending: ${fun ? "B's short ORIGINAL two-line rhyme + " : ""}the lesson + a question to viewers + a tease of the next episode of the "${nA} in India" series. Move in 30-60 second mini-arcs; change scene or mood each arc; use travel scenes (car/bike/walk/cycle) when they travel, if available. ` +
       `Natural spoken English, contractions, real reactions; ${fun ? '2-3 clean jokes ("funny"), one playful scolding ("daant"), serious beats where respect is needed ("serious"), the closing rhyme ("shayari")' : FUN_EN}${STD_EN} Respect every culture and religion — explain, never mock; no stereotypes; never invent numbers, dates, names or quotes; fictional story, no real private people or companies.\n` +
       `Return ONLY valid JSON: {"title":"(max 60 chars, curiosity-driven but honest)","description":"(3-5 lines; end with: 'Made for learning and fun. We check facts carefully, but tell us in the comments if we missed something!')","tags":["..."],"thumbnail_text":"(3-5 punchy words)","cast":{"A":"(${DRS_LIST})","B":"(same list)"},"lines":[${LINE_JSON.replace("1-2 chhote bolchaal ke vakya", "1-2 short spoken sentences").replace("board/label ke liye 2-5 shabd", "2-5 words for the label").replace("SIRF jab is line se A ki dress badle", "ONLY when A changes costume from this line").replace("warna ye field mat do", "otherwise omit").replace("waise hi B ke liye", "same for B").replace("is line ki jagah/cheez ki ASLI photo ki khoj, jaise", "search words for a REAL photo of this line's place or thing, e.g.").replace("kisi vyakti ka naam nahi", "never a person's name")}]}\nAbout ${nl} lines.`;
-    const nDoc = { short: 6, mid: 14, long: 26 }[len];
+    const nDoc = { short: 9, mid: 14, long: 26 }[len];
     const DOC_SLIDE_HI = `{"heading":"(screen ke upar chhota tag, 2-5 shabd)","points":["(1-2 keyword, har ek 2-4 shabd)"],"narration":"(is hisse mein bolne ki line, Devanagari Hindi, ${len === "short" ? "1-2" : "2-3"} chhote vakya)","photo":"(1-4 English shabd: is hisse ke liye ASLI photo ki khoj, jaise 'Taj Mahal sunrise', 'Indian police station', 'Indian rupee notes', 'Delhi metro train'; jab tak cheez na badle wahi shabd; kisi vyakti ka naam KABHI nahi)"}`;
     const DOC_HI = `YouTube ke liye ek documentary-style video ki script banani hai — ek hi awaaz bolti hai aur peeche us baat ki asli photos chalti hain (Hindi, aam logon ke liye). Vishay:\n${topic}\n\n` +
       `Sirf JSON do, aur kuch nahi:\n{${HEAD},"slides":[${DOC_SLIDE_HI}]}\n` +
@@ -588,7 +589,7 @@ Vishay: ${topic}`;
       }
       if (!plan) throw new Error(`AI ki script do baar adhoori aayi (${why}) — thodi der baad dobara dabao, ya Lambai chhoti karo`);
       const wordsOf = p => (p.lines || p.slides || []).map(l => String(l.text || l.narration || "")).join(" ").split(/\s+/).filter(Boolean).length;
-      if (len !== "short" && wordsOf(plan) < WORDS * 0.75) { // too short for the chosen length: ask once for a fuller version
+      if (wordsOf(plan) < WORDS * (len === "short" ? 0.85 : 0.75)) { // too short for the chosen length: ask once for a fuller version
         $("#vmsg").innerHTML = `<span class="dots"><i></i><i></i><i></i></span> Script ${mins} se chhoti aayi (${wordsOf(plan)} shabd) — lambi karwa raha hoon…`;
         try {
           const more = [{ role: "user", parts: reqContents[0].parts.concat([{ text: g
@@ -1990,6 +1991,7 @@ Vishay: ${topic}`;
       const segs = [{ kind: "title", d: cartoon ? 0.4 : plan.short ? 1.2 : 2.5 }]; // cartoon: the hook banner on line 1 replaces the slow title card
       bufs.forEach((b, i) => segs.push({ kind: "slide", i, d: b.duration + lineGap(plan.slides[i], cartoon), buf: b, env: cartoon ? envelope(b) : null }));
       segs.push({ kind: "end", d: 2.5 });
+      if (plan.short) { const sum = segs.reduce((a, x) => a + x.d, 0); if (sum < 55.5) segs[segs.length - 1].d += Math.min(12, 55.5 - sum); } // owner: Shorts at least 55 s
       let t = 0; segs.forEach(s => { s.start = t; t += s.d; }); const total = t;
       const ch = S.get(K("vChannel"), "");
       if (cartoon) cartoonFrame(ctx, w, h, "title", plan.title, 0, 0, 1, ch, 0, 0); else frame(ctx, w, h, "title", plan.title, 0, 0, 1, ch);
@@ -2045,43 +2047,47 @@ Vishay: ${topic}`;
 
   // 🤖 Aaj ki Video (Global): today's topic from what people abroad search about India → Short + 3-minute video.
   // The owner checks and uploads by hand. Daily notification at the chosen time; tap → runs by itself.
-  const AUTO = "autoG";
-  const autoCfg = () => Object.assign({ on: false, time: "05:30", done: [] }, S.get(AUTO, {}));
-  const normT = t => String(t || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\b(the|a|an|in|of|india|indian|indians)\b/g, " ").replace(/\s+/g, " ").trim();
+  // Hindi channel (owner): roz Google India ka sabse zyada search hone wala vishay → Mohalla gang comedy: Short (55+ sec) + 3 minute.
+  const AUTO = () => (mode === "g" ? "autoG" : "autoIn"), AUTO_ID = () => (mode === "g" ? "auto:global" : "auto:hindi");
+  const AUTO_LENS = () => (mode === "g" ? ["short", "long"] : ["short", "mid"]), LEN_NM = { short: "📱 Short", mid: "▶️ 3 minute", long: "▶️ 6 minute" };
+  const autoCfg = () => Object.assign({ on: false, time: "05:30", done: [] }, S.get(AUTO(), {}));
+  const normT = t => String(t || "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\b(the|a|an|in|of|india|indian|indians)\b/g, " ").replace(/\s+/g, " ").trim();
   function autoSchedule() {
     if (!IS_APP || !window.Native.remind) return;
     const a = autoCfg();
-    try { window.Native.cancelRemind("auto:global"); } catch (e) { /* old app */ }
+    try { window.Native.cancelRemind(AUTO_ID()); } catch (e) { /* old app */ }
     if (!a.on) return;
     const [h, m] = a.time.split(":").map(Number), t = new Date(); t.setHours(h || 5, m || 0, 0, 0);
     if (t <= new Date()) t.setDate(t.getDate() + 1);
-    window.Native.remind("auto:global", t.getTime(), "🤖 Aaj ki video banao", "Dabao — phone charger par lagao, Sahayak aaj ka vishay chun kar Short + 6 minute video bana dega");
+    window.Native.remind(AUTO_ID(), t.getTime(), "🤖 Aaj ki video banao", mode === "g" ? "Dabao — phone charger par lagao, Sahayak aaj ka vishay chun kar Short + 6 minute video bana dega" : "Dabao — phone charger par lagao, Sahayak aaj India ka sabse zyada search hone wala vishay chun kar Short + 3 minute video bana dega");
   }
   function uploadNudge() {
     if (!IS_APP || !window.Native.remind) return;
-    const t = new Date(); t.setHours(6, 45, 0, 0);
+    const t = new Date(); t.setHours(mode === "g" ? 6 : 18, mode === "g" ? 45 : 15, 0, 0);
     const now = new Date();
-    if (now > t && now.getHours() < 9) return; // it is upload time already
+    if (now > t && now.getHours() < (mode === "g" ? 9 : 21)) return; // it is upload time already
     if (now > t) t.setDate(t.getDate() + 1);
+    if (mode !== "g") { window.Native.remind("vidhi:upload", t.getTime(), "📤 Upload ka sahi time", "Shaam ko India mein sabse zyada log online hote hain — aaj ki video YouTube par daal do (title/description Sahayak mein ready hai)"); return; }
     window.Native.remind("video:upload", t.getTime(), "📤 Upload ka sahi time", "America mein abhi shaam hai — aaj ki video YouTube par daal do (title/description Sahayak mein ready hai)");
   }
   function drawAuto() {
     const el = $("#vauto"); if (!el) return;
-    const a = autoCfg(), last = a.last;
+    const a = autoCfg(), last = a.last, g = mode === "g", LN = g ? "6 minute" : "3 minute", tr = !g && S.get("trend.india", null);
     el.innerHTML = `<h3 style="margin-top:0">🤖 Aaj ki Video (apne aap)</h3>
-      <p class="muted small">Bahar ke log India ke baare mein kya search kar rahe hain → sabse achha naya vishay → Short (~35 sec) + usi vishay ki 6 minute video. Aap sirf dekh kar upload karo.</p>
-      <button class="btn primary wide" id="aurun">▶️ Abhi banao (Short + 6 min)</button>
+      <p class="muted small">${g ? "Bahar ke log India ke baare mein kya search kar rahe hain" : "Aaj India mein Google par sabse zyada kya search ho raha hai (Google Trends)"} → sabse achha naya vishay → Short (~60 sec, 55 se kam nahi) + usi vishay ki ${LN} video${g ? "" : " — Mohalla gang comedy + kaam ka sabak"}. Aap sirf dekh kar upload karo.</p>
+      <button class="btn primary wide" id="aurun">▶️ Abhi banao (Short + ${g ? "6" : "3"} min)</button>
       <p class="small muted">🔌 Phone charger par lagao. Screen dheemi ho jaayegi — app mat chhodo, lock mat karo. ~20-25 minute.</p>
       <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>` : ""}</div>
-      <p class="small">⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao.</p>
+      <p class="small">${g ? "⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao." : "⏰ Trend jaldi pakdo: video subah banao, upload <b>dopahar 12-2 ya shaam 6-9 baje</b> (tab India mein sabse zyada log online hote hain)."}</p>
+      ${tr && (tr.ideas || []).length ? `<details class="small"><summary>📈 Aaj ke trend (${new Date(tr.at).toLocaleString("en-IN")})</summary>${tr.ideas.map(x => `<div class="list-item small" style="display:block"><b>${esc(x.topic)}</b>${x.traffic ? " · " + esc(x.traffic) + " search" : ""}<br><span class="muted">${esc(x.angle || x.why || "")}</span></div>`).join("")}</details>` : ""}
       <div id="aumsg" class="small"></div>
       ${last && last.results ? `<h3>✅ Pichhli: ${esc(last.topic)} <small class="muted">(${new Date(last.at).toLocaleString("en-IN")})</small></h3>
-        ${last.results.map((r, k) => `<div class="list-item small" style="display:block"><b>${r.len === "short" ? "📱 Short" : "▶️ 6 minute"}</b> — ${esc(r.title)}
+        ${last.results.map((r, k) => `<div class="list-item small" style="display:block"><b>${LEN_NM[r.len] || r.len}</b> — ${esc(r.title)}
           <div class="row" style="margin-top:4px;flex-wrap:wrap">${IS_APP && r.uri ? `<button class="btn" data-aup="${k}">▶️ Dekho</button><button class="btn" data-aush="${k}">📤 Share</button>` : ""}<button class="btn" data-auc="${k}:title">📋 Title</button><button class="btn" data-auc="${k}:desc">📋 Description</button><button class="btn" data-auc="${k}:tags">📋 Tags</button></div></div>`).join("")}
-        <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>6 minute</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = 6 minute wali chuno (Short dekhne wale seedha lambi video tak aayenge).</div>` : ""}`;
+        <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>${LN}</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = ${LN} wali chuno (Short dekhne wale seedha lambi video tak aayenge).</div>` : ""}`;
     $("#aurun").onclick = () => autoRun();
     if ($("#auon")) {
-      const save = () => { const c = autoCfg(); c.on = $("#auon").value === "1"; c.time = $("#autime").value || "05:30"; S.set(AUTO, c); if (c.on && window.Native.askNotify) window.Native.askNotify(); autoSchedule(); toast(c.on ? "🔔 Roz " + c.time + " baje yaad dilaunga" : "Roz ki yaad band"); };
+      const save = () => { const c = autoCfg(); c.on = $("#auon").value === "1"; c.time = $("#autime").value || "05:30"; S.set(AUTO(), c); if (c.on && window.Native.askNotify) window.Native.askNotify(); autoSchedule(); toast(c.on ? "🔔 Roz " + c.time + " baje yaad dilaunga" : "Roz ki yaad band"); };
       $("#auon").onchange = save; $("#autime").onchange = save;
     }
     $$("[data-aup]").forEach(b => b.onclick = () => { const r = last.results[+b.dataset.aup]; window.Native.openMedia(r.uri, r.mime); });
@@ -2093,31 +2099,38 @@ Vishay: ${topic}`;
     });
   }
   let autoBusy = false, autoHint = "";
-  async function autoRun() {
+  async function autoRun(want) {
     if (autoBusy || busy) return;
-    if (mode !== "g" || !$("#vauto")) { App.go("global"); await new Promise(r => setTimeout(r, 600)); }
+    want = want || (mode === "g" ? "g" : "in");
+    if (mode !== want || !$("#vauto")) { App.go(want === "g" ? "global" : "video"); await new Promise(r => setTimeout(r, 600)); }
     autoBusy = true;
     const say = t => { const m = $("#aumsg"); if (m) m.innerHTML = t; };
     $("#vauto").scrollIntoView({ block: "start" });
     if (IS_APP && window.Native.dim) window.Native.dim(true);
     if (IS_APP) window.Native.keepScreenOn(true);
     try {
-      let snap = S.get("trend.abroad", null);
-      if (!snap || Date.now() - snap.at > 20 * 3600e3 || !(snap.ideas || []).length) {
-        if (typeof Trends === "undefined" || !Trends.abroad) throw new Error("Trends hissa nahi mila — app update karo");
-        snap = await Trends.abroad(t => say(t));
+      const g = mode === "g", key = g ? "trend.abroad" : "trend.india";
+      let snap = S.get(key, null);
+      if (!snap || Date.now() - snap.at > (g ? 20 : 6) * 3600e3 || !(snap.ideas || []).length) { // India trends change through the day
+        if (typeof Trends === "undefined" || !(g ? Trends.abroad : Trends.indiaToday)) throw new Error("Trends hissa nahi mila — app update karo");
+        snap = await (g ? Trends.abroad(t => say(t)) : Trends.indiaToday(t => say(t)));
       }
       const a = autoCfg(), recent = new Set((a.done || []).filter(d => Date.now() - d.at < 30 * 864e5).map(d => normT(d.topic)));
-      const cands = (snap.ideas || []).map(x => x.topic).concat((snap.top || []).map(t => t.q));
+      const cands = (snap.ideas || []).map(x => x.topic).concat(g ? (snap.top || []).map(t => t.q) : []);
       const topic = cands.find(t => normT(t) && !recent.has(normT(t)));
       if (!topic) throw new Error("Aaj koi naya vishay nahi mila — kal phir try karo");
+      const idea = (snap.ideas || []).find(x => x.topic === topic);
       const results = [];
-      if ($("#vstyle")) $("#vstyle").value = "cartoon";
+      if ($("#vstyle")) $("#vstyle").value = g ? "cartoon" : "gangfun";
       if ($("#vfmt")) $("#vfmt").value = "auto";
-      for (const len of ["short", "long"]) {
-        const nm = len === "short" ? "📱 Short" : "▶️ 6 minute";
-        autoHint = len === "short" ? "\nThis Short is the teaser of our 6-minute video on the same topic: give the single most surprising bit, and make the LAST line invite people to watch the full video (e.g. \"The full story is in our 6-minute video — tap the link below!\")." : "\nThis is the full 6-minute video; our Short on the same topic teased it, so start by quickly paying off that teaser hook, then go deeper.";
-        $("#vq").value = topic; $("#vtopic").value = ""; $("#vlen").value = len;
+      for (const len of AUTO_LENS()) {
+        const nm = LEN_NM[len];
+        if (!g) autoHint = len === "short"
+          ? "\nYe Short isi vishay ki hamari 3 minute wali video ka teaser hai: sabse mazedaar/chaunkane wala hissa do, aur AAKHRI line mein darshakon ko poori video dekhne bolo (jaise \"Poori kahani 3 minute wali video mein — neeche link pe tap karo!\")."
+          : "\nYe poori 3 minute ki video hai; isi vishay ka hamara Short iska teaser tha — shuru mein us teaser ka jawab jaldi do, phir kahani aage badhao.";
+        else autoHint = len === "short" ? "\nThis Short is the teaser of our 6-minute video on the same topic: give the single most surprising bit, and make the LAST line invite people to watch the full video (e.g. \"The full story is in our 6-minute video — tap the link below!\")." : "\nThis is the full 6-minute video; our Short on the same topic teased it, so start by quickly paying off that teaser hook, then go deeper.";
+        $("#vq").value = topic; $("#vlen").value = len;
+        $("#vtopic").value = g || !idea ? "" : `Aaj ka trend (Google India${idea.traffic ? ", " + idea.traffic + " search" : ""}): ${idea.search || topic}.${idea.why ? " " + idea.why : ""}\nKahani ka angle: ${idea.angle || ""}\n(Ye khabar/trend hai, judgment nahi — sirf pakke tathya, kisi asli vyakti par ilzaam ya mazaak nahi.)`;
         say(`📝 ${nm} ki script likhi ja rahi hai: <b>${esc(topic)}</b>…`);
         if (!(await makePlan())) throw new Error($("#vmsg").textContent.replace(/^❌\s*/, "") || "Script nahi bani");
         await Promise.race([photosP, new Promise(r => setTimeout(r, 25000))]);
@@ -2126,9 +2139,9 @@ Vishay: ${topic}`;
         if (!r || !r.ok) throw new Error(($("#vprog") ? $("#vprog").textContent : "").replace(/^❌\s*/, "") || "Video nahi bani");
         results.push({ len, title: plan.title || "", description: plan.description || "", tags: plan.tags || [], name: r.name, uri: r.uri, mime: r.mime });
       }
-      const c = autoCfg(); c.done = (c.done || []).concat({ topic, at: Date.now() }).slice(-60); c.last = { at: Date.now(), topic, results }; S.set(AUTO, c);
+      const c = autoCfg(); c.done = (c.done || []).concat({ topic, at: Date.now() }).slice(-60); c.last = { at: Date.now(), topic, results }; S.set(AUTO(), c);
       uploadNudge();
-      if (IS_APP && window.Native.remind) window.Native.remind("video:ready", Date.now() + 3000, "✅ Aaj ki video taiyaar", topic + " — Short + 6 minute. Dekho aur upload karo.");
+      if (IS_APP && window.Native.remind) window.Native.remind(g ? "video:ready" : "vidhi:ready", Date.now() + 3000, "✅ Aaj ki video taiyaar", topic + " — Short + " + (g ? "6" : "3") + " minute. Dekho aur upload karo.");
       drawAuto(); say("✅ Dono video taiyaar — neeche dekho, phir upload karo.");
       $("#vauto").scrollIntoView({ block: "start" });
     } catch (e) {
