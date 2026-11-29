@@ -5,15 +5,18 @@
 const Writers = (() => {
   const P = {
     sarvam: { name: "🇮🇳 Sarvam", key: "wk.sarvam", url: "https://api.sarvam.ai/v1/chat/completions", link: "https://sarvam.ai/developers",
-      headers: k => ({ "api-subscription-key": k, Authorization: "Bearer " + k }), models: async () => ["sarvam-105b", "sarvam-m"] },
+      headers: k => ({ "api-subscription-key": k, Authorization: "Bearer " + k }), models: async () => ["sarvam-105b", "sarvam-30b"] }, // sarvam-m is deprecated (400)
     openrouter: { name: "🌐 OpenRouter (free)", key: "wk.openrouter", url: "https://openrouter.ai/api/v1/chat/completions", link: "https://openrouter.ai/keys",
       headers: k => ({ Authorization: "Bearer " + k, "X-Title": "Sahayak" }),
       models: async k => {
-        const c = S.get("wr.ormodels", null); if (c && Date.now() - c.at < 864e5 && c.list.length) return c.list;
+        const c = S.get("wr.ormodels2", null); if (c && Date.now() - c.at < 864e5 && c.list.length) return c.list;
         let ids = []; try { const r = await req("GET", "https://openrouter.ai/api/v1/models", null, { Authorization: "Bearer " + k }); ids = (JSON.parse(r.text).data || []).map(m => m.id).filter(id => /:free$/.test(id)); } catch (e) { ids = []; }
-        const pref = [/deepseek.*(v3|chat|r1)/i, /qwen.*(235|max|72|32)/i, /llama-3\.3-70b|llama-4/i, /gemma-3-27b|gemma/i, /mistral|kimi|glm/i];
-        const list = pref.map(re => ids.find(id => re.test(id))).filter(Boolean).concat(ids).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
-        S.set("wr.ormodels", { at: Date.now(), list }); return list;
+        // tiny models (1.7B, 3B, 8B…) write poor Hindi comedy: skip them
+        const small = id => /(^|[-_/:])(0\.\d+|1(\.\d+)?|2|3|4|7|8|9)b\b/i.test(id) || /mini|nano|tiny|small/i.test(id);
+        const big = ids.filter(id => !small(id));
+        const pref = [/deepseek.*(v3|chat|r1)/i, /qwen3?.*(235|max|72|32)/i, /gpt-oss-120b/i, /llama-3\.3-70b|llama-4/i, /kimi|glm/i, /gemma-3-27b/i, /mistral.*(large|medium)/i];
+        const list = pref.map(re => big.find(id => re.test(id))).filter(Boolean).concat(big).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+        S.set("wr.ormodels2", { at: Date.now(), list }); return list;
       } },
     groq: { name: "⚡ Groq", key: "wk.groq", url: "https://api.groq.com/openai/v1/chat/completions", link: "https://console.groq.com/keys",
       headers: k => ({ Authorization: "Bearer " + k }),
@@ -34,17 +37,19 @@ const Writers = (() => {
   const clean = t => String(t || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
   async function chat(id, system, user, maxTok) {
     const p = P[id], k = keyOf(id); if (!k) throw new Error("key nahi");
-    let last = "";
+    const errs = [];
     for (const model of (await p.models(k)).slice(0, 3)) {
       try {
-        const r = await req("POST", p.url, { model, messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.9, max_tokens: maxTok || 8000 }, p.headers(k));
-        if (r.status !== 200) { last = model + ": " + r.status; continue; }
-        const j = JSON.parse(r.text), t = clean(((j.choices || [])[0] || {}).message ? j.choices[0].message.content : "");
+        // reasoning models spend part of max_tokens on thinking: never ask for too few
+        const r = await req("POST", p.url, { model, messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.9, max_tokens: Math.max(1500, maxTok || 8000) }, p.headers(k));
+        if (r.status !== 200) { let why = ""; try { const e = JSON.parse(r.text).error; why = e && (e.message || e.code) ? " " + String(e.message || e.code).slice(0, 60) : ""; } catch (x) { /* plain text */ } errs.push(model + ": " + r.status + why); continue; }
+        const j = JSON.parse(r.text), m = ((j.choices || [])[0] || {}).message || {}, t = clean(m.content);
         if (t) return { text: t, model };
-        last = model + ": khaali";
-      } catch (e) { last = model + ": " + (e.message || "net"); }
+        if (maxTok && maxTok < 100 && (m.reasoning_content || m.reasoning)) return { text: "(soch raha tha) OK", model }; // test call: it answered, only with thinking
+        errs.push(model + ": khaali");
+      } catch (e) { errs.push(model + ": " + (e.message || "net")); }
     }
-    throw new Error(p.name + " — " + last);
+    throw new Error(errs.join("; ") || "koi model nahi");
   }
   const flat = contents => contents.map(c => (c.parts || []).map(x => x.text || "").join("\n")).join("\n\n");
   // the main entry: same result shape as G.ask ({text, finish}) + who wrote it
@@ -69,6 +74,6 @@ const Writers = (() => {
       return { ...res[k], cands: res.length };
     }
   }
-  async function test() { const out = {}; for (const id of Object.keys(P)) { if (!keyOf(id)) { out[id] = "— key nahi"; continue; } try { const r = await chat(id, "Short answers.", "Reply with only: OK", 20); out[id] = "✅ " + r.model; } catch (e) { out[id] = "❌ " + (e.message || "nahi chala"); } } return out; }
+  async function test() { const out = {}; for (const id of Object.keys(P)) { if (!keyOf(id)) { out[id] = "— key nahi"; continue; } try { const r = await chat(id, "Short answers.", "Sirf likho: OK", 20); out[id] = "✅ " + r.model; } catch (e) { out[id] = "❌ " + (e.message || "nahi chala"); } } return out; }
   return { P, script, test, active, chat };
 })();
