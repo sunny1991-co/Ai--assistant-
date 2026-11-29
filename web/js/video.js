@@ -283,7 +283,7 @@ const Video = (() => {
   function restorePlan() {
     if (plan) return;
     const p = S.get(K("vPlan"), null);
-    if (p && Array.isArray(p.slides) && p.slides.length) { plan = p; plan.slides.forEach(x => { if (x.photo) loadImg(x.photo.url); }); }
+    if (p && Array.isArray(p.slides) && p.slides.length) { plan = p; const seen = {}; plan.slides.forEach(x => { if (!x.photo) return; if (x.photo.ai && x.photo.ck) { seen[x.photo.ck] = seen[x.photo.ck] || x.photo; x.photo = seen[x.photo.ck]; } else loadImg(x.photo.url); }); Object.values(seen).forEach(aiBgReload); }
   }
   // 🎭 tone: plain and useful (default) or fun (jokes, rhyme, playful scolding)
   const toneSel = () => `<select id="vtone"><option value="seedha" ${S.get(K("vTone"), "seedha") === "seedha" ? "selected" : ""}>🎯 Seedha aur kaam ka (bina zabardasti mazaak)</option><option value="mazedaar" ${S.get(K("vTone"), "seedha") === "mazedaar" ? "selected" : ""}>😄 Mazedaar (chutkule, shayari, nok-jhonk)</option></select>`;
@@ -303,7 +303,7 @@ Vishay: ${topic}`;
       plans[mode] = plan; mode = m; plan = plans[mode] || null;
       Object.keys(voices).forEach(k => delete voices[k]); Object.keys(photos).forEach(k => delete photos[k]);
     }
-    restorePlan(); look3d = !!S.get("vLook3d", true);
+    restorePlan(); look3d = !!S.get("vLook3d2", false); // owner: flat 2D cartoon look by default
     if (mode === "g") return renderGlobal();
     $("#view").innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:6px 0">🎬 Video banao</h2>${IS_APP ? '<button class="btn" id="vmine">📁 Meri videos</button>' : ""}</div>
       ${(() => { const mk = S.get("vMaking", null); if (!mk) return ""; S.del("vMaking"); S.set("vLow", true);
@@ -407,7 +407,7 @@ Vishay: ${topic}`;
       `Topic area: ${GCATS[cat][0]}. ${GCAT_NOTE[cat]}\nTopic: ${topic}\n` + (cat === "hindi" ? "" : `Format: ${GFMT[fmt]}\n`) +
       `\nStyle: natural spoken English, short sentences, contractions, light clean humor, real reactions ("wait, what?", "no way!"). The very first line must hook in 3 seconds with a surprising fact or question. Vary rhythm. Never say "in this video we will". No filler, no repeated catchphrases. End: B gives a one-line recap, A asks viewers a question for the comments, then a quick "subscribe for more".\n` +
       `Accuracy and respect (strict): only well-established facts; never invent numbers, dates, names or quotes — if unsure, say it more generally. Respect every culture and religion: explain, never mock; no stereotypes; humor is never at a group's expense. No song lyrics or movie dialogue. No guarantees or personal advice.\n` +
-      `Return ONLY valid JSON: {"title":"(max 60 chars, curiosity-driven but honest)","description":"(3-5 lines; end with: 'Made for learning and fun. We check facts carefully, but tell us in the comments if we missed something!')","tags":["..."],"thumbnail_text":"(3-5 punchy words)","lines":[{"who":"A or B","text":"(1-2 short spoken sentences)","key":"(2-5 words for the board)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","photo":"(1-4 word English search for a REAL photo of the place/thing being discussed, e.g. 'Taj Mahal', 'Diwali diya', 'GPS satellite'; reuse the same words while the subject stays the same; ALWAYS fill it — at least the place where the talk happens, e.g. 'Indian street market'; never a person's name)"}]}\n` +
+      `Return ONLY valid JSON: {"title":"(max 60 chars, curiosity-driven but honest)","description":"(3-5 lines; end with: 'Made for learning and fun. We check facts carefully, but tell us in the comments if we missed something!')","tags":["..."],"thumbnail_text":"(3-5 punchy words)","lines":[{"who":"A or B","text":"(1-2 short spoken sentences)","key":"(2-5 words for the board)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","photo":"(1-4 word English search for a REAL photo of the place/thing being discussed, e.g. 'Taj Mahal', 'Diwali diya', 'GPS satellite'; reuse the same words while the subject stays the same; ALWAYS fill it — at least the place where the talk happens, e.g. 'Indian street market'; never a person's name)","bg":"(${BG_SPEC})","action":"(${ACT_SPEC()})"}]}\n` +
       `About ${nl} lines, mostly alternating (sometimes one speaker says two lines).\n` +
       `STAGE: add top-level "cast":{"A":"(${DRS_LIST})","B":"(same list)"} — costumes for this story (e.g. one plays a shopkeeper, the other a police officer); "none" = their usual clothes. For each line pick "scene" where it happens; keep the same scene for several lines and change only when the story moves. Costumed characters still only share general information, never personal legal/medical/financial advice.\n` +
       (entOverride || `ENTERTAINMENT (very important — it must be fun to watch, not a dry answer): include 2-3 clean jokes or puns that fit the moment (mood "funny"), ` +
@@ -523,7 +523,7 @@ Vishay: ${topic}`;
     const G_LIKE = `\nWHAT FOREIGN VIEWERS LOVE about India content — use the angle that fits the topic: (1) "first time" experiences seen through ${nA}'s eyes (street food, trains, a wedding, a festival, bargaining, a crowded market) with honest, funny reactions; (2) culture shock explained with respect — why Indians do X (head wobble, eating with hands, "adjust", joint families) — ending in "oh, that actually makes sense"; (3) myth vs fact — gently correcting common stereotypes with real facts; (4) mind-blowing scale and clever systems (Indian Railways, UPI payments, Mumbai dabbawalas, Kumbh Mela, festivals) — only well-established facts; (5) history, architecture and mysteries told as a story; (6) food explained — taste, how it's made, regional differences. Tone: warm, curious, positive, never poverty-tourism or mocking. ${nA} voices the viewer's doubts ("wait, isn't that…?"). Concrete sensory details (sounds, smells, colours). One clear takeaway viewers can repeat to a friend. Titles: specific and curiosity-driven but true (e.g. "Why Indians Eat With Their Hands (It's Not What You Think)").`;
     const CARTOON = `YouTube cartoon video ki script banani hai — do original cartoon kirdaar aapas mein baat karte hain (Hindi, aam logon ke liye). Vishay:\n${topic}${GEN}\n\n` +
       `Kirdaar: A = "${nA}" — aam aadmi, darshak ki tarah sawaal puchta hai, kabhi confuse hota hai, halka mazaak karta hai. B = "${nB}" — samajhdaar bade, dheeraj se aasaan misaal dekar samjhate hain. B vakil NAHI hai — jaankari deta hai, salah nahi; zaroorat pe kehta hai "apne case ke liye vakil se milna".\n` +
-      `Sirf JSON do:\n{${HEAD},"lines":[{"who":"A ya B","text":"(Devanagari Hindi, 1-2 chhote vakya, asli bol-chaal)","key":"(board pe dikhane ko 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","photo":"(1-4 English shabd: us cheez/jagah ki asli photo ki khoj, jaise 'Supreme Court of India', 'police station India', 'Indian rupee notes'; vishay na badle to wahi shabd dohraao; HAMESHA do — jahan baat ho rahi hai us jagah ki asli photo chalegi, jaise 'Indian road traffic', 'Indian village'; kisi vyakti ka naam KABHI nahi)"}]}\n` +
+      `Sirf JSON do:\n{${HEAD},"lines":[{"who":"A ya B","text":"(Devanagari Hindi, 1-2 chhote vakya, asli bol-chaal)","key":"(board pe dikhane ko 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","photo":"(1-4 English shabd: us cheez/jagah ki asli photo ki khoj, jaise 'Supreme Court of India', 'police station India', 'Indian rupee notes'; vishay na badle to wahi shabd dohraao; HAMESHA do — jahan baat ho rahi hai us jagah ki asli photo chalegi, jaise 'Indian road traffic', 'Indian village'; kisi vyakti ka naam KABHI nahi)","bg":"(${BG_SPEC})","action":"(${ACT_SPEC()})"}]}\n` +
       `Lagbhag ${nl} lines, A aur B baari-baari (kabhi ek hi kirdaar 2 line bhi). KAHANI KA DHAANCHA (pakka pakdo, ye ek chhoti kahani hai, lecture nahi): 1) JHATKA — line 1 mein A kisi asli musibat mein hai ya chaunkane wali baat bolta hai, 8 shabd se kam (jaise "Chacha, police ne meri bike pakad li!") — namaste/intro/disclaimer bilkul nahi. 2) MUSIBAT — 1-2 line mein kya hua, kitna nuksaan/darr. 3) ULJHAN — A ki galat soch ya afwaah ("maine to suna tha…"), B use pakadta hai. 4) HAL — B seedha sach aur saaf steps batata hai (kanoon ka vishay ho to kanoon/court kya kehta hai; judgment diya ho to naam-saal); A beech mein wahi shaq kare jo darshak ke man mein ho. 5) SABAK — B ek line mein yaad rakhne layak saar, phir A darshakon se ek sawaal jis par log comment karein.${legalEnd} Lambi video ho to 3-4 ke beech ek-do naye mod/udaharan daalo. ` +
       `Mazaak halka aur saaf ho — peedit, jaati, dharm, aurat/aadmi ya kisi samuday pe mazaak nahi. Kitaabi ya ratti hui bhasha nahi. ` + BOL +
       `MANCH: top-level "cast":{"A":"(${DRS_LIST})","B":"(wahi list)"} do — is kahani mein kaun kya bana hai (jaise ek garib dukaandaar, doosra police wala; "none" = roz ke kapde). Har line ka "scene" chuno ki baat kahan ho rahi hai; kai line ek hi jagah rakho, kahani aage badhe tabhi badlo. Vishay bike/scooty/helmet/traffic/challan/gaadi chalane se juda ho to zyada-tar lines ka scene "bike" (ya "car") rakho — kirdaar gaadi par hi baat karein. Vakil/police ki dress mein bhi kirdaar sirf aam jaankari dete hain, kanooni salah nahi. ` +
@@ -540,8 +540,8 @@ Vishay: ${topic}`;
         ? `YE COMEDY EPISODE HAI (sabse zaroori): poori video hasi-mazaak se bhari — situational comedy: galatfehmi, kisi ka jugaad ulta padna, Dadi ke taane, Zoya ka fact-check, Pappu ki bholi galti. Har 2-3 line mein ek punchline (mood "funny"); ek-do jagah pyaar bhari daant (mood "daant"). COMEDY KE HATHIYAAR (zaroor use karo): galatfehmi (ek kuch samjha, doosra kuch), teen ka niyam (do baatein normal, teesri ulti), callback (shuru ka koi mazak ant mein palat kar aaye), kirdaar ki aadat (Gurpreet ka over-confidence, Dadi ka "hamare zamane mein", Zoya ka fact-check), tez reaction lines ("Kyaaa?!", "Hain?!", "Bas kar!"). Dhaancha: 1) JHATKA — line 1 mein mazedaar musibat, 8 shabd se kam. 2) Galti badhti jaaye, har line pe naya twist. 3) Sab ulta pade — sabse bada hasi ka pal. 4) Ant mein koi samajhdaar kirdaar EK line mein kaam ka sabak (kanoon/paisa/suraksha/zindagi) — lecture nahi. 5) Darshakon se mazedaar sawaal jis par comment karein. Narrator nahi. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar, rang ya viklangta par KABHI nahi — sirf haalat aur kirdaar ki aadat par.\n`
         : `KAHANI KA DHAANCHA: 1) JHATKA — line 1 mein musibat ya chaunkane wali baat, 8 shabd se kam (namaste/intro/disclaimer nahi). 2) MUSIBAT. 3) ULJHAN — kisi ki galat soch ya afwaah, koi doosra pakde. 4) HAL — sahi aam jaankari aur saaf steps (kanoon ka vishay ho to kanoon/court kya kehta hai; kanooni raasta hi). 5) SABAK — ek line, phir darshakon se comment wala sawaal. Beech mein 1-2 halke mazaak (mood "funny") aur zaroorat pe gambhir pal (mood "serious"). Narrator "N" sirf jagah badalne ko, 6 line mein ek se zyada nahi. Kahani kaalpanik — kisi asli vyakti/company ka naam nahi.${legalEnd}\n`) +
       BOL + STD_HI + "\n" +
-      `Sirf JSON do:\n{${HEAD},"cast_members":["..."],"cast":{"(kirdaar ka naam)":"(${DRS_LIST}) — sirf jinki dress roz se alag ho"},"lines":[{"who":"(kirdaar ka naam${gFun ? "" : " ya N"})","text":"(Devanagari Hindi, 1-2 chhote bolchaal ke vakya)","key":"(board ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant)","scene":"(${SCN_LIST()})","dress":"(SIRF jab is line se bolne wale ki dress badle: ${DRS_LIST}; warna ye field mat do)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian home living room', 'police station India'; kisi vyakti ka naam nahi)"}]}\nLagbhag ${nl} lines. Vishay bike/helmet/traffic se juda ho to zyada-tar lines ka scene "bike" (gaadi pe sirf 2 log baat karte hain). ` + RULES;
-    const LINE_JSON = `{"who":"A | B | N","text":"(1-2 chhote bolchaal ke vakya)","key":"(board/label ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","dressA":"(SIRF jab is line se A ki dress badle: ${DRS_LIST}; warna ye field mat do)","dressB":"(waise hi B ke liye)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian road traffic', 'police station India'; kisi vyakti ka naam nahi)"}`;
+      `Sirf JSON do:\n{${HEAD},"cast_members":["..."],"cast":{"(kirdaar ka naam)":"(${DRS_LIST}) — sirf jinki dress roz se alag ho"},"lines":[{"who":"(kirdaar ka naam${gFun ? "" : " ya N"})","text":"(Devanagari Hindi, 1-2 chhote bolchaal ke vakya)","key":"(board ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant)","scene":"(${SCN_LIST()})","dress":"(SIRF jab is line se bolne wale ki dress badle: ${DRS_LIST}; warna ye field mat do)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian home living room', 'police station India'; kisi vyakti ka naam nahi)","bg":"(${BG_SPEC})","action":"(${ACT_SPEC()})"}]}\nLagbhag ${nl} lines. Vishay bike/helmet/traffic se juda ho to zyada-tar lines ka scene "bike" (gaadi pe sirf 2 log baat karte hain). ` + RULES;
+    const LINE_JSON = `{"who":"A | B | N","text":"(1-2 chhote bolchaal ke vakya)","key":"(board/label ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","dressA":"(SIRF jab is line se A ki dress badle: ${DRS_LIST}; warna ye field mat do)","dressB":"(waise hi B ke liye)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian road traffic', 'police station India'; kisi vyakti ka naam nahi)","bg":"(${BG_SPEC})","action":"(${ACT_SPEC()})"}`;
     const KAHANI = () => `YouTube ke liye ek CARTOON KAHANI (short film) likho — lagbhag ${mins}, Hindi, aam logon ke liye. Vishay / kahani ka idea:\n${topic}${GEN}\n\n` +
       `Kirdaar: A = "${nA}" (aam aadmi — bhola, jaldi bharosa kar leta hai, galti karta hai, mazaakiya), B = "${nB}" (samajhdaar, kanoon ki AAM jaankari rakhta hai, vakil NAHI), N = narrator (kahani sunane wala — scene badalne aur kahani aage badhane ke liye chhote vakya; har 3-6 line mein ek se zyada nahi). Kahani ke baaki log (thag, dukaandaar, police wala, padosi, afsar) A ya B hi dress badal kar nibhate hain ("dressA"/"dressB"), ya narrator unki baat bata deta hai.\n` +
       `KAHANI KA FORMULA (pakka pakdo): 1) HOOK — pehli 5 second mein musibat ya chaunkane wala pal. 2) Shuruaat — kaun, kahan, kya chahta hai. 3) Musibat — koi thag/dabang fayda uthata hai ya A galti karta hai (mazaak bhi). 4) Kahani ke 25%, 50% aur 75% par ek naya mod/twist. 5) Insaaf sirf KANOONI raaste se (thana, FIR, helpline, consumer forum, court) — B sahi aam jaankari deta hai. 6) Ant — ${fun ? nB + " ki chhoti APNI 2-line shayari + " : ""}seekh + darshak se sawaal ("aapke saath aisa hua hai? comment mein batao") + agli kahani ka chhota ishara. ` +
@@ -614,7 +614,7 @@ Vishay: ${topic}`;
             `6) Ant: ek chhoti yaad rehne wali one-liner (jo log comment mein likhein) + darshakon se sawaal.\n` +
             `7) title aur thumbnail_text bhi aur khinchne wale banao (sach rahe, clickbait jhooth nahi).\n` +
             `Bhasha ka level original jaisa (gaali ho to utni hi, zyada nahi). Disclaimer line nahi.\n` +
-            `NIYAM: wahi JSON format aur har line ki wahi keys (who, text, key, emoji, mood, scene, photo, dress/dressA/dressB jo ho) — "who" bilkul wahi naam/akshar; lines utni hi ya zyada, kam nahi. Sirf JSON lautao:\n` + src;
+            `NIYAM: wahi JSON format aur har line ki wahi keys (who, text, key, emoji, mood, scene, photo, bg, action, dress/dressA/dressB jo ho) — "who" bilkul wahi naam/akshar; lines utni hi ya zyada, kam nahi. Sirf JSON lautao:\n` + src;
           const r4 = await G.ask([{ role: "user", parts: [{ text: PUNCH }] }], { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
           const p4 = readScript(r4.text);
           if (p4 && Array.isArray(p4.lines) && p4.lines.length >= plan.lines.length * 0.85 && wordsOf(p4) >= wordsOf(plan) * 0.8) {
@@ -626,7 +626,7 @@ Vishay: ${topic}`;
       if (style === "cartoon" || isK || isG) {
         const okD0 = d => (DRESS[String(d || "").toLowerCase()] ? String(d).toLowerCase() : "");
         const lc = x => String(x || "").trim().toLowerCase(), WHO = w => { const v = lc(w); return v === lc(nB) || v === "b" ? "B" : v === lc(nA) || v === "a" ? "A" : /^(n$|narrat|kahani|sutra)/.test(v) ? "N" : /^b\b/.test(v) ? "B" : "A"; };
-        plan.slides = (plan.lines || []).filter(l => l && l.text).map(l => ({ who: WHO(l.who), rw: String(l.who || ""), dr: String(l.dress || ""),
+        plan.slides = (plan.lines || []).filter(l => l && l.text).map(l => ({ who: WHO(l.who), rw: String(l.who || ""), dr: String(l.dress || ""), bg: String(l.bg || "").trim().slice(0, 160), action: ACTIONS.includes(String(l.action || "").toLowerCase()) ? String(l.action).toLowerCase() : "",
           dA: l.dressA != null && l.dressA !== "" ? okD0(l.dressA) : null, dB: l.dressB != null && l.dressB !== "" ? okD0(l.dressB) : null, narration: String(l.text), heading: String(l.key || ""), emoji: l.emoji || "", points: [], photoQ: String(l.photo || "").trim().slice(0, 60), mood: ["funny", "serious", "daant", "shayari"].includes(String(l.mood || "").toLowerCase()) ? String(l.mood).toLowerCase() : "",
           scene: SCENES[String(l.scene || "").toLowerCase()] ? String(l.scene).toLowerCase() : "" }));
         const ride = /helmet|हेलमेट|\bbike\b|बाइक|motor ?cycle|motorbike|मोटर ?साइकिल|scoot(y|er)|स्कूटी|two.?wheeler|challan|चालान|traffic|ट्रैफिक|driving licen[cs]e|ड्राइविंग/i.test(q + " " + (plan.title || ""));
@@ -666,6 +666,7 @@ Vishay: ${topic}`;
       ${p.style === "cartoon" ? p.slides.map((s, i) => `<div class="card"><div class="row"><b>${i + 1}.</b>
         <select data-mood="${i}">${[["", "🙂 Normal"], ["funny", "😂 Mazaak"], ["serious", "😐 Gambhir"], ["daant", "😤 Daant"], ["shayari", "✍️ Shayari"]].map(([k, t]) => `<option value="${k}" ${(s.mood || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
         <select data-scene="${i}">${Object.entries(SCENES).map(([k, t]) => `<option value="${k}" ${(s.scene || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <select data-act="${i}" title="Bolte waqt kya kare">${[""].concat(ACTIONS).map(k => `<option value="${k}" ${(s.action || "") === k ? "selected" : ""}>${k ? "🎬 " + k : "🎬 apne aap"}</option>`).join("")}</select>
         <select data-who="${i}">${slotsOf(p).map(k => `<option value="${k}" ${s.who === k ? "selected" : ""}>${p.gang ? "🗣️" : k === "A" ? (GL() ? "🧳" : "🙋") : (GL() ? "🙋‍♀️" : "👴")} ${esc(p.names[k] || k)}</option>`).join("")}${p.kahani || s.who === "N" ? `<option value="N" ${s.who === "N" ? "selected" : ""}>📖 ${esc(p.names.N || "Narrator")}</option>` : ""}</select></div>
         <label class="field">🔊 Bolna hai<textarea data-n="${i}" rows="2">${esc(s.narration || "")}</textarea></label>
         <label class="field">🟩 Board pe<input data-h="${i}" value="${esc(s.heading || "")}"></label>
@@ -693,7 +694,7 @@ Vishay: ${topic}`;
           <option value="phone" ${S.get("vVoice", "") === "phone" ? "selected" : ""}>📱 Phone ki Indian awaaz</option></select></label>`}
         <div class="row"><button class="btn" id="vphotos">🖼️ Topic ki photos dhundho</button><label class="row small"><input type="checkbox" id="vphon" ${p.noPhotos ? "" : "checked"}> Peeche photo dikhao</label></div><div class="small muted">Photos Wikimedia Commons se (free license) — credit description mein apne aap judta hai. Pasand na aaye to har line pe 🔄 Doosri ya 📷 Apni.</div>
         <button class="btn${p.style === "cartoon" ? " primary" : ""}" id="vtest">${p.style === "cartoon" ? "▶️ Pehle namoona dekho-suno (shuru ki 3 line)" : "▶️ Awaaz suno"}</button>
-        ${p.style === "cartoon" ? `<label class="row small"><input type="checkbox" id="v3d" ${S.get("vLook3d", true) ? "checked" : ""}> ✨ 3D jaisa look (roshni-chhaaya, chamakti aankhein)</label>` : ""}
+        ${p.style === "cartoon" ? `<label class="row small"><input type="checkbox" id="v3d" ${S.get("vLook3d2", false) ? "checked" : ""}> ✨ 3D jaisa look (roshni-chhaaya, chamakti aankhein)</label>` : ""}
         <label class="row small"><input type="checkbox" id="vlow" ${S.get("vLow", (navigator.deviceMemory || 8) <= 4) ? "checked" : ""}> 📉 Halki quality (purana/kam RAM phone, ya app blank ho jaye to)</label>
         <label class="field">🎵 Peeche music (app khud banata hai, copyright-free)<select id="vmusic">${Object.entries(MUSIC).map(([k, v]) => `<option value="${k}" ${musicStyle() === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label>
         ${p.style === "cartoon" ? "" : `<div class="banner small">💡 Aur behtar banane ke liye: 1) har slide pe <b>apni awaaz</b> record karo (sabse bada fark), 2) jo photo theek na lage use 🔄 Doosri ya <b>📷 Apni</b> se badlo (kisi ka chehra nahi), 3) script ko apne shabdon mein thoda badlo.</div>`}
@@ -716,7 +717,7 @@ Vishay: ${topic}`;
     $$("[data-unpic]").forEach(b => b.onclick = () => { readEdits(); delete photos[+b.dataset.unpic]; drawEditor(); });
     $("#vmusic").onchange = e => S.set("vMusicStyle", e.target.value);
     $("#vlow").onchange = e => S.set("vLow", e.target.checked);
-    if ($("#v3d")) $("#v3d").onchange = e => { S.set("vLook3d", e.target.checked); look3d = e.target.checked; sceneMap.clear(); };
+    if ($("#v3d")) $("#v3d").onchange = e => { S.set("vLook3d2", e.target.checked); look3d = e.target.checked; sceneMap.clear(); };
     $$("[data-play]").forEach(b => b.onclick = () => { const a = new Audio(URL.createObjectURL(voices[+b.dataset.play].blob)); a.play(); });
     $("#vmake").onclick = make;
     const gate = () => { $("#vmake").disabled = $$(".vok").some(c => !c.checked); };
@@ -927,7 +928,7 @@ Vishay: ${topic}`;
     const p = plan;
     p.title = $("#vt").value; p.description = $("#vd").value; p.tags = $("#vg").value.split(",").map(x => x.trim()).filter(Boolean); p.thumbnail_text = $("#vth").value;
     if (p.style === "cartoon" && $$("[data-gd]").length) { p.cast = {}; $$("[data-gd]").forEach(sel => { p.cast[sel.dataset.gd] = sel.value; }); }
-    if (p.style === "cartoon") { p.slides.forEach((s, i) => { s.who = $(`[data-who="${i}"]`).value; s.mood = $(`[data-mood="${i}"]`).value; s.scene = $(`[data-scene="${i}"]`).value; s.heading = $(`[data-h="${i}"]`).value.trim(); s.narration = $(`[data-n="${i}"]`).value.trim(); }); return; }
+    if (p.style === "cartoon") { p.slides.forEach((s, i) => { s.who = $(`[data-who="${i}"]`).value; s.mood = $(`[data-mood="${i}"]`).value; s.scene = $(`[data-scene="${i}"]`).value; if ($(`[data-act="${i}"]`)) s.action = $(`[data-act="${i}"]`).value; s.heading = $(`[data-h="${i}"]`).value.trim(); s.narration = $(`[data-n="${i}"]`).value.trim(); }); return; }
     p.slides.forEach((s, i) => { s.heading = $(`[data-h="${i}"]`).value; s.points = $(`[data-p="${i}"]`).value.split("\n").map(x => x.trim()).filter(Boolean); s.narration = $(`[data-n="${i}"]`).value.trim(); });
   }
 
@@ -1096,14 +1097,30 @@ Vishay: ${topic}`;
       case "hip": set(1, H(1, 82, -72, "fist")); set(-1, H(-1, -82, -72, "fist")); P.lean = -0.02 * f; break;
       case "nod": P.tilt = Math.sin(t * 4) * 0.05; break;
       case "still": P.still = 1; break; // listening: no movement except blinking
+      // actions the script asks for (owner: movement must match what is said)
+      case "angry": set(f, H(f, f * 112 + Math.sin(t * 8) * 10, -232, "point")); set(-f, H(-f, -f * 70, -60, "fist")); P.lean = 0.07 * f; P.stomp = -f; break;
+      case "cry": set(1, H(1, 34, -222, "fist")); set(-1, H(-1, -34, -222, "fist")); P.tilt = 0.07 * Math.sin(t * 3); P.cry = 1; break;
+      case "scared": set(1, H(1, 74, -262, "open")); set(-1, H(-1, -74, -262, "open")); P.shiver = 1; P.dy = -4; break;
+      case "shiver": set(1, H(1, -42, -116, "fist")); set(-1, H(-1, 42, -116, "fist")); P.shiver = 1; P.tilt = 0.04 * f; break;
+      case "warm": { const r = Math.sin(t * 5) * 9; set(1, H(1, 46 + r, -64, "open")); set(-1, H(-1, -46 - r, -64, "open")); P.lean = 0.05 * f; break; }
+      case "phone": set(f, H(f, f * 70, -262, "fist")); set(-f, H(-f, -f * 82, -64)); P.prop = "phone"; P.propSide = f; P.tilt = 0.07 * f; break;
+      case "namaste": set(1, H(1, 12, -142, "open")); set(-1, H(-1, -12, -142, "open")); P.tilt = 0.05 * Math.sin(t * 2); break;
+      case "dance": set(1, H(1, 112, -262 + Math.sin(t * 6) * 22)); set(-1, H(-1, -112, -262 - Math.sin(t * 6) * 22)); P.lean = 0.09 * Math.sin(t * 3); P.dy = -Math.abs(Math.sin(t * 6)) * 8; break;
+      case "jump": set(1, H(1, 104, -270)); set(-1, H(-1, -104, -270)); P.dy = -Math.abs(Math.sin(t * 5)) * 42; break;
+      case "sleep": P.sleep = 1; P.still = 1; P.tilt = 0.16 * f; break;
     }
     return P;
   }
   const NEG = /नहीं|नही|मत |\bnahi(n)?\b|\bmat\b|\bno\b|\bnot\b|\bnever\b|n't\b/i;
   const NUMW = /(^|\s)(1|2|3|ek|do|teen|pehl[aie]|doosr[aie]|teesr[aie]|first|second|third|one|two|three|step)(\s|,|\.|$)|पहल|दूसर|तीसर|(^|\s)(एक|दो|तीन)(\s|$)/i;
   // which movement fits this line: mood first, then what is being said, then a varied pick
+  const ACT2G = { point: "point_other", wave: "wave", laugh: "laugh", angry: "angry", cry: "cry", scared: "scared", shiver: "shiver", warm_hands: "warm", think: "think", facepalm: "facepalm", clap: "clap", dance: "dance", phone: "phone", namaste: "namaste", shrug: "shrug", sleep: "sleep", jump: "jump" };
+  const ACTIONS = ["stand", "sit", "walk"].concat(Object.keys(ACT2G));
+  const ACT_SPEC = () => `what the speaker physically does while saying this line — one of: ${ACTIONS.join(" | ")}. Match the words (cold → shiver, fire → warm_hands, scolding → angry, crying → cry, calling → phone, greeting → namaste, joke → laugh); "sit" stays until that character stands or walks`;
+  const BG_SPEC = "English, 6-15 words: the PLACE of this scene as a pretty, detailed background picture that fits the story, e.g. 'sunset tropical beach with palm trees and two wooden chairs', 'village mud hut with a small bonfire on a winter evening', 'stairway to heaven in white clouds with a golden gate', 'crowded Indian police station room'; repeat the same text while the place stays the same; no people, no text";
   function gestureFor(sl, idx, speaking, prog) {
     const txt = (sl && sl.narration) || "", mood = (sl && sl.mood) || "", q = /\?\s*$|\?["'”]?\s*$/.test(txt.trim());
+    if (speaking && sl && ACT2G[sl.action]) return ACT2G[sl.action]; // the script says what the speaker does
     if (speaking) {
       if (mood === "daant") return "wag";
       if (mood === "shayari") return "heart";
@@ -1125,7 +1142,7 @@ Vishay: ${topic}`;
   }
 
   // ✨ soft 3D look: shading gradients, softer outlines, shiny eyes, rosy cheeks
-  let look3d = true;
+  let look3d = false;
   const tint = (hex, amt) => { // amt -1..1 → darker..lighter
     const n = parseInt(String(hex).replace("#", ""), 16); if (isNaN(n)) return hex;
     let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -1202,10 +1219,31 @@ Vishay: ${topic}`;
     const L = lookOf(who), ph = { A: 0, B: 2, C: 1, D: 3 }[who] || 0;
     P = P || poseOf(talking ? "explain" : "nod", face, tsec, 0.5, mouth);
     const bob = emo === "happy" ? Math.abs(Math.sin(tsec * 7)) * -4 * s : emo === "serious" ? Math.sin(tsec * 1.4 + ph) * 1 * s : talking ? Math.sin(tsec * 3.2 + ph) * 1.6 * s : Math.sin(tsec * 1.6 + ph) * 1.5 * s; // breathing, not bouncing
-    ctx.save(); ctx.translate(x + (P.still ? 0 : Math.sin(tsec * 0.7 + ph) * 3 * s), y + (P.still ? 0 : bob) + (P.dy || 0) * s); ctx.rotate(P.lean || 0);
+    ctx.save(); ctx.translate(x + (P.still ? 0 : Math.sin(tsec * 0.7 + ph) * 3 * s) + (P.shiver ? Math.sin(tsec * 47) * 2.6 * s : 0), y + (P.still ? 0 : bob) + (P.dy || 0) * s + (P.sit ? 46 * s : 0)); ctx.rotate(P.lean || 0);
     const DR = DRESS[P.dress] || null, chest = DR ? DR.chest : L.chest;
-    const shirt = DR ? DR.shirt : L.shirt, skin = L.skin, line = look3d ? "rgba(43,36,32,.6)" : "#2b2420";
-    ctx.lineWidth = 4 * s; ctx.strokeStyle = line; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    const shirt = DR ? DR.shirt : L.shirt, skin = L.skin, line = look3d ? "rgba(43,36,32,.6)" : "#141414", LW = (look3d ? 4 : 6.5) * s; // flat look: thick black outline
+    ctx.lineWidth = LW; ctx.strokeStyle = line; ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (P.sit && !P.legs) { // simple wooden stool under the seated one
+      ctx.fillStyle = "#8a5a32"; ctx.strokeStyle = line; ctx.lineWidth = LW;
+      [-1, 1].forEach(d => { ctx.beginPath(); ctx.rect(d * 62 * s - 9 * s, 8 * s, 18 * s, 84 * s); ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); rr(ctx, -92 * s, -4 * s, 184 * s, 22 * s, 8 * s); ctx.fill(); ctx.stroke();
+    }
+    if (!P.legs && P.stand && chest === "saree") { // saree goes down to the feet
+      ctx.fillStyle = "#2a2220"; ctx.strokeStyle = line; ctx.lineWidth = LW; [-1, 1].forEach(d => { ctx.beginPath(); ctx.ellipse(d * 30 * s, 132 * s, 24 * s, 12 * s, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+      ctx.fillStyle = shirt; ctx.beginPath(); ctx.moveTo(-72 * s, -6 * s); ctx.lineTo(-84 * s, 126 * s); ctx.lineTo(84 * s, 126 * s); ctx.lineTo(72 * s, -6 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = L.border || "#c1121f"; ctx.fillRect(-82 * s, 108 * s, 164 * s, 14 * s); ctx.beginPath(); ctx.moveTo(-84 * s, 126 * s); ctx.lineTo(84 * s, 126 * s); ctx.stroke();
+    } else if (!P.legs && (P.stand || P.sit)) { // flat look: full body — legs + shoes (standing straight or sitting on the stool)
+      const pants = (DRESS[P.dress] || {}).pants || L.pants || "#3b4a66";
+      [-1, 1].forEach(side => {
+        const hx = side * 32 * s, hy = -4 * s, sw = P.stomp && side === P.stomp ? -Math.abs(Math.sin(tsec * 9)) * 14 * s : 0;
+        const kx = side * (P.sit ? 46 : 34) * s, ky = (P.sit ? 22 : 62) * s + sw, fx = side * (P.sit ? 48 : 36) * s, fy2 = (P.sit ? 82 : 122) * s + sw;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = line; ctx.lineWidth = 34 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
+        ctx.strokeStyle = pants; ctx.lineWidth = 34 * s - 2 * LW; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
+        ctx.fillStyle = "#2a2220"; ctx.strokeStyle = line; ctx.lineWidth = LW; ctx.beginPath(); ctx.ellipse(fx + side * 8 * s, fy2 + 8 * s, 25 * s, 13 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
+      });
+      ctx.lineWidth = LW;
+    }
     if (L.hair === "braid" || L.hair === "bun" || L.hair === "greybun") { ctx.fillStyle = L.hc; ctx.beginPath(); ctx.ellipse(0, -215 * s, 76 * s, 92 * s, 0, 0, 7); ctx.fill(); }
     if (L.hair === "long") { ctx.fillStyle = look3d ? sideGrad(ctx, -90 * s, 90 * s, L.hc) : L.hc; ctx.beginPath(); ctx.moveTo(-78 * s, -240 * s); ctx.quadraticCurveTo(-96 * s, -120 * s, -70 * s, -95 * s); ctx.lineTo(70 * s, -95 * s); ctx.quadraticCurveTo(96 * s, -120 * s, 78 * s, -240 * s); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, -225 * s, 80 * s, 92 * s, 0, 0, 7); ctx.fill(); }
     if (P.legs) { // walking or pedalling legs (hip → knee → foot), drawn behind the shirt
@@ -1221,11 +1259,11 @@ Vishay: ${topic}`;
           kx = hx + Math.cos(base - k * P.legs.dir) * 60 * s; ky = hy + Math.sin(base - k * P.legs.dir) * 60 * s;
         }
         ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.strokeStyle = line; ctx.lineWidth = 32 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
+        ctx.strokeStyle = line; ctx.lineWidth = 25 * s + 2 * LW; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
         ctx.strokeStyle = pants; ctx.lineWidth = 25 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
         ctx.fillStyle = "#3a2a20"; ctx.beginPath(); ctx.ellipse(fx + 8 * s, fy2 + 4 * s, 22 * s, 11 * s, 0, 0, 7); ctx.fill();
       });
-      ctx.lineWidth = 4 * s;
+      ctx.lineWidth = LW;
     }
     // body
     if (look3d && P.legs && P.legs.mode === "walk") { const sh = ctx.createRadialGradient(0, 118 * s, 4 * s, 0, 118 * s, 90 * s); sh.addColorStop(0, "rgba(0,0,0,.28)"); sh.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 118 * s, 95 * s, 16 * s, 0, 0, 7); ctx.fill(); }
@@ -1236,18 +1274,18 @@ Vishay: ${topic}`;
       ctx.strokeStyle = "rgba(60,40,10,.45)"; ctx.lineWidth = 3 * s; [-1, 1].forEach(d => { ctx.strokeRect((d > 0 ? 14 : -50) * s, -118 * s, 36 * s, 30 * s); });
       ctx.fillStyle = "#3b2a14"; [-1, 1].forEach(d => ctx.fillRect((d > 0 ? 50 : -78) * s, -150 * s, 28 * s, 10 * s));
       ctx.fillStyle = "#e9c46a"; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = (k % 2 ? 6 : 13) * s; ctx.lineTo(-32 * s + Math.cos(a) * r, -104 * s + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#1d1d22"; ctx.fillRect(18 * s, -132 * s, 30 * s, 8 * s); ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.fillStyle = "#1d1d22"; ctx.fillRect(18 * s, -132 * s, 30 * s, 8 * s); ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "vakil" || chest === "judge") {
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(-26 * s, -150 * s); ctx.lineTo(0, -95 * s); ctx.lineTo(26 * s, -150 * s); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.fillRect(-11 * s, -146 * s, 9 * s, 34 * s); ctx.fillRect(2 * s, -146 * s, 9 * s, 34 * s);
       ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 3 * s; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 28 * s, -148 * s); ctx.lineTo(d * 12 * s, -60 * s); ctx.stroke(); });
       if (chest === "judge") { ctx.strokeStyle = "rgba(255,255,255,.08)"; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * 20 * s, -80 * s); ctx.lineTo(k * 24 * s, 8 * s); ctx.stroke(); } }
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "gamchha") {
       ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(0, -148 * s, 34 * s, 14 * s, 0, 0, Math.PI); ctx.fill();
       ctx.save(); ctx.beginPath(); ctx.moveTo(-70 * s, -150 * s); ctx.lineTo(-40 * s, -150 * s); ctx.lineTo(70 * s, -20 * s); ctx.lineTo(40 * s, -10 * s); ctx.closePath(); ctx.fillStyle = "#c1121f"; ctx.fill(); ctx.clip();
       ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 3 * s; for (let k = -10; k < 14; k++) { ctx.beginPath(); ctx.moveTo(k * 14 * s, -160 * s); ctx.lineTo(k * 14 * s + 160 * s, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(k * 14 * s, 0); ctx.lineTo(k * 14 * s + 160 * s, -160 * s); ctx.stroke(); }
-      ctx.restore(); ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.restore(); ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "tie") {
       ctx.fillStyle = "#fff"; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(0, -128 * s); ctx.lineTo(d * 34 * s, -152 * s); ctx.lineTo(d * 10 * s, -150 * s); ctx.fill(); });
       ctx.fillStyle = "#b5172f"; ctx.beginPath(); ctx.moveTo(-8 * s, -136 * s); ctx.lineTo(8 * s, -136 * s); ctx.lineTo(13 * s, -60 * s); ctx.lineTo(0, -46 * s); ctx.lineTo(-13 * s, -60 * s); ctx.closePath(); ctx.fill();
@@ -1255,18 +1293,18 @@ Vishay: ${topic}`;
       ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 3 * s; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 26 * s, -148 * s); ctx.lineTo(d * 6 * s, -40 * s); ctx.stroke(); });
       ctx.strokeRect(26 * s, -100 * s, 30 * s, 26 * s); ctx.fillStyle = "#1d6fd1"; ctx.fillRect(34 * s, -110 * s, 4 * s, 18 * s);
       ctx.strokeStyle = "#6b7280"; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.moveTo(-30 * s, -150 * s); ctx.quadraticCurveTo(-46 * s, -100 * s, -20 * s, -80 * s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(30 * s, -150 * s); ctx.quadraticCurveTo(20 * s, -110 * s, -20 * s, -80 * s); ctx.stroke();
-      ctx.fillStyle = "#c0c4cc"; ctx.beginPath(); ctx.arc(-20 * s, -74 * s, 10 * s, 0, 7); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.fillStyle = "#c0c4cc"; ctx.beginPath(); ctx.arc(-20 * s, -74 * s, 10 * s, 0, 7); ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "kurta2") { ctx.beginPath(); ctx.moveTo(0, -145 * s); ctx.lineTo(0, -90 * s); ctx.stroke(); }
     else if (chest === "buttons") { ctx.beginPath(); ctx.moveTo(0, -140 * s); ctx.lineTo(0, -40 * s); ctx.stroke(); [-110, -85, -60].forEach(by => { ctx.fillStyle = "#f3e6c8"; ctx.beginPath(); ctx.arc(8 * s, by * s, 4 * s, 0, 7); ctx.fill(); }); }
     else if (chest === "star") { ctx.fillStyle = "#fff"; ctx.font = `bold ${26 * s}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("★", 0, -70 * s); }
     else if (chest === "hood") {
       ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(0, -146 * s, 46 * s, 16 * s, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = "#f4f1e8"; ctx.lineWidth = 3 * s; [-14, 14].forEach(dx => { ctx.beginPath(); ctx.moveTo(dx * s, -138 * s); ctx.lineTo(dx * s, -100 * s); ctx.stroke(); });
-      ctx.strokeStyle = line; ctx.lineWidth = 3 * s; rr(ctx, -40 * s, -60 * s, 80 * s, 34 * s, 10 * s); ctx.stroke(); ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = line; ctx.lineWidth = 3 * s; rr(ctx, -40 * s, -60 * s, 80 * s, 34 * s, 10 * s); ctx.stroke(); ctx.lineWidth = LW;
     } else if (chest === "saree") {
       ctx.save(); ctx.beginPath(); ctx.moveTo(-70 * s, -150 * s); ctx.lineTo(-30 * s, -152 * s); ctx.lineTo(78 * s, -30 * s); ctx.lineTo(78 * s, 6 * s); ctx.closePath(); ctx.fillStyle = tint(shirt, -0.12); ctx.fill();
       ctx.strokeStyle = L.border || "#c1121f"; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(-30 * s, -150 * s); ctx.lineTo(78 * s, -28 * s); ctx.stroke(); ctx.restore();
-      ctx.fillStyle = L.border || "#c1121f"; ctx.fillRect(-76 * s, -4 * s, 152 * s, 10 * s); ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.fillStyle = L.border || "#c1121f"; ctx.fillRect(-76 * s, -4 * s, 152 * s, 10 * s); ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "vest") {
       ctx.fillStyle = "#eef3fb"; ctx.beginPath(); ctx.moveTo(-34 * s, -150 * s); ctx.lineTo(0, -70 * s); ctx.lineTo(34 * s, -150 * s); ctx.fill();
       ctx.fillStyle = "#a4161a"; ctx.beginPath(); ctx.moveTo(-6 * s, -140 * s); ctx.lineTo(6 * s, -140 * s); ctx.lineTo(8 * s, -90 * s); ctx.lineTo(0, -80 * s); ctx.lineTo(-8 * s, -90 * s); ctx.fill();
@@ -1274,14 +1312,14 @@ Vishay: ${topic}`;
     } else if (chest === "jacket") {
       ctx.fillStyle = L.inner || "#e9c46a"; ctx.beginPath(); ctx.moveTo(-26 * s, -150 * s); ctx.lineTo(0, -40 * s); ctx.lineTo(26 * s, -150 * s); ctx.fill();
       ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = 3 * s; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(-76 * s, (-150 + k * 40) * s); ctx.quadraticCurveTo(0, (-140 + k * 40) * s, 76 * s, (-150 + k * 40) * s); ctx.stroke(); }
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (chest === "collar") {
       ctx.fillStyle = "#fff"; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(0, -128 * s); ctx.lineTo(d * 34 * s, -152 * s); ctx.lineTo(d * 10 * s, -150 * s); ctx.fill(); });
       [-110, -80, -50].forEach(by => { ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(0, by * s, 4 * s, 0, 7); ctx.fill(); });
     } else if (chest === "kurti") {
       ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.moveTo(-24 * s, -148 * s); ctx.lineTo(0, -108 * s); ctx.lineTo(24 * s, -148 * s); ctx.stroke();
       ctx.fillStyle = "#f2c14e"; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.arc(k * 20 * s, -24 * s, 3.5 * s, 0, 7); ctx.fill(); }
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     }
     // braid falls over one shoulder
     if (L.hair === "braid") { ctx.fillStyle = L.hc; const bs = -face; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(bs * 58 * s, (-178 + k * 21) * s, (13 - k) * s, 13 * s, 0, 0, 7); ctx.fill(); } ctx.fillStyle = "#e2533c"; ctx.beginPath(); ctx.arc(bs * 58 * s, -78 * s, 6 * s, 0, 7); ctx.fill(); }
@@ -1290,7 +1328,7 @@ Vishay: ${topic}`;
     const hy = -232 * s, nod = P.still ? (P.tilt || 0) : (!talking ? Math.sin(tsec * 2.2 + ph) * 0.035 : Math.sin(tsec * 2.6 + ph) * 0.025 + (mouth || 0) * 0.02) + (P.tilt || 0);
     ctx.save(); ctx.translate(0, hy); ctx.rotate(nod);
     if (P.shake) ctx.translate(Math.sin(tsec * 11) * 5 * s * P.shake, 0);
-    ctx.lineWidth = 4 * s; ctx.strokeStyle = line;
+    ctx.lineWidth = LW; ctx.strokeStyle = line;
     if (look3d) ctx.fillStyle = radial(ctx, 0, 0, 70 * s, skin);
     ctx.beginPath(); ctx.ellipse(0, 0, 66 * s, 72 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
     if (look3d) [-1, 1].forEach(d => { const cg = ctx.createRadialGradient(d * 38 * s, 24 * s, 1, d * 38 * s, 24 * s, 20 * s); cg.addColorStop(0, "rgba(255,105,120,.45)"); cg.addColorStop(1, "rgba(255,105,120,0)"); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(d * 38 * s, 24 * s, 20 * s, 0, 7); ctx.fill(); });
@@ -1315,22 +1353,22 @@ Vishay: ${topic}`;
       for (let k = 0; k < 11; k++) { const a = Math.PI * (1.0 + k * 0.1), cx2 = Math.cos(a) * 64 * s, cy2 = Math.sin(a) * 60 * s - 6 * s; ctx.fillStyle = look3d ? radial(ctx, cx2, cy2, 22 * s, L.hc) : L.hc; ctx.beginPath(); ctx.arc(cx2, cy2, 22 * s, 0, 7); ctx.fill(); }
     } else if (L.hair === "turban") {
       ctx.fillStyle = look3d ? radial(ctx, 0, -60 * s, 80 * s, L.turban) : L.turban; ctx.beginPath(); ctx.moveTo(-70 * s, -8 * s); ctx.quadraticCurveTo(-82 * s, -125 * s, 0, -120 * s); ctx.quadraticCurveTo(82 * s, -125 * s, 70 * s, -8 * s); ctx.quadraticCurveTo(0, -46 * s, -70 * s, -8 * s); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = 4 * s; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-66 * s, (-26 - k * 22) * s); ctx.quadraticCurveTo(0, (-66 - k * 16) * s, 66 * s, (-36 - k * 18) * s); ctx.stroke(); }
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = LW; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-66 * s, (-26 - k * 22) * s); ctx.quadraticCurveTo(0, (-66 - k * 16) * s, 66 * s, (-36 - k * 18) * s); ctx.stroke(); }
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (L.hair === "braid" || L.hair === "long" || L.hair === "bun" || L.hair === "greybun") {
       if (L.hair === "bun" || L.hair === "greybun") { ctx.fillStyle = look3d ? radial(ctx, 0, -92 * s, 26 * s, L.hc) : L.hc; ctx.beginPath(); ctx.arc(0, -92 * s, 26 * s, 0, 7); ctx.fill(); }
       ctx.fillStyle = L.hc; ctx.beginPath(); ctx.moveTo(-68 * s, 4 * s);
       ctx.quadraticCurveTo(-72 * s, -84 * s, 0, -80 * s); ctx.quadraticCurveTo(72 * s, -84 * s, 68 * s, 4 * s);
       ctx.quadraticCurveTo(56 * s, -40 * s, 4 * s, -50 * s); ctx.lineTo(-4 * s, -50 * s); ctx.quadraticCurveTo(-56 * s, -40 * s, -68 * s, 4 * s); ctx.fill();
     }
-    if (look3d && L.hair !== "bald") { ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.arc(-10 * s, -10 * s, 62 * s, -2.45, -1.75); ctx.stroke(); ctx.strokeStyle = line; ctx.lineWidth = 4 * s; }
+    if (look3d && L.hair !== "bald") { ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.arc(-10 * s, -10 * s, 62 * s, -2.45, -1.75); ctx.stroke(); ctx.strokeStyle = line; ctx.lineWidth = LW; }
     if (P.helmet) { // riding: proper helmet with visor and strap
       const hc = { A: "#e63946", B: "#1d3557", C: "#2a9d8f", D: "#7b2cbf" }[who] || "#e63946";
       ctx.fillStyle = look3d ? radial(ctx, 0, -50 * s, 80 * s, hc) : hc; ctx.beginPath(); ctx.moveTo(-76 * s, 10 * s); ctx.quadraticCurveTo(-84 * s, -112 * s, 0, -112 * s); ctx.quadraticCurveTo(84 * s, -112 * s, 76 * s, 10 * s); ctx.lineTo(60 * s, 14 * s); ctx.quadraticCurveTo(0, -36 * s, -60 * s, 14 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(40,60,80,.55)"; ctx.beginPath(); ctx.moveTo(-62 * s, -34 * s); ctx.quadraticCurveTo(0, -70 * s, 62 * s, -34 * s); ctx.lineTo(58 * s, -22 * s); ctx.quadraticCurveTo(0, -54 * s, -58 * s, -22 * s); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.arc(-14 * s, -40 * s, 56 * s, -2.6, -1.9); ctx.stroke();
-      ctx.strokeStyle = "#222"; ctx.lineWidth = 4 * s; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 62 * s, 10 * s); ctx.quadraticCurveTo(d * 40 * s, 66 * s, 0, 70 * s); ctx.stroke(); });
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = "#222"; ctx.lineWidth = LW; [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 62 * s, 10 * s); ctx.quadraticCurveTo(d * 40 * s, 66 * s, 0, 70 * s); ctx.stroke(); });
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     } else if (DR && DR.hat === "police") {
       ctx.fillStyle = "#c9ad72"; ctx.beginPath(); ctx.moveTo(-70 * s, -40 * s); ctx.lineTo(-62 * s, -92 * s); ctx.quadraticCurveTo(0, -118 * s, 62 * s, -92 * s); ctx.lineTo(70 * s, -40 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#3b2a14"; ctx.fillRect(-70 * s, -54 * s, 140 * s, 16 * s);
@@ -1338,8 +1376,8 @@ Vishay: ${topic}`;
       ctx.fillStyle = "#e9c46a"; ctx.beginPath(); ctx.arc(0, -76 * s, 10 * s, 0, 7); ctx.fill();
     } else if (DR && DR.hat === "safa") {
       ctx.fillStyle = "#f77f00"; ctx.beginPath(); ctx.moveTo(-70 * s, -10 * s); ctx.quadraticCurveTo(-78 * s, -110 * s, 0, -104 * s); ctx.quadraticCurveTo(78 * s, -110 * s, 70 * s, -10 * s); ctx.quadraticCurveTo(0, -48 * s, -70 * s, -10 * s); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = 4 * s; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-66 * s, (-30 - k * 22) * s); ctx.quadraticCurveTo(0, (-70 - k * 18) * s, 66 * s, (-40 - k * 18) * s); ctx.stroke(); }
-      ctx.strokeStyle = line; ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = "rgba(0,0,0,.15)"; ctx.lineWidth = LW; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-66 * s, (-30 - k * 22) * s); ctx.quadraticCurveTo(0, (-70 - k * 18) * s, 66 * s, (-40 - k * 18) * s); ctx.stroke(); }
+      ctx.strokeStyle = line; ctx.lineWidth = LW;
     }
     // eyes (look at the other character)
     const ex = face * 5 * s - (P.eyesUp ? 0 : 0), eyY = P.eyesUp ? -5 * s : 0;
@@ -1347,14 +1385,14 @@ Vishay: ${topic}`;
     if (emo === "happy" && !talking) { // laughing: eyes squeezed shut
       ctx.lineWidth = 3.5 * s; [-24, 24].forEach(dx => { ctx.beginPath(); ctx.arc(dx * s, -2 * s, 10 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); });
     } else [-24, 24].forEach(dx => {
-      if (blink) { ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo((dx - 10) * s, -6 * s); ctx.lineTo((dx + 10) * s, -6 * s); ctx.stroke(); return; }
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(dx * s, -6 * s, 12 * s, 14 * s, 0, 0, 7); ctx.fill(); ctx.lineWidth = 2.5 * s; ctx.stroke();
+      if (blink || P.sleep) { ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo((dx - 10) * s, -6 * s); ctx.lineTo((dx + 10) * s, -6 * s); ctx.stroke(); return; }
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(dx * s, -6 * s, (look3d ? 12 : 15) * s, (look3d ? 14 : 17) * s, 0, 0, 7); ctx.fill(); ctx.lineWidth = (look3d ? 2.5 : 3.5) * s; ctx.stroke();
       if (look3d) { // coloured iris + shine
         const ix = dx * s + ex, iy = -3 * s + eyY, ig = ctx.createRadialGradient(ix, iy + 3 * s, 1, ix, iy, 9 * s);
         ig.addColorStop(0, L.eye || "#7a4a2a"); ig.addColorStop(1, "#1a0e08"); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 9 * s, 0, 7); ctx.fill();
         ctx.fillStyle = "#0b0604"; ctx.beginPath(); ctx.arc(ix, iy + 1 * s, 4.2 * s, 0, 7); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ix - 3.2 * s, iy - 3.5 * s, 2.8 * s, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(ix + 3 * s, iy + 3 * s, 1.3 * s, 0, 7); ctx.fill();
-      } else { ctx.fillStyle = line; ctx.beginPath(); ctx.arc(dx * s + ex, -4 * s + eyY, 6 * s, 0, 7); ctx.fill(); }
+      } else { ctx.fillStyle = line; ctx.beginPath(); ctx.arc(dx * s + ex * 1.4, -3 * s + eyY, 7 * s, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx * s + ex * 1.4 - 2.4 * s, -6 * s + eyY, 2.2 * s, 0, 7); ctx.fill(); }
       if (L.lashes) { const o = Math.sign(dx); ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo((dx + o * 9) * s, -16 * s); ctx.lineTo((dx + o * 17) * s, -22 * s); ctx.stroke(); }
     });
     // eyebrows (raised while talking)
@@ -1398,10 +1436,13 @@ Vishay: ${topic}`;
       const c1 = [sx + Math.cos(base + k) * A1, sy + Math.sin(base + k) * A1], c2 = [sx + Math.cos(base - k) * A1, sy + Math.sin(base - k) * A1];
       const el = (c1[0] * side + c1[1] * 0.3) > (c2[0] * side + c2[1] * 0.3) ? c1 : c2; // elbow out and down
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.strokeStyle = line; ctx.lineWidth = 30 * s; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
+      ctx.strokeStyle = line; ctx.lineWidth = 23 * s + 2 * LW; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
       ctx.strokeStyle = look3d ? sideGrad(ctx, sx - 30 * s, sx + 30 * s, shirt) : shirt; ctx.lineWidth = 23 * s; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
       hand(ctx, hx, hy2, Math.atan2(hy2 - el[1], hx - el[0]), s, skin, line, side, P.wig || 0, h.shape, h.n);
+      if (P.prop === "phone" && side === (P.propSide || 1)) { ctx.save(); ctx.translate(hx, hy2 - 6 * s); ctx.rotate(-0.25 * side); ctx.fillStyle = "#1d1d22"; ctx.strokeStyle = line; ctx.lineWidth = LW * 0.6; rr(ctx, -11 * s, -34 * s, 22 * s, 44 * s, 5 * s); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5fa8ff"; ctx.fillRect(-7 * s, -29 * s, 14 * s, 30 * s); ctx.restore(); }
     });
+    if (P.cry) { ctx.fillStyle = "#5fb8ff"; [-1, 1].forEach(d => { const k = ((tsec * 1.6 + (d > 0 ? 0.5 : 0)) % 1); ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(d * 30 * s, -210 * s + k * 70 * s, 6 * s, 9 * s, 0, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
+    if (P.sleep) { ctx.font = `bold ${30 * s}px sans-serif`; ctx.fillStyle = "#fff"; ctx.strokeStyle = line; ctx.lineWidth = 3 * s; ctx.textAlign = "center"; const k = (tsec * 0.8) % 1; ctx.globalAlpha = 1 - k; ctx.strokeText("Z", face * 80 * s + k * 30 * s, -320 * s - k * 50 * s); ctx.fillText("Z", face * 80 * s + k * 30 * s, -320 * s - k * 50 * s); ctx.globalAlpha = 1; }
     ctx.restore();
   }
   // a different place for each kind of topic, so videos don't all look the same
@@ -1574,14 +1615,20 @@ Vishay: ${topic}`;
   }
   function photoRow(s, i) {
     if (!s.photo) return `<span class="muted">🖼️ ${s.photoQ ? "Photo: " + esc(s.photoQ) + " — dhundhna baaki" : "Photo nahi (pichhli line wali chalegi)"}</span> <button class="btn" data-phown="${i}">📷 Apni</button>`;
-    return `<img src="${esc(s.photo.url)}" alt="" style="width:76px;height:44px;object-fit:cover;border-radius:6px"> <span class="muted">${esc(s.photo.own ? "Aapki photo" : s.photo.title.slice(0, 28))}</span>
-      ${s.photo.own ? "" : `<button class="btn" data-phnext="${i}">🔄 Doosri</button>`}<button class="btn" data-phdel="${i}">✕</button><button class="btn" data-phown="${i}">📷 Apni</button>`;
+    return `<img src="${esc(s.photo.url)}" alt="" style="width:76px;height:44px;object-fit:cover;border-radius:6px"> <span class="muted">${esc(s.photo.own ? "Aapki photo" : (s.photo.ai ? "🎨 " : "") + String(s.photo.title || "").slice(0, 28))}</span>
+      ${s.photo.own ? "" : s.photo.ai ? `<button class="btn" data-phai="${i}">🎨 Dobara</button>` : `<button class="btn" data-phnext="${i}">🔄 Doosri</button>`}<button class="btn" data-phdel="${i}">✕</button><button class="btn" data-phown="${i}">📷 Apni</button>`;
   }
   function bindPhotoRows() {
     $$("[data-phnext]").forEach(b => b.onclick = async () => {
       const i = +b.dataset.phnext, s = plan.slides[i], set = sets[s.photoQ]; if (!set || !set.list.length) return;
       set.i = (set.i + 1) % set.list.length; const c = set.list[set.i];
       plan.slides.forEach(x => { if (x.photoQ === s.photoQ) x.photo = c; }); await loadImg(c.url); refreshPhotoRows();
+    });
+    $$("[data-phai]").forEach(b => b.onclick = async () => {
+      const i = +b.dataset.phai, s = plan.slides[i], d = s.bg || (s.photo && s.photo.title); if (!d) return;
+      b.disabled = true; b.textContent = "🎨 …";
+      try { const ph = await aiBg(d, !!plan.short, true); plan.slides.forEach(x => { if (x.photo && s.photo && x.photo.ck === s.photo.ck) x.photo = ph; }); s.photo = ph; refreshPhotoRows(); }
+      catch (e) { toast("AI scene nahi bana — Google ki image limit? 📷 Apni photo laga sakte ho"); b.disabled = false; b.textContent = "🎨 Dobara"; }
     });
     $$("[data-phdel]").forEach(b => b.onclick = () => { const s = plan.slides[+b.dataset.phdel]; s.photo = null; s.photoQ = ""; refreshPhotoRows(); });
     $$("[data-phown]").forEach(b => b.onclick = () => {
@@ -1598,14 +1645,77 @@ Vishay: ${topic}`;
   // add/refresh "Photo credits" at the end of the description (CC licenses need attribution)
   function credits() {
     const seen = new Set(), list = [];
-    plan.slides.forEach(s => { const p = s.photo; if (p && !p.own && !seen.has(p.page)) { seen.add(p.page); list.push(`• "${p.title}" — ${p.artist} (${p.license}), Wikimedia Commons: ${p.page}`); } });
+    const anyAi = plan.slides.some(s => s.photo && s.photo.ai);
+    plan.slides.forEach(s => { const p = s.photo; if (p && !p.own && !p.ai && !seen.has(p.page)) { seen.add(p.page); list.push(`• "${p.title}" — ${p.artist} (${p.license}), Wikimedia Commons: ${p.page}`); } });
     const d = $("#vd"); const base = (d ? d.value : plan.description || "").replace(/\n*📷 Photo credits:[\s\S]*$/, "");
-    plan.description = base + (list.length ? "\n\n📷 Photo credits:\n" + list.join("\n") : "");
+    plan.description = base + (list.length || anyAi ? "\n\n📷 Photo credits:\n" + list.concat(anyAi ? ["• Background scenes: AI generated (Google Gemini)"] : []).join("\n") : "");
     if (d) d.value = plan.description;
   }
+  // 🎨 owner: background must match the script and look like popular cartoon Shorts → Google AI draws each place (Gemini image).
+  // Falls back to Wikimedia photos when the key has no image model / no free image quota.
+  let imgModelList = null, aiBgOffUntil = 0;
+  async function gReq(method, url, body) {
+    const hd = { "Content-Type": "application/json", "x-goog-api-key": S.get("key", "") };
+    try { const res = await fetch(url, { method, headers: hd, body: body ? JSON.stringify(body) : undefined }); return { status: res.status, text: await res.text() }; }
+    catch (e) { if (!IS_APP) throw e; const r = await nativeCall("http", method, url, JSON.stringify(hd), body ? JSON.stringify(body) : ""); return { status: r.status, text: r.text }; }
+  }
+  async function imageModels() {
+    if (imgModelList) return imgModelList;
+    let names = [];
+    try {
+      const r = await gReq("GET", "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200");
+      if (r.status === 200) names = (JSON.parse(r.text).models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, "")).filter(n => /gemini.*image/i.test(n) && !/imagen/i.test(n));
+    } catch (e) { /* use defaults */ }
+    const ver = n => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+    names.sort((a, b) => (/flash/.test(b) - /flash/.test(a)) || (ver(b) - ver(a)) || (/preview/.test(a) - /preview/.test(b)));
+    if (!names.length) names = ["gemini-2.5-flash-image", "gemini-2.5-flash-image-preview", "gemini-2.0-flash-preview-image-generation"];
+    const ok = S.get("imgModel", ""); if (ok && names.includes(ok)) names = [ok].concat(names.filter(n => n !== ok));
+    return (imgModelList = names);
+  }
+  const b64Blob = (b64, mt) => { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: mt || "image/png" }); };
+  async function aiBg(desc, vertical, fresh) {
+    if (Date.now() < aiBgOffUntil) throw new Error("off");
+    const ratio = vertical ? "9:16" : "16:9", ck = "bg|" + ratio + "|" + desc;
+    if (!fresh) { const c = await idb.get(ck); if (c && c.v && c.v.b) { const url = URL.createObjectURL(new Blob([c.v.b], { type: c.v.t || "image/png" })); if (await loadImg(url)) return { url, ai: true, ck, title: desc }; } }
+    const prompt = `${desc}. Bright, colourful, detailed background scene for a Hindi 2D cartoon short — realistic-illustration style, warm natural light, clear empty space in the lower middle for cartoon characters to stand. No people, no animals in front, no text, no letters, no watermark.${fresh ? " Variation " + Date.now() % 97 : ""}`;
+    let lastStatus = 0;
+    for (const m of await imageModels()) {
+      for (const cfg of [{ responseModalities: ["IMAGE"], imageConfig: { aspectRatio: ratio } }, { responseModalities: ["TEXT", "IMAGE"] }]) {
+        let r; try { r = await gReq("POST", "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: cfg }); } catch (e) { throw new Error("net"); }
+        lastStatus = r.status;
+        if (r.status === 200) {
+          const part = ((((JSON.parse(r.text).candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData || p.inline_data), d = part && (part.inlineData || part.inline_data);
+          if (!d) break; // no picture (safety): try the next model
+          S.set("imgModel", m);
+          const blob = b64Blob(d.data, d.mimeType || d.mime_type), buf = await blob.arrayBuffer();
+          idb.put(ck, { b: buf, t: blob.type });
+          const url = URL.createObjectURL(blob); if (await loadImg(url)) return { url, ai: true, ck, title: desc };
+          break;
+        }
+        if (r.status === 400) continue; // this model wants the other config
+        break; // 404/403/429…: next model
+      }
+    }
+    if (lastStatus === 429 || lastStatus === 403) aiBgOffUntil = Date.now() + 30 * 60e3; // no free image quota now: use photos for a while
+    throw new Error("AI background: " + lastStatus);
+  }
+  // blob links die when the app restarts: rebuild AI backgrounds from the saved copy
+  async function aiBgReload(ph) { try { const c = await idb.get(ph.ck); if (c && c.v && c.v.b) { ph.url = URL.createObjectURL(new Blob([c.v.b], { type: c.v.t || "image/png" })); await loadImg(ph.url); } } catch (e) { /* photo search will run again */ } }
   async function findPhotos(manual) {
+    // 1) AI-drawn place for each scene of a cartoon (same "bg" text = same picture)
+    if (plan.style === "cartoon" && Date.now() >= aiBgOffUntil) {
+      const bgs = [...new Set(plan.slides.map(s => s.bg).filter(Boolean))].slice(0, 8), out0 = $("#vmsg");
+      for (let k = 0; k < bgs.length && Date.now() >= aiBgOffUntil; k++) {
+        if (plan.slides.every(s => s.bg !== bgs[k] || (s.photo && (s.photo.own || s.photo.ai)))) continue;
+        if (out0) out0.innerHTML = `<span class="dots"><i></i><i></i><i></i></span> 🎨 Scene ban raha hai ${k + 1}/${bgs.length} (${esc(bgs[k].slice(0, 40))})`;
+        try { const ph = await aiBg(bgs[k], !!plan.short); plan.slides.forEach(s => { if (s.bg === bgs[k] && !(s.photo && s.photo.own)) s.photo = ph; }); }
+        catch (e) { if (k === 0) break; } // first one failed → no image model/quota: photos for all
+      }
+    }
     if (plan.style === "cartoon") plan.slides.forEach(s => { if (!s.photoQ) s.photoQ = SCENE_PHOTO[s.scene || ""] || "Indian street"; }); // a real place behind every scene
-    const qs = [...new Set(plan.slides.map(s => s.photoQ).filter(Boolean))].slice(0, 12);
+    const aiN = new Set(plan.slides.filter(s => s.photo && s.photo.ai).map(s => s.photo.ck)).size;
+    const qs = [...new Set(plan.slides.filter(s => !(s.photo && (s.photo.ai || s.photo.own))).map(s => s.photoQ).filter(Boolean))].slice(0, 12);
+    if (!qs.length && aiN) { const o = $("#vmsg"); if (o) o.textContent = `✅ ${aiN} scene AI ne banaye — pasand na aaye to line ke neeche 🎨 Dobara`; refreshPhotoRows(); return; }
     const out = $("#vmsg");
     if (!qs.length) { if (manual) toast("Script mein photo ke liye koi cheez nahi mili — 📷 Apni photo laga sakte ho"); return; }
     let got = 0, failed = 0;
@@ -1623,10 +1733,10 @@ Vishay: ${topic}`;
           while (set.i < set.list.length && !(await loadImg(set.list[set.i].url))) set.i++;
           c = set.list[set.i]; if (c) { sets[q] = set; break; }
         }
-        if (c) { got++; plan.slides.forEach(s => { if (s.photoQ === q && !(s.photo && s.photo.own)) s.photo = c; }); } else if (errs) failed++;
+        if (c) { got++; plan.slides.forEach(s => { if (s.photoQ === q && !(s.photo && (s.photo.own || s.photo.ai))) s.photo = c; }); } else if (errs) failed++;
       } catch (e) { failed++; }
     }
-    if (out) out.textContent = got ? `✅ ${got} photo mili — har line ke neeche dekho, pasand na aaye to 🔄 Doosri ya 📷 Apni` : failed ? "⚠️ Photo nahi mil payi (internet?) — 📷 Apni photo laga sakte ho" : "Is topic ki free photo nahi mili — 📷 Apni photo laga sakte ho";
+    if (out) out.textContent = got || aiN ? `✅ ${aiN ? aiN + " scene AI ne banaye, " : ""}${got} photo mili — har line ke neeche dekho, pasand na aaye to 🔄 Doosri ya 📷 Apni` : failed ? "⚠️ Photo nahi mil payi (internet?) — 📷 Apni photo laga sakte ho" : "Is topic ki free photo nahi mili — 📷 Apni photo laga sakte ho";
     refreshPhotoRows();
   }
   function photoAt(idx) {
@@ -1783,8 +1893,7 @@ Vishay: ${topic}`;
     const board = ph || moving || LABEL_SCENES.has(sid) || slotsOf(plan).length > 2 ? label : boardBig; // 3-4 people: the big board would hide the middle one
     const names = (plan && plan.names) || (GL() ? { A: "Leo", B: "Priya" } : { A: "Pappu", B: "Chacha" });
     const who = kind === "slide" ? s.who : null;
-    if (kind === "slide") { if (!moving && idx !== 0) board(ctx, w, h, s.heading, s.emoji, sc, F); } // line 1: the hook banner takes the top
-    else board(ctx, w, h, kind === "title" ? (plan && plan.title) || s : (EN() ? "Thanks for watching 🙏  Like • Subscribe" : "धन्यवाद 🙏  Like • Subscribe"), "", sc, F);
+    if (kind !== "slide") board(ctx, w, h, kind === "title" ? (plan && plan.title) || s : (EN() ? "Thanks for watching 🙏  Like • Subscribe" : "धन्यवाद 🙏  Like • Subscribe"), "", sc, F);
     const TL = moving ? travelLayout(sid, w, h, sc, v, fyM, tsec) : null;
     // who is on screen: everyone in the episode (2-4); on a bike/car only the speaker and the one they talk to
     const SL = slotsOf(plan), sIdx = kind === "slide" ? idx : 0, slides = (plan && plan.slides) || [];
@@ -1796,18 +1905,25 @@ Vishay: ${topic}`;
       return SL.find(x => x !== who);
     })();
     const vis = TL && SL.length > 2 ? (isSp(who) ? SL.filter(k => k === who || k === talkTo) : SL.slice(0, 2)) : SL;
-    const nV = vis.length, XS = v ? { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] } : { 2: [0.16, 0.84], 3: [0.16, 0.5, 0.84], 4: [0.13, 0.38, 0.62, 0.87] };
-    const CS = v ? { 2: 1.15, 3: 0.95, 4: 0.74 } : { 2: 1.25, 3: 1.05, 4: 0.84 };
+    // full-body characters standing on the ground of the scene (flat look); size by how many are on screen
+    const nV = vis.length, XS = v ? { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] } : { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] };
+    const FR = v ? { 2: 0.5, 3: 0.39, 4: 0.3 } : { 2: 0.6, 3: 0.56, 4: 0.5 }, gy = h * (v ? 0.9 : 0.93);
     const TLK = {}; vis.forEach((k, i) => { TLK[k] = i === 0 ? "A" : "B"; });
-    const cs = TL ? TL.cs : (CS[nV] || 1.25) * sc, cy0 = v ? h - 30 * sc : h - 10 * sc;
+    const cs = TL ? TL.cs : (FR[nV] || FR[2]) * h / 450, cy0 = gy - 136 * cs;
     const pos = {}; vis.forEach((k, i) => { pos[k] = TL ? { x: TL[TLK[k]].x, y: TL[TLK[k]].cy } : { x: w * (XS[nV] || XS[2])[i], y: cy0 }; });
+    // sitting lasts until that character stands/walks again; a "walk" line walks in from the side
+    const seated = {}; vis.forEach(k => { let st = false; for (let i = 0; i <= Math.min(sIdx, slides.length - 1); i++) { const x = slides[i]; if (x && x.who === k && x.action) { if (x.action === "sit") st = true; else if (/^(stand|walk|jump|dance)$/.test(x.action)) st = false; } } seated[k] = kind === "slide" && st; });
+    const walking = kind === "slide" && !TL && s && s.action === "walk" && pos[who] && prog < 0.5;
+    if (walking) { pos[who] = { x: pos[who].x + (1 - prog / 0.5) * (pos[who].x < w / 2 ? -1 : 1) * w * 0.2, y: pos[who].y }; seated[who] = false; }
     const faceOf = k => { const tx = k === who ? (pos[talkTo] || {}).x : (pos[who] || {}).x; if (tx == null) return pos[k].x < w / 2 ? 1 : -1; return tx >= pos[k].x ? 1 : -1; };
     const SUBC = { A: "#ffd166", B: "#8fe3ff", C: "#ffafcc", D: "#95d5b2", N: "#ffe8a3" };
     const bl = k => (tsec + k) % 3.9 < 0.13;
     const end = kind === "end";
     const mood = kind === "slide" ? (s.mood || "") : "";
+    const ACT_EMO = { angry: "angry", cry: "sad", scared: "sad", laugh: "happy", dance: "happy", jump: "happy" };
     const emoOf = k => {
       const sp = who === k;
+      if (sp && kind === "slide" && ACT_EMO[s.action]) return ACT_EMO[s.action];
       if (mood === "funny") return sp ? (prog > 0.8 ? "happy" : "") : (prog > 0.35 ? "happy" : "");
       if (mood === "daant") return sp ? "angry" : "sad";
       if (mood === "serious") return "serious";
@@ -1828,6 +1944,7 @@ Vishay: ${topic}`;
       }
       P.dress = dressOf(k);
       P = smoothPose(k, P, tsec || 0);
+      if (!TL) { if (walking && k === who) P.legs = { mode: "walk", ph: tsec * 6.5 }; else if (seated[k]) P.sit = 1; else P.stand = 1; }
       if (sid === "bike") P.helmet = 1;
       if (TL) {
         const tk = TLK[k] || k;
@@ -1845,6 +1962,7 @@ Vishay: ${topic}`;
     const zoom = 1 + (nV > 2 ? 0.04 : 0.12) * cm.z; // 3-4 people: barely zoom, so nobody at the edge is cut off
     ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = Math.max(...vis.map(k => pos[k].y)); ctx.translate(fx, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
     if (TL && TL.back) TL.back(ctx);
+    if (!TL) vis.forEach(k => { const g2 = ctx.createRadialGradient(pos[k].x, gy, 2, pos[k].x, gy, 110 * cs); g2.addColorStop(0, "rgba(0,0,0,.32)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(pos[k].x, gy, 110 * cs, 20 * cs, 0, 0, 7); ctx.fill(); }); // shadow on the ground
     const emo = {}; vis.forEach(k => { emo[k] = emoOf(k); });
     const drawK = (k, i) => { const f = faceOf(k); drawChar(ctx, pos[k].x, pos[k].y, cs, k, who === k ? mouth : 0, bl(i * 1.7), who === k || (end && Math.sin(tsec * 6 + i) > 0), tsec, f, emo[k], gOf(k, f)); };
     const order = vis.map((k, i) => [k, i]);
@@ -1859,14 +1977,29 @@ Vishay: ${topic}`;
     // name tags
     ctx.font = `bold ${22 * sc}px ${F}`; ctx.textAlign = "center";
     vis.map(k => [pos[k].x, names[k] || k, k]).forEach(([x, n, k]) => {
-      const tw = ctx.measureText(n).width + 24 * sc, ty = pos[k].y - 340 * cs;
+      const tw = ctx.measureText(n).width + 24 * sc, ty = pos[k].y + (seated[k] ? 46 * cs : 0) - 340 * cs;
       ctx.fillStyle = who === k ? "#ffd166" : "rgba(255,255,255,.85)"; rr(ctx, x - tw / 2, ty - 24 * sc, tw, 34 * sc, 12 * sc); ctx.fill();
       ctx.fillStyle = "#2b2420"; ctx.fillText(n, x, ty);
     });
-    if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.17) : v ? h * 0.48 : nV > 2 ? h * 0.3 : h * 0.5, SUBC[who] || "#8fe3ff"); // 3-4 on screen: caption above the middle one's head
-    if (kind === "slide" && idx === 0) hookBanner(ctx, w, h, (plan && (plan.thumbnail_text || plan.title)) || "", prog, sc, F, v, TL ? h * 0.9 : 0); // travel: subtitle is at the top, so the banner goes on the road
+    if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.2) : v ? h * 0.3 : h * 0.22, SUBC[who] || "#8fe3ff"); // caption between the title bar and the heads
+    if (kind === "slide") titleBar(ctx, w, h, (plan && (plan.thumbnail_text || plan.title)) || "", sc, F, v, idx === 0 ? prog : 1); // fixed title on top for the whole video; pops in on line 1 (hook)
     if (kind === "slide") { ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, h - 8 * sc, w, 8 * sc); ctx.fillStyle = "#e07a2e"; ctx.fillRect(0, h - 8 * sc, w * ((idx + prog) / total), 8 * sc); }
     overlay(ctx, w, h, channel, sc, F, !ph && CAT() !== "how");
+  }
+  // 🏷️ fixed black title bar at the top (like popular Hindi cartoon Shorts); pops in on the first line = the hook
+  function titleBar(ctx, w, h, text, sc, F, v, prog) {
+    text = String(text || "").trim(); if (!text) return;
+    if (plan && plan.gang && !plan.kahani && !/[😂🤣]/u.test(text)) text += " 😂😂";
+    const pop = 1 + 0.22 * Math.max(0, 1 - prog * 5) * Math.sin(Math.min(1, prog * 5) * Math.PI);
+    let fs = (v ? 56 : 44) * sc; ctx.font = `900 ${fs}px ${F}`;
+    const maxW = w * 0.84; let lines = [text];
+    if (ctx.measureText(text).width > maxW) { const ws = text.split(/\s+/), half = Math.ceil(ws.length / 2); lines = [ws.slice(0, half).join(" "), ws.slice(half).join(" ")].filter(Boolean); }
+    while (Math.max(...lines.map(l => ctx.measureText(l).width)) > maxW && fs > 22 * sc) { fs -= 2 * sc; ctx.font = `900 ${fs}px ${F}`; }
+    const tw = Math.max(...lines.map(l => ctx.measureText(l).width)), lh = fs * 1.25, bh = lines.length * lh + fs * 0.55, y = v ? h * 0.075 : h * 0.045;
+    ctx.save(); ctx.translate(w / 2, y + bh / 2); ctx.scale(pop, pop);
+    ctx.fillStyle = "rgba(0,0,0,.92)"; rr(ctx, -tw / 2 - 30 * sc, -bh / 2, tw + 60 * sc, bh, 14 * sc); ctx.fill();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; lines.forEach((l, i) => ctx.fillText(l, 0, -bh / 2 + fs * 0.3 + lh * (i + 0.78)));
+    ctx.restore();
   }
   // ⚡ hook: big punchy banner that pops in over the first line (the first 2 seconds decide if people stay)
   function hookBanner(ctx, w, h, text, prog, sc, F, v, yAt) {
