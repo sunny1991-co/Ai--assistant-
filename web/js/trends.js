@@ -256,6 +256,16 @@ const Trends = (() => {
     return top;
   }
 
+  // 💬 most-liked comments of a video: shows which moments made people laugh (comments may be off → [])
+  async function topComments(id, n) {
+    const yk = S.get("ytKey", ""); if (!yk) return [];
+    try {
+      const r = await fetchJson("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&order=relevance&textFormat=plainText&maxResults=40&videoId=" + encodeURIComponent(id) + "&key=" + yk);
+      return (r.items || []).map(x => { const c = x.snippet.topLevelComment.snippet; return { t: String(c.textDisplay || "").replace(/\s+/g, " ").slice(0, 160), likes: +(c.likeCount || 0) }; })
+        .filter(c => c.t).sort((a, b) => b.likes - a.likes).slice(0, n || 15);
+    } catch (e) { return []; }
+  }
+
   // draws the panel inside the Global channel screen; onPick(topic) fills the video maker
   function abroadPanel(el, onPick) {
     const draw = snap => {
@@ -285,5 +295,5 @@ const Trends = (() => {
   // weekly reminder on the chat home
   function due() { const t = S.get("trendLastRun", 0); return t && Date.now() - t > 7 * 86400000; }
 
-  return { render, due, abroadPanel, abroad, indiaToday, hitCartoons };
+  return { render, due, abroadPanel, abroad, indiaToday, hitCartoons, topComments };
 })();

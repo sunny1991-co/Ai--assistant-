@@ -335,9 +335,10 @@ Vishay: ${topic}`;
         <p class="muted small">Chalti hui YouTube video ka link daalo. AI use dekh kar sirf uske achhe pal ke <b>idea</b> nikaalega (unke dialogue/chutkule nahi). Aap chuno kaunse idea lene hain → Mohalla gang ki apni nayi script banegi → aakhir mein milaan hoga ki koi line unki jaisi na ho.</p>
         <div class="row" style="align-items:flex-end"><label class="field" style="flex:1">Video ka link<input id="vrefu" placeholder="https://youtube.com/shorts/…"></label><button class="btn" id="vrefgo">🔍 Video dekho</button></div>
         <div id="vrefout" class="small"></div></div>
+      <div class="card" id="vcomedy"></div>
       <div class="card" id="vauto"></div>
       <div id="vedit"></div></div>`;
-    $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule(); bindRef();
+    $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule(); bindRef(); drawComedy();
     if ($("#vmine")) $("#vmine").onclick = myVideos;
     const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); if (/^gang/.test($("#vstyle").value) && $("#vtone")) $("#vtone").value = "mazedaar"; }; sn(); // gang = comedy by default
@@ -591,6 +592,7 @@ Vishay: ${topic}`;
       const reqContents = [{ role: "user", parts: [{ text: isG ? GANG_P() : isK ? (g ? KAHANI_G() : KAHANI()) : g && style === "slides" ? DOC_EN() : g ? globalPrompt(topic + GEN, nA, nB, cat, fmt, nl, FUN_EN, STD_EN) : (style === "cartoon" ? CARTOON : DOC_HI) + LANG }] }];
       if (style === "cartoon" || isK || isG) reqContents[0].parts[0].text += g ? G_LIKE + KEEP_EN : KEEP_HI;
       reqContents[0].parts[0].text += FACTS;
+      if (!g && (style === "cartoon" || isK || isG)) reqContents[0].parts[0].text += comedyTrendText(); // 😂 what kind of jokes work this week
       if (autoHint) reqContents[0].parts[0].text += autoHint;
       const SYS = g ? "You are a top YouTube script writer for animated explainer videos. You return only valid JSON." : "Tum ek YouTube script writer ho. Sirf valid JSON lautate ho.";
       const r = await G.ask(reqContents, { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
@@ -635,7 +637,7 @@ Vishay: ${topic}`;
             `5) Mazaak ke liye: galatfehmi, teen ka niyam, callback (shuru ki baat ant mein palat kar), kirdaar ki aadat. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar ya viklangta par kabhi nahi; peedit ki takleef par nahi.\n` +
             `6) Ant: ek chhoti yaad rehne wali one-liner (jo log comment mein likhein) + darshakon se sawaal.\n`) +
             `7) title aur thumbnail_text bhi aur khinchne wale banao (sach rahe, clickbait jhooth nahi).\n` +
-            `Bhasha ka level original jaisa (gaali ho to utni hi, zyada nahi). Disclaimer line nahi.\n` +
+            `Bhasha ka level original jaisa (gaali ho to utni hi, zyada nahi). Disclaimer line nahi.\n` + (comic ? comedyTrendText() + "\n" : "") +
             `NIYAM: wahi JSON format aur har line ki wahi keys (who, text, key, emoji, mood, scene, photo, bg, action, dress/dressA/dressB jo ho) — "who" bilkul wahi naam/akshar; lines utni hi ya zyada, kam nahi. Sirf JSON lautao:\n` + src;
           const r4 = await G.ask([{ role: "user", parts: [{ text: PUNCH }] }], { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
           const p4 = readScript(r4.text);
@@ -2309,6 +2311,64 @@ Vishay: ${topic}`;
     bad = copiedLines();
     say(bad.length ? `⚠️ ${bad.length} line ab bhi unki jaisi lag rahi hai (line ${bad.map(i => i + 1).join(", ")}) — editor mein apne shabdon mein badal do.` : "✅ Milaan ho gaya: milti-julti lines nayi likh di gayi — ab script poori apni hai.");
   }
+  // 😂 Trending Mazaak Memory (owner): learn WHAT KIND of jokes are working in hit cartoon Shorts right now
+  // (technique, situation, title pattern, length, where people laughed — from the video + its top comments).
+  // Only the kind of humour is kept, never anyone's lines. Every comedy script gets this week's report.
+  const COMEDY_T = ["ulta jawab", "atishyokti", "galatfehmi", "teen ka niyam", "callback", "kirdaar ki aadat", "shabdon ka khel", "twist", "relatable situation", "slapstick"];
+  const comedyMem = () => { const m = S.get("vComedyMem", { items: [] }); m.items = (m.items || []).filter(x => Date.now() - x.at < 14 * 864e5); return m; };
+  async function comedyLearn(say, n) {
+    if (typeof Trends === "undefined" || !Trends.hitCartoons) throw new Error("App update karo");
+    const list = await Trends.hitCartoons(say), mem = comedyMem(), seen = new Set(mem.items.map(x => x.id));
+    const todo = list.filter(v => !seen.has(v.id)).slice(0, n || 4); let got = 0;
+    for (let k = 0; k < todo.length; k++) {
+      const v = todo[k]; say && say(`😂 Mazaak seekh raha hoon ${k + 1}/${todo.length}: ${esc(v.title.slice(0, 45))}…`);
+      const cm = await Trends.topComments(v.id, 15);
+      try {
+        const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: v.url } }, { text: "Ye ek chalti hui Hindi cartoon comedy Short hai" + (cm.length ? " — neeche iske sabse zyada like wale comments bhi hain (unse samjho log kis pal pe hase):\n" + cm.map(c => `(${c.likes}👍) ${c.t}`).join("\n") : ".") +
+          `\n\nHamein iski COPY nahi karni — sirf ye samajhna hai ki IS TARAH ka kaun sa mazaak chal raha hai. Sirf JSON do:\n{"techniques":["(isme use hue mazaak ke tareeke — sirf is list se: ${COMEDY_T.join(" | ")})"],"themes":["(2-4 shabd: kis baat/haalat par mazaak, jaise 'exam result', 'sardi mein nahana', 'shaadi ke rishtedaar')"],"title_pattern":"(title ka saancha, naam/shabd hata kar, jaise '___ wale log 😂')","length_sec":(lagbhag second),"characters":(kitne kirdaar),"laugh_points":["(comments/video se: log kis TARAH ke pal pe sabse zyada hase — apne shabdon mein, unki line nahi)"]}` }] }],
+          { system: "Tum ek comedy analyst ho. Sirf mazaak ka tareeka samjhaate ho, kisi ki line copy nahi karte. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {} });
+        const t = String(r.text || ""), a = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+        mem.items.push({ id: v.id, at: Date.now(), perDay: v.perDay, techniques: (a.techniques || []).map(x => String(x).toLowerCase().trim()).filter(x => COMEDY_T.includes(x)).slice(0, 5),
+          themes: (a.themes || []).map(x => String(x).trim()).filter(Boolean).slice(0, 4), title: String(a.title_pattern || "").slice(0, 60), len: +a.length_sec || 0, chars: +a.characters || 0,
+          laughs: (a.laugh_points || []).map(String).filter(Boolean).slice(0, 3) });
+        got++;
+      } catch (e) { /* this one could not be watched: skip */ }
+    }
+    mem.items = mem.items.slice(-40); mem.at = Date.now(); S.set("vComedyMem", mem);
+    return got;
+  }
+  // this week's comedy report (weighted by how fast each video grows)
+  function comedyReport() {
+    const it = comedyMem().items; if (it.length < 2) return null;
+    const w = x => 1 + Math.log10(1 + (x.perDay || 0) / 1000), cnt = (key) => { const c = {}; it.forEach(x => (x[key] || []).forEach(v => { const k = String(v).toLowerCase(); c[k] = (c[k] || 0) + w(x); })); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    const tech = cnt("techniques"), tot = tech.reduce((a, [, v]) => a + v, 0) || 1, themes = cnt("themes").slice(0, 6);
+    const titles = Object.entries(it.reduce((c, x) => { if (x.title) c[x.title] = (c[x.title] || 0) + w(x); return c; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t);
+    const lens = it.map(x => x.len).filter(x => x > 0).sort((a, b) => a - b), chars = it.map(x => x.chars).filter(x => x > 0).sort((a, b) => a - b);
+    const mid = a => a.length ? a[Math.floor(a.length / 2)] : 0;
+    const laughs = [...new Set(it.slice().sort((a, b) => (b.perDay || 0) - (a.perDay || 0)).flatMap(x => x.laughs || []))].slice(0, 5);
+    return { n: it.length, at: comedyMem().at, tech: tech.slice(0, 5).map(([k, v]) => [k, Math.round(v / tot * 100)]), themes: themes.map(([k]) => k), titles, len: mid(lens), chars: mid(chars), laughs };
+  }
+  const comedyTrendText = () => { const r = comedyReport(); if (!r) return "";
+    return `\n\nIS HAFTE KAUNSA MAZAAK CHAL RAHA HAI (${r.n} asli chalti cartoon Shorts se seekha — inhi TAREEKON aur VISHAYON ki taraf jhuko, par kahani, shabd aur punchline bilkul apne; kisi video ki line nahi):\n` +
+      `- Mazaak ke tareeke: ${r.tech.map(([k, p]) => `${k} ${p}%`).join(", ")}\n- Garam vishay/haalat: ${r.themes.join(", ")}\n- Title ka saancha: ${r.titles.join(" | ")}\n` + (r.len ? `- Lambai lagbhag ${r.len} second, ${r.chars || 2} kirdaar\n` : "") + (r.laughs.length ? `- Log is tarah ke pal pe sabse zyada hase: ${r.laughs.join("; ")}\n` : ""); };
+  function drawComedy() {
+    const el = $("#vcomedy"); if (!el) return;
+    const r = comedyReport(), hasKey = !!S.get("ytKey", "");
+    el.innerHTML = `<h3 style="margin-top:0">😂 Is hafte kaunse mazaak chal rahe hain</h3>
+      ${r ? `<p class="small muted">${r.n} chalti cartoon Shorts se seekha · ${new Date(r.at).toLocaleString("en-IN")} — har comedy script isi se likhi jaati hai</p>
+        <div class="small"><b>Mazaak ke tareeke:</b>${r.tech.map(([k, p]) => `<div class="row" style="gap:6px;align-items:center"><span style="width:120px">${esc(k)}</span><span style="flex:1;background:rgba(127,127,127,.18);border-radius:6px;height:10px"><span style="display:block;height:10px;border-radius:6px;background:#e07a2e;width:${p}%"></span></span><span>${p}%</span></div>`).join("")}</div>
+        <p class="small"><b>Garam vishay:</b> ${r.themes.map(t => `<span class="tg" style="display:inline-block;margin:2px">${esc(t)}</span>`).join("")}</p>
+        <p class="small"><b>Title ka saancha:</b> ${r.titles.map(esc).join(" · ") || "-"}${r.len ? `<br><b>Lambai:</b> ~${r.len} sec · ${r.chars || 2} kirdaar` : ""}</p>
+        ${r.laughs.length ? `<p class="small"><b>Log yahan hase:</b> ${r.laughs.map(esc).join(" · ")}</p>` : ""}` :
+        `<p class="small muted">Abhi report nahi hai. App chalti Hindi cartoon Shorts dekh kar (aur unke top comments padh kar) seekhega ki kis tarah ka mazaak chal raha hai — sirf tareeka, kisi ki line nahi.${hasKey ? "" : " <b>Iske liye 📊 Mera channel mein free YouTube key lagao.</b>"}</p>`}
+      <button class="btn" id="vcomlearn" ${hasKey ? "" : "disabled"}>🔄 Abhi seekho (4 chalti videos, ~5 minute)</button> <span class="small" id="vcommsg"></span>
+      <p class="muted small">Aaj ki Video chalu ho to roz apne aap 3 nayi videos se seekhta hai.</p>`;
+    const b = $("#vcomlearn"); if (b) b.onclick = async () => {
+      b.disabled = true; const m = $("#vcommsg"), say = t => { m.innerHTML = t; };
+      try { const n = await comedyLearn(say, 4); say(n ? `✅ ${n} nayi video se seekha` : "Koi nayi video nahi mili (sab pehle dekh li)"); drawComedy(); }
+      catch (e) { say("❌ " + esc(e.message || "Nahi ho paya")); b.disabled = false; }
+    };
+  }
   // AI watches the video → ideas only (+ their lines for the copy check)
   async function refAnalyze(url, say) {
     const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: url } }, { text: "Ye YouTube video dhyaan se poori dekho. Hamein ISKI COPY NAHI karni — sirf samajhna hai ki ye kyun chal rahi hai, taaki hum apne kirdaaron (Mohalla gang) ke saath apni bilkul nayi video bana sakein.\n" +
@@ -2407,6 +2467,8 @@ Vishay: ${topic}`;
     if (IS_APP) window.Native.keepScreenOn(true);
     try {
       const g = mode === "g", key = g ? "trend.abroad" : "trend.india";
+      // 😂 Hindi: refresh "what jokes work this week" once a day (needs the YouTube key)
+      if (!g && S.get("ytKey", "") && Date.now() - (comedyMem().at || 0) > 20 * 3600e3) { try { await comedyLearn(t => say(t), 3); } catch (e) { /* carry on with the old report */ } }
       // 🎯 Hindi: learn from a cartoon Short that is doing well right now (ideas only, clean-room) — needs the YouTube key
       let hitA = null;
       if (!g && autoCfg().hit !== false && S.get("ytKey", "") && typeof Trends !== "undefined" && Trends.hitCartoons) {
