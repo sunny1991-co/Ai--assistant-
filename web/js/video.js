@@ -2324,7 +2324,7 @@ Vishay: ${topic}`;
       const v = todo[k]; say && say(`😂 Mazaak seekh raha hoon ${k + 1}/${todo.length}: ${esc(v.title.slice(0, 45))}…`);
       const cm = await Trends.topComments(v.id, 15);
       try {
-        const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: v.url } }, { text: "Ye ek chalti hui Hindi cartoon comedy Short hai" + (cm.length ? " — neeche iske sabse zyada like wale comments bhi hain (unse samjho log kis pal pe hase):\n" + cm.map(c => `(${c.likes}👍) ${c.t}`).join("\n") : ".") +
+        const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: v.url } }, { text: "Ye ek chalti hui Hindi Short hai (cartoon ya asli log — koi bhi)" + (cm.length ? " — neeche iske sabse zyada like wale comments bhi hain (unse samjho log kis pal pe hase):\n" + cm.map(c => `(${c.likes}👍) ${c.t}`).join("\n") : ".") +
           `\n\nHamein iski COPY nahi karni — sirf ye samajhna hai ki IS TARAH ka kaun sa mazaak chal raha hai. Sirf JSON do:\n{"techniques":["(isme use hue mazaak ke tareeke — sirf is list se: ${COMEDY_T.join(" | ")})"],"themes":["(2-4 shabd: kis baat/haalat par mazaak, jaise 'exam result', 'sardi mein nahana', 'shaadi ke rishtedaar')"],"title_pattern":"(title ka saancha, naam/shabd hata kar, jaise '___ wale log 😂')","length_sec":(lagbhag second),"characters":(kitne kirdaar),"laugh_points":["(comments/video se: log kis TARAH ke pal pe sabse zyada hase — apne shabdon mein, unki line nahi)"]}` }] }],
           { system: "Tum ek comedy analyst ho. Sirf mazaak ka tareeka samjhaate ho, kisi ki line copy nahi karte. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {} });
         const t = String(r.text || ""), a = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
@@ -2349,18 +2349,18 @@ Vishay: ${topic}`;
     return { n: it.length, at: comedyMem().at, tech: tech.slice(0, 5).map(([k, v]) => [k, Math.round(v / tot * 100)]), themes: themes.map(([k]) => k), titles, len: mid(lens), chars: mid(chars), laughs };
   }
   const comedyTrendText = () => { const r = comedyReport(); if (!r) return "";
-    return `\n\nIS HAFTE KAUNSA MAZAAK CHAL RAHA HAI (${r.n} asli chalti cartoon Shorts se seekha — inhi TAREEKON aur VISHAYON ki taraf jhuko, par kahani, shabd aur punchline bilkul apne; kisi video ki line nahi):\n` +
+    return `\n\nIS HAFTE KAUNSA MAZAAK CHAL RAHA HAI (${r.n} asli chalti Hindi Shorts se seekha — hum inhe cartoon mein apne andaaz se banate hain — inhi TAREEKON aur VISHAYON ki taraf jhuko, par kahani, shabd aur punchline bilkul apne; kisi video ki line nahi):\n` +
       `- Mazaak ke tareeke: ${r.tech.map(([k, p]) => `${k} ${p}%`).join(", ")}\n- Garam vishay/haalat: ${r.themes.join(", ")}\n- Title ka saancha: ${r.titles.join(" | ")}\n` + (r.len ? `- Lambai lagbhag ${r.len} second, ${r.chars || 2} kirdaar\n` : "") + (r.laughs.length ? `- Log is tarah ke pal pe sabse zyada hase: ${r.laughs.join("; ")}\n` : ""); };
   function drawComedy() {
     const el = $("#vcomedy"); if (!el) return;
     const r = comedyReport(), hasKey = !!S.get("ytKey", "");
     el.innerHTML = `<h3 style="margin-top:0">😂 Is hafte kaunse mazaak chal rahe hain</h3>
-      ${r ? `<p class="small muted">${r.n} chalti cartoon Shorts se seekha · ${new Date(r.at).toLocaleString("en-IN")} — har comedy script isi se likhi jaati hai</p>
+      ${r ? `<p class="small muted">${r.n} chalti Hindi Shorts se seekha · ${new Date(r.at).toLocaleString("en-IN")} — har comedy script isi se likhi jaati hai</p>
         <div class="small"><b>Mazaak ke tareeke:</b>${r.tech.map(([k, p]) => `<div class="row" style="gap:6px;align-items:center"><span style="width:120px">${esc(k)}</span><span style="flex:1;background:rgba(127,127,127,.18);border-radius:6px;height:10px"><span style="display:block;height:10px;border-radius:6px;background:#e07a2e;width:${p}%"></span></span><span>${p}%</span></div>`).join("")}</div>
         <p class="small"><b>Garam vishay:</b> ${r.themes.map(t => `<span class="tg" style="display:inline-block;margin:2px">${esc(t)}</span>`).join("")}</p>
         <p class="small"><b>Title ka saancha:</b> ${r.titles.map(esc).join(" · ") || "-"}${r.len ? `<br><b>Lambai:</b> ~${r.len} sec · ${r.chars || 2} kirdaar` : ""}</p>
         ${r.laughs.length ? `<p class="small"><b>Log yahan hase:</b> ${r.laughs.map(esc).join(" · ")}</p>` : ""}` :
-        `<p class="small muted">Abhi report nahi hai. App chalti Hindi cartoon Shorts dekh kar (aur unke top comments padh kar) seekhega ki kis tarah ka mazaak chal raha hai — sirf tareeka, kisi ki line nahi.${hasKey ? "" : " <b>Iske liye 📊 Mera channel mein free YouTube key lagao.</b>"}</p>`}
+        `<p class="small muted">Abhi report nahi hai. App YouTube ki sabhi chalti Hindi Shorts (comedy, family, cartoon) dekh kar (aur unke top comments padh kar) seekhega ki kis tarah ka mazaak chal raha hai — sirf tareeka, kisi ki line nahi.${hasKey ? "" : " <b>Iske liye 📊 Mera channel mein free YouTube key lagao.</b>"}</p>`}
       <button class="btn" id="vcomlearn" ${hasKey ? "" : "disabled"}>🔄 Abhi seekho (4 chalti videos, ~5 minute)</button> <span class="small" id="vcommsg"></span>
       <p class="muted small">Aaj ki Video chalu ho to roz apne aap 3 nayi videos se seekhta hai.</p>`;
     const b = $("#vcomlearn"); if (b) b.onclick = async () => {
@@ -2426,7 +2426,7 @@ Vishay: ${topic}`;
       try { list = await Trends.hitCartoons(t => say(t), false); }
       catch (e) { say("❌ " + esc(e.message || "Videos nahi mili")); h.disabled = false; return; }
       h.disabled = false;
-      say(`<b>🔥 Pichhle 7 din ki sabse tez chalti Hindi cartoon Shorts:</b>
+      say(`<b>🔥 Abhi sabse tez chalti Hindi Shorts (comedy, family, cartoon — sab):</b>
         <button class="btn primary wide" id="vrefbest" style="margin:6px 0">⚡ Sabse achhi (nayi) se seedha script banao</button>
         ${list.map((v, k) => `<div class="list-item small" style="display:flex;gap:8px;align-items:center">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px">` : ""}<div style="flex:1"><b>${esc(v.title.slice(0, 70))}</b><br><span class="muted">${esc(v.channel)} · ${lakh(v.views)} views · ${lakh(v.perDay)}/din${isUsed(v.id) ? " · ✅ pehle li" : ""}</span></div><button class="btn" data-hit="${k}">🎯 Iske idea lo</button></div>`).join("")}
         <p class="muted small">Sirf in videos ka andaaz/idea liya jaayega — unke dialogue, awaaz ya clip nahi.</p>`);

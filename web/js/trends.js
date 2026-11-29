@@ -234,25 +234,34 @@ const Trends = (() => {
   const isoSec = d => { const m = String(d || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
   async function hitCartoons(say, fresh) {
     const yk = S.get("ytKey", ""); if (!yk) throw new Error("YouTube key chahiye — 📊 Mera channel mein free YouTube key lagao");
-    const old = S.get("trend.hitvid", null); if (!fresh && old && Date.now() - old.at < 12 * 3600e3 && (old.list || []).length) return old.list;
+    const old = S.get("trend.hitvid2", null); if (!fresh && old && Date.now() - old.at < 12 * 3600e3 && (old.list || []).length) return old.list;
     const base = "https://www.googleapis.com/youtube/v3/", after = new Date(Date.now() - 7 * 86400000).toISOString();
     const tr = S.get("trend.india", null), t0 = tr && ((tr.ideas || [])[0] || {}).topic;
-    const qs = ["hindi cartoon comedy", "funny cartoon hindi shorts", "desi cartoon comedy"].concat(t0 ? [t0 + " cartoon comedy"] : []);
+    // owner: not only cartoons — every Hindi Short that is doing well (comedy, family, desi, real people, cartoon)
+    const qs = ["hindi comedy shorts", "funny video hindi", "desi comedy", "hindi cartoon comedy", "family comedy hindi", "hindi funny reels"].concat(t0 ? [t0 + " funny"] : []);
     const ids = new Set();
     for (let k = 0; k < qs.length; k++) {
-      say && say(`🔥 YouTube par chalti cartoon videos dhundh raha hoon… ${k + 1}/${qs.length}`);
+      say && say(`🔥 YouTube par chalti Hindi Shorts dhundh raha hoon… ${k + 1}/${qs.length}`);
       try { const r = await fetchJson(base + "search?part=snippet&type=video&regionCode=IN&relevanceLanguage=hi&videoDuration=short&order=viewCount&maxResults=15&publishedAfter=" + after + "&q=" + encodeURIComponent(qs[k]) + "&key=" + yk); (r.items || []).forEach(x => x.id && x.id.videoId && ids.add(x.id.videoId)); }
       catch (e) { if (/40[03]/.test(String(e.message))) throw new Error("YouTube key ne mana kiya (" + e.message + ") — key ya aaj ki limit check karo"); }
     }
-    if (!ids.size) throw new Error("Koi video nahi mili — thodi der baad try karo");
-    const all = [...ids], list = [];
+    // plus YouTube's own "most popular in India" charts (Comedy, Entertainment, Film & Animation, People & Blogs) — Hindi ones only
+    const hindi = x => /[\u0900-\u097F]/.test((x.snippet.title || "") + (x.snippet.description || "").slice(0, 200)) || /^hi/i.test(x.snippet.defaultAudioLanguage || x.snippet.defaultLanguage || "");
+    const charted = [];
+    for (const cat of ["23", "24", "1", "22"]) {
+      try { const r = await fetchJson(base + "videos?part=snippet,statistics,contentDetails&chart=mostPopular&regionCode=IN&maxResults=50&videoCategoryId=" + cat + "&key=" + yk); (r.items || []).forEach(x => { if (hindi(x)) charted.push(x); }); } catch (e) { /* category not available */ }
+    }
+    if (!ids.size && !charted.length) throw new Error("Koi video nahi mili — thodi der baad try karo");
+    const all = [...ids].filter(id => !charted.some(x => x.id === id)), list = [];
+    const add = x => { const sec = isoSec(x.contentDetails && x.contentDetails.duration), days = Math.max(1, (Date.now() - new Date(x.snippet.publishedAt)) / 86400000), views = +(x.statistics.viewCount || 0);
+      if (sec && sec <= 180 && !list.some(y => y.id === x.id)) list.push({ id: x.id, url: "https://www.youtube.com/shorts/" + x.id, title: x.snippet.title, channel: x.snippet.channelTitle, views, perDay: Math.round(views / days), thumb: ((x.snippet.thumbnails || {}).medium || (x.snippet.thumbnails || {}).default || {}).url || "" }); };
+    charted.forEach(add);
     for (let i = 0; i < all.length; i += 50) {
       const v = await fetchJson(base + "videos?part=snippet,statistics,contentDetails&id=" + all.slice(i, i + 50).join(",") + "&key=" + yk);
-      (v.items || []).forEach(x => { const sec = isoSec(x.contentDetails && x.contentDetails.duration), days = Math.max(1, (Date.now() - new Date(x.snippet.publishedAt)) / 86400000), views = +(x.statistics.viewCount || 0);
-        if (sec && sec <= 180) list.push({ id: x.id, url: "https://www.youtube.com/shorts/" + x.id, title: x.snippet.title, channel: x.snippet.channelTitle, views, perDay: Math.round(views / days), thumb: ((x.snippet.thumbnails || {}).medium || (x.snippet.thumbnails || {}).default || {}).url || "" }); });
+      (v.items || []).forEach(add);
     }
     list.sort((a, b) => b.perDay - a.perDay);
-    const top = list.slice(0, 10); S.set("trend.hitvid", { at: Date.now(), list: top });
+    const top = list.slice(0, 15); S.set("trend.hitvid2", { at: Date.now(), list: top });
     return top;
   }
 
