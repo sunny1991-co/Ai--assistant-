@@ -13,7 +13,11 @@ const Video = (() => {
   const PHONE_OK = () => IS_APP && !!(window.Native && window.Native.speakToFileV);
   const engine = () => PHONE_OK() ? S.get(K("vEngine"), "ai") : "ai";
   const PITCH = [["1.25", "Patli / bachche jaisi"], ["1.12", "Thodi patli"], ["1.0", "Normal"], ["0.9", "Thodi bhaari"], ["0.8", "Bhaari / buzurg"]];
-  const DEF_PITCH = { A: mode === "g" ? "1.0" : "1.12", B: mode === "g" ? "1.12" : "0.8", N: "0.9" };
+  const DEF_PITCH = { A: mode === "g" ? "1.0" : "1.12", B: mode === "g" ? "1.12" : "0.8", C: "1.0", D: "0.9", N: "0.9" };
+  // speaking slots: A, B (every video) + C, D (Mohalla gang episodes with 3-4 characters)
+  const SLOTS = ["A", "B", "C", "D"];
+  const slotsOf = p => { const k = p && p.actors ? SLOTS.filter(x => p.actors[x]) : []; return k.length >= 2 ? k : ["A", "B"]; };
+  const slotOk = w => SLOTS.includes(w) || w === "N";
   const pvName = w => S.get(K("pv" + w), ""), pvPitch = w => S.get(K("pp" + w), DEF_PITCH[w]);
   let phoneList = null;
   async function phoneVoices() {
@@ -22,17 +26,18 @@ const Video = (() => {
     return phoneList;
   }
   async function phoneLine(ac, text, who) {
-    const w = who === "B" || who === "N" ? who : "A";
+    const w = slotOk(who) ? who : "A";
     const r = await nativeCall("speakToFileV", text || " ", EN() ? "en-US" : "hi-IN", S.get("voiceRate", 1), pvName(w), +pvPitch(w));
     if (r.error) throw new Error(r.error);
     const bin = atob(r.b64), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
     return ac.decodeAudioData(arr.buffer);
   }
-  const voiceOf = who => (who === "N" ? vN() : who === "B" ? vB() : vA());
+  const voiceOf = who => (who === "N" ? vN() : plan && plan.gang && plan.voices && plan.voices[who] ? plan.voices[who] : who === "B" ? vB() : vA());
+  const gangP = who => (!EN() && plan && plan.gang && plan.actors && GANG[plan.actors[who]] ? GANG[plan.actors[who]].p + " " : "");
   const CAT = () => (plan && plan.cat) || "";
   const voices = {}; // slide index -> {blob, dur} (owner's own recorded voice)
   const photos = {}; // slide index -> HTMLImageElement (owner's own photo)
-  const AI_VOICES = [["Charon", "👨 Aadmi — gambhir"], ["Puck", "👨 Aadmi — josh wala"], ["Orus", "👨 Aadmi — shaant"], ["Kore", "👩 Aurat — saaf"], ["Aoede", "👩 Aurat — garm"], ["Leda", "👩 Aurat — halki"]];
+  const AI_VOICES = [["Charon", "👨 Aadmi — gambhir"], ["Puck", "👨 Aadmi — josh wala"], ["Orus", "👨 Aadmi — shaant"], ["Fenrir", "👨 Aadmi — mast, josh wala"], ["Kore", "👩 Aurat — saaf"], ["Aoede", "👩 Aurat — garm"], ["Leda", "👩 Aurat — halki"]];
   const FEMALE = new Set(["Kore", "Aoede", "Leda", "Zephyr", "Callirrhoe", "Autonoe", "Despina", "Erinome", "Laomedeia", "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sulafat"]);
   const TTS_MODELS = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"];
 
@@ -77,7 +82,7 @@ const Video = (() => {
     const body = { contents: [{ role: "user", parts: [{ text: ((MOOD_TTS[EN() ? "en" : "hi"] || {})[mood] || "") + (who === "N" ? (EN() ? "Narrate like a warm, gripping storyteller of an animated short film — rich, calm voice, clear diction, small dramatic pauses, not robotic. Say this:\n" : "Ek kahani sunane wale (daastango) ki tarah bolo — garm, rochak awaaz, thehar-thehar kar, jahan zaroori ho wahan halka sa raaz bhara andaaz; robot ya news reader jaisa nahi. Ye Hindi bolo:\n") :
       EN() && who === "A" ? "Speak as a friendly, curious young American traveler — natural, expressive and conversational, with real reactions (surprise, laughter in the voice), not like a robot or news reader. Pronounce any Hindi words as best you can. Say this:\n" :
       EN() && who === "B" ? "Speak as a warm, cheerful young Indian woman in a natural Indian English accent — friendly, expressive storytelling, natural pauses; pronounce Hindi words authentically. Not robotic. Say this:\n" :
-      EN() ? "Speak like a warm, friendly storyteller explaining to a friend — natural and conversational, clear neutral English, with natural pauses at commas and full stops, curious tone on questions. Not like a robot or a news reader. Say this:\n" : "Aise bolo jaise ek samajhdaar Bharatiya bada bhai apne dost ko chai pe samjha raha ho — aam baatcheet ki raftaar (dheema ya kheencha hua nahi), garmjoshi se, sawaal pe awaaz upar, zaroori baat pe zor, comma aur full stop pe halka ruk kar. News reader ya robot jaisa nahi. Ye Hindi bolo:\n") + text }] }],
+      EN() ? "Speak like a warm, friendly storyteller explaining to a friend — natural and conversational, clear neutral English, with natural pauses at commas and full stops, curious tone on questions. Not like a robot or a news reader. Say this:\n" : gangP(who) + "Aise bolo jaise ek samajhdaar Bharatiya bada bhai apne dost ko chai pe samjha raha ho — aam baatcheet ki raftaar (dheema ya kheencha hua nahi), garmjoshi se, sawaal pe awaaz upar, zaroori baat pe zor, comma aur full stop pe halka ruk kar. News reader ya robot jaisa nahi. Ye Hindi bolo:\n") + text }] }],
       generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
     // keep the same person's voice the whole video: say clearly man/woman, one speaker, no acting other characters
     const fem = FEMALE.has(voice);
@@ -164,7 +169,7 @@ const Video = (() => {
     const items = [];
     for (let i = from; i < to; i++) {
       if (voices[i]) continue;
-      const sl = plan.slides[i], text = sl.narration || sl.heading || " ", who = sl.who === "B" || sl.who === "N" ? sl.who : "A", voice = voiceOf(sl.who), ck = voiceCk(text, voice, sl.who, sl.mood);
+      const sl = plan.slides[i], text = sl.narration || sl.heading || " ", who = slotOk(sl.who) ? sl.who : "A", voice = voiceOf(sl.who), ck = voiceCk(text, voice, sl.who, sl.mood);
       if (ttsCache.has(ck) || (await idb.get(ck))) continue;
       items.push({ i, text, who, voice, ck });
     }
@@ -183,7 +188,8 @@ const Video = (() => {
       const whos = [...new Set(ch.map(x => x.who))];
       const tone = EN() ? `Read this animated-video conversation aloud. Natural, expressive, real emotions and reactions (laugh, surprise, scolding, seriousness as the words suggest) at a normal conversational pace, never slow or drawn out — not robotic. Leave a clear short pause between lines. Keep each person's voice the same throughout. ${whos.includes("N") ? "The Narrator is a warm, gripping storyteller. " : ""}\n\n`
         : `Ye cartoon video ki baatcheet Hindi mein zor se padho. Bilkul asli, bhavna ke saath — jahan mazaak ho wahan hansi, daant ho to daant, gambhir baat pe gambhir; robot ya news reader jaisa nahi. Raftaar aam baatcheet jaisi — dheema ya kheencha hua nahi; ek kirdaar jawaan aur josh wala, doosra bada aur thehra hua. Har line ke baad saaf chhota sa thehrav do. Har kirdaar ki awaaz shuru se aakhir tak wahi rahe. ${whos.includes("N") ? "Kathavachak garm, rochak kahani sunane wala hai. " : ""}\n\n`;
-      const body = { contents: [{ role: "user", parts: [{ text: tone + ch.map(x => label(x.who) + ": " + x.text).join("\n") }] }],
+      const who2 = plan.gang ? whos.filter(w => w !== "N").map(w => label(w) + ": " + gangP(w)).join(" ") + "\n\n" : "";
+      const body = { contents: [{ role: "user", parts: [{ text: tone + who2 + ch.map(x => label(x.who) + ": " + x.text).join("\n") }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: whos.length === 2
           ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: whos.map(w => ({ speaker: label(w), voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceOf(w) } } })) } }
           : { voiceConfig: { prebuiltVoiceConfig: { voiceName: ch[0].voice } } } } };
@@ -313,6 +319,8 @@ Vishay: ${topic}`;
         <div class="row"><label class="field" style="flex:1">Andaaz<select id="vstyle">
           <option value="cartoon" ${S.get(K("vStyle"), "slides") === "cartoon" ? "selected" : ""}>🧑‍🤝‍🧑 Do cartoon aapas mein baat karein</option>
           <option value="kahani" ${S.get(K("vStyle"), "slides") === "kahani" ? "selected" : ""}>🎬 Kahani / short film (narrator + kai jagah)</option>
+          <option value="gang" ${S.get(K("vStyle"), "slides") === "gang" ? "selected" : ""}>🏘️ Mohalla gang — kahani (2-4 kirdaar)</option>
+          <option value="gangfun" ${S.get(K("vStyle"), "slides") === "gangfun" ? "selected" : ""}>😂 Mohalla gang — comedy + chhota sabak</option>
           <option value="slides" ${S.get(K("vStyle"), "slides") === "slides" ? "selected" : ""}>📸 Asli photos + ek awaaz (documentary — sabse saaf look)</option></select></label>
           <label class="field" style="flex:1">🎭 Lehja${toneSel()}</label></div>
         <label class="field">🗣️ Bolchaal<select id="vbol"><option value="saaf" ${S.get("vBol2", "saaf") === "saaf" ? "selected" : ""}>Saaf aam bhasha (koi gaali nahi) — YouTube kamaai ke liye behtar</option><option value="desi" ${S.get("vBol2", "saaf") === "desi" ? "selected" : ""}>Desi tapori bhasha (kabhi-kabhi halki gaali)</option></select></label>
@@ -325,7 +333,7 @@ Vishay: ${topic}`;
       <div id="vedit"></div></div>`;
     $("#vplan").onclick = makePlan; bindActors(); bindMic();
     if ($("#vmine")) $("#vmine").onclick = myVideos;
-    const sn = () => { $("#vnames").hidden = $("#vacts").hidden = $("#vstyle").value === "slides"; };
+    const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); }; sn();
     $$("[data-idea]").forEach(b => b.onclick = () => { $("#vq").value = b.dataset.idea; });
     if (plan) drawEditor();
@@ -471,7 +479,7 @@ Vishay: ${topic}`;
     const IDEA_EN = shortIdea ? `\n(The creator only typed a short idea: "${q}" (it may be in Hindi). Pick the most interesting, accurate angle on it yourself — a surprising fact, a common myth, or a little story — and write the full script in English. If it doesn't fit the chosen topic area, follow the idea anyway.)` : "";
     const topic = g ? q + IDEA_EN + (facts ? "\nMust-include notes from the creator:\n" + facts : "") : (shortIdea ? "Vishay: " + q : "Sawaal: " + (q || "(tathya se banao)")) + IDEA_HI + (facts ? "\nJudgment / tathya:\n" + facts : "");
     S.set(K("vChannel"), $("#vch").value.trim());
-    const len = $("#vlen").value, n = LENGTHS[len][1], style = $("#vstyle") ? $("#vstyle").value : "cartoon", isK = style === "kahani";
+    const len = $("#vlen").value, n = LENGTHS[len][1], style = $("#vstyle") ? $("#vstyle").value : "cartoon", isK = style === "kahani", isG = !g && (style === "gang" || style === "gangfun"), gFun = style === "gangfun";
     S.set(K("vStyle"), style);
     const bol = !g && $("#vbol") ? $("#vbol").value : "saaf"; if (!g && $("#vbol")) S.set("vBol2", bol);
     const tone = $("#vtone") ? $("#vtone").value : "seedha"; S.set(K("vTone"), tone); const fun = tone === "mazedaar";
@@ -521,6 +529,16 @@ Vishay: ${topic}`;
       `ek chhoti APNI banayi 2 line ki shayari, jaise ${nB} kisi baat ko sher mein samjhaye (mood "shayari"; kisi mashhoor shayar/gaane ki line nahi); ` +
       `ek jagah ${nB} ${nA} ko pyaar se daant lagaye jab wo koi galat/bewakoofi wali baat kare (mood "daant", jaise "arre buddhu!" — apmaan nahi); ` +
       `jahan kanoon, khatra ya kisi ki takleef ki baat ho wahan 1-3 line gambhir (mood "serious") — wahan mazaak bilkul nahi. Baaki "normal". Mood ooper-neeche hota rahe. `) + `Apradh ya peedit ki takleef pe kabhi mazaak nahi. ` + STD_HI + "\n" + RULES;
+    // 🏘️ Mohalla gang: 5 recurring characters, 2-4 per episode (owner's choice); comedy version ends with a one-line lesson
+    const gHist = S.get(K("vGangHist"), []);
+    const GANG_P = () => `YouTube ke liye "Mohalla Gang" series ka ek CARTOON episode likho — lagbhag ${mins}, Hindi, aam logon ke liye. Vishay / idea:\n${topic}\n\n` +
+      `PAKKE KIRDAAR (har episode mein yahi log; naam bilkul yahi likho):\n` + Object.entries(GANG).map(([k, x]) => `- ${ROSTER[k][0]} (${ROSTER[k][2] ? "aurat — stri-ling kriya: karti hai, gayi" : "aadmi"}): ${x.d}. Pehchaan wali line: "${x.tag}"`).join("\n") + "\n" +
+      `KAUN AAYE: vishay ke hisaab se is episode ke liye ${len === "short" ? "2 ya 3" : "2, 3 ya 4"} kirdaar chuno (har baar wahi jodi nahi${gHist.length ? "; pichhli videos mein the: " + gHist.map(c => c.map(k => (ROSTER[k] || [k])[0]).join("+")).join(" / ") + " — is baar alag combination" : ""}). Top-level "cast_members":["(chune kirdaaron ke naam)"] do. Sirf chune hue kirdaar bolein. Har kirdaar apne swabhaav mein rahe; har ek ki pehchaan wali line poori video mein 1-2 baar (zabardasti nahi).\n` +
+      (gFun
+        ? `YE COMEDY EPISODE HAI (sabse zaroori): poori video hasi-mazaak se bhari — situational comedy: galatfehmi, kisi ka jugaad ulta padna, Dadi ke taane, Zoya ka fact-check, Pappu ki bholi galti. Har 3-4 line mein ek punchline (mood "funny"); ek-do jagah pyaar bhari daant (mood "daant"). Dhaancha: 1) JHATKA — line 1 mein mazedaar musibat, 8 shabd se kam. 2) Galti badhti jaaye, har line pe naya twist. 3) Sab ulta pade — sabse bada hasi ka pal. 4) Ant mein koi samajhdaar kirdaar EK line mein kaam ka sabak (kanoon/paisa/suraksha/zindagi) — lecture nahi. 5) Darshakon se mazedaar sawaal jis par comment karein. Narrator nahi. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar, rang ya viklangta par KABHI nahi — sirf haalat aur kirdaar ki aadat par.\n`
+        : `KAHANI KA DHAANCHA: 1) JHATKA — line 1 mein musibat ya chaunkane wali baat, 8 shabd se kam (namaste/intro/disclaimer nahi). 2) MUSIBAT. 3) ULJHAN — kisi ki galat soch ya afwaah, koi doosra pakde. 4) HAL — sahi aam jaankari aur saaf steps (kanoon ka vishay ho to kanoon/court kya kehta hai; kanooni raasta hi). 5) SABAK — ek line, phir darshakon se comment wala sawaal. Beech mein 1-2 halke mazaak (mood "funny") aur zaroorat pe gambhir pal (mood "serious"). Narrator "N" sirf jagah badalne ko, 6 line mein ek se zyada nahi. Kahani kaalpanik — kisi asli vyakti/company ka naam nahi.${legalEnd}\n`) +
+      BOL + STD_HI + "\n" +
+      `Sirf JSON do:\n{${HEAD},"cast_members":["..."],"cast":{"(kirdaar ka naam)":"(${DRS_LIST}) — sirf jinki dress roz se alag ho"},"lines":[{"who":"(kirdaar ka naam${gFun ? "" : " ya N"})","text":"(Devanagari Hindi, 1-2 chhote bolchaal ke vakya)","key":"(board ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant)","scene":"(${SCN_LIST()})","dress":"(SIRF jab is line se bolne wale ki dress badle: ${DRS_LIST}; warna ye field mat do)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian home living room', 'police station India'; kisi vyakti ka naam nahi)"}]}\nLagbhag ${nl} lines. Vishay bike/helmet/traffic se juda ho to zyada-tar lines ka scene "bike" (gaadi pe sirf 2 log baat karte hain). ` + RULES;
     const LINE_JSON = `{"who":"A | B | N","text":"(1-2 chhote bolchaal ke vakya)","key":"(board/label ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","dressA":"(SIRF jab is line se A ki dress badle: ${DRS_LIST}; warna ye field mat do)","dressB":"(waise hi B ke liye)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian road traffic', 'police station India'; kisi vyakti ka naam nahi)"}`;
     const KAHANI = () => `YouTube ke liye ek CARTOON KAHANI (short film) likho — lagbhag ${mins}, Hindi, aam logon ke liye. Vishay / kahani ka idea:\n${topic}${GEN}\n\n` +
       `Kirdaar: A = "${nA}" (aam aadmi — bhola, jaldi bharosa kar leta hai, galti karta hai, mazaakiya), B = "${nB}" (samajhdaar, kanoon ki AAM jaankari rakhta hai, vakil NAHI), N = narrator (kahani sunane wala — scene badalne aur kahani aage badhane ke liye chhote vakya; har 3-6 line mein ek se zyada nahi). Kahani ke baaki log (thag, dukaandaar, police wala, padosi, afsar) A ya B hi dress badal kar nibhate hain ("dressA"/"dressB"), ya narrator unki baat bata deta hai.\n` +
@@ -550,8 +568,8 @@ Vishay: ${topic}`;
     const FACTS = found ? (g ? `\n\nVERIFIED FACTS from Google Search (build the script on these; don't invent other numbers, names or dates):\n${found}` : `\n\nPAKKE TATHYA (Google search se — script inhi par bane; inke bahar naye number, naam, saal ya dhara mat banao):\n${found}`) : "";
     $("#vmsg").innerHTML = '<span class="dots"><i></i><i></i><i></i></span> Script ban rahi hai…';
     try {
-      const reqContents = [{ role: "user", parts: [{ text: isK ? (g ? KAHANI_G() : KAHANI()) : g && style === "slides" ? DOC_EN() : g ? globalPrompt(topic + GEN, nA, nB, cat, fmt, nl, FUN_EN, STD_EN) : (style === "cartoon" ? CARTOON : DOC_HI) + LANG }] }];
-      if (style === "cartoon" || isK) reqContents[0].parts[0].text += g ? G_LIKE + KEEP_EN : KEEP_HI;
+      const reqContents = [{ role: "user", parts: [{ text: isG ? GANG_P() : isK ? (g ? KAHANI_G() : KAHANI()) : g && style === "slides" ? DOC_EN() : g ? globalPrompt(topic + GEN, nA, nB, cat, fmt, nl, FUN_EN, STD_EN) : (style === "cartoon" ? CARTOON : DOC_HI) + LANG }] }];
+      if (style === "cartoon" || isK || isG) reqContents[0].parts[0].text += g ? G_LIKE + KEEP_EN : KEEP_HI;
       reqContents[0].parts[0].text += FACTS;
       if (autoHint) reqContents[0].parts[0].text += autoHint;
       const SYS = g ? "You are a top YouTube script writer for animated explainer videos. You return only valid JSON." : "Tum ek YouTube script writer ho. Sirf valid JSON lautate ho.";
@@ -581,18 +599,21 @@ Vishay: ${topic}`;
           if (p3 && wordsOf(p3) > wordsOf(plan)) plan = p3;
         } catch (e) { /* keep the shorter one */ }
       }
-      if (style === "cartoon" || isK) {
+      if (style === "cartoon" || isK || isG) {
         const okD0 = d => (DRESS[String(d || "").toLowerCase()] ? String(d).toLowerCase() : "");
         const lc = x => String(x || "").trim().toLowerCase(), WHO = w => { const v = lc(w); return v === lc(nB) || v === "b" ? "B" : v === lc(nA) || v === "a" ? "A" : /^(n$|narrat|kahani|sutra)/.test(v) ? "N" : /^b\b/.test(v) ? "B" : "A"; };
-        plan.slides = (plan.lines || []).filter(l => l && l.text).map(l => ({ who: WHO(l.who),
+        plan.slides = (plan.lines || []).filter(l => l && l.text).map(l => ({ who: WHO(l.who), rw: String(l.who || ""), dr: String(l.dress || ""),
           dA: l.dressA != null && l.dressA !== "" ? okD0(l.dressA) : null, dB: l.dressB != null && l.dressB !== "" ? okD0(l.dressB) : null, narration: String(l.text), heading: String(l.key || ""), emoji: l.emoji || "", points: [], photoQ: String(l.photo || "").trim().slice(0, 60), mood: ["funny", "serious", "daant", "shayari"].includes(String(l.mood || "").toLowerCase()) ? String(l.mood).toLowerCase() : "",
           scene: SCENES[String(l.scene || "").toLowerCase()] ? String(l.scene).toLowerCase() : "" }));
         const ride = /helmet|हेलमेट|\bbike\b|बाइक|motor ?cycle|motorbike|मोटर ?साइकिल|scoot(y|er)|स्कूटी|two.?wheeler|challan|चालान|traffic|ट्रैफिक|driving licen[cs]e|ड्राइविंग/i.test(q + " " + (plan.title || ""));
         if (ride && !plan.slides.some(x => x.scene === "bike" || x.scene === "car")) plan.slides.forEach(x => { if (!x.scene || x.scene === "sadak") x.scene = "bike"; }); // a bike/helmet topic is told on the bike
         if (len === "short" && plan.slides.length > nl + 1) plan.slides = plan.slides.slice(0, nl).concat(plan.slides.slice(-1)); // keep Shorts under ~40 s (keep the closing line)
         const okD = d => (DRESS[String(d || "").toLowerCase()] ? String(d).toLowerCase() : "");
+        const cast0 = plan.cast && typeof plan.cast === "object" ? plan.cast : {};
         plan.cast = { A: okD((plan.cast || {}).A), B: okD((plan.cast || {}).B) };
         plan.style = "cartoon"; plan.kahani = isK; plan.actors = actors; plan.names = { A: nA, B: nB, N: g ? "Narrator" : "Kahanikaar" };
+        if (isG) gangCast(plan, gFun, len === "short" ? 3 : 4, cast0);
+        plan.slides.forEach(x => { delete x.rw; delete x.dr; });
       }
       if (style === "slides" && plan.style !== "cartoon" && (!Array.isArray(plan.slides) || !plan.slides.length) && Array.isArray(plan.lines)) // AI wrote dialogue lines: use them as narration
         plan.slides = plan.lines.filter(l => l && l.text).map(l => ({ heading: l.key || "", points: [], narration: l.text, photo: l.photo || "" }));
@@ -621,7 +642,7 @@ Vishay: ${topic}`;
       ${p.style === "cartoon" ? p.slides.map((s, i) => `<div class="card"><div class="row"><b>${i + 1}.</b>
         <select data-mood="${i}">${[["", "🙂 Normal"], ["funny", "😂 Mazaak"], ["serious", "😐 Gambhir"], ["daant", "😤 Daant"], ["shayari", "✍️ Shayari"]].map(([k, t]) => `<option value="${k}" ${(s.mood || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
         <select data-scene="${i}">${Object.entries(SCENES).map(([k, t]) => `<option value="${k}" ${(s.scene || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
-        <select data-who="${i}"><option value="A" ${s.who === "A" ? "selected" : ""}>${GL() ? "🧳" : "🙋"} ${esc(p.names.A)}</option><option value="B" ${s.who === "B" ? "selected" : ""}>${GL() ? "🙋‍♀️" : "👴"} ${esc(p.names.B)}</option>${p.kahani || s.who === "N" ? `<option value="N" ${s.who === "N" ? "selected" : ""}>📖 ${esc(p.names.N || "Narrator")}</option>` : ""}</select></div>
+        <select data-who="${i}">${slotsOf(p).map(k => `<option value="${k}" ${s.who === k ? "selected" : ""}>${p.gang ? "🗣️" : k === "A" ? (GL() ? "🧳" : "🙋") : (GL() ? "🙋‍♀️" : "👴")} ${esc(p.names[k] || k)}</option>`).join("")}${p.kahani || s.who === "N" ? `<option value="N" ${s.who === "N" ? "selected" : ""}>📖 ${esc(p.names.N || "Narrator")}</option>` : ""}</select></div>
         <label class="field">🔊 Bolna hai<textarea data-n="${i}" rows="2">${esc(s.narration || "")}</textarea></label>
         <label class="field">🟩 Board pe<input data-h="${i}" value="${esc(s.heading || "")}"></label>
         <div class="row small" data-phrow="${i}">${photoRow(s, i)}</div>
@@ -634,14 +655,14 @@ Vishay: ${topic}`;
         <div class="row"><button class="btn" data-rec="${i}">🎙️ Apni awaaz record karo</button><span class="small" data-rs="${i}">${voices[i] ? "✅ Aapki awaaz (" + voices[i].dur.toFixed(0) + " sec) <button class='btn' data-play='" + i + "'>▶️</button>" : "Record nahi kiya to phone ki Indian awaaz"}</span></div></div>`).join("")}
       <div class="card">${p.style === "cartoon" ? `
         ${PHONE_OK() ? `<label class="field">🔊 Awaaz kahan se<select id="veng"><option value="ai" ${engine() === "ai" ? "selected" : ""}>🤖 Google AI — insaan jaisi, par roz ki free limit</option><option value="phone" ${engine() === "phone" ? "selected" : ""}>📱 Phone ki awaaz — free, koi limit nahi</option></select></label>
-        <div id="vphv" ${engine() === "phone" ? "" : "hidden"}>${["A", "B"].concat(p.kahani ? ["N"] : []).map(w => `<div class="row"><label class="field" style="flex:2">${w === "N" ? "📖 Narrator" : esc(p.names[w])} — phone awaaz<select data-pv="${w}"><option value="">Apne aap</option></select></label><label class="field" style="flex:2">Bhaaripan<select data-pp="${w}">${PITCH.map(([k, t]) => `<option value="${k}" ${pvPitch(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label><button class="btn" data-pvt="${w}" style="align-self:flex-end">▶️</button></div>`).join("")}
+        <div id="vphv" ${engine() === "phone" ? "" : "hidden"}>${slotsOf(p).concat(p.kahani ? ["N"] : []).map(w => `<div class="row"><label class="field" style="flex:2">${w === "N" ? "📖 Narrator" : esc(p.names[w])} — phone awaaz<select data-pv="${w}"><option value="">Apne aap</option></select></label><label class="field" style="flex:2">Bhaaripan<select data-pp="${w}">${PITCH.map(([k, t]) => `<option value="${k}" ${pvPitch(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label><button class="btn" data-pvt="${w}" style="align-self:flex-end">▶️</button></div>`).join("")}
           <div class="small muted">Dono kirdaar ki awaaz alag rakho (alag awaaz ya alag bhaaripan). Aur awaazein chahiye to: phone Settings → "Text-to-speech" → Google → Hindi ki awaaz download.</div></div>
         <div id="vaiv" ${engine() === "phone" ? "hidden" : ""}>` : "<div>"}
+        ${p.gang ? slotsOf(p).map(w => `<label class="field">🗣️ ${esc(p.names[w])} ki awaaz<select data-gv="${w}">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${voiceOf(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("") : `
         <label class="field">🙋 ${esc(p.names.A)} ki awaaz<select id="vva">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vA() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label class="field">👴 ${esc(p.names.B)} ki awaaz<select id="vvb">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vB() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="field">👴 ${esc(p.names.B)} ki awaaz<select id="vvb">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vB() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`}
         ${p.kahani ? `<label class="field">📖 Narrator ki awaaz<select id="vvn">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vN() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div>
-        <div class="row"><label class="field" style="flex:1">👕 ${esc(p.names.A)} ki dress<select id="vda">${Object.entries(DRESSES).map(([k, t]) => `<option value="${k}" ${((p.cast || {}).A || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-          <label class="field" style="flex:1">👕 ${esc(p.names.B)} ki dress<select id="vdb">${Object.entries(DRESSES).map(([k, t]) => `<option value="${k}" ${((p.cast || {}).B || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label></div>
+        <div class="row" style="flex-wrap:wrap">${slotsOf(p).map(w => `<label class="field" style="flex:1">👕 ${esc(p.names[w] || w)} ki dress<select data-gd="${w}">${Object.entries(DRESSES).map(([k, t]) => `<option value="${k}" ${((p.cast || {})[w] || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}</div>
         <select id="vvoice" hidden><option value="ai:${vA()}"></option></select>` : `
         <label class="field">Awaaz (jo slide aapne record nahi ki)<select id="vvoice">
           ${AI_VOICES.map(([k, t]) => `<option value="ai:${k}" ${S.get("vVoice", "ai:Charon") === "ai:" + k ? "selected" : ""}>🤖 AI insaan jaisi — ${t}</option>`).join("")}
@@ -679,8 +700,9 @@ Vishay: ${topic}`;
     $("#vcheck").onclick = checkScript;
     $("#vvoice").onchange = e => S.set("vVoice", e.target.value);
     if (p.style === "cartoon") {
-      $("#vva").onchange = e => { S.set(K("vVoiceA"), e.target.value); $("#vvoice").innerHTML = `<option value="ai:${e.target.value}"></option>`; };
-      $("#vvb").onchange = e => S.set(K("vVoiceB"), e.target.value);
+      if ($("#vva")) $("#vva").onchange = e => { S.set(K("vVoiceA"), e.target.value); $("#vvoice").innerHTML = `<option value="ai:${e.target.value}"></option>`; };
+      if ($("#vvb")) $("#vvb").onchange = e => S.set(K("vVoiceB"), e.target.value);
+      $$("[data-gv]").forEach(sel => sel.onchange = () => { const w = sel.dataset.gv; plan.voices[w] = sel.value; S.set(K("vGV_" + plan.actors[w]), sel.value); savePlan(); }); // gang: voice stays with the character
       if ($("#vvn")) $("#vvn").onchange = e => S.set(K("vVoiceN"), e.target.value);
       if ($("#veng")) {
         $("#veng").onchange = e => { S.set(K("vEngine"), e.target.value); $("#vphv").hidden = e.target.value !== "phone"; $("#vaiv").hidden = e.target.value === "phone"; };
@@ -880,7 +902,7 @@ Vishay: ${topic}`;
   function readEdits0() {
     const p = plan;
     p.title = $("#vt").value; p.description = $("#vd").value; p.tags = $("#vg").value.split(",").map(x => x.trim()).filter(Boolean); p.thumbnail_text = $("#vth").value;
-    if (p.style === "cartoon" && $("#vda")) p.cast = { A: $("#vda").value, B: $("#vdb").value };
+    if (p.style === "cartoon" && $$("[data-gd]").length) { p.cast = {}; $$("[data-gd]").forEach(sel => { p.cast[sel.dataset.gd] = sel.value; }); }
     if (p.style === "cartoon") { p.slides.forEach((s, i) => { s.who = $(`[data-who="${i}"]`).value; s.mood = $(`[data-mood="${i}"]`).value; s.scene = $(`[data-scene="${i}"]`).value; s.heading = $(`[data-h="${i}"]`).value.trim(); s.narration = $(`[data-n="${i}"]`).value.trim(); }); return; }
     p.slides.forEach((s, i) => { s.heading = $(`[data-h="${i}"]`).value; s.points = $(`[data-p="${i}"]`).value.split("\n").map(x => x.trim()).filter(Boolean); s.narration = $(`[data-n="${i}"]`).value.trim(); });
   }
@@ -1108,12 +1130,52 @@ Vishay: ${topic}`;
     dadi: ["Dadi", "pyaari, tez-tarraar dadi", 1], meera: ["Meera", "samajhdaar teacher", 1], prof: ["Professor Rao", "gyaani professor", 0],
     gurpreet: ["Gurpreet", "mast, mazaakiya dost", 0], zoya: ["Zoya", "smart, tech wali ladki", 1], anna: ["Anna", "foreign traveller", 1],
   };
+  // 🏘️ Mohalla gang: the recurring cast; each episode uses 2-4 of them (v = Google AI voice, p = how they sound)
+  const GANG = {
+    pappu: { v: "Puck", tag: "Arre yaar!", hi: "पप्पू", d: "bhola, jaldi bharosa kar leta hai, galtiyan karta hai, mazaakiya", p: "(Pappu: jawaan, bhola, josh wala ladka — muskaan wali awaaz.)" },
+    chacha: { v: "Charon", tag: "Dekho beta…", hi: "चाचा", d: "samajhdaar, shaant, aasaan misaal se samjhate hain (vakil nahi, aam jaankari)", p: "(Chacha: samajhdaar adhed umar ke aadmi — thehri, garm awaaz.)" },
+    dadi: { v: "Aoede", tag: "Hamare zamane mein…", hi: "दादी", d: "tez-tarraar, taane maarti hai, sab pe bhaari par dil ki achhi", p: "(Dadi: buzurg tez-tarraar dadi — khanakti, pyaar bhari taane wali awaaz.)" },
+    gurpreet: { v: "Fenrir", tag: "Tension na le paaji!", hi: "गुरप्रीत", d: "mast, josh wala dost, over-confident, har cheez ka jugaad nikaalta hai", p: "(Gurpreet: Punjabi josh wala mast jawaan — tez, khula, hasmukh andaaz.)" },
+    zoya: { v: "Kore", tag: "Ruko, fact check karti hoon!", hi: "ज़ोया|जोया", d: "smart ladki, phone/online/tech samajhti hai, afwaah ka sach nikaalti hai", p: "(Zoya: jawaan smart ladki — saaf, aatmavishwasi, tez awaaz.)" },
+  };
+  // "Dadi", "dadi ji", "दादी" → "dadi"; narrator → "N"; anything else → ""
+  const gangId = w => {
+    const v = String(w || "").trim().toLowerCase().replace(/[^\p{L}\p{M}]/gu, "");
+    if (!v) return "";
+    if (v === "n" || /^(narrat|kahani|sutra|kathav|कहानी|कथा|सूत्र)/.test(v)) return "N";
+    return Object.keys(GANG).find(id => v.startsWith(id) || new RegExp("^(" + GANG[id].hi + ")").test(v)) || "";
+  };
+  // speakers → slots A-D in the order they first talk; extra or unknown speakers go to the quietest slot
+  function gangCast(p, fun, max, cast0) {
+    const ids = p.slides.map(sl => gangId(sl.rw)), cnt = {};
+    ids.forEach(id => { if (id && id !== "N") cnt[id] = (cnt[id] || 0) + 1; });
+    let order = [...new Set(ids.filter(id => id && id !== "N"))];
+    if (order.length > max) { const keep = new Set(order.slice().sort((a, b) => cnt[b] - cnt[a]).slice(0, max)); order = order.filter(id => keep.has(id)); }
+    for (const d of ["pappu", "chacha"]) if (order.length < 2 && !order.includes(d)) order.push(d);
+    const slotOf = {}; order.forEach((id, k) => { slotOf[id] = SLOTS[k]; });
+    const quiet = order.slice().sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0))[0];
+    p.slides.forEach((sl, i) => {
+      let id = ids[i];
+      if (id === "N" && !fun) { sl.who = "N"; delete sl.dA; delete sl.dB; return; } // comedy has no narrator
+      if (!slotOf[id]) id = quiet;
+      sl.who = slotOf[id]; delete sl.dA; delete sl.dB;
+      const d = String(sl.dr || "").toLowerCase(); if (DRESS[d]) sl["d" + sl.who] = d;
+    });
+    p.actors = {}; p.names = { N: "Kahanikaar" }; p.voices = {}; p.cast = {};
+    order.forEach(id => {
+      const k = slotOf[id], cd = Object.entries(cast0 || {}).find(([n]) => gangId(n) === id), d = cd ? String(cd[1] || "").toLowerCase() : "";
+      p.actors[k] = id; p.names[k] = ROSTER[id][0]; p.voices[k] = S.get(K("vGV_" + id), GANG[id].v); p.cast[k] = DRESS[d] ? d : "";
+    });
+    p.gang = true; p.kahani = !fun;
+    S.set(K("vGangHist"), [order].concat(S.get(K("vGangHist"), [])).slice(0, 3));
+    return p;
+  }
   const DEF_ACT = { in: { A: "pappu", B: "chacha" }, g: { A: "leo", B: "priya" } };
   const actorOf = who => (plan && plan.actors && plan.actors[who]) || DEF_ACT[GL() ? "g" : "in"][who] || "pappu";
   const lookOf = who => LOOKS[actorOf(who)] || LOOKS.pappu;
   // mouth 0..1 (open), face: +1 looks right, -1 looks left
   function drawChar(ctx, x, y, s, who, mouth, blink, talking, tsec, face, emo, P) {
-    const L = lookOf(who), ph = who === "A" ? 0 : 2;
+    const L = lookOf(who), ph = { A: 0, B: 2, C: 1, D: 3 }[who] || 0;
     P = P || poseOf(talking ? "explain" : "nod", face, tsec, 0.5, mouth);
     const bob = emo === "happy" ? Math.abs(Math.sin(tsec * 7)) * -4 * s : emo === "serious" ? Math.sin(tsec * 1.4 + ph) * 1 * s : talking ? Math.sin(tsec * 3.2 + ph) * 1.6 * s : Math.sin(tsec * 1.6 + ph) * 1.5 * s; // breathing, not bouncing
     ctx.save(); ctx.translate(x + (P.still ? 0 : Math.sin(tsec * 0.7 + ph) * 3 * s), y + (P.still ? 0 : bob) + (P.dy || 0) * s); ctx.rotate(P.lean || 0);
@@ -1239,7 +1301,7 @@ Vishay: ${topic}`;
     }
     if (look3d && L.hair !== "bald") { ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.arc(-10 * s, -10 * s, 62 * s, -2.45, -1.75); ctx.stroke(); ctx.strokeStyle = line; ctx.lineWidth = 4 * s; }
     if (P.helmet) { // riding: proper helmet with visor and strap
-      const hc = who === "A" ? "#e63946" : "#1d3557";
+      const hc = { A: "#e63946", B: "#1d3557", C: "#2a9d8f", D: "#7b2cbf" }[who] || "#e63946";
       ctx.fillStyle = look3d ? radial(ctx, 0, -50 * s, 80 * s, hc) : hc; ctx.beginPath(); ctx.moveTo(-76 * s, 10 * s); ctx.quadraticCurveTo(-84 * s, -112 * s, 0, -112 * s); ctx.quadraticCurveTo(84 * s, -112 * s, 76 * s, 10 * s); ctx.lineTo(60 * s, 14 * s); ctx.quadraticCurveTo(0, -36 * s, -60 * s, 14 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(40,60,80,.55)"; ctx.beginPath(); ctx.moveTo(-62 * s, -34 * s); ctx.quadraticCurveTo(0, -70 * s, 62 * s, -34 * s); ctx.lineTo(58 * s, -22 * s); ctx.quadraticCurveTo(0, -54 * s, -58 * s, -22 * s); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.arc(-14 * s, -40 * s, 56 * s, -2.6, -1.9); ctx.stroke();
@@ -1688,13 +1750,29 @@ Vishay: ${topic}`;
     let fyM = 0;
     if (ph) { photoBg(ctx, w, h, ph, tsec, idx); if (moving) { fyM = h * (v ? 0.8 : 0.78); const sg = ctx.createLinearGradient(0, fyM - 60 * sc, 0, h); sg.addColorStop(0, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,.45)"); ctx.fillStyle = sg; ctx.fillRect(0, fyM - 60 * sc, w, h); } }
     else if (moving) fyM = movingBg(ctx, w, h, tsec, sid); else ctx.drawImage(sceneCache(w, h, sid), 0, 0);
-    const board = ph || moving || LABEL_SCENES.has(sid) ? label : boardBig;
+    const board = ph || moving || LABEL_SCENES.has(sid) || slotsOf(plan).length > 2 ? label : boardBig; // 3-4 people: the big board would hide the middle one
     const names = (plan && plan.names) || (GL() ? { A: "Leo", B: "Priya" } : { A: "Pappu", B: "Chacha" });
     const who = kind === "slide" ? s.who : null;
     if (kind === "slide") { if (!moving && idx !== 0) board(ctx, w, h, s.heading, s.emoji, sc, F); } // line 1: the hook banner takes the top
     else board(ctx, w, h, kind === "title" ? (plan && plan.title) || s : (EN() ? "Thanks for watching 🙏  Like • Subscribe" : "धन्यवाद 🙏  Like • Subscribe"), "", sc, F);
     const TL = moving ? travelLayout(sid, w, h, sc, v, fyM, tsec) : null;
-    const cs = TL ? TL.cs : (v ? 1.15 : 1.25) * sc, ax = TL ? TL.A.x : v ? w * 0.27 : w * 0.16, bx = TL ? TL.B.x : v ? w * 0.73 : w * 0.84, cy = TL ? TL.A.cy : v ? h - 30 * sc : h - 10 * sc, cyB = TL ? TL.B.cy : cy;
+    // who is on screen: everyone in the episode (2-4); on a bike/car only the speaker and the one they talk to
+    const SL = slotsOf(plan), sIdx = kind === "slide" ? idx : 0, slides = (plan && plan.slides) || [];
+    const isSp = k => SL.includes(k);
+    const talkTo = (() => { // the one the speaker answers (previous other speaker), else the next one, else a neighbour
+      if (!isSp(who)) return null;
+      for (let i = sIdx - 1; i >= 0; i--) { const x = slides[i] && slides[i].who; if (isSp(x) && x !== who) return x; }
+      for (let i = sIdx + 1; i < slides.length; i++) { const x = slides[i] && slides[i].who; if (isSp(x) && x !== who) return x; }
+      return SL.find(x => x !== who);
+    })();
+    const vis = TL && SL.length > 2 ? (isSp(who) ? SL.filter(k => k === who || k === talkTo) : SL.slice(0, 2)) : SL;
+    const nV = vis.length, XS = v ? { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] } : { 2: [0.16, 0.84], 3: [0.16, 0.5, 0.84], 4: [0.13, 0.38, 0.62, 0.87] };
+    const CS = v ? { 2: 1.15, 3: 0.95, 4: 0.74 } : { 2: 1.25, 3: 1.05, 4: 0.84 };
+    const TLK = {}; vis.forEach((k, i) => { TLK[k] = i === 0 ? "A" : "B"; });
+    const cs = TL ? TL.cs : (CS[nV] || 1.25) * sc, cy0 = v ? h - 30 * sc : h - 10 * sc;
+    const pos = {}; vis.forEach((k, i) => { pos[k] = TL ? { x: TL[TLK[k]].x, y: TL[TLK[k]].cy } : { x: w * (XS[nV] || XS[2])[i], y: cy0 }; });
+    const faceOf = k => { const tx = k === who ? (pos[talkTo] || {}).x : (pos[who] || {}).x; if (tx == null) return pos[k].x < w / 2 ? 1 : -1; return tx >= pos[k].x ? 1 : -1; };
+    const SUBC = { A: "#ffd166", B: "#8fe3ff", C: "#ffafcc", D: "#95d5b2", N: "#ffe8a3" };
     const bl = k => (tsec + k) % 3.9 < 0.13;
     const end = kind === "end";
     const mood = kind === "slide" ? (s.mood || "") : "";
@@ -1706,7 +1784,6 @@ Vishay: ${topic}`;
       if (mood === "shayari") return !sp && prog > 0.85 ? "happy" : "";
       return end ? "happy" : "";
     };
-    const eA = emoOf("A"), eB = emoOf("B");
     const dressOf = k => { // a costume change on a line lasts until the next change
       if (plan && plan.slides && kind !== "title") for (let i = Math.min(kind === "end" ? 1e9 : idx, plan.slides.length - 1); i >= 0; i--) { const d = plan.slides[i]["d" + k]; if (d != null) return d; }
       return ((plan && plan.cast) || {})[k] || "";
@@ -1723,37 +1800,40 @@ Vishay: ${topic}`;
       P = smoothPose(k, P, tsec || 0);
       if (sid === "bike") P.helmet = 1;
       if (TL) {
-        if (TL[k].legs) P.legs = TL[k].legs;
-        const hd = TL.hands && TL.hands[k]; // holding the handlebar
+        const tk = TLK[k] || k;
+        if (TL[tk].legs) P.legs = TL[tk].legs;
+        const hd = TL.hands && TL.hands[tk]; // holding the handlebar
         if (hd) P.hands = [{ x: hd[0][0], y: hd[0][1], shape: "fist" }, { x: hd[1][0], y: hd[1][1], shape: "fist" }];
         P.lean = 0;
       }
       return P;
     };
     // 🎥 camera: slowly moves in on whoever is speaking (picture changes every line, like animated shows)
-    const camT = kind === "slide" && !TL && (who === "A" || who === "B") ? 1 : 0, camX = who === "B" ? bx : ax;
+    const camT = kind === "slide" && !TL && pos[who] ? 1 : 0, camX = pos[who] ? pos[who].x : w / 2;
     const cm = camMem.t != null && tsec >= camMem.t && tsec - camMem.t < 0.6 ? camMem : (camMem.t = tsec, camMem.z = camT, camMem.x = camX, camMem);
     { const a = 1 - Math.exp(-Math.max(0, tsec - cm.t) / 0.35); cm.z += (camT - cm.z) * a; cm.x += (camX - cm.x) * a; cm.t = tsec; }
-    const zoom = 1 + 0.12 * cm.z;
-    ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = Math.max(cy, cyB); ctx.translate(fx, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
+    const zoom = 1 + (nV > 2 ? 0.04 : 0.12) * cm.z; // 3-4 people: barely zoom, so nobody at the edge is cut off
+    ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = Math.max(...vis.map(k => pos[k].y)); ctx.translate(fx, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
     if (TL && TL.back) TL.back(ctx);
-    const drawA = () => drawChar(ctx, ax, cy, cs, "A", who === "A" ? mouth : 0, bl(0), who === "A" || (end && Math.sin(tsec * 6) > 0), tsec, 1, eA, gOf("A", 1));
-    const drawB = () => drawChar(ctx, bx, cyB, cs, "B", who === "B" ? mouth : 0, bl(1.7), who === "B", tsec, -1, eB, gOf("B", -1));
-    if (TL && TL.backFirst === "B") { drawB(); drawA(); } else { drawA(); drawB(); }
+    const emo = {}; vis.forEach(k => { emo[k] = emoOf(k); });
+    const drawK = (k, i) => { const f = faceOf(k); drawChar(ctx, pos[k].x, pos[k].y, cs, k, who === k ? mouth : 0, bl(i * 1.7), who === k || (end && Math.sin(tsec * 6 + i) > 0), tsec, f, emo[k], gOf(k, f)); };
+    const order = vis.map((k, i) => [k, i]);
+    if (TL && TL.backFirst === "B") order.reverse();
+    order.forEach(([k, i]) => drawK(k, i));
     if (TL && TL.front) TL.front(ctx);
     // mood stickers
-    const sticker = (x, e) => { const t = e === "happy" ? "😂" : e === "angry" ? "💢" : e === "sad" ? "😳" : ""; if (!t) return; ctx.font = `${40 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(t, x + 60 * sc, (x === ax ? cy : cyB) - 296 * cs + Math.sin(tsec * 6) * 4 * sc); };
-    sticker(ax, eA); sticker(bx, eB);
+    const sticker = k => { const e = emo[k], t = e === "happy" ? "😂" : e === "angry" ? "💢" : e === "sad" ? "😳" : ""; if (!t) return; ctx.font = `${40 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(t, pos[k].x + 60 * sc, pos[k].y - 296 * cs + Math.sin(tsec * 6) * 4 * sc); };
+    vis.forEach(sticker);
     ctx.restore();
-    if (mood === "shayari" && who) { ctx.font = `${34 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("✨📜✨", who === "A" ? ax : bx, (who === "A" ? cy : cyB) - 384 * cs + Math.sin(tsec * 3) * 5 * sc); }
+    if (mood === "shayari" && pos[who]) { ctx.font = `${34 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("✨📜✨", pos[who].x, pos[who].y - 384 * cs + Math.sin(tsec * 3) * 5 * sc); }
     // name tags
     ctx.font = `bold ${22 * sc}px ${F}`; ctx.textAlign = "center";
-    [[ax, names.A, "A"], [bx, names.B, "B"]].forEach(([x, n, k]) => {
-      const tw = ctx.measureText(n).width + 24 * sc, ty = (k === "A" ? cy : cyB) - 340 * cs;
+    vis.map(k => [pos[k].x, names[k] || k, k]).forEach(([x, n, k]) => {
+      const tw = ctx.measureText(n).width + 24 * sc, ty = pos[k].y - 340 * cs;
       ctx.fillStyle = who === k ? "#ffd166" : "rgba(255,255,255,.85)"; rr(ctx, x - tw / 2, ty - 24 * sc, tw, 34 * sc, 12 * sc); ctx.fill();
       ctx.fillStyle = "#2b2420"; ctx.fillText(n, x, ty);
     });
-    if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.17) : v ? h * 0.48 : h * 0.5, who === "A" ? "#ffd166" : who === "N" ? "#ffe8a3" : "#8fe3ff");
+    if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.17) : v ? h * 0.48 : nV > 2 ? h * 0.3 : h * 0.5, SUBC[who] || "#8fe3ff"); // 3-4 on screen: caption above the middle one's head
     if (kind === "slide" && idx === 0) hookBanner(ctx, w, h, (plan && (plan.thumbnail_text || plan.title)) || "", prog, sc, F, v, TL ? h * 0.9 : 0); // travel: subtitle is at the top, so the banner goes on the road
     if (kind === "slide") { ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, h - 8 * sc, w, 8 * sc); ctx.fillStyle = "#e07a2e"; ctx.fillRect(0, h - 8 * sc, w * ((idx + prog) / total), 8 * sc); }
     overlay(ctx, w, h, channel, sc, F, !ph && CAT() !== "how");
@@ -2032,5 +2112,5 @@ Vishay: ${topic}`;
     autoBusy = false;
   }
 
-  return { autoRun, _draw: drawChar, _pose: poseOf, _music: musicPlayer, _sfx: sfx, render, _frame: frame, _photos: photos, _setPlan: p => { plan = p; }, _imgs: imgs, _cartoon: (ctx, w, h, s, names, tsec, m, extra) => { plan = plan || { title: "" }; plan.names = names; Object.assign(plan, extra || {}); if (extra && extra.img) { imgs["t"] = extra.img; plan.slides = [{ photo: { url: "t" } }]; } return cartoonFrame(ctx, w, h, extra && extra.endKind ? "end" : "slide", s, extra && extra.prog != null ? extra.prog : 0.5, extra && extra.idx != null ? extra.idx : 2, 8, "Kanoon Aasaan", tsec, m); } };
+  return { autoRun, _draw: drawChar, _pose: poseOf, _music: musicPlayer, _sfx: sfx, render, _frame: frame, _photos: photos, _setPlan: p => { plan = p; }, _imgs: imgs, _gangCast: (p, fun, max) => gangCast(p, fun, max, {}), _cartoon: (ctx, w, h, s, names, tsec, m, extra) => { plan = plan || { title: "" }; plan.names = names; Object.assign(plan, extra || {}); if (extra && extra.img) { imgs["t"] = extra.img; plan.slides = [{ photo: { url: "t" } }]; } return cartoonFrame(ctx, w, h, extra && extra.endKind ? "end" : "slide", s, extra && extra.prog != null ? extra.prog : 0.5, extra && extra.idx != null ? extra.idx : 2, 8, "Kanoon Aasaan", tsec, m); } };
 })();
