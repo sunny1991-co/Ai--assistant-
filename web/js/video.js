@@ -2267,6 +2267,7 @@ Vishay: ${topic}`;
       <p class="small muted">🔌 Phone charger par lagao. Screen dheemi ho jaayegi — app mat chhodo, lock mat karo. ~20-25 minute.</p>
       <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>` : ""}</div>
       <p class="small">${g ? "⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao." : "⏰ Trend jaldi pakdo: video subah banao, upload <b>dopahar 12-2 ya shaam 6-9 baje</b> (tab India mein sabse zyada log online hote hain)."}</p>
+      ${g ? "" : `<label class="row small"><input type="checkbox" id="auhit" ${a.hit !== false ? "checked" : ""}> 🎯 Pehle chalti cartoon video se idea lo (sirf andaaz, copy nahi)${S.get("ytKey", "") ? "" : " — iske liye 📊 Mera channel mein YouTube key lagao"}</label>`}
       ${tr && (tr.ideas || []).length ? `<details class="small"><summary>📈 Aaj ke trend (${new Date(tr.at).toLocaleString("en-IN")})</summary>${tr.ideas.map(x => `<div class="list-item small" style="display:block"><b>${esc(x.topic)}</b>${x.traffic ? " · " + esc(x.traffic) + " search" : ""}<br><span class="muted">${esc(x.angle || x.why || "")}</span></div>`).join("")}</details>` : ""}
       <div id="aumsg" class="small"></div>
       ${last && last.results ? `<h3>✅ Pichhli: ${esc(last.topic)} <small class="muted">(${new Date(last.at).toLocaleString("en-IN")})</small></h3>
@@ -2274,6 +2275,7 @@ Vishay: ${topic}`;
           <div class="row" style="margin-top:4px;flex-wrap:wrap">${IS_APP && r.uri ? `<button class="btn" data-aup="${k}">▶️ Dekho</button><button class="btn" data-aush="${k}">📤 Share</button>` : ""}<button class="btn" data-auc="${k}:title">📋 Title</button><button class="btn" data-auc="${k}:desc">📋 Description</button><button class="btn" data-auc="${k}:tags">📋 Tags</button></div></div>`).join("")}
         <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>${LN}</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = ${LN} wali chuno (Short dekhne wale seedha lambi video tak aayenge).</div>` : ""}`;
     $("#aurun").onclick = () => autoRun();
+    if ($("#auhit")) $("#auhit").onchange = e => { const c = autoCfg(); c.hit = e.target.checked; S.set(AUTO(), c); };
     if ($("#auon")) {
       const save = () => { const c = autoCfg(); c.on = $("#auon").value === "1"; c.time = $("#autime").value || "05:30"; S.set(AUTO(), c); if (c.on && window.Native.askNotify) window.Native.askNotify(); autoSchedule(); toast(c.on ? "🔔 Roz " + c.time + " baje yaad dilaunga" : "Roz ki yaad band"); };
       $("#auon").onchange = save; $("#autime").onchange = save;
@@ -2307,25 +2309,29 @@ Vishay: ${topic}`;
     bad = copiedLines();
     say(bad.length ? `⚠️ ${bad.length} line ab bhi unki jaisi lag rahi hai (line ${bad.map(i => i + 1).join(", ")}) — editor mein apne shabdon mein badal do.` : "✅ Milaan ho gaya: milti-julti lines nayi likh di gayi — ab script poori apni hai.");
   }
+  // AI watches the video → ideas only (+ their lines for the copy check)
+  async function refAnalyze(url, say) {
+    const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: url } }, { text: "Ye YouTube video dhyaan se poori dekho. Hamein ISKI COPY NAHI karni — sirf samajhna hai ki ye kyun chal rahi hai, taaki hum apne kirdaaron (Mohalla gang) ke saath apni bilkul nayi video bana sakein.\n" +
+      "Sirf JSON do:\n{\"topic\":\"(2-5 shabd Hindi — vishay)\",\"title_pattern\":\"(title ka andaaz, jaise '___ ke fayde 😂')\",\"hook\":\"(shuru ke 3 second mein dhyaan kaise khinchti hai — APNE shabdon mein)\",\"structure\":\"(kahani/baatcheet ka dhaancha: kitne mod, punch kahan)\",\"format\":\"(kitne kirdaar, kis tarah ki baatcheet, lagbhag kitne second)\",\"moments\":[{\"idea\":\"(ek achha/mazedaar pal ka IDEA — apne shabdon mein, unki line ya dialogue NAHI)\",\"technique\":\"(ulta jawab | atishyokti | galatfehmi | teen ka niyam | callback | kirdaar ki aadat | shabdon ka khel | twist)\",\"why\":\"(kyun mazedaar/kaam ka)\"}],\"their_lines\":[\"(video ki 5-12 khaas boli gayi lines Devanagari mein — SIRF copy-check ke liye)\"]}\n" +
+      "moments mein 3-6 sabse achhe pal. Video na dekh pao to {\"error\":\"(wajah)\"} do." }] }],
+      { system: "Tum ek YouTube content analyst ho. Kisi ki rachna copy nahi karte — sirf format aur andaaz samjhaate ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {}, onStatus: t => say && say("🎬 " + esc(t)) });
+    const t = String(r.text || ""), a = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+    if (!a || a.error || !Array.isArray(a.moments) || !a.moments.length) throw new Error("Video samajh nahi aayi" + (a && a.error ? " — " + a.error : ""));
+    a.moments = a.moments.slice(0, 8); return a;
+  }
+  // the brief our writer gets: format + chosen ideas only (never their lines)
+  const refBrief = (a, pick) => `PRERNA — sirf andaaz (is video ki koi line, dialogue, naam ya kahani ka kram mat lena; sab kuch naya aur Mohalla gang ki apni haalat mein):\nFormat: ${a.format || ""}\nTitle ka andaaz: ${a.title_pattern || ""}\nHook ka andaaz: ${a.hook || ""}\nDhaancha: ${a.structure || ""}\nMazaak ke IDEA (inhe apne naye shabdon, nayi haalat aur nayi punchline mein badlo):\n` + pick.map(m => `- ${m.idea} (${m.technique || ""})`).join("\n");
+  const refUsed = () => S.get("vRefUsed", []).filter(x => Date.now() - x.at < 30 * 864e5);
+  const markUsed = url => { const id = (String(url).match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/) || [])[1] || url; S.set("vRefUsed", refUsed().filter(x => x.id !== id).concat({ id, at: Date.now() }).slice(-30)); };
+  const isUsed = id => refUsed().some(x => x.id === id);
+  const lakh = n => n >= 1e5 ? (n / 1e5).toFixed(1).replace(/\.0$/, "") + " lakh" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
   function bindRef() {
     const b = $("#vrefgo"); if (!b) return;
     const out = $("#vrefout"), say = t => { out.innerHTML = t; };
-    b.onclick = async () => {
-      const url = $("#vrefu").value.trim();
-      if (!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) { toast("YouTube video ka poora link daalo"); return; }
-      b.disabled = true; say('<span class="dots"><i></i><i></i><i></i></span> 🎬 AI video dekh raha hai… (1-2 minute)');
-      let a = null;
-      try {
-        const r = await G.ask([{ role: "user", parts: [{ file_data: { file_uri: url } }, { text: "Ye YouTube video dhyaan se poori dekho. Hamein ISKI COPY NAHI karni — sirf samajhna hai ki ye kyun chal rahi hai, taaki hum apne kirdaaron (Mohalla gang) ke saath apni bilkul nayi video bana sakein.\n" +
-          "Sirf JSON do:\n{\"topic\":\"(2-5 shabd Hindi — vishay)\",\"title_pattern\":\"(title ka andaaz, jaise '___ ke fayde 😂')\",\"hook\":\"(shuru ke 3 second mein dhyaan kaise khinchti hai — APNE shabdon mein)\",\"structure\":\"(kahani/baatcheet ka dhaancha: kitne mod, punch kahan)\",\"format\":\"(kitne kirdaar, kis tarah ki baatcheet, lagbhag kitne second)\",\"moments\":[{\"idea\":\"(ek achha/mazedaar pal ka IDEA — apne shabdon mein, unki line ya dialogue NAHI)\",\"technique\":\"(ulta jawab | atishyokti | galatfehmi | teen ka niyam | callback | kirdaar ki aadat | shabdon ka khel | twist)\",\"why\":\"(kyun mazedaar/kaam ka)\"}],\"their_lines\":[\"(video ki 5-12 khaas boli gayi lines Devanagari mein — SIRF copy-check ke liye)\"]}\n" +
-          "moments mein 3-6 sabse achhe pal. Video na dekh pao to {\"error\":\"(wajah)\"} do." }] }],
-          { system: "Tum ek YouTube content analyst ho. Kisi ki rachna copy nahi karte — sirf format aur andaaz samjhaate ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {}, onStatus: t => say("🎬 " + esc(t)) });
-        const t = String(r.text || ""); a = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
-      } catch (e) { say("❌ Video nahi dekh paya — " + esc(e.message || "Google ne mana kiya") + ". Video public ho, bahut lambi na ho (Short best), ya thodi der baad try karo."); b.disabled = false; return; }
-      b.disabled = false;
-      if (!a || a.error || !Array.isArray(a.moments) || !a.moments.length) { say("❌ Video samajh nahi aayi" + (a && a.error ? " — " + esc(a.error) : "") + ". Koi aur (public, chhoti) video try karo."); return; }
+    if (!$("#vrefhit")) b.insertAdjacentHTML("afterend", ' <button class="btn" id="vrefhit">🔥 Chalti videos khud dhundo</button>');
+    const showIdeas = (a, auto) => {
       refLines = (a.their_lines || []).map(String).filter(Boolean).slice(0, 20);
-      const ms = a.moments.slice(0, 8);
+      const ms = a.moments;
       say(`<div class="list-item" style="display:block"><b>Vishay:</b> ${esc(a.topic || "")}<br><b>Title ka andaaz:</b> ${esc(a.title_pattern || "")}<br><b>Hook:</b> ${esc(a.hook || "")}<br><b>Dhaancha:</b> ${esc(a.structure || "")}</div>
         <b>Achhe pal ke idea — jo lene hain unpe ✔️ rakho:</b>
         ${ms.map((m, k) => `<label class="row small" style="align-items:flex-start"><input type="checkbox" data-refm="${k}" checked> <span><b>${esc(m.idea || "")}</b> <span class="muted">(${esc(m.technique || "")}${m.why ? " — " + esc(m.why) : ""})</span></span></label>`).join("")}
@@ -2336,11 +2342,36 @@ Vishay: ${topic}`;
         if (!pick.length) { toast("Kam se kam ek idea chuno"); return; }
         $("#vq").value = String(a.topic || "").slice(0, 60);
         const st = $("#vstyle"); if (st) { st.value = "gangfun"; if (st.onchange) st.onchange(); }
-        $("#vtopic").value = `PRERNA — sirf andaaz (is video ki koi line, dialogue, naam ya kahani ka kram mat lena; sab kuch naya aur Mohalla gang ki apni haalat mein):\nFormat: ${a.format || ""}\nTitle ka andaaz: ${a.title_pattern || ""}\nHook ka andaaz: ${a.hook || ""}\nDhaancha: ${a.structure || ""}\nMazaak ke IDEA (inhe apne naye shabdon, nayi haalat aur nayi punchline mein badlo):\n` + pick.map(m => `- ${m.idea} (${m.technique || ""})`).join("\n");
+        $("#vtopic").value = refBrief(a, pick);
         $("#vq").scrollIntoView({ behavior: "smooth", block: "center" });
         const ok = await makePlan();
         if (ok) await refCheck(t => { const o = $("#vrefout"); if (o) o.insertAdjacentHTML("beforeend", `<div class="banner small">${t}</div>`); toast(t.slice(0, 80)); });
       };
+      if (auto) $("#vrefmake").click();
+    };
+    const watch = async (url, auto) => {
+      b.disabled = true; say('<span class="dots"><i></i><i></i><i></i></span> 🎬 AI video dekh raha hai… (1-2 minute)');
+      try { const a = await refAnalyze(url, say); markUsed(url); b.disabled = false; showIdeas(a, auto); }
+      catch (e) { b.disabled = false; say("❌ Video nahi dekh paya — " + esc(e.message || "Google ne mana kiya") + ". Video public ho aur chhoti ho (Short best), ya thodi der baad / doosri video try karo."); }
+    };
+    b.onclick = () => {
+      const url = $("#vrefu").value.trim();
+      if (!/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(url)) { toast("YouTube video ka poora link daalo"); return; }
+      watch(url, false);
+    };
+    // 🔥 owner: find the videos that are doing well by itself (YouTube key) → pick one → same clean-room flow
+    $("#vrefhit").onclick = async () => {
+      const h = $("#vrefhit"); h.disabled = true;
+      let list = [];
+      try { list = await Trends.hitCartoons(t => say(t), false); }
+      catch (e) { say("❌ " + esc(e.message || "Videos nahi mili")); h.disabled = false; return; }
+      h.disabled = false;
+      say(`<b>🔥 Pichhle 7 din ki sabse tez chalti Hindi cartoon Shorts:</b>
+        <button class="btn primary wide" id="vrefbest" style="margin:6px 0">⚡ Sabse achhi (nayi) se seedha script banao</button>
+        ${list.map((v, k) => `<div class="list-item small" style="display:flex;gap:8px;align-items:center">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px">` : ""}<div style="flex:1"><b>${esc(v.title.slice(0, 70))}</b><br><span class="muted">${esc(v.channel)} · ${lakh(v.views)} views · ${lakh(v.perDay)}/din${isUsed(v.id) ? " · ✅ pehle li" : ""}</span></div><button class="btn" data-hit="${k}">🎯 Iske idea lo</button></div>`).join("")}
+        <p class="muted small">Sirf in videos ka andaaz/idea liya jaayega — unke dialogue, awaaz ya clip nahi.</p>`);
+      $$("[data-hit]").forEach(x => x.onclick = () => { const v = list[+x.dataset.hit]; $("#vrefu").value = v.url; watch(v.url, false); });
+      $("#vrefbest").onclick = () => { const v = list.find(x => !isUsed(x.id)) || list[0]; if (!v) return; $("#vrefu").value = v.url; watch(v.url, true); };
     };
   }
   // trend context for the facts box (used by 🔍 Latest search and Aaj ki Video)
@@ -2376,16 +2407,24 @@ Vishay: ${topic}`;
     if (IS_APP) window.Native.keepScreenOn(true);
     try {
       const g = mode === "g", key = g ? "trend.abroad" : "trend.india";
+      // 🎯 Hindi: learn from a cartoon Short that is doing well right now (ideas only, clean-room) — needs the YouTube key
+      let hitA = null;
+      if (!g && autoCfg().hit !== false && S.get("ytKey", "") && typeof Trends !== "undefined" && Trends.hitCartoons) {
+        try {
+          const list = await Trends.hitCartoons(t => say(t)), v = list.find(x => !isUsed(x.id));
+          if (v) { say(`🎬 Chalti video dekh raha hoon: <b>${esc(v.title.slice(0, 50))}</b>…`); hitA = await refAnalyze(v.url, say); markUsed(v.url); refLines = (hitA.their_lines || []).map(String).filter(Boolean).slice(0, 20); }
+        } catch (e) { hitA = null; } // no key/quota/video: use today's trend instead
+      }
       let snap = S.get(key, null);
-      if (!snap || Date.now() - snap.at > (g ? 20 : 6) * 3600e3 || !(snap.ideas || []).length) { // India trends change through the day
+      if (!hitA && (!snap || Date.now() - snap.at > (g ? 20 : 6) * 3600e3 || !(snap.ideas || []).length)) { // India trends change through the day
         if (typeof Trends === "undefined" || !(g ? Trends.abroad : Trends.indiaToday)) throw new Error("Trends hissa nahi mila — app update karo");
         snap = await (g ? Trends.abroad(t => say(t)) : Trends.indiaToday(t => say(t)));
       }
       const a = autoCfg(), recent = new Set((a.done || []).filter(d => Date.now() - d.at < 30 * 864e5).map(d => normT(d.topic)));
-      const cands = (snap.ideas || []).map(x => x.topic).concat(g ? (snap.top || []).map(t => t.q) : []);
-      const topic = cands.find(t => normT(t) && !recent.has(normT(t)));
+      const cands = hitA ? [hitA.topic] : (snap.ideas || []).map(x => x.topic).concat(g ? (snap.top || []).map(t => t.q) : []);
+      const topic = hitA ? hitA.topic : cands.find(t => normT(t) && !recent.has(normT(t)));
       if (!topic) throw new Error("Aaj koi naya vishay nahi mila — kal phir try karo");
-      const idea = (snap.ideas || []).find(x => x.topic === topic);
+      const idea = hitA ? null : (snap.ideas || []).find(x => x.topic === topic);
       const results = [];
       if ($("#vstyle")) $("#vstyle").value = g ? "cartoon" : "gangfun";
       if ($("#vfmt")) $("#vfmt").value = "auto";
@@ -2396,9 +2435,10 @@ Vishay: ${topic}`;
           : "\nYe poori 3 minute ki video hai; isi vishay ka hamara Short iska teaser tha — shuru mein us teaser ka jawab jaldi do, phir kahani aage badhao.";
         else autoHint = len === "short" ? "\nThis Short is the teaser of our 6-minute video on the same topic: give the single most surprising bit, and make the LAST line invite people to watch the full video (e.g. \"The full story is in our 6-minute video — tap the link below!\")." : "\nThis is the full 6-minute video; our Short on the same topic teased it, so start by quickly paying off that teaser hook, then go deeper.";
         $("#vq").value = topic; $("#vlen").value = len;
-        $("#vtopic").value = g || !idea ? "" : trendFacts(idea, topic);
+        $("#vtopic").value = hitA ? refBrief(hitA, hitA.moments) : g || !idea ? "" : trendFacts(idea, topic);
         say(`📝 ${nm} ki script likhi ja rahi hai: <b>${esc(topic)}</b>…`);
         if (!(await makePlan())) throw new Error($("#vmsg").textContent.replace(/^❌\s*/, "") || "Script nahi bani");
+        if (hitA) await refCheck(t => say(t)); // copy check against the video we learned from
         await Promise.race([photosP, new Promise(r => setTimeout(r, 25000))]);
         say(`🎬 ${nm} video ban rahi hai… (screen chalu rehne do)`);
         const r = await make();

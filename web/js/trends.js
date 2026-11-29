@@ -230,6 +230,32 @@ const Trends = (() => {
     return snap;
   }
 
+  // 🔥 hit Hindi cartoon Shorts right now (owner's YouTube key): most views per day in the last 7 days
+  const isoSec = d => { const m = String(d || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+  async function hitCartoons(say, fresh) {
+    const yk = S.get("ytKey", ""); if (!yk) throw new Error("YouTube key chahiye — 📊 Mera channel mein free YouTube key lagao");
+    const old = S.get("trend.hitvid", null); if (!fresh && old && Date.now() - old.at < 12 * 3600e3 && (old.list || []).length) return old.list;
+    const base = "https://www.googleapis.com/youtube/v3/", after = new Date(Date.now() - 7 * 86400000).toISOString();
+    const tr = S.get("trend.india", null), t0 = tr && ((tr.ideas || [])[0] || {}).topic;
+    const qs = ["hindi cartoon comedy", "funny cartoon hindi shorts", "desi cartoon comedy"].concat(t0 ? [t0 + " cartoon comedy"] : []);
+    const ids = new Set();
+    for (let k = 0; k < qs.length; k++) {
+      say && say(`🔥 YouTube par chalti cartoon videos dhundh raha hoon… ${k + 1}/${qs.length}`);
+      try { const r = await fetchJson(base + "search?part=snippet&type=video&regionCode=IN&relevanceLanguage=hi&videoDuration=short&order=viewCount&maxResults=15&publishedAfter=" + after + "&q=" + encodeURIComponent(qs[k]) + "&key=" + yk); (r.items || []).forEach(x => x.id && x.id.videoId && ids.add(x.id.videoId)); }
+      catch (e) { if (/40[03]/.test(String(e.message))) throw new Error("YouTube key ne mana kiya (" + e.message + ") — key ya aaj ki limit check karo"); }
+    }
+    if (!ids.size) throw new Error("Koi video nahi mili — thodi der baad try karo");
+    const all = [...ids], list = [];
+    for (let i = 0; i < all.length; i += 50) {
+      const v = await fetchJson(base + "videos?part=snippet,statistics,contentDetails&id=" + all.slice(i, i + 50).join(",") + "&key=" + yk);
+      (v.items || []).forEach(x => { const sec = isoSec(x.contentDetails && x.contentDetails.duration), days = Math.max(1, (Date.now() - new Date(x.snippet.publishedAt)) / 86400000), views = +(x.statistics.viewCount || 0);
+        if (sec && sec <= 180) list.push({ id: x.id, url: "https://www.youtube.com/shorts/" + x.id, title: x.snippet.title, channel: x.snippet.channelTitle, views, perDay: Math.round(views / days), thumb: ((x.snippet.thumbnails || {}).medium || (x.snippet.thumbnails || {}).default || {}).url || "" }); });
+    }
+    list.sort((a, b) => b.perDay - a.perDay);
+    const top = list.slice(0, 10); S.set("trend.hitvid", { at: Date.now(), list: top });
+    return top;
+  }
+
   // draws the panel inside the Global channel screen; onPick(topic) fills the video maker
   function abroadPanel(el, onPick) {
     const draw = snap => {
@@ -259,5 +285,5 @@ const Trends = (() => {
   // weekly reminder on the chat home
   function due() { const t = S.get("trendLastRun", 0); return t && Date.now() - t > 7 * 86400000; }
 
-  return { render, due, abroadPanel, abroad, indiaToday };
+  return { render, due, abroadPanel, abroad, indiaToday, hitCartoons };
 })();
