@@ -310,9 +310,10 @@ Vishay: ${topic}`;
         return `<div class="banner" style="border-color:#e66">⚠️ Pichhli video beech mein ruk gayi thi (ruki: <b>${esc(mk.stage || "?")}</b>). Aksar phone ki memory kam padne se hota hai. Maine <b>📉 Halki quality</b> chalu kar di hai — dobara banao, aur banate waqt app mat chhodna.</div>`; })()}
       <div class="banner">✅ Sirf apna original content (doosron ki video/gaana mat daalna). ⚖️ Peedit ka naam kabhi nahi, judge pe ilzaam nahi, parties "A aur B". Upload se pehle script ek baar khud padh lena.</div>
       <div class="card">
-        <div class="row" style="align-items:flex-end"><label class="field" style="flex:1">✨ Kuch bhi likho — ek shabd bhi chalega<input id="vq" placeholder="Jaise: Taj Mahal · helmet · cheque bounce · online fraud"></label>${Voice.canListen() ? '<button class="btn" id="vmic" title="Bolkar likho">🎤</button>' : ""}</div>
+        <div class="row" style="align-items:flex-end"><label class="field" style="flex:1">✨ Kuch bhi likho — ek shabd bhi chalega<input id="vq" placeholder="Jaise: aaj ka koi bhi trend ya sawaal"></label>${Voice.canListen() ? '<button class="btn" id="vmic" title="Bolkar likho">🎤</button>' : ""}</div>
         <p class="muted small" style="margin-top:-4px">AI khud usse achha sawaal/kahani chunkar poori script likh dega.</p>
-        <div class="toggles" style="flex-wrap:wrap">${IDEAS.map(q => `<button class="tg" data-idea="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+        <div class="row" style="align-items:center;flex-wrap:wrap"><button class="btn" id="vlatest">🔍 Latest search dekho</button><span class="small muted" id="vlmsg"></span></div>
+        <div class="toggles" style="flex-wrap:wrap" id="vlchips"></div>
         <label class="field">⚖️ Judgment / tathya (optional — Court app ka saar yahan paste karo)<textarea id="vtopic" rows="4" placeholder="Jaise: Arnesh Kumar vs State of Bihar (2014) — 7 saal se kam saza wale case mein turant giraftari nahi…"></textarea></label>
         <div class="row"><label class="field" style="flex:1">Lambai<select id="vlen">${Object.entries(LENGTHS).map(([k, v]) => `<option value="${k}" ${k === "mid" ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label>
         <label class="field" style="flex:1">Channel ka naam<input id="vch" value="${esc(S.get(K("vChannel"), ""))}" placeholder="Jaise: Kanoon Aasaan"></label></div>
@@ -336,7 +337,7 @@ Vishay: ${topic}`;
     if ($("#vmine")) $("#vmine").onclick = myVideos;
     const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); }; sn();
-    $$("[data-idea]").forEach(b => b.onclick = () => { $("#vq").value = b.dataset.idea; });
+    bindLatest();
     if (plan) drawEditor();
   }
 
@@ -2098,6 +2099,27 @@ Vishay: ${topic}`;
       try { await navigator.clipboard.writeText(txt); toast("📋 Copy ho gaya"); } catch (e) { if (window.Native && window.Native.share) window.Native.share(txt); }
     });
   }
+  // trend context for the facts box (used by 🔍 Latest search and Aaj ki Video)
+  const trendFacts = (idea, topic) => `Aaj ka trend (Google India${idea.traffic ? ", " + idea.traffic + " search" : ""}): ${idea.search || topic}.${idea.why ? " " + idea.why : ""}${idea.news ? " Khabar: " + idea.news : ""}\nKahani ka angle: ${idea.angle || ""}\n(Ye khabar/trend hai, judgment nahi — sirf pakke tathya, kisi asli vyakti par ilzaam ya mazaak nahi.)`;
+  // 🔍 owner: no fixed topic list — only the latest searches (Google Trends India), refreshed on demand
+  function bindLatest() {
+    const b = $("#vlatest"); if (!b) return;
+    const show = snap => {
+      const ideas = (snap.ideas || []).length ? snap.ideas : (snap.top || []).map(t => ({ topic: t.q, search: t.q, traffic: t.traffic, news: t.news }));
+      $("#vlmsg").textContent = ideas.length ? `📈 ${new Date(snap.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} tak ki latest search — chuno:` : "Aaj ke trend nahi mile";
+      $("#vlchips").innerHTML = ideas.map((x, k) => `<button class="tg" data-lt="${k}" title="${esc(x.angle || x.why || "")}">${esc(x.topic)}${x.traffic ? ` <small class="muted">${esc(x.traffic)}</small>` : ""}</button>`).join("");
+      $$("[data-lt]").forEach(c => c.onclick = () => { const x = ideas[+c.dataset.lt]; $("#vq").value = x.topic; $("#vtopic").value = trendFacts(x, x.topic); toast("Vishay bhar diya — ab ✍️ Script banao dabao"); });
+    };
+    const snap = S.get("trend.india", null);
+    if (snap && Date.now() - snap.at < 6 * 3600e3) show(snap);
+    b.onclick = async () => {
+      if (typeof Trends === "undefined" || !Trends.indiaToday) { toast("App update karo"); return; }
+      b.disabled = true;
+      try { show(await Trends.indiaToday(t => { $("#vlmsg").textContent = t; })); }
+      catch (e) { $("#vlmsg").textContent = "❌ " + (e.message || "Aaj ke trend nahi mile — internet check karo"); }
+      b.disabled = false;
+    };
+  }
   let autoBusy = false, autoHint = "";
   async function autoRun(want) {
     if (autoBusy || busy) return;
@@ -2130,7 +2152,7 @@ Vishay: ${topic}`;
           : "\nYe poori 3 minute ki video hai; isi vishay ka hamara Short iska teaser tha — shuru mein us teaser ka jawab jaldi do, phir kahani aage badhao.";
         else autoHint = len === "short" ? "\nThis Short is the teaser of our 6-minute video on the same topic: give the single most surprising bit, and make the LAST line invite people to watch the full video (e.g. \"The full story is in our 6-minute video — tap the link below!\")." : "\nThis is the full 6-minute video; our Short on the same topic teased it, so start by quickly paying off that teaser hook, then go deeper.";
         $("#vq").value = topic; $("#vlen").value = len;
-        $("#vtopic").value = g || !idea ? "" : `Aaj ka trend (Google India${idea.traffic ? ", " + idea.traffic + " search" : ""}): ${idea.search || topic}.${idea.why ? " " + idea.why : ""}\nKahani ka angle: ${idea.angle || ""}\n(Ye khabar/trend hai, judgment nahi — sirf pakke tathya, kisi asli vyakti par ilzaam ya mazaak nahi.)`;
+        $("#vtopic").value = g || !idea ? "" : trendFacts(idea, topic);
         say(`📝 ${nm} ki script likhi ja rahi hai: <b>${esc(topic)}</b>…`);
         if (!(await makePlan())) throw new Error($("#vmsg").textContent.replace(/^❌\s*/, "") || "Script nahi bani");
         await Promise.race([photosP, new Promise(r => setTimeout(r, 25000))]);
