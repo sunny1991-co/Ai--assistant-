@@ -1602,7 +1602,7 @@ Vishay: ${topic}`;
     if (d) d.value = plan.description;
   }
   async function findPhotos(manual) {
-    if (plan.style === "cartoon") plan.slides.forEach(s => { if (!s.photoQ && SCENE_PHOTO[s.scene || ""]) s.photoQ = SCENE_PHOTO[s.scene || ""]; }); // a real place behind every scene
+    if (plan.style === "cartoon") plan.slides.forEach(s => { if (!s.photoQ) s.photoQ = SCENE_PHOTO[s.scene || ""] || "Indian street"; }); // a real place behind every scene
     const qs = [...new Set(plan.slides.map(s => s.photoQ).filter(Boolean))].slice(0, 12);
     const out = $("#vmsg");
     if (!qs.length) { if (manual) toast("Script mein photo ke liye koi cheez nahi mili — 📷 Apni photo laga sakte ho"); return; }
@@ -1611,11 +1611,17 @@ Vishay: ${topic}`;
       const q = qs[k];
       if (out) out.innerHTML = `<span class="dots"><i></i><i></i><i></i></span> Photo dhundh raha hoon… ${k + 1}/${qs.length} (${esc(q)})`;
       try {
-        if (!sets[q]) sets[q] = { list: await commons(q), i: 0 };
-        const set = sets[q];
-        while (set.i < set.list.length && !(await loadImg(set.list[set.i].url))) set.i++;
-        const c = set.list[set.i];
-        if (c) { got++; plan.slides.forEach(s => { if (s.photoQ === q && !(s.photo && s.photo.own)) s.photo = c; }); }
+        // no usable photo for this exact query → its scene, a shorter query, then a generic real place (owner: background must be real)
+        const sl0 = plan.slides.find(s => s.photoQ === q) || {}, road = /^(bike|car|cycle)$/.test(sl0.scene || "");
+        const tries = [...new Set([q, SCENE_PHOTO[sl0.scene || ""], q.split(/\s+/).slice(0, 2).join(" "), road ? "Indian road traffic" : "Indian street"].filter(Boolean))];
+        let c = null, errs = 0;
+        for (const t of tries) {
+          if (!sets[t]) { try { sets[t] = { list: await commons(t), i: 0 }; } catch (e) { errs++; continue; } }
+          const set = sets[t]; if (!set) continue;
+          while (set.i < set.list.length && !(await loadImg(set.list[set.i].url))) set.i++;
+          c = set.list[set.i]; if (c) { sets[q] = set; break; }
+        }
+        if (c) { got++; plan.slides.forEach(s => { if (s.photoQ === q && !(s.photo && s.photo.own)) s.photo = c; }); } else if (errs) failed++;
       } catch (e) { failed++; }
     }
     if (out) out.textContent = got ? `✅ ${got} photo mili — har line ke neeche dekho, pasand na aaye to 🔄 Doosri ya 📷 Apni` : failed ? "⚠️ Photo nahi mil payi (internet?) — 📷 Apni photo laga sakte ho" : "Is topic ki free photo nahi mili — 📷 Apni photo laga sakte ho";
