@@ -77,7 +77,7 @@ const Video = (() => {
     const body = { contents: [{ role: "user", parts: [{ text: ((MOOD_TTS[EN() ? "en" : "hi"] || {})[mood] || "") + (who === "N" ? (EN() ? "Narrate like a warm, gripping storyteller of an animated short film — rich, calm voice, clear diction, small dramatic pauses, not robotic. Say this:\n" : "Ek kahani sunane wale (daastango) ki tarah bolo — garm, rochak awaaz, thehar-thehar kar, jahan zaroori ho wahan halka sa raaz bhara andaaz; robot ya news reader jaisa nahi. Ye Hindi bolo:\n") :
       EN() && who === "A" ? "Speak as a friendly, curious young American traveler — natural, expressive and conversational, with real reactions (surprise, laughter in the voice), not like a robot or news reader. Pronounce any Hindi words as best you can. Say this:\n" :
       EN() && who === "B" ? "Speak as a warm, cheerful young Indian woman in a natural Indian English accent — friendly, expressive storytelling, natural pauses; pronounce Hindi words authentically. Not robotic. Say this:\n" :
-      EN() ? "Speak like a warm, friendly storyteller explaining to a friend — natural and conversational, clear neutral English, with natural pauses at commas and full stops, curious tone on questions. Not like a robot or a news reader. Say this:\n" : "Aise bolo jaise ek samajhdaar Bharatiya bada bhai apne dost ko chai pe samjha raha ho — aaram se, garmjoshi se, sawaal pe awaaz upar, zaroori baat pe zor, comma aur full stop pe halka ruk kar. News reader ya robot jaisa nahi. Ye Hindi bolo:\n") + text }] }],
+      EN() ? "Speak like a warm, friendly storyteller explaining to a friend — natural and conversational, clear neutral English, with natural pauses at commas and full stops, curious tone on questions. Not like a robot or a news reader. Say this:\n" : "Aise bolo jaise ek samajhdaar Bharatiya bada bhai apne dost ko chai pe samjha raha ho — aam baatcheet ki raftaar (dheema ya kheencha hua nahi), garmjoshi se, sawaal pe awaaz upar, zaroori baat pe zor, comma aur full stop pe halka ruk kar. News reader ya robot jaisa nahi. Ye Hindi bolo:\n") + text }] }],
       generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
     // keep the same person's voice the whole video: say clearly man/woman, one speaker, no acting other characters
     const fem = FEMALE.has(voice);
@@ -181,8 +181,8 @@ const Video = (() => {
       if (ch.length === 1) { await aiVoice(ch[0].text, ch[0].voice, plan.slides[ch[0].i].who, plan.slides[ch[0].i].mood, onWait); done++; continue; }
       const label = w => w === "N" ? (EN() ? "Narrator" : "Kathavachak") : String(plan.names[w] || w).replace(/[^\p{L}\p{N} ]/gu, "").trim() || w;
       const whos = [...new Set(ch.map(x => x.who))];
-      const tone = EN() ? `Read this animated-video conversation aloud. Natural, expressive, real emotions and reactions (laugh, surprise, scolding, seriousness as the words suggest) — not robotic. Leave a clear short pause between lines. Keep each person's voice the same throughout. ${whos.includes("N") ? "The Narrator is a warm, gripping storyteller. " : ""}\n\n`
-        : `Ye cartoon video ki baatcheet Hindi mein zor se padho. Bilkul asli, bhavna ke saath — jahan mazaak ho wahan hansi, daant ho to daant, gambhir baat pe gambhir; robot ya news reader jaisa nahi. Har line ke baad saaf chhota sa thehrav do. Har kirdaar ki awaaz shuru se aakhir tak wahi rahe. ${whos.includes("N") ? "Kathavachak garm, rochak kahani sunane wala hai. " : ""}\n\n`;
+      const tone = EN() ? `Read this animated-video conversation aloud. Natural, expressive, real emotions and reactions (laugh, surprise, scolding, seriousness as the words suggest) at a normal conversational pace, never slow or drawn out — not robotic. Leave a clear short pause between lines. Keep each person's voice the same throughout. ${whos.includes("N") ? "The Narrator is a warm, gripping storyteller. " : ""}\n\n`
+        : `Ye cartoon video ki baatcheet Hindi mein zor se padho. Bilkul asli, bhavna ke saath — jahan mazaak ho wahan hansi, daant ho to daant, gambhir baat pe gambhir; robot ya news reader jaisa nahi. Raftaar aam baatcheet jaisi — dheema ya kheencha hua nahi; ek kirdaar jawaan aur josh wala, doosra bada aur thehra hua. Har line ke baad saaf chhota sa thehrav do. Har kirdaar ki awaaz shuru se aakhir tak wahi rahe. ${whos.includes("N") ? "Kathavachak garm, rochak kahani sunane wala hai. " : ""}\n\n`;
       const body = { contents: [{ role: "user", parts: [{ text: tone + ch.map(x => label(x.who) + ": " + x.text).join("\n") }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: whos.length === 2
           ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: whos.map(w => ({ speaker: label(w), voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceOf(w) } } })) } }
@@ -514,7 +514,7 @@ Vishay: ${topic}`;
     const CARTOON = `YouTube cartoon video ki script banani hai — do original cartoon kirdaar aapas mein baat karte hain (Hindi, aam logon ke liye). Vishay:\n${topic}${GEN}\n\n` +
       `Kirdaar: A = "${nA}" — aam aadmi, darshak ki tarah sawaal puchta hai, kabhi confuse hota hai, halka mazaak karta hai. B = "${nB}" — samajhdaar bade, dheeraj se aasaan misaal dekar samjhate hain. B vakil NAHI hai — jaankari deta hai, salah nahi; zaroorat pe kehta hai "apne case ke liye vakil se milna".\n` +
       `Sirf JSON do:\n{${HEAD},"lines":[{"who":"A ya B","text":"(Devanagari Hindi, 1-2 chhote vakya, asli bol-chaal)","key":"(board pe dikhane ko 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant | shayari)","scene":"(${SCN_LIST()})","photo":"(1-4 English shabd: us cheez/jagah ki asli photo ki khoj, jaise 'Supreme Court of India', 'police station India', 'Indian rupee notes'; vishay na badle to wahi shabd dohraao; HAMESHA do — jahan baat ho rahi hai us jagah ki asli photo chalegi, jaise 'Indian road traffic', 'Indian village'; kisi vyakti ka naam KABHI nahi)"}]}\n` +
-      `Lagbhag ${nl} lines, A aur B baari-baari (kabhi ek hi kirdaar 2 line bhi). Shuru: A ek aam zindagi ki pareshani/sawaal se (pehli line 3 second mein dhyaan khinche) — disclaimer ya intro se shuru mat karo. Beech mein: seedha jawab, asli baat kya hai (kanoon ka vishay ho to court/kanoon kya kehta hai; judgment diya ho to naam-saal), kya karein — saaf steps. A beech-beech mein wahi sawaal/shaq kare jo darshak ke man mein ho. Aakhir: B ek line mein saar.${legalEnd} A darshakon se ek sawaal jis par log comment karein. ` +
+      `Lagbhag ${nl} lines, A aur B baari-baari (kabhi ek hi kirdaar 2 line bhi). KAHANI KA DHAANCHA (pakka pakdo, ye ek chhoti kahani hai, lecture nahi): 1) JHATKA — line 1 mein A kisi asli musibat mein hai ya chaunkane wali baat bolta hai, 8 shabd se kam (jaise "Chacha, police ne meri bike pakad li!") — namaste/intro/disclaimer bilkul nahi. 2) MUSIBAT — 1-2 line mein kya hua, kitna nuksaan/darr. 3) ULJHAN — A ki galat soch ya afwaah ("maine to suna tha…"), B use pakadta hai. 4) HAL — B seedha sach aur saaf steps batata hai (kanoon ka vishay ho to kanoon/court kya kehta hai; judgment diya ho to naam-saal); A beech mein wahi shaq kare jo darshak ke man mein ho. 5) SABAK — B ek line mein yaad rakhne layak saar, phir A darshakon se ek sawaal jis par log comment karein.${legalEnd} Lambi video ho to 3-4 ke beech ek-do naye mod/udaharan daalo. ` +
       `Mazaak halka aur saaf ho — peedit, jaati, dharm, aurat/aadmi ya kisi samuday pe mazaak nahi. Kitaabi ya ratti hui bhasha nahi. ` + BOL +
       `MANCH: top-level "cast":{"A":"(${DRS_LIST})","B":"(wahi list)"} do — is kahani mein kaun kya bana hai (jaise ek garib dukaandaar, doosra police wala; "none" = roz ke kapde). Har line ka "scene" chuno ki baat kahan ho rahi hai; kai line ek hi jagah rakho, kahani aage badhe tabhi badlo. Vishay bike/scooty/helmet/traffic/challan/gaadi chalane se juda ho to zyada-tar lines ka scene "bike" (ya "car") rakho — kirdaar gaadi par hi baat karein. Vakil/police ki dress mein bhi kirdaar sirf aam jaankari dete hain, kanooni salah nahi. ` +
       (FUN_HI || `MANORANJAN (bahut zaroori — seedha-saadha jawab nahi, sunne wale ko maza aaye): 2-3 jagah halka saaf chutkula ya mazedaar baat jo vishay se judi ho (mood "funny"); ` +
@@ -1691,7 +1691,7 @@ Vishay: ${topic}`;
     const board = ph || moving || LABEL_SCENES.has(sid) ? label : boardBig;
     const names = (plan && plan.names) || (GL() ? { A: "Leo", B: "Priya" } : { A: "Pappu", B: "Chacha" });
     const who = kind === "slide" ? s.who : null;
-    if (kind === "slide") { if (!moving) board(ctx, w, h, s.heading, s.emoji, sc, F); }
+    if (kind === "slide") { if (!moving && idx !== 0) board(ctx, w, h, s.heading, s.emoji, sc, F); } // line 1: the hook banner takes the top
     else board(ctx, w, h, kind === "title" ? (plan && plan.title) || s : (EN() ? "Thanks for watching 🙏  Like • Subscribe" : "धन्यवाद 🙏  Like • Subscribe"), "", sc, F);
     const TL = moving ? travelLayout(sid, w, h, sc, v, fyM, tsec) : null;
     const cs = TL ? TL.cs : (v ? 1.15 : 1.25) * sc, ax = TL ? TL.A.x : v ? w * 0.27 : w * 0.16, bx = TL ? TL.B.x : v ? w * 0.73 : w * 0.84, cy = TL ? TL.A.cy : v ? h - 30 * sc : h - 10 * sc, cyB = TL ? TL.B.cy : cy;
@@ -1754,8 +1754,22 @@ Vishay: ${topic}`;
       ctx.fillStyle = "#2b2420"; ctx.fillText(n, x, ty);
     });
     if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.17) : v ? h * 0.48 : h * 0.5, who === "A" ? "#ffd166" : who === "N" ? "#ffe8a3" : "#8fe3ff");
+    if (kind === "slide" && idx === 0) hookBanner(ctx, w, h, (plan && (plan.thumbnail_text || plan.title)) || "", prog, sc, F, v, TL ? h * 0.9 : 0); // travel: subtitle is at the top, so the banner goes on the road
     if (kind === "slide") { ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, h - 8 * sc, w, 8 * sc); ctx.fillStyle = "#e07a2e"; ctx.fillRect(0, h - 8 * sc, w * ((idx + prog) / total), 8 * sc); }
     overlay(ctx, w, h, channel, sc, F, !ph && CAT() !== "how");
+  }
+  // ⚡ hook: big punchy banner that pops in over the first line (the first 2 seconds decide if people stay)
+  function hookBanner(ctx, w, h, text, prog, sc, F, v, yAt) {
+    text = String(text || "").trim(); if (!text) return;
+    const a = Math.min(1, prog * 6), pop = 1 + 0.25 * Math.max(0, 1 - prog * 5) * Math.sin(Math.min(1, prog * 5) * Math.PI);
+    let fs = (v ? 58 : 54) * sc; ctx.font = `900 ${fs}px ${F}`;
+    const maxW = w * 0.9; while (ctx.measureText(text).width > maxW && fs > 26 * sc) { fs -= 2 * sc; ctx.font = `900 ${fs}px ${F}`; }
+    const tw = ctx.measureText(text).width, y = yAt || (v ? h * 0.13 : h * 0.12);
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(w / 2, y); ctx.scale(pop, pop); ctx.rotate(-0.02);
+    ctx.fillStyle = "#e63946"; rr(ctx, -tw / 2 - 26 * sc, -fs * 0.95, tw + 52 * sc, fs * 1.45, 16 * sc); ctx.fill();
+    ctx.lineWidth = 4 * sc; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 6 * sc; ctx.fillText(text, 0, 0);
+    ctx.restore();
   }
   // mouth movement from the real voice loudness (30 values per second)
   function envelope(buf) {
@@ -1865,7 +1879,7 @@ Vishay: ${topic}`;
         const d = e.data; wq = wq.then(async () => put(await blobB64(d), false));
       };
       // timeline: title 2.5s, slides (voice + 0.6s), end 2.5s
-      const segs = [{ kind: "title", d: plan.short ? 1.2 : 2.5 }];
+      const segs = [{ kind: "title", d: cartoon ? 0.4 : plan.short ? 1.2 : 2.5 }]; // cartoon: the hook banner on line 1 replaces the slow title card
       bufs.forEach((b, i) => segs.push({ kind: "slide", i, d: b.duration + lineGap(plan.slides[i], cartoon), buf: b, env: cartoon ? envelope(b) : null }));
       segs.push({ kind: "end", d: 2.5 });
       let t = 0; segs.forEach(s => { s.start = t; t += s.d; }); const total = t;
