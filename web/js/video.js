@@ -305,7 +305,7 @@ Vishay: ${topic}`;
     }
     restorePlan(); look3d = !!S.get("vLook3d2", false); // owner: flat 2D cartoon look by default
     if (mode === "g") return renderGlobal();
-    $("#view").innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:6px 0">🎬 Video banao</h2>${IS_APP ? '<button class="btn" id="vmine">📁 Meri videos</button>' : ""}</div>
+    $("#view").innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:6px 0">🎬 Video banao</h2><button class="btn" id="gotoauto" title="Roz apne aap video">🤖 Roz ki video / 🔔 yaad</button>${IS_APP ? '<button class="btn" id="vmine">📁 Meri videos</button>' : ""}</div>
       ${(() => { const mk = S.get("vMaking", null); if (!mk) return ""; S.del("vMaking"); S.set("vLow", true);
         return `<div class="banner" style="border-color:#e66">⚠️ Pichhli video beech mein ruk gayi thi (ruki: <b>${esc(mk.stage || "?")}</b>). Aksar phone ki memory kam padne se hota hai. Maine <b>📉 Halki quality</b> chalu kar di hai — dobara banao, aur banate waqt app mat chhodna.</div>`; })()}
       <div class="banner">✅ Sirf apna original content (doosron ki video/gaana mat daalna). ⚖️ Peedit ka naam kabhi nahi, judge pe ilzaam nahi, parties "A aur B". Upload se pehle script ek baar khud padh lena.</div>
@@ -339,6 +339,7 @@ Vishay: ${topic}`;
       <div class="card" id="vauto"></div>
       <div id="vedit"></div></div>`;
     $("#vplan").onclick = makePlan; bindActors(); bindMic(); drawAuto(); autoSchedule(); bindRef(); drawComedy();
+    if ($("#gotoauto")) $("#gotoauto").onclick = () => { const el = $("#vauto"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
     if ($("#vmine")) $("#vmine").onclick = myVideos;
     const sn = () => { $("#vnames").hidden = $("#vacts").hidden = ["slides", "gang", "gangfun"].includes($("#vstyle").value); }; // gang: the AI picks the cast
     $("#vstyle").onchange = () => { S.set(K("vStyle"), $("#vstyle").value); sn(); if (/^gang/.test($("#vstyle").value) && $("#vtone")) $("#vtone").value = "mazedaar"; }; sn(); // gang = comedy by default
@@ -2267,7 +2268,7 @@ Vishay: ${topic}`;
       <p class="muted small">${g ? "Bahar ke log India ke baare mein kya search kar rahe hain" : "Aaj India mein Google par sabse zyada kya search ho raha hai (Google Trends)"} → sabse achha naya vishay → Short (~60 sec, 55 se kam nahi) + usi vishay ki ${LN} video${g ? "" : " — Mohalla gang comedy + kaam ka sabak"}. Aap sirf dekh kar upload karo.</p>
       <button class="btn primary wide" id="aurun">▶️ Abhi banao (Short + ${g ? "6" : "3"} min)</button>
       <p class="small muted">🔌 Phone charger par lagao. Screen dheemi ho jaayegi — app mat chhodo, lock mat karo. ~20-25 minute.</p>
-      <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>` : ""}</div>
+      <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>` : `<p class="small banner" style="flex:1">🔔 <b>Roz yaad dilao</b> sirf <b>phone app (APK)</b> mein chalta hai — notification phone par hi aa sakti hai. Phone mein Sahayak ka naya APK kholo, wahan Video banao → neeche "🤖 Aaj ki Video" mein ye option milega.</p>`}</div>
       <p class="small">${g ? "⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao." : "⏰ Trend jaldi pakdo: video subah banao, upload <b>dopahar 12-2 ya shaam 6-9 baje</b> (tab India mein sabse zyada log online hote hain)."}</p>
       ${g ? "" : `<label class="row small"><input type="checkbox" id="auhit" ${a.hit !== false ? "checked" : ""}> 🎯 Pehle chalti cartoon video se idea lo (sirf andaaz, copy nahi)${S.get("ytKey", "") ? "" : " — iske liye 📊 Mera channel mein YouTube key lagao"}</label>`}
       ${tr && (tr.ideas || []).length ? `<details class="small"><summary>📈 Aaj ke trend (${new Date(tr.at).toLocaleString("en-IN")})</summary>${tr.ideas.map(x => `<div class="list-item small" style="display:block"><b>${esc(x.topic)}</b>${x.traffic ? " · " + esc(x.traffic) + " search" : ""}<br><span class="muted">${esc(x.angle || x.why || "")}</span></div>`).join("")}</details>` : ""}
