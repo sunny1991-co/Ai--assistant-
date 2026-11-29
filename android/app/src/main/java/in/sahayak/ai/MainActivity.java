@@ -674,6 +674,7 @@ public class MainActivity extends FragmentActivity {
                 try {
                     if (!(url.startsWith("https://generativelanguage.googleapis.com/") || url.startsWith("https://api.github.com/")
                             || url.startsWith("http://localhost:8787/sahayak/")
+                            || url.startsWith("https://api.sarvam.ai/") || url.startsWith("https://openrouter.ai/api/") || url.startsWith("https://api.groq.com/openai/")
                             || (method.equals("GET") && url.startsWith("https://www.googleapis.com/youtube/v3/"))
                             || (method.equals("GET") && url.startsWith("https://suggestqueries.google.com/complete/search"))
                             || (method.equals("GET") && url.startsWith("https://trends.google.com/trending/rss"))
