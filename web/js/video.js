@@ -599,8 +599,10 @@ Vishay: ${topic}`;
       if (!g && (style === "cartoon" || isK || isG)) reqContents[0].parts[0].text += comedyTrendText(); // 😂 what kind of jokes work this week
       if (autoHint) reqContents[0].parts[0].text += autoHint;
       const SYS = g ? "You are a top YouTube script writer for animated explainer videos. You return only valid JSON." : "Tum ek YouTube script writer ho. Sirf valid JSON lautate ho.";
-      const r = await G.ask(reqContents, { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
+      // ✍️ all free AI writers the owner set up write in parallel; an AI judge keeps the best (Gemini alone if none)
+      const r = typeof Writers !== "undefined" ? await Writers.script(reqContents, SYS, t => { $("#vmsg").textContent = t; }, readScript) : await G.ask(reqContents, { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
       plan = readScript(r.text);
+      if (plan && r.who) { plan.writer = r.who; if (r.cands > 1) toast(`🏆 ${r.cands} mein se ${r.who} ki script chuni${r.why ? " — " + r.why : ""}`, 5000); }
       let why = `${r.finish || "?"}, ${String(r.text || "").length} akshar`;
       if (!plan) { // cut off or broken: try once more, shorter and flat
         $("#vmsg").innerHTML = '<span class="dots"><i></i><i></i><i></i></span> Script adhoori aayi, chhoti karke dobara likhwa raha hoon…';

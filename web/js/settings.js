@@ -7,6 +7,12 @@ const Settings = (() => {
     const theme = S.get("theme", "auto"), fs = S.get("fs", 16), vl = S.get("voiceLang", "hi-IN");
     $("#view").innerHTML = `<div class="wrap">
       <h2 style="margin:6px 0">⚙️ Settings</h2>
+      <div class="card"><h3>✍️ Script likhne wale AI (free)</h3>
+        <p class="small muted">Video ki script Gemini ke saath in AI se bhi ek saath likhwao — AI judge sabse mazedaar script khud chunega. Jo AI kaam na kare, wo apne aap chhoot jaata hai. Sab free keys; sirf is phone mein rehti hain.</p>
+        <label class="field">Kaise likhwaye<select id="wmode"><option value="best" ${S.get("writerMode", "best") === "best" ? "selected" : ""}>🏆 Sab se likhwao, sabse achhi chuno</option><option value="gemini" ${S.get("writerMode", "best") === "gemini" ? "selected" : ""}>✨ Sirf Gemini</option></select></label>
+        ${Object.entries(Writers.P).map(([id, p]) => `<label class="field">${p.name} key <a href="#" data-wl="${id}" class="small">(free key yahan se)</a><input type="password" autocomplete="off" data-wk="${id}" placeholder="${S.get(p.key, "") ? "✅ lagi hui — badalne ke liye nayi daalo" : "key paste karo"}"></label>`).join("")}
+        <div class="row"><button class="btn primary" id="wsave">💾 Save</button><button class="btn" id="wtest">🧪 Test karo</button><button class="btn bad" id="wclear">Keys hatao</button></div>
+        <div id="wres" class="small"></div></div>
       <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>
 
       <div class="card"><h3>🔑 Gemini key (free)</h3>
@@ -88,6 +94,11 @@ const Settings = (() => {
       </div>
     </div>`;
     const gm2 = $("#gomem2"); if (gm2) gm2.onclick = () => App.go("memory");
+    $("#wmode").onchange = e => S.set("writerMode", e.target.value);
+    $$("[data-wl]").forEach(l => l.onclick = e => { e.preventDefault(); openLink(Writers.P[l.dataset.wl].link); });
+    $("#wsave").onclick = () => { let n = 0; $$("[data-wk]").forEach(i => { const v = i.value.replace(/\s/g, ""); if (v) { S.set(Writers.P[i.dataset.wk].key, v); n++; } }); toast(n ? "✅ " + n + " key save" : "Koi nayi key nahi daali"); render(); };
+    $("#wtest").onclick = async () => { $("#wres").textContent = "🧪 Test ho raha hai…"; const r = await Writers.test(); $("#wres").innerHTML = Object.entries(r).map(([id, t]) => `${Writers.P[id].name}: ${esc(t)}`).join("<br>"); };
+    const wc = $("#wclear"); wc.onclick = () => { if (!Chat.confirmTwice(wc)) return; Object.values(Writers.P).forEach(p => S.del(p.key)); toast("Keys hata di"); render(); };
 
     $("#kopen").onclick = () => openLink("https://aistudio.google.com/apikey");
     $("#ksave").onclick = async () => {
