@@ -676,6 +676,7 @@ public class MainActivity extends FragmentActivity {
                             || url.startsWith("http://localhost:8787/sahayak/")
                             || (method.equals("GET") && url.startsWith("https://www.googleapis.com/youtube/v3/"))
                             || (method.equals("GET") && url.startsWith("https://suggestqueries.google.com/complete/search"))
+                            || (method.equals("GET") && url.startsWith("https://trends.google.com/trending/rss"))
                             || (method.equals("GET") && (url.startsWith("https://news.google.com/rss")
                                 || url.startsWith("https://html.duckduckgo.com/html/")))))
                         throw new SecurityException("not allowed");

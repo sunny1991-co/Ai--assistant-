@@ -2106,7 +2106,7 @@ Vishay: ${topic}`;
     const b = $("#vlatest"); if (!b) return;
     const show = snap => {
       const ideas = (snap.ideas || []).length ? snap.ideas : (snap.top || []).map(t => ({ topic: t.q, search: t.q, traffic: t.traffic, news: t.news }));
-      $("#vlmsg").textContent = ideas.length ? `📈 ${new Date(snap.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} tak ki latest search — chuno:` : "Aaj ke trend nahi mile";
+      $("#vlmsg").textContent = ideas.length ? `📈 ${new Date(snap.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })} tak ki latest search${snap.src ? " (" + snap.src + ")" : ""} — chuno:` : "Aaj ke trend nahi mile — 🔍 dobara dabao";
       $("#vlchips").innerHTML = ideas.map((x, k) => `<button class="tg" data-lt="${k}" title="${esc(x.angle || x.why || "")}">${esc(x.topic)}${x.traffic ? ` <small class="muted">${esc(x.traffic)}</small>` : ""}</button>`).join("");
       $$("[data-lt]").forEach(c => c.onclick = () => { const x = ideas[+c.dataset.lt]; $("#vq").value = x.topic; $("#vtopic").value = trendFacts(x, x.topic); toast("Vishay bhar diya — ab ✍️ Script banao dabao"); });
     };
