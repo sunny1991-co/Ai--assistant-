@@ -535,7 +535,7 @@ Vishay: ${topic}`;
       `PAKKE KIRDAAR (har episode mein yahi log; naam bilkul yahi likho):\n` + Object.entries(GANG).map(([k, x]) => `- ${ROSTER[k][0]} (${ROSTER[k][2] ? "aurat — stri-ling kriya: karti hai, gayi" : "aadmi"}): ${x.d}. Pehchaan wali line: "${x.tag}"`).join("\n") + "\n" +
       `KAUN AAYE: vishay ke hisaab se is episode ke liye ${len === "short" ? "2 ya 3" : "2, 3 ya 4"} kirdaar chuno (har baar wahi jodi nahi${gHist.length ? "; pichhli videos mein the: " + gHist.map(c => c.map(k => (ROSTER[k] || [k])[0]).join("+")).join(" / ") + " — is baar alag combination" : ""}). Top-level "cast_members":["(chune kirdaaron ke naam)"] do. Sirf chune hue kirdaar bolein. Har kirdaar apne swabhaav mein rahe; har ek ki pehchaan wali line poori video mein 1-2 baar (zabardasti nahi).\n` +
       (gFun
-        ? `YE COMEDY EPISODE HAI (sabse zaroori): poori video hasi-mazaak se bhari — situational comedy: galatfehmi, kisi ka jugaad ulta padna, Dadi ke taane, Zoya ka fact-check, Pappu ki bholi galti. Har 3-4 line mein ek punchline (mood "funny"); ek-do jagah pyaar bhari daant (mood "daant"). Dhaancha: 1) JHATKA — line 1 mein mazedaar musibat, 8 shabd se kam. 2) Galti badhti jaaye, har line pe naya twist. 3) Sab ulta pade — sabse bada hasi ka pal. 4) Ant mein koi samajhdaar kirdaar EK line mein kaam ka sabak (kanoon/paisa/suraksha/zindagi) — lecture nahi. 5) Darshakon se mazedaar sawaal jis par comment karein. Narrator nahi. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar, rang ya viklangta par KABHI nahi — sirf haalat aur kirdaar ki aadat par.\n`
+        ? `YE COMEDY EPISODE HAI (sabse zaroori): poori video hasi-mazaak se bhari — situational comedy: galatfehmi, kisi ka jugaad ulta padna, Dadi ke taane, Zoya ka fact-check, Pappu ki bholi galti. Har 2-3 line mein ek punchline (mood "funny"); ek-do jagah pyaar bhari daant (mood "daant"). COMEDY KE HATHIYAAR (zaroor use karo): galatfehmi (ek kuch samjha, doosra kuch), teen ka niyam (do baatein normal, teesri ulti), callback (shuru ka koi mazak ant mein palat kar aaye), kirdaar ki aadat (Gurpreet ka over-confidence, Dadi ka "hamare zamane mein", Zoya ka fact-check), tez reaction lines ("Kyaaa?!", "Hain?!", "Bas kar!"). Dhaancha: 1) JHATKA — line 1 mein mazedaar musibat, 8 shabd se kam. 2) Galti badhti jaaye, har line pe naya twist. 3) Sab ulta pade — sabse bada hasi ka pal. 4) Ant mein koi samajhdaar kirdaar EK line mein kaam ka sabak (kanoon/paisa/suraksha/zindagi) — lecture nahi. 5) Darshakon se mazedaar sawaal jis par comment karein. Narrator nahi. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar, rang ya viklangta par KABHI nahi — sirf haalat aur kirdaar ki aadat par.\n`
         : `KAHANI KA DHAANCHA: 1) JHATKA — line 1 mein musibat ya chaunkane wali baat, 8 shabd se kam (namaste/intro/disclaimer nahi). 2) MUSIBAT. 3) ULJHAN — kisi ki galat soch ya afwaah, koi doosra pakde. 4) HAL — sahi aam jaankari aur saaf steps (kanoon ka vishay ho to kanoon/court kya kehta hai; kanooni raasta hi). 5) SABAK — ek line, phir darshakon se comment wala sawaal. Beech mein 1-2 halke mazaak (mood "funny") aur zaroorat pe gambhir pal (mood "serious"). Narrator "N" sirf jagah badalne ko, 6 line mein ek se zyada nahi. Kahani kaalpanik — kisi asli vyakti/company ka naam nahi.${legalEnd}\n`) +
       BOL + STD_HI + "\n" +
       `Sirf JSON do:\n{${HEAD},"cast_members":["..."],"cast":{"(kirdaar ka naam)":"(${DRS_LIST}) — sirf jinki dress roz se alag ho"},"lines":[{"who":"(kirdaar ka naam${gFun ? "" : " ya N"})","text":"(Devanagari Hindi, 1-2 chhote bolchaal ke vakya)","key":"(board ke liye 2-5 shabd)","emoji":"(1 emoji)","mood":"(normal | funny | serious | daant)","scene":"(${SCN_LIST()})","dress":"(SIRF jab is line se bolne wale ki dress badle: ${DRS_LIST}; warna ye field mat do)","photo":"(1-4 English shabd: is line ki jagah/cheez ki ASLI photo ki khoj, jaise 'Indian home living room', 'police station India'; kisi vyakti ka naam nahi)"}]}\nLagbhag ${nl} lines. Vishay bike/helmet/traffic se juda ho to zyada-tar lines ka scene "bike" (gaadi pe sirf 2 log baat karte hain). ` + RULES;
@@ -598,6 +598,28 @@ Vishay: ${topic}`;
           const p3 = readScript(r3.text);
           if (p3 && wordsOf(p3) > wordsOf(plan)) plan = p3;
         } catch (e) { /* keep the shorter one */ }
+      }
+      if (!g && (style === "cartoon" || isK || isG) && Array.isArray(plan.lines) && plan.lines.length >= 4) { // 💥 owner: "script dhamakedaar likhe" — a second pass that sharpens every line
+        $("#vmsg").innerHTML = '<span class="dots"><i></i><i></i><i></i></span> 💥 Script ko aur dhamakedaar bana raha hoon…';
+        try {
+          const src = JSON.stringify({ title: plan.title, thumbnail_text: plan.thumbnail_text, lines: plan.lines });
+          const PUNCH = `Tum Bharat ke sabse tez YouTube ${isG && gFun ? "comedy" : "cartoon kahani"} script doctor ho. Neeche wali script ko DHAMAKEDAAR banao — vishay, kirdaar, tathya aur kahani wahi, par har line aur tez, chatpati aur yaad rehne wali:\n` +
+            `1) Line 1 = aisa jhatka ki scroll karti ungli ruk jaye: 8 shabd se kam — khatra, ajeeb baat ya teekha sawaal. Namaste/intro bilkul nahi.\n` +
+            `2) Har line chhoti aur bolchaal wali (max 2 chhote vakya). Bharti ke shabd, dohraav, kitaabi ya sarkari bhasha kaat do.\n` +
+            `3) Har 2-3 line mein kuch naya: twist, punchline, chaunkne wala reaction ("Kyaaa?!", "Hain?!") ya ulti baat. Koi line sirf "haan"/"theek hai" wali nahi.\n` +
+            `4) Gyaan ki baat lecture nahi — kahani, udaharan ya mazedaar tulna mein ghol do. Number, kanoon ki dhara, naam, saal BILKUL wahi rakho, naye mat banao.\n` +
+            `5) Mazaak ke liye: galatfehmi, teen ka niyam, callback (shuru ki baat ant mein palat kar), kirdaar ki aadat. Mazaak kisi dharm, jaati, samuday, aurat/aadmi, umar ya viklangta par kabhi nahi; peedit ki takleef par nahi.\n` +
+            `6) Ant: ek chhoti yaad rehne wali one-liner (jo log comment mein likhein) + darshakon se sawaal.\n` +
+            `7) title aur thumbnail_text bhi aur khinchne wale banao (sach rahe, clickbait jhooth nahi).\n` +
+            `Bhasha ka level original jaisa (gaali ho to utni hi, zyada nahi). Disclaimer line nahi.\n` +
+            `NIYAM: wahi JSON format aur har line ki wahi keys (who, text, key, emoji, mood, scene, photo, dress/dressA/dressB jo ho) — "who" bilkul wahi naam/akshar; lines utni hi ya zyada, kam nahi. Sirf JSON lautao:\n` + src;
+          const r4 = await G.ask([{ role: "user", parts: [{ text: PUNCH }] }], { system: SYS, web: false, json: true, onPart: () => {}, onStatus: t => { $("#vmsg").textContent = t; } });
+          const p4 = readScript(r4.text);
+          if (p4 && Array.isArray(p4.lines) && p4.lines.length >= plan.lines.length * 0.85 && wordsOf(p4) >= wordsOf(plan) * 0.8) {
+            plan.lines = p4.lines.map((l, i) => ({ ...(plan.lines[i] || {}), ...l })); // keep scene/photo/mood if a line dropped them
+            if (p4.title) plan.title = p4.title; if (p4.thumbnail_text) plan.thumbnail_text = p4.thumbnail_text;
+          }
+        } catch (e) { /* keep the first version */ }
       }
       if (style === "cartoon" || isK || isG) {
         const okD0 = d => (DRESS[String(d || "").toLowerCase()] ? String(d).toLowerCase() : "");
