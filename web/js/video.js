@@ -32,7 +32,10 @@ const Video = (() => {
     const bin = atob(r.b64), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
     return ac.decodeAudioData(arr.buffer);
   }
-  const voiceOf = who => (who === "N" ? vN() : plan && plan.gang && plan.voices && plan.voices[who] ? plan.voices[who] : who === "B" ? vB() : vA());
+  const manualVoice = who => (plan && plan.gang && plan.voices && plan.voices[who] ? plan.voices[who] : who === "B" ? vB() : vA());
+  // 🎧 automatic casting (Voices.autoCast) wins unless the owner picked a voice for this character in the editor
+  const voiceOf = who => { if (who === "N") return vN(); if (mode !== "g" && !(plan && plan.vman && plan.vman[who]) && typeof Voices !== "undefined") { const c = Voices.castOf(actorOf(who)); if (c) return c; } return manualVoice(who); };
+  const allVoices = () => AI_VOICES.concat(typeof Voices !== "undefined" ? Voices.options() : []);
   const gangP = who => (!EN() && plan && plan.gang && plan.actors && GANG[plan.actors[who]] ? GANG[plan.actors[who]].p + " " : "");
   const CAT = () => (plan && plan.cat) || "";
   const voices = {}; // slide index -> {blob, dur} (owner's own recorded voice)
@@ -79,6 +82,7 @@ const Video = (() => {
     return buf;
   }
   async function aiVoiceRaw(text, voice, who, mood, onWait) {
+    if (/^sv:/.test(String(voice)) && typeof Voices !== "undefined") return Voices.sarvam(text, String(voice).slice(3), mood); // 🇮🇳 Sarvam Indian voice
     const body = { contents: [{ role: "user", parts: [{ text: ((MOOD_TTS[EN() ? "en" : "hi"] || {})[mood] || "") + (who === "N" ? (EN() ? "Narrate like a warm, gripping storyteller of an animated short film — rich, calm voice, clear diction, small dramatic pauses, not robotic. Say this:\n" : "Ek kahani sunane wale (daastango) ki tarah bolo — garm, rochak awaaz, thehar-thehar kar, jahan zaroori ho wahan halka sa raaz bhara andaaz; robot ya news reader jaisa nahi. Ye Hindi bolo:\n") :
       EN() && who === "A" ? "Speak as a friendly, curious young American traveler — natural, expressive and conversational, with real reactions (surprise, laughter in the voice), not like a robot or news reader. Pronounce any Hindi words as best you can. Say this:\n" :
       EN() && who === "B" ? "Speak as a warm, cheerful young Indian woman in a natural Indian English accent — friendly, expressive storytelling, natural pauses; pronounce Hindi words authentically. Not robotic. Say this:\n" :
@@ -170,6 +174,7 @@ const Video = (() => {
     for (let i = from; i < to; i++) {
       if (voices[i]) continue;
       const sl = plan.slides[i], text = sl.narration || sl.heading || " ", who = slotOk(sl.who) ? sl.who : "A", voice = voiceOf(sl.who), ck = voiceCk(text, voice, sl.who, sl.mood);
+      if (/^sv:/.test(voice)) continue; // Sarvam voices are made line by line later
       if (ttsCache.has(ck) || (await idb.get(ck))) continue;
       items.push({ i, text, who, voice, ck });
     }
@@ -713,14 +718,14 @@ Vishay: ${topic}`;
         <div id="vphv" ${engine() === "phone" ? "" : "hidden"}>${slotsOf(p).concat(p.kahani ? ["N"] : []).map(w => `<div class="row"><label class="field" style="flex:2">${w === "N" ? "📖 Narrator" : esc(p.names[w])} — phone awaaz<select data-pv="${w}"><option value="">Apne aap</option></select></label><label class="field" style="flex:2">Bhaaripan<select data-pp="${w}">${PITCH.map(([k, t]) => `<option value="${k}" ${pvPitch(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label><button class="btn" data-pvt="${w}" style="align-self:flex-end">▶️</button></div>`).join("")}
           <div class="small muted">Dono kirdaar ki awaaz alag rakho (alag awaaz ya alag bhaaripan). Aur awaazein chahiye to: phone Settings → "Text-to-speech" → Google → Hindi ki awaaz download.</div></div>
         <div id="vaiv" ${engine() === "phone" ? "hidden" : ""}>` : "<div>"}
-        ${p.gang ? slotsOf(p).map(w => `<label class="field">🗣️ ${esc(p.names[w])} ki awaaz<select data-gv="${w}">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${voiceOf(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("") : `
-        <label class="field">🙋 ${esc(p.names.A)} ki awaaz<select id="vva">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vA() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label class="field">👴 ${esc(p.names.B)} ki awaaz<select id="vvb">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vB() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`}
-        ${p.kahani ? `<label class="field">📖 Narrator ki awaaz<select id="vvn">${AI_VOICES.map(([k, t]) => `<option value="${k}" ${vN() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div>
+        ${p.gang ? slotsOf(p).map(w => `<label class="field">🗣️ ${esc(p.names[w])} ki awaaz<select data-gv="${w}">${allVoices().map(([k, t]) => `<option value="${k}" ${voiceOf(w) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("") : `
+        <label class="field">🙋 ${esc(p.names.A)} ki awaaz<select id="vva">${allVoices().map(([k, t]) => `<option value="${k}" ${vA() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="field">👴 ${esc(p.names.B)} ki awaaz<select id="vvb">${allVoices().map(([k, t]) => `<option value="${k}" ${vB() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`}
+        ${p.kahani ? `<label class="field">📖 Narrator ki awaaz<select id="vvn">${allVoices().map(([k, t]) => `<option value="${k}" ${vN() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div>
         <div class="row" style="flex-wrap:wrap">${slotsOf(p).map(w => `<label class="field" style="flex:1">👕 ${esc(p.names[w] || w)} ki dress<select data-gd="${w}">${Object.entries(DRESSES).map(([k, t]) => `<option value="${k}" ${((p.cast || {})[w] || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}</div>
         <select id="vvoice" hidden><option value="ai:${vA()}"></option></select>` : `
         <label class="field">Awaaz (jo slide aapne record nahi ki)<select id="vvoice">
-          ${AI_VOICES.map(([k, t]) => `<option value="ai:${k}" ${S.get("vVoice", "ai:Charon") === "ai:" + k ? "selected" : ""}>🤖 AI insaan jaisi — ${t}</option>`).join("")}
+          ${allVoices().map(([k, t]) => `<option value="ai:${k}" ${S.get("vVoice", "ai:Charon") === "ai:" + k ? "selected" : ""}>🤖 AI insaan jaisi — ${t}</option>`).join("")}
           <option value="phone" ${S.get("vVoice", "") === "phone" ? "selected" : ""}>📱 Phone ki Indian awaaz</option></select></label>`}
         <div class="row"><button class="btn" id="vphotos">🖼️ Topic ki photos dhundho</button><label class="row small"><input type="checkbox" id="vphon" ${p.noPhotos ? "" : "checked"}> Peeche photo dikhao</label></div><div class="small muted">Photos Wikimedia Commons se (free license) — credit description mein apne aap judta hai. Pasand na aaye to har line pe 🔄 Doosri ya 📷 Apni.</div>
         <button class="btn${p.style === "cartoon" ? " primary" : ""}" id="vtest">${p.style === "cartoon" ? "▶️ Pehle namoona dekho-suno (shuru ki 3 line)" : "▶️ Awaaz suno"}</button>
@@ -755,9 +760,9 @@ Vishay: ${topic}`;
     $("#vcheck").onclick = checkScript;
     $("#vvoice").onchange = e => S.set("vVoice", e.target.value);
     if (p.style === "cartoon") {
-      if ($("#vva")) $("#vva").onchange = e => { S.set(K("vVoiceA"), e.target.value); $("#vvoice").innerHTML = `<option value="ai:${e.target.value}"></option>`; };
-      if ($("#vvb")) $("#vvb").onchange = e => S.set(K("vVoiceB"), e.target.value);
-      $$("[data-gv]").forEach(sel => sel.onchange = () => { const w = sel.dataset.gv; plan.voices[w] = sel.value; S.set(K("vGV_" + plan.actors[w]), sel.value); savePlan(); }); // gang: voice stays with the character
+      if ($("#vva")) $("#vva").onchange = e => { S.set(K("vVoiceA"), e.target.value); plan.vman = plan.vman || {}; plan.vman.A = true; $("#vvoice").innerHTML = `<option value="ai:${e.target.value}"></option>`; };
+      if ($("#vvb")) $("#vvb").onchange = e => { S.set(K("vVoiceB"), e.target.value); plan.vman = plan.vman || {}; plan.vman.B = true; };
+      $$("[data-gv]").forEach(sel => sel.onchange = () => { const w = sel.dataset.gv; plan.voices[w] = sel.value; plan.vman = plan.vman || {}; plan.vman[w] = true; S.set(K("vGV_" + plan.actors[w]), sel.value); savePlan(); }); // gang: voice stays with the character
       if ($("#vvn")) $("#vvn").onchange = e => S.set(K("vVoiceN"), e.target.value);
       if ($("#veng")) {
         $("#veng").onchange = e => { S.set(K("vEngine"), e.target.value); $("#vphv").hidden = e.target.value !== "phone"; $("#vaiv").hidden = e.target.value === "phone"; };
@@ -2473,6 +2478,8 @@ Vishay: ${topic}`;
     if (IS_APP) window.Native.keepScreenOn(true);
     try {
       const g = mode === "g", key = g ? "trend.abroad" : "trend.india";
+      // 🎧 Hindi: pick the best Indian voice for every character automatically (once a month)
+      if (!g && S.get("voiceAuto", true) && typeof Voices !== "undefined" && Date.now() - S.get("voiceCastAt", 0) > 30 * 864e5) { try { await Voices.autoCast(t => say(t)); } catch (e) { /* keep current voices */ } }
       // 😂 Hindi: refresh "what jokes work this week" once a day (needs the YouTube key)
       if (!g && S.get("ytKey", "") && Date.now() - (comedyMem().at || 0) > 20 * 3600e3) { try { await comedyLearn(t => say(t), 3); } catch (e) { /* carry on with the old report */ } }
       // 🎯 Hindi: learn from a cartoon Short that is doing well right now (ideas only, clean-room) — needs the YouTube key
