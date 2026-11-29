@@ -7,6 +7,7 @@ const Settings = (() => {
     const theme = S.get("theme", "auto"), fs = S.get("fs", 16), vl = S.get("voiceLang", "hi-IN");
     $("#view").innerHTML = `<div class="wrap">
       <h2 style="margin:6px 0">⚙️ Settings</h2>
+      <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>
 
       <div class="card"><h3>🔑 Gemini key (free)</h3>
         ${key ? `<p class="small">✅ Key lagi hui hai: <code>${esc(key.slice(0, 6))}…${esc(key.slice(-4))}</code></p>` : `<ol class="small">
@@ -86,6 +87,7 @@ const Settings = (() => {
         <p class="muted small">AI galti kar sakta hai. Kanoon, dawai ya paise ke bade faisle se pehle pakka kar lena.</p>
       </div>
     </div>`;
+    const gm2 = $("#gomem2"); if (gm2) gm2.onclick = () => App.go("memory");
 
     $("#kopen").onclick = () => openLink("https://aistudio.google.com/apikey");
     $("#ksave").onclick = async () => {

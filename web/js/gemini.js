@@ -96,9 +96,18 @@ const G = (() => {
     return { ...body, generationConfig: gc };
   }
 
+  // 🧠 "Gehra socho": let the model think as much as it needs and send back a summary of its thinking
+  function deep(model, body) {
+    const gc = { ...(body.generationConfig || {}) };
+    if (/^gemini-2\.5/.test(model)) gc.thinkingConfig = { thinkingBudget: -1, includeThoughts: true };
+    else if (/^gemini-([3-9])/.test(model)) gc.thinkingConfig = { thinkingLevel: "high", includeThoughts: true };
+    else return body;
+    return { ...body, generationConfig: gc };
+  }
+
   // Read a streamed (SSE) answer; calls onPart({text, sources}) as it grows.
-  async function streamOnce(model, body0, signal, onPart) {
-    let body = fast(model, body0);
+  async function streamOnce(model, body0, signal, onPart, think) {
+    let body = think === "deep" ? deep(model, body0) : fast(model, body0);
     // JSON jobs (video scripts) don't need live text: one plain request is more reliable than a stream
     const raw = (body0.generationConfig || {}).responseMimeType ? plainRaw : streamRaw;
     try { return await raw(model, body, signal, onPart); }
@@ -115,28 +124,28 @@ const G = (() => {
     let obj; try { obj = JSON.parse(t); } catch (e) { throw new ApiError(503, friendly(503), "bad json: " + t.slice(0, 200)); }
     if (obj.error) { const code = +obj.error.code || 503; throw new ApiError(code, friendly(code, JSON.stringify(obj.error)), JSON.stringify(obj.error)); }
     const c = (obj.candidates || [])[0] || {};
-    const text = ((c.content || {}).parts || []).filter(p => p.text && !p.thought).map(p => p.text).join("");
+    const text = ((c.content || {}).parts || []).filter(p => p.text && !p.thought).map(p => p.text).join(""), thoughts = ((c.content || {}).parts || []).filter(p => p.text && p.thought).map(p => p.text).join("\n");
     const finish = c.finishReason || (obj.promptFeedback && obj.promptFeedback.blockReason ? "SAFETY" : "");
     if (!text && finish === "SAFETY") throw new ApiError(400, friendly(400, "SAFETY"));
     if (!text) throw new ApiError(503, friendly(503), "empty answer (" + (finish || "no finish") + ")");
-    onPart({ text, sources: [] });
-    return { text, sources: [], model, finish };
+    onPart({ text, sources: [], thoughts });
+    return { text, sources: [], model, finish, thoughts };
   }
 
   async function streamRaw(model, body, signal, onPart) {
     const url = API + "models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse";
     const res = await http("POST", url, body, signal);
     if (!res.ok) { const t = await res.text(); throw new ApiError(res.status, friendly(res.status, t), t); }
-    let text = "", sources = [], finish = "", midErr = null;
+    let text = "", sources = [], finish = "", midErr = null, thoughts = "";
     const take = obj => {
       if (obj.error) { midErr = obj.error; return; } // Google can fail halfway through a stream
       const c = (obj.candidates || [])[0] || {};
-      ((c.content || {}).parts || []).forEach(p => { if (p.text && !p.thought) text += p.text; });
+      ((c.content || {}).parts || []).forEach(p => { if (p.text && !p.thought) text += p.text; else if (p.text && p.thought) thoughts += p.text; });
       const gm = c.groundingMetadata;
       if (gm && gm.groundingChunks) gm.groundingChunks.forEach(g => { if (g.web && g.web.uri) sources.push({ uri: g.web.uri, title: g.web.title || g.web.uri }); });
       if (c.finishReason) finish = c.finishReason;
       if (obj.promptFeedback && obj.promptFeedback.blockReason) finish = "SAFETY";
-      onPart({ text, sources });
+      onPart({ text, sources, thoughts });
     };
     if (res.native || !res.body) {
       const t = await res.text();
@@ -164,7 +173,7 @@ const G = (() => {
     const jsonJob = !!((body.generationConfig || {}).responseMimeType);
     if (midErr && (jsonJob || !text)) { const code = +midErr.code || 503; throw new ApiError(code >= 400 ? code : 503, friendly(code >= 400 ? code : 503, JSON.stringify(midErr)), JSON.stringify(midErr)); }
     if (jsonJob && !finish) throw new ApiError(503, friendly(503), "stream ended early");
-    return { text, sources, model, finish };
+    return { text, sources, model, finish, thoughts };
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -173,12 +182,12 @@ const G = (() => {
 
   // one model: if Google is busy (5xx), wait a moment and try once more
   async function attempt(model, body, opts) {
-    try { return await streamOnce(model, body, opts.signal, opts.onPart); }
+    try { return await streamOnce(model, body, opts.signal, opts.onPart, opts.think); }
     catch (e) {
       if (!(e.status >= 500)) throw e;
       if (opts.onStatus) opts.onStatus("⏳ Google busy hai, dobara try kar raha hoon…");
       await wait(1500);
-      return streamOnce(model, body, opts.signal, opts.onPart);
+      return streamOnce(model, body, opts.signal, opts.onPart, opts.think);
     }
   }
 
@@ -335,5 +344,54 @@ const G = (() => {
     return m;
   }
 
-  return { ask, test, models, usageToday, ApiError };
+  // 🤖 Agent step: one non-streamed call with function declarations. Returns the raw parts (function calls keep their
+  // thought signatures, so they can be sent back as-is) + text + calls. Tries the chat model, then the lighter one.
+  async function call(contents, opts) {
+    if (!key()) throw new ApiError(401, "Pehle ⚙️ Settings mein apni free Gemini key daalo");
+    const m = await models(), live = n => { const d = S.get("deadModels", {}); return !(d[n] && Date.now() - d[n] < (d[n + "#d"] || 7 * 86400000)); };
+    const chain = [...new Set([m.chat, m.lite])].filter(Boolean).filter(live);
+    let lastErr = null;
+    for (const model of chain.length ? chain : [m.chat]) {
+      let body = { system_instruction: { parts: [{ text: opts.system || "" }] }, contents, generationConfig: { temperature: 0.4 } };
+      if (opts.tools && opts.tools.length) { body.tools = [{ functionDeclarations: opts.tools }]; body.toolConfig = { functionCallingConfig: { mode: "AUTO" } }; }
+      if (opts.json) body.generationConfig.responseMimeType = "application/json";
+      body = opts.think === "deep" ? deep(model, body) : fast(model, body);
+      bumpUsage();
+      for (let k = 0; k < 2; k++) {
+        try {
+          const res = await http("POST", API + "models/" + encodeURIComponent(model) + ":generateContent", body, opts.signal), t = await res.text();
+          if (!res.ok) throw new ApiError(res.status, friendly(res.status, t), t);
+          const obj = JSON.parse(t), c = (obj.candidates || [])[0] || {}, parts = (c.content || {}).parts || [];
+          const text = parts.filter(p => p.text && !p.thought).map(p => p.text).join(""), thoughts = parts.filter(p => p.text && p.thought).map(p => p.text).join("\n");
+          const calls = parts.filter(p => p.functionCall).map(p => ({ name: p.functionCall.name, args: p.functionCall.args || {} }));
+          if (!parts.length && c.finishReason === "SAFETY") throw new ApiError(400, friendly(400, "SAFETY"));
+          return { parts, text, thoughts, calls, model, finish: c.finishReason || "" };
+        } catch (e) {
+          lastErr = e; if (fatal(e) || e.name === "AbortError") throw e;
+          if (e.status >= 500 && k === 0) { await wait(1500); continue; }
+          break; // 429 / 400 / 404: next model
+        }
+      }
+    }
+    throw lastErr || new ApiError(503, friendly(503));
+  }
+
+  // 🧠 Memory search: text → vectors (free embedding model). Throws if no embedding model works.
+  async function embed(texts) {
+    if (!key()) throw new ApiError(401, "no key");
+    const cand = [...new Set([S.get("embModel", ""), "gemini-embedding-001", "text-embedding-004"].filter(Boolean))];
+    let lastErr = null;
+    for (const m of cand) {
+      try {
+        const res = await http("POST", API + "models/" + m + ":batchEmbedContents", { requests: texts.map(t => ({ model: "models/" + m, content: { parts: [{ text: String(t).slice(0, 2000) }] } })) }), t = await res.text();
+        if (!res.ok) throw new ApiError(res.status, friendly(res.status, t), t);
+        const out = (JSON.parse(t).embeddings || []).map(e => e.values || []);
+        if (out.length !== texts.length) throw new ApiError(503, "embed count");
+        S.set("embModel", m); return out;
+      } catch (e) { lastErr = e; if (fatal(e)) throw e; }
+    }
+    throw lastErr || new ApiError(503, "embed");
+  }
+
+  return { ask, call, embed, test, models, usageToday, ApiError };
 })();
