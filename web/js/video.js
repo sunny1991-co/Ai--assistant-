@@ -446,7 +446,7 @@ Vishay: ${topic}`;
     const TXT = o => o && typeof o === "object" && !Array.isArray(o) ? ["text", "narration", "line", "dialogue", "says", "speech"].find(k => typeof o[k] === "string" && o[k].trim()) : null;
     const isLine = o => !!TXT(o) && ["who", "speaker", "character", "by", "name"].some(k => typeof o[k] === "string");
     const fix = (o, sc) => { const k = TXT(o), l = { ...o, text: String(o[k]) }; l.who = String(o.who || o.speaker || o.character || o.by || o.name || "A"); if (!l.scene && sc) l.scene = sc; return l; };
-    const headOf = j => ({ title: j.title || "", description: j.description || "", thumbnail_text: j.thumbnail_text || "", tags: Array.isArray(j.tags) ? j.tags : [], cast: j.cast, legal: j.legal });
+    const headOf = j => ({ title: j.title || "", description: j.description || "", thumbnail_text: j.thumbnail_text || "", tags: Array.isArray(j.tags) ? j.tags : [], cast: j.cast, legal: j.legal, fb_caption: j.fb_caption || "" });
     const walk = (node, sc, out) => {
       if (Array.isArray(node)) { node.forEach(x => walk(x, sc, out)); return; }
       if (!node || typeof node !== "object") return;
@@ -513,7 +513,7 @@ Vishay: ${topic}`;
     const LANG = en ? `\n\nBHASHA (sabse zaroori): title, description, tags, thumbnail_text aur har line/narration/key/heading/points — SAB saral, natural English mein likho, videshi (US/UK/duniya ke) darshakon ke liye. Devanagari ya Hindi bilkul nahi. Indian shabd (FIR, thana, lakh) aaye to ek line mein samjhao. Disclaimer bhi English mein: "this is for education only, not legal advice — rules differ by country, talk to a qualified lawyer". Description ke aakhir mein: "⚠️ For education only. Not legal advice. No outcome is guaranteed." Kisi aur desh ka kanoon pakka pata na ho to uska daawa mat karo — kaho "rules differ by country". Comment wali line: "Has this happened to you? Tell us in the comments."` : "";
     const RULES = `KADE NIYAM: rape/yaun shoshan/POCSO/juvenile case mein peedit ya bachche ka naam ya pehchaan KABHI nahi; judge ya court ki niyat pe ilzaam nahi; chalte case mein kisi ko doshi mat kaho; aam logon (parties) ke naam ki jagah 'A aur B' ya 'pati/patni'; ` +
       `sirf wahi tathya jo diye gaye hain ya pakke aam kanooni gyaan ke hain — case naam, dhara ya saal apni taraf se mat banao (pakka na ho to dhara ka zikr mat karo); vakil ka prachaar/phone number nahi; "pakka milega"/"case jeet jaoge" jaisi koi guarantee nahi.`;
-    const HEAD = `"legal":(true agar vishay kanoon/police/court/sarkari haq se juda hai, warna false),"title":"(60 akshar tak, Hindi+English mix chalega)","description":"(3-5 line + aakhir mein: '⚠️ Ye video sirf jaankari ke liye hai, kanooni salah nahi. Kisi nateeje ki guarantee nahi — apne case ke liye vakil se salah lein.')","tags":["..."],"thumbnail_text":"(4-6 shabd, bada asar)"`;
+    const HEAD = `"legal":(true agar vishay kanoon/police/court/sarkari haq se juda hai, warna false),"title":"(60 akshar tak, Hindi+English mix chalega)","description":"(3-5 line + aakhir mein: '⚠️ Ye video sirf jaankari ke liye hai, kanooni salah nahi. Kisi nateeje ki guarantee nahi — apne case ke liye vakil se salah lein.')","tags":["..."],"thumbnail_text":"(4-6 shabd, bada asar)","fb_caption":"(📘 Facebook post ke liye: 2-3 chhoti mazedaar line Hinglish mein jo padhte hi video dekhne ka mann kare + darshakon se ek sawaal (comment ke liye) + 3-5 hashtag. YouTube description jaisa lamba nahi)"`;
     const nl = (isK ? { short: 12, mid: 34, long: 64 } : { short: 11, mid: 30, long: 56 })[len], mins = { short: "60 second", mid: "3 minute", long: "6 minute" }[len];
     // spoken words needed for the length (English ~140/min, Hindi ~130/min incl. pauses)
     const WORDS = { short: 140, mid: mode === "g" ? 440 : 400, long: mode === "g" ? 880 : 800 }[len];
@@ -696,8 +696,9 @@ Vishay: ${topic}`;
         <label class="field">Title<input id="vt" value="${esc(p.title || "")}"></label>
         <label class="field">Description<textarea id="vd" rows="4">${esc(p.description || "")}</textarea></label>
         <label class="field">Tags<input id="vg" value="${esc((p.tags || []).join(", "))}"></label>
+        ${p.lang === "en" ? "" : `<label class="field">📘 Facebook caption<textarea id="vfb" rows="3">${esc(p.fb_caption || "")}</textarea></label>`}
         <label class="field">Thumbnail ka text<input id="vth" value="${esc(p.thumbnail_text || "")}"></label>
-        <div class="row"><button class="btn" data-copy="vt">📋 Title</button><button class="btn" data-copy="vd">📋 Description</button><button class="btn" data-copy="vg">📋 Tags</button><button class="btn" id="vthumb">🖼️ Thumbnail save</button></div></div>
+        <div class="row"><button class="btn" data-copy="vt">📋 Title</button><button class="btn" data-copy="vd">📋 Description</button><button class="btn" data-copy="vg">📋 Tags</button>${p.lang === "en" ? "" : '<button class="btn" data-copy="vfb">📘 FB caption</button>'}<button class="btn" id="vthumb">🖼️ Thumbnail save</button></div></div>
       ${p.style === "cartoon" ? p.slides.map((s, i) => `<div class="card"><div class="row"><b>${i + 1}.</b>
         <select data-mood="${i}">${[["", "🙂 Normal"], ["funny", "😂 Mazaak"], ["serious", "😐 Gambhir"], ["daant", "😤 Daant"], ["shayari", "✍️ Shayari"]].map(([k, t]) => `<option value="${k}" ${(s.mood || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
         <select data-scene="${i}">${Object.entries(SCENES).map(([k, t]) => `<option value="${k}" ${(s.scene || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
@@ -961,7 +962,7 @@ Vishay: ${topic}`;
   function readEdits() { readEdits0(); savePlan(); }
   function readEdits0() {
     const p = plan;
-    p.title = $("#vt").value; p.description = $("#vd").value; p.tags = $("#vg").value.split(",").map(x => x.trim()).filter(Boolean); p.thumbnail_text = $("#vth").value;
+    p.title = $("#vt").value; p.description = $("#vd").value; p.tags = $("#vg").value.split(",").map(x => x.trim()).filter(Boolean); p.thumbnail_text = $("#vth").value; if ($("#vfb")) p.fb_caption = $("#vfb").value;
     if (p.style === "cartoon" && $$("[data-gd]").length) { p.cast = {}; $$("[data-gd]").forEach(sel => { p.cast[sel.dataset.gd] = sel.value; }); }
     if (p.style === "cartoon") { p.slides.forEach((s, i) => { s.who = $(`[data-who="${i}"]`).value; s.mood = $(`[data-mood="${i}"]`).value; s.scene = $(`[data-scene="${i}"]`).value; if ($(`[data-act="${i}"]`)) s.action = $(`[data-act="${i}"]`).value; s.heading = $(`[data-h="${i}"]`).value.trim(); s.narration = $(`[data-n="${i}"]`).value.trim(); }); return; }
     p.slides.forEach((s, i) => { s.heading = $(`[data-h="${i}"]`).value; s.points = $(`[data-p="${i}"]`).value.split("\n").map(x => x.trim()).filter(Boolean); s.narration = $(`[data-n="${i}"]`).value.trim(); });
@@ -2285,8 +2286,8 @@ Vishay: ${topic}`;
       <div id="aumsg" class="small"></div>
       ${last && last.results ? `<h3>✅ Pichhli: ${esc(last.topic)} <small class="muted">(${new Date(last.at).toLocaleString("en-IN")})</small></h3>
         ${last.results.map((r, k) => `<div class="list-item small" style="display:block"><b>${LEN_NM[r.len] || r.len}</b> — ${esc(r.title)}
-          <div class="row" style="margin-top:4px;flex-wrap:wrap">${IS_APP && r.uri ? `<button class="btn" data-aup="${k}">▶️ Dekho</button><button class="btn" data-aush="${k}">📤 Share</button>` : ""}<button class="btn" data-auc="${k}:title">📋 Title</button><button class="btn" data-auc="${k}:desc">📋 Description</button><button class="btn" data-auc="${k}:tags">📋 Tags</button></div></div>`).join("")}
-        <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>${LN}</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = ${LN} wali chuno (Short dekhne wale seedha lambi video tak aayenge).</div>` : ""}`;
+          <div class="row" style="margin-top:4px;flex-wrap:wrap">${IS_APP && r.uri ? `<button class="btn" data-aup="${k}">▶️ Dekho</button><button class="btn" data-aush="${k}">📤 Share</button>` : ""}<button class="btn" data-auc="${k}:title">📋 Title</button><button class="btn" data-auc="${k}:desc">📋 Description</button><button class="btn" data-auc="${k}:tags">📋 Tags</button>${g ? "" : `<button class="btn" data-auc="${k}:fb">📘 FB caption</button>`}</div></div>`).join("")}
+        <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>${LN}</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = ${LN} wali chuno (Short dekhne wale seedha lambi video tak aayenge).${g ? "" : ` · 📘 <b>Facebook Page</b>: wahi file (YouTube se download nahi) — Short ko <b>Reel</b>, ${LN} wali ko <b>Video</b>; "AI info" chalu; caption ke liye 📘 FB caption copy karo; shaam 7-10 baje.`}</div>` : ""}`;
     $("#aurun").onclick = () => autoRun();
     if ($("#auhit")) $("#auhit").onchange = e => { const c = autoCfg(); c.hit = e.target.checked; S.set(AUTO(), c); };
     if ($("#auon")) {
@@ -2297,7 +2298,7 @@ Vishay: ${topic}`;
     $$("[data-aush]").forEach(b => b.onclick = () => { const r = last.results[+b.dataset.aush]; window.Native.shareMedia(r.uri, r.mime); });
     $$("[data-auc]").forEach(b => b.onclick = async () => {
       const [k, f] = b.dataset.auc.split(":"), r = last.results[+k];
-      const txt = f === "title" ? r.title : f === "desc" ? r.description : (r.tags || []).join(", ");
+      const txt = f === "title" ? r.title : f === "desc" ? r.description : f === "fb" ? (r.fb || r.title + "\n\n" + r.description) : (r.tags || []).join(", ");
       try { await navigator.clipboard.writeText(txt); toast("📋 Copy ho gaya"); } catch (e) { if (window.Native && window.Native.share) window.Native.share(txt); }
     });
   }
@@ -2518,7 +2519,7 @@ Vishay: ${topic}`;
         say(`🎬 ${nm} video ban rahi hai… (screen chalu rehne do)`);
         const r = await make();
         if (!r || !r.ok) throw new Error(($("#vprog") ? $("#vprog").textContent : "").replace(/^❌\s*/, "") || "Video nahi bani");
-        results.push({ len, title: plan.title || "", description: plan.description || "", tags: plan.tags || [], name: r.name, uri: r.uri, mime: r.mime });
+        results.push({ len, title: plan.title || "", description: plan.description || "", tags: plan.tags || [], fb: plan.fb_caption || "", name: r.name, uri: r.uri, mime: r.mime });
       }
       const c = autoCfg(); c.done = (c.done || []).concat({ topic, at: Date.now() }).slice(-60); c.last = { at: Date.now(), topic, results }; S.set(AUTO(), c);
       uploadNudge();
