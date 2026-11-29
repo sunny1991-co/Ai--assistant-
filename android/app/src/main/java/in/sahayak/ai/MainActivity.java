@@ -677,6 +677,7 @@ public class MainActivity extends FragmentActivity {
                             || (method.equals("GET") && url.startsWith("https://www.googleapis.com/youtube/v3/"))
                             || (method.equals("GET") && url.startsWith("https://suggestqueries.google.com/complete/search"))
                             || (method.equals("GET") && url.startsWith("https://trends.google.com/trending/rss"))
+                            || (method.equals("GET") && url.startsWith("https://")) // agent: read pages, t.me/s, reddit (GET only, capped below)
                             || (method.equals("GET") && (url.startsWith("https://news.google.com/rss")
                                 || url.startsWith("https://html.duckduckgo.com/html/")))))
                         throw new SecurityException("not allowed");
@@ -699,7 +700,7 @@ public class MainActivity extends FragmentActivity {
                     if (in != null) {
                         byte[] buf = new byte[16384];
                         int n;
-                        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                        while ((n = in.read(buf)) > 0) { bo.write(buf, 0, n); if (bo.size() > 3 * 1024 * 1024) break; } // never more than ~3 MB
                         in.close();
                     }
                     o.put("status", code);

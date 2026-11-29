@@ -1,7 +1,7 @@
 // Screens, look, back button, update check.
 "use strict";
 const App = (() => {
-  const VIEWS = { chat: () => Chat.render(), cases: () => Cases.render(), tools: () => Tools.render(), settings: () => Settings.render(), monitor: () => Monitor.render(), cdr: () => CDR.render(), cctv: () => CCTV.render() , finance: () => Finance.render(), health: () => Health.render(), video: () => Video.render("in"), global: () => Video.render("g"), channel: () => Channel.render(), trends: () => Trends.render() };
+  const VIEWS = { chat: () => Chat.render(), cases: () => Cases.render(), tools: () => Tools.render(), settings: () => Settings.render(), monitor: () => Monitor.render(), cdr: () => CDR.render(), cctv: () => CCTV.render() , finance: () => Finance.render(), health: () => Health.render(), video: () => Video.render("in"), global: () => Video.render("g"), channel: () => Channel.render(), trends: () => Trends.render(), memory: () => MemView.render() };
   let current = "chat";
 
   function go(v) {

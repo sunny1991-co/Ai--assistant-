@@ -69,7 +69,12 @@ const Chat = (() => {
             <button class="tg" data-t="web">🌐 Web search</button>
             <button class="tg" data-t="speak">🔊 Bol ke jawab</button>
             <button class="tg" data-t="convo">🗣️ Baat-cheet</button>
+            <button class="tg" data-t="deep" title="Gehri soch — jawab thoda der se, par zyada samajhdaar">🧠 Gehra socho</button>
+            <button class="tg" data-t="agent" title="Sahayak khud steps mein kaam kare: har jagah search, reminder, video, case">🤖 Agent</button>
+            <button class="tg" data-t="research" title="Google, YouTube, Telegram, Instagram, Facebook, X, Reddit, News — sab jagah khoj kar report">🔬 Gehri khoj</button>
+            <button class="tg" id="gomem" title="Sahayak ko kya yaad hai">🧠 Yaad</button>
           </div>
+          <div class="toggles" id="srcrow" style="flex-wrap:wrap"></div>
           <div class="pend" id="pend"></div>
           <div class="inrow">
             <button class="round" id="attach" aria-label="Photo / PDF">📎</button>
@@ -80,7 +85,12 @@ const Chat = (() => {
           </div>
         </div>
       </div>`;
-    $$(".tg", v).forEach(b => {
+    $("#gomem").onclick = () => App.go("memory");
+    const drawSrc = () => { const r = $("#srcrow"); if (!r) return; const on = S.get("tg.research", false) || S.get("tg.agent", false), sel = S.get("srcs", Object.keys(Search.SRC));
+      r.hidden = !S.get("tg.research", false); if (!on) return;
+      r.innerHTML = Object.entries(Search.SRC).map(([k, t]) => `<button class="tg ${sel.includes(k) ? "on" : ""}" data-src="${k}">${t}</button>`).join("");
+      $$("[data-src]", r).forEach(b => b.onclick = () => { let cur2 = S.get("srcs", Object.keys(Search.SRC)); cur2 = cur2.includes(b.dataset.src) ? cur2.filter(x => x !== b.dataset.src) : cur2.concat(b.dataset.src); if (!cur2.length) return; S.set("srcs", cur2); drawSrc(); }); };
+    $$(".tg[data-t]", v).forEach(b => {
       const k = "tg." + b.dataset.t;
       b.classList.toggle("on", !!S.get(k, b.dataset.t === "web"));
       b.onclick = () => {
@@ -88,8 +98,12 @@ const Chat = (() => {
         b.classList.toggle("on", on); S.set(k, on);
         if (b.dataset.t === "convo" && on) { $('.tg[data-t="speak"]').classList.add("on"); S.set("tg.speak", true); toast("Baat-cheet: 🎤 dabao aur bolo — jawab sun ke phir bolo"); }
         if (b.dataset.t === "speak" && !on) Voice.stop();
+        if (b.dataset.t === "agent" && on) { S.set("tg.research", false); $('.tg[data-t="research"]').classList.remove("on"); toast("🤖 Agent: Sahayak khud search karke, steps mein kaam karega"); }
+        if (b.dataset.t === "research" && on) { S.set("tg.agent", false); $('.tg[data-t="agent"]').classList.remove("on"); toast("🔬 Gehri khoj: neeche chuno kahan-kahan dhundhna hai"); }
+        drawSrc();
       };
     });
+    drawSrc(); Mem.migrate();
     const inp = $("#inp");
     inp.oninput = () => { inp.style.height = "auto"; inp.style.height = Math.min(140, inp.scrollHeight) + "px"; };
     inp.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); send(); } };
@@ -129,10 +143,12 @@ const Chat = (() => {
       const att = (m.att || []).map(a => a.thumb ? `<img src="${a.thumb}" alt="">` : `<span class="chip">📎 ${esc(a.name)}</span>`).join("");
       return `<div class="msg user" data-id="${m.id}"><div class="b">${att ? `<div class="att">${att}</div>` : ""}${esc(m.text || "")}</div></div>`;
     }
-    const src = (m.src || []).length ? `<div class="src">🔗 Sources:${m.src.slice(0, 6).map(s => `<a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join("")}</div>` : "";
+    const src = (m.src || []).length ? `<div class="src">🔗 Sources:${m.src.slice(0, m.many ? 20 : 6).map((s, i) => `<a href="${esc(s.uri)}" target="_blank" rel="noopener">${m.many ? "[" + (i + 1) + "] " : ""}${esc((s.tag ? s.tag + " " : "") + s.title)}</a>`).join("")}</div>` : "";
+    const steps = (m.steps || []).length ? `<details class="small"><summary>🛠️ Kya-kya kiya (${m.steps.length})</summary>${m.steps.map(x => `<div>• ${esc(x)}</div>`).join("")}</details>` : "";
+    const th = m.thoughts ? `<details class="small"><summary>💭 Kaise socha</summary><div class="muted">${MD.render(m.thoughts.slice(0, 6000))}</div></details>` : "";
     const note = m.note ? `<div class="note">${esc(m.note)}</div>` : "";
     const err = m.err ? `<div class="note">⚠️ ${esc(m.err)}</div>` : "";
-    return `<div class="msg model" data-id="${m.id}"><div class="b">${MD.render(m.text)}${err}${note}${src}
+    return `<div class="msg model" data-id="${m.id}"><div class="b">${th}${MD.render(m.text)}${err}${note}${steps}${src}
       <div class="acts"><button data-a="copy" aria-label="Copy">📋</button><button data-a="speak" aria-label="Suno">🔊</button><button data-a="share" aria-label="Share">📤</button>${last ? '<button data-a="retry" aria-label="Dobara">🔁</button>' : ""}</div></div></div>`;
   }
 
@@ -268,20 +284,41 @@ const Chat = (() => {
     busy = new AbortController();
     $("#send").textContent = "⏹";
     let last = 0;
+    const lastUser = ctx.filter(m => m.role === "user").pop() || {}, q = String(lastUser.text || "");
+    const mode = S.get("tg.research", false) && q ? "research" : (S.get("tg.agent", false) || /^\s*sahayak[\s,]+karo\b/i.test(q)) && q && !(lastUser.att || []).length ? "agent" : "chat";
+    let memList = []; try { memList = await Mem.recall(q, 8); } catch (e) { memList = []; }
+    const memText = Mem.asText(memList);
+    // live progress for agent / research: steps, confirmation cards, partial report
+    const stepLog = [];
+    const showSteps = (extra) => { if (!node.isConnected) return; node.innerHTML = (reply.text ? MD.render(reply.text) : "") + `<div class="small muted">${stepLog.slice(-6).map(x => "• " + esc(x)).join("<br>")}</div>` + (extra || DOTS); $("#msgs").scrollTop = 1e9; };
+    const ui = { signal: busy.signal,
+      step: (t, tmp) => { if (tmp) { showSteps(`<div class="small">${esc(t)}</div>${DOTS}`); return; } stepLog.push(t); showSteps(); },
+      partial: t => { reply.text = t; const now = Date.now(); if (now - last > 150 && node.isConnected) { last = now; node.innerHTML = MD.render(t) + '<span class="typing"></span>'; $("#msgs").scrollTop = 1e9; } },
+      confirm: text => new Promise(res => { showSteps(`<div class="banner small" style="margin-top:6px">❓ ${esc(text)}<div class="row" style="margin-top:6px"><button class="btn primary" data-ok="1">✅ Haan karo</button><button class="btn" data-ok="0">❌ Nahi</button></div></div>`);
+        $$("[data-ok]", node).forEach(b => b.onclick = () => { stepLog.push((b.dataset.ok === "1" ? "✅ " : "❌ ") + text.slice(0, 60)); showSteps(); res(b.dataset.ok === "1"); }); }) };
     try {
+      if (mode !== "chat") {
+        const r = mode === "agent" ? await Agent.run(q, ui, memText, contents.slice(0, -1).slice(-6)) : await Research.run(q, S.get("srcs", Object.keys(Search.SRC)), ui, memText);
+        const tagOf = x => Search.SRC[x.source] ? Search.SRC[x.source].split(" ")[0] : x.source === "page" ? "📄" : "";
+        reply.text = r.text || "(Khaali jawab mila)"; reply.thoughts = r.thoughts || ""; reply.steps = r.steps || stepLog.slice(); reply.many = true;
+        const seen = new Set(); reply.src = (r.sources || []).filter(x => x.url && !seen.has(x.url) && seen.add(x.url)).map(x => ({ uri: x.url, title: x.title || x.url, tag: tagOf(x) }));
+        if (mode === "research") Mem.add("Khoj ki: " + q.slice(0, 120) + " — " + reply.text.replace(/[#*\n]+/g, " ").slice(0, 260), "baat", "research");
+        throw { done: true };
+      }
       const r = await G.ask(contents, {
-        system: system(), web: !!S.get("tg.web", true), signal: busy.signal, query: (ctx.filter(m => m.role === "user").pop() || {}).text,
+        system: system() + memText, think: S.get("tg.deep", false) ? "deep" : undefined, web: !!S.get("tg.web", true), signal: busy.signal, query: q,
         onStatus: m => { if (!reply.text && node.isConnected) node.innerHTML = (/🌐/.test(m) ? '<span class="dots-ic">🌐</span>' : "") + DOTS; },
         onPart: p => {
-          reply.text = p.text;
+          reply.text = p.text; if (p.thoughts) reply.thoughts = p.thoughts;
           const now = Date.now();
           if (now - last > 120 && node.isConnected) { last = now; node.innerHTML = MD.render(p.text) + '<span class="typing"></span>'; $("#msgs").scrollTop = 1e9; }
         },
       });
       reply.text = r.text || "(Khaali jawab mila)";
-      reply.src = r.sources; reply.note = r.note;
+      reply.src = r.sources; reply.note = r.note; if (r.thoughts) reply.thoughts = r.thoughts;
     } catch (e) {
-      if (e.name === "AbortError") { reply.note = "⏹ Roka gaya"; }
+      if (e && e.done) { /* agent / research finished */ }
+      else if (e.name === "AbortError") { reply.note = "⏹ Roka gaya"; }
       else { reply.err = e.message || "Gadbad hui"; if (!reply.text) reply.text = ""; }
     } finally {
       busy = null;
@@ -289,6 +326,7 @@ const Chat = (() => {
     const sb = $("#send"); if (sb) sb.textContent = "➤";
     saveCur();
     drawMsgs();
+    if (!reply.err && reply.text && mode !== "research") Mem.extract(q, reply.text); // 🧠 records itself (in the background)
     if (!reply.err && reply.text && S.get("tg.speak", false)) {
       await Voice.speak(reply.text);
       if (S.get("tg.convo", false) && App.view() === "chat") micOnce();

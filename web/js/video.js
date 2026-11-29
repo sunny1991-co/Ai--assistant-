@@ -2521,5 +2521,14 @@ Vishay: ${topic}`;
     autoBusy = false;
   }
 
-  return { autoRun, _draw: drawChar, _pose: poseOf, _music: musicPlayer, _sfx: sfx, render, _frame: frame, _photos: photos, _setPlan: p => { plan = p; }, _imgs: imgs, _gangCast: (p, fun, max) => gangCast(p, fun, max, {}), _cartoon: (ctx, w, h, s, names, tsec, m, extra) => { plan = plan || { title: "" }; plan.names = names; Object.assign(plan, extra || {}); if (extra && extra.img) { imgs["t"] = extra.img; plan.slides = [{ photo: { url: "t" } }]; } return cartoonFrame(ctx, w, h, extra && extra.endKind ? "end" : "slide", s, extra && extra.prog != null ? extra.prog : 0.5, extra && extra.idx != null ? extra.idx : 2, 8, "Kanoon Aasaan", tsec, m); } };
+  // 🤖 agent: fill the Hindi video screen and write the script (the owner then presses 🎬 Video banao)
+  async function prepare(topic, style, len) {
+    App.go("video"); await new Promise(r => setTimeout(r, 500));
+    if (mode !== "in") { render("in"); await new Promise(r => setTimeout(r, 300)); }
+    $("#vq").value = String(topic || "").slice(0, 80); $("#vtopic").value = "";
+    const st = $("#vstyle"); if (st && [...st.options].some(o => o.value === style)) { st.value = style; if (st.onchange) st.onchange(); }
+    if ($("#vlen") && ["short", "mid", "long"].includes(len)) $("#vlen").value = len;
+    return makePlan();
+  }
+  return { prepare, autoRun, _draw: drawChar, _pose: poseOf, _music: musicPlayer, _sfx: sfx, render, _frame: frame, _photos: photos, _setPlan: p => { plan = p; }, _imgs: imgs, _gangCast: (p, fun, max) => gangCast(p, fun, max, {}), _cartoon: (ctx, w, h, s, names, tsec, m, extra) => { plan = plan || { title: "" }; plan.names = names; Object.assign(plan, extra || {}); if (extra && extra.img) { imgs["t"] = extra.img; plan.slides = [{ photo: { url: "t" } }]; } return cartoonFrame(ctx, w, h, extra && extra.endKind ? "end" : "slide", s, extra && extra.prog != null ? extra.prog : 0.5, extra && extra.idx != null ? extra.idx : 2, 8, "Kanoon Aasaan", tsec, m); } };
 })();
