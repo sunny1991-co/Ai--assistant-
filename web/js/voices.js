@@ -1,0 +1,97 @@
+// 🎧 Automatic voice casting (owner: "jaise script automatic hai, waise hi voice bhi"). For every Hindi character the app
+// makes short samples with Google Gemini voices and Sarvam's Indian "Bulbul" voices (when a Sarvam key is set), then
+// Gemini LISTENS to them and picks the most natural, Indian-sounding voice that fits the character. Videos then use it.
+"use strict";
+const Voices = (() => {
+  const SV = { m: ["shubh", "aditya", "rahul", "rohan", "amit", "dev"], f: ["ritu", "priya", "neha", "pooja", "simran", "kavya", "ishita", "shreya"] };
+  const GM = { m: ["Puck", "Charon", "Fenrir", "Orus"], f: ["Kore", "Aoede", "Leda"] };
+  const PERSONA = {
+    pappu: { g: "m", d: "26 saal ka jawaan ladka, confident, halka sarcastic" }, chacha: { g: "m", d: "50 saal ke samajhdaar aadmi, thehri gehri awaaz" },
+    dadi: { g: "f", d: "70 saal ki buzurg dadi, tez-tarraar" }, gurpreet: { g: "m", d: "30 saal ka Punjabi mast dost, josh wala" },
+    zoya: { g: "f", d: "25 saal ki smart corporate ladki" }, meera: { g: "f", d: "35 saal ki samajhdaar teacher" }, prof: { g: "m", d: "55 saal ke gyaani professor" },
+  };
+  const LINE = { m: "Arre yaar, salary aayi aur EMI ne turant welcome kar diya! Ab mahine ke baaki din jugaad se chalenge.", f: "Suno na, sale wala kurta photo mein kuch aur tha, ghar aakar kuch aur nikla! Ab return ka chakkar." };
+  const label = v => /^sv:/.test(v) ? "🇮🇳 Sarvam · " + v.slice(3) : "✨ Gemini · " + v;
+  // ---------- helpers ----------
+  async function req(method, url, body, headers) {
+    const h = { "Content-Type": "application/json", ...(headers || {}) };
+    try { const res = await fetch(url, { method, headers: h, body: body ? JSON.stringify(body) : undefined }); return { status: res.status, text: await res.text() }; }
+    catch (e) { if (!IS_APP) throw e; const r = await nativeCall("http", method, url, JSON.stringify(h), body ? JSON.stringify(body) : ""); return { status: r.status, text: r.text }; }
+  }
+  const b64buf = b64 => { const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; };
+  const bufb64 = buf => { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+  function wav(pcm, rate) { // 16-bit mono PCM → WAV
+    const n = pcm.byteLength, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n, true);
+    new Uint8Array(b, 44).set(new Uint8Array(pcm)); return b;
+  }
+  const isWav = buf => buf.byteLength > 12 && String.fromCharCode(...new Uint8Array(buf, 0, 4)) === "RIFF";
+  // ---------- 🇮🇳 Sarvam Bulbul TTS ----------
+  const svKey = () => String(S.get("wk.sarvam", "") || "").trim();
+  async function sarvam(text, speaker, mood) {
+    const k = svKey(); if (!k) throw new Error("Sarvam key nahi");
+    const pace = mood === "funny" ? 1.08 : mood === "serious" ? 0.95 : 1.03;
+    let last = "";
+    for (const model of [S.get("svTtsModel", "bulbul:v3"), "bulbul:v3", "bulbul:v2"].filter((x, i, a) => a.indexOf(x) === i)) {
+      for (const langKey of ["target_language_code", "language_code"]) {
+        const body = { text: String(text || " ").slice(0, 2400), [langKey]: "hi-IN", speaker, model, pace, speech_sample_rate: 24000 };
+        const r = await req("POST", "https://api.sarvam.ai/text-to-speech", body, { "api-subscription-key": k });
+        if (r.status === 200) {
+          const j = JSON.parse(r.text), a = (j.audios && j.audios[0]) || j.audio || ""; if (!a) { last = "khaali"; break; }
+          S.set("svTtsModel", model); const buf = b64buf(a); return isWav(buf) ? buf : wav(buf, 24000);
+        }
+        last = r.status + " " + String(r.text).slice(0, 80);
+        if (!(r.status === 400 && /language/i.test(r.text) && langKey === "target_language_code")) break; // only retry for the field name
+      }
+    }
+    throw new Error("Sarvam awaaz: " + last);
+  }
+  // ---------- ✨ Gemini TTS (samples only; videos use the app's own Gemini voice path) ----------
+  async function gemini(text, voice) {
+    const k = S.get("key", ""); if (!k) throw new Error("Gemini key nahi");
+    const body = { contents: [{ role: "user", parts: [{ text: "Aam Hindi-Hinglish bolchaal mein, natural andaaz se bolo: " + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
+    let last = "";
+    for (const m of [S.get("ttsModel", ""), "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"].filter((x, i, a) => x && a.indexOf(x) === i)) {
+      const r = await req("POST", "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", body, { "x-goog-api-key": k });
+      if (r.status !== 200) { last = m + ": " + r.status; continue; }
+      const part = ((((JSON.parse(r.text).candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData || p.inline_data), d = part && (part.inlineData || part.inline_data);
+      if (!d) { last = m + ": khaali"; continue; }
+      const mt = d.mimeType || d.mime_type || "", buf = b64buf(d.data);
+      return /wav/i.test(mt) ? buf : wav(buf, +((mt.match(/rate=(\d+)/) || [0, 24000])[1]));
+    }
+    throw new Error("Gemini awaaz: " + last);
+  }
+  // ---------- 🎧 auto casting ----------
+  const cast = () => S.get("voiceCast", {});
+  const castOf = id => (S.get("voiceAuto", true) && cast()[id] && cast()[id].v) || "";
+  async function autoCast(say, ids) {
+    ids = (ids || Object.keys(PERSONA)).filter(id => PERSONA[id]);
+    const samples = { m: [], f: [] };
+    for (const g of ["m", "f"]) {
+      if (!ids.some(id => PERSONA[id].g === g)) continue;
+      for (const v of GM[g]) { say && say(`🎧 Sample bana raha hoon: ✨ Gemini ${v}…`); try { samples[g].push({ v, b64: bufb64(await gemini(LINE[g], v)) }); } catch (e) { /* limit / not available */ } }
+      if (svKey()) for (const s of SV[g]) { say && say(`🎧 Sample bana raha hoon: 🇮🇳 Sarvam ${s}…`); try { samples[g].push({ v: "sv:" + s, b64: bufb64(await sarvam(LINE[g], s)) }); } catch (e) { /* speaker not available */ } }
+    }
+    const out = cast(), used = new Set(); let done = 0;
+    for (const id of ids) {
+      const p = PERSONA[id], c = samples[p.g]; if (c.length < 2) continue;
+      say && say(`👂 AI sun kar ${ROSTER_NAME(id)} ke liye awaaz chun raha hai…`);
+      try {
+        const parts = [{ text: `Ek Hindi cartoon comedy ke kirdaar "${ROSTER_NAME(id)}" (${p.d}) ke liye awaaz chunni hai. Neeche ${c.length} awaazon mein ek hi Hinglish line hai. Dhyaan se SUNO aur rank karo: kaunsi awaaz sabse natural, asli BHARATIYA lehje wali (videshi accent nahi), saaf Hindi uchcharan wali, aur is kirdaar ki umar/swabhaav se mel khaati hai. Robot jaisi awaaz neeche.` }];
+        c.forEach((x, i) => { parts.push({ text: `Awaaz ${i + 1}:` }); parts.push({ inline_data: { mime_type: "audio/wav", data: x.b64 } }); });
+        parts.push({ text: `Sirf JSON: {"order":[(sabse achhi se kharab tak awaaz number, kam se kam 3)],"why":"(ek line Hinglish: pehli kyun best)"}` });
+        const r = await G.call([{ role: "user", parts }], { system: "Tum ek Bharatiya voice-casting director ho. Sirf valid JSON lautate ho.", json: true });
+        const t = String(r.text || ""), j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+        const order = (j.order || []).map(n => c[+n - 1]).filter(Boolean), pick = order.find(x => !used.has(x.v)) || order[0];
+        if (pick) { used.add(pick.v); out[id] = { v: pick.v, why: String(j.why || ""), at: Date.now() }; done++; }
+      } catch (e) { /* judge failed for this one: keep the old choice */ }
+    }
+    S.set("voiceCast", out); S.set("voiceCastAt", Date.now());
+    return { done, tried: samples.m.length + samples.f.length };
+  }
+  const ROSTER_NAME = id => ({ pappu: "Pappu", chacha: "Chacha", dadi: "Dadi", gurpreet: "Gurpreet", zoya: "Zoya", meera: "Meera", prof: "Professor Rao" }[id] || id);
+  // options for the editor's voice pickers
+  const options = () => svKey() ? SV.m.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aadmi)"]).concat(SV.f.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aurat)"])) : [];
+  return { sarvam, gemini, autoCast, castOf, cast, options, label, PERSONA, ROSTER_NAME };
+})();
