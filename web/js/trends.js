@@ -169,6 +169,54 @@ const Trends = (() => {
     return snap;
   }
 
+  // 📈 Hindi channel "Aaj ki Video": what India searches most TODAY (Google Trends daily RSS; YouTube India trending
+  // if the owner's key is set; Google-search via AI as a fallback) → AI picks family-friendly topics for the Mohalla gang.
+  const unXml = t => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+  async function indiaToday(say) {
+    let top = [];
+    say("📈 Aaj India mein Google par sabse zyada kya search ho raha hai…");
+    try {
+      const x = await getText("https://trends.google.com/trending/rss?geo=IN");
+      top = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => {
+        const b = m[1], g = re => unXml((b.match(re) || [])[1]);
+        return { q: g(/<title>([\s\S]*?)<\/title>/), traffic: g(/<ht:approx_traffic>([\s\S]*?)<\/ht:approx_traffic>/), news: g(/<ht:news_item_title>([\s\S]*?)<\/ht:news_item_title>/) };
+      }).filter(x => x.q).slice(0, 25);
+    } catch (e) { /* blocked / offline: AI search below */ }
+    if (!top.length) {
+      say("📈 Google Trends nahi khula — AI se aaj ke sabse zyada search hone wale vishay dhundh raha hoon…");
+      try {
+        const r = await G.ask([{ role: "user", parts: [{ text: `Aaj (${new Date().toDateString()}) India mein Google par sabse zyada search ho rahe 15 vishay/khabrein batao (Google Trends India jaisa). Sirf JSON: {"top":[{"q":"(search shabd)","traffic":"(andaaz, jaise 200K+)","news":"(1 line kya hua)"}]}` }] }],
+          { system: "You find what is trending in India today using Google Search. Return only valid JSON.", web: true, json: false, onPart: () => {} });
+        const t = String(r.text || ""); const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+        top = (j.top || []).filter(x => x && x.q).map(x => ({ q: String(x.q), traffic: String(x.traffic || ""), news: String(x.news || "") })).slice(0, 20);
+      } catch (e) { /* nothing */ }
+    }
+    let videos = []; const yk = S.get("ytKey", "");
+    if (yk) {
+      say("▶️ YouTube India par aaj kya trending hai…");
+      try {
+        const v = await fetchJson("https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&chart=mostPopular&regionCode=IN&maxResults=15&key=" + yk);
+        videos = (v.items || []).map(x => ({ title: x.snippet.title, channel: x.snippet.channelTitle, views: +(x.statistics.viewCount || 0) }));
+      } catch (e) { /* quota / key problem: skip */ }
+    }
+    if (!top.length && !videos.length) throw new Error("Aaj ke trend nahi mile — internet check karo");
+    let ideas = [];
+    say("🤖 AI inme se video ke vishay chun raha hai…");
+    try {
+      const r = await G.ask([{ role: "user", parts: [{ text: "Neeche ASLI data hai: aaj India mein Google par sabse zyada search hone wale vishay (traffic ke saath) aur YouTube India trending videos.\n\n" +
+        JSON.stringify({ searches: top, videos: videos.map(v => v.title) }) +
+        "\n\nHamara Hindi cartoon channel: \"Mohalla Gang\" (Pappu, Chacha, Dadi, Gurpreet, Zoya) — har video mazedaar kahani + ant mein ek line ka kaam ka sabak. Inme se 8 sabse achhe vishay chuno — jiska search/traffic zyada, wo upar. Koi bhi vishay chalega (cricket, film, tyohaar, mausam, exam, phone, naya niyam, sarkari yojana, khabar). " +
+        "CHHODO: kisi ki maut, haadsa, aapda, hinsa ya apradh ka shikaar; dharm/jaati ka jhagda; chunav/party ki ladaai; yaun baatein; kisi asli vyakti ka mazaak, nakal ya ilzaam; adalat mein chal rahe asli case. Celebrity/team ka naam aa sakta hai, par sirf sach aur izzat se. " +
+        'Sirf JSON: {"ideas":[{"topic":"(2-5 shabd Hindi/Hinglish — video banane ke liye)","search":"(data mein jo search tha)","traffic":"(data se)","why":"(1 line: log ye kyun dhundh rahe)","angle":"(1-2 line: gang is par kya mazedaar kahani kare aur kaun sa kaam ka sabak de)"}]}' }] }],
+        { system: "Tum ek samajhdaar YouTube strategist ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {} });
+      const t = String(r.text || ""); const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
+      ideas = (j.ideas || []).filter(x => x && x.topic).slice(0, 8).map(x => ({ topic: String(x.topic).slice(0, 60), search: String(x.search || ""), traffic: String(x.traffic || ""), why: String(x.why || ""), angle: String(x.angle || "") }));
+    } catch (e) { ideas = []; }
+    const snap = { at: Date.now(), top, videos, ideas };
+    S.set("trend.india", snap);
+    return snap;
+  }
+
   // draws the panel inside the Global channel screen; onPick(topic) fills the video maker
   function abroadPanel(el, onPick) {
     const draw = snap => {
@@ -198,5 +246,5 @@ const Trends = (() => {
   // weekly reminder on the chat home
   function due() { const t = S.get("trendLastRun", 0); return t && Date.now() - t > 7 * 86400000; }
 
-  return { render, due, abroadPanel, abroad };
+  return { render, due, abroadPanel, abroad, indiaToday };
 })();

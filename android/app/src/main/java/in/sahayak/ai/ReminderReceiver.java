@@ -89,7 +89,8 @@ public class ReminderReceiver extends BroadcastReceiver {
         } else {
             b = new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         }
-        String view = key == null ? "cases" : key.startsWith("auto:") ? "global-auto" : key.startsWith("video:") ? "global" : "cases";
+        String view = key == null ? "cases" : key.equals("auto:hindi") ? "video-auto" : key.startsWith("auto:") ? "global-auto"
+                : key.startsWith("vidhi:") ? "video" : key.startsWith("video:") ? "global" : "cases";
         Intent open = new Intent(c, MainActivity.class).putExtra("view", view)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         b.setSmallIcon(R.drawable.ic_notify)
