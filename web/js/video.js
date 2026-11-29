@@ -1108,15 +1108,16 @@ Vishay: ${topic}`;
       case "dance": set(1, H(1, 112, -262 + Math.sin(t * 6) * 22)); set(-1, H(-1, -112, -262 - Math.sin(t * 6) * 22)); P.lean = 0.09 * Math.sin(t * 3); P.dy = -Math.abs(Math.sin(t * 6)) * 8; break;
       case "jump": set(1, H(1, 104, -270)); set(-1, H(-1, -104, -270)); P.dy = -Math.abs(Math.sin(t * 5)) * 42; break;
       case "sleep": P.sleep = 1; P.still = 1; P.tilt = 0.16 * f; break;
+      case "tea": set(f, H(f, f * 46, -206 + Math.max(0, Math.sin(t * 1.3)) * 30, "fist")); set(-f, H(-f, -f * 70, -64)); P.prop = "tea"; P.propSide = f; break;
     }
     return P;
   }
   const NEG = /नहीं|नही|मत |\bnahi(n)?\b|\bmat\b|\bno\b|\bnot\b|\bnever\b|n't\b/i;
   const NUMW = /(^|\s)(1|2|3|ek|do|teen|pehl[aie]|doosr[aie]|teesr[aie]|first|second|third|one|two|three|step)(\s|,|\.|$)|पहल|दूसर|तीसर|(^|\s)(एक|दो|तीन)(\s|$)/i;
   // which movement fits this line: mood first, then what is being said, then a varied pick
-  const ACT2G = { point: "point_other", wave: "wave", laugh: "laugh", angry: "angry", cry: "cry", scared: "scared", shiver: "shiver", warm_hands: "warm", think: "think", facepalm: "facepalm", clap: "clap", dance: "dance", phone: "phone", namaste: "namaste", shrug: "shrug", sleep: "sleep", jump: "jump" };
+  const ACT2G = { point: "point_other", wave: "wave", laugh: "laugh", angry: "angry", cry: "cry", scared: "scared", shiver: "shiver", warm_hands: "warm", think: "think", facepalm: "facepalm", clap: "clap", dance: "dance", phone: "phone", namaste: "namaste", shrug: "shrug", sleep: "sleep", jump: "jump", tea: "tea" };
   const ACTIONS = ["stand", "sit", "walk"].concat(Object.keys(ACT2G));
-  const ACT_SPEC = () => `what the speaker physically does while saying this line — one of: ${ACTIONS.join(" | ")}. Match the words (cold → shiver, fire → warm_hands, scolding → angry, crying → cry, calling → phone, greeting → namaste, joke → laugh); "sit" stays until that character stands or walks`;
+  const ACT_SPEC = () => `what the speaker physically does while saying this line — one of: ${ACTIONS.join(" | ")}. Match the words (cold → shiver, fire/aag/alaav → warm_hands, chai/tea/coffee → tea, scolding → angry, crying → cry, calling → phone, greeting → namaste, joke → laugh); "sit" stays until that character stands or walks`;
   const BG_SPEC = "English, 6-15 words: the PLACE of this scene as a pretty, detailed background picture that fits the story, e.g. 'sunset tropical beach with palm trees and two wooden chairs', 'village mud hut with a small bonfire on a winter evening', 'stairway to heaven in white clouds with a golden gate', 'crowded Indian police station room'; repeat the same text while the place stays the same; no people, no text";
   function gestureFor(sl, idx, speaking, prog) {
     const txt = (sl && sl.narration) || "", mood = (sl && sl.mood) || "", q = /\?\s*$|\?["'”]?\s*$/.test(txt.trim());
@@ -1153,6 +1154,8 @@ Vishay: ${topic}`;
   const sideGrad = (ctx, x1, x2, base) => { const g = ctx.createLinearGradient(x1, 0, x2, 0); g.addColorStop(0, tint(base, 0.28)); g.addColorStop(0.4, base); g.addColorStop(1, tint(base, -0.3)); return g; };
 
   // Original characters. Hindi channel: Pappu + Chacha. Global channel: Leo + Priya.
+  // flat look: big heads, each a different shape (owner's reference: popular Hindi cartoon Shorts)
+  const HEADS = { pappu: [1.12, 1.42], chacha: [1.34, 1.18], dadi: [1.2, 1.26], gurpreet: [1.3, 1.34], zoya: [1.1, 1.36], leo: [1.16, 1.36], priya: [1.12, 1.34], meera: [1.14, 1.3], prof: [1.3, 1.22], anna: [1.12, 1.34] };
   const LOOKS = {
     pappu: { eye: "#6b3e26", skin: "#e0ac7e", shirt: "#f4a72b", hair: "spiky", hc: "#1d1a18", brow: "#1d1a18", chest: "star" },
     chacha: { eye: "#5a3a22", skin: "#d39a6a", shirt: "#3d6fb6", hair: "bald", hc: "#e8e6e1", brow: "#cfcac2", chest: "buttons", glasses: 1, mustache: 1 },
@@ -1222,30 +1225,35 @@ Vishay: ${topic}`;
     ctx.save(); ctx.translate(x + (P.still ? 0 : Math.sin(tsec * 0.7 + ph) * 3 * s) + (P.shiver ? Math.sin(tsec * 47) * 2.6 * s : 0), y + (P.still ? 0 : bob) + (P.dy || 0) * s + (P.sit ? 46 * s : 0)); ctx.rotate(P.lean || 0);
     const DR = DRESS[P.dress] || null, chest = DR ? DR.chest : L.chest;
     const shirt = DR ? DR.shirt : L.shirt, skin = L.skin, line = look3d ? "rgba(43,36,32,.6)" : "#141414", LW = (look3d ? 4 : 6.5) * s; // flat look: thick black outline
+    // flat look: big head on a small, thin body; every character has its own head shape
+    const HS = look3d ? [1, 1] : (HEADS[actorOf(who)] || [1.18, 1.32]), TW = (look3d ? 78 : 50) * s, AW = (look3d ? 23 : 15) * s, LGW = (look3d ? 34 : 26) * s, HY = -232 * s - (HS[1] - 1) * 64 * s;
     ctx.lineWidth = LW; ctx.strokeStyle = line; ctx.lineJoin = "round"; ctx.lineCap = "round";
-    if (P.sit && !P.legs) { // simple wooden stool under the seated one
+    if (P.sit && !P.legs) { // wooden chair with a back (drawn behind the body)
       ctx.fillStyle = "#8a5a32"; ctx.strokeStyle = line; ctx.lineWidth = LW;
-      [-1, 1].forEach(d => { ctx.beginPath(); ctx.rect(d * 62 * s - 9 * s, 8 * s, 18 * s, 84 * s); ctx.fill(); ctx.stroke(); });
-      ctx.beginPath(); rr(ctx, -92 * s, -4 * s, 184 * s, 22 * s, 8 * s); ctx.fill(); ctx.stroke();
+      [-1, 1].forEach(d => { ctx.beginPath(); ctx.rect(d * 70 * s - 8 * s, -178 * s, 16 * s, 270 * s); ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); rr(ctx, -84 * s, -186 * s, 168 * s, 26 * s, 8 * s); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#9c6a3c"; ctx.beginPath(); rr(ctx, -94 * s, -6 * s, 188 * s, 24 * s, 8 * s); ctx.fill(); ctx.stroke();
     }
     if (!P.legs && P.stand && chest === "saree") { // saree goes down to the feet
       ctx.fillStyle = "#2a2220"; ctx.strokeStyle = line; ctx.lineWidth = LW; [-1, 1].forEach(d => { ctx.beginPath(); ctx.ellipse(d * 30 * s, 132 * s, 24 * s, 12 * s, 0, 0, 7); ctx.fill(); ctx.stroke(); });
-      ctx.fillStyle = shirt; ctx.beginPath(); ctx.moveTo(-72 * s, -6 * s); ctx.lineTo(-84 * s, 126 * s); ctx.lineTo(84 * s, 126 * s); ctx.lineTo(72 * s, -6 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = L.border || "#c1121f"; ctx.fillRect(-82 * s, 108 * s, 164 * s, 14 * s); ctx.beginPath(); ctx.moveTo(-84 * s, 126 * s); ctx.lineTo(84 * s, 126 * s); ctx.stroke();
+      const kw = look3d ? 1 : 0.72; ctx.fillStyle = shirt; ctx.beginPath(); ctx.moveTo(-72 * kw * s, -6 * s); ctx.lineTo(-84 * kw * s, 126 * s); ctx.lineTo(84 * kw * s, 126 * s); ctx.lineTo(72 * kw * s, -6 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = L.border || "#c1121f"; ctx.fillRect(-82 * kw * s, 108 * s, 164 * kw * s, 14 * s); ctx.beginPath(); ctx.moveTo(-84 * kw * s, 126 * s); ctx.lineTo(84 * kw * s, 126 * s); ctx.stroke();
     } else if (!P.legs && (P.stand || P.sit)) { // flat look: full body — legs + shoes (standing straight or sitting on the stool)
       const pants = (DRESS[P.dress] || {}).pants || L.pants || "#3b4a66";
       [-1, 1].forEach(side => {
-        const hx = side * 32 * s, hy = -4 * s, sw = P.stomp && side === P.stomp ? -Math.abs(Math.sin(tsec * 9)) * 14 * s : 0;
-        const kx = side * (P.sit ? 46 : 34) * s, ky = (P.sit ? 22 : 62) * s + sw, fx = side * (P.sit ? 48 : 36) * s, fy2 = (P.sit ? 82 : 122) * s + sw;
+        const hx = side * (look3d ? 32 : 24) * s, hy = -4 * s, sw = P.stomp && side === P.stomp ? -Math.abs(Math.sin(tsec * 9)) * 14 * s : 0;
+        const kx = side * (P.sit ? 40 : look3d ? 34 : 26) * s, ky = (P.sit ? 22 : 62) * s + sw, fx = side * (P.sit ? 42 : look3d ? 36 : 28) * s, fy2 = (P.sit ? 82 : 122) * s + sw;
         ctx.lineCap = "round"; ctx.lineJoin = "round";
-        ctx.strokeStyle = line; ctx.lineWidth = 34 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
-        ctx.strokeStyle = pants; ctx.lineWidth = 34 * s - 2 * LW; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
+        ctx.strokeStyle = line; ctx.lineWidth = LGW; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
+        ctx.strokeStyle = pants; ctx.lineWidth = LGW - 2 * LW; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy2); ctx.stroke();
         ctx.fillStyle = "#2a2220"; ctx.strokeStyle = line; ctx.lineWidth = LW; ctx.beginPath(); ctx.ellipse(fx + side * 8 * s, fy2 + 8 * s, 25 * s, 13 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
       });
       ctx.lineWidth = LW;
     }
+    ctx.save(); ctx.translate(0, HY); ctx.scale(HS[0], HS[1]); ctx.translate(0, 232 * s); // back hair follows the head size
     if (L.hair === "braid" || L.hair === "bun" || L.hair === "greybun") { ctx.fillStyle = L.hc; ctx.beginPath(); ctx.ellipse(0, -215 * s, 76 * s, 92 * s, 0, 0, 7); ctx.fill(); }
     if (L.hair === "long") { ctx.fillStyle = look3d ? sideGrad(ctx, -90 * s, 90 * s, L.hc) : L.hc; ctx.beginPath(); ctx.moveTo(-78 * s, -240 * s); ctx.quadraticCurveTo(-96 * s, -120 * s, -70 * s, -95 * s); ctx.lineTo(70 * s, -95 * s); ctx.quadraticCurveTo(96 * s, -120 * s, 78 * s, -240 * s); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.ellipse(0, -225 * s, 80 * s, 92 * s, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
     if (P.legs) { // walking or pedalling legs (hip → knee → foot), drawn behind the shirt
       const pants = (DRESS[P.dress] || {}).pants || L.pants || "#3b4a66"; // (dress first, then the actor's own)
       [-1, 1].forEach(side => {
@@ -1267,7 +1275,8 @@ Vishay: ${topic}`;
     }
     // body
     if (look3d && P.legs && P.legs.mode === "walk") { const sh = ctx.createRadialGradient(0, 118 * s, 4 * s, 0, 118 * s, 90 * s); sh.addColorStop(0, "rgba(0,0,0,.28)"); sh.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 118 * s, 95 * s, 16 * s, 0, 0, 7); ctx.fill(); }
-    ctx.fillStyle = look3d ? sideGrad(ctx, -78 * s, 78 * s, shirt) : shirt; rr(ctx, -78 * s, -150 * s, 156 * s, 160 * s, 46 * s); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = look3d ? sideGrad(ctx, -78 * s, 78 * s, shirt) : shirt; rr(ctx, -TW, -150 * s, 2 * TW, 160 * s, (look3d ? 46 : 30) * s); ctx.fill(); ctx.stroke();
+    ctx.save(); rr(ctx, -TW, -150 * s, 2 * TW, 160 * s, (look3d ? 46 : 30) * s); ctx.clip(); if (!look3d) { ctx.translate(0, -70 * s); ctx.scale(TW / (78 * s), 1); ctx.translate(0, 70 * s); } // chest details fit the thin body
     if (look3d) { const tg = ctx.createLinearGradient(0, -150 * s, 0, 10 * s); tg.addColorStop(0, "rgba(255,255,255,.22)"); tg.addColorStop(0.35, "rgba(255,255,255,0)"); tg.addColorStop(1, "rgba(0,0,0,.14)"); ctx.fillStyle = tg; rr(ctx, -78 * s, -150 * s, 156 * s, 160 * s, 46 * s); ctx.fill(); }
     if (chest === "police") {
       ctx.fillStyle = "#5a3d1e"; ctx.fillRect(-76 * s, -46 * s, 152 * s, 14 * s); ctx.fillStyle = "#d9b44a"; ctx.fillRect(-10 * s, -48 * s, 20 * s, 18 * s);
@@ -1321,14 +1330,16 @@ Vishay: ${topic}`;
       ctx.fillStyle = "#f2c14e"; for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.arc(k * 20 * s, -24 * s, 3.5 * s, 0, 7); ctx.fill(); }
       ctx.strokeStyle = line; ctx.lineWidth = LW;
     }
+    ctx.restore(); ctx.strokeStyle = line; ctx.lineWidth = LW; rr(ctx, -TW, -150 * s, 2 * TW, 160 * s, (look3d ? 46 : 30) * s); ctx.stroke();
     // braid falls over one shoulder
     if (L.hair === "braid") { ctx.fillStyle = L.hc; const bs = -face; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(bs * 58 * s, (-178 + k * 21) * s, (13 - k) * s, 13 * s, 0, 0, 7); ctx.fill(); } ctx.fillStyle = "#e2533c"; ctx.beginPath(); ctx.arc(bs * 58 * s, -78 * s, 6 * s, 0, 7); ctx.fill(); }
     // neck + head
     ctx.fillStyle = skin; ctx.fillRect(-18 * s, -172 * s, 36 * s, 30 * s);
-    const hy = -232 * s, nod = P.still ? (P.tilt || 0) : (!talking ? Math.sin(tsec * 2.2 + ph) * 0.035 : Math.sin(tsec * 2.6 + ph) * 0.025 + (mouth || 0) * 0.02) + (P.tilt || 0);
+    const hy = HY, nod = P.still ? (P.tilt || 0) : (!talking ? Math.sin(tsec * 2.2 + ph) * 0.035 : Math.sin(tsec * 2.6 + ph) * 0.025 + (mouth || 0) * 0.02) + (P.tilt || 0);
     ctx.save(); ctx.translate(0, hy); ctx.rotate(nod);
     if (P.shake) ctx.translate(Math.sin(tsec * 11) * 5 * s * P.shake, 0);
-    ctx.lineWidth = LW; ctx.strokeStyle = line;
+    ctx.scale(HS[0], HS[1]);
+    ctx.lineWidth = LW / Math.max(HS[0], HS[1]) * 1.15; ctx.strokeStyle = line;
     if (look3d) ctx.fillStyle = radial(ctx, 0, 0, 70 * s, skin);
     ctx.beginPath(); ctx.ellipse(0, 0, 66 * s, 72 * s, 0, 0, 7); ctx.fill(); ctx.stroke();
     if (look3d) [-1, 1].forEach(d => { const cg = ctx.createRadialGradient(d * 38 * s, 24 * s, 1, d * 38 * s, 24 * s, 20 * s); cg.addColorStop(0, "rgba(255,105,120,.45)"); cg.addColorStop(1, "rgba(255,105,120,0)"); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(d * 38 * s, 24 * s, 20 * s, 0, 7); ctx.fill(); });
@@ -1386,7 +1397,10 @@ Vishay: ${topic}`;
       ctx.lineWidth = 3.5 * s; [-24, 24].forEach(dx => { ctx.beginPath(); ctx.arc(dx * s, -2 * s, 10 * s, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); });
     } else [-24, 24].forEach(dx => {
       if (blink || P.sleep) { ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo((dx - 10) * s, -6 * s); ctx.lineTo((dx + 10) * s, -6 * s); ctx.stroke(); return; }
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(dx * s, -6 * s, (look3d ? 12 : 15) * s, (look3d ? 14 : 17) * s, 0, 0, 7); ctx.fill(); ctx.lineWidth = (look3d ? 2.5 : 3.5) * s; ctx.stroke();
+      if (!look3d) { ctx.fillStyle = line; ctx.beginPath(); ctx.ellipse(dx * 0.85 * s + ex, -4 * s + eyY, 6.5 * s, 7.5 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(dx * 0.85 * s + ex - 2 * s, -7 * s + eyY, 1.8 * s, 0, 7); ctx.fill();
+        if (L.lashes) { const o = Math.sign(dx); ctx.strokeStyle = line; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo((dx * 0.85 + o * 6) * s, -11 * s); ctx.lineTo((dx * 0.85 + o * 12) * s, -16 * s); ctx.stroke(); }
+        return; } // flat look: simple dot eyes
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(dx * s, -6 * s, 12 * s, 14 * s, 0, 0, 7); ctx.fill(); ctx.lineWidth = 2.5 * s; ctx.stroke();
       if (look3d) { // coloured iris + shine
         const ix = dx * s + ex, iy = -3 * s + eyY, ig = ctx.createRadialGradient(ix, iy + 3 * s, 1, ix, iy, 9 * s);
         ig.addColorStop(0, L.eye || "#7a4a2a"); ig.addColorStop(1, "#1a0e08"); ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(ix, iy, 9 * s, 0, 7); ctx.fill();
@@ -1427,7 +1441,7 @@ Vishay: ${topic}`;
     // arms: shoulder → elbow → hand, so hands can reach chin, head, belly, board…
     const A1 = 58 * s, A2 = 58 * s;
     [-1, 1].forEach(side => {
-      const h = P.hands[side > 0 ? 1 : 0], sx = side * 66 * s, sy = -122 * s;
+      const h = P.hands[side > 0 ? 1 : 0], sx = side * (TW - 8 * s), sy = -128 * s;
       let hx = h.x * s, hy2 = h.y * s;
       let dx = hx - sx, dy = hy2 - sy, d = Math.hypot(dx, dy);
       const maxD = A1 + A2 - 2 * s; if (d > maxD) { hx = sx + dx / d * maxD; hy2 = sy + dy / d * maxD; dx = hx - sx; dy = hy2 - sy; d = maxD; }
@@ -1436,9 +1450,10 @@ Vishay: ${topic}`;
       const c1 = [sx + Math.cos(base + k) * A1, sy + Math.sin(base + k) * A1], c2 = [sx + Math.cos(base - k) * A1, sy + Math.sin(base - k) * A1];
       const el = (c1[0] * side + c1[1] * 0.3) > (c2[0] * side + c2[1] * 0.3) ? c1 : c2; // elbow out and down
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.strokeStyle = line; ctx.lineWidth = 23 * s + 2 * LW; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
-      ctx.strokeStyle = look3d ? sideGrad(ctx, sx - 30 * s, sx + 30 * s, shirt) : shirt; ctx.lineWidth = 23 * s; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
+      ctx.strokeStyle = line; ctx.lineWidth = AW + 2 * LW; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
+      ctx.strokeStyle = look3d ? sideGrad(ctx, sx - 30 * s, sx + 30 * s, shirt) : shirt; ctx.lineWidth = AW; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(el[0], el[1]); ctx.lineTo(hx, hy2); ctx.stroke();
       hand(ctx, hx, hy2, Math.atan2(hy2 - el[1], hx - el[0]), s, skin, line, side, P.wig || 0, h.shape, h.n);
+      if (P.prop === "tea" && side === (P.propSide || 1)) { ctx.save(); ctx.translate(hx, hy2 - 4 * s); ctx.fillStyle = "#fff"; ctx.strokeStyle = line; ctx.lineWidth = LW * 0.6; ctx.beginPath(); ctx.moveTo(-14 * s, -22 * s); ctx.lineTo(14 * s, -22 * s); ctx.lineTo(10 * s, 6 * s); ctx.lineTo(-10 * s, 6 * s); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#8b5a2b"; ctx.fillRect(-11 * s, -20 * s, 22 * s, 6 * s); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2.5 * s; for (const k of [-5, 5]) { ctx.beginPath(); ctx.moveTo(k * s, -28 * s); ctx.quadraticCurveTo((k + 6 * Math.sin(tsec * 4 + k)) * s, -40 * s, k * s, -52 * s); ctx.stroke(); } ctx.restore(); }
       if (P.prop === "phone" && side === (P.propSide || 1)) { ctx.save(); ctx.translate(hx, hy2 - 6 * s); ctx.rotate(-0.25 * side); ctx.fillStyle = "#1d1d22"; ctx.strokeStyle = line; ctx.lineWidth = LW * 0.6; rr(ctx, -11 * s, -34 * s, 22 * s, 44 * s, 5 * s); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#5fa8ff"; ctx.fillRect(-7 * s, -29 * s, 14 * s, 30 * s); ctx.restore(); }
     });
     if (P.cry) { ctx.fillStyle = "#5fb8ff"; [-1, 1].forEach(d => { const k = ((tsec * 1.6 + (d > 0 ? 0.5 : 0)) % 1); ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(d * 30 * s, -210 * s + k * 70 * s, 6 * s, 9 * s, 0, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
@@ -1876,7 +1891,7 @@ Vishay: ${topic}`;
     ["tilt", "dy", "lean", "shake", "eyesUp", "wig"].forEach(f => { c[f] += ((P[f] || 0) - c[f]) * a; });
     return Object.assign({}, P, { still: P.still, hands: c.hands.map(hd => ({ ...hd })), tilt: c.tilt, dy: c.dy, lean: c.lean, shake: c.shake > 0.05 ? c.shake : 0, eyesUp: c.eyesUp > 0.5 ? 1 : 0, wig: c.wig });
   }
-  const mouthMem = {}, camMem = {};
+  const mouthMem = {}, camMem = {}, emMem = {};
   function smoothMouth(k, v, t) {
     const m = mouthMem[k]; if (!m || t < m.t - 1e-6 || t - m.t > 0.6) { mouthMem[k] = { t, v }; return v; }
     const dt = Math.max(0, t - m.t), tau = v > m.v ? 0.035 : 0.09; m.v += (v - m.v) * (1 - Math.exp(-dt / tau)); m.t = t; return m.v;
@@ -1907,7 +1922,7 @@ Vishay: ${topic}`;
     const vis = TL && SL.length > 2 ? (isSp(who) ? SL.filter(k => k === who || k === talkTo) : SL.slice(0, 2)) : SL;
     // full-body characters standing on the ground of the scene (flat look); size by how many are on screen
     const nV = vis.length, XS = v ? { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] } : { 2: [0.27, 0.73], 3: [0.2, 0.5, 0.8], 4: [0.14, 0.38, 0.62, 0.86] };
-    const FR = v ? { 2: 0.5, 3: 0.39, 4: 0.3 } : { 2: 0.6, 3: 0.56, 4: 0.5 }, gy = h * (v ? 0.9 : 0.93);
+    const FR = v ? { 2: 0.5, 3: 0.39, 4: 0.3 } : { 2: 0.5, 3: 0.48, 4: 0.44 }, gy = h * (v ? 0.9 : 0.93);
     const TLK = {}; vis.forEach((k, i) => { TLK[k] = i === 0 ? "A" : "B"; });
     const cs = TL ? TL.cs : (FR[nV] || FR[2]) * h / 450, cy0 = gy - 136 * cs;
     const pos = {}; vis.forEach((k, i) => { pos[k] = TL ? { x: TL[TLK[k]].x, y: TL[TLK[k]].cy } : { x: w * (XS[nV] || XS[2])[i], y: cy0 }; });
@@ -1956,35 +1971,52 @@ Vishay: ${topic}`;
       return P;
     };
     // 🎥 camera: slowly moves in on whoever is speaking (picture changes every line, like animated shows)
+    // speaker in focus: a bit bigger, others a bit smaller; camera moves in and pans the speaker towards the middle
+    const em = {}; vis.forEach(k => { const tgt = kind === "slide" && !TL && isSp(who) ? (k === who ? 1 : 0.84) : 1, m = emMem[k];
+      if (!m || tsec < m.t || tsec - m.t > 0.6) emMem[k] = { t: tsec, v: tgt }; else { emMem[k].v += (tgt - m.v) * (1 - Math.exp(-(tsec - m.t) / 0.3)); emMem[k].t = tsec; } em[k] = emMem[k].v; });
+    if (!TL) vis.forEach(k => { pos[k].y = gy - 136 * cs * em[k]; });
     const camT = kind === "slide" && !TL && pos[who] ? 1 : 0, camX = pos[who] ? pos[who].x : w / 2;
     const cm = camMem.t != null && tsec >= camMem.t && tsec - camMem.t < 0.6 ? camMem : (camMem.t = tsec, camMem.z = camT, camMem.x = camX, camMem);
     { const a = 1 - Math.exp(-Math.max(0, tsec - cm.t) / 0.35); cm.z += (camT - cm.z) * a; cm.x += (camX - cm.x) * a; cm.t = tsec; }
-    const zoom = 1 + (nV > 2 ? 0.04 : 0.12) * cm.z; // 3-4 people: barely zoom, so nobody at the edge is cut off
-    ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = Math.max(...vis.map(k => pos[k].y)); ctx.translate(fx, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
+    const zoom = 1 + 0.18 * cm.z;
+    ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = TL ? Math.max(...vis.map(k => pos[k].y)) : gy; ctx.translate(fx + (w / 2 - fx) * 0.4 * cm.z, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
     if (TL && TL.back) TL.back(ctx);
     if (!TL) vis.forEach(k => { const g2 = ctx.createRadialGradient(pos[k].x, gy, 2, pos[k].x, gy, 110 * cs); g2.addColorStop(0, "rgba(0,0,0,.32)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(pos[k].x, gy, 110 * cs, 20 * cs, 0, 0, 7); ctx.fill(); }); // shadow on the ground
     const emo = {}; vis.forEach(k => { emo[k] = emoOf(k); });
-    const drawK = (k, i) => { const f = faceOf(k); drawChar(ctx, pos[k].x, pos[k].y, cs, k, who === k ? mouth : 0, bl(i * 1.7), who === k || (end && Math.sin(tsec * 6 + i) > 0), tsec, f, emo[k], gOf(k, f)); };
+    const drawK = (k, i) => { const f = faceOf(k); drawChar(ctx, pos[k].x, pos[k].y, cs * (em[k] || 1), k, who === k ? mouth : 0, bl(i * 1.7), who === k || (end && Math.sin(tsec * 6 + i) > 0), tsec, f, emo[k], gOf(k, f)); };
     const order = vis.map((k, i) => [k, i]);
     if (TL && TL.backFirst === "B") order.reverse();
     order.forEach(([k, i]) => drawK(k, i));
     if (TL && TL.front) TL.front(ctx);
+    // 🔥 props of the scene: a fire when the place/lines have one (in front of whoever warms their hands)
+    if (!TL && kind === "slide") {
+      const same = x => x && (s.bg ? x.bg === s.bg : (x.scene || "") === (s.scene || "")), FIRE = /आग|अलाव|अंगीठी|\baag\b|alaav|bonfire|\bfire\b|campfire/i;
+      let lo = sIdx, hi = sIdx; while (lo > 0 && same(slides[lo - 1])) lo--; while (hi < slides.length - 1 && same(slides[hi + 1])) hi++;
+      const scn = slides.slice(lo, hi + 1);
+      if (scn.some(x => x.action === "warm_hands" || FIRE.test((x.narration || "") + " " + (x.bg || "")))) {
+        const wk = vis.find(k => { for (let i = sIdx; i >= lo; i--) if (slides[i] && slides[i].who === k && slides[i].action) return slides[i].action === "warm_hands"; return false; });
+        const fxp = wk ? pos[wk].x + faceOf(wk) * 112 * cs : (nV === 3 ? (pos[vis[0]].x + pos[vis[1]].x) / 2 : w / 2);
+        bonfire(ctx, Math.max(60 * cs, Math.min(w - 60 * cs, fxp)), gy + 22 * cs, cs * 0.62, tsec); // small, in front on the ground
+      }
+    }
     // mood stickers
-    const sticker = k => { const e = emo[k], t = e === "happy" ? "😂" : e === "angry" ? "💢" : e === "sad" ? "😳" : ""; if (!t) return; ctx.font = `${40 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(t, pos[k].x + 60 * sc, pos[k].y - 296 * cs + Math.sin(tsec * 6) * 4 * sc); };
+    const sticker = k => { const e = emo[k], t = e === "happy" ? "😂" : e === "angry" ? "💢" : e === "sad" ? "😳" : ""; if (!t) return; ctx.font = `${40 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(t, pos[k].x + 70 * cs, pos[k].y - 380 * cs * (em[k] || 1) + Math.sin(tsec * 6) * 4 * sc); };
     vis.forEach(sticker);
     ctx.restore();
-    if (mood === "shayari" && pos[who]) { ctx.font = `${34 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("✨📜✨", pos[who].x, pos[who].y - 384 * cs + Math.sin(tsec * 3) * 5 * sc); }
-    // name tags
-    ctx.font = `bold ${22 * sc}px ${F}`; ctx.textAlign = "center";
-    vis.map(k => [pos[k].x, names[k] || k, k]).forEach(([x, n, k]) => {
-      const tw = ctx.measureText(n).width + 24 * sc, ty = pos[k].y + (seated[k] ? 46 * cs : 0) - 340 * cs;
-      ctx.fillStyle = who === k ? "#ffd166" : "rgba(255,255,255,.85)"; rr(ctx, x - tw / 2, ty - 24 * sc, tw, 34 * sc, 12 * sc); ctx.fill();
-      ctx.fillStyle = "#2b2420"; ctx.fillText(n, x, ty);
-    });
+    if (mood === "shayari" && pos[who]) { ctx.font = `${34 * sc}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("✨📜✨", pos[who].x, pos[who].y - 420 * cs + Math.sin(tsec * 3) * 5 * sc); }
     if (kind === "slide") subtitle(ctx, w, h, (who === "N" ? "📖 " : "") + s.narration, prog, sc, F, TL ? (v ? h * 0.24 : h * 0.2) : v ? h * 0.3 : h * 0.22, SUBC[who] || "#8fe3ff"); // caption between the title bar and the heads
     if (kind === "slide") titleBar(ctx, w, h, (plan && (plan.thumbnail_text || plan.title)) || "", sc, F, v, idx === 0 ? prog : 1); // fixed title on top for the whole video; pops in on line 1 (hook)
     if (kind === "slide") { ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(0, h - 8 * sc, w, 8 * sc); ctx.fillStyle = "#e07a2e"; ctx.fillRect(0, h - 8 * sc, w * ((idx + prog) / total), 8 * sc); }
     overlay(ctx, w, h, channel, sc, F, !ph && CAT() !== "how");
+  }
+  // 🔥 cartoon bonfire on the ground (logs + flickering flames) — shown when the scene has a fire
+  function bonfire(ctx, x, y, s, t) {
+    ctx.save(); ctx.translate(x, y); ctx.lineJoin = "round"; ctx.strokeStyle = "#141414"; ctx.lineWidth = 5 * s;
+    const flame = (sc2, col, ph) => { const f = 1 + 0.12 * Math.sin(t * 9 + ph) + 0.06 * Math.sin(t * 23 + ph * 2), sw = Math.sin(t * 6 + ph) * 6 * s;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-48 * sc2 * s, -8 * s); ctx.quadraticCurveTo(-58 * sc2 * s, -70 * sc2 * f * s, sw, -150 * sc2 * f * s); ctx.quadraticCurveTo(58 * sc2 * s, -70 * sc2 * f * s, 48 * sc2 * s, -8 * s); ctx.closePath(); ctx.fill(); };
+    flame(1, "#e63946", 0); ctx.stroke(); flame(0.72, "#f77f00", 1.3); flame(0.45, "#ffd166", 2.1);
+    ctx.fillStyle = "#7a4a28"; [-0.35, 0.35].forEach(a => { ctx.save(); ctx.rotate(a); ctx.beginPath(); rr(ctx, -70 * s, -12 * s, 140 * s, 24 * s, 10 * s); ctx.fill(); ctx.stroke(); ctx.restore(); });
+    ctx.restore();
   }
   // 🏷️ fixed black title bar at the top (like popular Hindi cartoon Shorts); pops in on the first line = the hook
   function titleBar(ctx, w, h, text, sc, F, v, prog) {
