@@ -173,22 +173,35 @@ const Trends = (() => {
   // if the owner's key is set; Google-search via AI as a fallback) → AI picks family-friendly topics for the Mohalla gang.
   const unXml = t => String(t || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
   async function indiaToday(say) {
-    let top = [];
+    let top = [], src = "";
+    const items = x => [...String(x || "").matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => {
+      const b = m[1], g = re => unXml((b.match(re) || [])[1]);
+      return { q: g(/<title>([\s\S]*?)<\/title>/), traffic: g(/<ht:approx_traffic>([\s\S]*?)<\/ht:approx_traffic>/), news: g(/<ht:news_item_title>([\s\S]*?)<\/ht:news_item_title>/) };
+    }).filter(x => x.q);
+    // 1) Google Trends India — today's most searched
     say("📈 Aaj India mein Google par sabse zyada kya search ho raha hai…");
-    try {
-      const x = await getText("https://trends.google.com/trending/rss?geo=IN");
-      top = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(m => {
-        const b = m[1], g = re => unXml((b.match(re) || [])[1]);
-        return { q: g(/<title>([\s\S]*?)<\/title>/), traffic: g(/<ht:approx_traffic>([\s\S]*?)<\/ht:approx_traffic>/), news: g(/<ht:news_item_title>([\s\S]*?)<\/ht:news_item_title>/) };
-      }).filter(x => x.q).slice(0, 25);
-    } catch (e) { /* blocked / offline: AI search below */ }
+    try { top = items(await getText("https://trends.google.com/trending/rss?geo=IN")).slice(0, 25); src = "Google Trends"; } catch (e) { /* not allowed in old app / offline */ }
+    // 2) Google News India — latest headlines (works in every app version)
     if (!top.length) {
-      say("📈 Google Trends nahi khula — AI se aaj ke sabse zyada search hone wale vishay dhundh raha hoon…");
+      say("📰 Google News India ki taaza khabrein dekh raha hoon…");
+      for (const u of ["https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi", "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en"]) {
+        try {
+          const list = items(await getText(u)).map(x => ({ q: x.q.replace(/\s+[-–|]\s+[^-–|]{2,40}$/, "").trim(), traffic: "", news: x.q }));
+          list.forEach(x => { if (x.q && !top.some(y => y.q === x.q)) top.push(x); });
+        } catch (e) { /* next */ }
+        if (top.length >= 12) break;
+      }
+      top = top.slice(0, 25); if (top.length) src = "Google News";
+    }
+    // 3) AI with Google Search — plain lines (JSON breaks with search results)
+    if (!top.length) {
+      say("🤖 AI se Google par aaj ke sabse zyada search hone wale vishay dhundh raha hoon…");
       try {
-        const r = await G.ask([{ role: "user", parts: [{ text: `Aaj (${new Date().toDateString()}) India mein Google par sabse zyada search ho rahe 15 vishay/khabrein batao (Google Trends India jaisa). Sirf JSON: {"top":[{"q":"(search shabd)","traffic":"(andaaz, jaise 200K+)","news":"(1 line kya hua)"}]}` }] }],
-          { system: "You find what is trending in India today using Google Search. Return only valid JSON.", web: true, json: false, onPart: () => {} });
-        const t = String(r.text || ""); const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
-        top = (j.top || []).filter(x => x && x.q).map(x => ({ q: String(x.q), traffic: String(x.traffic || ""), news: String(x.news || "") })).slice(0, 20);
+        const r = await G.ask([{ role: "user", parts: [{ text: `Aaj (${new Date().toDateString()}) India mein Google par sabse zyada search ho rahe 15 vishay/khabrein batao (Google Trends India jaisa). Har line is format mein, aur kuch nahi:\nvishay | andaazan search (jaise 200K+) | 1 line kya hua` }] }],
+          { system: "You find what is trending in India today using Google Search.", web: true, onPart: () => {} });
+        top = String(r.text || "").split("\n").map(l => l.replace(/^[\s*\-•\d.)]+/, "").split("|").map(x => x.replace(/\*\*/g, "").trim()))
+          .filter(p => p[0] && p[0].length < 80 && p.length >= 2).map(p => ({ q: p[0], traffic: p[1] || "", news: p[2] || "" })).slice(0, 20);
+        if (top.length) src = "AI Google search";
       } catch (e) { /* nothing */ }
     }
     let videos = []; const yk = S.get("ytKey", "");
@@ -212,7 +225,7 @@ const Trends = (() => {
       const t = String(r.text || ""); const j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
       ideas = (j.ideas || []).filter(x => x && x.topic).slice(0, 8).map(x => ({ topic: String(x.topic).slice(0, 60), search: String(x.search || ""), traffic: String(x.traffic || ""), why: String(x.why || ""), angle: String(x.angle || "") }));
     } catch (e) { ideas = []; }
-    const snap = { at: Date.now(), top, videos, ideas };
+    const snap = { at: Date.now(), top, videos, ideas, src };
     S.set("trend.india", snap);
     return snap;
   }
