@@ -11,7 +11,7 @@ const Voices = (() => {
     zoya: { g: "f", d: "25 saal ki smart corporate ladki" }, meera: { g: "f", d: "35 saal ki samajhdaar teacher" }, prof: { g: "m", d: "55 saal ke gyaani professor" },
   };
   const LINE = { m: "Arre yaar, salary aayi aur EMI ne turant welcome kar diya! Ab mahine ke baaki din jugaad se chalenge.", f: "Suno na, sale wala kurta photo mein kuch aur tha, ghar aakar kuch aur nikla! Ab return ka chakkar." };
-  const label = v => /^sv:/.test(v) ? "🇮🇳 Sarvam · " + v.slice(3) : "✨ Gemini · " + v;
+  const label = v => /^mv:/.test(v) ? "🎙️ " + ((myGet(v.slice(3)) || {}).name || "Meri awaaz") : /^sv:/.test(v) ? "🇮🇳 Sarvam · " + v.slice(3) : "✨ Gemini · " + v;
   // ⏳ Gemini's free voice has a small daily limit (about 10 requests, per Google project). Once it says "limit", stop
   // asking until it resets at midnight Pacific (08:00 UTC ≈ 1:30 PM IST) — videos then use Sarvam (owner: Gemini first, Sarvam backup).
   const gemOutUntil = () => +S.get("ttsOutUntil", 0) || 0;
@@ -48,13 +48,15 @@ const Voices = (() => {
   const isWav = buf => buf.byteLength > 12 && String.fromCharCode(...new Uint8Array(buf, 0, 4)) === "RIFF";
   // ---------- 🇮🇳 Sarvam Bulbul TTS ----------
   const svKey = () => String(S.get("wk.sarvam", "") || "").trim();
-  async function sarvam(text, speaker, mood) {
+  async function sarvam(text, speaker, mood, toon) {
     const k = svKey(); if (!k) throw new Error("Sarvam key nahi");
-    const pace = mood === "funny" ? 1.08 : mood === "serious" ? 0.95 : 1.03;
+    // cartoon comedy reels: quicker and livelier (owner: "voice sabse zaroori"); explainer slides keep the calm pace
+    const pace = toon ? ({ funny: 1.2, daant: 1.18, serious: 1.0, shayari: 0.95 }[mood] || 1.14) : mood === "funny" ? 1.08 : mood === "serious" ? 0.95 : 1.03;
     let last = "";
     for (const model of [S.get("svTtsModel", "bulbul:v3"), "bulbul:v3", "bulbul:v2"].filter((x, i, a) => a.indexOf(x) === i)) {
       for (const langKey of ["target_language_code", "language_code"]) {
         const body = { text: String(text || " ").slice(0, 2400), [langKey]: "hi-IN", speaker, model, pace, speech_sample_rate: 24000 };
+        if (toon && model === "bulbul:v3") body.temperature = 0.85; // more expressive delivery (v3 only)
         const r = await req("POST", "https://api.sarvam.ai/text-to-speech", body, { "api-subscription-key": k });
         if (r.status === 200) {
           const j = JSON.parse(r.text), a = (j.audios && j.audios[0]) || j.audio || ""; if (!a) { last = "khaali"; break; }
@@ -65,6 +67,54 @@ const Voices = (() => {
       }
     }
     throw new Error("Sarvam awaaz: " + last);
+  }
+  // ---------- 🎙️ owner's own cloned voices (Sarvam Instant Voice Cloning, beta) ----------
+  // owner: "15 sec ladies ya gents ki recording karunga, phir AI usi hisab se voice ho" — record once, every video speaks in it.
+  // Characters store "mv:<our id>"; re-recording keeps the same id and only swaps Sarvam's voice_id, so every character follows.
+  const myList = () => (S.get("myVoices", []) || []).filter(v => v && v.id && v.vid);
+  const myGet = id => myList().find(v => v.id === id);
+  function mpart(fields) { // multipart/form-data as bytes, so it also goes through the app's native http (base64 body)
+    const enc = new TextEncoder(), B = "----sahayak" + Date.now().toString(36) + Math.random().toString(36).slice(2), parts = [];
+    for (const [k, v] of Object.entries(fields)) {
+      if (v == null) continue;
+      if (v.bytes) parts.push(enc.encode(`--${B}\r\nContent-Disposition: form-data; name="${k}"; filename="${v.name || "awaaz.wav"}"\r\nContent-Type: ${v.type || "audio/wav"}\r\n\r\n`), new Uint8Array(v.bytes), enc.encode("\r\n"));
+      else parts.push(enc.encode(`--${B}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`));
+    }
+    parts.push(enc.encode(`--${B}--\r\n`));
+    const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; parts.forEach(p => { out.set(p, o); o += p.length; });
+    return { body: out, type: "multipart/form-data; boundary=" + B };
+  }
+  async function svForm(method, path, fields) {
+    const k = svKey(); if (!k) throw new Error("Sarvam key nahi — ⚙️ Settings mein Sarvam key lagao");
+    const url = "https://api.sarvam.ai" + path, mp = fields ? mpart(fields) : null;
+    try { const res = await fetch(url, { method, headers: { "api-subscription-key": k, ...(mp ? { "Content-Type": mp.type } : {}) }, body: mp ? mp.body : undefined }); return { status: res.status, text: await res.text() }; }
+    catch (e) { if (!IS_APP) throw e; const r = await nativeCall("http", method, url, JSON.stringify({ "api-subscription-key": k, ...(mp ? { "Content-Type": mp.type, "X-Body-B64": "1" } : {}) }), mp ? bufb64(mp.body.buffer) : ""); return { status: r.status, text: r.text }; }
+  }
+  const svErr = r => { try { const j = JSON.parse(r.text); return String((j.error && j.error.message) || j.message || r.text).slice(0, 140); } catch (e) { return String(r.text || "").slice(0, 140); } };
+  async function myCreate(name, gender, wavBuf, replaceId) {
+    const r = await svForm("POST", "/voices/create", { name: ("sahayak-" + name).slice(0, 100), language: "hi-IN", remove_background_noise: "true", file: { bytes: wavBuf, name: "awaaz.wav", type: "audio/wav" } });
+    if (r.status !== 200 && r.status !== 201) throw new Error(r.status === 422 ? "Recording saaf nahi thi (shor, bahut chhoti, ya ek se zyada log bol rahe the) — shaant jagah dobara record karo" : r.status === 403 ? "Sarvam mein clone ki jagah khatam — koi purani awaaz 🗑️ hatao" : r.status === 401 ? "Sarvam key galat hai — ⚙️ Settings mein jaancho" : "Clone nahi bana: " + r.status + " " + svErr(r));
+    let vid = ""; try { vid = (JSON.parse(r.text).data || {}).voice_id || ""; } catch (e) { /* below */ }
+    if (!vid) throw new Error("Clone nahi bana (Sarvam ne voice_id nahi diya)");
+    const list = S.get("myVoices", []) || [], old = replaceId && list.find(v => v.id === replaceId);
+    if (old) { const prev = old.vid; Object.assign(old, { vid, name, g: gender, at: Date.now() }); S.set("myVoices", list); svForm("DELETE", "/voices/delete/" + encodeURIComponent(prev)).catch(() => {}); return old.id; }
+    const id = "v" + Date.now().toString(36); list.push({ id, vid, name, g: gender, at: Date.now() }); S.set("myVoices", list); return id;
+  }
+  async function myDelete(id) {
+    const list = S.get("myVoices", []) || [], v = list.find(x => x.id === id); S.set("myVoices", list.filter(x => x.id !== id));
+    if (v) try { await svForm("DELETE", "/voices/delete/" + encodeURIComponent(v.vid)); } catch (e) { /* removed here anyway */ }
+  }
+  async function mySpeak(text, id, mood, toon) {
+    const v = myGet(id); if (!v) throw new Error("Ye recording wali awaaz hata di gayi — kirdaar ke liye doosri awaaz chuno");
+    const pace = toon ? ({ funny: 1.15, daant: 1.12, serious: 1.0, shayari: 0.95 }[mood] || 1.1) : 1.0;
+    let r = { status: 0, text: "" };
+    for (let a = 0; a < 3; a++) {
+      r = await svForm("POST", "/voices/clone", { voice_id: v.vid, text: String(text || " ").slice(0, 1000), language_code: "hi-IN", pace: String(pace), output_audio_codec: "wav", speech_sample_rate: "24000" });
+      if (r.status === 200) { const j = JSON.parse(r.text), b = j.audio_b64 || j.audio; if (!b) throw new Error("Clone awaaz khaali aayi"); const buf = b64buf(b); return isWav(buf) ? buf : wav(buf, 24000); }
+      if (![429, 502, 503, 504].includes(r.status)) break;
+      await new Promise(ok => setTimeout(ok, 2000 * (a + 1)));
+    }
+    throw new Error("🎙️ " + v.name + " ki awaaz nahi bani: " + r.status + " " + svErr(r) + (r.status === 402 ? " (Sarvam credit khatam?)" : ""));
   }
   // ---------- ✨ Gemini TTS (samples only; videos use the app's own Gemini voice path) ----------
   async function gemini(text, voice) {
@@ -114,6 +164,7 @@ const Voices = (() => {
   }
   const ROSTER_NAME = id => ({ pappu: "Pappu", chacha: "Chacha", dadi: "Dadi", gurpreet: "Gurpreet", zoya: "Zoya", meera: "Meera", prof: "Professor Rao" }[id] || id);
   // options for the editor's voice pickers
-  const options = () => svKey() ? SV.m.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aadmi)"]).concat(SV.f.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aurat)"])) : [];
-  return { sarvam, gemini, autoCast, castOf, cast, options, label, PERSONA, ROSTER_NAME, svOf, hasSarvam, gemOut, markGemOut, gemBackAt };
+  const options = () => myList().map(v => ["mv:" + v.id, "🎙️ " + v.name + (v.g === "f" ? " (aurat)" : " (aadmi)") + " — recording se clone"])
+    .concat(svKey() ? SV.m.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aadmi)"]).concat(SV.f.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aurat)"])) : []);
+  return { myList, myGet, myCreate, myDelete, mySpeak, sarvam, gemini, autoCast, castOf, cast, options, label, PERSONA, ROSTER_NAME, svOf, hasSarvam, gemOut, markGemOut, gemBackAt };
 })();

@@ -82,10 +82,12 @@ const Video = (() => {
     return buf;
   }
   async function aiVoiceRaw(text, voice, who, mood, onWait) {
-    if (/^sv:/.test(String(voice)) && typeof Voices !== "undefined") return Voices.sarvam(text, String(voice).slice(3), mood); // 🇮🇳 Sarvam Indian voice
+    if (/^mv:/.test(String(voice)) && typeof Voices !== "undefined") return Voices.mySpeak(text, String(voice).slice(3), mood, !!(plan && plan.style === "cartoon" && who)); // 🎙️ owner's cloned voice
+    if (/^sv:/.test(String(voice)) && typeof Voices !== "undefined") return Voices.sarvam(text, String(voice).slice(3), mood, !!(plan && plan.style === "cartoon" && who)); // 🇮🇳 Sarvam Indian voice
     const body = { contents: [{ role: "user", parts: [{ text: ((MOOD_TTS[EN() ? "en" : "hi"] || {})[mood] || "") + (who === "N" ? (EN() ? "Narrate like a warm, gripping storyteller of an animated short film — rich, calm voice, clear diction, small dramatic pauses, not robotic. Say this:\n" : "Ek kahani sunane wale (daastango) ki tarah bolo — garm, rochak awaaz, thehar-thehar kar, jahan zaroori ho wahan halka sa raaz bhara andaaz; robot ya news reader jaisa nahi. Ye Hindi bolo:\n") :
       EN() && who === "A" ? "Speak as a friendly, curious young American traveler — natural, expressive and conversational, with real reactions (surprise, laughter in the voice), not like a robot or news reader. Pronounce any Hindi words as best you can. Say this:\n" :
       EN() && who === "B" ? "Speak as a warm, cheerful young Indian woman in a natural Indian English accent — friendly, expressive storytelling, natural pauses; pronounce Hindi words authentically. Not robotic. Say this:\n" :
+      !EN() && who && plan && plan.style === "cartoon" ? gangP(who) + "Hindi cartoon comedy reel ke kirdaar ki tarah ACTING karke bolo — tez raftaar, josh aur masti se bhari, bada-chadha kar (exaggerated), muskurati awaaz; chaunkne, gussa, hansi jaise reactions zor se ('Hain?!', 'Arre!'); punchline pe zor. Padhna ya samjhana nahi, natak karna hai. Ye Hindi bolo:\n" :
       EN() ? "Speak like a warm, friendly storyteller explaining to a friend — natural and conversational, clear neutral English, with natural pauses at commas and full stops, curious tone on questions. Not like a robot or a news reader. Say this:\n" : gangP(who) + "Aise bolo jaise ek samajhdaar Bharatiya bada bhai apne dost ko chai pe samjha raha ho — aam baatcheet ki raftaar (dheema ya kheencha hua nahi), garmjoshi se, sawaal pe awaaz upar, zaroori baat pe zor, comma aur full stop pe halka ruk kar. News reader ya robot jaisa nahi. Ye Hindi bolo:\n") + text }] }],
       generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
     // keep the same person's voice the whole video: say clearly man/woman, one speaker, no acting other characters
@@ -99,6 +101,7 @@ const Video = (() => {
   function svAllFor(p) {
     const out = {}, used = new Set();
     [...new Set((p.slides || []).map(x => x.who).concat("N"))].forEach(w => {
+      const cur = voiceOf(w); if (/^mv:/.test(String(cur))) { out[w] = cur; used.add(cur); return; } // 🎙️ cloned voice stays
       let v = w === "N" ? "sv:aditya" : p.gang || p.actors ? Voices.svOf(actorOf(w)) : (FEMALE.has(manualVoice(w)) ? "sv:priya" : "sv:shubh");
       if (used.has(v) && w !== "N") { const alt = (FEMALE.has(manualVoice(w)) ? ["priya", "neha", "ritu", "kavya", "simran"] : ["shubh", "rahul", "amit", "aditya", "rohan", "dev"]).map(x => "sv:" + x).find(x => !used.has(x)); if (alt) v = alt; }
       used.add(v); out[w] = v;
@@ -143,7 +146,8 @@ const Video = (() => {
 
   // ⚡ Batch voices: up to ~10 lines (max 2 speakers) in ONE Google request, then cut the audio at the pauses.
   // Free TTS has a small daily request limit — 30 one-line requests used to finish it in one video.
-  const voiceCk = (text, voice, who, mood) => "v2|" + (EN() ? "en|" + (who || "") + "|" : "hi|") + (mood || "") + "|" + voice + "|" + text;
+  const vKey = v => /^mv:/.test(String(v)) && typeof Voices !== "undefined" ? v + "@" + ((Voices.myGet(String(v).slice(3)) || {}).vid || "") : v; // re-recorded clone → fresh audio
+  const voiceCk = (text, voice, who, mood) => "v2|" + (EN() ? "en|" + (who || "") + "|" : "hi|") + (mood || "") + "|" + vKey(voice) + "|" + text;
   function wavPcm(buf) {
     const v = new DataView(buf); let rate = 24000, off = 12;
     while (off + 8 <= buf.byteLength) {
@@ -187,8 +191,8 @@ const Video = (() => {
     const items = [];
     for (let i = from; i < to; i++) {
       if (voices[i]) continue;
-      const sl = plan.slides[i], text = sl.narration || sl.heading || " ", who = slotOk(sl.who) ? sl.who : "A", voice = voiceOf(sl.who), ck = voiceCk(text, voice, sl.who, sl.mood);
-      if (/^sv:/.test(voice)) continue; // Sarvam voices are made line by line later
+      const sl = plan.slides[i], text = speechOf(sl), who = slotOk(sl.who) ? sl.who : "A", voice = voiceOf(sl.who), ck = voiceCk(text, voice, sl.who, sl.mood);
+      if (/^(sv|mv):/.test(voice)) continue; // Sarvam voices and cloned voices are made line by line later
       if (ttsCache.has(ck) || (await idb.get(ck))) continue;
       items.push({ i, text, who, voice, ck });
     }
@@ -206,7 +210,7 @@ const Video = (() => {
       const label = w => w === "N" ? (EN() ? "Narrator" : "Kathavachak") : String(plan.names[w] || w).replace(/[^\p{L}\p{N} ]/gu, "").trim() || w;
       const whos = [...new Set(ch.map(x => x.who))];
       const tone = EN() ? `Read this animated-video conversation aloud. Natural, expressive, real emotions and reactions (laugh, surprise, scolding, seriousness as the words suggest) at a normal conversational pace, never slow or drawn out — not robotic. Leave a clear short pause between lines. Keep each person's voice the same throughout. ${whos.includes("N") ? "The Narrator is a warm, gripping storyteller. " : ""}\n\n`
-        : `Ye cartoon video ki baatcheet Hindi mein zor se padho. Bilkul asli, bhavna ke saath — jahan mazaak ho wahan hansi, daant ho to daant, gambhir baat pe gambhir; robot ya news reader jaisa nahi. Raftaar aam baatcheet jaisi — dheema ya kheencha hua nahi; mazaak wali line mein comedy timing: punchline se pehle zara ruk kar, punch pe zor, reaction lines ("Hain?!") chaunk kar; ek kirdaar jawaan aur josh wala, doosra bada aur thehra hua. Har line ke baad saaf chhota sa thehrav do. Har kirdaar ki awaaz shuru se aakhir tak wahi rahe. ${whos.includes("N") ? "Kathavachak garm, rochak kahani sunane wala hai. " : ""}\n\n`;
+        : `Ye cartoon video ki baatcheet Hindi mein zor se padho. Bilkul asli, bhavna ke saath — jahan mazaak ho wahan hansi, daant ho to daant, gambhir baat pe gambhir; robot ya news reader jaisa nahi. Ye comedy reel hai: raftaar TEZ, josh aur masti se bhari, bada-chadha kar acting (exaggerated cartoon voices), ek ke baad ek turant jawab — dheema, kheencha hua ya samjhane wala lehja bilkul nahi; mazaak wali line mein comedy timing: punchline se pehle zara ruk kar, punch pe zor, reaction lines ("Hain?!") chaunk kar; ek kirdaar jawaan aur josh wala, doosra bada aur thehra hua. Har line ke baad bas ek chhota sa saaf thehrav do (lines alag karne ke liye zaroori). Har kirdaar ki awaaz shuru se aakhir tak wahi rahe. ${whos.includes("N") ? "Kathavachak garm, rochak kahani sunane wala hai. " : ""}\n\n`;
       const who2 = plan.gang ? whos.filter(w => w !== "N").map(w => label(w) + ": " + gangP(w)).join(" ") + "\n\n" : "";
       const body = { contents: [{ role: "user", parts: [{ text: tone + who2 + ch.map(x => label(x.who) + ": " + x.text).join("\n") }] }],
         generationConfig: { responseModalities: ["AUDIO"], speechConfig: whos.length === 2
@@ -538,6 +542,8 @@ Vishay: ${topic}`;
     const KEEP_HI = len === "short"
       ? `\nSHORT KE NIYAM (upar ki har baat se zyada zaroori): ye khadi YouTube Short hai — poori bolne ki lambai 55-70 SECOND — 55 se kam BILKUL nahi (kul lagbhag 135-150 shabd), theek ${nl} lines, har line max 14 shabd. Line 1 = jhatka, 8 shabd se kam: chaunkane wala sach, bada daava ya sawaal (namaste/intro/naam bilkul nahi). Ek hi baat, jaldi jawab. Aakhir mein "subscribe" wali lambi line nahi — ek punchline ya sawaal jis par log comment karein. Narrator sirf zaroorat ho to.`
       : `\nLOG RUKE RAHEIN (bahut zaroori): koi intro/namaste nahi — pehli line seedha sabse dilchasp pal ya sawaal. Pehle 15 second mein vaada karo ki aage kya milega ("aur teesri baat sunke chaunk jaoge"). 2-3 jagah utsukta chhodo jo baad mein poori ho. Har 15-20 second mein kuch naya: mod, tathya, mazaak ya jagah badle. Sabse bada surprise doosre aadhe mein rakho. Lines chhoti (max 2 vakya).\nLAMBAI (zaroori): video ${mins} ki honi chahiye — lagbhag ${nl} lines aur kul lagbhag ${WORDS} bole jaane wale shabd. Jaldi khatam mat karo; baatein kam padein to ek asli udaharan, chhoti kahani ya "kya aap jaante ho" wala tathya jodo.`;
+    // owner: "video bhi esi jo mene bheji" — the hit reels are ONE small story in ONE place, not a row of one-liners
+    const STORY_HI = `\nKAHANI (comedy reel jaisi, bahut zaroori): poori video EK chhoti kahani ho — ek hi jagah, 2-3 kirdaar, aur ek cheez (jaise roti, phone, chai, remote, laddoo) jiske aas-paas mazaak bane. Dhaancha: setup (kisi ko kuch chahiye) → chaal ya plan → ulta pad gaya (twist) → aakhri line mein punchline. Alag-alag one-liner jokes mat jodo; har line pichhli line ka seedha jawab ho. Jab tak kahani jagah na badle, har line ka "scene" aur "bg" bilkul wahi rakho. Aakhri line mein "link pe tap karo" ya dhamki wala mazaak nahi.`;
     // Writing standard (owner: scripts felt generic / AI-like) — every line must earn its place
     const STD_HI = `\nLIKHNE KA STANDARD (sabse zaroori): har line ek NAYI, khaas aur kaam ki baat de ya kahani aage badhaye — koi baat dohrao mat. Aam gol-mol baaton ki jagah khaas cheez: sahi number, asli zindagi ka udaharan, saaf step, aam galti aur sach. Aise likho jaise log asli mein bolte hain — chhote vakya, "aap" se seedhi baat, Hindi-English mix. Ye shabd/vakya BILKUL nahi: "aaiye jaante hain", "dosto", "is video mein", "bahut zaroori hai", "jaisa ki hum sab jaante hain", "aakhir mein" — aur koi bhi bharti ki line jo kuch naya na bataye. Tathya pakke na hon to number/naam mat banao, baat aam rakho. "Ye sirf jaankari hai", "kanooni salah nahi", "disclaimer" jaisi line video ki script mein KABHI mat likho — wo description mein apne aap hai.`;
     const STD_EN = `\nWRITING STANDARD (most important): every line must add a NEW, specific, useful point or move the story — never repeat a point. Replace vague statements with specifics: exact numbers, real-life examples, clear steps, a common mistake and the truth. Sound like a real person talking — short sentences, "you", contractions. Never use filler like "in this video", "let's dive in", "it's important to note", "as we all know", "in conclusion". If a fact is uncertain, don't invent numbers or names — say it more generally. Never put a disclaimer line ("for education only", "not advice") in the spoken script — the description has it.`;
@@ -613,7 +619,7 @@ Vishay: ${topic}`;
     $("#vmsg").innerHTML = '<span class="dots"><i></i><i></i><i></i></span> Script ban rahi hai…';
     try {
       const reqContents = [{ role: "user", parts: [{ text: isG ? GANG_P() : isK ? (g ? KAHANI_G() : KAHANI()) : g && style === "slides" ? DOC_EN() : g ? globalPrompt(topic + GEN, nA, nB, cat, fmt, nl, FUN_EN, STD_EN) : (style === "cartoon" ? CARTOON : DOC_HI) + LANG }] }];
-      if (style === "cartoon" || isK || isG) reqContents[0].parts[0].text += g ? G_LIKE + KEEP_EN : KEEP_HI;
+      if (style === "cartoon" || isK || isG) reqContents[0].parts[0].text += g ? G_LIKE + KEEP_EN : KEEP_HI + (style === "cartoon" && fun ? STORY_HI : "");
       reqContents[0].parts[0].text += FACTS;
       if (!g && (style === "cartoon" || isK || isG)) reqContents[0].parts[0].text += comedyTrendText(); // 😂 what kind of jokes work this week
       if (autoHint) reqContents[0].parts[0].text += autoHint;
@@ -737,6 +743,8 @@ Vishay: ${topic}`;
         <label class="field">🙋 ${esc(p.names.A)} ki awaaz<select id="vva">${allVoices().map(([k, t]) => `<option value="${k}" ${vA() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
         <label class="field">👴 ${esc(p.names.B)} ki awaaz<select id="vvb">${allVoices().map(([k, t]) => `<option value="${k}" ${vB() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`}
         ${p.kahani ? `<label class="field">📖 Narrator ki awaaz<select id="vvn">${allVoices().map(([k, t]) => `<option value="${k}" ${vN() === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div>
+        <div class="row" style="flex-wrap:wrap">${slotsOf(p).map(w => `<label class="field" style="flex:1;min-width:130px">🎚️ ${esc(p.names[w] || w)} ki pitch<select data-tp="${w}">${TP.map(([k, t]) => `<option value="${k}" ${String(S.get(K("tp" + w), "1")) === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}</div>
+        ${EN() ? "" : `<button class="btn" id="vmyv">🎙️ Meri awaazein — 15 sec record karke clone banao / badlo</button>`}
         <div class="row" style="flex-wrap:wrap">${slotsOf(p).map(w => `<label class="field" style="flex:1">👕 ${esc(p.names[w] || w)} ki dress<select data-gd="${w}">${Object.entries(DRESSES).map(([k, t]) => `<option value="${k}" ${((p.cast || {})[w] || "") === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>`).join("")}</div>
         <select id="vvoice" hidden><option value="ai:${vA()}"></option></select>` : `
         <label class="field">Awaaz (jo slide aapne record nahi ki)<select id="vvoice">
@@ -746,6 +754,8 @@ Vishay: ${topic}`;
         <button class="btn${p.style === "cartoon" ? " primary" : ""}" id="vtest">${p.style === "cartoon" ? "▶️ Pehle namoona dekho-suno (shuru ki 3 line)" : "▶️ Awaaz suno"}</button>
         ${p.style === "cartoon" ? `<label class="row small"><input type="checkbox" id="v3d" ${S.get("vLook3d2", false) ? "checked" : ""}> ✨ 3D jaisa look (roshni-chhaaya, chamakti aankhein)</label>` : ""}
         <label class="row small"><input type="checkbox" id="vlow" ${S.get("vLow", (navigator.deviceMemory || 8) <= 4) ? "checked" : ""}> 📉 Halki quality (purana/kam RAM phone, ya app blank ho jaye to)</label>
+        ${p.style === "cartoon" ? `<label class="field">🎭 Awaaz ka andaaz<select id="vtoon">${TOON.map(([k, v]) => `<option value="${k}" ${String(toonF()) === k || (k === "1" && toonF() === 1) ? "selected" : ""}>${v}</option>`).join("")}</select></label>` : ""}
+        ${EN() ? "" : `<label class="field">🗣️ Uchcharan sudhaar — koi shabd galat bole to yahan likho (har line: <b>shabd = बोलने का तरीका</b>)<textarea id="vsay" rows="2" placeholder="kalesh = कलेश">${esc(S.get("sayFix", ""))}</textarea></label>`}
         <label class="field">🎵 Peeche music (app khud banata hai, copyright-free)<select id="vmusic">${Object.entries(MUSIC).map(([k, v]) => `<option value="${k}" ${musicStyle() === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label>
         ${p.style === "cartoon" ? "" : `<div class="banner small">💡 Aur behtar banane ke liye: 1) har slide pe <b>apni awaaz</b> record karo (sabse bada fark), 2) jo photo theek na lage use 🔄 Doosri ya <b>📷 Apni</b> se badlo (kisi ka chehra nahi), 3) script ko apne shabdon mein thoda badlo.</div>`}
         <button class="btn" id="vcheck" style="margin-top:8px">🔍 AI se script jaanchwao</button>
@@ -766,6 +776,10 @@ Vishay: ${topic}`;
     $$("[data-pic]").forEach(b => b.onclick = () => pickPhoto(+b.dataset.pic));
     $$("[data-unpic]").forEach(b => b.onclick = () => { readEdits(); delete photos[+b.dataset.unpic]; drawEditor(); });
     $("#vmusic").onchange = e => S.set("vMusicStyle", e.target.value);
+    if ($("#vtoon")) $("#vtoon").onchange = e => S.set("vToon", e.target.value);
+    $$("[data-tp]").forEach(sel => sel.onchange = () => S.set(K("tp" + sel.dataset.tp), sel.value));
+    if ($("#vmyv")) $("#vmyv").onclick = () => { try { readEdits(); } catch (e) { /* ignore */ } myVoicesSheet(); };
+    if ($("#vsay")) $("#vsay").onchange = e => S.set("sayFix", e.target.value);
     $("#vlow").onchange = e => S.set("vLow", e.target.checked);
     if ($("#v3d")) $("#v3d").onchange = e => { S.set("vLook3d2", e.target.checked); look3d = e.target.checked; sceneMap.clear(); };
     $$("[data-play]").forEach(b => b.onclick = () => { const a = new Audio(URL.createObjectURL(voices[+b.dataset.play].blob)); a.play(); });
@@ -886,8 +900,149 @@ Vishay: ${topic}`;
     else if (kind === "shayari") [880, 1318.5, 1760].forEach((f, i) => tone(ac, g, "sine", f, t + i * 0.09, 1.2, 0.22));
     else if (kind === "daant") [110, 130.8, 155.6].forEach(f => tone(ac, g, "sawtooth", f, t, 0.6, 0.14));
   }
-  const GAP = { funny: 0.95, shayari: 0.8, daant: 0.35, serious: 0.45 };
-  const lineGap = (sl, cartoon) => (cartoon ? (GAP[sl && sl.mood] || 0.3) : 0.6);
+  // owner: "voice sabse zaroori" — popular cartoon reels answer back instantly; long silences after every joke felt dead
+  const GAP = { funny: 0.35, shayari: 0.5, daant: 0.15, serious: 0.3 };
+  const lineGap = (sl, cartoon) => (cartoon ? (GAP[sl && sl.mood] || 0.15) : 0.6);
+
+  // 🗣️ owner: "kalesh sahi nahi bol pa raha" — Hindi voices guess Roman words (kalesh → "kay-lesh"). The voice always gets
+  // Devanagari (Sarvam's own advice); captions keep what the script says. Owner's list first, then AI converts the rest.
+  const SAY_BASE = { kalesh: "कलेश", "wi-fi": "वाई-फाई", wifi: "वाई-फाई", gym: "जिम", sunday: "संडे", papa: "पापा", mummy: "मम्मी", beta: "बेटा", bhai: "भाई", yaar: "यार", laddoo: "लड्डू", ladoo: "लड्डू" };
+  const sayList = () => { const out = { ...SAY_BASE }; String(S.get("sayFix", "") || "").split("\n").forEach(l => { const k = l.indexOf("="); if (k > 0) { const a = l.slice(0, k).trim().toLowerCase(), b = l.slice(k + 1).trim(); if (a && b) out[a] = b; } }); return out; };
+  const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function sayFix(text) {
+    if (EN()) return text;
+    let t = String(text || " ");
+    for (const [a, b] of Object.entries(sayList())) t = t.replace(new RegExp("(?<![\\p{L}\\p{M}])" + escRe(a) + "(?![\\p{L}\\p{M}])", "giu"), b);
+    return t;
+  }
+  // what the voice says for this line (Devanagari when ready), the caption still shows sl.narration
+  const speechOf = sl => { const base = sayFix(sl.narration || sl.heading || " "); return sl.say && sl.sayFor === base ? sl.say : base; };
+  async function prepSpeech(from, to, onMsg) {
+    if (EN() || !plan || !plan.slides) return;
+    const need = [];
+    for (let i = from; i < Math.min(to, plan.slides.length); i++) {
+      const sl = plan.slides[i]; if (voices[i]) continue;
+      const base = sayFix(sl.narration || sl.heading || " ");
+      if (sl.say && sl.sayFor === base) continue;
+      if (/[A-Za-z]/.test(base)) need.push({ sl, base }); else { sl.say = base; sl.sayFor = base; }
+    }
+    if (!need.length) return;
+    if (onMsg) onMsg("🗣️ Bolne ke liye shabd Devanagari mein badal raha hoon…");
+    try {
+      const q = "Ye Hindi cartoon video ki lines hain jo ek Hindi text-to-speech awaaz bolegi. Har line ko POORA Devanagari lipi mein likho taaki uchcharan sahi ho: Roman Hindi shabd Devanagari mein (kalesh → कलेश, subah → सुबह), English shabd waise likho jaise Hindi mein bole jaate hain (Wi-Fi → वाई-फाई, gym → जिम, plan → प्लान). Shabd, kram aur matlab BILKUL mat badlo, kuch jodo ya hatao mat; emoji hata do; ! aur ? rehne do.\n" +
+        'Sirf JSON: {"lines":["...", ...]} — theek ' + need.length + " lines, isi kram mein.\n\n" + need.map((x, k) => (k + 1) + ". " + x.base).join("\n");
+      const r = await G.ask([{ role: "user", parts: [{ text: q }] }], { system: "Tum Hindi lipyantaran (transliteration) ke maahir ho. Sirf valid JSON lautate ho.", web: false, json: true, onPart: () => {} });
+      const t = String(r.text || ""), j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)), out = Array.isArray(j.lines) ? j.lines : [];
+      need.forEach((x, k) => { const v = String(out[k] || "").trim(); x.sl.say = v && !/[A-Za-z]{3,}/.test(v) ? v : x.base; x.sl.sayFor = x.base; });
+      savePlan();
+    } catch (e) { /* no text AI right now: speak the owner's fixes + the original */ }
+  }
+
+  const TP = [["1.15", "Bachcha / patli"], ["1.08", "Thodi patli"], ["1", "Waisi hi"], ["0.94", "Thodi bhaari"], ["0.9", "Bhaari / buzurg"]];
+  // 🎙️ owner: "alag alag logo ki 15 sec recording karunga (gents/ladies), phir AI usi hisab se voice ho, aur badalne ka option ho"
+  const MY_LINE = "अरे सुनो ना! आज सुबह से घर में इतना हंगामा है कि पूछो मत। पापा कहते हैं चाय ठंडी है, मम्मी कहती हैं दूध ख़त्म है… और मैं? मैं तो बस हँस रहा हूँ! चलो, अब तुम ही बताओ — क्या करूँ?";
+  function wav16(buf) { // AudioBuffer → mono 24 kHz 16-bit WAV (what Sarvam likes best)
+    const rate = 24000, src = buf.getChannelData(0), k = buf.sampleRate / rate, n = Math.floor(src.length / k), pcm = new Int16Array(n);
+    for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, src[Math.floor(i * k)])); pcm[i] = x < 0 ? x * 0x8000 : x * 0x7fff; }
+    return pcmWav(pcm, rate);
+  }
+  async function recordClip(onTick, sec) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const mt = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+    const rec = new MediaRecorder(stream, mt ? { mimeType: mt } : {}), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    const done = new Promise(ok => { rec.onstop = ok; });
+    rec.start(); let left = sec; onTick(left);
+    const tm = setInterval(() => { left--; onTick(left); if (left <= 0) { clearInterval(tm); try { rec.stop(); } catch (e) { /* stopped */ } } }, 1000);
+    const stop = () => { clearInterval(tm); try { rec.stop(); } catch (e) { /* stopped */ } };
+    return { stop, done: done.then(() => { stream.getTracks().forEach(t => t.stop()); return new Blob(parts, { type: mt || "audio/webm" }); }) };
+  }
+  function myVoicesSheet() {
+    const hasKey = typeof Voices !== "undefined" && Voices.hasSarvam();
+    const rows = () => Voices.myList().map(v => `<div class="list-item small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1">${v.g === "f" ? "👩" : "👨"} ${esc(v.name)}</b>
+      <button class="btn" data-mvt="${v.id}">▶️ Suno</button><button class="btn" data-mvr="${v.id}">🔁 Dobara record</button><button class="btn" data-mvd="${v.id}">🗑️</button></div>`).join("") || `<div class="small muted">Abhi koi recording wali awaaz nahi. Neeche se pehli banao.</div>`;
+    openSheet(`<h3>🎙️ Meri awaazein</h3>
+      ${hasKey ? "" : `<div class="banner small">⚠️ Iske liye Sarvam key chahiye — ⚙️ Settings → ✍️ Script likhne wale AI mein 🇮🇳 Sarvam key lagao.</div>`}
+      <div id="mvlist">${rows()}</div>
+      <div class="card" id="mvform" style="margin-top:10px"><b id="mvhead">➕ Nayi awaaz</b>
+        <label class="field">Naam (jaise "Main — Papa", "Didi", "Chacha")<input id="mvname" maxlength="40"></label>
+        <label class="field">Kiski awaaz<select id="mvg"><option value="m">👨 Aadmi</option><option value="f">👩 Aurat</option></select></label>
+        <div class="small">Ye line <b>josh se, natural andaaz mein</b> padho — jaisa reel mein bologe, AI wahi andaaz copy karega:</div>
+        <div style="font-size:1.15em;line-height:1.6;padding:10px;background:var(--bg);border-radius:10px;margin:6px 0">${MY_LINE}</div>
+        <div class="small muted">Shaant kamra, peeche TV/pankha band, phone muh se ek baalisht door. Sirf ek insaan bole.</div>
+        <label class="row small"><input type="checkbox" id="mvok"> Ye meri awaaz hai, ya jinki awaaz hai unhone YouTube/Facebook videos ke liye clone karne ki saaf ijazat di hai.</label>
+        <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" id="mvrec">⏺️ 15 sec record karo</button><button class="btn" id="mvfile">📁 File se</button><button class="btn" id="mvcancel" hidden>Naya banao</button></div>
+        <div id="mvmsg" class="small" style="margin-top:6px"></div></div>
+      <div class="row" style="margin-top:8px"><button class="btn wide" id="mvclose">✅ Ho gaya</button></div>`, root => {
+      let replaceId = "", busyR = false;
+      const msg = h => { $("#mvmsg", root).innerHTML = h; };
+      const bind = () => {
+        $("#mvlist", root).innerHTML = rows();
+        $$("[data-mvt]", root).forEach(b => b.onclick = async () => {
+          b.disabled = true; b.textContent = "…";
+          try { const buf = await Voices.mySpeak("नमस्ते! ये मेरी आवाज़ है — कैसी लगी? अब हर वीडियो में मैं ही बोलूँगा।", b.dataset.mvt, "funny", true); const a = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" }))); a.play(); }
+          catch (e) { toast(e.message || "Awaaz nahi bani"); }
+          b.disabled = false; b.textContent = "▶️ Suno";
+        });
+        $$("[data-mvr]", root).forEach(b => b.onclick = () => { const v = Voices.myGet(b.dataset.mvr); if (!v) return; replaceId = v.id; $("#mvname", root).value = v.name; $("#mvg", root).value = v.g || "m"; $("#mvhead", root).textContent = "🔁 " + v.name + " ki awaaz dobara record karo"; $("#mvcancel", root).hidden = false; msg("Nayi recording purani ki jagah le legi — jin kirdaaron ko ye awaaz di hai, sab apne aap nayi awaaz mein bolenge."); $("#mvform", root).scrollIntoView({ behavior: "smooth" }); });
+        $$("[data-mvd]", root).forEach(b => b.onclick = async () => { const v = Voices.myGet(b.dataset.mvd); if (!v || !confirm(v.name + " ki awaaz hata dein? Jin kirdaaron ko ye di hai, unki awaaz phir se chunni padegi.")) return; await Voices.myDelete(v.id); bind(); });
+      };
+      bind();
+      $("#mvcancel", root).onclick = () => { replaceId = ""; $("#mvhead", root).textContent = "➕ Nayi awaaz"; $("#mvname", root).value = ""; $("#mvcancel", root).hidden = true; msg(""); };
+      const make = async blob => {
+        const name = $("#mvname", root).value.trim(), g = $("#mvg", root).value;
+        msg(`<span class="dots"><i></i><i></i><i></i></span> Clone ban raha hai… (10-40 second)`);
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)(); let buf;
+          try { buf = await ac.decodeAudioData(await blob.arrayBuffer()); } finally { ac.close().catch(() => {}); }
+          if (buf.duration < 8) throw new Error("Recording sirf " + buf.duration.toFixed(0) + " second ki hai — kam se kam 10 second bolo");
+          const id = await Voices.myCreate(name, g, wav16(buf), replaceId);
+          msg(`✅ "${esc(name)}" ki awaaz taiyaar! Ab upar kisi bhi kirdaar ki awaaz mein 🎙️ ${esc(name)} chuno.`);
+          replaceId = ""; $("#mvhead", root).textContent = "➕ Nayi awaaz"; $("#mvcancel", root).hidden = true; $("#mvname", root).value = ""; $("#mvok", root).checked = false; bind();
+          return id;
+        } catch (e) { msg("❌ " + esc(e.message || "Clone nahi bana")); }
+      };
+      const ready = () => { if (!hasKey) { msg("⚠️ Pehle Sarvam key lagao"); return false; } if (!$("#mvname", root).value.trim()) { msg("⚠️ Pehle awaaz ka naam likho"); return false; } if (!$("#mvok", root).checked) { msg("⚠️ Ijazat wala box tick karo — kisi ki awaaz uski marzi ke bina clone nahi kar sakte"); return false; } return true; };
+      const recBtn = $("#mvrec", root); let stopRec = null;
+      recBtn.onclick = async () => {
+        if (stopRec) { stopRec(); return; } // second tap = stop early
+        if (busyR || !ready()) return; busyR = true;
+        let blob = null;
+        try {
+          const r = await recordClip(left => { recBtn.textContent = left > 0 ? `⏹️ Roko (${left})` : "⏹️ …"; }, 15);
+          stopRec = r.stop; blob = await r.done;
+        } catch (e) { msg("❌ Mic ki ijazat nahi mili"); }
+        stopRec = null; recBtn.textContent = "⏺️ 15 sec record karo";
+        if (blob) await make(blob);
+        busyR = false;
+      };
+      $("#mvfile", root).onclick = () => { if (!ready()) return; const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*"; inp.onchange = () => { const f = inp.files && inp.files[0]; if (f) make(f); }; inp.click(); };
+      $("#mvclose", root).onclick = () => { closeSheet(); drawEditor(); };
+    });
+  }
+
+  // 🎭 RC-style cartoon voice: cut the silence each voice adds before/after a line, then make it a little higher and quicker
+  // (works the same for Gemini, Sarvam, the phone's voice and the owner's own recording)
+  const TOON = [["1", "Asli awaaz"], ["1.06", "Thodi cartoon"], ["1.1", "Reel jaisi — thodi patli aur tez"], ["1.18", "Zyada cartoon"]];
+  const toonF = () => Math.min(1.25, Math.max(1, +S.get("vToon", "1.1") || 1));
+  async function tune(buf, who, own) {
+    if (!buf || !buf.length) return buf;
+    const d = buf.getChannelData(0); let peak = 0; for (let i = 0; i < d.length; i += 4) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+    const thr = Math.max(0.004, peak * 0.04), pad = Math.round(buf.sampleRate * 0.04);
+    let a = 0, b = d.length - 1; while (a < d.length && Math.abs(d[a]) < thr) a++; while (b > a && Math.abs(d[b]) < thr) b--;
+    a = Math.max(0, a - pad); b = Math.min(d.length - 1, b + pad);
+    // own recording: one person plays everyone, so each character keeps the pitch set for it (🎚️ below the voices)
+    // each character keeps its own 🎚️ pitch, so one person's recording / clone can play several characters
+    const f = Math.min(1.4, Math.max(0.75, (who === "N" ? 1 : toonF()) * (slotOk(who) ? +S.get(K("tp" + who), "1") || 1 : 1))), len = Math.max(1, Math.ceil((b - a + 1) / f));
+    if (a === 0 && b === d.length - 1 && f === 1) return buf;
+    const C = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!C) return buf;
+    try {
+      const oc = new C(buf.numberOfChannels, len, buf.sampleRate), cut = oc.createBuffer(buf.numberOfChannels, b - a + 1, buf.sampleRate);
+      for (let c = 0; c < buf.numberOfChannels; c++) cut.getChannelData(c).set(buf.getChannelData(c).subarray(a, b + 1));
+      const src = oc.createBufferSource(); src.buffer = cut; src.playbackRate.value = f; src.connect(oc.destination); src.start();
+      return await oc.startRendering();
+    } catch (e) { return buf; }
+  }
   function scheduleFx(ac, out, t0, segs) {
     segs.forEach(sg => {
       const sl = sg.buf && plan.slides[sg.i]; if (!sl || !sl.mood) return;
@@ -899,7 +1054,7 @@ Vishay: ${topic}`;
   // ▶️ live preview of the first lines: real voices + moving cartoon, nothing saved
   async function lineAudio(ac, i) {
     if (voices[i]) return ac.decodeAudioData(await voices[i].blob.arrayBuffer());
-    const sl = plan.slides[i], text = sl.narration || sl.heading || " ";
+    const sl = plan.slides[i], text = speechOf(sl);
     if (plan.style === "cartoon" && engine() === "phone") return phoneLine(ac, text, sl.who);
     const vv = plan.style === "cartoon" ? "ai:" + voiceOf(sl.who) : S.get("vVoice", "ai:Charon");
     if (vv.startsWith("ai:")) {
@@ -925,10 +1080,11 @@ Vishay: ${topic}`;
       (async () => {
         const n = Math.min(3, plan.slides.length), segs = [];
         try {
+          await prepSpeech(0, n, m => { st.textContent = m; });
           try { await batchVoices(0, n); } catch (e) { /* per-line below */ }
           for (let i = 0; i < n && !stop; i++) {
             st.innerHTML = `<span class="dots"><i></i><i></i><i></i></span> Awaaz ban rahi hai… ${i + 1}/${n}`;
-            const b = await lineAudio(ac, i); segs.push({ i, buf: b, env: envelope(b) });
+            const b0 = await lineAudio(ac, i), b = plan.style === "cartoon" ? await tune(b0, plan.slides[i].who, !!voices[i]) : b0; segs.push({ i, buf: b, env: envelope(b) });
           }
         } catch (e) { st.textContent = "❌ " + (e.message || "Awaaz nahi bani") + " — ⚙️ Settings mein Gemini key dekho"; return; }
         if (stop) return;
@@ -1658,9 +1814,11 @@ Vishay: ${topic}`;
   const sets = {}; // search words -> { list, i }
   const stripTags = h => String(h || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
   const OK_LIC = /^(cc0|public domain|pd\b|pd-|cc[ -]by(-sa)?[ -]?\d)/i;
+  // owner: a real face, a gym model or a page of Russian text behind the cartoon looked random (and risky on YouTube)
+  const NO_BG = /portrait|people|person|\bman\b|\bmen\b|woman|women|girl|boy|child|face|selfie|actor|actress|model|athlete|gym|book|page|newspaper|magazine|text|poster|document|scan|letter|\bmaps?\b|logo|\bsigns?\b|\bcover\b|stamp|\b(mr|mrs|dr|shri|smt)\b/i;
   async function commons(q) {
     const u = "https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: "6",
-      gsrsearch: q + " filetype:bitmap", gsrlimit: "20", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280",
+      gsrsearch: q + " filetype:bitmap -portrait -people -person -woman -man -face -crowd -selfie -book -page -newspaper -poster -text -map -logo", gsrlimit: "20", prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: "1280",
       iiextmetadatafilter: "LicenseShortName|Artist" });
     const res = await fetch(u); if (!res.ok) throw new Error("Wikimedia: " + res.status);
     const j = await res.json();
@@ -1668,7 +1826,7 @@ Vishay: ${topic}`;
       const ii = (p.imageinfo || [])[0] || {}, m = ii.extmetadata || {};
       return { url: ii.thumburl || ii.url, w: ii.width || 0, h: ii.height || 0, mime: ii.mime || "", page: ii.descriptionurl || "",
         license: stripTags((m.LicenseShortName || {}).value), artist: stripTags((m.Artist || {}).value).slice(0, 80) || "unknown", title: String(p.title || "").replace(/^File:/, "") };
-    }).filter(x => x.url && /jpe?g|png/i.test(x.mime) && x.w >= 800 && x.h >= 450 && OK_LIC.test(x.license));
+    }).filter(x => x.url && /jpe?g|png/i.test(x.mime) && x.w >= 800 && x.h >= 450 && OK_LIC.test(x.license) && !NO_BG.test(x.title));
   }
   function loadImg(url) {
     if (imgs[url]) return Promise.resolve(imgs[url]);
@@ -1777,7 +1935,10 @@ Vishay: ${topic}`;
         catch (e) { if (k === 0) break; } // first one failed → no image model/quota: photos for all
       }
     }
-    if (plan.style === "cartoon") plan.slides.forEach(s => { if (!s.photoQ) s.photoQ = SCENE_PHOTO[s.scene || ""] || "Indian street"; }); // a real place behind every scene
+    if (plan.style === "cartoon") { // a real place behind every scene — the same picture for the whole scene, like the popular reels
+      const firstQ = {}; plan.slides.forEach(s => { const k = s.bg || s.scene || ""; if (!(k in firstQ) && s.photoQ) firstQ[k] = s.photoQ; });
+      plan.slides.forEach(s => { if (s.photo && (s.photo.own || s.photo.ai)) return; const k = s.bg || s.scene || ""; s.photoQ = SCENE_PHOTO[s.scene || ""] || firstQ[k] || "Indian village house"; });
+    }
     const aiN = new Set(plan.slides.filter(s => s.photo && s.photo.ai).map(s => s.photo.ck)).size;
     const qs = [...new Set(plan.slides.filter(s => !(s.photo && (s.photo.ai || s.photo.own))).map(s => s.photoQ).filter(Boolean))].slice(0, 12);
     if (!qs.length && aiN) { const o = $("#vmsg"); if (o) o.textContent = `✅ ${aiN} scene AI ne banaye — pasand na aaye to line ke neeche 🎨 Dobara`; refreshPhotoRows(); return; }
@@ -2025,11 +2186,18 @@ Vishay: ${topic}`;
     const em = {}; vis.forEach(k => { const tgt = kind === "slide" && !TL && isSp(who) ? (k === who ? 1 : 0.84) : 1, m = emMem[k];
       if (!m || tsec < m.t || tsec - m.t > 0.6) emMem[k] = { t: tsec, v: tgt }; else { emMem[k].v += (tgt - m.v) * (1 - Math.exp(-(tsec - m.t) / 0.3)); emMem[k].t = tsec; } em[k] = emMem[k].v; });
     if (!TL) vis.forEach(k => { pos[k].y = gy - 136 * cs * em[k]; });
-    const camT = kind === "slide" && !TL && pos[who] ? 1 : 0, camX = pos[who] ? pos[who].x : w / 2;
+    const punch = kind === "slide" && !TL && pos[who] && (s.mood === "funny" || s.mood === "daant") && prog > 0.55;
+    const camT = kind === "slide" && !TL && pos[who] ? (punch ? 3.5 : 1) : 0, camX = pos[who] ? pos[who].x : w / 2;
     const cm = camMem.t != null && tsec >= camMem.t && tsec - camMem.t < 0.6 ? camMem : (camMem.t = tsec, camMem.z = camT, camMem.x = camX, camMem);
     { const a = 1 - Math.exp(-Math.max(0, tsec - cm.t) / 0.35); cm.z += (camT - cm.z) * a; cm.x += (camX - cm.x) * a; cm.t = tsec; }
     const zoom = 1 + 0.18 * cm.z;
-    ctx.save(); if (zoom > 1.001) { const fx = cm.x, fy = TL ? Math.max(...vis.map(k => pos[k].y)) : gy; ctx.translate(fx + (w / 2 - fx) * 0.4 * cm.z, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy); }
+    ctx.save(); if (zoom > 1.001) {
+      const fx = cm.x, fy0 = TL ? Math.max(...vis.map(k => pos[k].y)) : gy, cz = Math.min(1, Math.max(0, cm.z - 1) / 2.5);
+      const fy = TL || !pos[who] ? fy0 : fy0 + (pos[who].y - 150 * cs - fy0) * cz; // close-up: hold the chest/face, not the feet
+      const tx = Math.min(fx * zoom, Math.max(w - (w - fx) * zoom, fx + (w / 2 - fx) * 0.4 * Math.min(1, cm.z))); // never show the edge of the picture
+      ctx.translate(tx, fy); ctx.scale(zoom, zoom); ctx.translate(-fx, -fy);
+      if (!TL && !moving) { if (ph) photoBg(ctx, w, h, ph, tsec, idx); else ctx.drawImage(sceneCache(w, h, sid), 0, 0); } // the whole shot zooms, not just the people
+    }
     if (TL && TL.back) TL.back(ctx);
     if (!TL) vis.forEach(k => { const g2 = ctx.createRadialGradient(pos[k].x, gy, 2, pos[k].x, gy, 110 * cs); g2.addColorStop(0, "rgba(0,0,0,.32)"); g2.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(pos[k].x, gy, 110 * cs, 20 * cs, 0, 0, 7); ctx.fill(); }); // shadow on the ground
     const emo = {}; vis.forEach(k => { emo[k] = emoOf(k); });
@@ -2043,7 +2211,7 @@ Vishay: ${topic}`;
       const same = x => x && (s.bg ? x.bg === s.bg : (x.scene || "") === (s.scene || "")), FIRE = /आग|अलाव|अंगीठी|\baag\b|alaav|bonfire|\bfire\b|campfire/i;
       let lo = sIdx, hi = sIdx; while (lo > 0 && same(slides[lo - 1])) lo--; while (hi < slides.length - 1 && same(slides[hi + 1])) hi++;
       const scn = slides.slice(lo, hi + 1);
-      if (scn.some(x => x.action === "warm_hands" || FIRE.test((x.narration || "") + " " + (x.bg || "")))) {
+      if (scn.some(x => x.action === "warm_hands" || FIRE.test(x.bg || ""))) { // owner: "ye aag lagane ki technique" put a bonfire in every shot
         const wk = vis.find(k => { for (let i = sIdx; i >= lo; i--) if (slides[i] && slides[i].who === k && slides[i].action) return slides[i].action === "warm_hands"; return false; });
         const fxp = wk ? pos[wk].x + faceOf(wk) * 112 * cs : (nV === 3 ? (pos[vis[0]].x + pos[vis[1]].x) / 2 : w / 2);
         bonfire(ctx, Math.max(60 * cs, Math.min(w - 60 * cs, fxp)), gy + 22 * cs, cs * 0.62, tsec); // small, in front on the ground
@@ -2169,15 +2337,17 @@ Vishay: ${topic}`;
       delete plan.svAll;
       const toSarvam = () => { if (cartoon) plan.svAll = svAllFor(plan); else narr = "ai:sv:aditya"; fallbackNote = "🇮🇳 Aaj Gemini ki free AI awaaz khatam thi — ye video Sarvam ki Indian awaaz mein bani (Gemini ~" + Voices.gemBackAt() + " se phir)"; };
       if (svOk && Voices.gemOut()) { toSarvam(); say("🇮🇳 Aaj Gemini ki free awaaz khatam — Sarvam ki awaaz se bana raha hoon…"); }
+      await prepSpeech(0, plan.slides.length, say);
       if (cartoon) { try { await batchVoices(0, plan.slides.length, sec => say(`🔊 Google ki limit — ${sec} second ruk kar dobara…`), (d, t) => say(`🔊 Awaaz ek saath ban rahi hai… ${d}/${t} line`)); } catch (e) { /* the per-line loop below reports it */ } }
       for (let i = 0; i < plan.slides.length; i++) {
         say(`🔊 Awaaz taiyaar ho rahi hai… ${i + 1}/${plan.slides.length}`); stage(`awaaz ${i + 1}/${plan.slides.length}`);
         if (voices[i]) { bufs.push(await ac.decodeAudioData(await voices[i].blob.arrayBuffer())); continue; }
-        const vv = cartoon ? "ai:" + voiceOf(plan.slides[i].who) : narr || S.get("vVoice", "ai:Charon"), text = plan.slides[i].narration || plan.slides[i].heading || " ";
+        const vv = cartoon ? "ai:" + voiceOf(plan.slides[i].who) : narr || S.get("vVoice", "ai:Charon"), text = speechOf(plan.slides[i]);
         if (cartoon && engine() === "phone") { bufs.push(await phoneLine(ac, text, plan.slides[i].who)); continue; }
         if (vv.startsWith("ai:")) {
           try { bufs.push(await ac.decodeAudioData(await aiVoice(text, vv.slice(3), cartoon ? plan.slides[i].who : "", cartoon ? plan.slides[i].mood : "", sec => say(`🔊 Awaaz ${i + 1}/${plan.slides.length} — Google ki limit, ${sec} second ruk kar dobara…`)))); continue; }
           catch (e) {
+            if (/^ai:mv:/.test(vv)) throw new Error((e.message || "Clone awaaz nahi bani") + " — 🎙️ Meri awaazein mein jaancho, ya is kirdaar ki awaaz badlo."); // cloned voice failed: say so plainly
             // Gemini out for today → start the voices again in Sarvam, so no character changes voice mid-video
             if (e.limit && svOk && !plan.svAll && !narr) { toSarvam(); bufs.length = 0; i = -1; say("🇮🇳 Gemini ki free awaaz khatam — poori video Sarvam ki awaaz se bana raha hoon…"); continue; }
             if (cartoon && plan.svAll) throw new Error("🇮🇳 Sarvam ki awaaz bhi nahi bani — " + (e.message || "") + ". Sarvam ke credit/key jaancho (⚙️ Settings → 🧪 Test karo).");
@@ -2186,11 +2356,12 @@ Vishay: ${topic}`;
             if (cartoon) throw new Error(`AI awaaz ki free limit abhi poori (${i}/${plan.slides.length} line ki awaaz ban chuki, wo save hai). 15-30 minute baad "Video banao" dobara dabao — wahin se aage banegi, awaaz nahi badlegi.`);
             if (!IS_APP) throw e; fallbackNote = "Kuch hisson mein AI awaaz ki free limit poori — wahan phone ki awaaz lagi" + (cartoon ? " (dono kirdaar ki ek jaisi awaaz)" : ""); }
         }
-        const r = await nativeCall("speakToFile", plan.slides[i].narration || plan.slides[i].heading || " ", EN() ? "en-US" : "hi-IN", S.get("voiceRate", 1));
+        const r = await nativeCall("speakToFile", speechOf(plan.slides[i]), EN() ? "en-US" : "hi-IN", S.get("voiceRate", 1));
         if (r.error) throw new Error(r.error);
         const bin = atob(r.b64), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
         bufs.push(await ac.decodeAudioData(arr.buffer));
       }
+      if (cartoon) { say("🎭 Awaaz ko reel jaisa bana raha hoon…"); for (let i = 0; i < bufs.length; i++) bufs[i] = await tune(bufs[i], plan.slides[i].who, !!voices[i]); }
       say("🖼️ Photos load ho rahi hain…"); await Promise.all(plan.slides.filter(x => x.photo && x.photo.url).map(x => loadImg(x.photo.url)));
       const low = !!S.get("vLow", (navigator.deviceMemory || 8) <= 4), fps = low ? 20 : 24;
       const w = plan.short ? (low ? 540 : 720) : (low ? 960 : W), h = plan.short ? (low ? 960 : 1280) : (low ? 540 : H);

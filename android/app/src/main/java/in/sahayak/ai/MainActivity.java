@@ -692,13 +692,17 @@ public class MainActivity extends FragmentActivity {
                     c.setConnectTimeout(20000);
                     c.setReadTimeout(180000);
                     JSONObject h = new JSONObject(headersJson == null || headersJson.isEmpty() ? "{}" : headersJson);
+                    // "X-Body-B64: 1" = the body is base64 bytes (voice recordings for Sarvam voice cloning); not sent on
+                    boolean b64Body = "1".equals(h.optString("X-Body-B64", ""));
                     for (Iterator<String> it = h.keys(); it.hasNext(); ) {
                         String k = it.next();
+                        if ("X-Body-B64".equals(k)) continue;
                         c.setRequestProperty(k, h.getString(k));
                     }
                     if (body != null && !body.isEmpty()) {
                         c.setDoOutput(true);
-                        try (OutputStream os = c.getOutputStream()) { os.write(body.getBytes(StandardCharsets.UTF_8)); }
+                        byte[] out = b64Body ? Base64.decode(body, Base64.DEFAULT) : body.getBytes(StandardCharsets.UTF_8);
+                        try (OutputStream os = c.getOutputStream()) { os.write(out); }
                     }
                     int code = c.getResponseCode();
                     InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
