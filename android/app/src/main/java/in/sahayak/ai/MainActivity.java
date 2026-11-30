@@ -777,6 +777,16 @@ public class MainActivity extends FragmentActivity {
             });
         }
 
+        /** Auto video: dim to a readable level while recording (level < 0 = normal brightness again). */
+        @JavascriptInterface
+        public void dimLevel(float level) {
+            runOnUiThread(() -> {
+                android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.screenBrightness = level < 0 ? android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : Math.max(0.05f, Math.min(1f, level));
+                getWindow().setAttributes(lp);
+            });
+        }
+
         @JavascriptInterface
         public void cancelRemind(String key) {
             ReminderReceiver.cancel(MainActivity.this, key);

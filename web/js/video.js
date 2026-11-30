@@ -2137,15 +2137,16 @@ Vishay: ${topic}`;
     const cartoon = plan.style === "cartoon";
     if (!cartoon && !IS_APP && !S.get("vVoice", "ai:Charon").startsWith("ai:")) { toast("Laptop pe 🤖 AI awaaz chuno (phone ki awaaz sirf phone app mein)"); return; }
     readEdits(); busy = true; if (IS_APP) window.Native.keepScreenOn(true);
-    if (IS_APP && window.Native.videoWork) window.Native.videoWork(true);
+    if (IS_APP && window.Native.videoWork && !autoBusy) window.Native.videoWork(true); // the auto run keeps it on for the whole run
     // big notice on top while working
     const cover = document.createElement("div"); cover.id = "vbusy";
     cover.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:50;padding:12px 16px;background:#1d2a44;color:#fff;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.3)";
     cover.innerHTML = '🎬 <b>Video ban rahi hai</b> — <span id="vbusyt">shuru…</span><br><small>📵 Phone lock (power button) mat dabana aur doosra app mat kholna — screen band hote hi video ruk jaati hai. Galti se ho jaye to phone kholo, Sahayak wahin se aage chalegi.</small>';
     document.body.appendChild(cover);
-    const prog = $("#vprog"), say = m => { prog.innerHTML = m; const t = $("#vbusyt"); if (t) t.innerHTML = m.replace(/<br>[\s\S]*$/, ""); };
+    let noteAt = 0;
+    const prog = $("#vprog"), say = m => { prog.innerHTML = m; const t = $("#vbusyt"); if (t) t.innerHTML = m.replace(/<br>[\s\S]*$/, ""); if (autoBusy && Date.now() - noteAt > 4000) { noteAt = Date.now(); autoNote(m); } };
     const stage = st => S.set("vMaking", { stage: st, at: Date.now() }); // survives a crash → shown next time
-    let onVis = null;
+    let onVis = null, dimOff = null;
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       const bufs = []; let fallbackNote = "";
@@ -2198,6 +2199,12 @@ Vishay: ${topic}`;
       const ch = S.get(K("vChannel"), "");
       if (cartoon) cartoonFrame(ctx, w, h, "title", plan.title, 0, 0, 1, ch, 0, 0); else frame(ctx, w, h, "title", plan.title, 0, 0, 1, ch);
       rec.start(1000);
+      if (autoBusy && IS_APP && window.Native.dimLevel) {
+        let back = null; const low = () => window.Native.dimLevel(0.15);
+        const touch = () => { window.Native.dimLevel(-1); clearTimeout(back); back = setTimeout(low, 30000); };
+        low(); document.addEventListener("pointerdown", touch, true);
+        dimOff = () => { clearTimeout(back); document.removeEventListener("pointerdown", touch, true); window.Native.dimLevel(-1); dimOff = null; };
+      }
       // leaving the app pauses the video; coming back continues from the same point
       let away = false;
       const goAway = () => { if (away) return; away = true; try { rec.pause(); } catch (e) {} ac.suspend(); };
@@ -2240,8 +2247,9 @@ Vishay: ${topic}`;
       ac.close();
     } catch (e) { say("❌ " + (e.message || "Video nahi bani")); S.del("vMaking"); }
     if (onVis) { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("apphide", onVis); window.removeEventListener("appshow", onVis); }
-    busy = false; if (IS_APP) window.Native.keepScreenOn(false);
-    if (IS_APP && window.Native.videoWork) window.Native.videoWork(false);
+    if (dimOff) dimOff();
+    busy = false; if (IS_APP && !autoBusy) window.Native.keepScreenOn(false);
+    if (IS_APP && window.Native.videoWork && !autoBusy) window.Native.videoWork(false);
     const cv = $("#vbusy"); if (cv) cv.remove();
     return result;
   }
@@ -2261,7 +2269,7 @@ Vishay: ${topic}`;
     if (!a.on) return;
     const [h, m] = a.time.split(":").map(Number), t = new Date(); t.setHours(h || 5, m || 0, 0, 0);
     if (t <= new Date()) t.setDate(t.getDate() + 1);
-    window.Native.remind(AUTO_ID(), t.getTime(), "🤖 Aaj ki video banao", mode === "g" ? "Dabao — phone charger par lagao, Sahayak aaj ka vishay chun kar Short + 6 minute video bana dega" : "Dabao — phone charger par lagao, Sahayak aaj India ka sabse zyada search hone wala vishay chun kar Short + 3 minute video bana dega");
+    window.Native.remind(AUTO_ID(), t.getTime(), "🤖 Aaj ki video banao", mode === "g" ? "👉 Yahan dabao aur phone charger par lagakar chhod do — Sahayak aaj ka vishay chun kar Short + 6 minute video bana dega" : "👉 Yahan dabao aur phone charger par lagakar chhod do — Sahayak aaj ka trending vishay chun kar Short + 3 minute video bana dega");
   }
   function uploadNudge() {
     if (!IS_APP || !window.Native.remind) return;
@@ -2278,8 +2286,9 @@ Vishay: ${topic}`;
     el.innerHTML = `<h3 style="margin-top:0">🤖 Aaj ki Video (apne aap)</h3>
       <p class="muted small">${g ? "Bahar ke log India ke baare mein kya search kar rahe hain" : "Aaj India mein Google par sabse zyada kya search ho raha hai (Google Trends)"} → sabse achha naya vishay → Short (~60 sec, 55 se kam nahi) + usi vishay ki ${LN} video${g ? "" : " — Mohalla gang comedy + kaam ka sabak"}. Aap sirf dekh kar upload karo.</p>
       <button class="btn primary wide" id="aurun">▶️ Abhi banao (Short + ${g ? "6" : "3"} min)</button>
-      <p class="small muted">🔌 Phone charger par lagao. Screen dheemi ho jaayegi — app mat chhodo, lock mat karo. ~20-25 minute.</p>
-      <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>` : `<p class="small banner" style="flex:1">🔔 <b>Roz yaad dilao</b> sirf <b>phone app (APK)</b> mein chalta hai — notification phone par hi aa sakti hai. Phone mein Sahayak ka naya APK kholo, wahan Video banao → neeche "🤖 Aaj ki Video" mein ye option milega.</p>`}</div>
+      <p class="small muted">🔌 Phone charger par lagao, app mat chhodo, lock mat karo. Har step neeche dikhega (aam taur par 10-20 minute). Video bante waqt screen thodi dheemi hogi — chhoone par roshan.</p>
+      <div id="auprog"></div><div id="aulog"></div>
+      <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>${window.Native.dimLevel ? `<button class="btn" id="autest" style="flex-basis:100%">🧪 2 minute baad test reminder</button>` : ""}` : `<p class="small banner" style="flex:1">🔔 <b>Roz yaad dilao</b> sirf <b>phone app (APK)</b> mein chalta hai — notification phone par hi aa sakti hai. Phone mein Sahayak ka naya APK kholo, wahan Video banao → neeche "🤖 Aaj ki Video" mein ye option milega.</p>`}</div>
       <p class="small">${g ? "⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao." : "⏰ Trend jaldi pakdo: video subah banao, upload <b>dopahar 12-2 ya shaam 6-9 baje</b> (tab India mein sabse zyada log online hote hain)."}</p>
       ${g ? "" : `<label class="row small"><input type="checkbox" id="auhit" ${a.hit !== false ? "checked" : ""}> 🎯 Pehle chalti cartoon video se idea lo (sirf andaaz, copy nahi)${S.get("ytKey", "") ? "" : " — iske liye 📊 Mera channel mein YouTube key lagao"}</label>`}
       ${tr && (tr.ideas || []).length ? `<details class="small"><summary>📈 Aaj ke trend (${new Date(tr.at).toLocaleString("en-IN")})</summary>${tr.ideas.map(x => `<div class="list-item small" style="display:block"><b>${esc(x.topic)}</b>${x.traffic ? " · " + esc(x.traffic) + " search" : ""}<br><span class="muted">${esc(x.angle || x.why || "")}</span></div>`).join("")}</details>` : ""}
@@ -2289,6 +2298,8 @@ Vishay: ${topic}`;
           <div class="row" style="margin-top:4px;flex-wrap:wrap">${IS_APP && r.uri ? `<button class="btn" data-aup="${k}">▶️ Dekho</button><button class="btn" data-aush="${k}">📤 Share</button>` : ""}<button class="btn" data-auc="${k}:title">📋 Title</button><button class="btn" data-auc="${k}:desc">📋 Description</button><button class="btn" data-auc="${k}:tags">📋 Tags</button>${g ? "" : `<button class="btn" data-auc="${k}:fb">📘 FB caption</button>`}</div></div>`).join("")}
         <div class="banner small">Upload se pehle: ☑️ poori video ek baar dekho · ☑️ tathya sahi lage · ☑️ YouTube mein "Altered or synthetic content" = <b>Yes</b> · ☑️ Pehle <b>Short</b> daalo, phir <b>${LN}</b> wali. Uske baad YouTube Studio → Short → Edit → <b>"Related video"</b> = ${LN} wali chuno (Short dekhne wale seedha lambi video tak aayenge).${g ? "" : ` · 📘 <b>Facebook Page</b>: wahi file (YouTube se download nahi) — Short ko <b>Reel</b>, ${LN} wali ko <b>Video</b>; "AI info" chalu; caption ke liye 📘 FB caption copy karo; shaam 7-10 baje.`}</div>` : ""}`;
     $("#aurun").onclick = () => autoRun();
+    if (autoSteps) autoDraw(); else drawAutoLog();
+    if ($("#autest")) $("#autest").onclick = () => { if (window.Native.askNotify) window.Native.askNotify(); window.Native.remind(g ? "test:global" : "test:hindi", Date.now() + 120000, "🧪 Test: Aaj ki video", "👉 Yahan dabao — Sahayak khulega aur video banna shuru hoga (charger par rakh do)"); toast("🔔 2 minute mein notification aayegi — use dabana"); };
     if ($("#auhit")) $("#auhit").onchange = e => { const c = autoCfg(); c.hit = e.target.checked; S.set(AUTO(), c); };
     if ($("#auon")) {
       const save = () => { const c = autoCfg(); c.on = $("#auon").value === "1"; c.time = $("#autime").value || "05:30"; S.set(AUTO(), c); if (c.on && window.Native.askNotify) window.Native.askNotify(); autoSchedule(); toast(c.on ? "🔔 Roz " + c.time + " baje yaad dilaunga" : "Roz ki yaad band"); };
@@ -2467,44 +2478,92 @@ Vishay: ${topic}`;
       b.disabled = false;
     };
   }
-  let autoBusy = false, autoHint = "";
+  let autoBusy = false, autoHint = "", autoStop = false, autoSteps = null, autoT0 = 0, autoLeft = false;
+  // every wait in the auto run has a time limit: an optional step is skipped, an essential one fails with a clear reason
+  const SKIP = { skipped: true };
+  function within(p, ms, essential, what) {
+    let tm, iv;
+    const stopP = new Promise((ok, no) => { iv = setInterval(() => { if (autoStop) no(new Error("Aapne rok diya")); }, 500); });
+    const timeP = new Promise((ok, no) => { tm = setTimeout(() => essential ? no(new Error(`${what}: ${Math.round(ms / 60000)} minute mein pura nahi hua (Google ya internet dheema)`)) : ok(SKIP), ms); });
+    return Promise.race([Promise.resolve(p), timeP, stopP]).finally(() => { clearTimeout(tm); clearInterval(iv); });
+  }
+  const autoLog = () => S.get("autoLog", { at: 0, steps: [] });
+  function autoDraw() {
+    const el = $("#auprog"); if (!el || !autoSteps) return;
+    const mark = { wait: "▫️", run: "⏳", ok: "✅", skip: "⏭️", fail: "❌" }, mins = Math.floor((Date.now() - autoT0) / 60000);
+    el.innerHTML = `<div style="font-size:18px;line-height:1.6;background:#10182b;color:#fff;border-radius:12px;padding:12px 14px;margin:8px 0">
+      <b>🤖 Aaj ki video ban rahi hai</b> <span style="opacity:.8">(${mins} min)</span>
+      ${autoSteps.map(x => `<div>${mark[x.st]} ${esc(x.name)}${x.msg ? ` <span style="opacity:.75;font-size:14px">— ${esc(x.msg)}</span>` : ""}</div>`).join("")}
+      <div style="font-size:14px;opacity:.85;margin-top:6px">🔌 Charger par rakho, app mat chhodo, lock mat karo. Video bante waqt screen thodi dheemi hogi — chhoone par roshan.</div>
+      <button class="btn" id="austop" style="margin-top:8px">⏹ Rok do</button></div>`;
+    const b = $("#austop"); if (b) b.onclick = () => { autoStop = true; b.disabled = true; b.textContent = "Rok raha hoon…"; };
+  }
+  function autoStep(id, st, msg) {
+    const x = autoSteps && autoSteps.find(s => s.id === id); if (!x) return;
+    x.st = st; if (msg != null) x.msg = String(msg).replace(/<[^>]+>/g, "").slice(0, 140);
+    S.set("autoLog", { at: autoT0, steps: autoSteps.map(s => ({ name: s.name, st: s.st, msg: s.msg || "" })), left: autoLeft });
+    autoDraw();
+  }
+  function autoNote(m) { const cur = autoSteps && autoSteps.find(s => s.st === "run"); if (cur) autoStep(cur.id, "run", String(m).replace(/<br>[\s\S]*$/, "")); }
   async function autoRun(want) {
     if (autoBusy || busy) return;
     want = want || (mode === "g" ? "g" : "in");
     if (mode !== want || !$("#vauto")) { App.go(want === "g" ? "global" : "video"); await new Promise(r => setTimeout(r, 600)); }
-    autoBusy = true;
-    const say = t => { const m = $("#aumsg"); if (m) m.innerHTML = t; };
+    autoBusy = true; autoStop = false; autoLeft = false; autoT0 = Date.now();
+    const g = mode === "g", lens = AUTO_LENS();
+    autoSteps = [{ id: "learn", name: "Seekhna (chalti videos, awaaz) — zaroori nahi", st: "wait" }, { id: "topic", name: "Aaj ka vishay", st: "wait" }]
+      .concat(...lens.map(l => [{ id: "s-" + l, name: LEN_NM[l] + " — script", st: "wait" }, { id: "v-" + l, name: LEN_NM[l] + " — video", st: "wait" }]));
+    const say = t => { const m = $("#aumsg"); if (m) m.innerHTML = t; const cur = autoSteps && autoSteps.find(s => s.st === "run"); if (cur) autoStep(cur.id, "run", t); };
+    const onHide = () => { autoLeft = true; };
+    window.addEventListener("apphide", onHide);
+    const tick = setInterval(autoDraw, 30000);
     $("#vauto").scrollIntoView({ block: "start" });
-    if (IS_APP && window.Native.dim) window.Native.dim(true);
+    if (IS_APP && window.Native.dim) window.Native.dim(false); // no dark screen while preparing: the owner must be able to read the steps
     if (IS_APP) window.Native.keepScreenOn(true);
+    if (IS_APP && window.Native.videoWork) window.Native.videoWork(true); // keep the app alive for the whole run, not only while recording
+    let failed = "";
     try {
-      const g = mode === "g", key = g ? "trend.abroad" : "trend.india";
-      // 🎧 Hindi: pick the best Indian voice for every character automatically (once a month)
-      if (!g && S.get("voiceAuto", true) && typeof Voices !== "undefined" && Date.now() - S.get("voiceCastAt", 0) > 30 * 864e5) { try { await Voices.autoCast(t => say(t)); } catch (e) { /* keep current voices */ } }
-      // 😂 Hindi: refresh "what jokes work this week" once a day (needs the YouTube key)
-      if (!g && S.get("ytKey", "") && Date.now() - (comedyMem().at || 0) > 20 * 3600e3) { try { await comedyLearn(t => say(t), 3); } catch (e) { /* carry on with the old report */ } }
-      // 🎯 Hindi: learn from a cartoon Short that is doing well right now (ideas only, clean-room) — needs the YouTube key
+      const key = g ? "trend.abroad" : "trend.india";
+      autoStep("learn", "run");
+      let learnMsg = [];
+      // 🎧 Hindi: monthly voice re-casting (never the very first time: that is done from Settings, it takes long)
+      if (!g && S.get("voiceAuto", true) && typeof Voices !== "undefined" && S.get("voiceCastAt", 0) && Date.now() - S.get("voiceCastAt", 0) > 30 * 864e5) {
+        const r = await within(Voices.autoCast(t => say(t)).catch(() => SKIP), 4 * 60000, false); learnMsg.push(r === SKIP ? "awaaz: chhoda" : "awaaz ✓");
+      }
+      // 😂 Hindi: refresh "what jokes work this week" once a day — just 1 video inside the auto run
+      if (!g && S.get("ytKey", "") && Date.now() - (comedyMem().at || 0) > 20 * 3600e3) {
+        const r = await within(comedyLearn(t => say(t), 1).catch(() => SKIP), 4 * 60000, false); learnMsg.push(r === SKIP ? "mazaak: chhoda" : "mazaak ✓");
+      }
+      // 🎯 Hindi: learn from a Short that is doing well right now (ideas only, clean-room) — needs the YouTube key
       let hitA = null;
       if (!g && autoCfg().hit !== false && S.get("ytKey", "") && typeof Trends !== "undefined" && Trends.hitCartoons) {
-        try {
+        const r = await within((async () => {
           const list = await Trends.hitCartoons(t => say(t)), v = list.find(x => !isUsed(x.id));
-          if (v) { say(`🎬 Chalti video dekh raha hoon: <b>${esc(v.title.slice(0, 50))}</b>…`); hitA = await refAnalyze(v.url, say); markUsed(v.url); refLines = (hitA.their_lines || []).map(String).filter(Boolean).slice(0, 20); }
-        } catch (e) { hitA = null; } // no key/quota/video: use today's trend instead
+          if (!v) return SKIP;
+          say(`🎬 Chalti video dekh raha hoon: <b>${esc(v.title.slice(0, 50))}</b>…`);
+          const a = await refAnalyze(v.url, say); markUsed(v.url); return a;
+        })().catch(() => SKIP), 3 * 60000, false);
+        if (r !== SKIP && r) { hitA = r; refLines = (hitA.their_lines || []).map(String).filter(Boolean).slice(0, 20); learnMsg.push("chalti video ✓"); } else learnMsg.push("chalti video: chhoda");
       }
+      if (!g && !S.get("voiceCastAt", 0)) learnMsg.push("🎧 awaaz chunna: Settings → 🎧 se alag se karo");
+      autoStep("learn", learnMsg.some(x => /✓/.test(x)) ? "ok" : "skip", learnMsg.join(" · ") || "aaj zaroorat nahi");
+      if (autoStop) throw new Error("Aapne rok diya");
+      autoStep("topic", "run");
       let snap = S.get(key, null);
       if (!hitA && (!snap || Date.now() - snap.at > (g ? 20 : 6) * 3600e3 || !(snap.ideas || []).length)) { // India trends change through the day
         if (typeof Trends === "undefined" || !(g ? Trends.abroad : Trends.indiaToday)) throw new Error("Trends hissa nahi mila — app update karo");
-        snap = await (g ? Trends.abroad(t => say(t)) : Trends.indiaToday(t => say(t)));
+        snap = await within(g ? Trends.abroad(t => say(t)) : Trends.indiaToday(t => say(t)), 2 * 60000, true, "Aaj ke trend");
       }
       const a = autoCfg(), recent = new Set((a.done || []).filter(d => Date.now() - d.at < 30 * 864e5).map(d => normT(d.topic)));
-      const cands = hitA ? [hitA.topic] : (snap.ideas || []).map(x => x.topic).concat(g ? (snap.top || []).map(t => t.q) : []);
+      const cands = hitA ? [hitA.topic] : ((snap && snap.ideas) || []).map(x => x.topic).concat(g ? ((snap && snap.top) || []).map(t => t.q) : []);
       const topic = hitA ? hitA.topic : cands.find(t => normT(t) && !recent.has(normT(t)));
       if (!topic) throw new Error("Aaj koi naya vishay nahi mila — kal phir try karo");
-      const idea = hitA ? null : (snap.ideas || []).find(x => x.topic === topic);
+      autoStep("topic", "ok", topic);
+      const idea = hitA ? null : ((snap && snap.ideas) || []).find(x => x.topic === topic);
       const results = [];
       if ($("#vstyle")) $("#vstyle").value = g ? "cartoon" : "gangfun";
       if ($("#vfmt")) $("#vfmt").value = "auto";
-      for (const len of AUTO_LENS()) {
+      for (const len of lens) {
         const nm = LEN_NM[len];
         if (!g) autoHint = len === "short"
           ? "\nYe Short isi vishay ki hamari 3 minute wali video ka teaser hai: sabse mazedaar/chaunkane wala hissa do, aur AAKHRI line mein darshakon ko poori video dekhne bolo (jaise \"Poori kahani 3 minute wali video mein — neeche link pe tap karo!\")."
@@ -2512,27 +2571,49 @@ Vishay: ${topic}`;
         else autoHint = len === "short" ? "\nThis Short is the teaser of our 6-minute video on the same topic: give the single most surprising bit, and make the LAST line invite people to watch the full video (e.g. \"The full story is in our 6-minute video — tap the link below!\")." : "\nThis is the full 6-minute video; our Short on the same topic teased it, so start by quickly paying off that teaser hook, then go deeper.";
         $("#vq").value = topic; $("#vlen").value = len;
         $("#vtopic").value = hitA ? refBrief(hitA, hitA.moments) : g || !idea ? "" : trendFacts(idea, topic);
+        autoStep("s-" + len, "run");
         say(`📝 ${nm} ki script likhi ja rahi hai: <b>${esc(topic)}</b>…`);
-        if (!(await makePlan())) throw new Error($("#vmsg").textContent.replace(/^❌\s*/, "") || "Script nahi bani");
-        if (hitA) await refCheck(t => say(t)); // copy check against the video we learned from
+        if (!(await within(makePlan(), 6 * 60000, true, nm + " ki script"))) throw new Error($("#vmsg").textContent.replace(/^❌\s*/, "") || "Script nahi bani");
+        if (hitA) await within(refCheck(t => say(t)), 2 * 60000, false); // copy check against the video we learned from
+        autoStep("s-" + len, "ok", plan.title || "");
+        if (autoStop) throw new Error("Aapne rok diya");
         await Promise.race([photosP, new Promise(r => setTimeout(r, 25000))]);
+        autoStep("v-" + len, "run");
         say(`🎬 ${nm} video ban rahi hai… (screen chalu rehne do)`);
         const r = await make();
         if (!r || !r.ok) throw new Error(($("#vprog") ? $("#vprog").textContent : "").replace(/^❌\s*/, "") || "Video nahi bani");
+        autoStep("v-" + len, "ok", r.name);
         results.push({ len, title: plan.title || "", description: plan.description || "", tags: plan.tags || [], fb: plan.fb_caption || "", name: r.name, uri: r.uri, mime: r.mime });
+        if (autoStop && len !== lens[lens.length - 1]) throw new Error("Aapne rok diya (" + nm + " ban chuki)");
       }
       const c = autoCfg(); c.done = (c.done || []).concat({ topic, at: Date.now() }).slice(-60); c.last = { at: Date.now(), topic, results }; S.set(AUTO(), c);
       uploadNudge();
       if (IS_APP && window.Native.remind) window.Native.remind(g ? "video:ready" : "vidhi:ready", Date.now() + 3000, "✅ Aaj ki video taiyaar", topic + " — Short + " + (g ? "6" : "3") + " minute. Dekho aur upload karo.");
-      drawAuto(); say("✅ Dono video taiyaar — neeche dekho, phir upload karo.");
+      autoSteps = null; drawAuto(); say("✅ Dono video taiyaar — neeche dekho, phir upload karo.");
       $("#vauto").scrollIntoView({ block: "start" });
     } catch (e) {
-      say("❌ " + esc(e.message || "Auto video nahi bani") + "<br><span class='muted'>Jo awaaz ban chuki hai wo save hai — thodi der baad ▶️ dobara dabao, wahin se aage banegi.</span>");
+      failed = String(e.message || "Auto video nahi bani");
+      const cur = autoSteps && autoSteps.find(s => s.st === "run"); if (cur) autoStep(cur.id, "fail", failed);
+      say("❌ " + esc(failed) + "<br><span class='muted'>Jo awaaz ban chuki hai wo save hai — thodi der baad ▶️ dobara dabao, wahin se aage banegi.</span>");
+      if (IS_APP && window.Native.remind && !/rok diya/.test(failed)) window.Native.remind(g ? "video:fail" : "vidhi:fail", Date.now() + 3000, "❌ Aaj ki video nahi bani", failed.slice(0, 120) + (autoLeft ? " (app beech mein chhoda gaya tha)" : "") + " — Sahayak kholo aur ▶️ dobara dabao");
+    } finally {
+      autoHint = ""; clearInterval(tick); window.removeEventListener("apphide", onHide);
+      if (IS_APP && window.Native.dim) window.Native.dim(false);
+      if (IS_APP) window.Native.keepScreenOn(false);
+      if (IS_APP && window.Native.videoWork) window.Native.videoWork(false);
+      autoBusy = false;
+      const b = $("#austop"); if (b) b.remove();
+      if (failed) drawAutoLog();
     }
-    autoHint = "";
-    if (IS_APP && window.Native.dim) window.Native.dim(false);
-    if (IS_APP) window.Native.keepScreenOn(false);
-    autoBusy = false;
+  }
+  // "Pichhli koshish: kahan ruki" — the last auto run's steps, so the owner can see (and send) where it stopped
+  function drawAutoLog() {
+    const el = $("#aulog"); if (!el) return;
+    const L = autoLog(); if (!L.at || !(L.steps || []).length || L.steps.every(x => x.st === "ok" || x.st === "skip")) { el.innerHTML = ""; return; }
+    const mark = { wait: "▫️", run: "⏳ (yahin ruki)", ok: "✅", skip: "⏭️", fail: "❌" };
+    const txt = `Aaj ki Video — ${new Date(L.at).toLocaleString("en-IN")}\n` + L.steps.map(x => `${mark[x.st] || x.st} ${x.name}${x.msg ? " — " + x.msg : ""}`).join("\n") + (L.left ? "\n⚠️ App beech mein chhoda / lock kiya gaya tha" : "");
+    el.innerHTML = `<details class="small" ${autoBusy ? "" : "open"}><summary>🧾 Pichhli koshish: kahan ruki</summary><pre style="white-space:pre-wrap;font-size:13px">${esc(txt)}</pre><button class="btn" id="aulogcp">📋 Copy</button></details>`;
+    $("#aulogcp").onclick = async () => { try { await navigator.clipboard.writeText(txt); toast("📋 Copy ho gaya — mujhe bhej do"); } catch (e) { if (window.Native && window.Native.share) window.Native.share(txt); } };
   }
 
   // 🤖 agent: fill the Hindi video screen and write the script (the owner then presses 🎬 Video banao)
