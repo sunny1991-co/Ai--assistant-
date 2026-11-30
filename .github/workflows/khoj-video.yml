@@ -1,0 +1,82 @@
+name: "Khoj 2: video"
+# script.md (approved by the owner) → pictures + Khoji's voice → short.mp4 + long.mp4 + thumbnail + YouTube text,
+# published on the release page "khoj-<slug>" for download on the phone.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "slug (Khoj 1 ने जो नाम दिया, जैसे: purane-phone-se-sona)"
+        required: true
+      which:
+        description: "कौन-सी वीडियो"
+        type: choice
+        options: [both, short, long]
+        default: both
+permissions:
+  contents: write
+concurrency:
+  group: khoj-video-${{ inputs.slug }}
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools (ffmpeg, Hindi font, text shaping)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
+          pip install -q numpy pillow
+          python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
+      - name: Voice cache
+        uses: actions/cache@v4
+        with:
+          path: studio/.cache/voice
+          key: khoj-voice-${{ inputs.slug }}-${{ github.run_id }}
+          restore-keys: khoj-voice-${{ inputs.slug }}-
+      - name: Make the videos
+        env:
+          SLUG: ${{ inputs.slug }}
+          WHICH: ${{ inputs.which }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+        run: python studio/khoj.py make "$SLUG" "$WHICH"
+      - name: Keep the pictures (also when the daily picture limit stopped the run)
+        if: always()
+        env:
+          SLUG: ${{ inputs.slug }}
+        run: |
+          git config user.name "khoj-studio"
+          git config user.email "khoj-studio@users.noreply.github.com"
+          git add "studio/topics/$SLUG/img" 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -qm "Khoj pictures: $SLUG"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Publish (release page)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ inputs.slug }}
+        run: |
+          OUT="studio/topics/$SLUG/out"
+          TAG="khoj-$SLUG"
+          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail.jpg "$OUT"/youtube.txt 2>/dev/null)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Khoj: $SLUG" --notes "खोज की दुनिया: $SLUG — Short, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट।" --latest=false
+          gh release upload "$TAG" $FILES --clobber
+          URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
+          {
+            echo "## ✅ वीडियो तैयार: \`$SLUG\`"
+            echo ""
+            echo "📥 डाउनलोड: $URL"
+            echo ""
+            for f in $FILES; do echo "- $(basename "$f")"; done
+            echo ""
+            echo "### YouTube टेक्स्ट"
+            echo '```'
+            cat "$OUT/youtube.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
