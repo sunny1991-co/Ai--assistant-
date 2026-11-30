@@ -50,8 +50,16 @@ def make_images(topic_dir, lines, log=print):
             raise RuntimeError(f"Picture failed 4 times: {prompt[:80]}")
 
 
+def spoken(l):
+    """Shayari: a pause between the two lines; filmy: a dramatic pause before the punch."""
+    t = l["text"]
+    if l.get("style") == "shayari":
+        t = t.replace(" / ", "... ").replace("/", "... ")
+    return t
+
+
 def voice_file(cache_dir, line, speaker):
-    h = hashlib.sha1(f"{speaker}|{line['mood']}|{line['text']}".encode()).hexdigest()[:14]
+    h = hashlib.sha1(f"{speaker}|{line['mood']}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
     return os.path.join(cache_dir, h + ".wav")
 
 
@@ -67,8 +75,8 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print):
             for tr in range(4):
                 try:
                     d = _post("https://api.sarvam.ai/text-to-speech",
-                              {"text": l["text"], "target_language_code": "hi-IN", "speaker": speaker, "model": "bulbul:v3",
-                               "pace": PACE.get(l["mood"], 0.94), "speech_sample_rate": 24000}, {"api-subscription-key": key})
+                              {"text": spoken(l), "target_language_code": "hi-IN", "speaker": speaker, "model": "bulbul:v3",
+                               "pace": {"filmy": 0.88, "shayari": 0.8}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
                     open(f, "wb").write(base64.b64decode(d["audios"][0]))
                     break
                 except Exception as e:

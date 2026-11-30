@@ -80,14 +80,15 @@ def wrap(d, t, n, width):
 # ---------------- layouts ----------------
 LAYOUTS = {
     "long": dict(W=1280, H=720, PW=880, PH=520, PY=40, K=0.72, SUB=30, SUBW=860, BADGE=40, TAG=24, MOVE_EVERY=5),
-    "short": dict(W=1080, H=1920, PW=1000, PH=1000, PY=200, K=1.22, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=3),
+    "short": dict(W=1080, H=1920, PW=1000, PH=1000, PY=200, K=1.22, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
 }
 PRE = {"run": 1.35, "jump": 1.05, "walk": 1.9, "magic": 1.15, "pop": 1.25, "": 0.3}
 SWITCH = ("jump", "walk", "magic", "pop")
 
 G = {}  # shared state for worker processes (filled by prepare())
 
-def timeline(lines, durs, every):
+def timeline(lines, durs, every, quick=False):
+    """quick (Short): tighter gaps and only the fast moves (jump, magic)."""
     segs, t, side, since, cyc = [], 0.25, "L", 0, 0
     last = len(lines) - 1
     for i, (l, du) in enumerate(zip(lines, durs)):
@@ -97,15 +98,17 @@ def timeline(lines, durs, every):
         elif mv == "exit":
             mv = ""
         elif mv == "" and since >= every and i < last:
-            mv = "pop" if l["mood"] == "angry" else "magic" if l["mood"] == "wow" else ("jump", "walk", "jump", "magic")[cyc % 4]
+            mv = "pop" if l["mood"] == "angry" else "magic" if l["mood"] == "wow" else (("jump", "magic") if quick else ("jump", "walk", "jump", "magic"))[cyc % (2 if quick else 4)]
             cyc += 1
         frm = side
         if mv in SWITCH:
             side = "R" if side == "L" else "L"; since = 0
         else:
             since += 1
-        a = t; s = a + PRE.get(mv, 0.3); e = s + du
-        post = 0.65 if l["mood"] == "sad" else 0.4
+        st = l.get("style", "")
+        a = t; s = a + (0.15 if quick and not mv else PRE.get(mv, 0.3)) + {"filmy": 0.95, "shayari": 0.8}.get(st, 0); e = s + du
+        post = (0.65 if l["mood"] == "sad" else 0.4) - (0.18 if quick else 0)
+        post += {"filmy": 0.5, "shayari": 0.9}.get(st, 0)
         b = e + post
         segs.append(dict(i=i, line=l, a=a, s=s, e=e, b=b, move=mv, frm=frm, side=side))
         t = b
@@ -119,6 +122,19 @@ MUS = {"normal": ([220, 277, 330, 415], .42, 5, .035), "happy": ([262, 330, 392,
        "sad": ([220, 262, 330, 262], .9, 1.6, .035), "angry": ([110, 117, 110, 98], .3, 9, .06), "wow": ([392, 494, 587, 784], .25, 6, .04),
        "shy": ([523, 659, 784, 659], .35, 6, .03)}
 
+def pluck(freq, dur, rng, bright=0.5):
+    """Karplus-Strong plucked string (sitar-like with a little buzz)."""
+    n = int(dur * R); p = max(2, int(R / freq)); buf = list(rng.uniform(-1, 1, p)); out = np.empty(n, np.float32)
+    for i in range(n):
+        j = i % p; v = buf[j]; out[i] = v; buf[j] = (bright * v + (1 - bright) * buf[(j + 1) % p]) * 0.997
+    return out * (1 + 0.15 * np.sign(out))
+
+def dhol(kind, rng):
+    tt = np.arange(int(.55 * R)) / R
+    if kind == "dha":  # deep bass + slap
+        return .9 * np.sin(2 * np.pi * (95 - 40 * tt) * tt) * np.exp(-tt * 7) + .25 * rng.uniform(-1, 1, len(tt)) * np.exp(-tt * 40)
+    return .5 * np.sin(2 * np.pi * 330 * tt) * np.exp(-tt * 18) + .35 * rng.uniform(-1, 1, len(tt)) * np.exp(-tt * 30)
+
 def build_audio(segs, total, voice_files):
     N = int(R * total) + R
     voice = np.zeros(N, np.float32)
@@ -126,7 +142,24 @@ def build_audio(segs, total, voice_files):
         w = wave.open(f); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768; w.close()
         o = int(sg["s"] * R); voice[o:o + len(x)] += x[:max(0, N - o)]
     music = np.zeros(N, np.float32)
+    rng0 = np.random.default_rng(7)
     for sg in segs:
+        st = sg["line"].get("style", "")
+        if st == "shayari":
+            a, b = int(sg["a"] * R), int(sg["b"] * R); tt = np.arange(b - a) / R
+            drone = .05 * (np.sin(2 * np.pi * 130.8 * tt) + .6 * np.sin(2 * np.pi * 196 * tt) + .4 * np.sin(2 * np.pi * 261.6 * tt)) * (0.8 + 0.2 * np.sin(2 * np.pi * .5 * tt))
+            music[a:b] += drone[:len(music[a:b])].astype(np.float32)
+            raga = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 440.0, 392.0, 329.6, 293.7]
+            for k, o in enumerate(range(a, b, int(.55 * R))):
+                sig = .16 * pluck(raga[k % len(raga)], 1.6, rng0); n = min(len(sig), N - o); music[o:o + n] += sig[:n]
+            continue
+        if st == "filmy":
+            for k, (dt, kind) in enumerate(((-.95, "dha"), (-.7, "dha"), (-.45, "na"), (-.3, "dha"))):
+                sig = .55 * dhol(kind, rng0); o = int((sg["s"] + dt) * R); n = min(len(sig), N - o); music[o:o + n] += sig[:n].astype(np.float32)
+            a, b = int(sg["s"] * R), int(sg["b"] * R)
+            for o in range(a, b, int(.5 * R)):
+                sig = .18 * dhol("dha" if (o - a) // int(.5 * R) % 2 == 0 else "na", rng0); n = min(len(sig), N - o); music[o:o + n] += sig[:n].astype(np.float32)
+            continue
         notes, step, dec, vol = MUS.get(sg["line"]["mood"], MUS["normal"])
         a, b = int(sg["a"] * R), int(sg["b"] * R)
         st = int(step * R); k = 0
@@ -262,6 +295,13 @@ def viseme(f, mood, speaking):
         return "O"
     return "M" if (f // 3) % 2 else "E"
 
+def style_amount(T, sg):
+    """0 → 1 while a filmy / shayari line plays (starts with the dhol, ends after the line)."""
+    if not sg["line"].get("style"):
+        return 0.0
+    st = sg["s"] - {"filmy": 0.95, "shayari": 0.8}[sg["line"]["style"]]
+    return ease((T - st) / .5) * (1 - ease((T - sg["e"] - .15) / .45))
+
 def khoji_pose(T, f, sg):
     """Returns dict of pose values for Khoji at time T."""
     SZ, LX, RX, GROUND = G["SZ"], G["LX"], G["RX"], G["GROUND"]
@@ -271,7 +311,7 @@ def khoji_pose(T, f, sg):
     X = {"L": LX, "R": RX}
     p = dict(x=X[sg["side"]], dy=0.0, dx=0.0, sx=1.0, sy=1.0, rot=0.0, flip=sg["side"] == "R", alpha=1.0, arm=0.0,
              head=math.sin(T * 1.7) * 2 + G["env"][f] * 5 * (1 if (f // 6) % 2 else -1), legl=0.0, legr=0.0,
-             mood=mood, vis=viseme(f, mood, speaking), fx=[], moving=False)
+             mood=mood, vis=viseme(f, mood, speaking), fx=[], moving=False, zoom=1.0)
     # ---- move (inside the pre-window) ----
     if mv and tl < pre:
         p["moving"] = True; fx, tx = X[sg["frm"]], X[sg["side"]]; right = tx > fx
@@ -343,6 +383,16 @@ def khoji_pose(T, f, sg):
         elif mood == "shy":
             p["head"] = 4 + 5 * math.sin(T * 2.2); p["dx"] = 6 * math.sin(T * 2.2); p["arm"] = 15
             p["fx"].append(("hearts", 0, 0))
+    st = l.get("style", "")
+    if st and not p["moving"]:
+        zf = style_amount(T, sg); sgn = 1 if sg["side"] == "L" else -1
+        if st == "filmy":
+            p["zoom"] = 1 + .25 * zf; p["dx"] += sgn * 70 * zf * SZ / 310
+            if speaking:
+                p["arm"] = -55 + 10 * math.sin(T * 3); p["head"] = -4 + 2 * math.sin(T * 3)
+        else:
+            p["mood"] = "happy"; p["head"] = 5 * math.sin(T * 1.4); p["arm"] = 25 + 5 * math.sin(T * 1.4); p["dx"] += 8 * math.sin(T * 1.4)
+            p["fx"] = [x for x in p["fx"] if x[0] != "spark"]
     if p["mood"] in ("normal",):
         p["mood"] = None
     # ---- exit after the last line ----
@@ -365,7 +415,7 @@ def draw_khoji(fr, T, f, sg):
     c.alpha_composite(parts[hk].rotate(p["head"], center=piv["head"], resample=Image.BICUBIC))
     if p["flip"]:
         c = c.transpose(Image.FLIP_LEFT_RIGHT)
-    sy = p["sy"] * (1 + .012 * math.sin(T * 2.4)); w2, h2 = int(SZ * p["sx"]), int(SZ * sy)
+    sy = p["sy"] * (1 + .012 * math.sin(T * 2.4)); w2, h2 = int(SZ * p["sx"] * p["zoom"]), int(SZ * sy * p["zoom"])
     c2 = c.resize((w2, h2), Image.BILINEAR)
     if p["rot"]:
         c2 = c2.rotate(p["rot"], center=(w2 / 2, h2 / 2), resample=Image.BICUBIC)
@@ -460,11 +510,42 @@ def frame(f):
     else:
         n = 18; t = "खोज की दुनिया"; w = tw(d, t, n)
         d.rounded_rectangle((W - w - 34, 6, W - 12, 34), 10, fill=(20, 20, 30, 160)); tdraw(d, W - w - 23, 6, t, n, (255, 215, 120, 230))
+    st = l.get("style", ""); zf = style_amount(T, sg)
+    if zf > 0:
+        fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int((110 if st == "filmy" else 70) * zf))))
     # Khoji
     draw_khoji(fr, T, f, sg)
     d = ImageDraw.Draw(fr, "RGBA")
+    if st == "filmy" and zf > 0:
+        bh = int(H * (.09 if G["fmt"] == "long" else .06) * zf)
+        d.rectangle((0, 0, W, bh), fill=(0, 0, 0, 255)); d.rectangle((0, H - bh, W, H), fill=(0, 0, 0, 255))
+        for hit in (-.95, -.3):
+            q = (T - sg["s"] - hit) / .18
+            if 0 <= q < 1:
+                fr.alpha_composite(Image.new("RGBA", (W, H), (255, 245, 220, int(150 * (1 - q))))); d = ImageDraw.Draw(fr, "RGBA")
+    if st == "shayari" and zf > 0:
+        for x0, y0, sz, sp, ph in G["dust"][:40]:
+            Xp = (x0 * W + math.sin(T * sp * 2 + ph) * 60) % W; Yp = (y0 * H + T * (50 + sp * 60)) % H; r = sz * 4 * (W / 1280)
+            d.ellipse((Xp - r, Yp - r * .6, Xp + r, Yp + r * .6), fill=(230, 60, 90, int(200 * zf)))
+    # shayari card instead of the subtitle
+    if st == "shayari" and sg["s"] - .2 <= T <= sg["e"] + .8:
+        misre = [m.strip() for m in l["text"].split("/") if m.strip()]
+        n = int(L["SUB"] * 1.3)
+        while max(tw(d, m, n) for m in misre) > PW - 120 and n > 20:
+            n -= 2
+        lh = int(n * 1.6); cw = max(tw(d, m, n) for m in misre) + 100; ch = lh * len(misre) + 70
+        cx = px + PW / 2 if G["fmt"] == "long" else W / 2; cy = PY + PH - ch - 30
+        q = ease((T - sg["s"] + .2) / .4) * (1 - ease((T - sg["e"] - .4) / .4)); al = int(255 * q)
+        d.rounded_rectangle((cx - cw / 2, cy, cx + cw / 2, cy + ch), 24, fill=(70, 12, 28, int(225 * q)), outline=(255, 205, 110, al), width=3)
+        for dx_ in (-24, 0, 24):
+            x_ = cx + dx_; d.polygon([(x_, cy - 10), (x_ + 7, cy), (x_, cy + 10), (x_ - 7, cy)], fill=(255, 205, 110, al))
+        half = sg["s"] + (sg["e"] - sg["s"]) * .48
+        for j, m in enumerate(misre):
+            if j == 0 or T >= half:
+                qa = al if j == 0 else int(al * ease((T - half) / .4))
+                tdraw(d, cx - tw(d, m, n) / 2, cy + 32 + j * lh, m, n, (255, 225, 150, qa))
     # subtitle
-    if sg["s"] - .1 <= T <= sg["e"] + .35:
+    elif sg["s"] - .1 <= T <= sg["e"] + .35:
         n = L["SUB"]; lines = wrap(d, l["text"], n, L["SUBW"] - 40)
         while len(lines) > (2 if G["fmt"] == "long" else 3) and n > 20:
             n -= 2; lines = wrap(d, l["text"], n, L["SUBW"] - 40)
@@ -476,7 +557,7 @@ def frame(f):
         ww = max(tw(d, s, n) for s in lines)
         d.rounded_rectangle((cx - ww / 2 - 20, y0 - 4, cx + ww / 2 + 20, y0 + lh * len(lines) + 10), 16, fill=(0, 0, 0, 175))
         for j, s in enumerate(lines):
-            tdraw(d, cx - tw(d, s, n) / 2, y0 + j * lh, s, n, (255, 255, 255, 255))
+            tdraw(d, cx - tw(d, s, n) / 2, y0 + j * lh, s, n, (255, 215, 90, 255) if st == "filmy" else (255, 255, 255, 255))
     # end card with sources (after Khoji leaves)
     endt = G["segs"][-1]["b"] + 2.0
     if T > endt and G["sources"]:
@@ -506,7 +587,7 @@ def _chunk(args):
     return out
 
 def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None):
-    segs, end = timeline(lines, [d for _, d in voice_files], LAYOUTS[fmt]["MOVE_EVERY"])
+    segs, end = timeline(lines, [d for _, d in voice_files], LAYOUTS[fmt]["MOVE_EVERY"], fmt == "short")
     total = end + 2.3 + (4.5 if sources else 0)
     voice, mix = build_audio(segs, total, voice_files)
     prepare(fmt, segs, total, voice, img_paths, cache_dir, list(sources), title)

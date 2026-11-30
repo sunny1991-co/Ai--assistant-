@@ -22,14 +22,18 @@ Hard rules:
 7. "mood" is Khoji's face for that line: normal, happy, laugh, sad, angry, wow, shy. Use "normal" for most lines. Use another mood ONLY when the line really carries that feeling: laugh only for a real joke, sad for a sad fact, angry only for a strong warning ("ये मत करना!"), wow for an amazing fact, shy for a thank-you. Never write laughing sounds like "हा हा" or "हे हे" in the text.
 8. "image": an English prompt for ONE picture that shows exactly what this line says (objects, place, action). Cinematic, no text, no letters, no logos, no brand, no famous person. Never show Khoji, a cartoon boy or the narrator: Khoji is added separately; line 1 shows the most exciting picture of the topic itself. Use "same" (keep the previous picture) at most for one line in a row, so the pictures keep changing.
 9. "badge": optional short big text with the key number (e.g. "10 लाख फोन = 34 किलो सोना"), only on 3-6 key lines. "tag": only "कदम 1", "कदम 2"... on the lines of a step-by-step process, otherwise empty.
-10. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
+10. "style": make Khoji entertaining like a Bollywood hero at the right moments:
+   - "filmy": a punchy, dramatic, 100% filmy Hindi dialogue in the spirit of famous Bollywood hero/villain dialogues (swag, rhythm, a twist at the end), written about the topic. You may playfully twist the pattern of a famous dialogue, but never copy a film line word for word and never name an actor or film. E.g. "पुष्पा नहीं, ई-वेस्ट समझे क्या? झुकेगा नहीं... रीसायकल होगा!" is NOT allowed (copied); "जिस फोन को तुमने कचरा समझा... उसी में सोने की खान छुपी है, मेरे दोस्त!" is good.
+   - "shayari": an original two-line Hindi/Urdu sher with rhyme (kafiya) and rhythm, about the topic, written as "first line / second line", e.g. "दराज़ में पड़ा था जो फोन पुराना / उसी में छुपा था सोने का ख़ज़ाना!".
+   Short: exactly 1 filmy OR 1 shayari line. Long: 2 filmy + 2 shayari lines, spread out (hook, amazing fact, warning, ending). All other lines: "".
+11. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
 
 Reply with ONLY a JSON object (no markdown) in this form:
 {{"slug": "english-kebab-case-short-name", "topic": "Hindi topic title", "title": "YouTube title in Hindi (max 70 chars)",
  "description": "2-3 line Hindi YouTube description", "tags": ["8-12 tags, Hindi and English"],
  "sources": [{{"name": "source name", "url": "https://..."}}],
- "short": [{{"mood": "normal", "text": "...", "image": "...", "badge": "", "tag": ""}}],
- "long": [{{"mood": "normal", "text": "...", "image": "...", "badge": "", "tag": ""}}]}}"""
+ "short": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}],
+ "long": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}]}}"""
 
 
 def _post(url, body, headers, timeout=300):
@@ -86,6 +90,7 @@ def _norm_lines(lines):
         mood = l.get("mood", "normal")
         out.append({"mood": mood if mood in ("normal", "happy", "laugh", "sad", "angry", "wow", "shy") else "normal",
                     "text": t, "image": img, "badge": str(l.get("badge", "") or "").strip()[:40], "move": "",
+                    "style": l.get("style") if l.get("style") in ("filmy", "shayari") else "",
                     "tag": tag if re.fullmatch(r"कदम\s*[0-9०-९]+", tag := str(l.get("tag", "") or "").strip()) else ""})
         prev = img
     return out

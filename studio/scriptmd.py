@@ -16,6 +16,7 @@
 बैज: optional big text on the picture
 कदम: optional small label (e.g. कदम 1)
 चाल: optional move (दौड़ / कूद / चल / जादू / उछल / बाहर); empty = automatic
+अंदाज़: optional फ़िल्मी (dhol, cinema bars, Khoji comes close) or शायरी (two lines "मिसरा / मिसरा", sitar, card)
 """
 import re
 
@@ -23,7 +24,9 @@ MOODS = {"सामान्य": "normal", "खुश": "happy", "हँसी"
 MOVES = {"दौड़": "run", "कूद": "jump", "चल": "walk", "जादू": "magic", "उछल": "pop", "बाहर": "exit"}
 HI_MOOD = {v: k for k, v in MOODS.items()}
 HI_MOVE = {v: k for k, v in MOVES.items()}
-KEYS = {"भाव": "mood", "बोल": "text", "चित्र": "image", "बैज": "badge", "कदम": "tag", "चाल": "move"}
+KEYS = {"भाव": "mood", "बोल": "text", "चित्र": "image", "बैज": "badge", "कदम": "tag", "चाल": "move", "अंदाज़": "style"}
+STYLES = {"फ़िल्मी": "filmy", "फिल्मी": "filmy", "शायरी": "shayari"}
+HI_STYLE = {"filmy": "फ़िल्मी", "shayari": "शायरी"}
 LAUGH_WORDS = re.compile(r"(?:(?<=\s)|^)(?:हा\s*हा(?:\s*हा)*|ही\s*ही|हे\s*हे|हाहा+)(?=[\s!,.।…?]|$)[!,.।…]*\s*")
 
 
@@ -43,7 +46,7 @@ def parse(md):
             continue
         if line.startswith("### "):
             if sec in ("short", "long"):
-                cur = {"mood": "normal", "text": "", "image": "पिछला", "badge": "", "tag": "", "move": ""}
+                cur = {"mood": "normal", "text": "", "image": "पिछला", "badge": "", "tag": "", "move": "", "style": ""}
                 s[sec].append(cur)
             continue
         if line.startswith("## "):
@@ -69,6 +72,8 @@ def parse(md):
                 v = MOODS.get(v, "normal")
             elif key == "move":
                 v = MOVES.get(v, "")
+            elif key == "style":
+                v = STYLES.get(v, "")
             elif key == "text":
                 v = clean_text(v)
             cur[key] = v
@@ -103,6 +108,8 @@ def dump(s):
             prev = img
             if l.get("badge"):
                 out.append(f"बैज: {l['badge']}")
+            if l.get("style") in HI_STYLE:
+                out.append(f"अंदाज़: {HI_STYLE[l['style']]}")
             if l.get("tag"):
                 out.append(f"कदम: {l['tag']}")
             if l.get("move"):
