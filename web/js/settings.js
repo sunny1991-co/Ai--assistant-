@@ -16,6 +16,7 @@ const Settings = (() => {
       <div class="card"><h3>🎧 Awaaz apne aap chuno</h3>
         <p class="small muted">Har kirdaar (Pappu, Chacha, Dadi, Gurpreet, Zoya…) ke liye app Gemini aur 🇮🇳 Sarvam ki Indian awaazon ke sample banata hai, phir AI unhe <b>sun kar</b> sabse natural, desi awaaz chunta hai. Video mein wahi lagti hai. (Sarvam ki awaazein Sarvam key se.)</p>
         <label class="row small"><input type="checkbox" id="vauto2" ${S.get("voiceAuto", true) ? "checked" : ""}> Awaaz apne aap chuno (har mahine taaza)</label>
+        <p class="small">${typeof Voices !== "undefined" && Voices.gemOut() ? `🔊 Gemini awaaz: <b>aaj khatam</b> — ~${Voices.gemBackAt()} tak. ${Voices.hasSarvam() ? "🇮🇳 Tab tak videos Sarvam ki awaaz mein banengi." : "⚠️ Sarvam key lagao (upar), warna video tab tak nahi banegi."}` : `🔊 Gemini awaaz: chalu. Free limit (din mein ~10 baar) khatam ho to video apne aap 🇮🇳 Sarvam awaaz mein banegi${typeof Voices !== "undefined" && Voices.hasSarvam() ? "" : " — iske liye upar Sarvam key lagao"}.`}</p>
         <button class="btn primary" id="vcast">🎧 Abhi awaaz chuno</button> <span class="small" id="vcmsg"></span>
         <div id="vclist" class="small"></div></div>
       <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>

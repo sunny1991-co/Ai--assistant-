@@ -12,6 +12,25 @@ const Voices = (() => {
   };
   const LINE = { m: "Arre yaar, salary aayi aur EMI ne turant welcome kar diya! Ab mahine ke baaki din jugaad se chalenge.", f: "Suno na, sale wala kurta photo mein kuch aur tha, ghar aakar kuch aur nikla! Ab return ka chakkar." };
   const label = v => /^sv:/.test(v) ? "🇮🇳 Sarvam · " + v.slice(3) : "✨ Gemini · " + v;
+  // ⏳ Gemini's free voice has a small daily limit (about 10 requests, per Google project). Once it says "limit", stop
+  // asking until it resets at midnight Pacific (08:00 UTC ≈ 1:30 PM IST) — videos then use Sarvam (owner: Gemini first, Sarvam backup).
+  const gemOutUntil = () => +S.get("ttsOutUntil", 0) || 0;
+  const gemOut = () => Date.now() < gemOutUntil();
+  function markGemOut() { const d = new Date(); d.setUTCHours(8, 0, 0, 0); if (d <= new Date()) d.setUTCDate(d.getUTCDate() + 1); S.set("ttsOutUntil", d.getTime()); }
+  const gemBackAt = () => new Date(gemOutUntil()).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  // a Sarvam voice for every character (used when Gemini is out): from the AI casting, else this default
+  const DEF_SV = { pappu: "shubh", chacha: "aditya", gurpreet: "rahul", prof: "amit", dadi: "ritu", zoya: "priya", meera: "neha" };
+  const svOf = id => { const c = (S.get("voiceCast", {}) || {})[id]; return "sv:" + ((c && c.sv) || (c && /^sv:/.test(c.v) ? c.v.slice(3) : "") || DEF_SV[id] || "shubh"); };
+  const hasSarvam = () => !!String(S.get("wk.sarvam", "") || "").trim();
+  // voice samples are the same line every month: keep them, so re-casting does not spend Gemini's daily limit again
+  const sampleDb = (() => { let p = null; const open = () => p || (p = new Promise((ok, no) => { try { const r = indexedDB.open("sahayak-vsamples", 1); r.onupgradeneeded = () => r.result.createObjectStore("s"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
+    const tx = (m, fn) => open().then(db => new Promise((ok, no) => { const t = db.transaction("s", m), r = fn(t.objectStore("s")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
+    return { get: k => tx("readonly", st => st.get(k)).catch(() => null), put: (k, v) => tx("readwrite", st => st.put(v, k)).catch(() => {}) }; })();
+  async function sample(v, g) {
+    const k = v + "|" + g, old = await sampleDb.get(k); if (old) return old;
+    const b64 = bufb64(/^sv:/.test(v) ? await sarvam(LINE[g], v.slice(3)) : await gemini(LINE[g], v));
+    sampleDb.put(k, b64); return b64;
+  }
   // ---------- helpers ----------
   async function req(method, url, body, headers) {
     const h = { "Content-Type": "application/json", ...(headers || {}) };
@@ -50,11 +69,12 @@ const Voices = (() => {
   // ---------- ✨ Gemini TTS (samples only; videos use the app's own Gemini voice path) ----------
   async function gemini(text, voice) {
     const k = S.get("key", ""); if (!k) throw new Error("Gemini key nahi");
+    if (gemOut()) throw new Error("Gemini awaaz aaj khatam");
     const body = { contents: [{ role: "user", parts: [{ text: "Aam Hindi-Hinglish bolchaal mein, natural andaaz se bolo: " + text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } };
     let last = "";
     for (const m of [S.get("ttsModel", ""), "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"].filter((x, i, a) => x && a.indexOf(x) === i)) {
       const r = await req("POST", "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent", body, { "x-goog-api-key": k });
-      if (r.status !== 200) { last = m + ": " + r.status; continue; }
+      if (r.status !== 200) { last = m + ": " + r.status; if (r.status === 429 && /PerDay|per day|limit: ?0\b/i.test(r.text)) { markGemOut(); break; } continue; }
       const part = ((((JSON.parse(r.text).candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData || p.inline_data), d = part && (part.inlineData || part.inline_data);
       if (!d) { last = m + ": khaali"; continue; }
       const mt = d.mimeType || d.mime_type || "", buf = b64buf(d.data);
@@ -70,10 +90,10 @@ const Voices = (() => {
     const samples = { m: [], f: [] };
     for (const g of ["m", "f"]) {
       if (!ids.some(id => PERSONA[id].g === g)) continue;
-      for (const v of GM[g]) { say && say(`🎧 Sample bana raha hoon: ✨ Gemini ${v}…`); try { samples[g].push({ v, b64: bufb64(await gemini(LINE[g], v)) }); } catch (e) { /* limit / not available */ } }
-      if (svKey()) for (const s of SV[g]) { say && say(`🎧 Sample bana raha hoon: 🇮🇳 Sarvam ${s}…`); try { samples[g].push({ v: "sv:" + s, b64: bufb64(await sarvam(LINE[g], s)) }); } catch (e) { /* speaker not available */ } }
+      for (const v of GM[g]) { say && say(`🎧 Sample: ✨ Gemini ${v}…`); try { samples[g].push({ v, b64: await sample(v, g) }); } catch (e) { /* limit / not available */ } }
+      if (svKey()) for (const s of SV[g]) { say && say(`🎧 Sample: 🇮🇳 Sarvam ${s}…`); try { samples[g].push({ v: "sv:" + s, b64: await sample("sv:" + s, g) }); } catch (e) { /* speaker not available */ } }
     }
-    const out = cast(), used = new Set(); let done = 0;
+    const out = cast(), used = new Set(), usedSv = new Set(); let done = 0;
     for (const id of ids) {
       const p = PERSONA[id], c = samples[p.g]; if (c.length < 2) continue;
       say && say(`👂 AI sun kar ${ROSTER_NAME(id)} ke liye awaaz chun raha hai…`);
@@ -84,7 +104,9 @@ const Voices = (() => {
         const r = await G.call([{ role: "user", parts }], { system: "Tum ek Bharatiya voice-casting director ho. Sirf valid JSON lautate ho.", json: true });
         const t = String(r.text || ""), j = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
         const order = (j.order || []).map(n => c[+n - 1]).filter(Boolean), pick = order.find(x => !used.has(x.v)) || order[0];
-        if (pick) { used.add(pick.v); out[id] = { v: pick.v, why: String(j.why || ""), at: Date.now() }; done++; }
+        const svPick = order.find(x => /^sv:/.test(x.v) && !usedSv.has(x.v)) || order.find(x => /^sv:/.test(x.v)); // backup voice for days Gemini is out
+        if (svPick) usedSv.add(svPick.v);
+        if (pick) { used.add(pick.v); out[id] = { v: pick.v, sv: svPick ? svPick.v.slice(3) : "", why: String(j.why || ""), at: Date.now() }; done++; }
       } catch (e) { /* judge failed for this one: keep the old choice */ }
     }
     S.set("voiceCast", out); S.set("voiceCastAt", Date.now());
@@ -93,5 +115,5 @@ const Voices = (() => {
   const ROSTER_NAME = id => ({ pappu: "Pappu", chacha: "Chacha", dadi: "Dadi", gurpreet: "Gurpreet", zoya: "Zoya", meera: "Meera", prof: "Professor Rao" }[id] || id);
   // options for the editor's voice pickers
   const options = () => svKey() ? SV.m.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aadmi)"]).concat(SV.f.map(s => ["sv:" + s, "🇮🇳 Sarvam — " + s + " (aurat)"])) : [];
-  return { sarvam, gemini, autoCast, castOf, cast, options, label, PERSONA, ROSTER_NAME };
+  return { sarvam, gemini, autoCast, castOf, cast, options, label, PERSONA, ROSTER_NAME, svOf, hasSarvam, gemOut, markGemOut, gemBackAt };
 })();
