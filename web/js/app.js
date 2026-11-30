@@ -1,12 +1,10 @@
 // Screens, look, back button, update check.
 "use strict";
 const App = (() => {
-  const VIEWS = { chat: () => Chat.render(), cases: () => Cases.render(), tools: () => Tools.render(), settings: () => Settings.render(), monitor: () => Monitor.render(), cdr: () => CDR.render(), cctv: () => CCTV.render() , finance: () => Finance.render(), health: () => Health.render(), video: () => Video.render("in"), global: () => Video.render("g"), channel: () => Channel.render(), trends: () => Trends.render(), memory: () => MemView.render() };
+  const VIEWS = { chat: () => Chat.render(), cases: () => Cases.render(), tools: () => Tools.render(), settings: () => Settings.render(), monitor: () => Monitor.render(), cdr: () => CDR.render(), cctv: () => CCTV.render() , finance: () => Finance.render(), health: () => Health.render(), channel: () => Channel.render(), trends: () => Trends.render(), memory: () => MemView.render() };
   let current = "chat";
 
   function go(v) {
-    if (v === "global-auto") { go("global"); setTimeout(() => Video.autoRun(undefined, true), 900); return; } // daily notification tapped
-    if (v === "video-auto") { go("video"); setTimeout(() => Video.autoRun("in", true), 900); return; } // Hindi channel daily notification
     if (!VIEWS[v]) v = "chat";
     if (current === "chat" && v !== "chat") Chat.stopAll();
     current = v;
@@ -47,7 +45,7 @@ const App = (() => {
   // Android back button: close popup -> go to chat -> leave app
   window.onBack = function () {
     if (!$("#sheet").hidden) { closeSheet(); return true; }
-    if (["cdr", "cctv", "finance", "health", "video", "global", "channel", "trends"].includes(current)) { go("tools"); return true; }
+    if (["cdr", "cctv", "finance", "health", "channel", "trends"].includes(current)) { go("tools"); return true; }
     if (current !== "chat") { go("chat"); return true; }
     return false;
   };
@@ -62,7 +60,9 @@ const App = (() => {
     $("#btn-new").onclick = () => { go("chat"); Chat.newChat(); };
     $("#btn-history").onclick = () => Chat.history();
     window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v && v !== current) go(v); });
-    go(location.hash.slice(1) || (S.get("vMaking", null) ? "video" : "chat"));
+    go(location.hash.slice(1) || "chat");
+    // the old video maker was removed: stop its daily notifications (they would open a screen that no longer exists)
+    if (IS_APP && window.Native && window.Native.cancelRemind) ["auto:hindi", "auto:global", "vidhi:upload", "video:upload", "vidhi:ready", "video:ready", "vidhi:fail", "video:fail", "test:hindi", "test:global"].forEach(k => { try { window.Native.cancelRemind(k); } catch (e) { /* old app */ } });
     setTimeout(() => checkUpdate(false), 3000);
   }
 
