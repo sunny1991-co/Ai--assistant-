@@ -7,18 +7,6 @@ const Settings = (() => {
     const theme = S.get("theme", "auto"), fs = S.get("fs", 16), vl = S.get("voiceLang", "hi-IN");
     $("#view").innerHTML = `<div class="wrap">
       <h2 style="margin:6px 0">⚙️ Settings</h2>
-      <div class="card"><h3>✍️ Script likhne wale AI (free)</h3>
-        <p class="small muted">Video ki script Gemini ke saath in AI se bhi ek saath likhwao — AI judge sabse mazedaar script khud chunega. Jo AI kaam na kare, wo apne aap chhoot jaata hai. Sab free keys; sirf is phone mein rehti hain.</p>
-        <label class="field">Kaise likhwaye<select id="wmode"><option value="best" ${S.get("writerMode", "best") === "best" ? "selected" : ""}>🏆 Sab se likhwao, sabse achhi chuno</option><option value="gemini" ${S.get("writerMode", "best") === "gemini" ? "selected" : ""}>✨ Sirf Gemini</option></select></label>
-        ${Object.entries(Writers.P).map(([id, p]) => `<label class="field">${p.name} key <a href="#" data-wl="${id}" class="small">(free key yahan se)</a><input type="password" autocomplete="off" data-wk="${id}" placeholder="${S.get(p.key, "") ? "✅ lagi hui — badalne ke liye nayi daalo" : "key paste karo"}"></label>`).join("")}
-        <div class="row"><button class="btn primary" id="wsave">💾 Save</button><button class="btn" id="wtest">🧪 Test karo</button><button class="btn bad" id="wclear">Keys hatao</button></div>
-        <div id="wres" class="small"></div></div>
-      <div class="card"><h3>🎧 Awaaz apne aap chuno</h3>
-        <p class="small muted">Har kirdaar (Pappu, Chacha, Dadi, Gurpreet, Zoya…) ke liye app Gemini aur 🇮🇳 Sarvam ki Indian awaazon ke sample banata hai, phir AI unhe <b>sun kar</b> sabse natural, desi awaaz chunta hai. Video mein wahi lagti hai. (Sarvam ki awaazein Sarvam key se.)</p>
-        <label class="row small"><input type="checkbox" id="vauto2" ${S.get("voiceAuto", true) ? "checked" : ""}> Awaaz apne aap chuno (har mahine taaza)</label>
-        <p class="small">${typeof Voices !== "undefined" && Voices.gemOut() ? `🔊 Gemini awaaz: <b>aaj khatam</b> — ~${Voices.gemBackAt()} tak. ${Voices.hasSarvam() ? "🇮🇳 Tab tak videos Sarvam ki awaaz mein banengi." : "⚠️ Sarvam key lagao (upar), warna video tab tak nahi banegi."}` : `🔊 Gemini awaaz: chalu. Free limit (din mein ~10 baar) khatam ho to video apne aap 🇮🇳 Sarvam awaaz mein banegi${typeof Voices !== "undefined" && Voices.hasSarvam() ? "" : " — iske liye upar Sarvam key lagao"}.`}</p>
-        <button class="btn primary" id="vcast">🎧 Abhi awaaz chuno</button> <span class="small" id="vcmsg"></span>
-        <div id="vclist" class="small"></div></div>
       <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>
 
       <div class="card"><h3>🔑 Gemini key (free)</h3>
@@ -100,17 +88,6 @@ const Settings = (() => {
       </div>
     </div>`;
     const gm2 = $("#gomem2"); if (gm2) gm2.onclick = () => App.go("memory");
-    const drawCast = () => { const c = Voices.cast(); $("#vclist").innerHTML = Object.keys(Voices.PERSONA).filter(id => c[id]).map(id => `<div class="list-item small" style="display:block"><b>${esc(Voices.ROSTER_NAME(id))}</b>: ${esc(Voices.label(c[id].v))} <button class="btn" data-vplay="${id}">▶️</button><br><span class="muted">${esc(c[id].why || "")}</span></div>`).join("") || '<span class="muted">Abhi koi awaaz nahi chuni — 🎧 dabao</span>';
-      $$("[data-vplay]").forEach(b => b.onclick = async () => { const id = b.dataset.vplay, v = Voices.cast()[id].v, g = Voices.PERSONA[id].g; b.disabled = true;
-        try { const line = g === "f" ? "Suno na, aaj ka din bhi kamaal tha!" : "Arre yaar, aaj ka din bhi kamaal tha!"; const buf = /^sv:/.test(v) ? await Voices.sarvam(line, v.slice(3)) : await Voices.gemini(line, v); const a = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" }))); a.play(); } catch (e) { toast("❌ " + (e.message || "awaaz nahi bani")); } b.disabled = false; }); };
-    drawCast();
-    $("#vauto2").onchange = e => S.set("voiceAuto", e.target.checked);
-    $("#vcast").onclick = async () => { const b = $("#vcast"), m = $("#vcmsg"); b.disabled = true; try { const r = await Voices.autoCast(t => { m.textContent = t; }); m.textContent = r.done ? `✅ ${r.done} kirdaaron ki awaaz chuni (${r.tried} awaazein suni)` : "❌ Awaaz nahi chun paya — Gemini/Sarvam key aur limit check karo"; drawCast(); } catch (e) { m.textContent = "❌ " + (e.message || "nahi hua"); } b.disabled = false; };
-    $("#wmode").onchange = e => S.set("writerMode", e.target.value);
-    $$("[data-wl]").forEach(l => l.onclick = e => { e.preventDefault(); openLink(Writers.P[l.dataset.wl].link); });
-    $("#wsave").onclick = () => { let n = 0; $$("[data-wk]").forEach(i => { const v = i.value.replace(/\s/g, ""); if (v) { S.set(Writers.P[i.dataset.wk].key, v); n++; } }); toast(n ? "✅ " + n + " key save" : "Koi nayi key nahi daali"); render(); };
-    $("#wtest").onclick = async () => { $("#wres").textContent = "🧪 Test ho raha hai…"; const r = await Writers.test(); $("#wres").innerHTML = Object.entries(r).map(([id, t]) => `${Writers.P[id].name}: ${esc(t)}`).join("<br>"); };
-    const wc = $("#wclear"); wc.onclick = () => { if (!Chat.confirmTwice(wc)) return; Object.values(Writers.P).forEach(p => S.del(p.key)); toast("Keys hata di"); render(); };
 
     $("#kopen").onclick = () => openLink("https://aistudio.google.com/apikey");
     $("#ksave").onclick = async () => {

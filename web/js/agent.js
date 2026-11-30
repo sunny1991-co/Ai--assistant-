@@ -149,18 +149,17 @@ const Agent = (() => {
     { name: "remember", description: "User ke baare mein koi zaroori baat hamesha ke liye yaad rakho.", parameters: { type: "OBJECT", properties: { text: STR("yaad rakhne wali baat"), kind: { type: "STRING", enum: ["fact", "pasand", "vyakti", "kaam", "ghatna"] } }, required: ["text"] } },
     { name: "recall", description: "Yaaddaasht mein dhundho ki user ke baare mein kya pata hai.", parameters: { type: "OBJECT", properties: { query: STR("kis baare mein") }, required: ["query"] } },
     { name: "set_reminder", description: "Phone par reminder lagao (user se pooch kar).", parameters: { type: "OBJECT", properties: { when: STR("kab — ISO tareekh-samay jaise 2026-12-01T18:30 ya 'in 30 minutes'"), text: STR("kya yaad dilana hai") }, required: ["when", "text"] } },
-    { name: "make_video", description: "Video banao screen par is vishay ki script taiyaar karo (user se pooch kar).", parameters: { type: "OBJECT", properties: { topic: STR("vishay"), style: { type: "STRING", enum: ["gangfun", "gang", "cartoon", "slides"] }, length: { type: "STRING", enum: ["short", "mid", "long"] } }, required: ["topic"] } },
     { name: "list_cases", description: "User ke case diary ke case aur agli tareekh dekho.", parameters: { type: "OBJECT", properties: {} } },
     { name: "add_case_note", description: "Kisi case ke notes mein baat jodo (user se pooch kar).", parameters: { type: "OBJECT", properties: { case_title: STR("case ka naam (milta-julta)"), note: STR("jodni wali baat") }, required: ["case_title", "note"] } },
-    { name: "open_screen", description: "App ki koi screen kholo.", parameters: { type: "OBJECT", properties: { name: { type: "STRING", enum: ["chat", "cases", "tools", "video", "global", "channel", "trends", "finance", "health", "settings", "memory"] } }, required: ["name"] } },
+    { name: "open_screen", description: "App ki koi screen kholo.", parameters: { type: "OBJECT", properties: { name: { type: "STRING", enum: ["chat", "cases", "tools", "channel", "trends", "finance", "health", "settings", "memory"] } }, required: ["name"] } },
     { name: "calc", description: "Hisaab lagao (sirf numbers aur + - * / ( ) % .).", parameters: { type: "OBJECT", properties: { expression: STR("jaise (500000*0.09)/12") }, required: ["expression"] } },
   ];
-  const NEEDS_OK = { set_reminder: 1, make_video: 1, add_case_note: 1 };
-  const label = c => ({ search_google: "🌐 Google", search_youtube: "▶️ YouTube", search_telegram: "✈️ Telegram", search_social: (Search.SRC[c.args.site] || "📱 Social"), search_reddit: "👽 Reddit", search_news: "📰 News", read_page: "📄 Page padh raha", remember: "🧠 Yaad rakh raha", recall: "🧠 Yaad kar raha", set_reminder: "⏰ Reminder", make_video: "🎬 Video", list_cases: "📁 Case diary", add_case_note: "📁 Case note", open_screen: "📱 Screen", calc: "🧮 Hisaab" }[c.name] || c.name) + (c.args.query ? `: "${String(c.args.query).slice(0, 60)}"` : c.args.url ? `: ${String(c.args.url).slice(0, 60)}` : "");
+  const NEEDS_OK = { set_reminder: 1, add_case_note: 1 };
+  const label = c => ({ search_google: "🌐 Google", search_youtube: "▶️ YouTube", search_telegram: "✈️ Telegram", search_social: (Search.SRC[c.args.site] || "📱 Social"), search_reddit: "👽 Reddit", search_news: "📰 News", read_page: "📄 Page padh raha", remember: "🧠 Yaad rakh raha", recall: "🧠 Yaad kar raha", set_reminder: "⏰ Reminder", list_cases: "📁 Case diary", add_case_note: "📁 Case note", open_screen: "📱 Screen", calc: "🧮 Hisaab" }[c.name] || c.name) + (c.args.query ? `: "${String(c.args.query).slice(0, 60)}"` : c.args.url ? `: ${String(c.args.url).slice(0, 60)}` : "");
   const when = w => { w = String(w || "").trim(); const m = w.match(/in\s+(\d+)\s*(min|minute|hour|ghante|din|day)/i); if (m) { const n = +m[1], u = m[2].toLowerCase(); return Date.now() + n * (/^h|ghan/.test(u) ? 3600e3 : /^d/.test(u) ? 864e5 : 60e3); } const t = Date.parse(w); return isNaN(t) ? 0 : t; };
   async function run1(c, ui, srcOut) {
     const a = c.args || {};
-    if (NEEDS_OK[c.name] && !(await ui.confirm(`${label(c)} — ${c.name === "set_reminder" ? `"${a.text}" · ${new Date(when(a.when) || Date.now()).toLocaleString("en-IN")}` : c.name === "make_video" ? `"${a.topic}" (${a.style || "gangfun"}, ${a.length || "short"})` : `"${a.case_title}": ${a.note}`}`))) return { error: "User ne mana kar diya" };
+    if (NEEDS_OK[c.name] && !(await ui.confirm(`${label(c)} — ${c.name === "set_reminder" ? `"${a.text}" · ${new Date(when(a.when) || Date.now()).toLocaleString("en-IN")}` : `"${a.case_title}": ${a.note}`}`))) return { error: "User ne mana kar diya" };
     const pack = r => { (r.items || []).forEach(x => srcOut.push(x)); return { summary: r.summary || "", results: (r.items || []).slice(0, 8).map(x => ({ title: x.title, url: x.url, text: x.snippet })) }; };
     switch (c.name) {
       case "search_google": return pack(await Search.one("google", a.query));
@@ -173,7 +172,6 @@ const Agent = (() => {
       case "remember": { const it = await Mem.add(a.text, a.kind, "agent"); return { ok: !!it }; }
       case "recall": return { memories: (await Mem.recall(a.query, 8)).map(x => x.text) };
       case "set_reminder": { const t = when(a.when); if (!t || t < Date.now()) return { error: "samay samajh nahi aaya ya beet chuka" }; if (IS_APP && window.Native && window.Native.remind) window.Native.remind("agent:" + uid(), t, "⏰ Sahayak", String(a.text).slice(0, 120)); else return { error: "reminder sirf phone app mein" }; return { ok: true, at: new Date(t).toString() }; }
-      case "make_video": { if (typeof Video === "undefined" || !Video.prepare) return { error: "video screen nahi mili" }; const ok = await Video.prepare(a.topic, a.style || "gangfun", a.length || "short"); return { ok: !!ok, note: "Video screen par script taiyaar hai — user wahan 🎬 Video banao dabayega" }; }
       case "list_cases": return { cases: S.get("cases", []).filter(x => !x.closed).slice(0, 20).map(x => ({ title: x.title, court: x.court || "", next: x.next || "", notes: String(x.notes || "").slice(0, 200) })) };
       case "add_case_note": { const list = S.get("cases", []), q = String(a.case_title || "").toLowerCase(), cs = list.find(x => String(x.title).toLowerCase().includes(q)) || list.find(x => q.includes(String(x.title).toLowerCase())); if (!cs) return { error: "case nahi mila" }; cs.notes = (cs.notes ? cs.notes + "\n" : "") + ymd() + ": " + a.note; S.set("cases", list); return { ok: true, case: cs.title }; }
       case "open_screen": setTimeout(() => App.go(a.name), 600); return { ok: true };
@@ -185,7 +183,7 @@ const Agent = (() => {
     "Tum 'Sahayak' ke AGENT ho: user ka kaam khud steps mein poora karte ho. Pehle socho kaam ke liye kya chahiye, phir tools chalao, nateeje dekho, zaroorat ho to aur tools, phir saaf final jawab.",
     "Taaza baat/khabar/daam/trend ho to ZAROOR search tools chalao — andaaze se mat batao. Ek se zyada jagah (Google, YouTube, Telegram, social, Reddit, News) se milao jahan kaam ka ho.",
     "Final jawab: user ki bhasha mein, pehle seedha jawab, phir points; har tathya ke saath [1], [2] jaisa source number (jo results mile unke kram se). Jo pakka na ho wo saaf bolo.",
-    "Reminder, video ya case badalne jaise kaam se pehle app user se poochta hai — tum seedha tool chalao.",
+    "Reminder ya case badalne jaise kaam se pehle app user se poochta hai — tum seedha tool chalao.",
     "Trading/share market account ya NSE app se juda koi kaam tum nahi kar sakte.",
     "Aaj: " + new Date().toLocaleString("en-IN") + ". Desh: Bharat.",
   ].join("\n");

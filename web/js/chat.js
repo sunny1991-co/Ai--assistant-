@@ -70,7 +70,7 @@ const Chat = (() => {
             <button class="tg" data-t="speak">🔊 Bol ke jawab</button>
             <button class="tg" data-t="convo">🗣️ Baat-cheet</button>
             <button class="tg" data-t="deep" title="Gehri soch — jawab thoda der se, par zyada samajhdaar">🧠 Gehra socho</button>
-            <button class="tg" data-t="agent" title="Sahayak khud steps mein kaam kare: har jagah search, reminder, video, case">🤖 Agent</button>
+            <button class="tg" data-t="agent" title="Sahayak khud steps mein kaam kare: har jagah search, reminder, case">🤖 Agent</button>
             <button class="tg" data-t="research" title="Google, YouTube, Telegram, Instagram, Facebook, X, Reddit, News — sab jagah khoj kar report">🔬 Gehri khoj</button>
             <button class="tg" id="gomem" title="Sahayak ko kya yaad hai">🧠 Yaad</button>
           </div>

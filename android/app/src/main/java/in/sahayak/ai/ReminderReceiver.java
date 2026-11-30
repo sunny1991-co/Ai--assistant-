@@ -64,6 +64,8 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (ACT.equals(a)) {
             String key = intent.getStringExtra("key");
             store(c).edit().remove(key).apply();
+            // the old video maker was removed: its daily/test/upload reminders are dropped (and not set again)
+            if (key != null && (key.startsWith("auto:") || key.startsWith("vidhi:") || key.startsWith("video:") || key.startsWith("test:"))) return;
             show(c, key, intent.getStringExtra("title"), intent.getStringExtra("body"));
             // daily ones ("auto:…") set themselves again for tomorrow, even if the app is not opened
             if (key != null && key.startsWith("auto:"))
