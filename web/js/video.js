@@ -2505,10 +2505,25 @@ Vishay: ${topic}`;
     autoDraw();
   }
   function autoNote(m) { const cur = autoSteps && autoSteps.find(s => s.st === "run"); if (cur) autoStep(cur.id, "run", String(m).replace(/<br>[\s\S]*$/, "")); }
-  async function autoRun(want) {
+  // opened from the daily notification: 10 seconds to say "abhi nahi" before anything starts
+  function autoCountdown() {
+    return new Promise(done => {
+      const box = document.createElement("div"); box.id = "aucount";
+      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:90px;z-index:60;background:#10182b;color:#fff;border-radius:14px;padding:14px;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.35)";
+      let n = 10;
+      const draw = () => { box.innerHTML = `🤖 <b>Aaj ki video ${n} second mein shuru hogi</b><br><small>Phone charger par rakh do.</small><div class="row" style="margin-top:8px"><button class="btn primary" id="aunow">▶️ Abhi shuru karo</button><button class="btn" id="aunot">✋ Abhi nahi</button></div>`;
+        $("#aunow").onclick = () => end(true); $("#aunot").onclick = () => end(false); };
+      const iv = setInterval(() => { n--; if (n <= 0) end(true); else draw(); }, 1000);
+      const end = go => { clearInterval(iv); box.remove(); done(go); };
+      document.body.appendChild(box); draw();
+    });
+  }
+  async function autoRun(want, ask) {
     if (autoBusy || busy) return;
     want = want || (mode === "g" ? "g" : "in");
     if (mode !== want || !$("#vauto")) { App.go(want === "g" ? "global" : "video"); await new Promise(r => setTimeout(r, 600)); }
+    if (ask && !(await autoCountdown())) { toast("Theek hai — jab chaho ▶️ Abhi banao dabao"); return; }
+    if (autoBusy || busy) return;
     autoBusy = true; autoStop = false; autoLeft = false; autoT0 = Date.now();
     const g = mode === "g", lens = AUTO_LENS();
     autoSteps = [{ id: "learn", name: "Seekhna (chalti videos, awaaz) — zaroori nahi", st: "wait" }, { id: "topic", name: "Aaj ka vishay", st: "wait" }]

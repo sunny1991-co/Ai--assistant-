@@ -152,6 +152,11 @@ public class MainActivity extends FragmentActivity {
         });
         web.addJavascriptInterface(new Bridge(), "Native");
         String view = getIntent().getStringExtra("view");
+        // The "Aaj ki video" notification starts the auto run only when it is really tapped. Android re-delivers the
+        // same launch intent when the app is reopened from Recents or rebuilt (recreate) — then just open the screen.
+        boolean fresh = state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0;
+        if (view != null && view.endsWith("-auto") && !fresh) view = view.substring(0, view.length() - 5); // "video-auto" → "video"
+        getIntent().removeExtra("view");
         web.loadUrl(START + (view != null && view.matches("[a-z-]+") ? "#" + view : ""));
         if (lockOn()) { web.setVisibility(View.INVISIBLE); needLock = true; }
     }
