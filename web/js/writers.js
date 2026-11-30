@@ -51,6 +51,9 @@ const Writers = (() => {
     }
     throw new Error(errs.join("; ") || "koi model nahi");
   }
+  // safety net (owner wants masaala, never vulgar): strong gaali / sexual words — such a script is never picked
+  const BAD = /(^|[^\p{L}])(chutiy\w*|madarchod\w*|behe?nchod\w*|bhench\w*|bhosd\w*|gaand\w*|lund|randi\w*|fuck\w*|bitch\w*|bastard\w*|asshole\w*|pussy|sex\w*|porn\w*|चूतिया|चुतिया|मादरचोद|बहनचोद|भेनचोद|भोसड़\p{L}*|गांड\p{L}*|लंड|रंडी|चोद\p{L}*|सेक्स\p{L}*)(?![\p{L}])/iu;
+  const dirty = t => BAD.test(String(t || ""));
   const flat = contents => contents.map(c => (c.parts || []).map(x => x.text || "").join("\n")).join("\n\n");
   // the main entry: same result shape as G.ask ({text, finish}) + who wrote it
   async function script(contents, system, say, parse) {
@@ -61,12 +64,13 @@ const Writers = (() => {
     const jobs = [G.ask(contents, { system, web: false, json: true, onPart: () => {} }).then(r => ({ text: r.text, who: "✨ Gemini", finish: r.finish }))]
       .concat(ids.map(id => chat(id, system + "\nSirf valid JSON lautao — koi aur text, markdown ya ``` nahi.", user).then(r => ({ text: r.text, who: P[id].name + " · " + r.model, finish: "STOP" }))));
     const res = (await Promise.allSettled(jobs)).filter(x => x.status === "fulfilled").map(x => x.value).filter(x => { const p = parse(x.text); return p && ((p.lines || p.slides || []).length >= 3); });
+    const clean = res.filter(x => !dirty(x.text)); if (clean.length) res.splice(0, res.length, ...clean);
     if (!res.length) { const r = await G.ask(contents, { system, web: false, json: true, onPart: () => {}, onStatus: say }); return { ...r, who: "✨ Gemini" }; }
     if (res.length === 1) return { ...res[0], cands: 1 };
     say && say(`🏆 ${res.length} script mili — AI judge sabse mazedaar chun raha hai…`);
     const show = (x, i) => { const p = parse(x.text), L = (p.lines || p.slides || []).slice(0, 30).map(l => `${l.who || ""}: ${l.text || l.narration || ""}`).join("\n"); return `### SCRIPT ${i + 1}\nTitle: ${p.title || ""}\n${L}`; };
     try {
-      const j = await G.call([{ role: "user", parts: [{ text: "Neeche ek hi vishay par kai scripts hain. Inme se wo chuno jo YouTube par 18-40 saal ke Indian darshakon ko sabse zyada pasand aayegi: pehli line ka hook, smart desi comedy (vyang, twist, relatable — bachchon wali nahi), natural Hinglish bolchaal, punch ant mein, kaam ki baat ek smart line mein, aur niyam (lambai, kirdaar, saaf bhasha) ka paalan.\n\n" + res.map(show).join("\n\n") + `\n\nSirf JSON: {"best":(1-${res.length}),"why":"(ek line Hinglish)"}` }] }], { system: "Tum ek sakht YouTube comedy editor ho. Sirf valid JSON lautate ho.", json: true });
+      const j = await G.call([{ role: "user", parts: [{ text: "Neeche ek hi vishay par kai scripts hain. Inme se wo chuno jo YouTube par 18-40 saal ke Indian darshakon ko sabse zyada pasand aayegi: pehli line ka hook, smart desi comedy (vyang, twist, relatable — bachchon wali nahi)" + (S.get("comedyLevel", "masala") === "masala" ? ", bade logon wala masaala (pati-patni, rishte, office, tez taane/roast) — par gaali, double meaning ya ashleel ishaara ho to wo script BILKUL mat chuno" : "") + ", natural Hinglish bolchaal, punch ant mein, kaam ki baat ek smart line mein, aur niyam (lambai, kirdaar, saaf bhasha) ka paalan.\n\n" + res.map(show).join("\n\n") + `\n\nSirf JSON: {"best":(1-${res.length}),"why":"(ek line Hinglish)"}` }] }], { system: "Tum ek sakht YouTube comedy editor ho. Sirf valid JSON lautate ho.", json: true });
       const t = String(j.text || ""), o = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)), k = Math.max(1, Math.min(res.length, +o.best || 1)) - 1;
       return { ...res[k], why: String(o.why || ""), cands: res.length };
     } catch (e) {
@@ -75,5 +79,5 @@ const Writers = (() => {
     }
   }
   async function test() { const out = {}; for (const id of Object.keys(P)) { if (!keyOf(id)) { out[id] = "— key nahi"; continue; } try { const r = await chat(id, "Short answers.", "Sirf likho: OK", 20); out[id] = "✅ " + r.model; } catch (e) { out[id] = "❌ " + (e.message || "nahi chala"); } } return out; }
-  return { P, script, test, active, chat };
+  return { P, script, test, active, chat, dirty };
 })();
