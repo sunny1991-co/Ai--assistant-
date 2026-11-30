@@ -34,7 +34,7 @@ const Video = (() => {
   }
   const manualVoice = who => (plan && plan.gang && plan.voices && plan.voices[who] ? plan.voices[who] : who === "B" ? vB() : vA());
   // 🎧 automatic casting (Voices.autoCast) wins unless the owner picked a voice for this character in the editor
-  const voiceOf = who => { if (who === "N") return vN(); if (mode !== "g" && !(plan && plan.vman && plan.vman[who]) && typeof Voices !== "undefined") { const c = Voices.castOf(actorOf(who)); if (c) return c; } return manualVoice(who); };
+  const voiceOf = who => { if (plan && plan.svAll && plan.svAll[who]) return plan.svAll[who]; if (who === "N") return vN(); if (mode !== "g" && !(plan && plan.vman && plan.vman[who]) && typeof Voices !== "undefined") { const c = Voices.castOf(actorOf(who)); if (c) return c; } return manualVoice(who); };
   const allVoices = () => AI_VOICES.concat(typeof Voices !== "undefined" ? Voices.options() : []);
   const gangP = who => (!EN() && plan && plan.gang && plan.actors && GANG[plan.actors[who]] ? GANG[plan.actors[who]].p + " " : "");
   const CAT = () => (plan && plan.cat) || "";
@@ -94,10 +94,22 @@ const Video = (() => {
     return ttsCall(body, onWait);
   }
 
+  const limitErr = () => { const e = new Error("Aaj Gemini ki free AI awaaz khatam (~" + (typeof Voices !== "undefined" ? Voices.gemBackAt() : "1:30 PM") + " phir milegi)"); e.limit = true; return e; };
+  // Gemini out → every character gets a Sarvam voice for the whole video (owner: Gemini first, Sarvam backup)
+  function svAllFor(p) {
+    const out = {}, used = new Set();
+    [...new Set((p.slides || []).map(x => x.who).concat("N"))].forEach(w => {
+      let v = w === "N" ? "sv:aditya" : p.gang || p.actors ? Voices.svOf(actorOf(w)) : (FEMALE.has(manualVoice(w)) ? "sv:priya" : "sv:shubh");
+      if (used.has(v) && w !== "N") { const alt = (FEMALE.has(manualVoice(w)) ? ["priya", "neha", "ritu", "kavya", "simran"] : ["shubh", "rahul", "amit", "aditya", "rohan", "dev"]).map(x => "sv:" + x).find(x => !used.has(x)); if (alt) v = alt; }
+      used.add(v); out[w] = v;
+    });
+    return out;
+  }
   async function ttsCall(body, onWait) {
+    if (typeof Voices !== "undefined" && Voices.gemOut()) throw limitErr(); // don't spend time or requests: today's limit is over
     const ok = S.get("ttsModel", "");
     const order = ok ? [ok, ...TTS_MODELS.filter(m => m !== ok)] : TTS_MODELS;
-    let last = "";
+    let last = "", lim = 0;
     for (const m of order) {
       for (let attempt = 0; attempt < 3; attempt++) {
         const url = "https://generativelanguage.googleapis.com/v1beta/models/" + m + ":generateContent";
@@ -120,10 +132,12 @@ const Video = (() => {
           return pcmToWav(d.data, +((mt.match(/rate=(\d+)/) || [0, 24000])[1]));
         }
         last = "AI awaaz: " + status;
+        if (status === 429 && (attempt === 2 || /PerDay|per day|limit: ?0\b/i.test(txt || ""))) { lim++; break; } // this model is out for today: try the other one
         if ((status === 429 || status >= 500) && attempt < 2 && !/PerDay|per day|limit: ?0\b/i.test(txt || "")) { if (onWait) onWait(status === 429 ? 30 : 3); await new Promise(r => setTimeout(r, status === 429 ? 30000 : 3000)); continue; }
         break;
       }
     }
+    if (lim && lim === order.length) { if (typeof Voices !== "undefined") Voices.markGemOut(); throw limitErr(); } // every Gemini voice model is out today
     throw new Error(last || "AI awaaz nahi bani");
   }
 
@@ -2149,16 +2163,25 @@ Vishay: ${topic}`;
     let onVis = null, dimOff = null;
     try {
       const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const bufs = []; let fallbackNote = "";
+      const bufs = []; let fallbackNote = "", narr = "";
+      // 🇮🇳 Gemini's free voice is out for today → the whole video in Sarvam voices (one voice per character throughout)
+      const svOk = !EN() && typeof Voices !== "undefined" && Voices.hasSarvam() && !(cartoon && engine() === "phone");
+      delete plan.svAll;
+      const toSarvam = () => { if (cartoon) plan.svAll = svAllFor(plan); else narr = "ai:sv:aditya"; fallbackNote = "🇮🇳 Aaj Gemini ki free AI awaaz khatam thi — ye video Sarvam ki Indian awaaz mein bani (Gemini ~" + Voices.gemBackAt() + " se phir)"; };
+      if (svOk && Voices.gemOut()) { toSarvam(); say("🇮🇳 Aaj Gemini ki free awaaz khatam — Sarvam ki awaaz se bana raha hoon…"); }
       if (cartoon) { try { await batchVoices(0, plan.slides.length, sec => say(`🔊 Google ki limit — ${sec} second ruk kar dobara…`), (d, t) => say(`🔊 Awaaz ek saath ban rahi hai… ${d}/${t} line`)); } catch (e) { /* the per-line loop below reports it */ } }
       for (let i = 0; i < plan.slides.length; i++) {
         say(`🔊 Awaaz taiyaar ho rahi hai… ${i + 1}/${plan.slides.length}`); stage(`awaaz ${i + 1}/${plan.slides.length}`);
         if (voices[i]) { bufs.push(await ac.decodeAudioData(await voices[i].blob.arrayBuffer())); continue; }
-        const vv = cartoon ? "ai:" + voiceOf(plan.slides[i].who) : S.get("vVoice", "ai:Charon"), text = plan.slides[i].narration || plan.slides[i].heading || " ";
+        const vv = cartoon ? "ai:" + voiceOf(plan.slides[i].who) : narr || S.get("vVoice", "ai:Charon"), text = plan.slides[i].narration || plan.slides[i].heading || " ";
         if (cartoon && engine() === "phone") { bufs.push(await phoneLine(ac, text, plan.slides[i].who)); continue; }
         if (vv.startsWith("ai:")) {
           try { bufs.push(await ac.decodeAudioData(await aiVoice(text, vv.slice(3), cartoon ? plan.slides[i].who : "", cartoon ? plan.slides[i].mood : "", sec => say(`🔊 Awaaz ${i + 1}/${plan.slides.length} — Google ki limit, ${sec} second ruk kar dobara…`)))); continue; }
           catch (e) {
+            // Gemini out for today → start the voices again in Sarvam, so no character changes voice mid-video
+            if (e.limit && svOk && !plan.svAll && !narr) { toSarvam(); bufs.length = 0; i = -1; say("🇮🇳 Gemini ki free awaaz khatam — poori video Sarvam ki awaaz se bana raha hoon…"); continue; }
+            if (cartoon && plan.svAll) throw new Error("🇮🇳 Sarvam ki awaaz bhi nahi bani — " + (e.message || "") + ". Sarvam ke credit/key jaancho (⚙️ Settings → 🧪 Test karo).");
+            if (cartoon && e.limit) throw new Error(`Aaj Gemini ki free AI awaaz khatam (${i}/${plan.slides.length} line ki awaaz ban chuki, wo save hai). ~${Voices.gemBackAt()} ke baad "Video banao" dobara dabao — ya ⚙️ Settings → ✍️ Script likhne wale AI mein 🇮🇳 Sarvam key lagao, phir Sarvam ki awaaz se turant ban jaayegi.`);
             // cartoon: two characters must keep their own voices — never fill gaps with the phone's robot voice
             if (cartoon) throw new Error(`AI awaaz ki free limit abhi poori (${i}/${plan.slides.length} line ki awaaz ban chuki, wo save hai). 15-30 minute baad "Video banao" dobara dabao — wahin se aage banegi, awaaz nahi badlegi.`);
             if (!IS_APP) throw e; fallbackNote = "Kuch hisson mein AI awaaz ki free limit poori — wahan phone ki awaaz lagi" + (cartoon ? " (dono kirdaar ki ek jaisi awaaz)" : ""); }
@@ -2288,6 +2311,7 @@ Vishay: ${topic}`;
       <button class="btn primary wide" id="aurun">▶️ Abhi banao (Short + ${g ? "6" : "3"} min)</button>
       <p class="small muted">🔌 Phone charger par lagao, app mat chhodo, lock mat karo. Har step neeche dikhega (aam taur par 10-20 minute). Video bante waqt screen thodi dheemi hogi — chhoone par roshan.</p>
       <div id="auprog"></div><div id="aulog"></div>
+      ${!g && typeof Voices !== "undefined" ? `<p class="small">${Voices.gemOut() ? `🔊 Gemini awaaz: aaj khatam — ~${Voices.gemBackAt()} tak. ${Voices.hasSarvam() ? "🇮🇳 Sarvam backup chalu — video Sarvam ki awaaz mein banegi." : "⚠️ Sarvam key nahi — Settings mein lagao, warna video kal banegi."}` : `🔊 Gemini awaaz: chalu${Voices.hasSarvam() ? " · 🇮🇳 Sarvam backup taiyaar" : ""}`}</p>` : ""}
       <div class="row" style="align-items:flex-end">${IS_APP ? `<label class="field" style="flex:1">🔔 Roz yaad dilao<select id="auon"><option value="0" ${a.on ? "" : "selected"}>Band</option><option value="1" ${a.on ? "selected" : ""}>Haan</option></select></label><label class="field" style="flex:1">Kis time<input type="time" id="autime" value="${esc(a.time)}"></label>${window.Native.dimLevel ? `<button class="btn" id="autest" style="flex-basis:100%">🧪 2 minute baad test reminder</button>` : ""}` : `<p class="small banner" style="flex:1">🔔 <b>Roz yaad dilao</b> sirf <b>phone app (APK)</b> mein chalta hai — notification phone par hi aa sakti hai. Phone mein Sahayak ka naya APK kholo, wahan Video banao → neeche "🤖 Aaj ki Video" mein ye option milega.</p>`}</div>
       <p class="small">${g ? "⏰ <b>Upload ka sahi time: subah 6:30 – 8:00</b> (tab America/Canada mein shaam hoti hai). Isliye video raat ko ya subah 5-6 baje banao." : "⏰ Trend jaldi pakdo: video subah banao, upload <b>dopahar 12-2 ya shaam 6-9 baje</b> (tab India mein sabse zyada log online hote hain)."}</p>
       ${g ? "" : `<label class="row small"><input type="checkbox" id="auhit" ${a.hit !== false ? "checked" : ""}> 🎯 Pehle chalti cartoon video se idea lo (sirf andaaz, copy nahi)${S.get("ytKey", "") ? "" : " — iske liye 📊 Mera channel mein YouTube key lagao"}</label>`}
