@@ -4,10 +4,11 @@
 टैग: सोने की खोज, Gold discovery science, space gold origin, ewaste gold recycling, science facts hindi, khoji, khoj ki duniya, supernova gold, space science hindi
 
 ## स्रोत
-- ⚠ (लिंक नहीं खुला, जाँचें) NASA - Origin of Heavy Elements — https://www.nasa.gov/mission_pages/swift/bursts/neutron_stars.html
 - US Geological Survey (USGS) - Gold Statistics and Information — https://www.usgs.gov/centers/national-minerals-information-center/gold-statistics-and-information
 - Nature Journal - Late veneer gold delivery to Earth — https://www.nature.com/articles/nature10399
 - UN Global E-waste Monitor — https://www.itu.int/en/ITU-D/Environment/Pages/Spotlight/Global-Ewaste-Monitor-2020.aspx
+- LIGO (Caltech) — GW170817: neutron star collision forged heavy elements like gold — https://www.ligo.caltech.edu/page/press-release-gw170817
+- Welcome Stranger nugget (Victoria, Australia, 1869; ~72 kg, found ~3 cm below ground at a tree's roots) — https://en.wikipedia.org/wiki/Welcome_Stranger
 
 ## SHORT (50-55 सेकंड)
 
@@ -18,7 +19,7 @@
 
 ### 2
 भाव: सामान्य
-बोल: क्या आप जानते हैं कि हमारी पृथ्वी पर सारा सोना अंतरिक्ष के तारों के टकराने से आया है?
+बोल: क्या आप जानते हैं कि हमारी पृथ्वी का ज़्यादातर सोना अंतरिक्ष में तारों के टकराने से बना था?
 चित्र: Deep space background showing two massive neutron stars spiraling toward each other in brilliant blue and gold light
 
 ### 3
@@ -192,8 +193,8 @@
 बैज: 72 किलो का डला
 
 ### 25
-भाव: हँसी
-बोल: इसे ज़मीन से खोदने के लिए किसी बड़ी मशीन की नहीं, सिर्फ़ साधारण कुल्हाड़ी की ज़रूरत पड़ी थी।
+भाव: हैरानी
+बोल: और हैरानी की बात: ये ज़मीन में बस कुछ सेंटीमीटर नीचे, एक पेड़ की जड़ के पास पड़ा मिला था!
 चित्र: Simple rustic pickaxe resting next to a giant gleaming raw gold nugget
 
 ### 26
@@ -281,107 +282,97 @@
 
 ### 41
 भाव: गुस्सा
-बोल: लेकिन ठहरिए! यहाँ एक बहुत बड़ी चेतावनी देना बेहद ज़रूरी है!
+बोल: लेकिन ठहरिए! घर पर तेज़ाब या खतरनाक रसायनों से सोना निकालने की कोशिश भूलकर भी मत करना!
 चित्र: Bold bright red alert hazard sign glowing against dark technical background
 बैज: सावधान!
 
 ### 42
 भाव: गुस्सा
-बोल: घर पर तेज़ाब या खतरनाक रसायनों से सोना निकालने की कोशिश भूलकर भी मत करना!
-चित्र: Glass beaker with dangerous bubbling acid and skull hazard sign warning label
-
-### 43
-भाव: गुस्सा
 बोल: तुम जिसे कचरा समझकर जलाने चले हो... वो खतरनाक ज़हरीली गैस बनकर फेफड़ों को जला देगा!
 चित्र: Thick toxic chemical smoke rising dangerously from heated electronic components
 अंदाज़: फ़िल्मी
 
-### 44
-भाव: गुस्सा
-बोल: सोना निकालने की प्रक्रिया में साइनाइड और नाइट्रिक एसिड जैसे खतरनाक रसायन इस्तेमाल होते हैं।
+### 43
+भाव: दुख
+बोल: क्योंकि इसमें साइनाइड और नाइट्रिक एसिड जैसे रसायन लगते हैं, जिनकी ज़हरीली भाप जानलेवा हो सकती है।
 चित्र: Sealed industrial hazardous chemical storage tanks with warning labels
 
-### 45
-भाव: दुख
-बोल: इनकी ज़हरीली भाप इंसान के स्वास्थ्य के लिए बहुत जानलेवा साबित हो सकती है।
-चित्र: Professional industrial safety ventilation hood drawing smoke away safely
-
-### 46
+### 44
 भाव: सामान्य
 बोल: सोने का इस्तेमाल सिर्फ़ गहने बनाने में ही नहीं, बल्कि अंतरिक्ष विज्ञान में भी होता है।
 चित्र: Futuristic satellite floating near satellite dish against night sky
 
-### 47
+### 45
 भाव: हैरानी
 बोल: अंतरिक्ष यात्रियों के हेलमेट के शीशे पर सोने की बेहद पतली परत चढ़ाई जाती है।
 चित्र: Astronaut in deep space with shiny golden reflective helmet visor reflecting stars
 
-### 48
+### 46
 भाव: सामान्य
 बोल: यह सोने की परत सूरज की खतरनाक पराबैंगनी और इंफ्रारेड किरणों को वापस मोड़ देती है।
 चित्र: Scientific diagram showing sunlight rays reflecting off golden metallic shield layer
 
-### 49
+### 47
 भाव: हैरानी
 बोल: यहाँ तक कि जेम्स वेब स्पेस टेलीस्कोप के विशाल दर्पणों पर भी सोने की पॉलिश की गई है।
 चित्र: The James Webb Space Telescope with its giant hexagonal golden mirror array in space
 
-### 50
+### 48
 भाव: सामान्य
 बोल: ताकि वो अंतरिक्ष की दूर-दराज़ की धुंधली रोशनी और इंफ्रारेड संकेतों को आसानी से समेट सके।
 चित्र: Deep space telescope capturing vibrant distant colorful nebula galaxies
 
-### 51
+### 49
 भाव: सामान्य
 बोल: इसके अलावा चिकित्सा क्षेत्र में भी सोने के सूक्ष्म कणों का उपयोग लगातार खोजा जा रहा है।
 चित्र: High tech medical laboratory microscope viewing golden nanoparticle cell interactions
 
-### 52
+### 50
 भाव: सामान्य
 बोल: गंभीर बीमारियों के सटीक इलाज के लिए वैज्ञानिक सोने के नैनोकणों पर शोध कर रहे हैं।
 चित्र: 3D render of glowing golden nanoparticles targeting cellular structures in medical simulation
 
-### 53
+### 51
 भाव: खुश
 बोल: तो चलिए दोस्तों, आज हमने जो सीखा उसका एक छोटा सा रीकैप कर लेते हैं।
 चित्र: Summary checklist board with golden checkmarks glowing neatly
 
-### 54
+### 52
 भाव: सामान्य
 बोल: पहला, सोना न्यूट्रॉन तारों की टक्कर और उल्कापिंडों की बारिश से हमारी धरती पर आया।
 चित्र: Cosmic space collage showing neutron stars colliding and meteors falling on earth
 
-### 55
+### 53
 भाव: सामान्य
 बोल: दूसरा, सोना कभी खराब नहीं होता और इसका बड़ा हिस्सा पृथ्वी के कोर में समाया है।
 चित्र: Earth core visualization next to shiny non tarnishing gold ingot bar
 
-### 56
+### 54
 भाव: सामान्य
 बोल: तीसरा, हमारे पुराने स्मार्टफोन और ई-वेस्ट में भी असली सोना मौजूद होता है।
 चित्र: Old electronic smartphones placed next to clean pure gold coins
 
-### 57
+### 55
 भाव: सामान्य
 बोल: और चौथा, घर पर रसायनों से सोना निकालना जानलेवा है, यह काम पेशेवर रीसायक्लिंग प्लांट में होता है।
 चित्र: Certified modern eco friendly electronic recycling factory facility exterior
 
-### 58
+### 56
 भाव: खुश
 बोल: सोने की यह अनोखी यात्रा तारों के महाविस्फोट से शुरू होकर हमारे हाथ की अंगूठी तक पहुँचती है।
 चित्र: Artistic transition from cosmic star explosion to a sparkling gold wedding ring on finger
 
-### 59
+### 57
 भाव: खुश
 बोल: प्रकृति ने हमें कितना अद्भुत और बहुमूल्य तोहफ़ा दिया है, है ना?
 चित्र: Beautiful golden sunset over serene mountains highlighting nature's golden beauty
 
-### 60
+### 58
 भाव: सामान्य
 बोल: क्या आपके घर में भी कोई पुराना फोन दराज में बेकार पड़ा हुआ है?
 चित्र: Vintage home desk drawer filled with old electronic gadgets and cables
 
-### 61
+### 59
 भाव: खुश
 बोल: कमेंट में बताइए। मिलते हैं अगली खोज में, खोज की दुनिया पर!
 चित्र: Globe map shining in vibrant golden light with cheerful glowing channel logo aesthetic
