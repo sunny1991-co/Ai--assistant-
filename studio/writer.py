@@ -26,7 +26,8 @@ Hard rules:
    - "filmy": a punchy, dramatic, 100% filmy Hindi dialogue in the spirit of famous Bollywood hero/villain dialogues (swag, rhythm, a twist at the end), written about the topic. You may playfully twist the pattern of a famous dialogue, but never copy a film line word for word and never name an actor or film. E.g. "पुष्पा नहीं, ई-वेस्ट समझे क्या? झुकेगा नहीं... रीसायकल होगा!" is NOT allowed (copied); "जिस फोन को तुमने कचरा समझा... उसी में सोने की खान छुपी है, मेरे दोस्त!" is good.
    - "shayari": an original two-line Hindi/Urdu sher with rhyme (kafiya) and rhythm, about the topic, written as "first line / second line", e.g. "दराज़ में पड़ा था जो फोन पुराना / उसी में छुपा था सोने का ख़ज़ाना!".
    Short: exactly 1 filmy OR 1 shayari line. Long: 2 filmy + 2 shayari lines, spread out (hook, amazing fact, warning, ending). All other lines: "".
-11. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
+11. Accuracy over drama: never use absolute words (सारा, हमेशा, कभी नहीं, सबसे, हर) unless strictly true — prefer "ज़्यादातर", "लगभग", "माना जाता है". Never invent details of a story (who, what tool, how) that the sources do not say. A warning takes at most 3 lines in a row; no more than 3 lines in a row with the same strong mood.
+12. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
 
 Reply with ONLY a JSON object (no markdown) in this form:
 {{"slug": "english-kebab-case-short-name", "topic": "Hindi topic title", "title": "YouTube title in Hindi (max 70 chars)",
@@ -160,6 +161,73 @@ def _norm_lines(lines):
     return out
 
 
+REVIEW = """You are a strict fact-checker and script editor for the Hindi kids/family science channel "खोज की दुनिया" (narrator: खोजी).
+Below is a DRAFT script as JSON. Check it line by line, fix what is wrong, and return the corrected script.
+
+Check:
+1. Every fact, number, date, name and story detail. Use Google Search if you can. If something is wrong, overstated or not supported by reliable sources, rewrite the line to the correct, careful version (or remove it). Absolute words (सारा, हमेशा, कभी नहीं, सबसे, हर) only when strictly true.
+2. Every source: keep only real, reliable pages that actually support the script (official bodies, universities, journals, encyclopedias). Replace or remove dead or doubtful links. At least 3 sources.
+3. "mood" must fit the line: laugh only on a real joke, angry only on a warning, sad only on a sad fact, wow on an amazing fact; otherwise normal. Never more than 3 lines in a row with angry or sad; a warning is at most 3 lines.
+4. "style" filmy / shayari: keep them (short: 1, long: 2 filmy + 2 shayari), original (no copied film lines, no actor or film names), shayari as "line one / line two" with rhyme.
+5. Keep the rules: first line of both scripts starts "हाय! मैं हूँ खोजी! आज मैं दौड़ता हुआ आया हूँ, क्योंकि आपके लिए लेकर आया हूँ एक नई खोज: ...";
+   long ends with "... कमेंट में बताइए। मिलते हैं अगली खोज में, खोज की दुनिया पर!", short ends with "ऐसी और खोजों के लिए फॉलो कीजिए!".
+   Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
+6. Keep the length: short 9-12 lines, long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
+
+Return ONLY the corrected JSON in exactly the same form as the draft, plus "notes": a list of short Hindi notes, one per change you made (what was wrong → what you changed). If nothing was wrong, "notes": [].
+
+DRAFT:
+{draft}"""
+
+
+def _ok_script(x):
+    return isinstance(x, dict) and len(_norm_lines(x.get("short"))) >= 5 and len(_norm_lines(x.get("long"))) >= 35 and \
+        str((_norm_lines(x.get("long")) or [{}])[0].get("text", "")).startswith("हाय! मैं हूँ खोजी")
+
+
+def review(s, gk, sk):
+    """Second AI pass: fact-check and fix the draft, so the owner gets a checked script."""
+    draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
+    prompt = REVIEW.format(draft=draft)
+    r, errs = None, []
+    for name in (["gemini"] if gk else []) + (["sarvam"] if sk else []):
+        try:
+            if name == "gemini":
+                text, found, who = gemini(prompt, gk)
+            else:
+                (text, found), who = sarvam(prompt, sk), "Sarvam"
+            r = _json_from(text)
+            if not _ok_script(r):
+                raise RuntimeError("जाँच का जवाब अधूरा था")
+            break
+        except Exception as e:
+            r = None; errs.append(f"{name}: " + " ".join(str(e).split())[:90])
+    if r is None:
+        s["notes"] = [f"⚠ AI जाँच नहीं हो पाई ({'; '.join(errs)}) — स्क्रिप्ट बिना जाँच की है, ध्यान से पढ़ें।"]
+        return s
+    s["short"], s["long"] = _norm_lines(r.get("short")), _norm_lines(r.get("long"))
+    for k in ("title", "description", "tags"):
+        if r.get(k):
+            s[k] = r[k]
+    srcs = [x for x in r.get("sources", []) if isinstance(x, dict) and x.get("url")] or s["sources"]
+    seen = {x["url"] for x in srcs}
+    s["sources"] = srcs + [x for x in found if x["url"] not in seen][:4]
+    notes = [" ".join(str(n).split()) for n in (r.get("notes") or []) if str(n).strip()]
+    s["notes"] = (notes or ["कोई गलती नहीं मिली।"]) + [f"जाँचा: {who}"]
+    return s
+
+
+def calm_streaks(lines, notes):
+    """Code check: never more than 3 lines in a row that are angry (or sad)."""
+    for mood in ("angry", "sad"):
+        run = 0
+        for l in lines:
+            run = run + 1 if l["mood"] == mood else 0
+            if run > 3:
+                l["mood"] = "normal"; run = 0
+                notes.append(f"लगातार {mood} भाव 3 लाइन से ज़्यादा था → एक लाइन सामान्य की।")
+
+
 def write(topic):
     prompt = RULES.format(topic=topic)
     gk, sk = os.environ.get("GEMINI_API_KEY"), os.environ.get("SARVAM_API_KEY")
@@ -187,6 +255,9 @@ def write(topic):
     s["topic"] = s.get("topic") or topic
     s["slug"] = re.sub(r"[^a-z0-9-]+", "-", str(s.get("slug", "")).lower()).strip("-")[:40] or "khoj"
     s["writer"] = who
+    s = review(s, gk, sk)
+    for sec in ("short", "long"):
+        calm_streaks(s[sec], s["notes"])
     return s
 
 
