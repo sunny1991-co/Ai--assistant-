@@ -1,0 +1,20 @@
+name: "Khoj 0: chaabi jaanch"
+run-name: "Khoj 0: chaabi jaanch"
+# Checks the studio keys (Cloudflare, Sarvam, Gemini) without using the picture quota; never prints a key.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check keys
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python studio/check_keys.py
