@@ -39,6 +39,8 @@ def make_images(topic_dir, lines, log=print):
                 break
             except urllib.error.HTTPError as e:
                 msg = e.read()[:300].decode("utf-8", "replace")
+                if e.code in (401, 403) or '"code":10000' in msg.replace(" ", "") or "Authentication error" in msg:
+                    raise RuntimeError("Cloudflare token galat hai ya uski permission nahi (401). Sahayak → Khoj Studio → 🔑 Chaabiyan mein naya 'Workers AI' API token lagao.")
                 if e.code == 429 or "neurons" in msg or "limit" in msg.lower():
                     raise RuntimeError("Cloudflare daily free picture limit is used up. Run again tomorrow: finished pictures are kept.")
                 log(f"picture {n} error {e.code}: {msg}")

@@ -101,16 +101,42 @@ const Khoj = (() => {
         }
         const icon = r.status !== "completed" ? "⏳" : r.conclusion === "success" ? "✅" : r.conclusion === "cancelled" ? "⏹️" : "❌";
         const title = r.display_title && r.display_title !== r.name ? r.display_title : r.name;
-        return `<div class="list-item" style="display:block">${icon} <b>${esc(title)}</b> · ${ago(r.created_at)} pehle${step ? `<br><span class="muted">abhi: ${esc(step)}</span>` : ""}
+        return `<div class="list-item" style="display:block"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${icon} <b>${esc(title)}</b> · ${ago(r.created_at)} pehle</span><button class="btn" data-rdel="${r.id}" data-busy="${r.status !== "completed" ? 1 : 0}" title="Hatao" aria-label="Hatao">✖</button></div>${step ? `<br><span class="muted">abhi: ${esc(step)}</span>` : ""}
           ${r.conclusion === "failure" ? `<br><button class="btn" data-run="${esc(r.html_url)}">Kya galat hua? dekho</button>` : ""}</div>`;
       }));
       el.innerHTML = rows.join("");
       $$("[data-run]", el).forEach(b => b.onclick = () => openLink(b.dataset.run));
+      $$("[data-rdel]", el).forEach(b => b.onclick = () => removeRun(b.dataset.rdel, b.dataset.busy === "1"));
       const busy = list.some(r => r.status !== "completed");
       const was = el.dataset.busy === "1"; el.dataset.busy = busy ? "1" : "0";
       if (was && !busy) topics();
       if (busy) timer = setTimeout(runs, 15000);
     } catch (e) { el.textContent = "❌ " + e.message; }
+  }
+
+  // ✖ on a job: a finished one is deleted from the list; a running one is stopped first, then deleted.
+  function removeRun(id, busy) {
+    openSheet(`<h3>✖ ${busy ? "Ye kaam rok kar hatao?" : "Ye kaam list se hatao?"}</h3>
+      <p class="small">${busy ? "Chalta hua kaam rok diya jayega. Jo tasveerein ban chuki hain, wo save rehti hain." : "Sirf is list se hatega. Script aur videos (Mere vishay) par asar nahi."}</p>
+      <div class="row"><button class="btn primary" id="krd" style="background:#c62828;border-color:#c62828">✖ Haan, hatao</button><button class="btn" id="kx">Nahi</button></div>`, root => {
+      $("#kx", root).onclick = closeSheet;
+      $("#krd", root).onclick = async () => {
+        const b = $("#krd", root); b.disabled = true; b.textContent = busy ? "⏳ Rok rahe hain…" : "⏳ Hata rahe hain…";
+        try {
+          if (busy) {
+            try { await gh("POST", "/actions/runs/" + id + "/cancel"); } catch (e) { if (e.status !== 409) throw e; }
+            let done = false;
+            for (let i = 0; i < 20 && !done; i++) {
+              await new Promise(r => setTimeout(r, 3000));
+              done = (await gh("GET", "/actions/runs/" + id)).status === "completed";
+            }
+            if (!done) { closeSheet(); toast("Rok diya — thodi der baad ✖ dobara dabao", 5000); runs(); return; }
+          }
+          await gh("DELETE", "/actions/runs/" + id);
+          closeSheet(); toast("✅ Hata diya"); runs();
+        } catch (e) { closeSheet(); toast("❌ " + e.message, 5000); }
+      };
+    });
   }
 
   async function topics() {
