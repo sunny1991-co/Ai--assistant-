@@ -4,6 +4,12 @@
 बड़ी 3D सिनेमैटिक तस्वीर, खोजी (चलता, कूदता, बोलता, हमेशा तस्वीर की तरफ़ देखता), भाव (खुशी, हँसी, दुख, गुस्सा, हैरानी, शर्म),
 भारतीय आवाज़, म्यूज़िक, सबटाइटल, स्रोत, थंबनेल और YouTube टेक्स्ट।
 
+## 📱 Sahayak ऐप से (सबसे आसान)
+Sahayak → 🧰 Tools → **🎬 Khoj Studio**:
+1. एक बार GitHub token लगाइए (ऐप में तरीका लिखा है) और **🔑 चाबियाँ** भरकर "GitHub में रखो" दबाइए।
+2. **✍️ Naya vishay** → script बनती है → **📚 Mere vishay** में 📖 पढ़िए / ✏️ बदलिए।
+3. **🎬 Video banao** → 15-30 मिनट बाद **⬇️ Download** से Short, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट।
+
 ## एक बार की तैयारी: चाबियाँ (Secrets)
 GitHub पर यह repo → **Settings → Secrets and variables → Actions → New repository secret**:
 

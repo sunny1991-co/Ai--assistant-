@@ -80,7 +80,8 @@ def wrap(d, t, n, width):
 # ---------------- layouts ----------------
 LAYOUTS = {
     "long": dict(W=1280, H=720, PW=880, PH=520, PY=40, K=0.72, SUB=30, SUBW=860, BADGE=40, TAG=24, MOVE_EVERY=5),
-    "short": dict(W=1080, H=1920, PW=1000, PH=1000, PY=200, K=1.22, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
+    # Short: tall picture on one side, Khoji (medium) standing on the other side, both swap sides together
+    "short": dict(W=1080, H=1920, PW=680, PH=1380, PY=180, K=1.09, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
 }
 PRE = {"run": 1.35, "jump": 1.05, "walk": 1.9, "magic": 1.15, "pop": 1.25, "": 0.3}
 SWITCH = ("jump", "walk", "magic", "pop")
@@ -227,7 +228,8 @@ def panel(path, q):
     cw = 1600 / z; ch = cw * PH / PW
     if ch > 1600 / 1.02:
         ch = 1600 / 1.02; cw = ch * PW / PH
-    x0 = (1600 - cw) / 2 + 30 * math.sin(q * 2.1); y0 = (1600 - ch) / 2 - 40 * ease(q) + 20
+    amp = 30 if cw > 1200 else min(220, (1600 - cw) / 2 - 10)  # tall Short crop: pan more across the picture
+    x0 = (1600 - cw) / 2 + amp * math.sin(q * 2.1); y0 = (1600 - ch) / 2 - 40 * ease(q) + 20
     y0 = max(0, min(1600 - ch, y0)); x0 = max(0, min(1600 - cw, x0))
     return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((PW, PH), Image.BILINEAR)
 
@@ -266,7 +268,11 @@ def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
     G["dust"] = [(rnd.random(), rnd.random(), rnd.uniform(1, 2.6), rnd.uniform(.2, .7), rnd.random() * 6.28) for _ in range(60 if fmt == "long" else 90)]
     G["spk"] = [(rnd.uniform(0, 6.28), rnd.uniform(.5, 1.6), rnd.uniform(.6, 1.4)) for _ in range(36)]
     G["tears"] = [(rnd.random(), rnd.choice((0, 1))) for _ in range(12)]
-    G["LX"] = 20; G["RX"] = W - SZ - 20; G["GROUND"] = H - (12 if fmt == "long" else 40)
+    if fmt == "long":
+        G["LX"] = 20; G["RX"] = W - SZ - 20; G["GROUND"] = H - 12
+    else:
+        col = W - L["PW"] - 20  # free column beside the picture
+        G["LX"] = (col - SZ) // 2; G["RX"] = W - col + (col - SZ) // 2; G["GROUND"] = L["PY"] + L["PH"] + 40
 
 def seg_at(T):
     segs = G["segs"]; lo = 0
@@ -276,10 +282,8 @@ def seg_at(T):
     return segs[lo]
 
 def px_for(side):
-    L = G["L"]
-    if G["fmt"] == "short":
-        return (L["W"] - L["PW"]) // 2
-    return L["W"] - L["PW"] - 40 if side == "L" else 40
+    L = G["L"]; m = 40 if G["fmt"] == "long" else 20
+    return L["W"] - L["PW"] - m if side == "L" else m
 
 def viseme(f, mood, speaking):
     e = G["env"][f]
@@ -534,7 +538,7 @@ def frame(f):
         while max(tw(d, m, n) for m in misre) > PW - 120 and n > 20:
             n -= 2
         lh = int(n * 1.6); cw = max(tw(d, m, n) for m in misre) + 100; ch = lh * len(misre) + 70
-        cx = px + PW / 2 if G["fmt"] == "long" else W / 2; cy = PY + PH - ch - 30
+        cx = px + PW / 2; cy = PY + PH - ch - 30
         q = ease((T - sg["s"] + .2) / .4) * (1 - ease((T - sg["e"] - .4) / .4)); al = int(255 * q)
         d.rounded_rectangle((cx - cw / 2, cy, cx + cw / 2, cy + ch), 24, fill=(70, 12, 28, int(225 * q)), outline=(255, 205, 110, al), width=3)
         for dx_ in (-24, 0, 24):
@@ -553,7 +557,7 @@ def frame(f):
         if G["fmt"] == "long":
             cx = px + PW / 2; y0 = PY + PH + 14 + (0 if len(lines) > 1 else 22)
         else:
-            cx = W / 2; y0 = PY + PH + 30
+            cx = W / 2; y0 = G["GROUND"] + 28
         ww = max(tw(d, s, n) for s in lines)
         d.rounded_rectangle((cx - ww / 2 - 20, y0 - 4, cx + ww / 2 + 20, y0 + lh * len(lines) + 10), 16, fill=(0, 0, 0, 175))
         for j, s in enumerate(lines):
