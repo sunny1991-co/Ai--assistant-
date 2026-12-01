@@ -1,4 +1,5 @@
 name: "Khoj 1: script"
+run-name: "Khoj 1: ${{ inputs.topic }}"
 # Topic → AI writes the Short + long script (with sources) → studio/topics/<slug>/script.md, for the owner to read.
 on:
   workflow_dispatch:

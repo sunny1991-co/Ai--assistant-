@@ -1,0 +1,231 @@
+// 🎬 Khoj Studio: "खोज की दुनिया" videos with Khoji. The heavy work (AI script, pictures, voice, video)
+// runs on GitHub Actions in this repo (studio/); this screen starts it, shows the script, and gives the downloads.
+// Uses the owner's own GitHub token (kept only on this device).
+"use strict";
+const Khoj = (() => {
+  const R = "sunny1991-co/Ai--assistant-", API = "https://api.github.com/repos/" + R;
+  const tok = () => S.get("ghToken", "");
+  const KEYS = [
+    ["CF_ACCOUNT_ID", "Cloudflare Account ID (tasveerein)", "5f6b56446b2304e619ea2a79656f5d6a"],
+    ["CF_API_TOKEN", "Cloudflare API token (tasveerein)", ""],
+    ["SARVAM_API_KEY", "Sarvam API key (Khoji ki awaaz)", ""],
+    ["GEMINI_API_KEY", "Gemini key (script + asli sources) — zaroori nahi, par sabse achha", ""],
+  ];
+  const MOOD = { "सामान्य": "🙂", "खुश": "😄", "हँसी": "😂", "दुख": "😢", "गुस्सा": "😠", "हैरानी": "😲", "शर्म": "☺️" };
+  let timer = 0;
+
+  async function gh(method, path, body) {
+    const url = path.startsWith("http") ? path : API + path;
+    const headers = { Authorization: "Bearer " + tok(), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (body) headers["Content-Type"] = "application/json";
+    let status, text;
+    try {
+      const r = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+      status = r.status; text = await r.text();
+    } catch (e) {
+      if (!IS_APP) throw new Error("Internet / GitHub tak nahi pahunch paye");
+      const r = await nativeCall("http", method, url, JSON.stringify(headers), body ? JSON.stringify(body) : "");
+      status = r.status; text = r.text || "";
+    }
+    let j = null; try { j = text ? JSON.parse(text) : null; } catch (e) { /* not JSON */ }
+    if (status >= 400) {
+      const m = (j && j.message) || "HTTP " + status;
+      const e = new Error(status === 401 ? "GitHub token galat ya purana hai — naya token lagao" : status === 403 ? "Token ko is kaam ki permission nahi (" + m + ")" : status === 404 ? "Nahi mila (" + m + ")" : m);
+      e.status = status; throw e;
+    }
+    return j;
+  }
+  const b64dec = s => decodeURIComponent(escape(atob(String(s).replace(/\s/g, ""))));
+  const b64enc = s => btoa(unescape(encodeURIComponent(s)));
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? "abhi" : m < 60 ? m + " min" : Math.round(m / 60) + " ghante"; };
+
+  function render() {
+    clearTimeout(timer);
+    const has = !!tok();
+    $("#view").innerHTML = `<div class="wrap"><h2 style="margin:6px 0">🎬 Khoj Studio</h2>
+      <p class="muted small">Vishay likho → AI script (Short + 6-7 min) → padho/badlo → video. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
+      <div class="card"><h3>🔗 GitHub se jodna ${has ? "✅" : "(ek baar)"}</h3>
+        ${has ? "" : `<ol class="small">
+          <li>Neeche button se GitHub kholo (login) → <b>Generate new token</b>.</li>
+          <li>Naam: <b>Sahayak Khoj</b> · Expiration: <b>Custom → 1 saal</b>.</li>
+          <li>Repository access: <b>Only select repositories → Ai--assistant-</b>.</li>
+          <li>Permissions → Repository: <b>Actions</b>, <b>Contents</b>, <b>Secrets</b> — teeno <b>Read and write</b>.</li>
+          <li><b>Generate token</b> → copy → neeche paste.</li></ol>
+          <button class="btn" id="kgo">🌐 GitHub token page kholo</button>`}
+        <label class="field">GitHub token<input id="ktok" type="password" autocomplete="off" placeholder="${has ? "✅ laga hua (badalna ho to naya paste karo)" : "github_pat_…"}"></label>
+        <button class="btn primary" id="ksave">💾 Save + check</button> <span id="kmsg" class="small"></span>
+        <p class="muted small">Token sirf is phone mein rehta hai. Kisi ko mat bhejna.</p></div>
+      <div id="kbody">${has ? '<p class="muted">⏳ Load ho raha hai…</p>' : ""}</div></div>`;
+    const g = $("#kgo"); if (g) g.onclick = () => openLink("https://github.com/settings/personal-access-tokens/new");
+    $("#ksave").onclick = async () => {
+      const t = $("#ktok").value.trim();
+      if (t) S.set("ghToken", t);
+      if (!tok()) { toast("Token paste karo"); return; }
+      $("#kmsg").textContent = "⏳ Check…";
+      try { await gh("GET", ""); render(); toast("✅ GitHub juda"); } catch (e) { $("#kmsg").textContent = "❌ " + e.message; }
+    };
+    if (has) body();
+  }
+
+  async function body() {
+    const box = $("#kbody"); if (!box) return;
+    box.innerHTML = `
+      <div class="card"><h3>✍️ Naya vishay</h3>
+        <label class="field">Vishay<input id="ktopic" placeholder="Jaise: samudra ke neeche internet cable kaise kaam karti hai"></label>
+        <button class="btn primary" id="kscript">✍️ Script banao</button>
+        <p class="muted small">1-3 min mein script "Mere vishay" mein aa jayegi. Pehle padho, phir video banao.</p></div>
+      <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
+      <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
+      <div class="card"><h3>🔑 Chaabiyan (GitHub mein, ek baar)</h3><div id="kkeys" class="small">⏳…</div></div>`;
+    $("#kscript").onclick = async () => {
+      const t = $("#ktopic").value.trim(); if (!t) { toast("Vishay likho"); return; }
+      try {
+        await gh("POST", "/actions/workflows/khoj-script.yml/dispatches", { ref: "main", inputs: { topic: t } });
+        $("#ktopic").value = ""; toast("✍️ Script ban rahi hai…"); setTimeout(runs, 4000);
+      } catch (e) { toast("❌ " + e.message, 5000); }
+    };
+    runs(); topics(); keys();
+  }
+
+  async function runs() {
+    clearTimeout(timer);
+    const el = $("#kruns"); if (!el) return;
+    try {
+      const j = await gh("GET", "/actions/runs?per_page=12");
+      const list = (j.workflow_runs || []).filter(r => /^Khoj/.test(r.name || "")).slice(0, 6);
+      if (!list.length) { el.innerHTML = '<span class="muted">Abhi kuch nahi chal raha.</span>'; return; }
+      const rows = await Promise.all(list.map(async r => {
+        let step = "";
+        if (r.status !== "completed") {
+          try { const jb = await gh("GET", "/actions/runs/" + r.id + "/jobs"); const st = ((jb.jobs || [])[0] || {}).steps || []; const cur = st.find(s => s.status === "in_progress"); step = cur ? cur.name : ""; } catch (e) { /* ignore */ }
+        }
+        const icon = r.status !== "completed" ? "⏳" : r.conclusion === "success" ? "✅" : r.conclusion === "cancelled" ? "⏹️" : "❌";
+        const title = r.display_title && r.display_title !== r.name ? r.display_title : r.name;
+        return `<div class="list-item" style="display:block">${icon} <b>${esc(title)}</b> · ${ago(r.created_at)} pehle${step ? `<br><span class="muted">abhi: ${esc(step)}</span>` : ""}
+          ${r.conclusion === "failure" ? `<br><button class="btn" data-run="${esc(r.html_url)}">Kya galat hua? dekho</button>` : ""}</div>`;
+      }));
+      el.innerHTML = rows.join("");
+      $$("[data-run]", el).forEach(b => b.onclick = () => openLink(b.dataset.run));
+      const busy = list.some(r => r.status !== "completed");
+      const was = el.dataset.busy === "1"; el.dataset.busy = busy ? "1" : "0";
+      if (was && !busy) topics();
+      if (busy) timer = setTimeout(runs, 15000);
+    } catch (e) { el.textContent = "❌ " + e.message; }
+  }
+
+  async function topics() {
+    const el = $("#ktopics"); if (!el) return;
+    try {
+      const j = await gh("GET", "/contents/studio/topics?ref=main");
+      const dirs = (j || []).filter(x => x.type === "dir").map(x => x.name).reverse();
+      if (!dirs.length) { el.innerHTML = '<span class="muted">Abhi koi vishay nahi.</span>'; return; }
+      el.innerHTML = dirs.map(d => `<div class="list-item" style="display:block"><b>${esc(d)}</b><div class="row" style="margin-top:6px">
+        <button class="btn" data-a="read" data-s="${esc(d)}">📖 Script</button>
+        <button class="btn" data-a="edit" data-s="${esc(d)}">✏️ Badlo</button>
+        <button class="btn primary" data-a="make" data-s="${esc(d)}">🎬 Video banao</button>
+        <button class="btn" data-a="get" data-s="${esc(d)}">⬇️ Download</button></div>
+        <div class="kout row" style="margin-top:6px" data-o="${esc(d)}"></div></div>`).join("");
+      $$("[data-a]", el).forEach(b => b.onclick = () => act(b.dataset.a, b.dataset.s));
+    } catch (e) { el.textContent = e.status === 404 ? "Abhi koi vishay nahi." : "❌ " + e.message; }
+  }
+
+  async function getScript(slug) {
+    const f = await gh("GET", "/contents/studio/topics/" + encodeURIComponent(slug) + "/script.md?ref=main");
+    return { text: b64dec(f.content), sha: f.sha };
+  }
+
+  function pretty(md) {
+    let html = "", block = null, sec = "";
+    const flush = () => { if (block) { html += `<div class="list-item" style="display:block">${block.join("<br>")}</div>`; block = null; } };
+    for (const raw of md.split("\n")) {
+      const l = raw.trim(); if (!l) continue;
+      if (l.startsWith("### ")) { flush(); block = [`<b>${esc(sec)} ${esc(l.slice(4))}</b>`]; continue; }
+      if (l.startsWith("## ")) { flush(); sec = /SHORT/.test(l) ? "Short" : /LONG/.test(l) ? "Lambi" : ""; html += `<h3>${esc(l.slice(3))}</h3>`; continue; }
+      if (l.startsWith("# ")) { html += `<h3>${esc(l.slice(2))}</h3>`; continue; }
+      const m = l.match(/^([^\s:]+)\s*:\s*(.*)$/);
+      if (block && m) {
+        const [, k, v] = m;
+        if (k === "भाव") block[0] += " " + (MOOD[v] || "") + " <span class='muted'>" + esc(v) + "</span>";
+        else if (k === "अंदाज़") block[0] += ` <span class="chip">${v === "शायरी" ? "🌹 शायरी" : "🎬 फ़िल्मी"}</span>`;
+        else if (k === "बोल") block.push(esc(v).replace(/ \/ /g, "<br>"));
+        else if (k === "चित्र") block.push(`<span class="muted">🖼 ${esc(v)}</span>`);
+        else if (k === "बैज") block.push(`🏷 <b>${esc(v)}</b>`);
+        else if (k === "कदम") block[0] += ` <span class="chip">${esc(v)}</span>`;
+        continue;
+      }
+      if (!block) html += `<p>${esc(l)}</p>`;
+    }
+    flush();
+    return html;
+  }
+
+  async function act(a, slug) {
+    const out = $(`.kout[data-o="${slug}"]`);
+    try {
+      if (a === "read") {
+        const { text } = await getScript(slug);
+        openSheet(`<h3>📖 ${esc(slug)}</h3><div class="small">${pretty(text)}</div>
+          <div class="row"><button class="btn" id="kx">Band karo</button></div>`, root => { $("#kx", root).onclick = closeSheet; });
+      } else if (a === "edit") {
+        const sc = await getScript(slug);
+        openSheet(`<h3>✏️ ${esc(slug)}</h3>
+          <p class="muted small">Sirf <b>बोल:</b> (kya bolega), <b>भाव:</b>, <b>अंदाज़:</b>, <b>चित्र:</b>, <b>बैज:</b> badlo. Line hatani ho to poora "### n" block hatao.</p>
+          <textarea id="ked" rows="18" style="width:100%;font-size:14px">${esc(sc.text)}</textarea>
+          <div class="row"><button class="btn primary" id="ksv">💾 Save</button><button class="btn" id="kx">Band karo</button></div>`, root => {
+          $("#kx", root).onclick = closeSheet;
+          $("#ksv", root).onclick = async () => {
+            try {
+              await gh("PUT", "/contents/studio/topics/" + encodeURIComponent(slug) + "/script.md", { message: "Khoj script edit (Sahayak): " + slug, content: b64enc($("#ked", root).value), sha: sc.sha, branch: "main" });
+              closeSheet(); toast("✅ Script save ho gayi");
+            } catch (e) { toast("❌ " + e.message, 5000); }
+          };
+        });
+      } else if (a === "make") {
+        openSheet(`<h3>🎬 Video banao: ${esc(slug)}</h3>
+          <label class="field">Kaun-si<select id="kw"><option value="both">Dono (Short + lambi)</option><option value="short">Sirf Short</option><option value="long">Sirf lambi</option></select></label>
+          <p class="muted small">15-30 min lagenge. Tasveerein roz ki muft seema tak banti hain; seema khatam ho to bani tasveerein save rehti hain — agle din dobara dabao.</p>
+          <div class="row"><button class="btn primary" id="kgo2">🎬 Shuru</button><button class="btn" id="kx">Band karo</button></div>`, root => {
+          $("#kx", root).onclick = closeSheet;
+          $("#kgo2", root).onclick = async () => {
+            try {
+              await gh("POST", "/actions/workflows/khoj-video.yml/dispatches", { ref: "main", inputs: { slug, which: $("#kw", root).value } });
+              closeSheet(); toast("🎬 Video ban rahi hai… (15-30 min)"); setTimeout(runs, 4000);
+            } catch (e) { toast("❌ " + e.message, 5000); }
+          };
+        });
+      } else if (a === "get") {
+        out.innerHTML = "⏳…";
+        try {
+          const rel = await gh("GET", "/releases/tags/khoj-" + encodeURIComponent(slug));
+          const as = (rel.assets || []).sort((x, y) => x.name.localeCompare(y.name));
+          const label = n => ({ "short.mp4": "📱 Short", "long.mp4": "🎞️ Lambi video", "thumbnail.jpg": "🖼 Thumbnail", "youtube.txt": "📝 YouTube text" })[n] || n;
+          out.innerHTML = as.length ? as.map(x => `<button class="btn" data-u="${esc(x.browser_download_url)}">${label(x.name)} <span class="muted">(${Math.max(1, Math.round(x.size / 1e6))} MB)</span></button>`).join(" ") : "Abhi file nahi.";
+          $$("[data-u]", out).forEach(b => b.onclick = () => openLink(b.dataset.u));
+        } catch (e) { out.textContent = e.status === 404 ? "Abhi video nahi bani — pehle 🎬 Video banao." : "❌ " + e.message; }
+      }
+    } catch (e) { toast("❌ " + e.message, 5000); }
+  }
+
+  async function keys() {
+    const el = $("#kkeys"); if (!el) return;
+    let have = [];
+    try { have = ((await gh("GET", "/actions/secrets")).secrets || []).map(s => s.name); }
+    catch (e) { el.innerHTML = `❌ ${esc(e.message)}<br><span class="muted">Token mein "Secrets: Read and write" chahiye.</span>`; return; }
+    el.innerHTML = KEYS.map(([n, d, def]) => `<label class="field">${have.includes(n) ? "✅" : "⬜"} ${esc(d)}
+        <input data-k="${n}" type="${def ? "text" : "password"}" autocomplete="off" value="${have.includes(n) ? "" : esc(def)}" placeholder="${have.includes(n) ? "laga hua — badalna ho to naya paste karo" : "paste karo"}"></label>`).join("") +
+      `${S.get("key", "") ? '<button class="btn" id="kgem">✨ App wali Gemini key use karo</button> ' : ""}<button class="btn primary" id="kks">💾 Chaabiyan GitHub mein rakho</button>
+       <p class="muted small">Chaabiyan GitHub mein band (encrypted) rakhi jaati hain; dobara dikhti nahi. Cloudflare token: dash.cloudflare.com → My Profile → API Tokens. Sarvam: dashboard.sarvam.ai → API Keys.</p>`;
+    const gb = $("#kgem"); if (gb) gb.onclick = () => { $('[data-k="GEMINI_API_KEY"]').value = S.get("key", ""); toast("Gemini key bhar di — ab 💾 dabao"); };
+    $("#kks").onclick = async () => {
+      const todo = $$("[data-k]", el).map(i => [i.dataset.k, i.value.trim()]).filter(x => x[1]);
+      if (!todo.length) { toast("Koi chaabi nahi bhari"); return; }
+      try {
+        const pk = await gh("GET", "/actions/secrets/public-key");
+        for (const [n, v] of todo) await gh("PUT", "/actions/secrets/" + n, { encrypted_value: sealBox(pk.key, v), key_id: pk.key_id });
+        toast("✅ " + todo.length + " chaabi GitHub mein rakh di"); keys();
+      } catch (e) { toast("❌ " + e.message, 5000); }
+    };
+  }
+
+  return { render };
+})();

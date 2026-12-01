@@ -1,4 +1,5 @@
 name: "Khoj 2: video"
+run-name: "Khoj 2: ${{ inputs.slug }} (${{ inputs.which }})"
 # script.md (approved by the owner) → pictures + Khoji's voice → short.mp4 + long.mp4 + thumbnail + YouTube text,
 # published on the release page "khoj-<slug>" for download on the phone.
 on:
