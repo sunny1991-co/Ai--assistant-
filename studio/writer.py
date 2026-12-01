@@ -36,38 +36,102 @@ Reply with ONLY a JSON object (no markdown) in this form:
  "long": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}]}}"""
 
 
+class ApiError(RuntimeError):
+    def __init__(self, msg, code):
+        super().__init__(msg); self.code = code
+
+
 def _post(url, body, headers, timeout=300):
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
     try:
         return json.load(urllib.request.urlopen(req, timeout=timeout))
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{url.split('/')[2]} error {e.code}: {e.read()[:400].decode('utf-8', 'replace')}")
+        raise ApiError(f"{url.split('/')[2]} error {e.code}: {e.read()[:400].decode('utf-8', 'replace')}", e.code)
+
+
+def _get(url, timeout=60):
+    return json.load(urllib.request.urlopen(url, timeout=timeout))
 
 
 def _json_from(text):
+    """Find the script JSON in the answer, even with extra text or several JSON blocks around it."""
     text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
-    a, b = text.find("{"), text.rfind("}")
-    if a < 0 or b < a:
-        raise RuntimeError("AI did not return a script (no JSON). Try again.")
-    raw = text[a:b + 1]
+    text = re.sub(r"```(?:json)?", "", text)
+    dec, best = json.JSONDecoder(), None
+    for variant in (text, re.sub(r",\s*([}\]])", r"\1", text)):
+        for m in re.finditer(r"\{", variant):
+            try:
+                obj, _ = dec.raw_decode(variant, m.start())
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict) and ("long" in obj or "short" in obj):
+                size = len(obj.get("long") or []) + len(obj.get("short") or [])
+                if best is None or size > best[0]:
+                    best = (size, obj)
+        if best:
+            return best[1]
+    raise RuntimeError("AI ne script poori nahi likhi (JSON nahi mila). Dobara chalaiye.")
+
+
+GEM = "https://generativelanguage.googleapis.com/v1beta/models"
+BAD_MODEL = re.compile(r"(preview|exp|tts|image|live|audio|embed|robotic|thinking|computer|vision|native|learnlm|-\d{3}$)", re.I)
+
+
+def order_models(names):
+    """Same choice as the Sahayak app (web/js/gemini.js): newest gemini-N-flash first, then flash-latest, then lite."""
+    ver = lambda n: float(re.match(r"gemini-(\d+(?:\.\d+)?)", n).group(1))
+    ok = [n for n in names if not BAD_MODEL.search(n)]
+    flash = sorted([n for n in ok if re.fullmatch(r"gemini-[\d.]+-flash", n)], key=ver, reverse=True)
+    lite = sorted([n for n in ok if re.fullmatch(r"gemini-[\d.]+-flash-lite", n)], key=ver, reverse=True)
+    latest = [n for n in ("gemini-flash-latest",) if n in names]
+    return flash + latest + lite
+
+
+def gemini_models(key):
+    names, page = [], ""
     try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        return json.loads(re.sub(r",\s*([}\]])", r"\1", raw))  # trailing commas
+        for _ in range(10):
+            r = _get(f"{GEM}?pageSize=1000&key={key}" + (f"&pageToken={page}" if page else ""))
+            names += [m["name"].split("/", 1)[-1] for m in r.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+            page = r.get("nextPageToken")
+            if not page:
+                break
+    except Exception as e:
+        print("Gemini model list failed:", type(e).__name__)
+    return order_models(names) or ["gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash"]
 
 
 def gemini(prompt, key):
-    d = _post(f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}",
-              {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
-               "generationConfig": {"temperature": 0.8, "maxOutputTokens": 32000}}, {})
-    c = (d.get("candidates") or [{}])[0]
-    text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
-    found = []
-    for ch in (c.get("groundingMetadata") or {}).get("groundingChunks", []):
-        w = ch.get("web") or {}
-        if w.get("uri"):
-            found.append({"name": w.get("title", "web"), "url": w["uri"]})
-    return text, found
+    """Try the available models; Google Search grounding first (real sources), without it if it is refused."""
+    last = None
+    for model in gemini_models(key)[:6]:
+        for search in (True, False):
+            body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.8, "maxOutputTokens": 32000}}
+            if search:
+                body["tools"] = [{"google_search": {}}]
+            try:
+                d = _post(f"{GEM}/{model}:generateContent?key={key}", body, {})
+            except ApiError as e:
+                last = e
+                print(f"Gemini {model}{' + search' if search else ''}: {e.code}")
+                if e.code in (404,):
+                    break  # model gone: next model
+                if search and e.code in (400, 429, 403):
+                    continue  # try the same model without search
+                break
+            c = (d.get("candidates") or [{}])[0]
+            text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
+            if not text.strip():
+                last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+                continue
+            found = []
+            for ch in (c.get("groundingMetadata") or {}).get("groundingChunks", []):
+                w = ch.get("web") or {}
+                if w.get("uri"):
+                    found.append({"name": w.get("title", "web"), "url": w["uri"]})
+            return text, found, f"Gemini {model}" + (" + Google Search" if search else "")
+    raise RuntimeError(f"Gemini nahi chala: {last}")
 
 
 def sarvam(prompt, key):
@@ -99,13 +163,18 @@ def _norm_lines(lines):
 def write(topic):
     prompt = RULES.format(topic=topic)
     gk, sk = os.environ.get("GEMINI_API_KEY"), os.environ.get("SARVAM_API_KEY")
+    text = None
     if gk:
-        text, found = gemini(prompt, gk)
-        who = "Gemini + Google Search"
-    elif sk:
+        try:
+            text, found, who = gemini(prompt, gk)
+        except Exception as e:
+            if not sk:
+                raise
+            print("Gemini failed, using Sarvam:", e)
+    if text is None and sk:
         text, found = sarvam(prompt, sk)
-        who = "Sarvam"
-    else:
+        who = "Sarvam" + (" (Gemini nahi chala → Sarvam)" if gk else "")
+    elif text is None:
         raise RuntimeError("No AI key: add GEMINI_API_KEY (best) or SARVAM_API_KEY in GitHub → Settings → Secrets → Actions.")
     s = _json_from(text)
     s["short"], s["long"] = _norm_lines(s.get("short")), _norm_lines(s.get("long"))
