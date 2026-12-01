@@ -119,7 +119,7 @@ const Khoj = (() => {
       const j = await gh("GET", "/contents/studio/topics?ref=main");
       const dirs = (j || []).filter(x => x.type === "dir").map(x => x.name).reverse();
       if (!dirs.length) { el.innerHTML = '<span class="muted">Abhi koi vishay nahi.</span>'; return; }
-      el.innerHTML = dirs.map(d => `<div class="list-item" style="display:block"><b>${esc(d)}</b><div class="row" style="margin-top:6px">
+      el.innerHTML = dirs.map(d => `<div class="list-item" style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(d)}</b><button class="btn" data-a="del" data-s="${esc(d)}" title="Hatao" aria-label="Hatao">✖</button></div><div class="row" style="margin-top:6px">
         <button class="btn" data-a="read" data-s="${esc(d)}">📖 Script</button>
         <button class="btn" data-a="edit" data-s="${esc(d)}">✏️ Badlo</button>
         <button class="btn primary" data-a="make" data-s="${esc(d)}">🎬 Video banao</button>
@@ -193,6 +193,17 @@ const Khoj = (() => {
             } catch (e) { toast("❌ " + e.message, 5000); }
           };
         });
+      } else if (a === "del") {
+        openSheet(`<h3>✖ Vishay hatao: ${esc(slug)}</h3>
+          <p class="small">Is vishay ki <b>script, tasveerein aur bani hui videos</b> GitHub se hat jayengi. Ye wapas nahi aayega.</p>
+          <div class="row"><button class="btn primary" id="kdel" style="background:#c62828;border-color:#c62828">✖ Haan, hatao</button><button class="btn" id="kx">Nahi</button></div>`, root => {
+          $("#kx", root).onclick = closeSheet;
+          $("#kdel", root).onclick = async () => {
+            $("#kdel", root).disabled = true; $("#kdel", root).textContent = "⏳ Hata rahe hain…";
+            try { await removeTopic(slug); closeSheet(); toast("✅ Hata diya: " + slug); topics(); }
+            catch (e) { closeSheet(); toast("❌ " + e.message, 5000); }
+          };
+        });
       } else if (a === "get") {
         out.innerHTML = "⏳…";
         try {
@@ -204,6 +215,23 @@ const Khoj = (() => {
         } catch (e) { out.textContent = e.status === 404 ? "Abhi video nahi bani — pehle 🎬 Video banao." : "❌ " + e.message; }
       }
     } catch (e) { toast("❌ " + e.message, 5000); }
+  }
+
+  // Delete a topic folder in ONE commit (git trees API: sha null = delete), plus its release and tag.
+  async function removeTopic(slug) {
+    const ref = await gh("GET", "/git/ref/heads/main"), head = ref.object.sha;
+    const commit = await gh("GET", "/git/commits/" + head);
+    const tree = await gh("GET", "/git/trees/" + commit.tree.sha + "?recursive=1");
+    if (tree.truncated) throw new Error("Repo bahut bada hai — GitHub par folder hatao");
+    const pre = "studio/topics/" + slug + "/";
+    const files = (tree.tree || []).filter(x => x.type === "blob" && x.path.startsWith(pre));
+    if (files.length) {
+      const nt = await gh("POST", "/git/trees", { base_tree: commit.tree.sha, tree: files.map(x => ({ path: x.path, mode: x.mode, type: "blob", sha: null })) });
+      const nc = await gh("POST", "/git/commits", { message: "Khoj: remove topic " + slug + " (Sahayak)", tree: nt.sha, parents: [head] });
+      await gh("PATCH", "/git/refs/heads/main", { sha: nc.sha });
+    }
+    try { const rel = await gh("GET", "/releases/tags/khoj-" + encodeURIComponent(slug)); await gh("DELETE", "/releases/" + rel.id); } catch (e) { if (e.status !== 404) throw e; }
+    try { await gh("DELETE", "/git/refs/tags/khoj-" + encodeURIComponent(slug)); } catch (e) { if (e.status !== 404 && e.status !== 422) throw e; }
   }
 
   async function keys() {
