@@ -6,7 +6,7 @@ RULES = """You write scripts for a Hindi YouTube channel "खोज की द�
 Topic: {topic}
 
 Write TWO scripts on this topic:
-- "short": a punchy YouTube Short of 50-55 seconds: 9 to 12 lines, about 120-140 Hindi words in total.
+- "short": choose the duration to suit the answer. For one visible clue aim for 25-35 seconds (5-7 lines, about 50-65 spoken Hindi words). For a process needing multiple steps aim for 45-55 seconds (8-11 lines, about 85-105 words).
 - "long": the full story of 6-7 minutes: 60 to 70 lines, about 1050-1250 Hindi words in total. Slow, clear, lots of interesting information, step by step.
 
 Hard rules:
@@ -26,9 +26,11 @@ Hard rules:
 11. Accuracy over drama: never use absolute words (सारा, हमेशा, कभी नहीं, सबसे, हर) unless strictly true — prefer "ज़्यादातर", "लगभग", "माना जाता है". Never invent details of a story (who, what tool, how) that the sources do not say. A warning takes at most 3 lines in a row; no more than 3 lines in a row with the same strong mood.
 12. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
 
+Choose thumbnail_scene as the one-based LONG scene number that most clearly illustrates the title. Prefer an early scene when equally clear.
+
 Reply with ONLY a JSON object (no markdown) in this form:
 {{"slug": "english-kebab-case-short-name", "topic": "Hindi topic title", "title": "YouTube title in Hindi (max 70 chars)",
- "short_title": "Hindi title for the specific clue answered in the Short (max 65 chars)", "thumbnail_text": "2-5 Hindi words highlighting the pictured clue, complementary to the long title",
+ "short_title": "Hindi title for the specific clue answered in the Short (max 65 chars)", "thumbnail_scene": 1, "thumbnail_text": "2-5 Hindi words highlighting the pictured clue, complementary to the long title",
  "description": "2-3 line Hindi YouTube description", "tags": ["8-12 tags, Hindi and English"],
  "sources": [{{"name": "source name", "url": "https://..."}}],
  "short": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}],
@@ -169,7 +171,7 @@ Check:
 4. "style" filmy / shayari: keep them (short: 1, long: 2 filmy + 2 shayari), original (no copied film lines, no actor or film names), shayari as "line one / line two" with rhyme. Read the lines aloud: replace generic boasts, forced rhymes and tongue-twisters with a visible detail and a clear payoff. Keep the em dash before a filmy reveal and the slash between the two verses.
 5. Check that both openings start with visible evidence or a topic-specific question. The Short answers its own question and points to a different question covered by the long. Remove greetings, unsupported teasers and repetition. Check that each title and the thumbnail phrase match what viewers actually see.
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
-6. Keep the length: short 9-12 lines, long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
+6. Keep the length: preserve the chosen Short length (5-7 or 8-11 lines), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
 Return ONLY the corrected JSON in exactly the same form as the draft, plus "notes": a list of short Hindi notes, one per change you made (what was wrong → what you changed). If nothing was wrong, "notes": [].
 
@@ -183,7 +185,7 @@ def _ok_script(x):
 
 def review(s, gk, sk):
     """Second AI pass: fact-check and fix the draft, so the owner gets a checked script."""
-    draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "short_title", "thumbnail_text", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
+    draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "short_title", "thumbnail_scene", "thumbnail_text", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
     prompt = REVIEW.format(draft=draft)
     r, errs = None, []
     for name in (["gemini"] if gk else []) + (["sarvam"] if sk else []):
@@ -202,7 +204,7 @@ def review(s, gk, sk):
         s["notes"] = [f"⚠ AI जाँच नहीं हो पाई ({'; '.join(errs)}) — स्क्रिप्ट बिना जाँच की है, ध्यान से पढ़ें।"]
         return s
     s["short"], s["long"] = _norm_lines(r.get("short")), _norm_lines(r.get("long"))
-    for k in ("title", "short_title", "thumbnail_text", "description", "tags"):
+    for k in ("title", "short_title", "thumbnail_scene", "thumbnail_text", "description", "tags"):
         if r.get(k):
             s[k] = r[k]
     srcs = [x for x in r.get("sources", []) if isinstance(x, dict) and x.get("url")] or s["sources"]

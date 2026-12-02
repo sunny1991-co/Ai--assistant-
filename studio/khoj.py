@@ -71,7 +71,9 @@ def cmd_make(slug, which="both"):
         log(f"{fmt}: done {total:.0f} s → {dst}")
     # Use a picture from a format rendered in this run.
     src = s[fmts[-1]]
-    pick = next((l for l in src if l["mood"] == "wow"), src[0])
+    scene = str(s.get("thumbnail_scene", "")).strip()
+    index = int(scene) - 1 if scene.isdecimal() and len(scene) <= 4 else -1
+    pick = src[index] if "long" in fmts and 0 <= index < len(src) else src[0]
     render.thumbnail(media.image_file(d, pick["image"]), s.get("thumbnail_text") or s["title"] or s["topic"], os.path.join(out, "thumbnail.jpg"), CACHE)
     srcs = "\n".join(f"• {x['name']} {x['url']}".strip() for x in s["sources"])
     short_title = s.get("short_title") or s["title"] or s["topic"]

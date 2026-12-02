@@ -72,6 +72,7 @@ const Khoj = (() => {
     box.innerHTML = `
       <div class="card"><h3>✍️ Naya vishay</h3>
         <label class="field">Vishay<input id="ktopic" placeholder="Jaise: samudra ke neeche internet cable kaise kaam karti hai"></label>
+        <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
         <button class="btn primary" id="kscript">✍️ Script banao</button>
         <p class="muted small">1-3 min mein script "Mere vishay" mein aa jayegi. Pehle padho, phir video banao.</p></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>

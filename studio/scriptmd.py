@@ -85,6 +85,8 @@ def parse(md):
                 s["title"] = v
             elif k == "शॉर्ट-शीर्षक":
                 s["short_title"] = v
+            elif k == "मुखचित्र-दृश्य":
+                s["thumbnail_scene"] = v
             elif k == "थंबनेल":
                 s["thumbnail_text"] = v
             elif k == "विवरण":
@@ -103,14 +105,14 @@ def parse(md):
 
 def dump(s):
     out = [f"# {s.get('topic', '')}", f"शीर्षक: {s.get('title', '')}", f"विवरण: {s.get('description', '')}", f"टैग: {', '.join(s.get('tags', []))}", "", "## स्रोत"]
-    for key, label in (("short_title", "शॉर्ट-शीर्षक"), ("thumbnail_text", "थंबनेल")):
+    for key, label in (("short_title", "शॉर्ट-शीर्षक"), ("thumbnail_text", "थंबनेल"), ("thumbnail_scene", "मुखचित्र-दृश्य")):
         if s.get(key):
             out.insert(-2, f"{label}: {s[key]}")
     for src in s.get("sources", []):
         out.append(f"- {src.get('name', '')} — {src.get('url', '')}".rstrip(" —"))
     if s.get("notes"):
         out += ["", "## जाँच (AI ने क्या सुधारा)"] + [f"- {' '.join(str(n).split())}" for n in s["notes"]]
-    for sec, head in (("short", "## SHORT (50-55 सेकंड)"), ("long", "## LONG (6-7 मिनट)")):
+    for sec, head in (("short", "## SHORT"), ("long", "## LONG (6-7 मिनट)")):
         out += ["", head]
         prev = None
         for i, l in enumerate(s.get(sec, []), 1):
