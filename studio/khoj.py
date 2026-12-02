@@ -69,8 +69,8 @@ def cmd_make(slug, which="both"):
         dst = os.path.join(out, f"{fmt}.mp4")
         total, _ = render.render(fmt, lines, vf, imgs, dst, CACHE, s["sources"] if fmt == "long" else [], s["title"], log)
         log(f"{fmt}: done {total:.0f} s → {dst}")
-    # thumbnail from the first "wow" picture of the long video (or the first picture)
-    src = s["long"] or s["short"]
+    # Use a picture from a format rendered in this run.
+    src = s[fmts[-1]]
     pick = next((l for l in src if l["mood"] == "wow"), src[0])
     render.thumbnail(media.image_file(d, pick["image"]), s["title"] or s["topic"], os.path.join(out, "thumbnail.jpg"), CACHE)
     srcs = "\n".join(f"• {x['name']} {x['url']}".strip() for x in s["sources"])
