@@ -44,6 +44,7 @@ const Khoj = (() => {
     const has = !!tok();
     $("#view").innerHTML = `<div class="wrap"><h2 style="margin:6px 0">🎬 Khoj Studio</h2>
       <p class="muted small">Kheti, business, khaana, itihaas ya rozmarra ki koi khoj likho. Script ki jaanch ke baad Short aur lambi video apne aap banengi. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
+      <div id="freeAarti" class="card"></div>
       <div class="card"><h3>🔗 GitHub se jodna ${has ? "✅" : "(ek baar)"}</h3>
         ${has ? "" : `<ol class="small">
           <li>Neeche button se GitHub kholo (login) → <b>Generate new token</b>.</li>
@@ -56,6 +57,7 @@ const Khoj = (() => {
         <button class="btn primary" id="ksave">💾 Save + check</button> <span id="kmsg" class="small"></span>
         <p class="muted small">Token sirf is phone mein rehta hai. Kisi ko mat bhejna.</p></div>
       <div id="kbody">${has ? '<p class="muted">⏳ Load ho raha hai…</p>' : ""}</div></div>`;
+    FreeAarti.mount($("#freeAarti"));
     const g = $("#kgo"); if (g) g.onclick = () => openLink("https://github.com/settings/personal-access-tokens/new");
     $("#ksave").onclick = async () => {
       const t = $("#ktok").value.trim();
@@ -75,7 +77,7 @@ const Khoj = (() => {
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
         <button class="btn primary" id="kscript">🎬 Dono video banao</button>
         <p class="muted small">Script save hote hi dono videos apne aap banengi.</p></div>
-      <div class="card"><h3>🪔 Poori aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>
+      <div class="card"><h3>🪔 Paid AI aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
       <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
       <div class="card"><h3>🔑 Chaabiyan (GitHub mein, ek baar)</h3><div id="kkeys" class="small">⏳…</div></div>`;
