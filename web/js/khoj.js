@@ -75,9 +75,21 @@ const Khoj = (() => {
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
         <button class="btn primary" id="kscript">🎬 Dono video banao</button>
         <p class="muted small">Script save hote hi dono videos apne aap banengi.</p></div>
+      <div class="card"><h3>🪔 Poori aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
       <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
       <div class="card"><h3>🔑 Chaabiyan (GitHub mein, ek baar)</h3><div id="kkeys" class="small">⏳…</div></div>`;
+    $("#kaarti").onclick = async e => {
+      const button = e.currentTarget;
+      const deity = $("#kdeity").value.trim();
+      if (!deity) { toast("Devta ka naam likho"); return; }
+      button.disabled = true;
+      try {
+        await gh("POST", "/actions/workflows/khoj-aarti.yml/dispatches", { ref: "main", inputs: { deity } });
+        $("#kdeity").value = ""; toast("🪔 Aarti ban rahi hai…"); setTimeout(runs, 4000);
+      } catch (err) { toast("❌ " + err.message, 5000); }
+      finally { button.disabled = false; }
+    };
     $("#kscript").onclick = async () => {
       const t = $("#ktopic").value.trim(); if (!t) { toast("Vishay likho"); return; }
       try {
@@ -103,6 +115,7 @@ const Khoj = (() => {
         const icon = r.status !== "completed" ? "⏳" : r.conclusion === "success" ? "✅" : r.conclusion === "cancelled" ? "⏹️" : "❌";
         const title = r.display_title && r.display_title !== r.name ? r.display_title : r.name;
         return `<div class="list-item" style="display:block"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${icon} <b>${esc(title)}</b> · ${ago(r.created_at)} pehle</span><button class="btn" data-rdel="${r.id}" data-busy="${r.status !== "completed" ? 1 : 0}" title="Hatao" aria-label="Hatao">✖</button></div>${step ? `<br><span class="muted">abhi: ${esc(step)}</span>` : ""}
+          ${r.conclusion === "success" && r.path?.endsWith("/khoj-aarti.yml") ? `<br><button class="btn" data-run="https://github.com/${R}/releases/download/aarti-${r.id}/aarti.mp4">🪔 Aarti MP4</button>` : ""}
           ${r.conclusion === "failure" ? `<br><button class="btn" data-run="${esc(r.html_url)}">Kya galat hua? dekho</button>` : ""}</div>`;
       }));
       el.innerHTML = rows.join("");

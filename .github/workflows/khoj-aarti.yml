@@ -1,0 +1,36 @@
+name: Khoj Aarti
+run-name: "Khoj Aarti · ${{ inputs.deity }}"
+on:
+  workflow_dispatch:
+    inputs:
+      deity:
+        description: Devta ka naam
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  aarti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install media tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Compose and render aarti
+        env:
+          DEITY: ${{ inputs.deity }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python3 studio/aarti.py "$DEITY"
+      - name: Publish aarti
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEITY: ${{ inputs.deity }}
+        run: |
+          files=(aarti-out/aarti.mp4)
+          if test -s aarti-out/bol.txt; then files+=(aarti-out/bol.txt); fi
+          tag="aarti-$GITHUB_RUN_ID"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" --title "Aarti · $DEITY" --notes "AI द्वारा रचित और गाई गई आरती। मंदिर की झाँकी AI से बनाई गई है।" --latest=false
+          gh release upload "$tag" "${files[@]}" --clobber

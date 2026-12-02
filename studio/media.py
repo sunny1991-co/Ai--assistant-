@@ -17,7 +17,7 @@ def image_file(topic_dir, image):
     return os.path.join(topic_dir, "img", hashlib.sha1(image.encode()).hexdigest()[:12] + ".jpg")
 
 
-def make_images(topic_dir, lines, log=print):
+def make_images(topic_dir, lines, log=print, *, style=STYLE):
     acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
     os.makedirs(os.path.join(topic_dir, "img"), exist_ok=True)
     todo = []
@@ -33,7 +33,7 @@ def make_images(topic_dir, lines, log=print):
         for tr in range(4):
             try:
                 d = _post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-                          {"prompt": STYLE + prompt, "steps": 4}, {"Authorization": "Bearer " + tok})
+                          {"prompt": style + prompt, "steps": 4}, {"Authorization": "Bearer " + tok})
                 open(f, "wb").write(base64.b64decode(d["result"]["image"]))
                 log(f"picture {n}/{len(todo)} ok")
                 break
