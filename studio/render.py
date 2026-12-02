@@ -1,5 +1,6 @@
 """Khoj ki Duniya renderer: big cinematic picture + Khoji (always facing the picture) who enters, moves between
 sides, speaks with lip-sync and shows moods. Makes the long video (1280x720) and the Short (1080x1920)."""
+from PIL import ImageOps
 import glob, math, os, random, subprocess, sys, tempfile, wave
 from multiprocessing import Pool
 import numpy as np
@@ -196,7 +197,7 @@ def build_audio(segs, total, voice_files):
     env = np.convolve(np.abs(voice), np.ones(2400) / 2400, mode="same")
     duck = 1 - 0.6 * np.clip(env / 0.02, 0, 1)
     duck = np.convolve(duck, np.ones(4800) / 4800, mode="same")
-    mix = voice * 0.95 + music * duck + sfx * 0.6
+    mix = voice * 0.95 + music * duck + sfx * duck * 0.6
     fade = int(.8 * R); mix[-fade:] *= np.linspace(1, 0, fade)
     mix = np.clip(mix / max(1.0, np.abs(mix).max() / 0.97), -1, 1)
     return voice, mix
@@ -521,6 +522,12 @@ def frame(f):
         w = tw(d, l["badge"], n); bx = px + (PW - w) / 2; by = PY + PH - n * 2.3 - 20 + (1 - q) * 30
         d.rounded_rectangle((bx - 24, by - 6, bx + w + 24, by + n * 1.55), 18, fill=(0, 0, 0, int(185 * q)))
         tdraw(d, bx, by, l["badge"], n, (255, 210, 90, int(255 * q)))
+    # Start on the clue itself before returning to Khoji beside the picture.
+    reveal = 1.0 - ease((tl - 1.2) / 0.35) if sg["i"] == 0 else 0.0
+    if reveal > 0:
+        closeup = ImageOps.fit(big(path), (W, H), method=Image.BILINEAR).convert("RGBA")
+        fr = Image.blend(fr, closeup, reveal)
+        d = ImageDraw.Draw(fr, "RGBA")
     # channel name
     if G["fmt"] == "short":
         n = 40; t = "खोज की दुनिया"; w = tw(d, t, n)
@@ -533,7 +540,8 @@ def frame(f):
     if zf > 0:
         fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int((110 if st == "filmy" else 70) * zf))))
     # Khoji
-    draw_khoji(fr, T, f, sg)
+    if reveal < 1.0:
+        draw_khoji(fr, T, f, sg)
     d = ImageDraw.Draw(fr, "RGBA")
     if st == "filmy" and zf > 0:
         bh = int(H * (.09 if G["fmt"] == "long" else .06) * zf)

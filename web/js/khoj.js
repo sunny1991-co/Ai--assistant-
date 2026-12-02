@@ -43,7 +43,7 @@ const Khoj = (() => {
     clearTimeout(timer);
     const has = !!tok();
     $("#view").innerHTML = `<div class="wrap"><h2 style="margin:6px 0">🎬 Khoj Studio</h2>
-      <p class="muted small">Vishay likho → AI script (Short + 6-7 min) → padho/badlo → video. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
+      <p class="muted small">Vishay likho → script ki automatic jaanch → Short aur lambi video. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
       <div class="card"><h3>🔗 GitHub se jodna ${has ? "✅" : "(ek baar)"}</h3>
         ${has ? "" : `<ol class="small">
           <li>Neeche button se GitHub kholo (login) → <b>Generate new token</b>.</li>
@@ -73,8 +73,8 @@ const Khoj = (() => {
       <div class="card"><h3>✍️ Naya vishay</h3>
         <label class="field">Vishay<input id="ktopic" placeholder="Jaise: samudra ke neeche internet cable kaise kaam karti hai"></label>
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
-        <button class="btn primary" id="kscript">✍️ Script banao</button>
-        <p class="muted small">1-3 min mein script "Mere vishay" mein aa jayegi. Pehle padho, phir video banao.</p></div>
+        <button class="btn primary" id="kscript">🎬 Dono video banao</button>
+        <p class="muted small">Script save hote hi dono videos apne aap banengi.</p></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
       <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
       <div class="card"><h3>🔑 Chaabiyan (GitHub mein, ek baar)</h3><div id="kkeys" class="small">⏳…</div></div>`;
@@ -82,7 +82,7 @@ const Khoj = (() => {
       const t = $("#ktopic").value.trim(); if (!t) { toast("Vishay likho"); return; }
       try {
         await gh("POST", "/actions/workflows/khoj-script.yml/dispatches", { ref: "main", inputs: { topic: t } });
-        $("#ktopic").value = ""; toast("✍️ Script ban rahi hai…"); setTimeout(runs, 4000);
+        $("#ktopic").value = ""; toast("🎬 Script ki jaanch ke baad dono videos apne aap banengi…"); setTimeout(runs, 4000);
       } catch (e) { toast("❌ " + e.message, 5000); }
     };
     runs(); topics(); keys();

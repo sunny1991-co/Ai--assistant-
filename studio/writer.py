@@ -5,6 +5,7 @@ import json, os, re, urllib.request, urllib.error
 RULES = """You write scripts for a Hindi YouTube channel "खोज की दुनिया". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
 Topic: {topic}
 
+Choose how to tell this particular discovery: a prediction and reveal, a comparison, or a journey following an object. Choose the one the evidence fits. Let Khoji talk to one viewer: invite a specific observation, leave a beat to look, then answer in everyday Hindi. Vary sentence openings. Design each picture to reveal the exact clue being discussed; keep the important detail centrally framed. For the long, build three distinct questions that follow naturally from each answer.
 Write TWO scripts on this topic:
 - "short": choose the duration to suit the answer. For one visible clue aim for 25-35 seconds (5-7 lines, about 50-65 spoken Hindi words). For a process needing multiple steps aim for 45-55 seconds (8-11 lines, about 85-105 words).
 - "long": the full story of 6-7 minutes: 60 to 70 lines, about 1050-1250 Hindi words in total. Slow, clear, lots of interesting information, step by step.
@@ -173,6 +174,7 @@ Check:
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
 6. Keep the length: preserve the chosen Short length (5-7 or 8-11 lines), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
+Check that Khoji's invitation names something actually visible, the next shot answers it, and the long explores distinct follow-up questions. Replace generic host patter with a specific action or observation suited to this topic.
 Perform an editorial pass on the finished pair. Compare the meanings of consecutive lines:
 merge paraphrases that explain the same step twice, even if they use different words. In the Short,
 show the most revealing visible event within the first two shots, then explain how it happened.

@@ -39,7 +39,7 @@ def cmd_script(topic):
     log(f"saved studio/topics/{slug}/script.md ({len(s['short'])} short lines, {len(s['long'])} long lines, writer: {s['writer']})")
     summary(f"## ✅ स्क्रिप्ट तैयार: `{slug}`\n\nलिखी: {s['writer']} · Short {len(s['short'])} लाइन · Long {len(s['long'])} लाइन\n\n"
             + "".join(f"- {n}\n" for n in s.get("notes", [])) + "\n"
-            f"**आगे:** पढ़कर ठीक लगे तो Actions → **Khoj 2: video** → slug में `{slug}` डालकर चलाइए।\n\n"
+            f"**आगे:** ऑटो मोड में Short और लंबी वीडियो अपने आप शुरू होंगी।\n\n"
             f"बदलना हो तो `studio/topics/{slug}/script.md` फ़ाइल GitHub पर ✏️ से बदलें।\n\n---\n\n" + md)
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
