@@ -1,0 +1,48 @@
+name: Khoj release verification
+on:
+  push:
+    branches: [verify/khoj-release]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
+          pip install numpy pillow
+      - name: Write the paired Hindi scripts
+        id: story
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+        run: python studio/khoj.py script 'पहली बारिश की बूँद गिरते ही मिट्टी की खुशबू हवा तक कैसे पहुँचती है?'
+      - name: Render Short and long with Hindi narration
+        env:
+          SLUG: ${{ steps.story.outputs.slug }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python studio/khoj.py make "$SLUG" both
+      - name: Decode both exports and measure duration
+        env:
+          SLUG: ${{ steps.story.outputs.slug }}
+        run: |
+          cd "studio/topics/$SLUG/out"
+          for f in short.mp4 long.mp4; do
+            ffmpeg -nostdin -v error -xerror -i "$f" -map 0:v:0 -map 0:a:0 -f null -
+            echo "$f $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f") seconds" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.story.outputs.slug != ''
+        with:
+          name: khoj-hindi-pair
+          path: studio/topics/${{ steps.story.outputs.slug }}/
+          retention-days: 7
