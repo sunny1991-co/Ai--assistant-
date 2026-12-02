@@ -32,6 +32,7 @@ Hard rules:
 11. Accuracy over drama: never use absolute words (सारा, हमेशा, कभी नहीं, सबसे, हर) unless strictly true — prefer "ज़्यादातर", "लगभग", "माना जाता है". Never invent details of a story (who, what tool, how) that the sources do not say. A warning takes at most 3 lines in a row; no more than 3 lines in a row with the same strong mood.
 12. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
 
+For each format, silently compare three Hindi titles drawn from that script's actual scenes. Pick the most specific, conversational one. Lead with a recognizable object, dilemma or surprising detail; promise only the answer the viewer gets. Vary the construction by topic. Avoid channel-name prefixes, generic 'का सच', invented stakes and unsupported numbers.
 Choose thumbnail_scene as the one-based LONG scene number that most clearly illustrates the title. Prefer an early scene when equally clear.
 
 Reply with ONLY a JSON object (no markdown) in this form:
