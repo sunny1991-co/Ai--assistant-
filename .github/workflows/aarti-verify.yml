@@ -23,7 +23,13 @@ jobs:
           from urllib.parse import urlsplit
           import aarti
           try:
-              aarti.main("गणेश जी")
+              from pathlib import Path
+              import os
+              out = Path("aarti-out")
+              out.mkdir(exist_ok=True)
+              audio, words = aarti.aarti_song("गणेश जी", os.environ["GEMINI_API_KEY"])
+              (out / "singing.audio").write_bytes(audio)
+              (out / "bol.txt").write_text(words, encoding="utf-8")
           except urllib.error.HTTPError as exc:
               try:
                   error = json.load(exc).get("error", {})
@@ -32,11 +38,11 @@ jobs:
               print(urlsplit(exc.url).hostname, exc.code, error.get("status"), str(error.get("message", ""))[:600])
               raise SystemExit(1)
           PY
-          ffmpeg -v error -xerror -i aarti-out/aarti.mp4 -map 0:v:0 -map 0:a:0 -f null -
-          ffprobe -v error -show_entries format=duration:stream=codec_name -of compact aarti-out/aarti.mp4
+          ffmpeg -v error -xerror -i aarti-out/singing.audio -vn -c:a libmp3lame aarti-out/ganesh.mp3
+          ffprobe -v error -show_entries format=duration:stream=codec_name -of compact aarti-out/ganesh.mp3
       - uses: actions/upload-artifact@v4
         with:
           name: Ganesh-aarti
           path: |
-            aarti-out/aarti.mp4
+            aarti-out/ganesh.mp3
             aarti-out/bol.txt
