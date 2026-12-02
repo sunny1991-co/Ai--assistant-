@@ -72,10 +72,13 @@ def cmd_make(slug, which="both"):
     # Use a picture from a format rendered in this run.
     src = s[fmts[-1]]
     pick = next((l for l in src if l["mood"] == "wow"), src[0])
-    render.thumbnail(media.image_file(d, pick["image"]), s["title"] or s["topic"], os.path.join(out, "thumbnail.jpg"), CACHE)
+    render.thumbnail(media.image_file(d, pick["image"]), s.get("thumbnail_text") or s["title"] or s["topic"], os.path.join(out, "thumbnail.jpg"), CACHE)
     srcs = "\n".join(f"• {x['name']} {x['url']}".strip() for x in s["sources"])
+    short_title = s.get("short_title") or s["title"] or s["topic"]
     yt = (f"शीर्षक: {s['title']}\n\nविवरण:\n{s['description']}\n\nजानकारी के स्रोत:\n{srcs}\n\n#खोजकीदुनिया #KhojKiDuniya\n\n"
-          f"टैग: {', '.join(s['tags'])}\n\nShort का शीर्षक: {s['title'][:80]} #Shorts\n")
+          f"टैग: {', '.join(s['tags'])}\n\nShort का शीर्षक: {short_title[:80]} #Shorts\n")
+    if which == "both":
+        yt += "\nअपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।\n"
     open(os.path.join(out, "youtube.txt"), "w", encoding="utf-8").write(yt)
     log("all done:", out)
     return out

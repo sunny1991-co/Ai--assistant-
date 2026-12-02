@@ -83,6 +83,10 @@ def parse(md):
         elif cur is None and sec is None:
             if k == "शीर्षक":
                 s["title"] = v
+            elif k == "शॉर्ट-शीर्षक":
+                s["short_title"] = v
+            elif k == "थंबनेल":
+                s["thumbnail_text"] = v
             elif k == "विवरण":
                 s["description"] = v
             elif k == "टैग":
@@ -99,6 +103,9 @@ def parse(md):
 
 def dump(s):
     out = [f"# {s.get('topic', '')}", f"शीर्षक: {s.get('title', '')}", f"विवरण: {s.get('description', '')}", f"टैग: {', '.join(s.get('tags', []))}", "", "## स्रोत"]
+    for key, label in (("short_title", "शॉर्ट-शीर्षक"), ("thumbnail_text", "थंबनेल")):
+        if s.get(key):
+            out.insert(-2, f"{label}: {s[key]}")
     for src in s.get("sources", []):
         out.append(f"- {src.get('name', '')} — {src.get('url', '')}".rstrip(" —"))
     if s.get("notes"):

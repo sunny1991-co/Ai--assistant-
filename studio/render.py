@@ -90,15 +90,13 @@ G = {}  # shared state for worker processes (filled by prepare())
 
 def timeline(lines, durs, every, quick=False):
     """quick (Short): tighter gaps and only the fast moves (jump, magic)."""
-    segs, t, side, since, cyc = [], 0.25, "L", 0, 0
+    segs, t, side, since, cyc = [], 0.0, "L", 0, 0
     last = len(lines) - 1
     for i, (l, du) in enumerate(zip(lines, durs)):
         mv = l.get("move", "")
-        if i == 0:
-            mv = "run"
-        elif mv == "exit":
+        if mv == "exit":
             mv = ""
-        elif mv == "" and since >= every and i < last:
+        elif mv == "" and i > 0 and since >= every and i < last:
             mv = "pop" if l["mood"] == "angry" else "magic" if l["mood"] == "wow" else (("jump", "magic") if quick else ("jump", "walk", "jump", "magic"))[cyc % (2 if quick else 4)]
             cyc += 1
         frm = side
@@ -107,7 +105,8 @@ def timeline(lines, durs, every, quick=False):
         else:
             since += 1
         st = l.get("style", "")
-        a = t; s = a + (0.15 if quick and not mv else PRE.get(mv, 0.3)) + {"filmy": 0.95, "shayari": 0.8}.get(st, 0); e = s + du
+        lead = 0.08 if i == 0 and not mv else (0.15 if quick and not mv else PRE.get(mv, 0.3))
+        a = t; s = a + lead + {"filmy": 0.95, "shayari": 0.8}.get(st, 0); e = s + du
         post = (0.65 if l["mood"] == "sad" else 0.4) - (0.18 if quick else 0)
         post += {"filmy": 0.5, "shayari": 0.9}.get(st, 0)
         b = e + post

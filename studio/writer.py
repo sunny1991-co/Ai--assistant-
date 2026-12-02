@@ -2,8 +2,6 @@
 otherwise Sarvam (SARVAM_API_KEY). Returns the script dict used by scriptmd.dump()."""
 import json, os, re, urllib.request, urllib.error
 
-INTRO_LONG = "हाय! मैं हूँ खोजी! आज मैं दौड़ता हुआ आया हूँ, क्योंकि आपके लिए लेकर आया हूँ एक नई खोज!"
-
 RULES = """You write scripts for a Hindi YouTube channel "खोज की दुनिया". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
 Topic: {topic}
 
@@ -13,9 +11,8 @@ Write TWO scripts on this topic:
 
 Hard rules:
 1. Simple spoken Hindi in Devanagari, like talking to a friend. Each line is 1-2 short sentences (max ~22 words).
-2. The FIRST line of BOTH scripts starts exactly like this (then name today's discovery in a few exciting words):
-   "हाय! मैं हूँ खोजी! आज मैं दौड़ता हुआ आया हूँ, क्योंकि आपके लिए लेकर आया हूँ एक नई खोज: ..."
-3. Long video last line ends with: "... कमेंट में बताइए। मिलते हैं अगली खोज में, खोज की दुनिया पर!"  Short last line ends with: "ऐसी और खोजों के लिए फॉलो कीजिए!"
+2. Open the Short on one visible clue and a specific question in one breath. Line two starts answering it; deliver the answer before the last line. Open the long on a different observation from the same discovery. Within the first three lines show what the viewer will understand. Skip greetings and channel introductions. Give both openings a concrete close-up image and plain delivery.
+3. The Short ends on a specific follow-up question actually explored in the long. The long follows evidence step by step: what we see, why it happens, and how we know. End with the answer and a question viewers can discuss.
 4. Write numbers in Hindi words in "text" (e.g. "चौंतीस किलो"), so the voice reads them well. "badge" may use digits.
 5. Only safe "how things work" / science / nature facts. NO company or brand names or company history, NO specific government, party or politics, NO specific living person. No medical or money advice.
 6. Every number or surprising fact must be true and supported by at least TWO independent reliable sources (official bodies, universities, encyclopedias, science magazines). If you are not sure, leave the fact out.
@@ -31,6 +28,7 @@ Hard rules:
 
 Reply with ONLY a JSON object (no markdown) in this form:
 {{"slug": "english-kebab-case-short-name", "topic": "Hindi topic title", "title": "YouTube title in Hindi (max 70 chars)",
+ "short_title": "Hindi title for the specific clue answered in the Short (max 65 chars)", "thumbnail_text": "2-5 Hindi words highlighting the pictured clue, complementary to the long title",
  "description": "2-3 line Hindi YouTube description", "tags": ["8-12 tags, Hindi and English"],
  "sources": [{{"name": "source name", "url": "https://..."}}],
  "short": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}],
@@ -169,8 +167,7 @@ Check:
 2. Every source: keep only real, reliable pages that actually support the script (official bodies, universities, journals, encyclopedias). Replace or remove dead or doubtful links. At least 3 sources.
 3. "mood" must fit the line: laugh only on a real joke, angry only on a warning, sad only on a sad fact, wow on an amazing fact; otherwise normal. Never more than 3 lines in a row with angry or sad; a warning is at most 3 lines.
 4. "style" filmy / shayari: keep them (short: 1, long: 2 filmy + 2 shayari), original (no copied film lines, no actor or film names), shayari as "line one / line two" with rhyme.
-5. Keep the rules: first line of both scripts starts "हाय! मैं हूँ खोजी! आज मैं दौड़ता हुआ आया हूँ, क्योंकि आपके लिए लेकर आया हूँ एक नई खोज: ...";
-   long ends with "... कमेंट में बताइए। मिलते हैं अगली खोज में, खोज की दुनिया पर!", short ends with "ऐसी और खोजों के लिए फॉलो कीजिए!".
+5. Check that both openings start with visible evidence or a topic-specific question. The Short answers its own question and points to a different question covered by the long. Remove greetings, unsupported teasers and repetition. Check that each title and the thumbnail phrase match what viewers actually see.
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
 6. Keep the length: short 9-12 lines, long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
@@ -181,13 +178,12 @@ DRAFT:
 
 
 def _ok_script(x):
-    return isinstance(x, dict) and len(_norm_lines(x.get("short"))) >= 5 and len(_norm_lines(x.get("long"))) >= 35 and \
-        str((_norm_lines(x.get("long")) or [{}])[0].get("text", "")).startswith("हाय! मैं हूँ खोजी")
+    return isinstance(x, dict) and len(_norm_lines(x.get("short"))) >= 5 and len(_norm_lines(x.get("long"))) >= 35
 
 
 def review(s, gk, sk):
     """Second AI pass: fact-check and fix the draft, so the owner gets a checked script."""
-    draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
+    draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "short_title", "thumbnail_text", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
     prompt = REVIEW.format(draft=draft)
     r, errs = None, []
     for name in (["gemini"] if gk else []) + (["sarvam"] if sk else []):
@@ -206,7 +202,7 @@ def review(s, gk, sk):
         s["notes"] = [f"⚠ AI जाँच नहीं हो पाई ({'; '.join(errs)}) — स्क्रिप्ट बिना जाँच की है, ध्यान से पढ़ें।"]
         return s
     s["short"], s["long"] = _norm_lines(r.get("short")), _norm_lines(r.get("long"))
-    for k in ("title", "description", "tags"):
+    for k in ("title", "short_title", "thumbnail_text", "description", "tags"):
         if r.get(k):
             s[k] = r[k]
     srcs = [x for x in r.get("sources", []) if isinstance(x, dict) and x.get("url")] or s["sources"]
