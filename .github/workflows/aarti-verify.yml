@@ -1,0 +1,42 @@
+name: Verify Ganesh aarti
+on:
+  push:
+    branches: [verify/aarti-live-185]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Generate one complete aarti
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          PYTHONPATH: studio
+        run: |
+          python -u - <<'PY'
+          import json, urllib.error
+          from urllib.parse import urlsplit
+          import aarti
+          try:
+              aarti.main("गणेश जी")
+          except urllib.error.HTTPError as exc:
+              try:
+                  error = json.load(exc).get("error", {})
+              except ValueError:
+                  error = {}
+              print(urlsplit(exc.url).hostname, exc.code, error.get("status"), str(error.get("message", ""))[:600])
+              raise SystemExit(1)
+          PY
+          ffmpeg -v error -xerror -i aarti-out/aarti.mp4 -map 0:v:0 -map 0:a:0 -f null -
+          ffprobe -v error -show_entries format=duration:stream=codec_name -of compact aarti-out/aarti.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ganesh-aarti
+          path: |
+            aarti-out/aarti.mp4
+            aarti-out/bol.txt
