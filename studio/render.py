@@ -472,6 +472,15 @@ def draw_khoji(fr, T, f, sg):
                 d.ellipse((hxx - r, hyy - r, hxx, hyy), fill=(255, 90, 130, al)); d.ellipse((hxx, hyy - r, hxx + r, hyy), fill=(255, 90, 130, al))
                 d.polygon([(hxx - r, hyy - r / 2), (hxx + r, hyy - r / 2), (hxx, hyy + r)], fill=(255, 90, 130, al))
 
+def short_caption(text, elapsed, duration):
+    words = text.split()
+    if len(words) <= 6:
+        return text
+    count = (len(words) + 5) // 6
+    index = min(count - 1, max(0, int(elapsed * count / max(duration, 0.01))))
+    return " ".join(words[index * len(words) // count:(index + 1) * len(words) // count])
+
+
 def frame(f):
     L = G["L"]; W, H, PW, PH, PY = L["W"], L["H"], L["PW"], L["PH"], L["PY"]
     T = f / FPS; sg = seg_at(T); l = sg["line"]; tl = T - sg["a"]; pre = sg["s"] - sg["a"]
@@ -556,9 +565,12 @@ def frame(f):
                 tdraw(d, cx - tw(d, m, n) / 2, cy + 32 + j * lh, m, n, (255, 225, 150, qa))
     # subtitle
     elif sg["s"] - .1 <= T <= sg["e"] + .35:
-        n = L["SUB"]; lines = wrap(d, l["text"], n, L["SUBW"] - 40)
+        caption = l["text"]
+        if G["fmt"] == "short":
+            caption = short_caption(caption, T - sg["s"], sg["e"] - sg["s"])
+        n = L["SUB"]; lines = wrap(d, caption, n, L["SUBW"] - 40)
         while len(lines) > (2 if G["fmt"] == "long" else 3) and n > 20:
-            n -= 2; lines = wrap(d, l["text"], n, L["SUBW"] - 40)
+            n -= 2; lines = wrap(d, caption, n, L["SUBW"] - 40)
         lh = int(n * 1.45)
         if G["fmt"] == "long":
             cx = px + PW / 2; y0 = PY + PH + 14 + (0 if len(lines) > 1 else 22)

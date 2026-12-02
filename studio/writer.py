@@ -173,6 +173,13 @@ Check:
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
 6. Keep the length: preserve the chosen Short length (5-7 or 8-11 lines), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
+Perform an editorial pass on the finished pair. Compare the meanings of consecutive lines:
+merge paraphrases that explain the same step twice, even if they use different words. In the Short,
+show the most revealing visible event within the first two shots, then explain how it happened.
+Keep the question and its answer understandable when watched alone. In the long, line two must
+introduce evidence or a concrete distinction. Replace promises about what the video will cover.
+Match changed narration with its image and reselect thumbnail_scene if lines move. Preserve the
+source-supported facts. Read each spoken line for natural Hindi and split breathless sentences.
 Return ONLY the corrected JSON in exactly the same form as the draft, plus "notes": a list of short Hindi notes, one per change you made (what was wrong → what you changed). If nothing was wrong, "notes": [].
 
 DRAFT:
@@ -183,12 +190,31 @@ def _ok_script(x):
     return isinstance(x, dict) and len(_norm_lines(x.get("short"))) >= 5 and len(_norm_lines(x.get("long"))) >= 35
 
 
+def opening_issues(script):
+    issues = []
+    for section in ("short", "long"):
+        seen = set()
+        for number, line in enumerate(script[section][:3], 1):
+            words = " ".join(line["text"].split()).strip("।?! ")
+            if words in seen:
+                issues.append(f"{section} {number}: repeated opening line")
+            seen.add(words)
+            if any(phrase in words for phrase in ("इस वीडियो में आप", "आज हम जानेंगे", "आज हम बात करेंगे")):
+                issues.append(f"{section} {number}: replace preview with the first piece of evidence")
+    return issues
+
+
 def review(s, gk, sk):
     """Second AI pass: fact-check and fix the draft, so the owner gets a checked script."""
     draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "short_title", "thumbnail_scene", "thumbnail_text", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
     prompt = REVIEW.format(draft=draft)
+    issues = opening_issues(s)
+    if issues:
+        prompt += "\nSpecific opening edits:\n" + "\n".join(issues)
     r, errs = None, []
-    for name in (["gemini"] if gk else []) + (["sarvam"] if sk else []):
+    providers = (["gemini"] if gk else []) + (["sarvam"] if sk else [])
+    repair_attempted = False
+    for name in providers:
         try:
             if name == "gemini":
                 text, found, who = gemini(prompt, gk)
@@ -197,12 +223,18 @@ def review(s, gk, sk):
             r = _json_from(text)
             if not _ok_script(r):
                 raise RuntimeError("जाँच का जवाब अधूरा था")
+            remaining = opening_issues(r)
+            if remaining:
+                prompt += "\nRewrite these opening lines before returning the full script: " + ", ".join(remaining)
+                if name == providers[-1] and not repair_attempted:
+                    repair_attempted = True
+                    providers.append(name)
+                raise RuntimeError(", ".join(remaining))
             break
         except Exception as e:
             r = None; errs.append(f"{name}: " + " ".join(str(e).split())[:90])
     if r is None:
-        s["notes"] = [f"⚠ AI जाँच नहीं हो पाई ({'; '.join(errs)}) — स्क्रिप्ट बिना जाँच की है, ध्यान से पढ़ें।"]
-        return s
+        raise RuntimeError("स्क्रिप्ट की जाँच पूरी नहीं हुई। " + "; ".join(errs))
     s["short"], s["long"] = _norm_lines(r.get("short")), _norm_lines(r.get("long"))
     for k in ("title", "short_title", "thumbnail_scene", "thumbnail_text", "description", "tags"):
         if r.get(k):
