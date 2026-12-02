@@ -2,7 +2,12 @@
 otherwise Sarvam (SARVAM_API_KEY). Returns the script dict used by scriptmd.dump()."""
 import json, os, re, urllib.request, urllib.error
 
-RULES = """You write scripts for a Hindi YouTube channel "खोज की दुनिया". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
+EDITORIAL_GUIDE = """Choose the angle from the actual topic, including mixed topics. Follow one recognisable object, person at work (an illustrative role), or question through the story.
+For farming, show the crop, place and stage of work. Specify season or local conditions when they matter. For a business or supply chain, follow the product from input to customer and explain who does what. Give a price or cost only with a source, place, date and unit; distinguish sales from profit. A story can work without any figures.
+For food, craft and machines, show the visible change and what causes it. For history and heritage, anchor the story in a documented object, place or period; clearly identify an uncertain interpretation. For science and other discoveries, start with an observation, then show how the explanation is supported.
+Speak to one curious friend in everyday Hindi. Give them something specific to notice, then answer in the next beat. Vary the openings and let a surprising detail earn the joke or verse. For example, replace 'अब हम वर्गीकरण की प्रक्रिया समझेंगे' with 'देखो, ये छोटे आलू अलग क्यों रखे जा रहे हैं?' only when that action is actually shown. Invent no interviews or quotes. Never read camera instructions aloud. Keep technical words when needed and explain them on first use."""
+
+RULES = EDITORIAL_GUIDE + "\n\n" + """You write scripts for a Hindi YouTube channel "खोज की दुनिया". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
 Topic: {topic}
 
 Choose how to tell this particular discovery: a prediction and reveal, a comparison, or a journey following an object. Choose the one the evidence fits. Let Khoji talk to one viewer: invite a specific observation, leave a beat to look, then answer in everyday Hindi. Vary sentence openings. Design each picture to reveal the exact clue being discussed; keep the important detail centrally framed. For the long, build three distinct questions that follow naturally from each answer.
@@ -15,14 +20,14 @@ Hard rules:
 2. Open the Short on one visible clue and a specific question in one breath. Line two starts answering it; deliver the answer before the last line. Open the long on a different observation from the same discovery. Within the first three lines show what the viewer will understand. Skip greetings and channel introductions. Give both openings a concrete close-up image and plain delivery.
 3. The Short ends on a specific follow-up question actually explored in the long. The long follows evidence step by step: what we see, why it happens, and how we know. End with the answer and a question viewers can discuss.
 4. Write numbers in Hindi words in "text" (e.g. "चौंतीस किलो"), so the voice reads them well. "badge" may use digits.
-5. Only safe "how things work" / science / nature facts. NO company or brand names or company history, NO specific government, party or politics, NO specific living person. No medical or money advice.
+5. Cover factual discoveries across farming, business, markets, food, machines, history, crafts, nature and everyday life. NO company or brand names or company history, NO specific government, party or politics, NO specific living person. No medical or money advice.
 6. Every number or surprising fact must be true and supported by at least TWO independent reliable sources (official bodies, universities, encyclopedias, science magazines). If you are not sure, leave the fact out.
 7. "mood" is Khoji's face for that line: normal, happy, laugh, sad, angry, wow, shy. Use "normal" for most lines. Use another mood ONLY when the line really carries that feeling: laugh only for a real joke, sad for a sad fact, angry only for a strong warning ("ये मत करना!"), wow for an amazing fact, shy for a thank-you. Never write laughing sounds like "हा हा" or "हे हे" in the text.
 8. "image": an English prompt for ONE picture that shows exactly what this line says (objects, place, action). Cinematic, no text, no letters, no logos, no brand, no famous person. Never show Khoji, a cartoon boy or the narrator: Khoji is added separately; line 1 shows the most exciting picture of the topic itself. Use "same" (keep the previous picture) at most for one line in a row, so the pictures keep changing.
 9. "badge": optional short big text with the key number (e.g. "10 लाख फोन = 34 किलो सोना"), only on 3-6 key lines. "tag": only "कदम 1", "कदम 2"... on the lines of a step-by-step process, otherwise empty.
 10. "style": make Khoji entertaining like a Bollywood hero at the right moments:
    - "filmy": write Khoji's own dialogue in two spoken beats. First point to something the viewer can see; after an em dash, land a short reveal that changes how we read the clue. Use a concrete verb. Avoid stock hero lines, threats, actor references and repeated catchphrases.
-   - "shayari": two short, balanced lines separated by " / ". Use an easy rhyme with different end words. The first line paints a picture; the second discovers something in it. Keep the science intact and use words a child might actually say.
+   - "shayari": two short, balanced lines separated by " / ". Use an easy rhyme with different end words. The first line paints a picture; the second discovers something in it. Keep the underlying facts intact and use words a child might actually say.
    Short: one filmy OR shayari moment at the reveal. Long: two of each, spaced across distinct discoveries. Keep the first line conversational and reserve the performance for a payoff. Give the pair different punchlines.
 11. Accuracy over drama: never use absolute words (सारा, हमेशा, कभी नहीं, सबसे, हर) unless strictly true — prefer "ज़्यादातर", "लगभग", "माना जाता है". Never invent details of a story (who, what tool, how) that the sources do not say. A warning takes at most 3 lines in a row; no more than 3 lines in a row with the same strong mood.
 12. Make it entertaining: a hook question at the start, one or two light jokes, a "मज़ेदार किस्सा" if one exists, a safety warning if the topic has danger, and a short recap before the end.
@@ -162,7 +167,7 @@ def _norm_lines(lines):
     return out
 
 
-REVIEW = """You are a strict fact-checker and script editor for the Hindi kids/family science channel "खोज की दुनिया" (narrator: खोजी).
+REVIEW = EDITORIAL_GUIDE + "\n\n" + """You are a strict fact-checker and script editor for the Hindi family discovery channel "खोज की दुनिया" (narrator: खोजी).
 Below is a DRAFT script as JSON. Check it line by line, fix what is wrong, and return the corrected script.
 
 Check:
@@ -182,6 +187,8 @@ Keep the question and its answer understandable when watched alone. In the long,
 introduce evidence or a concrete distinction. Replace promises about what the video will cover.
 Match changed narration with its image and reselect thumbnail_scene if lines move. Preserve the
 source-supported facts. Read each spoken line for natural Hindi and split breathless sentences.
+Check that the story follows the angle the user requested. If it crosses topics (e.g. farm to shop), cover both. Replace textbook phrasing and delete any unsupported price, yield, earnings or anecdote.
+
 Return ONLY the corrected JSON in exactly the same form as the draft, plus "notes": a list of short Hindi notes, one per change you made (what was wrong → what you changed). If nothing was wrong, "notes": [].
 
 DRAFT:

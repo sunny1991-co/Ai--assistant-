@@ -43,7 +43,7 @@ const Khoj = (() => {
     clearTimeout(timer);
     const has = !!tok();
     $("#view").innerHTML = `<div class="wrap"><h2 style="margin:6px 0">🎬 Khoj Studio</h2>
-      <p class="muted small">Vishay likho → script ki automatic jaanch → Short aur lambi video. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
+      <p class="muted small">Kheti, business, khaana, itihaas ya rozmarra ki koi khoj likho. Script ki jaanch ke baad Short aur lambi video apne aap banengi. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
       <div class="card"><h3>🔗 GitHub se jodna ${has ? "✅" : "(ek baar)"}</h3>
         ${has ? "" : `<ol class="small">
           <li>Neeche button se GitHub kholo (login) → <b>Generate new token</b>.</li>
@@ -71,7 +71,7 @@ const Khoj = (() => {
     const box = $("#kbody"); if (!box) return;
     box.innerHTML = `
       <div class="card"><h3>✍️ Naya vishay</h3>
-        <label class="field">Vishay<input id="ktopic" placeholder="Jaise: samudra ke neeche internet cable kaise kaam karti hai"></label>
+        <label class="field">Vishay<input id="ktopic" placeholder="Jaise: khet ka aaloo chips ke packet tak kaise pahunchta hai?"></label>
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
         <button class="btn primary" id="kscript">🎬 Dono video banao</button>
         <p class="muted small">Script save hote hi dono videos apne aap banengi.</p></div>
