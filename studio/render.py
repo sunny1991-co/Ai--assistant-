@@ -396,6 +396,13 @@ def khoji_pose(T, f, sg):
         else:
             p["mood"] = "happy"; p["head"] = 5 * math.sin(T * 1.4); p["arm"] = 25 + 5 * math.sin(T * 1.4); p["dx"] += 8 * math.sin(T * 1.4)
             p["fx"] = [x for x in p["fx"] if x[0] != "spark"]
+    # Bring Khoji into the shot while the first clue is already being spoken.
+    if sg["i"] == 0 and not mv:
+        short = G["fmt"] == "short"
+        entry = ease(tl / (0.42 if short else 0.72))
+        p["x"] -= (1 - entry) * (LX + SZ)
+        p["dy"] -= math.sin(math.pi * entry) * (0.12 if short else 0.035) * SZ
+        p["rot"] -= (1 - entry) * (8 if short else 3)
     if p["mood"] in ("normal",):
         p["mood"] = None
     # ---- exit after the last line ----

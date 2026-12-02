@@ -57,11 +57,14 @@ def spoken(l):
     t = l["text"]
     if l.get("style") == "shayari":
         t = t.replace(" / ", "... ").replace("/", "... ")
+    elif l.get("style") == "filmy":
+        t = t.replace("—", "… ", 1)
     return t
 
 
 def voice_file(cache_dir, line, speaker):
-    h = hashlib.sha1(f"{speaker}|{line['mood']}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
+    delivery = "performance-v2:" if line.get("style") in ("filmy", "shayari") else ""
+    h = hashlib.sha1(f"{delivery}{speaker}|{line['mood']}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
     return os.path.join(cache_dir, h + ".wav")
 
 
@@ -78,7 +81,7 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print):
                 try:
                     d = _post("https://api.sarvam.ai/text-to-speech",
                               {"text": spoken(l), "target_language_code": "hi-IN", "speaker": speaker, "model": "bulbul:v3",
-                               "pace": {"filmy": 0.88, "shayari": 0.8}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
+                               "pace": {"filmy": 0.97, "shayari": 0.91}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
                     open(f, "wb").write(base64.b64decode(d["audios"][0]))
                     break
                 except Exception as e:
