@@ -253,7 +253,13 @@ const Khoj = (() => {
           const as = (rel.assets || []).sort((x, y) => x.name.localeCompare(y.name));
           const label = n => ({ "short.mp4": "📱 Short", "long.mp4": "🎞️ Lambi video", "thumbnail.jpg": "🖼 Thumbnail", "youtube.txt": "📝 YouTube text" })[n] || n;
           out.innerHTML = as.length ? as.map(x => `<button class="btn" data-u="${esc(x.browser_download_url)}">${label(x.name)} <span class="muted">(${Math.max(1, Math.round(x.size / 1e6))} MB)</span></button>`).join(" ") : "Abhi file nahi.";
-          $$("[data-u]", out).forEach(b => b.onclick = () => openLink(b.dataset.u));
+          $$("[data-u]", out).forEach(b => b.onclick = () => {
+            if (b.dataset.u.endsWith("/thumbnail.jpg") && window.Native?.downloadKhojThumbnail?.(b.dataset.u)) {
+              toast("Thumbnail download shuru. Downloads/Sahayak mein dekhein.");
+            } else {
+              openLink(b.dataset.u);
+            }
+          });
         } catch (e) { out.textContent = e.status === 404 ? "Abhi video nahi bani — pehle 🎬 Video banao." : "❌ " + e.message; }
       }
     } catch (e) { toast("❌ " + e.message, 5000); }

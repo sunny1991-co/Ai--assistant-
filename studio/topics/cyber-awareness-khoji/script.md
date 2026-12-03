@@ -24,34 +24,35 @@
 ## SHORT
 
 ### 1
-भाव: सामान्य
-बोल: देखो, यह स्क्रीन पर एक नीला बटन क्यों चमक रहा है जो पासवर्ड रीसेट मांग रहा है।
+भाव: खुश
+बोल: अरे दोस्त, नीला बटन तो देखो! दबाने से पहले ज़रा ऊपर का पता पढ़ोगे?
 चित्र: close-up of a smartphone screen showing a fake banking login page with a bright blue reset password button
 
 ### 2
 भाव: सामान्य
-बोल: असल में यह नकली साइट है जो तुम्हारी निजी जानकारी चुराने के लिए बनी है।
+बोल: बैंक के नाम में एक अक्षर बदला है। बस, यहीं नक़लची से चूक हो गई।
 चित्र: the phone screen now showing the address bar with a misspelled web address instead of the real bank domain
 
 ### 3
 भाव: सामान्य
-बोल: इसे फिशिंग कहते हैं, यानी एक ऐसा जाल जो असली वेबसाइट की नकल उतारकर निजी जानकारी चुराता है।
+बोल: ऐसे झाँसे को फ़िशिंग कहते हैं। कोई बैंक बनकर तुम्हारा पासवर्ड माँगता है।
 चित्र: split view showing a genuine email interface next to a forged one with mismatched sender details
 
 ### 4
-भाव: सामान्य
-बोल: मज़ेदार बात यह है कि यह जाल लगभग असली जैसा दिखता है।
+भाव: खुश
+बोल: बटन बोला, मैं हूँ बैंक! — मैंने कहा, जनाब, पहले अपना पता तो सही लिख लेते।
 चित्र: magnified view of pixel-perfect text comparing real and fake button labels
-
-### 5
-भाव: सामान्य
-बोल: इसे देखो — — यह बटन दबाते ही एक नकली दुकान खुल जाएगी जो तुम्हारे खाते से जुड़ी है।
-चित्र: hand cursor hovering over the blue button with a translucent overlay revealing a fake storefront
 अंदाज़: फ़िल्मी
 
+### 5
+भाव: खुश
+बोल: रंग चुराया, रूप सजाया / एक अक्षर ने भेद बताया।
+चित्र: hand cursor hovering over the blue button with a translucent overlay revealing a fake storefront
+अंदाज़: शायरी
+
 ### 6
-भाव: सामान्य
-बोल: तो अब सवाल यह है कि इन नकली लिंक्स को पहचानना कैसे सीखें।
+भाव: खुश
+बोल: चलो दोस्त, बैंक का ऐप खुद खोलें। अगली बार मैसेज आए तो पहला सुराग कहाँ ढूँढोगे?
 चित्र: open laptop screen showing a search result page with the question highlighted
 
 ## LONG (6-7 मिनट)
@@ -88,7 +89,7 @@
 
 ### 7
 भाव: सामान्य
-बोल: इसे देखो — — यह संदेश तुम्हारे दोस्त की तरह लिखा है पर असल में एक अजनबी छुपा है।
+बोल: लहजा तो अपने यार का है — पर ये किस अजनबी का पता है, दोस्त?
 चित्र: email display with sender name highlighted in bold friend-like text while the actual email address shown in small gray behind it
 अंदाज़: फ़िल्मी
 
@@ -195,7 +196,7 @@
 
 ### 28
 भाव: सामान्य
-बोल: देखो यह लिंक — — यह तुम्हें सीधे एक ऐसी जगह ले जाएगा जो तुम्हारी पहचान चुरा लेगी।
+बोल: लिंक बोला, मेरे पीछे आओ — मैंने कहा, बैंक का रास्ता मुझे खुद पता है!
 चित्र: browser address bar at the bottom showing a long suspicious web address while the page above looks legitimate
 अंदाज़: फ़िल्मी
 

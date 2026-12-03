@@ -731,6 +731,29 @@ public class MainActivity extends FragmentActivity {
         }
 
         @JavascriptInterface
+        public boolean downloadKhojThumbnail(String url) {
+            if (Build.VERSION.SDK_INT < 29 || url == null) return false;
+            Uri uri = Uri.parse(url);
+            String path = uri.getPath();
+            if (!"https".equals(uri.getScheme()) || !"github.com".equalsIgnoreCase(uri.getAuthority())
+                    || path == null || !path.matches("(?i)/sunny1991-co/ai--assistant-/releases/download/khoj-[a-z0-9-]+/thumbnail[.]jpg")) return false;
+            String topic = uri.getPathSegments().get(4);
+            android.app.DownloadManager manager = (android.app.DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            try {
+                android.app.DownloadManager.Request request = new android.app.DownloadManager.Request(uri);
+                request.setTitle(topic + " thumbnail");
+                request.setMimeType("image/jpeg");
+                request.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        "Sahayak/" + topic + "-" + System.currentTimeMillis() + ".jpg");
+                manager.enqueue(request);
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
         public void openUrl(String url) {
             if (url != null && url.startsWith("https://")) runOnUiThread(() -> openExternal(url));
         }
