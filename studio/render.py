@@ -94,7 +94,7 @@ def timeline(lines, durs, every, quick=False):
     segs, t, side, since, cyc = [], 0.0, "L", 0, 0
     last = len(lines) - 1
     for i, (l, du) in enumerate(zip(lines, durs)):
-        mv = l.get("move", "")
+        mv = "" if i == 0 else l.get("move", "")
         if mv == "exit":
             mv = ""
         elif mv == "" and i > 0 and since >= every and i < last:
@@ -190,9 +190,6 @@ def build_audio(segs, total, voice_files):
             t2 = np.arange(int(1.0 * R)) / R
             add(a + .05, .16 * (np.sin(2 * np.pi * 1318 * t2) + np.sin(2 * np.pi * 1760 * t2)) * np.exp(-t2 * 4))
             add(a + .45, .16 * (np.sin(2 * np.pi * 1568 * t2) + np.sin(2 * np.pi * 2093 * t2)) * np.exp(-t2 * 4))
-    # exit footsteps
-    for j in range(8):
-        add(segs[-1]["b"] + .05 + j * .2, .3 * rng.uniform(-1, 1, int(.06 * R)) * np.exp(-np.arange(int(.06 * R)) / R * 50))
     # duck the music under the voice
     env = np.convolve(np.abs(voice), np.ones(2400) / 2400, mode="same")
     duck = 1 - 0.6 * np.clip(env / 0.02, 0, 1)
@@ -397,13 +394,16 @@ def khoji_pose(T, f, sg):
         else:
             p["mood"] = "happy"; p["head"] = 5 * math.sin(T * 1.4); p["arm"] = 25 + 5 * math.sin(T * 1.4); p["dx"] += 8 * math.sin(T * 1.4)
             p["fx"] = [x for x in p["fx"] if x[0] != "spark"]
-    # Bring Khoji into the shot while the first clue is already being spoken.
-    if sg["i"] == 0 and not mv:
-        short = G["fmt"] == "short"
-        entry = ease(tl / (0.42 if short else 0.72))
-        p["x"] -= (1 - entry) * (LX + SZ)
-        p["dy"] -= math.sin(math.pi * entry) * (0.12 if short else 0.035) * SZ
-        p["rot"] -= (1 - entry) * (8 if short else 3)
+    # Drop into frame while the first clue is spoken, then settle on the ground.
+    if sg["i"] == 0:
+        fall_time = 0.52 if G["fmt"] == "short" else 0.65
+        if tl < fall_time:
+            progress = cl(tl / fall_time)
+            p["dy"] -= (GROUND + SZ) * (1 - progress ** 2)
+        elif tl < fall_time + 0.18:
+            squash = math.sin(math.pi * (tl - fall_time) / 0.18)
+            p["sx"] *= 1 + 0.07 * squash
+            p["sy"] *= 1 - 0.07 * squash
     if p["mood"] in ("normal",):
         p["mood"] = None
     # ---- exit after the last line ----
