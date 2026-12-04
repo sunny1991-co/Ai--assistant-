@@ -19,6 +19,21 @@ class StudioTests(unittest.TestCase):
                 self.assertEqual(len(plan["short"]),6)
                 self.assertIn(independent.BRANDS[channel][0], ai.call_args.args[0])
                 self.assertEqual(plan["sources"],[])
+    def test_cache_isolation_and_corruption(self):
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            (d/"img").mkdir()
+            (d/"voice").mkdir()
+            (d/"img"/"bad.jpg").write_bytes(b"broken")
+            (d/"voice"/"bad.wav").write_bytes(b"broken")
+            Image.new("RGB",(32,32)).save(d/"img"/"good.jpg")
+            independent.repair_media(d)
+            self.assertFalse((d/"img"/"bad.jpg").exists())
+            self.assertFalse((d/"voice"/"bad.wav").exists())
+            self.assertTrue((d/"img"/"good.jpg").exists())
+            self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("sanatan","topic","short"))
+            self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("makeover","topic","both"))
     def test_short_only(self):
         p=fixture()
         p["long"]=[]
