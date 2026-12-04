@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'studio/independent.py'
+      - 'studio/independent_quality.py'
       - 'studio/test_independent.py'
       - 'web/**'
       - '.github/workflows/independent-*.yml'
@@ -19,8 +20,9 @@ jobs:
           python-version: '3.12'
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
           pip install pillow
+          python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
       - run: |
           node --check web/js/independent-studio.js
