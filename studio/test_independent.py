@@ -34,6 +34,27 @@ class StudioTests(unittest.TestCase):
             self.assertTrue((d/"img"/"good.jpg").exists())
             self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("sanatan","topic","short"))
             self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("makeover","topic","both"))
+    def test_image_provider_quota(self):
+        from independent_providers import ImageProviders
+        from independent import media
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"INDEPENDENT_HF_TOKEN":"mock"}):
+            lines=[{"image":"one"},{"image":"two"}]
+            with patch.object(media,"make_images",side_effect=RuntimeError("Cloudflare daily free picture limit is used up.")) as cf:
+                router=ImageProviders(0)
+                with self.assertRaisesRegex(RuntimeError,"IMAGE_QUOTA_PAUSED"):
+                    router.make_images(d,lines,"")
+                self.assertEqual(router.attempts,0)
+                router=ImageProviders(1)
+                with patch.object(router,"hf_image") as hf:
+                    with self.assertRaisesRegex(RuntimeError,"IMAGE_QUOTA_PAUSED"):
+                        router.make_images(d,lines,"")
+                    self.assertEqual(hf.call_count,1)
+                    self.assertEqual(cf.call_count,2)
+            with patch.object(media,"make_images",side_effect=RuntimeError("Invalid credentials")):
+                router=ImageProviders(1)
+                with self.assertRaisesRegex(RuntimeError,"Invalid credentials"):
+                    router.make_images(d,lines,"")
+                self.assertEqual(router.attempts,0)
     def test_short_only(self):
         p=fixture()
         p["long"]=[]
