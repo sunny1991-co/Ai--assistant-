@@ -1,0 +1,90 @@
+"""Caption, thumbnail and delivery checks for the independent studios."""
+import json
+from pathlib import Path
+import re
+import subprocess
+
+def ass_time(seconds):
+    centis = max(0, round(seconds * 100))
+    hours, rem = divmod(centis, 360000)
+    minutes, rem = divmod(rem, 6000)
+    secs, cs = divmod(rem, 100)
+    return f"{hours}:{minutes:02}:{secs:02}.{cs:02}"
+
+def write_captions(path, text, duration, width, height):
+    # Small phrase groups, not word-level alignment. Leave room for Shorts UI.
+    words = re.sub(r"[{}\\\r\n]", " ", text).split()
+    chunks, chunk = [], []
+    for word in words:
+        if chunk and (len(chunk) >= (5 if height > width else 9) or len(" ".join(chunk + [word])) > (32 if height > width else 62)):
+            chunks.append(chunk)
+            chunk = []
+        chunk.append(word)
+    if chunk:
+        chunks.append(chunk)
+    if not chunks:
+        raise ValueError("Empty caption")
+    size = round(width * (.055 if height > width else .037))
+    margin = round(height * (.24 if height > width else .09))
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {width}
+PlayResY: {height}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Devanagari,{size},&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,3,5,0,2,50,100,{margin},1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    elapsed = 0
+    for i, c in enumerate(chunks):
+        end = duration if i == len(chunks)-1 else elapsed + duration * len(c) / len(words)
+        header += f"Dialogue: 0,{ass_time(elapsed)},{ass_time(end)},Default,,0,0,0,,{' '.join(c)}\n"
+        elapsed = end
+    Path(path).write_text(header, encoding="utf-8")
+
+def finish_audio(src, dst, channel):
+    # Original, low-volume instrumental pad. No third-party song or recording.
+    notes = (196, 246.94, 293.66) if channel == "makeover" else (130.81, 196, 261.63)
+    layers = "+".join(f"0.007*sin(2*PI*{n}*t)*(0.5+0.5*sin(2*PI*{0.11+i*0.04}*t))" for i,n in enumerate(notes))
+    music = f"aevalsrc={layers}:s=48000"
+    subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),
+                    "-f","lavfi","-i",music,
+                    "-filter_complex","[0:a]aformat=channel_layouts=stereo[voice];[1:a]aformat=channel_layouts=stereo[bed];[voice][bed]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]",
+                    "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
+                    "-movflags","+faststart",str(dst)],check=True)
+
+def verify_video(path, width, height, expected_duration):
+    raw = subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)])
+    meta = json.loads(raw)
+    video = next((s for s in meta["streams"] if s["codec_type"]=="video"),{})
+    audio = next((s for s in meta["streams"] if s["codec_type"]=="audio"),{})
+    duration = float(meta["format"]["duration"])
+    if (video.get("width"),video.get("height")) != (width,height) or video.get("codec_name")!="h264" or audio.get("codec_name")!="aac":
+        raise ValueError("Invalid video format or missing narration")
+    if abs(duration-expected_duration)>max(2, expected_duration*.02):
+        raise ValueError("Unexpected output duration")
+    return {"width":width,"height":height,"duration_seconds":round(duration,2),"audio":audio["codec_name"],"video":video["codec_name"]}
+
+def make_thumbnail(before, after, out, channel):
+    from PIL import Image, ImageDraw, ImageFont, ImageOps, features
+    if not features.check("raqm"):
+        raise RuntimeError("Hindi shaping unavailable")
+    font_path = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+    canvas = Image.new("RGB",(1280,720),"#101820")
+    if channel=="makeover":
+        for x,path in ((0,before),(640,after)):
+            with Image.open(path) as im:
+                canvas.paste(ImageOps.fit(im.convert("RGB"),(640,720)),(x,0))
+        d=ImageDraw.Draw(canvas)
+        d.rectangle((632,0,647,720),fill="#F5DC91")
+        font=ImageFont.truetype(font_path,64)
+        for x,label in ((24,"पहले"),(664,"बाद में")):
+            d.rounded_rectangle((x,32,x+250,125),radius=16,fill="#101820")
+            d.text((x+18,40),label,font=font,fill="white")
+    else:
+        with Image.open(after) as im:
+            canvas=ImageOps.fit(im.convert("RGB"),(1280,720))
+    canvas.save(out,quality=94)
