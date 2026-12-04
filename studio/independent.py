@@ -25,7 +25,7 @@ BRANDS = {
         "Tell a respectful, engaging Hindi story. Distinguish scripture, traditional accounts and documented history. Name the scripture or reliable source when known; never invent verses, archaeological evidence, miracles as proven facts, or sensational claims. Keep characters and costumes consistent.")
 }
 
-def plan(channel, topic, which="both", series_spec=None):
+def plan(channel, topic, which="both", series_spec=None, _length_retry=False):
     brand, _, guide = BRANDS[channel]
     prompt = f"""Create an ORIGINAL Hindi YouTube production plan for {brand}, topic: {topic!r}.
 {guide}
@@ -39,7 +39,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
-        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed, 800–1050 spoken words, 24–36 narration scenes. Use 8–18 distinct image prompts, repeat identical prompts for adjacent narration where appropriate. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
+        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use 8–18 distinct image prompts, repeat identical prompts for adjacent narration where appropriate. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
+        if _length_retry:
+            prompt += "\nLENGTH CORRECTION: The previous response failed the word-count gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration." 
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
@@ -75,6 +77,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
         if not (60 <= words <= 145 if key == "short" else (750 <= words <= 1100 if series_spec else 550 <= words <= 950)):
+            if series_spec and key == "long" and not _length_retry:
+                print(f"Serial script length {words} rejected; one bounded editorial retry.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError(f"{key} narration length outside bounds: {words}")
     p["sources"] = [{"name": str(x.get("name", ""))[:150], "url": x["url"]} for x in sources
                     if isinstance(x, dict) and isinstance(x.get("url"), str) and x["url"].startswith("https://")][:20]
