@@ -25,7 +25,7 @@ BRANDS = {
         "Tell a respectful, engaging Hindi story. Distinguish scripture, traditional accounts and documented history. Name the scripture or reliable source when known; never invent verses, archaeological evidence, miracles as proven facts, or sensational claims. Keep characters and costumes consistent.")
 }
 
-def plan(channel, topic, which="both"):
+def plan(channel, topic, which="both", series_spec=None):
     brand, _, guide = BRANDS[channel]
     prompt = f"""Create an ORIGINAL Hindi YouTube production plan for {brand}, topic: {topic!r}.
 {guide}
@@ -38,6 +38,10 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         prompt += "\nEvery scene must also include layout: an array of 1–8 [Hindi item name, x, y, width, height] entries, top-down normalized 0–100 coordinates, all items within the room. Include window and door when visible. Keep the same coordinate system, preserve unchanged objects and show each added or removed item in the correct position. These are conceptual layouts, not measured plans."
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
+    if series_spec:
+        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed, 800–1050 spoken words, 24–36 narration scenes. Use 8–18 distinct image prompts, repeat identical prompts for adjacent narration where appropriate. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
+    elif which == "long":
+        prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
     if g:
         try:
@@ -54,7 +58,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     if not isinstance(p, dict):
         raise ValueError("Invalid script JSON")
     for key, low, high in (("short", 5, 8), ("long", 24, 36)):
-        if which == "short" and key == "long":
+        if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
         lines = p.get(key)
         if not isinstance(lines, list) or not low <= len(lines) <= high:
@@ -70,10 +74,18 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 room.validate_layout(line.get("layout"))
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
-        if not (60 <= words <= 145 if key == "short" else 550 <= words <= 950):
+        if not (60 <= words <= 145 if key == "short" else (750 <= words <= 1100 if series_spec else 550 <= words <= 950)):
             raise ValueError(f"{key} narration length outside bounds: {words}")
     p["sources"] = [{"name": str(x.get("name", ""))[:150], "url": x["url"]} for x in sources
                     if isinstance(x, dict) and isinstance(x.get("url"), str) and x["url"].startswith("https://")][:20]
+    if series_spec:
+        if not 8 <= len({line["image"] for line in p["long"]}) <= 18:
+            raise ValueError("Serial episode needs 8–18 distinct visual prompts")
+        p["title"] = series_spec["topic"]
+        p["short_title"] = series_spec["topic"]
+        p["description"] = "मूल ग्रंथ पर आधारित मौलिक कथा-वाचन। " + str(p.get("description", ""))
+        p["sources"].insert(0, {"name":series_spec["source_name"]+" — मूल संदर्भ पढ़ें", "url":series_spec["source_url"]})
+        p["episode"] = series_spec
     for key in ("title", "short_title", "description"):
         if not isinstance(p.get(key), str) or not p[key].strip():
             raise ValueError("Missing metadata: " + key)
@@ -147,7 +159,7 @@ def repair_media(work):
         except Exception:
             audio.unlink()
 
-def produce(channel, topic, out, which="both", cache_root=None):
+def produce(channel, topic, out, which="both", cache_root=None, series_spec=None):
     brand, style, _ = BRANDS[channel]
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -158,7 +170,7 @@ def produce(channel, topic, out, which="both", cache_root=None):
     if daily and which != "short":
         raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
     preview = preview_editions.edition(channel, topic, which)
-    p = preview or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which)))
+    p = preview or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which, series_spec)))
     repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")
@@ -169,10 +181,10 @@ def produce(channel, topic, out, which="both", cache_root=None):
     temp_script.write_text(payload, encoding="utf-8")
     temp_script.replace(script)
     (out / "script.json").write_text(payload, encoding="utf-8")
-    formats = [("short", 1080, 1920)]
-    if which == "both":
+    formats = [] if which == "long" else [("short", 1080, 1920)]
+    if which in ("both", "long"):
         formats.append(("long", 1920, 1080))
-    providers = ImageProviders()
+    providers = ImageProviders(0) if series_spec else ImageProviders()
     for fmt, w, h in formats:
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Pulled-back wide view with the complete room in frame, even for the vertical output; do not crop furniture." if channel == "makeover" else (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
@@ -181,11 +193,17 @@ def produce(channel, topic, out, which="both", cache_root=None):
         elif daily:
             lines = p[fmt]
             rashifal.draw_cards(work, continuity, lines)
-        else:
+        elif not series_spec:
             providers.make_images(work, lines, style)
         profile = "rashifal" if daily else channel
         voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
         total = sum(d for _, d in voices)
+        if series_spec:
+            if not 540 <= total <= 660:
+                # Retain the rejected plan for inspection but regenerate next attempt.
+                script.replace(work / "rejected-duration-script.json")
+                raise ValueError(f"Serial narration {total:.1f}s outside 9–11 minutes; episode not advanced")
+            providers.make_images(work, lines, style)
         if not (20 <= total <= 175 if fmt == "short" else 240 <= total <= 900):
             raise ValueError(f"{fmt} voice duration out of bounds: {total:.1f} seconds")
         clips = []
@@ -221,8 +239,12 @@ if __name__ == "__main__":
     parser.add_argument("topic")
     parser.add_argument("out")
     parser.add_argument("--cache-root", default=os.getenv("INDEPENDENT_CACHE"))
-    parser.add_argument("--which", choices=("short", "both"), default="both")
+    parser.add_argument("--series-spec", type=Path)
+    parser.add_argument("--which", choices=("short", "both", "long"), default="both")
     a = parser.parse_args()
     if not a.topic.strip() or len(a.topic) > 180:
         parser.error("Topic must be 1–180 characters")
-    produce(a.channel, a.topic.strip(), a.out, a.which, a.cache_root)
+    spec = json.loads(a.series_spec.read_text(encoding="utf-8")) if a.series_spec else None
+    if spec and (a.channel != "sanatan" or a.which != "long" or spec["topic"] != a.topic.strip()):
+        parser.error("Series requires matching Sanatan long episode")
+    produce(a.channel, a.topic.strip(), a.out, a.which, a.cache_root, spec)
