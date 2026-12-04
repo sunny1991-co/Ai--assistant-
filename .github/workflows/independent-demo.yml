@@ -2,7 +2,8 @@ name: Independent studios bounded demo
 on:
   push:
     branches: [feature/independent-video-studios-20261204]
-    paths: ['.github/workflows/independent-demo.yml']
+    paths: ['studio/independent-demo-request.txt']
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -32,6 +33,22 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
           pip install pillow
           python -c "from PIL import features; assert features.check('raqm')"
+      - name: Compute reusable preview cache key
+        id: cachekey
+        env:
+          CHANNEL: ${{ matrix.channel }}
+          TOPIC: ${{ matrix.topic }}
+        run: |
+          KEY=$(PYTHONPATH=studio python -c 'import independent,os; print(independent.cache_identity(os.environ["CHANNEL"],os.environ["TOPIC"],"short"))')
+          echo "key=independent-$KEY" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/independent-cache/*/script.json
+            ${{ runner.temp }}/independent-cache/*/img
+            ${{ runner.temp }}/independent-cache/*/voice
+          key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ steps.cachekey.outputs.key }}-
       - name: One short preview per studio
         env:
           CHANNEL: ${{ matrix.channel }}
@@ -44,7 +61,15 @@ jobs:
           for key in SARVAM_API_KEY CF_ACCOUNT_ID CF_API_TOKEN; do
             if [ -z "${!key}" ]; then echo "::error::Missing repository secret: $key"; exit 1; fi
           done
-          python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/preview" --which short
+          python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/preview" --which short --cache-root "$RUNNER_TEMP/independent-cache"
+      - uses: actions/cache/save@v4
+        if: always() && steps.cachekey.outcome == 'success'
+        with:
+          path: |
+            ${{ runner.temp }}/independent-cache/*/script.json
+            ${{ runner.temp }}/independent-cache/*/img
+            ${{ runner.temp }}/independent-cache/*/voice
+          key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ matrix.channel }}
