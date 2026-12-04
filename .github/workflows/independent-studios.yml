@@ -33,7 +33,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: independent-studio-${{ inputs.channel || 'sanatan' }}
+  group: independent-studio-${{ inputs.channel || 'sanatan' }}-${{ inputs.topic || 'daily' }}-${{ inputs.which || 'short' }}
   cancel-in-progress: false
 jobs:
   video:

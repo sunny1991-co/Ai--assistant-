@@ -28,8 +28,9 @@ BRANDS = {
 def lifestyle_subject(channel, topic):
     if channel != "makeover":
         return ""
-    if topic == preview_editions.EDITIONS["vehicle"][0]:
-        return "vehicle"
+    for name in ("vehicle", "men"):
+        if topic == preview_editions.EDITIONS[name][0]:
+            return name
     category = os.getenv("LIFESTYLE_CATEGORY", "")
     return category if category not in ("home", "garden", "kitchen") else ""
 
@@ -261,7 +262,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Pulled-back wide view with the complete room in frame, even for the vertical output; do not crop furniture." if channel == "makeover" and not subject else (". Full subject visible head-to-toe or wheel-to-wheel, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
             lines = preview[fmt]
-            preview_editions.install_images("vehicle" if subject=="vehicle" else channel, work)
+            preview_editions.install_images(subject or channel, work)
         elif daily:
             lines = p[fmt]
             rashifal.draw_cards(work, continuity, lines)

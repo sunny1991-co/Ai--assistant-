@@ -1,0 +1,17 @@
+name: College outfit continuity preview
+on:
+  push:
+    branches: [main]
+    paths: ['studio/preview_art/men-3.jpg']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sample:
+    uses: ./.github/workflows/independent-studios.yml
+    with:
+      channel: makeover
+      topic: साधारण लड़के का कॉलेज फैशन
+      category: men
+      which: short
+    secrets: inherit
