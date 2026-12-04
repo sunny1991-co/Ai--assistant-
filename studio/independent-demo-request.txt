@@ -1,0 +1,1 @@
+2026-12-04: Verify both Hindi short previews using the existing bounded studio demo.
