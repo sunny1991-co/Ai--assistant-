@@ -1,6 +1,8 @@
 """Independent Hindi creator studios; never imports the Khoji character renderer."""
 import argparse
 import json
+import hashlib
+import wave
 import os
 from pathlib import Path
 import re
@@ -109,18 +111,43 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-threads", "2",
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
-def produce(channel, topic, out, which="both"):
+def cache_identity(channel, topic, which):
+    return hashlib.sha256(json.dumps(["independent-v3", channel, topic.strip(), which], ensure_ascii=False).encode()).hexdigest()
+
+def repair_media(work):
+    from PIL import Image
+    for image in (work / "img").glob("*.jpg"):
+        try:
+            with Image.open(image) as im:
+                im.verify()
+        except Exception:
+            image.unlink()
+    for audio in (work / "voice").glob("*.wav"):
+        try:
+            with wave.open(str(audio), "rb") as wav:
+                if not wav.getnframes():
+                    raise ValueError("empty audio")
+        except Exception:
+            audio.unlink()
+
+def produce(channel, topic, out, which="both", cache_root=None):
     brand, style, _ = BRANDS[channel]
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=False)
-    p = plan(channel, topic, which)
-    (out / "script.json").write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
-    work = out / "work"
-    work.mkdir()
+    work = Path(cache_root).resolve() / cache_identity(channel, topic, which) if cache_root else out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    script = work / "script.json"
+    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(channel, topic, which)
+    repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")
     if not isinstance(continuity, str) or not continuity.strip() or len(continuity) > 600:
         raise ValueError("Missing or oversized continuity anchor")
+    payload = json.dumps(p, ensure_ascii=False, indent=2)
+    temp_script = script.with_suffix(".tmp")
+    temp_script.write_text(payload, encoding="utf-8")
+    temp_script.replace(script)
+    (out / "script.json").write_text(payload, encoding="utf-8")
     formats = [("short", 1080, 1920)]
     if which == "both":
         formats.append(("long", 1920, 1080))
@@ -156,8 +183,9 @@ if __name__ == "__main__":
     parser.add_argument("channel", choices=BRANDS)
     parser.add_argument("topic")
     parser.add_argument("out")
+    parser.add_argument("--cache-root", default=os.getenv("INDEPENDENT_CACHE"))
     parser.add_argument("--which", choices=("short", "both"), default="both")
     a = parser.parse_args()
     if not a.topic.strip() or len(a.topic) > 180:
         parser.error("Topic must be 1–180 characters")
-    produce(a.channel, a.topic.strip(), a.out, a.which)
+    produce(a.channel, a.topic.strip(), a.out, a.which, a.cache_root)
