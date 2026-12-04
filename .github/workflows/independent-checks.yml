@@ -1,0 +1,28 @@
+name: Independent studio checks
+on:
+  pull_request:
+    paths:
+      - 'studio/independent.py'
+      - 'studio/test_independent.py'
+      - 'web/**'
+      - '.github/workflows/independent-*.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install pillow
+      - run: python studio/test_independent.py
+      - run: |
+          node --check web/js/independent-studio.js
+          node --check web/js/app.js
+          node --check web/js/tools.js
