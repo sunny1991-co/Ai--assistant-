@@ -103,6 +103,22 @@ class StudioTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"narration length outside bounds"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
+    def test_katha_continuity_retry(self):
+        from katha_catalog import specification
+        spec=specification("ram",1)
+        p=fixture()
+        p["short"]=[]
+        p["long"]=[{"text":" ".join(["कथा"]*28),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
+        good=dict(p,continuity="Temple manuscript, consistent traditional Indian devotional illustration")
+        def response(x):
+            return (json.dumps(x),[],"mock")
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(dict(p,continuity={})),response(good)]) as ai:
+            self.assertEqual(independent.plan("sanatan",spec["topic"],"long",spec)["continuity"],good["continuity"])
+            self.assertEqual(ai.call_count,2)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(dict(p,continuity="x"*601))) as ai:
+            with self.assertRaisesRegex(ValueError,"continuity anchor"):
+                independent.plan("sanatan",spec["topic"],"long",spec)
+            self.assertEqual(ai.call_count,2)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
