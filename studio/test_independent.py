@@ -39,5 +39,28 @@ class StudioTests(unittest.TestCase):
             result=subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(d/"video.mp4")])
             self.assertEqual({s["codec_type"] for s in json.loads(result)["streams"]},{"audio","video"})
 
+    def test_transitions_and_voice_gate(self):
+        import subprocess
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(320,240),"red").save(d/"old.jpg")
+            Image.new("RGB",(320,240),"blue").save(d/"new.jpg")
+            independent.run("-f","lavfi","-i","sine=frequency=440:duration=2",d/"voice.wav")
+            for brand in independent.BRANDS:
+                dst=d/(brand+".mp4")
+                independent.make_scene(d/"new.jpg",d/"voice.wav",2,dst,320,240,"नया दृश्य",brand,1,d/"old.jpg")
+                independent.quality.verify_video(dst,320,240,2)
+                independent.quality.verify_narration(dst)
+                def pixel(time):
+                    raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(time),"-i",str(dst),"-frames:v","1","-vf","crop=2:2:0:0","-pix_fmt","rgb24","-f","rawvideo","-"])
+                    return tuple(raw[:3])
+                first,last=pixel(0),pixel(1.5)
+                self.assertGreater(first[0],first[2])
+                self.assertGreater(last[2],last[0])
+            independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
+            with self.assertRaises(ValueError):
+                independent.quality.verify_narration(d/"silent.wav")
+
 if __name__=="__main__":
     unittest.main()
