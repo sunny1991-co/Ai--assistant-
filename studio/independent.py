@@ -14,6 +14,7 @@ import writer
 import preview_editions
 import rashifal
 import independent_quality as quality
+import independent_voice
 from independent_providers import ImageProviders
 
 BRANDS = {
@@ -169,7 +170,8 @@ def produce(channel, topic, out, which="both", cache_root=None):
             rashifal.draw_cards(work, continuity)
         else:
             providers.make_images(work, lines, style)
-        voices = media.make_voices(str(work / "voice"), lines)
+        narrate = independent_voice.make_voices if os.getenv("INDEPENDENT_LOCAL_VOICE") == "1" else media.make_voices
+        voices = narrate(str(work / "voice"), lines)
         total = sum(d for _, d in voices)
         if not (20 <= total <= 90 if fmt == "short" else 240 <= total <= 720):
             raise ValueError(f"{fmt} voice duration out of bounds: {total:.1f} seconds")

@@ -36,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
+      INDEPENDENT_LOCAL_VOICE: "1"
+      OMP_NUM_THREADS: "2"
       CHANNEL: ${{ inputs.channel || 'sanatan' }}
       TOPIC: ${{ inputs.topic }}
       WHICH: ${{ inputs.which || 'short' }}
@@ -51,8 +53,8 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
-          pip install pillow "huggingface_hub>=0.31,<2"
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile "huggingface_hub>=0.31,<2"
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Compute cache key
         id: cachekey

@@ -1,1 +1,1 @@
-2026-12-04: first illustrated editions
+2026-12-04: render both illustrated editions using on-runner Hindi narration.
