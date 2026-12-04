@@ -34,14 +34,14 @@ const IndependentStudio = (() => {
     const field=(title,control)=>{const l=el("label",title,"field");l.append(control);return l;};
     const fill=()=>{cat.replaceChildren(option("all","सभी कैटेगरी"));const list=day.value==="all"?categories:LIFESTYLE[Number(day.value)][1];list.forEach(x=>cat.append(option(x[0],x[1])));};
     const refresh=()=>{results.replaceChildren();const q=search.value.trim().toLocaleLowerCase();const list=(day.value==="all"?categories:LIFESTYLE[Number(day.value)][1]).filter(x=>cat.value==="all"||x[0]===cat.value);
-      for(const x of list){for(const t of x[2]){if(!q||[t,x[1],x[0]].join(" ").toLocaleLowerCase().includes(q))results.append(button(t,()=>{topic.value=t;topic.dataset.lifestyleCategory=x[0];}));}}
+      for(const x of list){for(const t of x[2]){if(!q||[t,x[1],x[0]].join(" ").toLocaleLowerCase().includes(q))results.append(button(t,()=>{topic.value=t;topic.dataset.lifestyleCategory=x[0];cat.value=x[0];refresh();}));}}
       if(!results.children.length)results.append(el("p","स्थानीय सूची में नहीं मिला। अपना विषय लिखें या लाइव खोज खोलें।","muted small"));
     };
-    fill();refresh();day.onchange=()=>{fill();refresh();};cat.onchange=refresh;search.oninput=refresh;
+    fill();refresh();day.onchange=()=>{fill();delete topic.dataset.lifestyleCategory;topic.value="";refresh();};cat.onchange=()=>{delete topic.dataset.lifestyleCategory;topic.value="";refresh();};search.oninput=refresh;
     const external=el("div","","row");const query=()=>search.value.trim()||topic.value.trim()||(categories.find(x=>x[0]===cat.value)?.[1])||"India lifestyle makeover";
     external.append(button("YouTube पर खोजें",()=>openLink("https://www.youtube.com/results?search_query="+encodeURIComponent(query()+" India makeover"))),button("Google Trends",()=>openLink("https://trends.google.com/trends/explore?geo=IN&date=now%207-d&q="+encodeURIComponent(query()))));
     form.append(field("सप्ताह का दिन (IST)",day),field("Lifestyle कैटेगरी",cat),field("विषय खोजें",search),external,el("p","नीचे तैयार विषय सुझाव हैं, लाइव रैंकिंग नहीं। वर्तमान ट्रेंड के लिए ऊपर खोज खोलें।","muted small"),results);
-    return ()=>cat.value==="all"?(topic.dataset.lifestyleCategory||"home"):cat.value;
+    return ()=>cat.value==="all"?(topic.dataset.lifestyleCategory||""):cat.value;
   }
   const token = () => S.get("ghToken", "");
   async function request(path, body) {
@@ -89,6 +89,7 @@ const IndependentStudio = (() => {
     const create=button("🎬 वीडियो बनाओ",async()=>{
       const t=topic.value.trim();if(!t){status.textContent="पहले विषय लिखें।";return;}
       if(channel==="sanatan" && /^दैनिक राशिफल \d{4}-\d{2}-\d{2}$/.test(t) && mode.value!=="short"){status.textContent="दैनिक राशिफल के लिए Short चुनें।";return;}
+      if(channel==="makeover" && !chosenCategory()){status.textContent="अपना विषय लिखने के साथ सही Lifestyle कैटेगरी भी चुनें।";return;}
       if(channel==="makeover" && !["home","kitchen","garden"].includes(chosenCategory())){status.textContent="विषय चयन तैयार है। इस कैटेगरी के एक-जैसे दृश्य बनाने का परीक्षण बाकी है; अभी वीडियो अनुरोध रोक दिया गया है।";return;}
       if(!token()){status.textContent="पहले Khoj Studio में अपना GitHub token जोड़ें; यह सिर्फ साझा authentication है।";return;}
       create.disabled=true;status.textContent="GitHub को अनुरोध भेज रहे हैं…";
