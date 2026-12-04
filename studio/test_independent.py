@@ -119,6 +119,25 @@ class StudioTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"continuity anchor"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
+    def test_curated_ram_opening_and_timing(self):
+        from katha_catalog import specification
+        spec=specification("ram",1)
+        p=independent.curated_ram_opening(spec)
+        self.assertEqual(p["episode"],spec)
+        self.assertEqual(p["script_origin"],"curated_original_retelling")
+        self.assertTrue(1000 <= sum(len(x["text"].split()) for x in p["long"]) <= 1250)
+        self.assertIsNone(independent.curated_ram_opening(specification("ram",2)))
+        self.assertIsNone(independent.curated_ram_opening(specification("krishna",1)))
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            with patch.object(independent,"run") as run:
+                voices,tempo=independent.fit_ram_narration([("fake",444.6)],d)
+                self.assertEqual(tempo,1)
+                run.assert_not_called()
+            independent.run("-f","lavfi","-i","sine=frequency=440:sample_rate=8000:duration=550",d/"sample.wav")
+            voices,tempo=independent.fit_ram_narration([(str(d/"sample.wav"),550)],d)
+            self.assertTrue(.88 <= tempo <= 1.12)
+            self.assertTrue(595 <= voices[0][1] <= 605)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
