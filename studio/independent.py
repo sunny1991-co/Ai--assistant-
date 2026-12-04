@@ -39,9 +39,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
-        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use 8–18 distinct image prompts, repeat identical prompts for adjacent narration where appropriate. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
+        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
         if _length_retry:
-            prompt += "\nLENGTH CORRECTION: The previous response failed the word-count gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration." 
+            prompt += "\nLENGTH CORRECTION: The previous response failed the word-count gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes." 
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
@@ -85,6 +85,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                     if isinstance(x, dict) and isinstance(x.get("url"), str) and x["url"].startswith("https://")][:20]
     if series_spec:
         if not 8 <= len({line["image"] for line in p["long"]}) <= 18:
+            if not _length_retry:
+                print("Serial image prompt count rejected; one bounded editorial retry.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError("Serial episode needs 8–18 distinct visual prompts")
         p["title"] = series_spec["topic"]
         p["short_title"] = series_spec["topic"]
