@@ -1,0 +1,50 @@
+name: Independent video studios
+run-name: "${{ inputs.channel }} · ${{ inputs.topic }}"
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Studio
+        type: choice
+        options: [makeover, sanatan]
+        required: true
+      topic:
+        description: Hindi topic
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: independent-studio-${{ inputs.channel }}
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install pillow
+      - name: Create Hindi videos
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          TOPIC: ${{ inputs.topic }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output"
+      - name: Publish download package (not YouTube)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          OUT="$RUNNER_TEMP/independent-output"
+          TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$TAG" "$OUT/short.mp4" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
