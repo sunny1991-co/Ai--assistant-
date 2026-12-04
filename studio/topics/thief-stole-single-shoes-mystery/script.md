@@ -24,13 +24,13 @@
 
 ### 1
 भाव: सामान्य
-बोल: ज़रा इस डिब्बे में रखे जूतों को गौर से देखो, क्या कुछ अजीब दिखा?
-चित्र: Cinematic close-up of several open cardboard shoe boxes placed on a wooden floor, centrally framed with only right-foot sports sneakers visible inside.
+बोल: चलो, इनमें से एक जोड़ी बनाओ। कौन से दो उठाओगे?
+चित्र: Overhead view of three open cardboard shoe boxes side by side on a wooden floor, each holding an identical white right-foot trainer. All toes face the same direction and all three outlines fit in the center of the vertical crop.
 
 ### 2
 भाव: सामान्य
-बोल: सामने रखी इस चमकती दुकान को देखो — चोर ने ताला तो तोड़ा, पर झोले में सिर्फ़ दायां जूता भर ले गया!
-चित्र: A dark retail footwear shop at night with broken padlock on the floor, display shelves partially empty.
+बोल: अरे, ये वाला भी दायाँ! जूते इतने — और जोड़ी एक भी नहीं।
+चित्र: Closer overhead view of the same open cardboard boxes on the wooden floor, three identical white right-foot trainers aligned toe-forward, all inner arches visible, no left shoe.
 अंदाज़: फ़िल्मी
 
 ### 3
