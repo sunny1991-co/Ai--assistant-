@@ -40,6 +40,8 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
         prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty."
+        if series_spec.get("series") == "ram":
+            prompt += "\\nRAM SERIES CALIBRATION: For later Ram episodes, target 32–36 scenes with 30–34 words per scene, 1000–1150 total, based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
         if _length_retry:
             prompt += "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters." 
     elif which == "long":
@@ -84,7 +86,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 room.validate_layout(line.get("layout"))
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
-        if not (60 <= words <= 145 if key == "short" else (750 <= words <= 1100 if series_spec else 550 <= words <= 950)):
+        if not (60 <= words <= 145 if key == "short" else (750 <= words <= (1250 if series_spec.get("series") == "ram" else 1100) if series_spec else 550 <= words <= 950)):
             if series_spec and key == "long" and not _length_retry:
                 print(f"Serial script length {words} rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
@@ -175,6 +177,39 @@ def repair_media(work):
         except Exception:
             audio.unlink()
 
+def curated_ram_opening(spec):
+    if not spec or spec.get("series") != "ram" or spec.get("number") != 1:
+        return None
+    p = json.loads(Path(__file__).with_name("ram_katha_001.json").read_text(encoding="utf-8"))
+    lines = p["long"]
+    if not 24 <= len(lines) <= 36 or not 1000 <= sum(len(x["text"].split()) for x in lines) <= 1250:
+        raise ValueError("Curated Ram Katha script length invalid")
+    if not 8 <= len({x["image"] for x in lines}) <= 18:
+        raise ValueError("Curated Ram Katha visual count invalid")
+    if any(not 1 <= len(x["text"]) <= 450 or not 1 <= len(x["image"]) <= 900 or x["image"].startswith("@") for x in lines):
+        raise ValueError("Curated Ram Katha scene invalid")
+    p.update(title=spec["topic"], short_title=spec["topic"], episode=spec)
+    return p
+
+def fit_ram_narration(voices, work):
+    # Small pitch-preserving tempo adjustments only; never add filler or silence.
+    total = sum(d for _, d in voices)
+    if 585 <= total <= 615:
+        return voices, 1.0
+    tempo = max(.88, min(1.12, total / 600))
+    if not 540 <= total / tempo <= 660:
+        return voices, 1.0
+    fitted = []
+    folder = work / "fitted-voice"
+    folder.mkdir(exist_ok=True)
+    for i, (audio, _) in enumerate(voices):
+        dst = folder / f"{i:03d}.wav"
+        run("-i", audio, "-af", f"atempo={tempo:.6f}", "-c:a", "pcm_s16le", dst)
+        with wave.open(str(dst)) as wav:
+            fitted.append((str(dst), wav.getnframes() / wav.getframerate()))
+    print(f"Ram narration: {total:.1f}s, pitch-preserving tempo {tempo:.3f}, adjusted {sum(d for _,d in fitted):.1f}s", flush=True)
+    return fitted, tempo
+
 def produce(channel, topic, out, which="both", cache_root=None, series_spec=None):
     brand, style, _ = BRANDS[channel]
     out = Path(out).resolve()
@@ -186,7 +221,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     if daily and which != "short":
         raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
     preview = preview_editions.edition(channel, topic, which)
-    p = preview or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which, series_spec)))
+    p = preview or curated_ram_opening(series_spec) or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which, series_spec)))
     repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")
@@ -213,6 +248,10 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             providers.make_images(work, lines, style)
         profile = "rashifal" if daily else channel
         voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
+        original_duration = sum(d for _, d in voices)
+        tempo = 1.0
+        if series_spec and series_spec.get("series") == "ram":
+            voices, tempo = fit_ram_narration(voices, work)
         total = sum(d for _, d in voices)
         if series_spec:
             if not 540 <= total <= 660:
@@ -241,6 +280,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         quality.verify_narration(work / f"{fmt}-raw.mp4")
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
+        if series_spec and series_spec.get("series") == "ram":
+            reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel)
     (out / "quality.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
     disclosure = "AI-निर्मित काल्पनिक डिजाइन, वास्तविक नवीनीकरण नहीं।" if channel == "makeover" else "AI-निर्मित सांकेतिक दृश्य; कथा और इतिहास में अंतर रखें।"
