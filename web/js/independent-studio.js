@@ -32,6 +32,26 @@ const IndependentStudio = (() => {
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
+    if(channel==="sanatan"){
+      const seriesCard=el("div","","card");
+      seriesCard.append(el("h3","📖 दैनिक कथा सीरीज़"),el("p","रोज लगभग 10 मिनट। कहानी पिछले पूर्ण भाग से आगे बढ़ेगी। सुबह 7 बजे भारतीय समय पर श्रीराम कथा निर्धारित है; श्रीकृष्ण कथा का क्रम अलग है।","muted small"));
+      const series=el("select");
+      for(const [value,label] of [["ram","श्रीराम कथा — रामचरितमानस"],["krishna","श्रीकृष्ण कथा — श्रीमद्भागवत"]]){
+        const option=el("option",label);option.value=value;series.append(option);
+      }
+      const label=el("label","कथा चुनें","field");label.append(series);seriesCard.append(label);
+      const msg=el("p","","small");
+      const next=button("अगला भाग बनाओ",async()=>{
+        if(!token()){msg.textContent="पहले GitHub token जोड़ें।";return;}
+        next.disabled=true;
+        try{await request("/actions/workflows/daily-katha.yml/dispatches",{ref:"main",inputs:{series:series.value}});
+          msg.textContent="अनुरोध स्वीकार हुआ। आज का भाग पूरा है तो नया भाग नहीं बनेगा।";
+        }catch(e){msg.textContent=e.message;}finally{next.disabled=false;}
+      });
+      next.classList.add("primary");
+      seriesCard.append(next,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/daily-katha.yml")),msg);
+      root.append(seriesCard);
+    }
     const form=el("div","","card");
     form.append(el("h3","नया वीडियो"),el("p","एक विषय से हिंदी Short और लंबा वीडियो। AI दृश्य हैं, प्रकाशित करने से पहले जाँचें।","muted small"));
     const topic=el("input");topic.maxLength=180;topic.placeholder="अपना विषय लिखें";
@@ -92,6 +112,7 @@ const IndependentStudio = (() => {
         const r=await request("/releases?per_page=50");
         gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"));
         const releases=(Array.isArray(r)?r:[]).filter(x=>String(x.tag_name||"").startsWith(channel+"-")&&!x.draft);
+        if(channel==="sanatan") gallery.append(el("p","कथा सीरीज़ के भाग क्रमांक शीर्षक में हैं। पुराने भाग GitHub Releases में देखें।","muted small"),button("सभी पुराने भाग",()=>openLink("https://github.com/"+REPOSITORY+"/releases")));
         if(!releases.length)gallery.append(el("p","अभी तैयार वीडियो नहीं मिले।","muted"));
         for(const release of releases){
           const card=el("div","","card");card.append(el("h3",release.name||release.tag_name));
