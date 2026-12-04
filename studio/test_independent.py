@@ -41,6 +41,20 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(voice.phrases("मेष राशि। आज धैर्य रखें।"),["मेष राशि।","आज धैर्य रखें।"])
         self.assertLess(voice.PROFILES["rashifal"][0],voice.PROFILES["sanatan"][0])
         self.assertGreaterEqual(voice.PROFILES["rashifal"][2],1.0)
+    def test_real_pause_samples(self):
+        import numpy as np
+        import soundfile
+        import independent_voice as voice
+        from unittest.mock import Mock
+        model=Mock()
+        model.create.return_value=(np.full(2400,.2,dtype=np.float32),24000)
+        with TemporaryDirectory() as d, patch.object(voice,"load_voice",return_value=model):
+            files=voice.make_voices(d,[{"text":"मेष राशि। आज धैर्य रखें।","mood":"normal"}],profile="rashifal")
+            samples,rate=soundfile.read(files[0][0])
+            self.assertEqual(model.create.call_count,2)
+            self.assertAlmostEqual(files[0][1],.2+.48+1.15,places=2)
+            self.assertTrue(np.all(samples[-rate:]==0))
+            self.assertEqual(model.create.call_args.kwargs["speed"],.81)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
