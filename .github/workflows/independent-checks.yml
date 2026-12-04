@@ -1,5 +1,8 @@
 name: Independent studio checks
 on:
+  push:
+    branches: [main]
+    paths: ['studio/**', 'web/**', '.github/workflows/independent-checks.yml']
   pull_request:
     paths:
       - 'studio/independent.py'
@@ -7,6 +10,9 @@ on:
       - 'studio/independent_room.py'
       - 'studio/independent_voice.py'
       - 'studio/rashifal.py'
+      - 'studio/daily_katha.py'
+      - 'studio/katha_catalog.py'
+      - '.github/workflows/daily-katha.yml'
       - 'studio/test_independent.py'
       - 'web/**'
       - '.github/workflows/independent-*.yml'
@@ -31,3 +37,6 @@ jobs:
           node --check web/js/independent-studio.js
           node --check web/js/app.js
           node --check web/js/tools.js
+          node --check web/js/khoj.js
+          node --check web/js/trends.js
+          node web/tests/khoji-discovery.test.cjs

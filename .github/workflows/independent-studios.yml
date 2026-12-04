@@ -8,11 +8,15 @@ on:
     - cron: '17 0 * * *'
   workflow_call:
     inputs:
+      category: {type: string, required: false}
       channel: {type: string, required: true}
       topic: {type: string, required: true}
       which: {type: string, required: true}
   workflow_dispatch:
     inputs:
+      category:
+        description: Lifestyle category
+        required: false
       channel:
         description: Studio
         type: choice
@@ -36,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
+      LIFESTYLE_CATEGORY: ${{ inputs.category }}
       INDEPENDENT_LOCAL_VOICE: "1"
       OMP_NUM_THREADS: "2"
       CHANNEL: ${{ inputs.channel || 'sanatan' }}
@@ -91,5 +96,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT="$RUNNER_TEMP/independent-output"
-          TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          TOPIC_ID=$(printf '%s' "$TOPIC" | sha256sum | cut -c1-16)
+          TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
           gh release create "$TAG" "$OUT/"*.mp4 "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false

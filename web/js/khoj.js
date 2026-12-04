@@ -69,18 +69,69 @@ const Khoj = (() => {
     if (has) body();
   }
 
+  const DISCOVERY = {
+    all:["interesting science facts India","India discoveries technology","India agriculture inventions"],
+    gold:["भारत में सोने के भंडार","gold exploration India geology","सोने की खान भारत"],
+    science:["science experiments everyday life","अनोखे विज्ञान के तथ्य"],
+    farming:["नई कृषि तकनीक भारत","खेती से बाजार तक"],
+    business:["भारत में चीजें कैसे बनती हैं","small business manufacturing process India"],
+    transport:["भारतीय रेल तकनीक","अनोखी गाड़ियों की तकनीक"],
+    nature:["भारत के प्राकृतिक रहस्य","interesting geology India"],
+    cyber:["ऑनलाइन ठगी से बचाव","नई साइबर सुरक्षा जानकारी"],
+    history:["भारत की ऐतिहासिक खोज","भारतीय प्राचीन विज्ञान"]
+  };
+  function bindDiscovery(){
+    const category=$("#kcategory"),query=$("#ksearch"),out=$("#kideas"),status=$("#ksearchmsg");
+    const search=$("#kfind"),live=$("#klive");
+    function show(items,liveFeed){
+      out.replaceChildren();
+      for(const item of items){
+        const row=document.createElement("div");row.className="list-item";row.style.display="block";
+        const title=document.createElement("b");title.textContent=item.q;row.append(title);
+        const meta=document.createElement("p");meta.className="muted small";meta.textContent=liveFeed?("Google Trends India"+(item.date?" · "+item.date:"")):("Search suggestion · "+item.where);row.append(meta);
+        const pick=document.createElement("button");pick.className="btn primary";pick.type="button";pick.textContent="इस विषय को चुनें";
+        pick.onclick=()=>{$("#ktopic").value=item.q;$("#ktopic").scrollIntoView({block:"center"});toast("विषय चुना गया। अब वीडियो या स्क्रिप्ट बनाएं।");};
+        const verify=document.createElement("button");verify.className="btn";verify.type="button";verify.textContent="स्रोत खोजें";verify.onclick=()=>openLink("https://www.google.com/search?q="+encodeURIComponent(item.q+" India reliable sources"));
+        row.append(pick,verify);out.append(row);
+      }
+      if(!items.length)status.textContent="कोई लाइव परिणाम नहीं मिला। नीचे बाहरी खोज या अपना विषय इस्तेमाल करें।";
+    }
+    const run=async liveFeed=>{
+      search.disabled=live.disabled=true;out.replaceChildren();status.textContent="खोज रहे हैं…";
+      try{
+        const q=query.value.trim();
+        const items=liveFeed?await Trends.indiaTrending():await Trends.discovery(q?[q]:DISCOVERY[category.value]);
+        status.textContent=liveFeed?"आज की सामान्य भारतीय ट्रेंड सूची — केवल उपयुक्त, तथ्यात्मक विषय चुनें।":"Google/YouTube के सुझाव — ये search-volume या वायरल होने की गारंटी नहीं हैं।";
+        show(items,liveFeed);
+      }catch(e){status.textContent="लाइव खोज उपलब्ध नहीं है। बाहरी Google Trends या YouTube खोज खोलें।";}
+      finally{search.disabled=live.disabled=false;}
+    };
+    search.onclick=()=>run(false);live.onclick=()=>run(true);
+    $("#ktrendslink").onclick=()=>openLink("https://trends.google.com/trending?geo=IN");
+    $("#kyoutube").onclick=()=>openLink("https://www.youtube.com/results?search_query="+encodeURIComponent(query.value.trim()||DISCOVERY[category.value][0]));
+    $("#kusecustom").onclick=()=>{const q=query.value.trim();if(!q){toast("पहले खोज में विषय लिखें");return;}$("#ktopic").value=q;$("#ktopic").scrollIntoView({block:"center"});};
+  }
+
   async function body() {
     const box = $("#kbody"); if (!box) return;
     box.innerHTML = `
-      <div class="card"><h3>✍️ Naya vishay</h3>
-        <label class="field">Vishay<input id="ktopic" placeholder="Jaise: khet ka aaloo chips ke packet tak kaise pahunchta hai?"></label>
+      <div class="card"><h3>🔎 खोजी — आज का विषय खोजें</h3>
+        <label class="field">कैटेगरी<select id="kcategory"><option value="all">सभी खोज / नई तकनीक</option><option value="gold">सोना, खनिज और भूविज्ञान</option><option value="science">विज्ञान</option><option value="farming">खेती</option><option value="business">बिजनेस और उत्पादन</option><option value="transport">परिवहन</option><option value="nature">प्रकृति और रहस्य</option><option value="cyber">साइबर जागरूकता</option><option value="history">इतिहास</option></select></label>
+        <label class="field">अपना विषय खोजें<input id="ksearch" maxlength="160" placeholder="जैसे भारत में सोने के भंडार"></label>
+        <div class="row"><button class="btn primary" id="kfind">🔎 विषय खोजें</button><button class="btn" id="klive">🔥 भारत में अभी ट्रेंडिंग</button><button class="btn" id="kusecustom">अपना विषय चुनें</button></div>
+        <div class="row"><button class="btn" id="ktrendslink">Google Trends</button><button class="btn" id="kyoutube">YouTube Search</button></div>
+        <p id="ksearchmsg" class="muted small" role="status">लाइव सुझाव के लिए अलग paid API या YouTube key नहीं चाहिए।</p><div id="kideas"></div>
+      </div>
+      <div class="card"><h3>✍️ चुना हुआ विषय</h3>
+        <label class="field">Vishay<input id="ktopic" maxlength="180" placeholder="Jaise: khet ka aaloo chips ke packet tak kaise pahunchta hai?"></label>
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
-        <button class="btn primary" id="kscript">🎬 हिंदी + English वीडियो बनाओ</button>
+        <label class="field">बनाने का तरीका<select id="kauto"><option value="auto">स्क्रिप्ट + जाँच + वीडियो अपने आप</option><option value="review">पहले केवल स्क्रिप्ट, फिर मैं वीडियो बनाऊँगा</option></select></label><button class="btn primary" id="kscript">🎬 चुने हुए विषय से बनाओ</button>
         <p class="muted small">एक स्क्रिप्ट से चार वीडियो बनेंगे — हिंदी Short और लंबी, English Short और लंबी।</p></div>
       <div class="card"><h3>🪔 Paid AI aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
       <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
       <div class="card"><h3>🔑 Chaabiyan (GitHub mein, ek baar)</h3><div id="kkeys" class="small">⏳…</div></div>`;
+    bindDiscovery();
     $("#kaarti").onclick = async e => {
       const button = e.currentTarget;
       const deity = $("#kdeity").value.trim();
@@ -93,11 +144,13 @@ const Khoj = (() => {
       finally { button.disabled = false; }
     };
     $("#kscript").onclick = async () => {
-      const t = $("#ktopic").value.trim(); if (!t) { toast("Vishay likho"); return; }
+      const t = $("#ktopic").value.trim(); if (!t || t.length>180) { toast("1–180 अक्षरों का विषय चुनें"); return; }
+      const b=$("#kscript"),auto=$("#kauto").value==="auto";b.disabled=true;
       try {
-        await gh("POST", "/actions/workflows/khoj-script.yml/dispatches", { ref: "main", inputs: { topic: t } });
-        $("#ktopic").value = ""; toast("🎬 Script ki jaanch ke baad Hindi aur English videos banengi…"); setTimeout(runs, 4000);
+        await gh("POST", "/actions/workflows/khoj-script.yml/dispatches", { ref: "main", inputs: { topic: t, auto_video:auto?"true":"false" } });
+        toast(auto?"🎬 स्क्रिप्ट और जाँच के बाद वीडियो का अनुरोध":"✍️ पहले स्क्रिप्ट का अनुरोध भेजा गया"); setTimeout(runs, 4000);
       } catch (e) { toast("❌ " + e.message, 5000); }
+      finally{b.disabled=false;}
     };
     runs(); topics(); keys();
   }

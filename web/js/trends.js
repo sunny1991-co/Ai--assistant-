@@ -136,5 +136,28 @@ const Trends = (() => {
   // draws the panel inside the Global channel screen; onPick(topic) fills the video maker
   function due() { const t = S.get("trendLastRun", 0); return t && Date.now() - t > 7 * 86400000; }
 
-  return { render, due, topComments };
+  // Small, key-free search for Khoji. Suggestions are signals, not measured volumes.
+  async function discovery(seeds) {
+    const qs=[...new Set(seeds.map(x=>String(x).trim().slice(0,160)).filter(Boolean))].slice(0,3);
+    const batches=await Promise.all(qs.flatMap(q=>[true,false].map(async yt=>({yt,items:await suggest(q,yt)}))));
+    const found=new Map();
+    for(const {yt,items} of batches) for(const [i,raw] of items.slice(0,10).entries()){
+      const q=String(raw).trim().slice(0,180); if(!q)continue;
+      const key=q.toLocaleLowerCase(), row=found.get(key)||{q,score:0,where:new Set()};
+      row.score+=10-i;row.where.add(yt?"YouTube":"Google");found.set(key,row);
+    }
+    return [...found.values()].sort((a,b)=>b.score-a.score).slice(0,10).map(({q,where})=>({q,where:[...where].join(" + ")}));
+  }
+
+  async function indiaTrending() {
+    const url="https://trends.google.com/trending/rss?geo=IN";
+    // Fetch via existing Android transport or direct browser access. No key or proxy escalation.
+    let raw;
+    if(IS_APP){const r=await nativeCall("http","GET",url,"{}","");if(r.status!==200)throw new Error("HTTP "+r.status);raw=r.text;}
+    else {const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);raw=await r.text();}
+    const doc=new DOMParser().parseFromString(raw,"application/xml");
+    if(doc.querySelector("parsererror"))throw new Error("Trend feed unavailable");
+    return [...doc.querySelectorAll("item")].slice(0,10).map(item=>({q:(item.querySelector("title")?.textContent||"").trim().slice(0,180),date:item.querySelector("pubDate")?.textContent||""})).filter(x=>x.q);
+  }
+  return { render, due, topComments, discovery, indiaTrending };
 })();

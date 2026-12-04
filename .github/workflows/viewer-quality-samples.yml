@@ -15,10 +15,8 @@ jobs:
         include:
           - channel: makeover
             topic: छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना
-          - channel: sanatan
-            topic: रामायण की संजीवनी बूटी की कथा
-          - channel: sanatan
-            topic: दैनिक राशिफल 2026-12-04
+          - channel: makeover
+            topic: पुरानी बाइक का आधुनिक स्टाइल कॉन्सेप्ट
     uses: ./.github/workflows/independent-studios.yml
     with:
       channel: ${{ matrix.channel }}

@@ -3,13 +3,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 
-# The original preview only shows part of a bedroom. This is a proposed
-# arrangement, not a surveyed floor plan or a reconstruction of unseen walls.
+# Proposed arrangement for the four illustrated full-room views.
 PREVIEW = [
-    [["बिस्तर",5,36,42,57],["कुर्सी",72,60,22,29],["सामान",72,21,24,26],["खिड़की",52,1,42,8]],
-    [["बिस्तर",5,36,42,57],["सामान",76,21,20,24],["खिड़की",52,1,42,8]],
-    [["बिस्तर",5,36,42,57],["मेज़",5,17,22,15],["खिड़की",52,1,42,8]],
-    [["बिस्तर",5,36,42,57],["मेज़",5,17,22,15],["कालीन",53,48,19,43],["खिड़की",52,1,42,8]],
+    [["दरवाज़ा",85,85,15,8],["बिस्तर",5,30,42,57],["कुर्सी",72,60,22,29],["सामान",72,21,24,26],["खिड़की",52,1,42,8]],
+    [["दरवाज़ा",85,85,15,8],["बिस्तर",5,30,42,57],["खिड़की",52,1,42,8]],
+    [["दरवाज़ा",85,85,15,8],["बिस्तर",5,30,42,57],["मेज़",5,17,22,15],["खिड़की",52,1,42,8]],
+    [["दरवाज़ा",85,85,15,8],["बिस्तर",5,30,42,57],["मेज़",5,17,22,15],["कालीन",53,48,19,43],["खिड़की",52,1,42,8]],
 ]
 
 def validate_layout(layout):

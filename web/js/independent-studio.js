@@ -4,9 +4,45 @@ const IndependentStudio = (() => {
   const REPOSITORY = "sunny1991-co/Ai--assistant-";
   const API = "https://api.github.com/repos/" + REPOSITORY;
   const BRANDS = {
-    makeover: {icon:"🏡", name:"नया रूप", sub:"पुराना घर, नया अंदाज़", topics:["छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना","पुराने कमरे का आधुनिक मेकओवर","छोटे किचन का नया डिजाइन","बालकनी का नया रूप","छोटे बेडरूम में ज्यादा जगह","पुराने घर की लाइटिंग","छत का गार्डन"]},
+    makeover: {icon:"🏡", name:"नया रूप", sub:"Lifestyle • घर, फैशन, गाड़ी और हर दिन नया रूप", topics:["छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना","पुराने कमरे का आधुनिक मेकओवर","छोटे किचन का नया डिजाइन","बालकनी का नया रूप","छोटे बेडरूम में ज्यादा जगह","पुराने घर की लाइटिंग","छत का गार्डन"]},
     sanatan: {icon:"🛕", name:"सनातन रहस्य", sub:"प्राचीन कथाएँ, अनसुने रहस्य", topics:["रामायण की संजीवनी बूटी की कथा","पंचमुखी हनुमान की कथा","शिव के तीसरे नेत्र की कथा","जगन्नाथ मंदिर की परंपराएँ","विष्णु के दस अवतार","संजीवनी की कथा","केदारनाथ मंदिर का इतिहास"]}
   };
+  // Evergreen suggestions, not fabricated live trend rankings. The live buttons
+  // open current external search results without consuming script/image API quota.
+  const LIFESTYLE = [
+    ["सोमवार", [["home","Home Makeover",["छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना","पुराना बेडरूम से आधुनिक कमरा","छोटे कमरे का स्मार्ट स्टोरेज","पुराने लिविंग रूम का नया रूप"]],["men","Men's Fashion",["साधारण लड़के का कॉलेज फैशन","पुरानी शर्ट से स्मार्ट कैजुअल लुक","बजट में स्ट्रीटवियर लुक"]]]],
+    ["मंगलवार", [["gadgets","Smart Gadgets",["पुराना स्टडी डेस्क से स्मार्ट डेस्क","साधारण लाइटिंग से स्मार्ट होम","मोबाइल चार्जिंग स्टेशन का नया रूप"]],["women","Women's Fashion",["साधारण कुर्ती से इंडो-वेस्टर्न लुक","कॉलेज आउटफिट का नया रूप","साधारण कपड़ों से पार्टी लुक"]]]],
+    ["बुधवार", [["vehicle","Car & Bike",["पुरानी बाइक का आधुनिक स्टाइल कॉन्सेप्ट","पुरानी कार का नया इंटीरियर","स्कूटी का नया कलर और स्टाइल"]],["grooming","Grooming",["साधारण हेयरकट से आधुनिक हेयरस्टाइल","दाढ़ी और हेयरस्टाइल का नया रूप","ऑफिस के लिए साफ-सुथरा लुक"]]]],
+    ["गुरुवार", [["kitchen","Kitchen",["पुराने किचन का मॉड्यूलर लुक","छोटे किचन में व्यवस्थित स्टोरेज","किचन लाइटिंग का नया रूप"]],["beauty","Beauty",["साधारण से सॉफ्ट पार्टी मेकअप","नैचुरल मेकअप लुक","वैनिटी टेबल का नया रूप"]]]],
+    ["शुक्रवार", [["gaming","Gaming Setup",["पुराने कंप्यूटर डेस्क का गेमिंग सेटअप","केबल मैनेजमेंट और डेस्क लाइटिंग","छोटे कमरे में गेमिंग कॉर्नर"]],["future","Future Lifestyle",["पुराने कमरे का भविष्यवादी कॉन्सेप्ट","भविष्य की स्मार्ट बाइक का डिजाइन","2050 का स्मार्ट डेस्क कॉन्सेप्ट"]]]],
+    ["शनिवार", [["garden","Garden",["खाली बालकनी से छोटा गार्डन","पुरानी छत का ग्रीन कॉर्नर","बगीचे की शाम की लाइटिंग"]],["fitness","Fitness",["खाली कोने से होम जिम","पुराने होम जिम का व्यवस्थित सेटअप","फिटनेस उपकरण का स्टोरेज"]]]],
+    ["रविवार", [["luxury","Luxury Lifestyle",["साधारण कमरे का प्रीमियम लुक","साधारण आउटफिट का एलिगेंट लुक","बजट में लग्जरी डेस्क डिजाइन"]],["wedding","Wedding & Festival",["साधारण हॉल की शादी सजावट","त्योहार के लिए घर का नया रूप","साधारण शादी के आउटफिट का नया रूप"]],["travel","Travel",["साधारण ट्रैवल बैग का व्यवस्थित सेटअप","पुरानी वैन का यात्रा इंटीरियर कॉन्सेप्ट","ट्रैवल एक्सेसरीज का नया रूप"]]]]
+  ];
+  const categories=LIFESTYLE.flatMap(d=>d[1]);
+  function todayIndex(){
+    const day=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Asia/Kolkata"}).format(new Date());
+    return ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(day);
+  }
+  function lifestylePicker(form,topic){
+    const day=el("select"),cat=el("select"),search=el("input"),results=el("div","","row");
+    search.placeholder="विषय खोजें — बाइक, कपड़े, कमरा…";
+    search.maxLength=150;
+    const option=(value,label)=>{const o=el("option",label);o.value=value;return o;};
+    LIFESTYLE.forEach((d,i)=>day.append(option(String(i),d[0])));
+    day.append(option("all","सभी दिन / सभी कैटेगरी"));
+    day.value=String(Math.max(0,todayIndex()));
+    const field=(title,control)=>{const l=el("label",title,"field");l.append(control);return l;};
+    const fill=()=>{cat.replaceChildren(option("all","सभी कैटेगरी"));const list=day.value==="all"?categories:LIFESTYLE[Number(day.value)][1];list.forEach(x=>cat.append(option(x[0],x[1])));};
+    const refresh=()=>{results.replaceChildren();const q=search.value.trim().toLocaleLowerCase();const list=(day.value==="all"?categories:LIFESTYLE[Number(day.value)][1]).filter(x=>cat.value==="all"||x[0]===cat.value);
+      for(const x of list){for(const t of x[2]){if(!q||[t,x[1],x[0]].join(" ").toLocaleLowerCase().includes(q))results.append(button(t,()=>{topic.value=t;topic.dataset.lifestyleCategory=x[0];cat.value=x[0];refresh();}));}}
+      if(!results.children.length)results.append(el("p","स्थानीय सूची में नहीं मिला। अपना विषय लिखें या लाइव खोज खोलें।","muted small"));
+    };
+    fill();refresh();day.onchange=()=>{fill();delete topic.dataset.lifestyleCategory;topic.value="";refresh();};cat.onchange=()=>{delete topic.dataset.lifestyleCategory;topic.value="";refresh();};search.oninput=refresh;
+    const external=el("div","","row");const query=()=>search.value.trim()||topic.value.trim()||(categories.find(x=>x[0]===cat.value)?.[1])||"India lifestyle makeover";
+    external.append(button("YouTube पर खोजें",()=>openLink("https://www.youtube.com/results?search_query="+encodeURIComponent(query()+" India makeover"))),button("Google Trends",()=>openLink("https://trends.google.com/trends/explore?geo=IN&date=now%207-d&q="+encodeURIComponent(query()))));
+    form.append(field("सप्ताह का दिन (IST)",day),field("Lifestyle कैटेगरी",cat),field("विषय खोजें",search),external,el("p","नीचे तैयार विषय सुझाव हैं, लाइव रैंकिंग नहीं। वर्तमान ट्रेंड के लिए ऊपर खोज खोलें।","muted small"),results);
+    return ()=>cat.value==="all"?(topic.dataset.lifestyleCategory||""):cat.value;
+  }
   const token = () => S.get("ghToken", "");
   async function request(path, body) {
     const method = body ? "POST" : "GET";
@@ -32,12 +68,34 @@ const IndependentStudio = (() => {
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
+    if(channel==="sanatan"){
+      const seriesCard=el("div","","card");
+      seriesCard.append(el("h3","📖 दैनिक कथा सीरीज़"),el("p","रोज लगभग 10 मिनट। कहानी पिछले पूर्ण भाग से आगे बढ़ेगी। सुबह 7 बजे भारतीय समय पर श्रीराम कथा निर्धारित है; श्रीकृष्ण कथा का क्रम अलग है।","muted small"));
+      const series=el("select");
+      for(const [value,label] of [["ram","श्रीराम कथा — रामचरितमानस"],["krishna","श्रीकृष्ण कथा — श्रीमद्भागवत"]]){
+        const option=el("option",label);option.value=value;series.append(option);
+      }
+      const label=el("label","कथा चुनें","field");label.append(series);seriesCard.append(label);
+      const msg=el("p","","small");
+      const next=button("अगला भाग बनाओ",async()=>{
+        if(!token()){msg.textContent="पहले GitHub token जोड़ें।";return;}
+        next.disabled=true;
+        try{await request("/actions/workflows/daily-katha.yml/dispatches",{ref:"main",inputs:{series:series.value}});
+          msg.textContent="अनुरोध स्वीकार हुआ। आज का भाग पूरा है तो नया भाग नहीं बनेगा।";
+        }catch(e){msg.textContent=e.message;}finally{next.disabled=false;}
+      });
+      next.classList.add("primary");
+      seriesCard.append(next,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/daily-katha.yml")),msg);
+      root.append(seriesCard);
+    }
     const form=el("div","","card");
     form.append(el("h3","नया वीडियो"),el("p","एक विषय से हिंदी Short और लंबा वीडियो। AI दृश्य हैं, प्रकाशित करने से पहले जाँचें।","muted small"));
     const topic=el("input");topic.maxLength=180;topic.placeholder="अपना विषय लिखें";
     const label=el("label","वीडियो का विषय","field");label.append(topic);form.append(label);
     const options=el("div","","row");
-    b.topics.forEach(t=>options.append(button(t,()=>{topic.value=t;})));form.append(options);
+    const chosenCategory=channel==="makeover"?lifestylePicker(form,topic):()=>"";
+    if(channel!=="makeover"){b.topics.forEach(t=>options.append(button(t,()=>{topic.value=t;})));form.append(options);}
+    topic.oninput=()=>{delete topic.dataset.lifestyleCategory;};
     const mode=el("select");
     for(const [value,label] of [["short","पहले सिर्फ Short (कम API खर्च)"],["both","Short + Long"]]){const option=el("option",label);option.value=value;mode.append(option);}
     if(channel==="sanatan") options.append(button("आज की 12 राशियाँ",()=>{
@@ -51,9 +109,10 @@ const IndependentStudio = (() => {
     const create=button("🎬 वीडियो बनाओ",async()=>{
       const t=topic.value.trim();if(!t){status.textContent="पहले विषय लिखें।";return;}
       if(channel==="sanatan" && /^दैनिक राशिफल \d{4}-\d{2}-\d{2}$/.test(t) && mode.value!=="short"){status.textContent="दैनिक राशिफल के लिए Short चुनें।";return;}
+      if(channel==="makeover" && !chosenCategory()){status.textContent="अपना विषय लिखने के साथ सही Lifestyle कैटेगरी भी चुनें।";return;}
       if(!token()){status.textContent="पहले Khoj Studio में अपना GitHub token जोड़ें; यह सिर्फ साझा authentication है।";return;}
       create.disabled=true;status.textContent="GitHub को अनुरोध भेज रहे हैं…";
-      try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel,topic:t,which:mode.value}});
+      try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel,topic:t,which:mode.value,category:chosenCategory() || ""}});
         status.textContent="अनुरोध स्वीकार हुआ। नीचे स्थिति Refresh करें। वीडियो तैयार होने की पुष्टि अभी नहीं हुई है।";
       }catch(e){status.textContent=e.message;}finally{create.disabled=false;}
     });create.classList.add("primary");
@@ -92,6 +151,7 @@ const IndependentStudio = (() => {
         const r=await request("/releases?per_page=50");
         gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"));
         const releases=(Array.isArray(r)?r:[]).filter(x=>String(x.tag_name||"").startsWith(channel+"-")&&!x.draft);
+        if(channel==="sanatan") gallery.append(el("p","कथा सीरीज़ के भाग क्रमांक शीर्षक में हैं। पुराने भाग GitHub Releases में देखें।","muted small"),button("सभी पुराने भाग",()=>openLink("https://github.com/"+REPOSITORY+"/releases")));
         if(!releases.length)gallery.append(el("p","अभी तैयार वीडियो नहीं मिले।","muted"));
         for(const release of releases){
           const card=el("div","","card");card.append(el("h3",release.name||release.tag_name));
