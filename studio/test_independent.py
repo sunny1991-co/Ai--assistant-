@@ -55,6 +55,37 @@ class StudioTests(unittest.TestCase):
             self.assertAlmostEqual(files[0][1],.2+.48+1.15,places=2)
             self.assertTrue(np.all(samples[-rate:]==0))
             self.assertEqual(model.create.call_args.kwargs["speed"],.81)
+    def test_katha_order_and_daily_idempotency(self):
+        from daily_katha import choose, ASSETS
+        from katha_catalog import specification
+        day="2026-12-04"
+        def completed(n, series="ram", date="2026-12-03"):
+            return {"tag_name":specification(series,n)["tag"],"draft":False,"body":"Edition-day: "+date,
+                    "assets":[{"name":x,"state":"uploaded","size":1} for x in ASSETS]}
+        self.assertEqual(choose("ram",[],day)["number"],1)
+        self.assertEqual(choose("ram",[completed(1)],day)["number"],2)
+        self.assertIsNone(choose("ram",[completed(1,date=day)],day))
+        self.assertEqual(choose("krishna",[completed(1)],day)["number"],1)
+        self.assertEqual(choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":True}],day)["number"],1)
+        with self.assertRaises(ValueError): choose("ram",[completed(2)],day)
+        with self.assertRaises(ValueError): choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":False}],day)
+    def test_katha_long_plan(self):
+        from katha_catalog import specification
+        spec=specification("ram",1)
+        p=fixture()
+        p["short"]=[]
+        p["continuity"]="Temple manuscript and devotional storytelling"
+        p["long"]=[{"text":" ".join(["कथा"]*28),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"}),patch.object(independent.writer,"gemini",return_value=(json.dumps(p),[],"mock")) as ai:
+            result=independent.plan("sanatan",spec["topic"],"long",spec)
+        self.assertEqual(result["episode"]["number"],1)
+        self.assertEqual(result["title"],spec["topic"])
+        self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
+        self.assertEqual(result["sources"][0]["url"],spec["source_url"])
+        with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.independent_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
+            with self.assertRaisesRegex(ValueError,"outside 9–11 minutes"):
+                independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
+            images.assert_not_called()
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
