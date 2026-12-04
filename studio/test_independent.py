@@ -8,7 +8,7 @@ import independent
 
 def fixture():
     def scenes(n, words):
-        return [{"text": " ".join(["कथा"] * words), "image": "Room or temple scene " + str(i), "mood": "normal"} for i in range(n)]
+        return [{"text": " ".join(["कथा"] * words), "image": "Room or temple scene " + str(i), "mood": "normal", "layout": [["बिस्तर",5,10,40,50]]} for i in range(n)]
     return {"title":"परीक्षण", "short_title":"कथा", "description":"परीक्षण", "short":scenes(6,15), "long":scenes(30,24)}
 
 class StudioTests(unittest.TestCase):
@@ -17,13 +17,30 @@ class StudioTests(unittest.TestCase):
         readings = dict.fromkeys(rashifal.SIGNS, "पुराने दोस्त से बात हो सकती है।")
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings}), [])):
             edition = rashifal.plan("2026-12-04")
-        self.assertEqual([s["text"].split("।")[0] for s in edition["short"]], rashifal.SIGNS)
+        self.assertEqual([s["text"].split("।")[0].removesuffix(" राशि") for s in edition["short"]], rashifal.SIGNS)
         self.assertIn("4 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
-            rashifal.draw_cards(tmp, edition["continuity"])
+            rashifal.draw_cards(tmp, edition["continuity"], edition["short"])
             for scene in edition["short"]:
                 self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
 
+    def test_room_layout_and_voice_profiles(self):
+        import independent_room as room
+        import independent_voice as voice
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(640,360),"red").save(d/"room.jpg")
+            room.compose(d/"room.jpg",d/"layout.jpg",1080,1920,room.PREVIEW[0],0,4)
+            with Image.open(d/"layout.jpg") as im:
+                self.assertEqual(im.size,(1080,1920))
+                self.assertGreater(im.getpixel((100,500))[0],150)
+                self.assertGreater(im.getpixel((980,500))[0],150)
+            with self.assertRaises(ValueError):
+                room.validate_layout([["बिस्तर",90,80,30,40]])
+        self.assertEqual(voice.phrases("मेष राशि। आज धैर्य रखें।"),["मेष राशि।","आज धैर्य रखें।"])
+        self.assertLess(voice.PROFILES["rashifal"][0],voice.PROFILES["sanatan"][0])
+        self.assertGreaterEqual(voice.PROFILES["rashifal"][2],1.0)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
