@@ -9,6 +9,7 @@ permissions:
   contents: write
 jobs:
   rashifal:
+    if: github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/independent-studios.yml
     with:
       channel: sanatan
@@ -42,6 +43,14 @@ jobs:
       - name: Select first episode for acceptance only
         run: |
           PYTHONPATH=studio python -c 'import json,os; from katha_catalog import specification; open(os.environ["RUNNER_TEMP"]+"/katha-spec.json","w").write(json.dumps(specification(os.environ["SERIES"],1),ensure_ascii=False))'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-accept-v2-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: katha-accept-v2-${{ matrix.series }}-
       - name: Generate actual episode MP4
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -51,6 +60,14 @@ jobs:
         run: |
           TOPIC=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/katha-spec.json"))["topic"])')
           python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/katha-output" --which long --series-spec "$RUNNER_TEMP/katha-spec.json" --cache-root "$RUNNER_TEMP/katha-cache"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-accept-v2-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify actual MP4 duration and episode identity
         run: |
           python - <<'PY'
