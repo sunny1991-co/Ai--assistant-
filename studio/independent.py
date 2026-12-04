@@ -174,7 +174,7 @@ def produce(channel, topic, out, which="both", cache_root=None):
         formats.append(("long", 1920, 1080))
     providers = ImageProviders()
     for fmt, w, h in formats:
-        lines = [dict(line, image=continuity + ". " + line["image"] + (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered.")) for line in p[fmt]]
+        lines = [dict(line, image=continuity + ". " + line["image"] + (". Pulled-back wide view with the complete room in frame, even for the vertical output; do not crop furniture." if channel == "makeover" else (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
             lines = preview["short"]
             preview_editions.install_images(channel, work)
