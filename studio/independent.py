@@ -260,7 +260,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     for fmt, w, h in formats:
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Pulled-back wide view with the complete room in frame, even for the vertical output; do not crop furniture." if channel == "makeover" and not subject else (". Full subject visible head-to-toe or wheel-to-wheel, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
-            lines = preview["short"]
+            lines = preview[fmt]
             preview_editions.install_images("vehicle" if subject=="vehicle" else channel, work)
         elif daily:
             lines = p[fmt]
@@ -314,7 +314,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             current = media.image_file(str(work), line["image"])
             if channel == "makeover" and not subject:
                 composed = work / f"{fmt}-room-{i:03d}.jpg"
-                layout = room.PREVIEW[i] if preview else line["layout"]
+                layout = room.PREVIEW[int(line["image"].rsplit("-",1)[1])] if preview else line["layout"]
                 room.compose(current, composed, w, h, layout, i, len(lines))
                 current = composed
             make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous)

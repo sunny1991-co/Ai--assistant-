@@ -1,0 +1,17 @@
+name: Full-room Short and walkthrough
+on:
+  push:
+    branches: [main]
+    paths: ['studio/bedroom_walkthrough.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  walkthrough:
+    uses: ./.github/workflows/independent-studios.yml
+    with:
+      channel: makeover
+      topic: छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना
+      category: home
+      which: both
+    secrets: inherit

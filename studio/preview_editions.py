@@ -27,9 +27,14 @@ def edition(channel, topic, which):
     if channel == "makeover" and topic == "पुरानी बाइक का आधुनिक स्टाइल कॉन्सेप्ट":
         channel = "vehicle"
     subject, title, lines = EDITIONS[channel]
-    if which != "short" or topic != subject:
+    if topic != subject or (which != "short" and channel != "makeover"):
         return None
-    return dict(title=title, short_title=title, description=subject, sources=[], long=[],
+    long = []
+    if channel == "makeover" and which != "short":
+        stages = Path(__file__).with_name("bedroom_walkthrough.txt").read_text(encoding="utf-8").strip().split("\n\n")
+        for index, stage in enumerate(stages):
+            long.extend(dict(text=text,image=f"@makeover-{index}",mood="normal") for text in stage.splitlines())
+    return dict(title=title, short_title=title, description=subject, sources=[], long=long,
                 continuity=subject, short=[dict(text=line,image=f"@{channel}-{i}",mood="normal") for i,line in enumerate(lines)])
 
 def install_images(channel, work):
