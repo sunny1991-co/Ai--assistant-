@@ -11,7 +11,7 @@ def ass_time(seconds):
     secs, cs = divmod(rem, 100)
     return f"{hours}:{minutes:02}:{secs:02}.{cs:02}"
 
-def write_captions(path, text, duration, width, height):
+def write_captions(path, text, duration, width, height, channel="sanatan"):
     # Small phrase groups, not word-level alignment. Leave room for Shorts UI.
     words = re.sub(r"[{}\\\r\n]", " ", text).split()
     chunks, chunk = [], []
@@ -25,7 +25,7 @@ def write_captions(path, text, duration, width, height):
     if not chunks:
         raise ValueError("Empty caption")
     size = round(width * (.055 if height > width else .037))
-    margin = round(height * (.24 if height > width else .09))
+    margin = round(height * ((.13 if channel == "makeover" else .24) if height > width else .055))
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -77,7 +77,7 @@ def make_thumbnail(before, after, out, channel):
     if channel=="makeover":
         for x,path in ((0,before),(640,after)):
             with Image.open(path) as im:
-                canvas.paste(ImageOps.fit(im.convert("RGB"),(640,720)),(x,0))
+                canvas.paste(ImageOps.pad(im.convert("RGB"),(640,720),color="#101820"),(x,0))
         d=ImageDraw.Draw(canvas)
         d.rectangle((632,0,647,720),fill="#F5DC91")
         font=ImageFont.truetype(font_path,64)
@@ -86,7 +86,7 @@ def make_thumbnail(before, after, out, channel):
             d.text((x+18,40),label,font=font,fill="white")
     else:
         with Image.open(after) as im:
-            canvas=ImageOps.fit(im.convert("RGB"),(1280,720))
+            canvas=ImageOps.pad(im.convert("RGB"),(1280,720),color="#101820")
     canvas.save(out,quality=94)
 
 def verify_narration(path):
