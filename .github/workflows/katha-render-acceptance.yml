@@ -1,4 +1,4 @@
-name: Daily Katha and Rashifal real render acceptance
+name: Ram Katha real ten-minute render acceptance
 on:
   push:
     branches: [feature/daily-katha-series-20261204]
@@ -8,14 +8,6 @@ on:
 permissions:
   contents: write
 jobs:
-  rashifal:
-    if: github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/independent-studios.yml
-    with:
-      channel: sanatan
-      topic: दैनिक राशिफल 2026-12-04
-      which: short
-    secrets: inherit
   katha:
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -23,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        series: [ram, krishna]
+        series: [ram]
     env:
       SERIES: ${{ matrix.series }}
       INDEPENDENT_LOCAL_VOICE: '1'
@@ -49,12 +41,10 @@ jobs:
             ${{ runner.temp }}/katha-cache/*/script.json
             ${{ runner.temp }}/katha-cache/*/img
             ${{ runner.temp }}/katha-cache/*/voice
-          key: katha-accept-v3-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: katha-accept-v3-${{ matrix.series }}-
+          key: ram-accept-v4-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ram-accept-v4-${{ matrix.series }}-
       - name: Generate actual episode MP4
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
@@ -67,7 +57,7 @@ jobs:
             ${{ runner.temp }}/katha-cache/*/script.json
             ${{ runner.temp }}/katha-cache/*/img
             ${{ runner.temp }}/katha-cache/*/voice
-          key: katha-accept-v3-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ram-accept-v4-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify actual MP4 duration and episode identity
         run: |
           python - <<'PY'
@@ -98,3 +88,10 @@ jobs:
             ${{ runner.temp }}/katha-output/episode.json
           if-no-files-found: error
           retention-days: 7
+      - name: Publish review-only Ram Katha MP4 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$RUNNER_TEMP/katha-output"
+          TAG="sanatan-ram-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$TAG" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/script.json" "$OUT/quality.json" "$OUT/youtube.txt" "$OUT/episode.json" --target "$GITHUB_SHA" --title "श्रीराम कथा भाग 001 — समीक्षा हेतु" --notes "Real 9–11 minute MP4 acceptance preview; original Hindi retelling with synthetic voice. Not a production sequence release. Review before uploading. No YouTube upload." --latest=false
