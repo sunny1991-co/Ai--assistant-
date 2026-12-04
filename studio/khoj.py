@@ -63,12 +63,23 @@ def cmd_make(slug, which="both"):
         lines = s[fmt]
         log(f"{fmt}: {len(lines)} lines → pictures")
         media.make_images(d, lines, log)
-        log(f"{fmt}: voice")
-        vf = media.make_voices(os.path.join(CACHE, "voice"), lines, log=log)
-        imgs = [media.image_file(d, l["image"]) for l in lines]
-        dst = os.path.join(out, f"{fmt}.mp4")
-        total, _ = render.render(fmt, lines, vf, imgs, dst, CACHE, s["sources"] if fmt == "long" else [], s["title"], log)
-        log(f"{fmt}: done {total:.0f} s → {dst}")
+        imgs = [media.image_file(d, line["image"]) for line in lines]
+        for language in ("hi-IN", "en-IN"):
+            narration = lines
+            sources = s["sources"] if fmt == "long" else []
+            title = s["title"]
+            filename = f"{fmt}.mp4"
+            if language == "en-IN":
+                narration = [dict(line, **{k: media.english(line[k]) for k in ("text", "tag", "badge")
+                                          if line.get(k)}) for line in lines]
+                sources = [dict(source, name=media.english(source.get("name", ""))) for source in sources]
+                title = media.english(title)
+                filename = f"{fmt}-en.mp4"
+            log(f"{fmt} {language}: voice")
+            vf = media.make_voices(os.path.join(CACHE, "voice"), narration, log=log, language=language)
+            dst = os.path.join(out, filename)
+            total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language)
+            log(f"{fmt} {language}: done {total:.0f} s → {dst}")
     # Use a picture from a format rendered in this run.
     src = s[fmts[-1]]
     scene = str(s.get("thumbnail_scene", "")).strip()
