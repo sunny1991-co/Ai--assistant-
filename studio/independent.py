@@ -12,6 +12,7 @@ import sys
 import media
 import writer
 import independent_quality as quality
+from independent_providers import ImageProviders
 
 BRANDS = {
     "makeover": ("नया रूप", "Photorealistic Indian interior design, natural daylight, believable materials, no people or text, ",
@@ -61,7 +62,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Hindi narration required")
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
-        if not (60 <= words <= 130 if key == "short" else 550 <= words <= 950):
+        if not (60 <= words <= 145 if key == "short" else 550 <= words <= 950):
             raise ValueError(f"{key} narration length outside bounds: {words}")
     p["sources"] = [{"name": str(x.get("name", ""))[:150], "url": x["url"]} for x in sources
                     if isinstance(x, dict) and isinstance(x.get("url"), str) and x["url"].startswith("https://")][:20]
@@ -151,9 +152,10 @@ def produce(channel, topic, out, which="both", cache_root=None):
     formats = [("short", 1080, 1920)]
     if which == "both":
         formats.append(("long", 1920, 1080))
+    providers = ImageProviders()
     for fmt, w, h in formats:
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered.")) for line in p[fmt]]
-        media.make_images(str(work), lines, style=style)
+        providers.make_images(work, lines, style)
         voices = media.make_voices(str(work / "voice"), lines)
         total = sum(d for _, d in voices)
         if not (20 <= total <= 90 if fmt == "short" else 240 <= total <= 720):
