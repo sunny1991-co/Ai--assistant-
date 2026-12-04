@@ -50,7 +50,7 @@ const IndependentStudio = (() => {
         status.textContent="अनुरोध स्वीकार हुआ। नीचे स्थिति Refresh करें। वीडियो तैयार होने की पुष्टि अभी नहीं हुई है।";
       }catch(e){status.textContent=e.message;}finally{create.disabled=false;}
     });create.classList.add("primary");
-    form.append(create,status,el("p","GitHub पर वीडियो पैकेज सार्वजनिक होगा; YouTube पर स्वतः अपलोड नहीं होगा। मौजूदा AI सेवाओं की quota साझा है।","muted small"));
+    form.append(create,status,el("p","GitHub पर वीडियो पैकेज सार्वजनिक होगा; YouTube पर स्वतः अपलोड नहीं होगा। मौजूदा AI सेवाओं की quota साझा है। API सीमा खत्म होने पर उसी रन को रीसेट के बाद दोबारा चलाएँ।","muted small"));
     const jobs=el("div","","card"), gallery=el("div","","card");
     const update=async()=>{
       jobs.replaceChildren(el("h3","वीडियो की स्थिति"),el("p","जाँच रहे हैं…","muted small"));
@@ -60,7 +60,26 @@ const IndependentStudio = (() => {
         jobs.replaceChildren(el("h3","वीडियो की स्थिति"));
         const runs=(r.workflow_runs||[]).filter(x=>String(x.display_title||"").startsWith(channel+" · "));
         if(!runs.length)jobs.append(el("p","इस स्टूडियो का कोई काम नहीं मिला।","muted"));
-        runs.slice(0,8).forEach(x=>jobs.append(el("p",x.display_title+" — "+(x.conclusion||x.status),"small")));
+        const states={queued:"कतार में",in_progress:"बन रहा है",completed:"पूरा",success:"तैयार",failure:"रुका — विवरण देखें",cancelled:"रद्द",timed_out:"समय सीमा पूरी"};
+        runs.slice(0,8).forEach(x=>{
+          const item=el("div","","card");
+          item.append(el("p",x.display_title+" — "+(states[x.conclusion||x.status]||x.conclusion||x.status),"small"));
+          if(Number.isSafeInteger(x.id)&&x.id>0){
+            const controls=el("div","","row");
+            controls.append(button("विवरण देखें",()=>openLink("https://github.com/"+REPOSITORY+"/actions/runs/"+x.id)));
+            if(token()&&["failure","timed_out"].includes(x.conclusion)){
+              const retry=button("दोबारा प्रयास",async()=>{
+                if(!confirm("यदि API की दैनिक सीमा खत्म है, तो उसके रीसेट होने के बाद ही दोबारा प्रयास करें। अभी चलाएँ?"))return;
+                retry.disabled=true;
+                try{await request("/actions/runs/"+x.id+"/rerun-failed-jobs",{});toast("दोबारा प्रयास भेज दिया");await update();}
+                catch(e){toast(e.message);retry.disabled=false;}
+              });
+              controls.append(retry);
+            }
+            item.append(controls);
+          }
+          jobs.append(item);
+        });
       }catch(e){jobs.replaceChildren(el("h3","वीडियो की स्थिति"),el("p",e.message,"small"));}
       try{
         const r=await request("/releases?per_page=50");
