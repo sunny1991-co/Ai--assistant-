@@ -28,8 +28,9 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
           pip install pillow
+          python -c "from PIL import features; assert features.check('raqm')"
       - name: Create Hindi videos
         env:
           CHANNEL: ${{ inputs.channel }}
@@ -47,4 +48,4 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/independent-output"
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$TAG" "$OUT/short.mp4" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
+          gh release create "$TAG" "$OUT/short.mp4" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
