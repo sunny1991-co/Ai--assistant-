@@ -67,7 +67,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
 def run(*args):
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)], check=True)
 
-def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0):
+def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 25
     frames = max(1, round(duration * fps))
@@ -75,6 +75,7 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
     vf = (f"scale={width*2}:{height*2}:force_original_aspect_ratio=increase,"
           f"crop={width*2}:{height*2},zoompan=z='{zoom}':"
           f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
+    subtitle_filter = ""
     if text:
         captions = Path(dst).with_suffix(".ass")
         quality.write_captions(captions, text, duration, width, height)
@@ -82,8 +83,25 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         filename = str(captions.resolve())
         if not re.fullmatch(r"[A-Za-z0-9_./-]+", filename):
             raise ValueError("Unsupported subtitle path")
-        vf += f",ass={filename}"
-    run("-i", image, "-i", audio, "-vf", vf, "-af", "apad", "-t", f"{frames/fps:.3f}",
+        subtitle_filter = f",ass={filename}"
+    if previous and str(previous) != str(image):
+        # Transition from the prior scene without cutting narration or shortening the clip.
+        # Makeover: soft progressive wipe; Sanatan: subtle cinematic dissolve.
+        seconds = min(0.8 if channel == "makeover" else 0.35, duration * 0.3)
+        old_vf = (f"scale={width*2}:{height*2}:force_original_aspect_ratio=increase,"
+                  f"crop={width*2}:{height*2},zoompan=z='1.02':"
+                  f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
+        if channel == "makeover":
+            progress = f"clip((T/{seconds:.4f}*1.25-X/W)*4,0,1)"
+        else:
+            progress = f"clip(T/{seconds:.4f},0,1)"
+        mix = f"A*(1-{progress})+B*{progress}"
+        graph = f"[0:v]{old_vf}[old];[1:v]{vf}[new];[old][new]blend=all_expr='{mix}':shortest=1{subtitle_filter}[v]"
+        inputs = ["-i", previous, "-i", image, "-i", audio, "-filter_complex_threads", "2",
+                  "-filter_complex", graph, "-map", "[v]", "-map", "2:a"]
+    else:
+        inputs = ["-i", image, "-i", audio, "-filter_threads", "2", "-vf", vf + subtitle_filter, "-map", "0:v", "-map", "1:a"]
+    run(*inputs, "-af", "apad", "-t", f"{frames/fps:.3f}",
         "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-threads", "2",
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
@@ -107,13 +125,17 @@ def produce(channel, topic, out):
         if not (20 <= total <= 90 if fmt == "short" else 240 <= total <= 720):
             raise ValueError(f"{fmt} voice duration out of bounds: {total:.1f} seconds")
         clips = []
+        previous = None
         for i, (line, (audio, duration)) in enumerate(zip(lines, voices)):
             clip = work / f"{fmt}-{i:03d}.mp4"
-            make_scene(media.image_file(str(work), line["image"]), audio, duration, clip, w, h, line["text"], channel, i)
+            current = media.image_file(str(work), line["image"])
+            make_scene(current, audio, duration, clip, w, h, line["text"], channel, i, previous)
+            previous = current
             clips.append(clip)
         manifest = work / f"{fmt}.txt"
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{fmt}-raw.mp4")
+        quality.verify_narration(work / f"{fmt}-raw.mp4")
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", channel)
