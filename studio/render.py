@@ -538,11 +538,11 @@ def frame(f):
         d = ImageDraw.Draw(fr, "RGBA")
     # channel name
     if G["fmt"] == "short":
-        n = 40; t = "खोज की दुनिया"; w = tw(d, t, n)
+        n = 40; t = "Khoj Ki Duniya" if G.get("english") else "खोज की दुनिया"; w = tw(d, t, n)
         d.rounded_rectangle(((W - w) / 2 - 26, 60, (W + w) / 2 + 26, 60 + n * 1.7), 30, fill=(20, 20, 30, 200)); tdraw(d, (W - w) / 2, 64, t, n, (255, 215, 120, 255))
         d.rectangle((0, 0, int(W * T / G["total"]), 8), fill=(255, 200, 80, 220))
     else:
-        n = 18; t = "खोज की दुनिया"; w = tw(d, t, n)
+        n = 18; t = "Khoj Ki Duniya" if G.get("english") else "खोज की दुनिया"; w = tw(d, t, n)
         d.rounded_rectangle((W - w - 34, 6, W - 12, 34), 10, fill=(20, 20, 30, 160)); tdraw(d, W - w - 23, 6, t, n, (255, 215, 120, 230))
     st = l.get("style", ""); zf = style_amount(T, sg)
     if zf > 0:
@@ -600,9 +600,10 @@ def frame(f):
     endt = G["segs"][-1]["b"] + 2.0
     if T > endt and G["sources"]:
         q = ease((T - endt) / .6); ov = Image.new("RGBA", (W, H), (8, 8, 14, int(215 * q))); fr.alpha_composite(ov); d = ImageDraw.Draw(fr, "RGBA")
-        n = 44 if G["fmt"] == "long" else 64; t = "फिर मिलेंगे, अगली खोज में!"; tdraw(d, (W - tw(d, t, n)) / 2, H * .22, t, n, (255, 215, 120, int(255 * q)))
+        n = 44 if G["fmt"] == "long" else 64; t = "See you on the next adventure!" if G.get("english") else "फिर मिलेंगे, अगली खोज में!"; tdraw(d, (W - tw(d, t, n)) / 2, H * .22, t, n, (255, 215, 120, int(255 * q)))
         n2 = 20 if G["fmt"] == "long" else 30; y = H * .22 + n * 2.2
-        tdraw(d, (W - tw(d, "स्रोत:", n2 + 4)) / 2, y, "स्रोत:", n2 + 4, (230, 230, 230, int(255 * q))); y += n2 * 2
+        heading = "Sources:" if G.get("english") else "स्रोत:"
+        tdraw(d, (W - tw(d, heading, n2 + 4)) / 2, y, heading, n2 + 4, (230, 230, 230, int(255 * q))); y += n2 * 2
         for s in G["sources"][:6]:
             t = (s.get("name") or s.get("url", "")).replace("⚠ (लिंक नहीं खुला, जाँचें) ", "")
             t = t.split(" (")[0].split(":")[0].strip()[:60]
@@ -624,11 +625,12 @@ def _chunk(args):
     p.stdin.close(); p.wait()
     return out
 
-def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None):
+def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None, language="hi-IN"):
     segs, end = timeline(lines, [d for _, d in voice_files], LAYOUTS[fmt]["MOVE_EVERY"], fmt == "short")
     total = end + 2.3 + (4.5 if sources else 0)
     voice, mix = build_audio(segs, total, voice_files)
     prepare(fmt, segs, total, voice, img_paths, cache_dir, list(sources), title)
+    G["english"] = language == "en-IN"
     tmp = tempfile.mkdtemp(prefix="khoj_")
     wav = os.path.join(tmp, "a.wav")
     w = wave.open(wav, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((mix * 30000).astype(np.int16).tobytes()); w.close()
