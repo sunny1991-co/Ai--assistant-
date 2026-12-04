@@ -31,3 +31,6 @@ jobs:
           node --check web/js/independent-studio.js
           node --check web/js/app.js
           node --check web/js/tools.js
+          node --check web/js/khoj.js
+          node --check web/js/trends.js
+          node web/tests/khoji-discovery.test.cjs
