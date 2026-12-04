@@ -1,0 +1,73 @@
+name: Daily Katha Series
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+    inputs:
+      series:
+        description: कथा सीरीज़
+        type: choice
+        options: [ram, krishna]
+        default: ram
+permissions:
+  contents: write
+concurrency:
+  group: daily-katha
+  cancel-in-progress: false
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SERIES: ${{ inputs.series || vars.KATHA_SERIES || 'ram' }}
+      INDEPENDENT_LOCAL_VOICE: '1'
+      INDEPENDENT_HF_MAX_IMAGES: '0'
+      OMP_NUM_THREADS: '2'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select next unfinished episode
+        id: next
+        run: python studio/daily_katha.py select "$SERIES" "$RUNNER_TEMP/katha-spec.json"
+      - name: Dependencies
+        if: steps.next.outputs.has_work == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile
+          python -c "from PIL import features; assert features.check('raqm')"
+      - uses: actions/cache/restore@v4
+        if: steps.next.outputs.has_work == 'true'
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: katha-v1-${{ steps.next.outputs.tag }}-
+      - name: Generate a ten-minute episode
+        if: steps.next.outputs.has_work == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          TOPIC=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/katha-spec.json"))["topic"])')
+          python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/katha-output" --which long --series-spec "$RUNNER_TEMP/katha-spec.json" --cache-root "$RUNNER_TEMP/katha-cache"
+      - uses: actions/cache/save@v4
+        if: always() && steps.next.outputs.has_work == 'true'
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish completed episode package
+        if: steps.next.outputs.has_work == 'true'
+        run: python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
