@@ -39,9 +39,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
-        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. Return long scenes only, short must be empty."
+        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty."
         if _length_retry:
-            prompt += "\nLENGTH CORRECTION: The previous response failed the word-count gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes." 
+            prompt += "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters." 
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
@@ -59,6 +59,14 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     p = writer._json_from(raw)
     if not isinstance(p, dict):
         raise ValueError("Invalid script JSON")
+    if series_spec:
+        anchor = p.get("continuity")
+        if not isinstance(anchor, str) or not anchor.strip() or len(anchor) > 600:
+            if not _length_retry:
+                print("Serial continuity anchor rejected; one bounded editorial retry.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True)
+            raise ValueError("Missing or oversized continuity anchor")
+        p["continuity"] = anchor.strip()
     for key, low, high in (("short", 5, 8), ("long", 24, 36)):
         if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
