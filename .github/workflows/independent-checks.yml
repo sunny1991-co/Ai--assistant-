@@ -4,6 +4,9 @@ on:
     paths:
       - 'studio/independent.py'
       - 'studio/independent_quality.py'
+      - 'studio/independent_room.py'
+      - 'studio/independent_voice.py'
+      - 'studio/rashifal.py'
       - 'studio/test_independent.py'
       - 'web/**'
       - '.github/workflows/independent-*.yml'
@@ -21,7 +24,7 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
-          pip install pillow
+          pip install pillow numpy soundfile
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
       - run: |
