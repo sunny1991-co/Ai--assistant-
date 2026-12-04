@@ -11,6 +11,7 @@ import sys
 
 import media
 import writer
+import rashifal
 import independent_quality as quality
 from independent_providers import ImageProviders
 
@@ -138,7 +139,10 @@ def produce(channel, topic, out, which="both", cache_root=None):
     work = Path(cache_root).resolve() / cache_identity(channel, topic, which) if cache_root else out / "work"
     work.mkdir(parents=True, exist_ok=True)
     script = work / "script.json"
-    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(channel, topic, which)
+    daily = channel == "sanatan" and re.fullmatch(r"दैनिक राशिफल [0-9]{4}-[0-9]{2}-[0-9]{2}", topic)
+    if daily and which != "short":
+        raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
+    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which))
     repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")
@@ -155,7 +159,11 @@ def produce(channel, topic, out, which="both", cache_root=None):
     providers = ImageProviders()
     for fmt, w, h in formats:
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered.")) for line in p[fmt]]
-        providers.make_images(work, lines, style)
+        if daily:
+            lines = p[fmt]
+            rashifal.draw_cards(work, continuity)
+        else:
+            providers.make_images(work, lines, style)
         voices = media.make_voices(str(work / "voice"), lines)
         total = sum(d for _, d in voices)
         if not (20 <= total <= 90 if fmt == "short" else 240 <= total <= 720):
@@ -177,6 +185,8 @@ def produce(channel, topic, out, which="both", cache_root=None):
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", channel)
     (out / "quality.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
     disclosure = "AI-निर्मित काल्पनिक डिजाइन, वास्तविक नवीनीकरण नहीं।" if channel == "makeover" else "AI-निर्मित सांकेतिक दृश्य; कथा और इतिहास में अंतर रखें।"
+    if daily:
+        disclosure = p["description"]
     refs = "\n".join(x["name"] + " — " + x["url"] for x in p["sources"])
     (out / "youtube.txt").write_text(f'{brand}\n{p["title"]}\n\nShort: {p["short_title"]}\n\n{p["description"]}\n\n{disclosure}\n\nस्रोत (प्रकाशन से पहले जाँचें):\n{refs or "स्रोतों की स्वतंत्र जाँच जरूरी है।"}\n', encoding="utf-8")
 

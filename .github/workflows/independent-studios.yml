@@ -1,6 +1,11 @@
 name: Independent video studios
-run-name: "${{ inputs.channel }} · ${{ inputs.topic }}"
+run-name: "${{ inputs.channel || 'sanatan' }} · ${{ inputs.topic || 'दैनिक राशिफल' }}"
 on:
+  push:
+    branches: [main]
+    paths: ['studio/daily-edition-request.txt']
+  schedule:
+    - cron: '17 0 * * *'
   workflow_dispatch:
     inputs:
       channel:
@@ -19,13 +24,21 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: independent-studio-${{ inputs.channel }}
+  group: independent-studio-${{ inputs.channel || 'sanatan' }}
   cancel-in-progress: false
 jobs:
   video:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      CHANNEL: ${{ inputs.channel || 'sanatan' }}
+      TOPIC: ${{ inputs.topic }}
+      WHICH: ${{ inputs.which || 'short' }}
     steps:
+      - name: Choose daily edition in Indian time
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          echo "TOPIC=दैनिक राशिफल $(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -38,10 +51,6 @@ jobs:
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Compute cache key
         id: cachekey
-        env:
-          CHANNEL: ${{ inputs.channel }}
-          TOPIC: ${{ inputs.topic }}
-          WHICH: ${{ inputs.which }}
         run: |
           KEY=$(PYTHONPATH=studio python -c 'import independent,os; print(independent.cache_identity(os.environ["CHANNEL"],os.environ["TOPIC"],os.environ["WHICH"]))')
           echo "key=independent-$KEY" >> "$GITHUB_OUTPUT"
@@ -55,9 +64,6 @@ jobs:
           restore-keys: ${{ steps.cachekey.outputs.key }}-
       - name: Create Hindi videos
         env:
-          CHANNEL: ${{ inputs.channel }}
-          TOPIC: ${{ inputs.topic }}
-          WHICH: ${{ inputs.which }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -76,8 +82,6 @@ jobs:
       - name: Publish download package (not YouTube)
         env:
           GH_TOKEN: ${{ github.token }}
-          CHANNEL: ${{ inputs.channel }}
-          TOPIC: ${{ inputs.topic }}
         run: |
           OUT="$RUNNER_TEMP/independent-output"
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"

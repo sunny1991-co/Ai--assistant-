@@ -40,10 +40,17 @@ const IndependentStudio = (() => {
     b.topics.forEach(t=>options.append(button(t,()=>{topic.value=t;})));form.append(options);
     const mode=el("select");
     for(const [value,label] of [["short","पहले सिर्फ Short (कम API खर्च)"],["both","Short + Long"]]){const option=el("option",label);option.value=value;mode.append(option);}
+    if(channel==="sanatan") options.append(button("आज की 12 राशियाँ",()=>{
+      const day=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const part=t=>day.find(x=>x.type===t).value;
+      topic.value="दैनिक राशिफल "+[part("year"),part("month"),part("day")].join("-");
+      mode.value="short";
+    }));
     const modeLabel=el("label","वीडियो का प्रकार","field");modeLabel.append(mode);form.append(modeLabel);
     const status=el("p","","small");
     const create=button("🎬 वीडियो बनाओ",async()=>{
       const t=topic.value.trim();if(!t){status.textContent="पहले विषय लिखें।";return;}
+      if(channel==="sanatan" && /^दैनिक राशिफल \d{4}-\d{2}-\d{2}$/.test(t) && mode.value!=="short"){status.textContent="दैनिक राशिफल के लिए Short चुनें।";return;}
       if(!token()){status.textContent="पहले Khoj Studio में अपना GitHub token जोड़ें; यह सिर्फ साझा authentication है।";return;}
       create.disabled=true;status.textContent="GitHub को अनुरोध भेज रहे हैं…";
       try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel,topic:t,which:mode.value}});
