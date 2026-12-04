@@ -1,0 +1,27 @@
+name: Viewer quality sample refresh
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/viewer-quality-samples.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - channel: makeover
+            topic: छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना
+          - channel: sanatan
+            topic: रामायण की संजीवनी बूटी की कथा
+          - channel: sanatan
+            topic: दैनिक राशिफल 2026-12-04
+    uses: ./.github/workflows/independent-studios.yml
+    with:
+      channel: ${{ matrix.channel }}
+      topic: ${{ matrix.topic }}
+      which: short
+    secrets: inherit
