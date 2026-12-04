@@ -163,7 +163,7 @@ const Khoj = (() => {
       if (!dirs.length) { el.innerHTML = '<span class="muted">Abhi koi vishay nahi.</span>'; return; }
       el.innerHTML = dirs.map(d => `<div class="list-item" style="display:block"><div class="row" style="justify-content:space-between"><b>${esc(d)}</b><button class="btn" data-a="del" data-s="${esc(d)}" title="Hatao" aria-label="Hatao">✖</button></div><div class="row" style="margin-top:6px">
         <button class="btn" data-a="read" data-s="${esc(d)}">📖 Script</button>
-        <button class="btn" data-a="edit" data-s="${esc(d)}">✏️ Badlo</button>
+        <button class="btn" data-a="edit" data-s="${esc(d)}">✏️ स्क्रिप्ट बदलो</button>
         <button class="btn primary" data-a="make" data-s="${esc(d)}">🎬 Video banao</button>
         <button class="btn" data-a="get" data-s="${esc(d)}">⬇️ Download</button></div>
         <div class="kout row" style="margin-top:6px" data-o="${esc(d)}"></div></div>`).join("");
@@ -209,18 +209,46 @@ const Khoj = (() => {
         openSheet(`<h3>📖 ${esc(slug)}</h3><div class="small">${pretty(text)}</div>
           <div class="row"><button class="btn" id="kx">Band karo</button></div>`, root => { $("#kx", root).onclick = closeSheet; });
       } else if (a === "edit") {
-        const sc = await getScript(slug);
-        openSheet(`<h3>✏️ ${esc(slug)}</h3>
-          <p class="muted small">Sirf <b>बोल:</b> (kya bolega), <b>भाव:</b>, <b>अंदाज़:</b>, <b>चित्र:</b>, <b>बैज:</b> badlo. Line hatani ho to poora "### n" block hatao.</p>
-          <textarea id="ked" rows="18" style="width:100%;font-size:14px">${esc(sc.text)}</textarea>
-          <div class="row"><button class="btn primary" id="ksv">💾 Save</button><button class="btn" id="kx">Band karo</button></div>`, root => {
-          $("#kx", root).onclick = closeSheet;
-          $("#ksv", root).onclick = async () => {
+        openSheet(`<h3>✏️ स्क्रिप्ट बदलो</h3><p class="small">${esc(slug)}</p>
+          <label class="field">बोल, भाव या चित्र की पंक्ति बदलें<textarea id="ked" rows="9" disabled></textarea></label>
+          <p id="kstatus" class="small" role="status">स्क्रिप्ट खुल रही है…</p>
+          <div class="row"><button class="btn primary" id="ksv" disabled>💾 सेव करें</button>
+          <button class="btn" id="kretry" hidden>फिर खोलें</button><button class="btn" id="kx">बंद करें</button></div>`, root => {
+          const editor = $("#ked", root), save = $("#ksv", root), status = $("#kstatus", root);
+          const retry = $("#kretry", root), close = $("#kx", root);
+          let sha;
+          async function read() {
+            retry.hidden = true;
+            status.textContent = "स्क्रिप्ट खुल रही है…";
             try {
-              await gh("PUT", "/contents/studio/topics/" + encodeURIComponent(slug) + "/script.md", { message: "Khoj script edit (Sahayak): " + slug, content: b64enc($("#ked", root).value), sha: sc.sha, branch: "main" });
-              closeSheet(); toast("✅ Script save ho gayi");
-            } catch (e) { toast("❌ " + e.message, 5000); }
+              const script = await getScript(slug);
+              sha = script.sha;
+              editor.value = script.text;
+              editor.disabled = save.disabled = false;
+              status.textContent = "";
+            } catch (e) {
+              status.textContent = "स्क्रिप्ट खुल नहीं सकी। " + e.message;
+              retry.hidden = false;
+            }
+          }
+          close.onclick = closeSheet;
+          retry.onclick = read;
+          save.onclick = async () => {
+            if (!editor.value.trim()) { status.textContent = "पहले स्क्रिप्ट लिखें।"; return; }
+            save.disabled = editor.disabled = true;
+            status.textContent = "सेव हो रही है…";
+            try {
+              await gh("PUT", "/contents/studio/topics/" + encodeURIComponent(slug) + "/script.md", {
+                message: "Khoj script edit (Sahayak): " + slug, content: b64enc(editor.value), sha, branch: "main"
+              });
+              if (root.isConnected) closeSheet();
+              toast("✅ स्क्रिप्ट सेव हो गई");
+            } catch (e) {
+              status.textContent = e.status === 409 ? "दूसरी जगह से स्क्रिप्ट बदल गई है। अपना बदलाव कॉपी करके स्क्रिप्ट दोबारा खोलें।" : "सेव नहीं हुई। " + e.message;
+              save.disabled = editor.disabled = false;
+            }
           };
+          read();
         });
       } else if (a === "make") {
         openSheet(`<h3>🎬 Video banao: ${esc(slug)}</h3>
