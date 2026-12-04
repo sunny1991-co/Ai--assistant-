@@ -19,6 +19,13 @@ class StudioTests(unittest.TestCase):
                 self.assertEqual(len(plan["short"]),6)
                 self.assertIn(independent.BRANDS[channel][0], ai.call_args.args[0])
                 self.assertEqual(plan["sources"],[])
+    def test_short_only(self):
+        p=fixture()
+        p["long"]=[]
+        with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(p), [], "mock")) as ai:
+            result=independent.plan("makeover","test","short")
+            self.assertEqual(len(result["short"]),6)
+            self.assertIn("Generate only the short",ai.call_args.args[0])
     def test_reject_image_reference(self):
         p=fixture()
         p["short"][0]["image"]="@../escape"
