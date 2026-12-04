@@ -80,9 +80,9 @@ def wrap(d, t, n, width):
 
 # ---------------- layouts ----------------
 LAYOUTS = {
-    "long": dict(W=1280, H=720, PW=880, PH=520, PY=40, K=0.72, SUB=30, SUBW=860, BADGE=40, TAG=24, MOVE_EVERY=5),
-    # Short: tall picture on one side, Khoji (medium) standing on the other side, both swap sides together
-    "short": dict(W=1080, H=1920, PW=680, PH=1380, PY=180, K=1.09, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
+    "long": dict(W=1280, H=720, PW=896, PH=504, PY=40, K=0.72, SUB=30, SUBW=860, BADGE=40, TAG=24, MOVE_EVERY=5),
+    # Short: wide scene above Khoji, with captions below the character.
+    "short": dict(W=1080, H=1920, PW=1024, PH=576, PY=280, K=1.09, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
 }
 PRE = {"run": 1.35, "jump": 1.05, "walk": 1.9, "magic": 1.15, "pop": 1.25, "": 0.3}
 SWITCH = ("jump", "walk", "magic", "pop")
@@ -206,7 +206,10 @@ def big(path):
     if path not in _imc:
         if len(_imc) > 5:
             _imc.pop(next(iter(_imc)))
-        _imc[path] = Image.open(path).convert("RGB").resize((1600, 1600), Image.LANCZOS)
+        with Image.open(path) as source:
+            im = ImageOps.exif_transpose(source).convert("RGB")
+        im.thumbnail((1600, 1600), Image.LANCZOS)
+        _imc[path] = im
     return _imc[path]
 
 def bgimg(path):
@@ -222,13 +225,12 @@ def bgimg(path):
 def panel(path, q):
     L = G["L"]; PW, PH = L["PW"], L["PH"]
     im = big(path); z = 1.05 + 0.17 * ease(q)
-    cw = 1600 / z; ch = cw * PH / PW
-    if ch > 1600 / 1.02:
-        ch = 1600 / 1.02; cw = ch * PW / PH
-    amp = 30 if cw > 1200 else min(220, (1600 - cw) / 2 - 10)  # tall Short crop: pan more across the picture
-    x0 = (1600 - cw) / 2 + amp * math.sin(q * 2.1); y0 = (1600 - ch) / 2 - 40 * ease(q) + 20
-    y0 = max(0, min(1600 - ch, y0)); x0 = max(0, min(1600 - cw, x0))
-    return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((PW, PH), Image.BILINEAR)
+    width, height = im.size
+    cw = min(width, height * PW / PH) / z
+    ch = cw * PH / PW
+    x = (width - cw) * (0.5 + 0.12 * math.sin(q * 2.1))
+    y = (height - ch) * (0.5 - 0.04 * ease(q))
+    return im.resize((PW, PH), Image.BILINEAR, box=(x, y, x + cw, y + ch))
 
 # ---------------- prepare (shared by workers) ----------------
 def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
@@ -268,8 +270,7 @@ def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
     if fmt == "long":
         G["LX"] = 20; G["RX"] = W - SZ - 20; G["GROUND"] = H - 12
     else:
-        col = W - L["PW"] - 20  # free column beside the picture
-        G["LX"] = (col - SZ) // 2; G["RX"] = W - col + (col - SZ) // 2; G["GROUND"] = L["PY"] + L["PH"] + 40
+        G["LX"] = 40; G["RX"] = W - SZ - 40; G["GROUND"] = 1600
 
 def seg_at(T):
     segs = G["segs"]; lo = 0
@@ -279,7 +280,10 @@ def seg_at(T):
     return segs[lo]
 
 def px_for(side):
-    L = G["L"]; m = 40 if G["fmt"] == "long" else 20
+    L = G["L"]
+    if G["fmt"] == "short":
+        return (L["W"] - L["PW"]) // 2
+    m = 40
     return L["W"] - L["PW"] - m if side == "L" else m
 
 def viseme(f, mood, speaking):
@@ -525,7 +529,11 @@ def frame(f):
     # Start on the clue itself before returning to Khoji beside the picture.
     reveal = 1.0 - ease((tl - 1.2) / 0.35) if sg["i"] == 0 else 0.0
     if reveal > 0:
-        closeup = ImageOps.fit(big(path), (W, H), method=Image.BILINEAR).convert("RGBA")
+        if G["fmt"] == "short":
+            closeup = bgimg(path).copy().convert("RGBA")
+            closeup.paste(pimg, (px, PY))
+        else:
+            closeup = ImageOps.fit(big(path), (W, H), method=Image.BILINEAR).convert("RGBA")
         fr = Image.blend(fr, closeup, reveal)
         d = ImageDraw.Draw(fr, "RGBA")
     # channel name
