@@ -6,6 +6,11 @@ on:
     paths: ['studio/daily-edition-request.txt']
   schedule:
     - cron: '17 0 * * *'
+  workflow_call:
+    inputs:
+      channel: {type: string, required: true}
+      topic: {type: string, required: true}
+      which: {type: string, required: true}
   workflow_dispatch:
     inputs:
       channel:
@@ -36,7 +41,7 @@ jobs:
       WHICH: ${{ inputs.which || 'short' }}
     steps:
       - name: Choose daily edition in Indian time
-        if: github.event_name != 'workflow_dispatch'
+        if: inputs.topic == ''
         run: |
           echo "TOPIC=दैनिक राशिफल $(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4

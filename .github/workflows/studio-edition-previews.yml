@@ -1,0 +1,24 @@
+name: Publish illustrated studio previews
+on:
+  push:
+    branches: [main]
+    paths: ['studio/preview-edition-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: makeover
+            topic: छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना
+          - channel: sanatan
+            topic: रामायण की संजीवनी बूटी की कथा
+    uses: ./.github/workflows/independent-studios.yml
+    with:
+      channel: ${{ matrix.channel }}
+      topic: ${{ matrix.topic }}
+      which: short
+    secrets: inherit

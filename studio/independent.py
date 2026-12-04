@@ -11,6 +11,7 @@ import sys
 
 import media
 import writer
+import preview_editions
 import rashifal
 import independent_quality as quality
 from independent_providers import ImageProviders
@@ -142,7 +143,8 @@ def produce(channel, topic, out, which="both", cache_root=None):
     daily = channel == "sanatan" and re.fullmatch(r"दैनिक राशिफल [0-9]{4}-[0-9]{2}-[0-9]{2}", topic)
     if daily and which != "short":
         raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
-    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which))
+    preview = preview_editions.edition(channel, topic, which)
+    p = preview or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which)))
     repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")
@@ -159,7 +161,10 @@ def produce(channel, topic, out, which="both", cache_root=None):
     providers = ImageProviders()
     for fmt, w, h in formats:
         lines = [dict(line, image=continuity + ". " + line["image"] + (". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered.")) for line in p[fmt]]
-        if daily:
+        if preview:
+            lines = preview["short"]
+            preview_editions.install_images(channel, work)
+        elif daily:
             lines = p[fmt]
             rashifal.draw_cards(work, continuity)
         else:

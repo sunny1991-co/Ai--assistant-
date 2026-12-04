@@ -1,0 +1,32 @@
+"""Original, illustrated short editions with aligned Hindi narration."""
+from pathlib import Path
+import shutil
+
+EDITIONS = {
+    "makeover": ("छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना", "वही कमरा, चार छोटे बदलाव", [
+        "इस कमरे को ध्यान से देखिए। पुरानी दीवारें हैं, सामान बिखरा है। फिर भी खिड़की से आती रोशनी इसकी सबसे अच्छी चीज़ है।",
+        "पहले रास्ता खाली किया। बिस्तर अपनी जगह रहा। भारी पर्दा हटते ही उसी खिड़की से कमरे की पूरी चौड़ाई दिखने लगी।",
+        "अब खिड़की वाली दीवार पर हल्का हरा रंग देखिए। बिस्तर की बगल में छोटी सी मेज़ रखने से ज़रूरी चीज़ें हाथ के पास रहेंगी।",
+        "आखिर में हल्के पर्दे, मिट्टी के रंग की चादर और नरम रोशनी। अपने कमरे में कुछ खरीदने से पहले देखिए, क्या सिर्फ जगह खाली करने से शुरुआत हो सकती है?"
+    ]),
+    "sanatan": ("रामायण की संजीवनी बूटी की कथा", "जब हनुमान पर्वत उठा लाए", [
+        "रामायण की कथा में एक रात ऐसी आती है जब युद्ध के शोर से भी भारी है शिविर का सन्नाटा। लक्ष्मण अचेत पड़े हैं।",
+        "औषधि की तलाश में हनुमान पहाड़ की ओर निकलते हैं। सोचिए, सामने असंख्य वनस्पतियाँ हों और सही बूटी पहचानने का समय कम हो।",
+        "कथा कहती है, पहचान को लेकर संदेह हुआ तो हनुमान पर्वत का वह भाग ही उठा लाए। रात के आकाश में यह दृश्य पीढ़ियों की स्मृति में बस गया।",
+        "औषधि मिलने पर लक्ष्मण होश में आते हैं। इस प्रसंग में हनुमान का सबसे सुंदर गुण शायद यही है कि संकट में भी वे उपाय खोजना जारी रखते हैं।"
+    ]),
+}
+
+def edition(channel, topic, which):
+    subject, title, lines = EDITIONS[channel]
+    if which != "short" or topic != subject:
+        return None
+    return dict(title=title, short_title=title, description=subject, sources=[], long=[],
+                continuity=subject, short=[dict(text=line,image=f"@{channel}-{i}",mood="normal") for i,line in enumerate(lines)])
+
+def install_images(channel, work):
+    directory = work / "img"
+    directory.mkdir(exist_ok=True)
+    for i in range(4):
+        name = f"{channel}-{i}.jpg"
+        shutil.copyfile(Path(__file__).with_name("preview_art") / name, directory / name)
