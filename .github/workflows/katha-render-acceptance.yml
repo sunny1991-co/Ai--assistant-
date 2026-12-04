@@ -49,8 +49,8 @@ jobs:
             ${{ runner.temp }}/katha-cache/*/script.json
             ${{ runner.temp }}/katha-cache/*/img
             ${{ runner.temp }}/katha-cache/*/voice
-          key: katha-accept-v2-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: katha-accept-v2-${{ matrix.series }}-
+          key: katha-accept-v3-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: katha-accept-v3-${{ matrix.series }}-
       - name: Generate actual episode MP4
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -67,7 +67,7 @@ jobs:
             ${{ runner.temp }}/katha-cache/*/script.json
             ${{ runner.temp }}/katha-cache/*/img
             ${{ runner.temp }}/katha-cache/*/voice
-          key: katha-accept-v2-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: katha-accept-v3-${{ matrix.series }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify actual MP4 duration and episode identity
         run: |
           python - <<'PY'
