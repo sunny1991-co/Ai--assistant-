@@ -1,0 +1,83 @@
+name: Daily Katha and Rashifal real render acceptance
+on:
+  push:
+    branches: [feature/daily-katha-series-20261204]
+    paths:
+      - '.github/workflows/katha-render-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rashifal:
+    uses: ./.github/workflows/independent-studios.yml
+    with:
+      channel: sanatan
+      topic: दैनिक राशिफल 2026-12-04
+      which: short
+    secrets: inherit
+  katha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        series: [ram, krishna]
+    env:
+      SERIES: ${{ matrix.series }}
+      INDEPENDENT_LOCAL_VOICE: '1'
+      INDEPENDENT_HF_MAX_IMAGES: '0'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install production render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Select first episode for acceptance only
+        run: |
+          PYTHONPATH=studio python -c 'import json,os; from katha_catalog import specification; open(os.environ["RUNNER_TEMP"]+"/katha-spec.json","w").write(json.dumps(specification(os.environ["SERIES"],1),ensure_ascii=False))'
+      - name: Generate actual episode MP4
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          TOPIC=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/katha-spec.json"))["topic"])')
+          python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/katha-output" --which long --series-spec "$RUNNER_TEMP/katha-spec.json" --cache-root "$RUNNER_TEMP/katha-cache"
+      - name: Verify actual MP4 duration and episode identity
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          out=root/"katha-output"
+          spec=json.loads((root/"katha-spec.json").read_text())
+          script=json.loads((out/"script.json").read_text())
+          assert script["episode"]["tag"] == spec["tag"]
+          for name in ("long.mp4","thumbnail.jpg","script.json","quality.json","youtube.txt"):
+              assert (out/name).stat().st_size > 0, name
+          probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(out/"long.mp4")]))
+          duration=float(probe["format"]["duration"])
+          assert 540 <= duration <= 660, duration
+          assert {"video","audio"} <= {s["codec_type"] for s in probe["streams"]}
+          print(f"{spec['tag']}: {duration:.2f} seconds; real audio and video streams")
+          (out/"episode.json").write_text(json.dumps(spec,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-katha-${{ matrix.series }}
+          path: |
+            ${{ runner.temp }}/katha-output/long.mp4
+            ${{ runner.temp }}/katha-output/thumbnail.jpg
+            ${{ runner.temp }}/katha-output/script.json
+            ${{ runner.temp }}/katha-output/quality.json
+            ${{ runner.temp }}/katha-output/youtube.txt
+            ${{ runner.temp }}/katha-output/episode.json
+          if-no-files-found: error
+          retention-days: 7
