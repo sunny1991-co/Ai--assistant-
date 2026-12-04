@@ -1,4 +1,5 @@
 """Pictures (Cloudflare Workers AI, flux-1-schnell) and Khoji's voice (Sarvam bulbul:v3)."""
+from functools import lru_cache
 import base64, hashlib, json, os, time, urllib.request, urllib.error, wave
 
 STYLE = "3D animated movie still, cinematic lighting, volumetric light, highly detailed, rich colors, no text, no letters, no words, no logos, "
@@ -62,15 +63,40 @@ def spoken(l):
     return t
 
 
+@lru_cache(maxsize=2048)
+def english(text):
+    if not any("\u0900" <= ch <= "\u097f" for ch in text):
+        return text
+    key = os.environ.get("SARVAM_API_KEY")
+    if not key:
+        raise RuntimeError("SARVAM_API_KEY is required for English translation")
+    for attempt in range(4):
+        try:
+            result = _post("https://api.sarvam.ai/translate",
+                           {"input": text, "source_language_code": "hi-IN", "target_language_code": "en-IN"},
+                           {"api-subscription-key": key})
+            translated = result["translated_text"].strip()
+            if not translated or any("\u0900" <= ch <= "\u097f" for ch in translated):
+                raise ValueError("Incomplete English translation")
+            return translated
+        except (OSError, KeyError, ValueError) as exc:
+            if attempt == 3:
+                raise RuntimeError("English translation failed") from exc
+            time.sleep(2 ** attempt)
+
+
 def voice_file(cache_dir, line, speaker):
     delivery = "performance-v2:" if line.get("style") in ("filmy", "shayari") else ""
     h = hashlib.sha1(f"{delivery}{speaker}|{line['mood']}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
     return os.path.join(cache_dir, h + ".wav")
 
 
-def make_voices(cache_dir, lines, speaker="shubh", log=print):
+def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
     key = os.environ.get("SARVAM_API_KEY")
     os.makedirs(cache_dir, exist_ok=True)
+    if language != "hi-IN":
+        cache_dir = os.path.join(cache_dir, language)
+        os.makedirs(cache_dir, exist_ok=True)
     out = []
     for n, l in enumerate(lines, 1):
         f = voice_file(cache_dir, l, speaker)
@@ -80,7 +106,7 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print):
             for tr in range(4):
                 try:
                     d = _post("https://api.sarvam.ai/text-to-speech",
-                              {"text": spoken(l), "target_language_code": "hi-IN", "speaker": speaker, "model": "bulbul:v3",
+                              {"text": spoken(l), "target_language_code": language, "speaker": speaker, "model": "bulbul:v3",
                                "pace": {"filmy": 0.97, "shayari": 0.91}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
                     open(f, "wb").write(base64.b64decode(d["audios"][0]))
                     break
