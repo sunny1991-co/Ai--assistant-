@@ -1,0 +1,109 @@
+import json
+import os
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import independent
+
+def fixture():
+    def scenes(n, words):
+        return [{"text": " ".join(["कथा"] * words), "image": "Room or temple scene " + str(i), "mood": "normal"} for i in range(n)]
+    return {"title":"परीक्षण", "short_title":"कथा", "description":"परीक्षण", "short":scenes(6,15), "long":scenes(30,24)}
+
+class StudioTests(unittest.TestCase):
+    def test_both_brands(self):
+        for channel in independent.BRANDS:
+            with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
+                plan=independent.plan(channel,"test")
+                self.assertEqual(len(plan["short"]),6)
+                self.assertIn(independent.BRANDS[channel][0], ai.call_args.args[0])
+                self.assertEqual(plan["sources"],[])
+    def test_cache_isolation_and_corruption(self):
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            (d/"img").mkdir()
+            (d/"voice").mkdir()
+            (d/"img"/"bad.jpg").write_bytes(b"broken")
+            (d/"voice"/"bad.wav").write_bytes(b"broken")
+            Image.new("RGB",(32,32)).save(d/"img"/"good.jpg")
+            independent.repair_media(d)
+            self.assertFalse((d/"img"/"bad.jpg").exists())
+            self.assertFalse((d/"voice"/"bad.wav").exists())
+            self.assertTrue((d/"img"/"good.jpg").exists())
+            self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("sanatan","topic","short"))
+            self.assertNotEqual(independent.cache_identity("makeover","topic","short"),independent.cache_identity("makeover","topic","both"))
+    def test_image_provider_quota(self):
+        from independent_providers import ImageProviders
+        from independent import media
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"INDEPENDENT_HF_TOKEN":"mock"}):
+            lines=[{"image":"one"},{"image":"two"}]
+            with patch.object(media,"make_images",side_effect=RuntimeError("Cloudflare daily free picture limit is used up.")) as cf:
+                router=ImageProviders(0)
+                with self.assertRaisesRegex(RuntimeError,"IMAGE_QUOTA_PAUSED"):
+                    router.make_images(d,lines,"")
+                self.assertEqual(router.attempts,0)
+                router=ImageProviders(1)
+                with patch.object(router,"hf_image") as hf:
+                    with self.assertRaisesRegex(RuntimeError,"IMAGE_QUOTA_PAUSED"):
+                        router.make_images(d,lines,"")
+                    self.assertEqual(hf.call_count,1)
+                    self.assertEqual(cf.call_count,2)
+            with patch.object(media,"make_images",side_effect=RuntimeError("Invalid credentials")):
+                router=ImageProviders(1)
+                with self.assertRaisesRegex(RuntimeError,"Invalid credentials"):
+                    router.make_images(d,lines,"")
+                self.assertEqual(router.attempts,0)
+    def test_short_only(self):
+        p=fixture()
+        p["long"]=[]
+        with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(p), [], "mock")) as ai:
+            result=independent.plan("makeover","test","short")
+            self.assertEqual(len(result["short"]),6)
+            self.assertIn("Generate only the short",ai.call_args.args[0])
+    def test_reject_image_reference(self):
+        p=fixture()
+        p["short"][0]["image"]="@../escape"
+        with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(p), [], "mock")):
+            with self.assertRaises(ValueError): independent.plan("makeover","test")
+    def test_real_ffmpeg_scene(self):
+        import subprocess
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(320,240),"white").save(d/"test.jpg")
+            independent.run("-f","lavfi","-i","sine=frequency=440:duration=1",d/"voice.wav")
+            independent.make_scene(d/"test.jpg",d/"voice.wav",1,d/"video.mp4",320,240,"नया कमरा")
+            independent.quality.finish_audio(d/"video.mp4",d/"final.mp4","makeover")
+            self.assertEqual(independent.quality.verify_video(d/"final.mp4",320,240,1)["audio"],"aac")
+            independent.quality.make_thumbnail(d/"test.jpg",d/"test.jpg",d/"thumb.jpg","makeover")
+            self.assertTrue((d/"thumb.jpg").is_file())
+            result=subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(d/"video.mp4")])
+            self.assertEqual({s["codec_type"] for s in json.loads(result)["streams"]},{"audio","video"})
+
+    def test_transitions_and_voice_gate(self):
+        import subprocess
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(320,240),"red").save(d/"old.jpg")
+            Image.new("RGB",(320,240),"blue").save(d/"new.jpg")
+            independent.run("-f","lavfi","-i","sine=frequency=440:duration=2",d/"voice.wav")
+            for brand in independent.BRANDS:
+                dst=d/(brand+".mp4")
+                independent.make_scene(d/"new.jpg",d/"voice.wav",2,dst,320,240,"नया दृश्य",brand,1,d/"old.jpg")
+                independent.quality.verify_video(dst,320,240,2)
+                independent.quality.verify_narration(dst)
+                def pixel(time):
+                    raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(time),"-i",str(dst),"-frames:v","1","-vf","crop=2:2:0:0","-pix_fmt","rgb24","-f","rawvideo","-"])
+                    return tuple(raw[:3])
+                first,last=pixel(0),pixel(1.5)
+                self.assertGreater(first[0],first[2])
+                self.assertGreater(last[2],last[0])
+            independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
+            with self.assertRaises(ValueError):
+                independent.quality.verify_narration(d/"silent.wav")
+
+if __name__=="__main__":
+    unittest.main()

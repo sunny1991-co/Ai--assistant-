@@ -5,6 +5,8 @@ const Tools = (() => {
 
   const TOOLS = [
     { k: "khoj", i: "🎬", t: "Khoj Studio", s: "Khoji wali video: Short + lambi" },
+    { k: "makeover", i: "🏡", t: "नया रूप", s: "Modern makeover — Short + Long" },
+    { k: "sanatan", i: "🛕", t: "सनातन रहस्य", s: "पौराणिक कथा — Short + Long" },
     { k: "channel", i: "📊", t: "Mera channel", s: "Views, subscribers, agli video kab" },
     { k: "trends", i: "🔎", t: "Log kya dhundh rahe", s: "Search trend, samasya, video idea" },
     { k: "health", i: "❤️", t: "Health", s: "Report, khana, drink ke saath" },
@@ -71,6 +73,7 @@ const Tools = (() => {
     if (k === "health") { App.go("health"); return; }
     if (k === "channel") { App.go("channel"); return; }
     if (k === "khoj") { App.go("khoj"); return; }
+    if (k === "makeover" || k === "sanatan") { App.go(k); return; }
     if (k === "trends") { App.go("trends"); return; }
     if (k === "doc") { Chat.start("Is document/photo ka saar do: 1) ye kya hai, 2) mukhya baatein points mein, 3) naam, tareekhein, rakam, dharayein (sections), 4) mere liye aage kya karna zaroori hai.", { pickFile: true, web: false }); return; }
     if (k === "ocr") { Chat.start("Is photo/PDF mein jo likha hai, wo poora text jaisa ka taisa likh do (Hindi ho to Hindi mein, English ho to English mein). Kuch mat badlo, sirf saaf karke likho.", { pickFile: true, web: false }); return; }
