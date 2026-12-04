@@ -38,12 +38,15 @@ const IndependentStudio = (() => {
     const label=el("label","वीडियो का विषय","field");label.append(topic);form.append(label);
     const options=el("div","","row");
     b.topics.forEach(t=>options.append(button(t,()=>{topic.value=t;})));form.append(options);
+    const mode=el("select");
+    for(const [value,label] of [["short","पहले सिर्फ Short (कम API खर्च)"],["both","Short + Long"]]){const option=el("option",label);option.value=value;mode.append(option);}
+    const modeLabel=el("label","वीडियो का प्रकार","field");modeLabel.append(mode);form.append(modeLabel);
     const status=el("p","","small");
-    const create=button("🎬 Short + Long बनाओ",async()=>{
+    const create=button("🎬 वीडियो बनाओ",async()=>{
       const t=topic.value.trim();if(!t){status.textContent="पहले विषय लिखें।";return;}
       if(!token()){status.textContent="पहले Khoj Studio में अपना GitHub token जोड़ें; यह सिर्फ साझा authentication है।";return;}
       create.disabled=true;status.textContent="GitHub को अनुरोध भेज रहे हैं…";
-      try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel,topic:t}});
+      try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel,topic:t,which:mode.value}});
         status.textContent="अनुरोध स्वीकार हुआ। नीचे स्थिति Refresh करें। वीडियो तैयार होने की पुष्टि अभी नहीं हुई है।";
       }catch(e){status.textContent=e.message;}finally{create.disabled=false;}
     });create.classList.add("primary");
