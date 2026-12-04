@@ -1,0 +1,58 @@
+name: Independent studios bounded demo
+on:
+  push:
+    branches: [feature/independent-video-studios-20261204]
+    paths: ['.github/workflows/independent-demo.yml']
+permissions:
+  contents: read
+concurrency:
+  group: independent-demo-20261204
+  cancel-in-progress: false
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - channel: makeover
+            topic: छोटे पुराने बेडरूम को आधुनिक और आरामदायक बनाना
+          - channel: sanatan
+            topic: रामायण की संजीवनी बूटी की कथा
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
+          pip install pillow
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: One short preview per studio
+        env:
+          CHANNEL: ${{ matrix.channel }}
+          TOPIC: ${{ matrix.topic }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          for key in SARVAM_API_KEY CF_ACCOUNT_ID CF_API_TOKEN; do
+            if [ -z "${!key}" ]; then echo "::error::Missing repository secret: $key"; exit 1; fi
+          done
+          python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/preview" --which short
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.channel }}
+          path: |
+            ${{ runner.temp }}/preview/short.mp4
+            ${{ runner.temp }}/preview/thumbnail.jpg
+            ${{ runner.temp }}/preview/script.json
+            ${{ runner.temp }}/preview/quality.json
+            ${{ runner.temp }}/preview/youtube.txt
+          if-no-files-found: error
+          retention-days: 7
