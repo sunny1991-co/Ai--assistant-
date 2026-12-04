@@ -47,7 +47,10 @@ jobs:
           echo "key=independent-$KEY" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/independent-cache
+          path: |
+            ${{ runner.temp }}/independent-cache/*/script.json
+            ${{ runner.temp }}/independent-cache/*/img
+            ${{ runner.temp }}/independent-cache/*/voice
           key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.cachekey.outputs.key }}-
       - name: Create Hindi videos
@@ -63,7 +66,10 @@ jobs:
       - uses: actions/cache/save@v4
         if: always() && steps.cachekey.outcome == 'success'
         with:
-          path: ${{ runner.temp }}/independent-cache
+          path: |
+            ${{ runner.temp }}/independent-cache/*/script.json
+            ${{ runner.temp }}/independent-cache/*/img
+            ${{ runner.temp }}/independent-cache/*/voice
           key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish download package (not YouTube)
         env:
