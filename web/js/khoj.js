@@ -43,7 +43,7 @@ const Khoj = (() => {
     clearTimeout(timer);
     const has = !!tok();
     $("#view").innerHTML = `<div class="wrap"><h2 style="margin:6px 0">🎬 Khoj Studio</h2>
-      <p class="muted small">Kheti, business, khaana, itihaas ya rozmarra ki koi khoj likho. Script ki jaanch ke baad Short aur lambi video apne aap banengi. Khoji wali video GitHub pe banti hai (15-30 min), phone pe sirf download.</p>
+      <p class="muted small">Kheti, business, khaana, itihaas ya rozmarra ki koi khoj likho. Script ki jaanch ke baad Hindi aur English mein Short aur lambi video banengi. Phone par har version alag download karein.</p>
       <div id="freeAarti" class="card"></div>
       <div class="card"><h3>🔗 GitHub se jodna ${has ? "✅" : "(ek baar)"}</h3>
         ${has ? "" : `<ol class="small">
@@ -75,8 +75,8 @@ const Khoj = (() => {
       <div class="card"><h3>✍️ Naya vishay</h3>
         <label class="field">Vishay<input id="ktopic" placeholder="Jaise: khet ka aaloo chips ke packet tak kaise pahunchta hai?"></label>
         <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
-        <button class="btn primary" id="kscript">🎬 Dono video banao</button>
-        <p class="muted small">Script save hote hi dono videos apne aap banengi.</p></div>
+        <button class="btn primary" id="kscript">🎬 हिंदी + English वीडियो बनाओ</button>
+        <p class="muted small">एक स्क्रिप्ट से चार वीडियो बनेंगे — हिंदी Short और लंबी, English Short और लंबी।</p></div>
       <div class="card"><h3>🪔 Paid AI aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>
       <div class="card"><h3>⏳ Kaam chal raha hai</h3><div id="kruns" class="small">⏳…</div></div>
       <div class="card"><h3>📚 Mere vishay</h3><div id="ktopics" class="small">⏳…</div></div>
@@ -96,7 +96,7 @@ const Khoj = (() => {
       const t = $("#ktopic").value.trim(); if (!t) { toast("Vishay likho"); return; }
       try {
         await gh("POST", "/actions/workflows/khoj-script.yml/dispatches", { ref: "main", inputs: { topic: t } });
-        $("#ktopic").value = ""; toast("🎬 Script ki jaanch ke baad dono videos apne aap banengi…"); setTimeout(runs, 4000);
+        $("#ktopic").value = ""; toast("🎬 Script ki jaanch ke baad Hindi aur English videos banengi…"); setTimeout(runs, 4000);
       } catch (e) { toast("❌ " + e.message, 5000); }
     };
     runs(); topics(); keys();
@@ -253,13 +253,13 @@ const Khoj = (() => {
       } else if (a === "make") {
         openSheet(`<h3>🎬 Video banao: ${esc(slug)}</h3>
           <label class="field">Kaun-si<select id="kw"><option value="both">Dono (Short + lambi)</option><option value="short">Sirf Short</option><option value="long">Sirf lambi</option></select></label>
-          <p class="muted small">15-30 min lagenge. Tasveerein roz ki muft seema tak banti hain; seema khatam ho to bani tasveerein save rehti hain — agle din dobara dabao.</p>
+          <p class="muted small">हर चुना हुआ फ़ॉर्मैट हिंदी और English दोनों में बनेगा। Tasveerein roz ki muft seema tak banti hain; seema khatam ho to bani tasveerein save rehti hain — agle din dobara dabao.</p>
           <div class="row"><button class="btn primary" id="kgo2">🎬 Shuru</button><button class="btn" id="kx">Band karo</button></div>`, root => {
           $("#kx", root).onclick = closeSheet;
           $("#kgo2", root).onclick = async () => {
             try {
               await gh("POST", "/actions/workflows/khoj-video.yml/dispatches", { ref: "main", inputs: { slug, which: $("#kw", root).value } });
-              closeSheet(); toast("🎬 Video ban rahi hai… (15-30 min)"); setTimeout(runs, 4000);
+              closeSheet(); toast("🎬 Hindi aur English videos ban rahi hain…"); setTimeout(runs, 4000);
             } catch (e) { toast("❌ " + e.message, 5000); }
           };
         });
@@ -279,7 +279,7 @@ const Khoj = (() => {
         try {
           const rel = await gh("GET", "/releases/tags/khoj-" + encodeURIComponent(slug));
           const as = (rel.assets || []).sort((x, y) => x.name.localeCompare(y.name));
-          const label = n => ({ "short.mp4": "📱 Short", "long.mp4": "🎞️ Lambi video", "thumbnail.jpg": "🖼 Thumbnail", "youtube.txt": "📝 YouTube text" })[n] || n;
+          const label = n => ({ "short.mp4": "📱 हिंदी Short", "long.mp4": "🎞️ हिंदी लंबी", "short-en.mp4": "📱 English Short", "long-en.mp4": "🎞️ English Long", "thumbnail.jpg": "🖼 Thumbnail", "youtube.txt": "📝 YouTube text" })[n] || n;
           out.innerHTML = as.length ? as.map(x => `<button class="btn" data-u="${esc(x.browser_download_url)}">${label(x.name)} <span class="muted">(${Math.max(1, Math.round(x.size / 1e6))} MB)</span></button>`).join(" ") : "Abhi file nahi.";
           $$("[data-u]", out).forEach(b => b.onclick = () => {
             if (b.dataset.u.endsWith("/thumbnail.jpg") && window.Native?.downloadKhojThumbnail?.(b.dataset.u)) {
