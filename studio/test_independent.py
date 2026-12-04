@@ -86,6 +86,23 @@ class StudioTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"outside 9–11 minutes"):
                 independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
             images.assert_not_called()
+    def test_katha_bounded_length_retry(self):
+        from katha_catalog import specification
+        spec=specification("ram",1)
+        p=fixture()
+        p["short"]=[]
+        p["continuity"]="Temple manuscript and devotional storytelling"
+        def response(words):
+            return (json.dumps(dict(p,long=[{"text":" ".join(["कथा"]*words),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)])),[],"mock")
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(42),response(28)]) as ai:
+            result=independent.plan("sanatan",spec["topic"],"long",spec)
+            self.assertEqual(ai.call_count,2)
+            self.assertIn("LENGTH CORRECTION",ai.call_args.args[0])
+            self.assertEqual(sum(len(x["text"].split()) for x in result["long"]),840)
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(42)) as ai:
+            with self.assertRaisesRegex(ValueError,"narration length outside bounds"):
+                independent.plan("sanatan",spec["topic"],"long",spec)
+            self.assertEqual(ai.call_count,2)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
