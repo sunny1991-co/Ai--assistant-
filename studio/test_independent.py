@@ -31,7 +31,11 @@ class StudioTests(unittest.TestCase):
             d=Path(d)
             Image.new("RGB",(320,240),"white").save(d/"test.jpg")
             independent.run("-f","lavfi","-i","sine=frequency=440:duration=1",d/"voice.wav")
-            independent.make_scene(d/"test.jpg",d/"voice.wav",1,d/"video.mp4",320,240)
+            independent.make_scene(d/"test.jpg",d/"voice.wav",1,d/"video.mp4",320,240,"नया कमरा")
+            independent.quality.finish_audio(d/"video.mp4",d/"final.mp4","makeover")
+            self.assertEqual(independent.quality.verify_video(d/"final.mp4",320,240,1)["audio"],"aac")
+            independent.quality.make_thumbnail(d/"test.jpg",d/"test.jpg",d/"thumb.jpg","makeover")
+            self.assertTrue((d/"thumb.jpg").is_file())
             result=subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(d/"video.mp4")])
             self.assertEqual({s["codec_type"] for s in json.loads(result)["streams"]},{"audio","video"})
 
