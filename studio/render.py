@@ -177,9 +177,6 @@ def build_audio(segs, total, voice_files):
             sfx[o:o + n] += sig[:n].astype(np.float32)
     for sg in segs:
         mv, a = sg["move"], sg["a"]
-        if mv in ("run", "walk"):
-            for j in range(7 if mv == "run" else 8):
-                add(a + .1 + j * (.15 if mv == "run" else .21), .35 * rng.uniform(-1, 1, int(.06 * R)) * np.exp(-np.arange(int(.06 * R)) / R * 50))
         if mv == "jump":
             tt = np.arange(int(.8 * R)) / R
             add(a + .1, .25 * np.sin(np.pi * tt / .8) ** 2 * rng.uniform(-1, 1, len(tt)))
@@ -214,13 +211,14 @@ def big(path):
 
 def bgimg(path):
     L = G["L"]; W, H = L["W"], L["H"]
-    if path not in _bgc:
+    key = (path, W, H)
+    if key not in _bgc:
         if len(_bgc) > 5:
             _bgc.pop(next(iter(_bgc)))
         s = max(W, H)
         im = Image.open(path).convert("RGB").resize((s // 2, s // 2)).filter(ImageFilter.GaussianBlur(9)).resize((s, s))
-        _bgc[path] = ImageEnhance.Brightness(im.crop(((s - W) // 2, (s - H) // 2, (s - W) // 2 + W, (s - H) // 2 + H))).enhance(.42)
-    return _bgc[path]
+        _bgc[key] = ImageEnhance.Brightness(im.crop(((s - W) // 2, (s - H) // 2, (s - W) // 2 + W, (s - H) // 2 + H))).enhance(.42)
+    return _bgc[key]
 
 def panel(path, q):
     L = G["L"]; PW, PH = L["PW"], L["PH"]
@@ -401,11 +399,12 @@ def khoji_pose(T, f, sg):
     # Drop into frame while the first clue is spoken, then settle on the ground.
     if sg["i"] == 0:
         fall_time = 0.52 if G["fmt"] == "short" else 0.65
-        if tl < fall_time:
-            progress = cl(tl / fall_time)
+        entry_time = tl - 0.35
+        if entry_time < fall_time:
+            progress = cl(entry_time / fall_time)
             p["dy"] -= (GROUND + SZ) * (1 - progress ** 2)
-        elif tl < fall_time + 0.18:
-            squash = math.sin(math.pi * (tl - fall_time) / 0.18)
+        elif entry_time < fall_time + 0.18:
+            squash = math.sin(math.pi * (entry_time - fall_time) / 0.18)
             p["sx"] *= 1 + 0.07 * squash
             p["sy"] *= 1 - 0.07 * squash
     if p["mood"] in ("normal",):
@@ -527,7 +526,7 @@ def frame(f):
         d.rounded_rectangle((bx - 24, by - 6, bx + w + 24, by + n * 1.55), 18, fill=(0, 0, 0, int(185 * q)))
         tdraw(d, bx, by, l["badge"], n, (255, 210, 90, int(255 * q)))
     # Start on the clue itself before returning to Khoji beside the picture.
-    reveal = 1.0 - ease((tl - 1.2) / 0.35) if sg["i"] == 0 else 0.0
+    reveal = 1.0 - ease((tl - 0.35) / 0.25) if sg["i"] == 0 else 0.0
     if reveal > 0:
         if G["fmt"] == "short":
             closeup = bgimg(path).copy().convert("RGBA")
@@ -596,6 +595,18 @@ def frame(f):
         d.rounded_rectangle((cx - ww / 2 - 20, y0 - 4, cx + ww / 2 + 20, y0 + lh * len(lines) + 10), 16, fill=(0, 0, 0, 175))
         for j, s in enumerate(lines):
             tdraw(d, cx - tw(d, s, n) / 2, y0 + j * lh, s, n, (255, 215, 90, 255) if st == "filmy" else (255, 255, 255, 255))
+    # Use the existing goodbye beat for one invitation after the story.
+    if sg is G["segs"][-1] and sg["b"] <= T < sg["b"] + 2:
+        if G["fmt"] == "short":
+            label = "Solved it? Leave a like" if G.get("english") else "सुराग पकड़ लिया? लाइक करो!"
+        else:
+            label = "Subscribe for the next clue" if G.get("english") else "अगली खोज के लिए सब्सक्राइब करो"
+        size = L["SUB"]
+        width = tw(d, label, size)
+        x = (W - width) / 2
+        y = H * 0.68
+        d.rounded_rectangle((x - 20, y - 6, x + width + 20, y + size * 1.65), 16, fill=(20, 20, 30, 235))
+        tdraw(d, x, y, label, size, (255, 215, 120, 255))
     # end card with sources (after Khoji leaves)
     endt = G["segs"][-1]["b"] + 2.0
     if T > endt and G["sources"]:
@@ -609,7 +620,7 @@ def frame(f):
             t = t.split(" (")[0].split(":")[0].strip()[:60]
             tdraw(d, (W - tw(d, t, n2)) / 2, y, t, n2, (210, 210, 210, int(255 * q))); y += n2 * 1.7
     fr = fr.convert("RGB")
-    if T < .35:
+    if T < .35 and G["fmt"] == "long":
         fr = Image.blend(Image.new("RGB", (W, H)), fr, T / .35)
     if T > G["total"] - .5:
         fr = Image.blend(fr, Image.new("RGB", (W, H)), cl((T - G["total"] + .5) / .5))
