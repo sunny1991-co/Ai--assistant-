@@ -173,7 +173,7 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
 def cache_identity(channel, topic, which):
-    key = ["independent-v5-full-room" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    key = ["independent-v6-full-room-neural" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -269,7 +269,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         profile = "rashifal" if daily else channel
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
-            voices = media.make_voices(str(work / "voice"), lines, speaker="shubh")
+            import makeover_voice
+            voices = makeover_voice.make_voices(str(work / "voice"), lines)
         else:
             voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
         original_duration = sum(d for _, d in voices)
@@ -326,7 +327,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
         if channel == "makeover":
-            reports[fmt].update(voice_provider="sarvam-bulbul-v3-shubh", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
+            reports[fmt].update(voice_provider="edge-neural-hi-IN-MadhurNeural-experimental", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel)
