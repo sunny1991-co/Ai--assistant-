@@ -119,6 +119,36 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":True}],day)["number"],1)
         with self.assertRaises(ValueError): choose("ram",[completed(2)],day)
         with self.assertRaises(ValueError): choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":False}],day)
+    def test_makeover_full_screen_pan(self):
+        import numpy as np, subprocess
+        from PIL import Image
+        g = np.tile(np.linspace(0, 255, 512, dtype=np.uint8), (512, 1))
+        with TemporaryDirectory() as d:
+            d = Path(d)
+            Image.fromarray(np.stack([g, g, g], -1)).save(d / "room.jpg")
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", "2", str(d / "v.wav")], check=True)
+            def frame(path, t):
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(t), "-i", str(path), "-frames:v", "1", str(d / "f.png")], check=True)
+                return np.asarray(Image.open(d / "f.png").convert("RGB")).astype(int)
+            for i in (0, 1):
+                independent.make_scene(d / "room.jpg", d / "v.wav", 2, d / f"s{i}.mp4", 270, 480, "", "makeover", i, None)
+                a, b = frame(d / f"s{i}.mp4", 0.05), frame(d / f"s{i}.mp4", 1.9)
+                self.assertEqual(a.shape, (480, 270, 3))
+                # no padding bars: top and bottom rows are the picture, not the old 0x152b32 fill
+                for row in (a[2], a[-3]):
+                    self.assertGreater(np.abs(row - [0x15, 0x2b, 0x32]).sum(axis=1).mean(), 40)
+                moved = b.mean() - a.mean()
+                self.assertGreater(abs(moved), 40)
+                self.assertEqual(moved > 0, i == 0)  # direction alternates scene to scene
+        cap = independent.quality
+        with TemporaryDirectory() as d:
+            cap.write_captions(Path(d) / "c.ass", "पुरानी अलमारी थी, जिससे कमरा और भी तंग लगता था।", 6, 1080, 1920, "makeover")
+            lines = [l.rsplit(",,", 1)[-1].strip() for l in (Path(d) / "c.ass").read_text(encoding="utf-8").splitlines() if l.startswith("Dialogue")]
+        self.assertTrue(all(not l.startswith("जिससे") or l == lines[1] for l in lines))
+        self.assertEqual(lines[0], "पुरानी अलमारी थी,")
+        self.assertIn("pulled back", independent.BRANDS["makeover"][2])
+        self.assertIn("never a frontal close-up", independent.BRANDS["makeover"][2])
+
     def test_katha_long_plan(self):
         from katha_catalog import specification
         spec=specification("ram",1)
@@ -243,25 +273,26 @@ class StudioTests(unittest.TestCase):
         p["short"][0]["image"]="@../escape"
         with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(p), [], "mock")):
             with self.assertRaises(ValueError): independent.plan("makeover","test")
-    def test_makeover_preserves_image_edges(self):
+    def test_makeover_pan_reaches_both_edges(self):
         import subprocess
         from PIL import Image, ImageDraw
         with TemporaryDirectory() as d:
             d=Path(d)
-            im=Image.new("RGB",(320,180),"white")
+            im=Image.new("RGB",(320,320),"white")
             draw=ImageDraw.Draw(im)
-            draw.rectangle((0,0,30,179),fill="red")
-            draw.rectangle((289,0,319,179),fill="blue")
+            draw.rectangle((0,0,30,319),fill="red")
+            draw.rectangle((289,0,319,319),fill="blue")
             im.save(d/"room.png")
-            independent.run("-f","lavfi","-i","sine=frequency=440:duration=1",d/"voice.wav")
-            for w,h in ((320,180),(180,320)):
-                dst=d/f"room-{w}.mp4"
-                independent.make_scene(d/"room.png",d/"voice.wav",1,dst,w,h,channel="makeover")
-                raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(dst),"-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
-                frame=Image.frombytes("RGB",(w,h),raw)
-                left,right=frame.getpixel((5,h//2)),frame.getpixel((w-6,h//2))
-                self.assertGreater(left[0],left[2]+80)
-                self.assertGreater(right[2],right[0]+80)
+            independent.run("-f","lavfi","-i","sine=frequency=440:duration=2",d/"voice.wav")
+            dst=d/"room.mp4"
+            independent.make_scene(d/"room.png",d/"voice.wav",2,dst,180,320,channel="makeover")
+            def frame(t):
+                raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i",str(dst),"-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
+                return Image.frombytes("RGB",(180,320),raw)
+            # the whole room is seen during the scene: left wall at the start, right wall at the end
+            left,right=frame(0).getpixel((3,160)),frame(1.95).getpixel((176,160))
+            self.assertGreater(left[0],left[2]+80)
+            self.assertGreater(right[2],right[0]+80)
     def test_real_ffmpeg_scene(self):
         import subprocess
         from PIL import Image
@@ -294,10 +325,7 @@ class StudioTests(unittest.TestCase):
                     raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(time),"-i",str(dst),"-frames:v","1","-vf","crop=2:2:0:0","-pix_fmt","rgb24","-f","rawvideo","-"])
                     return tuple(raw[:3])
                 first,last=pixel(0),pixel(1.5)
-                if brand == "makeover":
-                    self.assertGreater(first[2],first[0])  # fixed-camera direct cut
-                else:
-                    self.assertGreater(first[0],first[2])
+                self.assertGreater(first[0],first[2])  # every studio now dissolves from the previous scene
                 self.assertGreater(last[2],last[0])
             independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
             with self.assertRaises(ValueError):
