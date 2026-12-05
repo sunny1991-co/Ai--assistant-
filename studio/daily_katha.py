@@ -80,7 +80,9 @@ def publish(specpath,out):
         gh("release","create",tag,"--draft","--title",spec["topic"],"--notes",notes,"--target",os.environ["GITHUB_SHA"],"--latest=false")
     elif not existing.get("draft"):
         raise ValueError("Will not overwrite a published episode")
-    gh("release","upload",tag,*[str(out/name) for name in sorted(ASSETS)],"--clobber")
+    # The vertical teaser is optional: present → uploaded with the episode, absent → episode still completes.
+    extra=[n for n in ("short.mp4",) if (out/n).is_file() and (out/n).stat().st_size]
+    gh("release","upload",tag,*[str(out/name) for name in sorted(ASSETS)+extra],"--clobber")
     gh("release","edit",tag,"--notes",notes,"--draft=false","--latest=false")
     print("Completed:",tag)
 

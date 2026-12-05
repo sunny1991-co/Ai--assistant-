@@ -15,14 +15,64 @@ class StudioTests(unittest.TestCase):
     def test_daily_edition(self):
         import rashifal
         readings = dict.fromkeys(rashifal.SIGNS, "पुराने दोस्त से बात हो सकती है।")
-        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings}), [])):
+        bday = {"करें": ["परिवार के साथ मीठा खाएँ", "किसी पुराने मित्र को फोन करें"], "न करें": ["छोटी बातों पर गुस्सा न करें", "जल्दबाजी में बड़ा फैसला टालें"]}
+        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings, "जन्मदिन":bday}), [])):
             edition = rashifal.plan("2026-12-04")
-        self.assertEqual([s["text"].split("।")[0].removesuffix(" राशि") for s in edition["short"]], rashifal.SIGNS)
+        self.assertEqual(len(edition["short"]), 14)
+        self.assertEqual([s["text"].split("।")[0].removesuffix(" राशि") for s in edition["short"][:12]], rashifal.SIGNS)
+        self.assertEqual([s["image"] for s in edition["short"][12:]], ["@birthday-0", "@birthday-1"])
+        self.assertIn("किसी पुराने मित्र को फोन करें।", edition["short"][12]["text"])
+        self.assertIn("🎂 जिनका आज जन्मदिन है", edition["description"])
         self.assertIn("4 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
             rashifal.draw_cards(tmp, edition["continuity"], edition["short"])
             for scene in edition["short"]:
                 self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
+        # no invented birthday text: missing twice → the run fails
+        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings}), [])) as ai:
+            with self.assertRaisesRegex(ValueError, "Birthday"):
+                rashifal.plan("2026-12-04")
+            self.assertEqual(ai.call_count, 2)
+
+    def test_youtube_text_per_channel(self):
+        daily = {"title":"5 दिसंबर 2026 का राशिफल","short_title":"आज की 12 राशियाँ","description":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल।\n\n🎂 जन्मदिन","disclosure":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल; ज्योतिषीय दावा नहीं।","sources":[]}
+        t = independent.youtube_text("sanatan", daily, ["short"], daily=True, topic="दैनिक राशिफल 2026-12-05")
+        self.assertEqual(t.count("ज्योतिषीय दावा नहीं"), 1)
+        self.assertIn("#Shorts", t); self.assertIn("#राशिफल", t); self.assertNotIn("स्रोत", t)
+        katha = {"title":"राम कथा भाग 2","short_title":"x","description":"कथा","sources":[{"name":"रामचरितमानस","url":"https://example.org"}]}
+        t = independent.youtube_text("sanatan", katha, ["long"], series=True)
+        self.assertNotIn("Short", t); self.assertIn("#रामकथा", t); self.assertIn("स्रोत", t)
+        t = independent.youtube_text("sanatan", katha, ["short", "long"], series=True)
+        self.assertIn("Short का शीर्षक", t); self.assertIn("Related video", t)
+        room = {"title":"छोटा कमरा","short_title":"नया कमरा","description":"बदलाव","sources":[]}
+        t = independent.youtube_text("makeover", room, ["short", "long"], topic="छोटा बेडरूम")
+        self.assertIn("#नयारूप", t); self.assertIn("AI-निर्मित काल्पनिक डिजाइन", t); self.assertNotIn("स्रोत", t); self.assertIn("बेडरूम", t)
+
+    def test_katha_teaser_reuses_episode(self):
+        spec = {"number": 2}
+        lines = [{"text":"कथा","image":f"@scene-{i}","mood":"normal"} for i in range(30)]
+        voices = [(f"v{i}.wav", 12.0) for i in range(30)]
+        with TemporaryDirectory() as d, patch.object(independent.independent_voice, "make_voices", return_value=[("close.wav", 4.0)]) as voice, \
+                patch.object(independent, "make_scene") as scene, patch.object(independent, "run"), \
+                patch.object(independent.quality, "finish_audio"), patch.object(independent.quality, "verify_video", side_effect=lambda p, w, h, t: {"duration_seconds": t}):
+            r = independent.make_teaser(Path(d), Path(d), lines, voices, spec)
+        self.assertTrue(45 <= r["duration_seconds"] <= 58)
+        self.assertIn("भाग 002", voice.call_args.args[1][0]["text"])
+        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in scene.call_args_list}, {"scene-0.jpg", "scene-1.jpg", "scene-2.jpg", "scene-3.jpg"})
+        self.assertTrue(all(c.args[4:6] == (1080, 1920) for c in scene.call_args_list))
+
+    def test_makeover_voice_retry_then_sarvam(self):
+        import makeover_voice as mv
+        line = [{"text":"नया कमरा","mood":"normal"}]
+        with TemporaryDirectory() as d, patch.object(mv, "synthesize", side_effect=ConnectionError("closed")), patch.object(mv.time, "sleep") as sleep, \
+                patch.dict(os.environ, {"SARVAM_API_KEY":"x"}, clear=True), patch.object(mv.media, "make_voices", return_value=[("s.wav", 2.0)]) as sarvam:
+            self.assertEqual(mv.make_voices(d, line), [("s.wav", 2.0)])
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [5, 10, 20])
+        self.assertEqual(sarvam.call_args.kwargs["speaker"], "shubh")
+        self.assertEqual(mv.LAST_PROVIDER, "sarvam-bulbul-v3-shubh")
+        with TemporaryDirectory() as d, patch.object(mv, "synthesize", side_effect=ConnectionError("closed")), patch.object(mv.time, "sleep"), patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "MAKEOVER_VOICE_UNAVAILABLE"):
+                mv.make_voices(d, line)
 
     def test_room_layout_and_voice_profiles(self):
         import independent_room as room
