@@ -227,6 +227,62 @@ def fit_ram_narration(voices, work):
     print(f"Ram narration: {total:.1f}s, pitch-preserving tempo {tempo:.3f}, adjusted {sum(d for _,d in fitted):.1f}s", flush=True)
     return fitted, tempo
 
+HASHTAGS = {"makeover": "#नयारूप #NayaRoop #Makeover #HomeMakeover", "sanatan": "#सनातनरहस्य #SanatanRahasya #सनातन",
+            "rashifal": "#राशिफल #Rashifal #आजकाराशिफल #सनातनरहस्य", "katha": "#रामकथा #सनातनरहस्य #SanatanRahasya #कथा"}
+TAGS = {"makeover": ["नया रूप", "makeover", "home makeover", "interior design", "room makeover", "before after"],
+        "sanatan": ["सनातन रहस्य", "sanatan", "hindu katha", "पौराणिक कथा", "hindi story"],
+        "rashifal": ["राशिफल", "rashifal", "daily horoscope", "aaj ka rashifal", "12 राशियाँ", "जन्मदिन"],
+        "katha": ["राम कथा", "ram katha", "रामचरितमानस", "सनातन रहस्य", "hindi katha"]}
+DISCLOSURE = {"makeover": "AI-निर्मित काल्पनिक डिजाइन, वास्तविक नवीनीकरण नहीं।", "sanatan": "AI-निर्मित सांकेतिक दृश्य; कथा और इतिहास में अंतर रखें।"}
+
+def youtube_text(channel, p, made, daily=False, series=False, topic=""):
+    """Upload text for YouTube: title, Short title only when a Short exists, description, one disclosure,
+    hashtags, tags, sources only when there are real ones, and the Short→Long tip."""
+    kind = "rashifal" if daily else "katha" if series else channel
+    brand = BRANDS[channel][0]
+    disclosure = p.get("disclosure") or DISCLOSURE[channel]
+    desc = str(p.get("description", "")).strip()
+    parts = [brand, p["title"], ""]
+    if "short" in made:
+        parts += [f"Short का शीर्षक: {p.get('short_title') or p['title']} #Shorts", ""]
+    parts += [desc, ""]
+    if disclosure.strip() not in desc:
+        parts += [disclosure, ""]
+    refs = [x["name"] + " — " + x["url"] for x in p.get("sources") or [] if x.get("name") and x.get("url")]
+    if refs:
+        parts += ["स्रोत (प्रकाशन से पहले जाँचें):", *refs, ""]
+    parts += [HASHTAGS[kind], ""]
+    words = [w for w in re.split(r"[\s·:—,।|]+", topic) if len(w) > 2 and not re.fullmatch(r"[0-9-]+", w)][:6]
+    tags = list(dict.fromkeys([*(p.get("tags") or []), *TAGS[kind], *words]))
+    parts += ["टैग: " + ", ".join(tags)[:480], ""]
+    if {"short", "long"} <= set(made):
+        parts += ["अपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।", ""]
+    return "\n".join(parts).rstrip() + "\n"
+
+def make_teaser(work, out, lines, voices, series_spec):
+    """Katha: a 45–58 s vertical Short from the opening of the same episode (same images, same narration,
+    no extra image quota) ending with where to watch the full episode. A failure never blocks the episode."""
+    picked, total = [], 0.0
+    for line, (audio, duration) in zip(lines, voices):
+        if picked and total + duration > 50:
+            break
+        picked.append((line, audio, duration)); total += duration
+    close = [{"text": f"पूरी कथा चैनल पर देखें — भाग {series_spec['number']:03d}।", "mood": "normal"}]
+    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="sanatan")
+    picked.append((dict(picked[-1][0], text=close[0]["text"]), c_audio, c_dur)); total += c_dur
+    if not 20 <= total <= 60:
+        raise ValueError(f"Teaser {total:.1f}s outside 20–60 s")
+    clips = []
+    for i, (line, audio, duration) in enumerate(picked):
+        clip = work / f"teaser-{i:03d}.mp4"
+        make_scene(media.image_file(str(work), line["image"]), audio, duration, clip, 1080, 1920, line["text"], "sanatan", i, None)
+        clips.append(clip)
+    manifest = work / "teaser.txt"
+    manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
+    run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / "teaser-raw.mp4")
+    quality.finish_audio(work / "teaser-raw.mp4", out / "short.mp4", "sanatan")
+    return quality.verify_video(out / "short.mp4", 1080, 1920, total)
+
 def produce(channel, topic, out, which="both", cache_root=None, series_spec=None):
     brand, style, _ = BRANDS[channel]
     out = Path(out).resolve()
@@ -327,16 +383,20 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
         if channel == "makeover":
-            reports[fmt].update(voice_provider="edge-neural-hi-IN-MadhurNeural-experimental", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
+            import makeover_voice
+            reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
+        if series_spec and fmt == "long":
+            try:
+                reports["short"] = dict(make_teaser(work, out, lines, voices, series_spec), teaser=True)
+            except Exception as exc:  # the episode is the product; the teaser is optional
+                print("Teaser skipped:", exc, flush=True)
+                (out / "short.mp4").unlink(missing_ok=True)
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel)
     (out / "quality.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
-    disclosure = "AI-निर्मित काल्पनिक डिजाइन, वास्तविक नवीनीकरण नहीं।" if channel == "makeover" else "AI-निर्मित सांकेतिक दृश्य; कथा और इतिहास में अंतर रखें।"
-    if daily:
-        disclosure = p["description"]
-    refs = "\n".join(x["name"] + " — " + x["url"] for x in p["sources"])
-    (out / "youtube.txt").write_text(f'{brand}\n{p["title"]}\n\nShort: {p["short_title"]}\n\n{p["description"]}\n\n{disclosure}\n\nस्रोत (प्रकाशन से पहले जाँचें):\n{refs or "स्रोतों की स्वतंत्र जाँच जरूरी है।"}\n', encoding="utf-8")
+    made = [f for f in ("short", "long") if (out / f"{f}.mp4").is_file()]
+    (out / "youtube.txt").write_text(youtube_text(channel, p, made, bool(daily), bool(series_spec), topic), encoding="utf-8")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
