@@ -19,8 +19,15 @@ import independent_room as room
 from independent_providers import ImageProviders
 
 BRANDS = {
-    "makeover": ("नया रूप", "Photorealistic Indian interior design, natural daylight, believable materials, no people or text, ",
-        "A realistic Indian home makeover. Use a pulled-back ultra-wide view from the entrance with full floor and ceiling, all visible walls, bed and furniture fully inside the frame, never a close-up. Establish one fixed room layout, camera viewpoint, window and door positions. Repeat these anchors in every image prompt. Show old room, removal, paint, furnishing, lighting and final before/after. Do not invent product prices or claim a real renovation. Distinguish conceptual design from a real room."),
+    "makeover": ("नया रूप", "Photorealistic Indian renovation photograph, natural daylight, believable materials, no text, ",
+        "A realistic Indian renovation story of something OLD (a room, a house from outside, kitchen, garden, motorcycle, clothes...). "
+        "Scene 1 shows it clearly old, worn and dated. The middle scenes show the renovation WORK being done, one step per scene in real order "
+        "(clearing, repairing, sanding, plastering, painting, polishing, stitching, fitting, lighting...): visible tools and materials, partly finished surfaces, "
+        "workers only seen from behind or as hands, never faces. Each scene is one step further than the last. The last scene is the finished result, same subject and viewpoint, "
+        "a striking before/after. Narration explains simply how each step is done. CAMERA: always pulled back several metres behind, slightly elevated three-quarter view, "
+        "whole subject with space around it, never a frontal close-up; important parts near the centre, nothing important at the far left/right edges or the very top/bottom. "
+        "Establish one fixed layout, camera viewpoint, window and door positions (or the same object and surroundings) and repeat these anchors in every image prompt. "
+        "Do not invent product prices or claim a real renovation. Distinguish conceptual design from a real one."),
     "sanatan": ("सनातन रहस्य", "Respectful cinematic Indian epic illustration, rich natural colors, detailed architecture, no text or logos, ",
         "Tell a respectful, engaging Hindi story. Distinguish scripture, traditional accounts and documented history. Name the scripture or reliable source when known; never invent verses, archaeological evidence, miracles as proven facts, or sensational claims. Keep characters and costumes consistent.")
 }
@@ -61,7 +68,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         prompt = prompt[prompt.index("Return JSON only:"):]
         prompt = (f"Write an original Hindi lifestyle makeover for {topic!r}, category {subject!r}. "
                   "Use one identifiable person or object throughout, unchanged face, body, vehicle model, wheels, viewpoint and surroundings as appropriate. "
-                  "Provide an English continuity anchor named continuity. Show the entire subject, one reversible change per shot, chronological before to after. "
+                  "Provide an English continuity anchor named continuity. Start with the subject clearly old and worn, then show the renovation work step by step "
+                  "(tools, materials, partly finished work; people only from behind or as hands), one step per shot, chronological, ending with the finished new look. "
+                  "Camera always pulled back several metres, three-quarter view, entire subject with space around it, never a frontal close-up. "
                   "Use everyday friendly Indian Hindi, no fabricated prices or product claims. " + prompt)
     elif channel == "makeover":
         prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use the same wide camera position, preserve unchanged furniture and geometry. Use short conversational Indian Hindi sentences."
@@ -152,11 +161,38 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
 def run(*args):
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)], check=True)
 
-def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None):
+def pan_source(image, width, height, work_dir):
+    """Scale a still once so it fully covers the frame at 2x (no bars), for a smooth crop pan."""
+    from PIL import Image
+    dst = Path(work_dir) / f"pan-{Path(image).stem}-{width}x{height}.jpg"
+    if not dst.exists():
+        with Image.open(image) as im:
+            im = im.convert("RGB")
+            k = max(2 * width / im.width, 2 * height / im.height) * 1.001
+            im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(dst, quality=93)
+    return dst
+
+def pan_filter(width, height, frames, fps, index, start_only=False, hold=0.0):
+    """Makeover camera: full-bleed, eased pan across the whole room (alternating direction) with a gentle
+    pull-back. Vertical frames pan left↔right; landscape frames tilt top↔bottom."""
+    span = max(0.1, frames / fps - hold)
+    ease = "0" if start_only else f"(0.5-0.5*cos(PI*min(t/{span:.3f},1)))"
+    pos = ease if index % 2 == 0 else f"(1-{ease})"
+    if height > width:
+        crop = f"crop={2*width}:{2*height}:x='(iw-ow)*{pos}':y='(ih-oh)/2'"
+    else:
+        crop = f"crop={2*width}:{2*height}:x='(iw-ow)/2':y='(ih-oh)*(0.15+0.7*{pos})'"
+    zoom = "1.0" if start_only else f"max(1.0,1.06-0.06*in/{max(1, frames - round(hold*fps))})"
+    return (f"{crop},zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={width}x{height}:fps={fps},"
+            f"setsar=1,format=yuv420p")
+
+def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 15 if channel == "chapter" else 25
     frames = max(1, round(duration * fps))
-    fixed = channel in ("makeover", "rashifal", "chapter")
+    if channel == "makeover":
+        return make_pan_scene(image, audio, duration, dst, width, height, text, index, previous, last, fps, frames)
+    fixed = channel in ("rashifal", "chapter")
     zoom = "1.00" if fixed else (f"min(1.10,1+0.10*on/{frames})" if index % 2 == 0 else f"max(1.01,1.10-0.09*on/{frames})")
     if fixed:
         vf = (f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
@@ -198,8 +234,35 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         "-c:v", "libx264", "-preset", "veryfast" if channel == "chapter" else "fast", "-crf", "19", "-threads", "2",
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
+def make_pan_scene(image, audio, duration, dst, width, height, text, index, previous, last, fps, frames):
+    src = pan_source(image, width, height, Path(dst).parent)
+    vf = pan_filter(width, height, frames, fps, index, hold=1.5 if last else 0.0)
+    sub = ""
+    if text:
+        captions = Path(dst).with_suffix(".ass")
+        quality.write_captions(captions, text, duration, width, height, channel="makeover")
+        filename = str(captions.resolve())
+        if not re.fullmatch(r"[A-Za-z0-9_./-]+", filename):
+            raise ValueError("Unsupported subtitle path")
+        sub = f",ass={filename}"
+    loop = ["-loop", "1", "-framerate", str(fps)]
+    if previous and str(previous) != str(image):
+        # The previous scene ended where this one starts (alternating pans), so a short dissolve is seamless.
+        old = pan_source(previous, width, height, Path(dst).parent)
+        seconds = min(0.5, duration * 0.3)
+        mix = f"A*(1-clip(T/{seconds:.3f},0,1))+B*clip(T/{seconds:.3f},0,1)"
+        old_vf = pan_filter(width, height, frames, fps, index, start_only=True)
+        graph = f"[0:v]{old_vf}[old];[1:v]{vf}[new];[old][new]blend=all_expr='{mix}':shortest=1{sub}[v]"
+        inputs = [*loop, "-i", old, *loop, "-i", src, "-i", audio, "-filter_complex_threads", "2",
+                  "-filter_complex", graph, "-map", "[v]", "-map", "2:a"]
+    else:
+        inputs = [*loop, "-i", src, "-i", audio, "-filter_threads", "2", "-vf", vf + sub, "-map", "0:v", "-map", "1:a"]
+    run(*inputs, "-af", "apad", "-t", f"{frames/fps:.3f}", "-r", str(fps),
+        "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-threads", "2",
+        "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
+
 def cache_identity(channel, topic, which):
-    key = ["independent-v6-full-room-neural" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    key = ["independent-v7-renovate-pan" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
         key[0] = "rashifal-v5-birthday"  # plans cached before the birthday cards must not be reused
     if lifestyle_subject(channel, topic):
@@ -348,7 +411,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         style = "Editorial Indian lifestyle photograph, entire same subject in frame, consistent natural lighting, "
     providers = ImageProviders(0) if series_spec else ImageProviders()
     for fmt, w, h in formats:
-        lines = [dict(line, image=continuity + ". " + line["image"] + (". Pulled-back wide view with the complete room in frame, even for the vertical output; do not crop furniture." if channel == "makeover" and not subject else (". Full subject visible head-to-toe or wheel-to-wheel, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
+        lines = [dict(line, image=continuity + ". " + line["image"] + (". Camera pulled back several metres, slightly elevated three-quarter view, the complete room or subject with space around it, never a frontal close-up; essentials near the centre." if channel == "makeover" and not subject else (". Camera pulled back several metres, three-quarter view, full subject head-to-toe or wheel-to-wheel with space around it, essentials near the centre, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
@@ -408,7 +471,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             clip = work / f"{fmt}-{i:03d}.mp4"
             current = media.image_file(str(work), line["image"])
             # Makeover uses the original photograph directly; fixed contain/pad in make_scene preserves every edge.
-            make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous)
+            make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous, last=i == len(lines) - 1)
             previous = current
             clips.append(clip)
         manifest = work / f"{fmt}.txt"
@@ -419,7 +482,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
         if channel == "makeover":
             import makeover_voice
-            reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
+            reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="full_bleed_pan", floor_plan=False, transitions="soft_dissolve")
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
         if series_spec and fmt == "long":

@@ -90,7 +90,7 @@ const IndependentStudio = (() => {
     }
     const form=el("div","","card");
     form.append(el("h3","नया वीडियो"),el("p","एक विषय से हिंदी Short और लंबा वीडियो। AI दृश्य हैं, प्रकाशित करने से पहले जाँचें।","muted small"));
-    if(channel==="makeover") form.append(el("p","नया परीक्षण संस्करण: पूरा कमरा, बिना नक्शा या कटाई, नई भारतीय हिंदी AI आवाज (परीक्षणाधीन)। आवाज उपलब्ध न हो तो वीडियो रुकेगा; पुरानी रोबोटिक आवाज नहीं लगाई जाएगी।","muted small"));
+    if(channel==="makeover") form.append(el("p","पहले पुरानी चीज़, फिर काम कैसे हुआ (हर कदम), आखिर में नया रूप। कैमरा पीछे से, पूरी स्क्रीन पर, धीरे-धीरे घूमता हुआ। कमरा, घर बाहर से, किचन, गार्डन, बाइक, कपड़े — कुछ भी।","muted small"));
     const topic=el("input");topic.maxLength=180;topic.placeholder="अपना विषय लिखें";
     const label=el("label","वीडियो का विषय","field");label.append(topic);form.append(label);
     const options=el("div","","row");

@@ -14,14 +14,21 @@ def ass_time(seconds):
 def write_captions(path, text, duration, width, height, channel="sanatan"):
     # Small phrase groups, not word-level alignment. Leave room for Shorts UI.
     words = re.sub(r"[{}\\\r\n]", " ", text).split()
-    chunks, chunk = [], []
-    for word in words:
-        if chunk and (len(chunk) >= (5 if height > width else 9) or len(" ".join(chunk + [word])) > (32 if height > width else 62)):
+    limit_words, limit_chars = (5, 32) if height > width else (9, 62)
+    # Makeover: never start a new clause mid-caption, so a line never reads like "से और भी तंग लगने".
+    clauses = [c.split() for c in re.split(r"(?<=[,।!?])\s+", " ".join(words))] if channel == "makeover" else [words]
+    chunks = []
+    for clause in clauses:
+        chunk, start = [], len(chunks)
+        for word in clause:
+            if chunk and (len(chunk) >= limit_words or len(" ".join(chunk + [word])) > limit_chars):
+                chunks.append(chunk)
+                chunk = []
+            chunk.append(word)
+        if chunk:
+            if channel == "makeover" and len(chunk) == 1 and len(chunks) > start and len(chunks[-1]) > 2:
+                chunk = [chunks[-1].pop()] + chunk  # no one-word orphan at the end of a clause
             chunks.append(chunk)
-            chunk = []
-        chunk.append(word)
-    if chunk:
-        chunks.append(chunk)
     if not chunks:
         raise ValueError("Empty caption")
     size = round(width * (.055 if height > width else .037))
