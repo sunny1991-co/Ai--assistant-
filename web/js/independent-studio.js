@@ -90,6 +90,7 @@ const IndependentStudio = (() => {
     }
     const form=el("div","","card");
     form.append(el("h3","नया वीडियो"),el("p","एक विषय से हिंदी Short और लंबा वीडियो। AI दृश्य हैं, प्रकाशित करने से पहले जाँचें।","muted small"));
+    if(channel==="makeover") form.append(el("p","नया परीक्षण संस्करण: पूरा कमरा, बिना नक्शा या कटाई, नई भारतीय हिंदी AI आवाज (परीक्षणाधीन)। आवाज उपलब्ध न हो तो वीडियो रुकेगा; पुरानी रोबोटिक आवाज नहीं लगाई जाएगी।","muted small"));
     const topic=el("input");topic.maxLength=180;topic.placeholder="अपना विषय लिखें";
     const label=el("label","वीडियो का विषय","field");label.append(topic);form.append(label);
     const options=el("div","","row");
@@ -151,6 +152,7 @@ const IndependentStudio = (() => {
         const r=await request("/releases?per_page=50");
         gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"));
         const releases=(Array.isArray(r)?r:[]).filter(x=>String(x.tag_name||"").startsWith(channel+"-")&&!x.draft);
+        if(channel==="makeover") gallery.append(el("p","पुरानी वीडियो में नक्शा या पुरानी आवाज हो सकती है। नए संस्करण की गुणवत्ता जाँचकर ही प्रकाशित करें।","muted small"));
         if(channel==="sanatan") gallery.append(el("p","कथा सीरीज़ के भाग क्रमांक शीर्षक में हैं। पुराने भाग GitHub Releases में देखें।","muted small"),button("सभी पुराने भाग",()=>openLink("https://github.com/"+REPOSITORY+"/releases")));
         if(!releases.length)gallery.append(el("p","अभी तैयार वीडियो नहीं मिले।","muted"));
         for(const release of releases){
