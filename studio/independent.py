@@ -13,6 +13,7 @@ import media
 import writer
 import preview_editions
 import rashifal
+import katha_catalog
 import independent_quality as quality
 import independent_voice
 import independent_room as room
@@ -82,12 +83,16 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             prompt += ("\nCONTINUE FROM PREVIOUS EPISODE: Part " + str(series_spec["number"] - 1) + " ended with these words: «" + series_spec["previous_ending"] +
                        "». Begin this part from exactly that point in the story. The first scene may recall it in at most two short sentences; never repeat its narration, "
                        "never restart the text from its beginning, and do not copy any sentence from it.")
-        if series_spec.get("previous_continuity"):
+        if series_spec.get("series") == "ram":
+            prompt += ("\nVISUALS: realistic 3D cinematic scenes with a slow-moving camera feel (wide establishing shots, gentle close-ups). "
+                       "Use these character descriptions consistently in every image prompt; the continuity value is fixed: " + katha_catalog.RAM_LOOK)
+        elif series_spec.get("previous_continuity"):
             prompt += "\nKeep the illustration style of the previous part; use this continuity anchor unchanged: " + series_spec["previous_continuity"]
         if series_spec.get("series") == "ram":
-            prompt += "\\nRAM SERIES CALIBRATION: For later Ram episodes, target 32–36 scenes with 30–34 words per scene, 1000–1150 total, based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
+            prompt += "\nRAM SERIES CALIBRATION: For later Ram episodes the video must last 10–12 minutes: target 34–36 scenes with 32–35 words per scene, 1120–1260 total, based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
         if _length_retry:
-            prompt += "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each; preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters."
+            prompt += ("\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 35 scenes of 32–34 words each;" if series_spec.get("series") == "ram" else "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each;")
+            prompt += " preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters."
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
@@ -128,7 +133,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Hindi narration required")
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
-        if not (60 <= words <= 145 if key == "short" else (750 <= words <= (1250 if series_spec.get("series") == "ram" else 1100) if series_spec else 550 <= words <= 950)):
+        if not (60 <= words <= 145 if key == "short" else (750 <= words <= (1350 if series_spec.get("series") == "ram" else 1100) if series_spec else 550 <= words <= 950)):
             if series_spec and key == "long" and not _length_retry:
                 print(f"Serial script length {words} rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
@@ -146,7 +151,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 print("Serial opening repeats the previous episode; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             print("Warning: opening still overlaps the previous episode ending", flush=True)
-        if series_spec.get("previous_continuity"):
+        if series_spec.get("series") == "ram":
+            p["continuity"] = katha_catalog.RAM_LOOK  # same characters and look in every part
+        elif series_spec.get("previous_continuity"):
             p["continuity"] = series_spec["previous_continuity"]  # same characters and art style across parts
         p["title"] = series_spec["topic"]
         p["short_title"] = series_spec["topic"]
@@ -192,15 +199,18 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
     frames = max(1, round(duration * fps))
     if channel == "makeover":
         return make_pan_scene(image, audio, duration, dst, width, height, text, index, previous, last, fps, frames)
-    fixed = channel in ("rashifal", "chapter")
-    zoom = "1.00" if fixed else (f"min(1.10,1+0.10*on/{frames})" if index % 2 == 0 else f"max(1.01,1.10-0.09*on/{frames})")
+    fixed = channel == "rashifal"
+    reach = 0.06 if channel == "chapter" else 0.10   # Katha: slower, calmer camera
+    zoom = "1.00" if fixed else (f"min({1+reach:.2f},1+{reach}*on/{frames})" if index % 2 == 0 else f"max(1.01,{1+reach:.2f}-{reach-0.01:.2f}*on/{frames})")
     if fixed:
         vf = (f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
               f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=0x152b32,"
               f"zoompan=z=1:d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
     else:
-        vf = (f"scale={width*2}:{height*2}:force_original_aspect_ratio=increase,"
-          f"crop={width*2}:{height*2},zoompan=z='{zoom}':"
+        up = 1.5 if channel == "chapter" else 2   # Katha is 10–12 min: lighter upscale keeps the render inside the CI limit
+        uw, uh = round(width * up / 2) * 2, round(height * up / 2) * 2
+        vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,"
+          f"crop={uw}:{uh},zoompan=z='{zoom}':"
           f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
     subtitle_filter = ""
     if text:
@@ -211,12 +221,14 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         if not re.fullmatch(r"[A-Za-z0-9_./-]+", filename):
             raise ValueError("Unsupported subtitle path")
         subtitle_filter = f",ass={filename}"
-    if previous and str(previous) != str(image) and channel not in ("rashifal","chapter","makeover"):
+    if previous and str(previous) != str(image) and channel not in ("rashifal","makeover"):
         # Transition from the prior scene without cutting narration or shortening the clip.
         # Makeover: soft progressive wipe; Sanatan: subtle cinematic dissolve.
-        seconds = min(0.8 if channel == "makeover" else 0.35, duration * 0.3)
-        old_vf = (f"scale={width*2}:{height*2}:force_original_aspect_ratio=increase,"
-                  f"crop={width*2}:{height*2},zoompan=z='1.02':"
+        seconds = min(0.8 if channel == "chapter" else 0.35, duration * 0.3)
+        up = 1.5 if channel == "chapter" else 2
+        uw, uh = round(width * up / 2) * 2, round(height * up / 2) * 2
+        old_vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,"
+                  f"crop={uw}:{uh},zoompan=z='1.02':"
                   f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
         if fixed:
             old_vf = vf
@@ -302,10 +314,11 @@ def curated_ram_opening(spec):
 def fit_ram_narration(voices, work):
     # Small pitch-preserving tempo adjustments only; never add filler or silence.
     total = sum(d for _, d in voices)
-    if 585 <= total <= 615:
+    # Ram Katha: 10–12 minutes, aim for 11.
+    if 645 <= total <= 675:
         return voices, 1.0
-    tempo = max(.88, min(1.12, total / 600))
-    if not 540 <= total / tempo <= 660:
+    tempo = max(.88, min(1.12, total / 660))
+    if not 600 <= total / tempo <= 716:
         return voices, 1.0
     fitted = []
     folder = work / "fitted-voice"
@@ -362,14 +375,14 @@ def make_teaser(work, out, lines, voices, series_spec):
     no extra image quota) ending with where to watch the full episode. A failure never blocks the episode."""
     picked, total = [], 0.0
     for line, (audio, duration) in zip(lines, voices):
-        if picked and total + duration > 50:
+        if picked and total + duration > 26:
             break
         picked.append((line, audio, duration)); total += duration
     close = [{"text": f"पूरी कथा चैनल पर देखें — भाग {series_spec['number']:03d}।", "mood": "normal"}]
     (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="pravachan")
     picked.append((dict(picked[-1][0], text=close[0]["text"]), c_audio, c_dur)); total += c_dur
-    if not 20 <= total <= 60:
-        raise ValueError(f"Teaser {total:.1f}s outside 20–60 s")
+    if not 15 <= total <= 40:
+        raise ValueError(f"Teaser {total:.1f}s outside 15–40 s")
     first = media.image_file(str(work), picked[0][0]["image"])
     clips = [hum_clip(first, work, work / "teaser-intro.mp4", 1080, 1920)]
     for i, (line, audio, duration) in enumerate(picked):
@@ -472,8 +485,11 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     if subject:
         style = "Editorial Indian lifestyle photograph, entire same subject in frame, consistent natural lighting, "
     providers = ImageProviders(0) if series_spec else ImageProviders()
+    if series_spec and series_spec.get("series") == "ram":
+        style = katha_catalog.RAM_STYLE
     for fmt, w, h in formats:
-        lines = [dict(line, image=continuity + ". " + line["image"] + (". Camera pulled back several metres, slightly elevated three-quarter view, the complete room or subject with space around it, never a frontal close-up; essentials near the centre." if channel == "makeover" and not subject else (". Camera pulled back several metres, three-quarter view, full subject head-to-toe or wheel-to-wheel with space around it, essentials near the centre, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
+        ram = bool(series_spec and series_spec.get("series") == "ram")
+        lines = [dict(line, image=(line["image"].rstrip(". ") + ". " + continuity if ram else continuity + ". " + line["image"]) + (". Camera pulled back several metres, slightly elevated three-quarter view, the complete room or subject with space around it, never a frontal close-up; essentials near the centre." if channel == "makeover" and not subject else (". Camera pulled back several metres, three-quarter view, full subject head-to-toe or wheel-to-wheel with space around it, essentials near the centre, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
@@ -492,10 +508,11 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             voices, tempo = fit_ram_narration(voices, work)
         total = sum(d for _, d in voices)
         if series_spec:
-            if not 540 <= total <= 660:
+            low, high = (600, 716) if series_spec.get("series") == "ram" else (540, 660)
+            if not low <= total <= high:
                 # Retain the rejected plan for inspection but regenerate next attempt.
                 script.replace(work / "rejected-duration-script.json")
-                raise ValueError(f"Serial narration {total:.1f}s outside 9–11 minutes; episode not advanced")
+                raise ValueError(f"Serial narration {total:.1f}s outside {'10–12' if low == 600 else '9–11'} minutes; episode not advanced")
             if series_spec["series"] == "ram" and series_spec["number"] == 1:
                 import shutil
                 for i, image in enumerate(dict.fromkeys(line["image"] for line in lines)):

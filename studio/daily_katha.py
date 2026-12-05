@@ -82,8 +82,9 @@ def publish(specpath,out):
     out=Path(out)
     quality=json.loads((out/"quality.json").read_text())["long"]
     duration=float(quality["duration_seconds"])
-    if not 540<=duration<=660:
-        raise ValueError("Video is outside the 9–11 minute target")
+    low,high=(600,730) if spec["series"]=="ram" else (540,670)
+    if not low<=duration<=high:
+        raise ValueError("Video is outside the target length")
     script=json.loads((out/"script.json").read_text(encoding="utf-8"))
     if script.get("episode",{}).get("tag")!=spec["tag"]:
         raise ValueError("Script episode identity mismatch")

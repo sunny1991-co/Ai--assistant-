@@ -80,6 +80,15 @@ CATALOG = {
     "krishna": {"name":"श्रीकृष्ण कथा", "source_name":"श्रीमद्भागवत महापुराण, दशम स्कंध", "source_url":"https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128865.html", "episodes":KRISHNA},
 }
 
+# One fixed look for every Ram episode, so characters stay the same across parts (owner's request).
+RAM_STYLE = ("Realistic 3D cinematic devotional render, soft golden volumetric light, shallow depth of field, "
+             "ancient Indian architecture and forests, respectful and dignified, no text, no logos, no modern objects, ")
+RAM_LOOK = ("Same characters in every episode: Shri Ram, youthful prince with serene face, shyam blue-dark complexion, "
+            "golden crown, yellow silk dhoti, bow on shoulder; Sita, graceful, red and gold saree, gold jewellery; "
+            "Lakshman, fair young prince, saffron dhoti, bow and quiver; Hanuman, strong vanara, reddish-orange fur, "
+            "golden mace; Dasharath, elderly king with white beard and crown; sages in saffron robes with white beards. "
+            "Realistic 3D cinematic look.")
+
 def specification(series, number):
     catalog = CATALOG[series]
     entries = catalog["episodes"]

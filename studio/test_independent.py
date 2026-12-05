@@ -134,9 +134,9 @@ class StudioTests(unittest.TestCase):
                 patch.object(independent, "make_scene") as scene, patch.object(independent, "run"), \
                 patch.object(independent.quality, "finish_audio"), patch.object(independent.quality, "verify_video", side_effect=lambda p, w, h, t: {"duration_seconds": t}):
             r = independent.make_teaser(Path(d), Path(d), lines, voices, spec)
-        self.assertTrue(45 <= r["duration_seconds"] <= 58)
+        self.assertTrue(25 <= r["duration_seconds"] <= 35)  # 30-second Short incl. the 2 s hum lead-in
         self.assertIn("भाग 002", voice.call_args.args[1][0]["text"])
-        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in scene.call_args_list}, {"scene-0.jpg", "scene-1.jpg", "scene-2.jpg", "scene-3.jpg"})
+        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in scene.call_args_list}, {"scene-0.jpg", "scene-1.jpg"})
         self.assertTrue(all(c.args[4:6] == (1080, 1920) for c in scene.call_args_list))
 
     def test_makeover_voice_retry_then_sarvam(self):
@@ -256,7 +256,8 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(ai.call_count, 2)
         self.assertIn("CONTINUE FROM PREVIOUS EPISODE", ai.call_args_list[0].args[0])
         self.assertIn(ending, ai.call_args_list[0].args[0])
-        self.assertEqual(result["continuity"], prev["continuity"])
+        self.assertEqual(result["continuity"], independent.katha_catalog.RAM_LOOK)  # one fixed look for every Ram part
+        self.assertIn(independent.katha_catalog.RAM_LOOK, ai.call_args_list[0].args[0])
         t = independent.youtube_text("sanatan", result, ["long"], series=True)
         self.assertIn("पिछला भाग: भाग 001 — मंगलाचरण और गुरु वंदना", t)
         self.assertIn("अगला भाग: भाग 003", t)
@@ -275,7 +276,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
         self.assertEqual(result["sources"][0]["url"],spec["source_url"])
         with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.independent_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
-            with self.assertRaisesRegex(ValueError,"outside 9–11 minutes"):
+            with self.assertRaisesRegex(ValueError,"outside 10–12 minutes"):
                 independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
             images.assert_not_called()
     def test_katha_bounded_length_retry(self):
@@ -286,12 +287,12 @@ class StudioTests(unittest.TestCase):
         p["continuity"]="Temple manuscript and devotional storytelling"
         def response(words):
             return (json.dumps(dict(p,long=[{"text":" ".join(["कथा"]*words),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)])),[],"mock")
-        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(42),response(28)]) as ai:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(48),response(28)]) as ai:
             result=independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
             self.assertIn("LENGTH CORRECTION",ai.call_args.args[0])
             self.assertEqual(sum(len(x["text"].split()) for x in result["long"]),840)
-        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(42)) as ai:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(48)) as ai:
             with self.assertRaisesRegex(ValueError,"narration length outside bounds"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
@@ -305,7 +306,7 @@ class StudioTests(unittest.TestCase):
         def response(x):
             return (json.dumps(x),[],"mock")
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(dict(p,continuity={})),response(good)]) as ai:
-            self.assertEqual(independent.plan("sanatan",spec["topic"],"long",spec)["continuity"],good["continuity"])
+            self.assertEqual(independent.plan("sanatan",spec["topic"],"long",spec)["continuity"],independent.katha_catalog.RAM_LOOK)
             self.assertEqual(ai.call_count,2)
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(dict(p,continuity="x"*601))) as ai:
             with self.assertRaisesRegex(ValueError,"continuity anchor"):
@@ -326,10 +327,10 @@ class StudioTests(unittest.TestCase):
                 voices,tempo=independent.fit_ram_narration([("fake",444.6)],d)
                 self.assertEqual(tempo,1)
                 run.assert_not_called()
-            independent.run("-f","lavfi","-i","sine=frequency=440:sample_rate=8000:duration=550",d/"sample.wav")
-            voices,tempo=independent.fit_ram_narration([(str(d/"sample.wav"),550)],d)
+            independent.run("-f","lavfi","-i","sine=frequency=440:sample_rate=8000:duration=620",d/"sample.wav")
+            voices,tempo=independent.fit_ram_narration([(str(d/"sample.wav"),620)],d)
             self.assertTrue(.88 <= tempo <= 1.12)
-            self.assertTrue(595 <= voices[0][1] <= 605)
+            self.assertTrue(655 <= voices[0][1] <= 665)  # 11 minutes (10–12 allowed)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
