@@ -200,6 +200,8 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
 
 def cache_identity(channel, topic, which):
     key = ["independent-v6-full-room-neural" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    if topic.strip().startswith(rashifal.PREFIX):
+        key[0] = "rashifal-v5-birthday"  # plans cached before the birthday cards must not be reused
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
