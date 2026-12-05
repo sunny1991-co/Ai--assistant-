@@ -384,7 +384,8 @@ def make_teaser(work, out, lines, voices, series_spec):
 
 HUM_SECONDS = 2.0  # hum-only lead-in and tail (Rashifal, Katha)
 
-def hum_clip(image, work, dst, width, height, channel="sanatan"):
+def hum_clip(image, work, dst, width, height, channel="rashifal"):
+    # fixed frame (no zoom), so the first narrated scene starts its own gentle move without a jump
     silence = work / "hum-silence.wav"
     if not silence.exists():
         run("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", f"{HUM_SECONDS}", "-c:a", "pcm_s16le", silence)
