@@ -193,6 +193,25 @@ class StudioTests(unittest.TestCase):
         p["short"][0]["image"]="@../escape"
         with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(p), [], "mock")):
             with self.assertRaises(ValueError): independent.plan("makeover","test")
+    def test_makeover_preserves_image_edges(self):
+        import subprocess
+        from PIL import Image, ImageDraw
+        with TemporaryDirectory() as d:
+            d=Path(d)
+            im=Image.new("RGB",(320,180),"white")
+            draw=ImageDraw.Draw(im)
+            draw.rectangle((0,0,30,179),fill="red")
+            draw.rectangle((289,0,319,179),fill="blue")
+            im.save(d/"room.png")
+            independent.run("-f","lavfi","-i","sine=frequency=440:duration=1",d/"voice.wav")
+            for w,h in ((320,180),(180,320)):
+                dst=d/f"room-{w}.mp4"
+                independent.make_scene(d/"room.png",d/"voice.wav",1,dst,w,h,channel="makeover")
+                raw=subprocess.check_output(["ffmpeg","-v","error","-i",str(dst),"-frames:v","1","-pix_fmt","rgb24","-f","rawvideo","-"])
+                frame=Image.frombytes("RGB",(w,h),raw)
+                left,right=frame.getpixel((5,h//2)),frame.getpixel((w-6,h//2))
+                self.assertGreater(left[0],left[2]+80)
+                self.assertGreater(right[2],right[0]+80)
     def test_real_ffmpeg_scene(self):
         import subprocess
         from PIL import Image
@@ -225,7 +244,10 @@ class StudioTests(unittest.TestCase):
                     raw=subprocess.check_output(["ffmpeg","-v","error","-ss",str(time),"-i",str(dst),"-frames:v","1","-vf","crop=2:2:0:0","-pix_fmt","rgb24","-f","rawvideo","-"])
                     return tuple(raw[:3])
                 first,last=pixel(0),pixel(1.5)
-                self.assertGreater(first[0],first[2])
+                if brand == "makeover":
+                    self.assertGreater(first[2],first[0])  # fixed-camera direct cut
+                else:
+                    self.assertGreater(first[0],first[2])
                 self.assertGreater(last[2],last[0])
             independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
             with self.assertRaises(ValueError):
