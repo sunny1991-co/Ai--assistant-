@@ -40,9 +40,33 @@ def choose(series, items, day):
         return spec
     return None
 
+def previous_context(spec,items,fetch=None):
+    """Attach how the previous episode actually ended (and its illustration anchor) so the next
+    episode continues from there instead of starting over. Missing data never blocks the run."""
+    if spec["number"]<=1:
+        return spec
+    tag=specification(spec["series"],spec["number"]-1)["tag"]
+    try:
+        release=next(r for r in items if r["tag_name"]==tag)
+        asset=next(a for a in release.get("assets",[]) if a["name"]=="script.json")
+        fetch=fetch or (lambda a: gh("api","-H","Accept: application/octet-stream","repos/"+os.environ["GITHUB_REPOSITORY"]+"/releases/assets/"+str(a["id"])))
+        prev=json.loads(fetch(asset))
+        texts=[str(x["text"]).strip() for x in prev.get("long",[]) if str(x.get("text","")).strip()]
+        words=" ".join(texts[-3:]).split()
+        spec["previous_ending"]=" ".join(words[-120:])
+        anchor=prev.get("continuity")
+        if isinstance(anchor,str) and 20<=len(anchor.strip())<=600:
+            spec["previous_continuity"]=anchor.strip()
+    except Exception as exc:  # e.g. network hiccup: fall back to the subject-only recap
+        print("Previous episode ending unavailable:",type(exc).__name__,exc)
+    return spec
+
 def select(series,path):
     day=datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
-    spec=choose(series,releases(),day)
+    items=releases()
+    spec=choose(series,items,day)
+    if spec:
+        spec=previous_context(spec,items)
     with open(os.environ["GITHUB_OUTPUT"],"a") as f:
         f.write("has_work="+("true" if spec else "false")+"\n")
         if spec:
