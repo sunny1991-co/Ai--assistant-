@@ -51,7 +51,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                   "Provide an English continuity anchor named continuity. Show the entire subject, one reversible change per shot, chronological before to after. "
                   "Use everyday friendly Indian Hindi, no fabricated prices or product claims. " + prompt)
     elif channel == "makeover":
-        prompt += "\nEvery scene must also include layout: an array of 1–8 [Hindi item name, x, y, width, height] entries, top-down normalized 0–100 coordinates, all items within the room. Include window and door when visible. Keep the same coordinate system, preserve unchanged objects and show each added or removed item in the correct position. These are conceptual layouts, not measured plans."
+        prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use the same wide camera position, preserve unchanged furniture and geometry. Use short conversational Indian Hindi sentences."
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
@@ -98,8 +98,6 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Invalid scene length or image reference")
             if not re.search(r"[\u0900-\u097f]", line["text"]):
                 raise ValueError("Hindi narration required")
-            if channel == "makeover" and not subject:
-                room.validate_layout(line.get("layout"))
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
         if not (60 <= words <= 145 if key == "short" else (750 <= words <= (1250 if series_spec.get("series") == "ram" else 1100) if series_spec else 550 <= words <= 950)):
@@ -151,7 +149,7 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         if not re.fullmatch(r"[A-Za-z0-9_./-]+", filename):
             raise ValueError("Unsupported subtitle path")
         subtitle_filter = f",ass={filename}"
-    if previous and str(previous) != str(image) and channel not in ("rashifal","chapter"):
+    if previous and str(previous) != str(image) and channel not in ("rashifal","chapter","makeover"):
         # Transition from the prior scene without cutting narration or shortening the clip.
         # Makeover: soft progressive wipe; Sanatan: subtle cinematic dissolve.
         seconds = min(0.8 if channel == "makeover" else 0.35, duration * 0.3)
@@ -175,7 +173,7 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
 def cache_identity(channel, topic, which):
-    key = ["independent-v4", channel, topic.strip(), which]
+    key = ["independent-v5-full-room" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -269,7 +267,11 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         elif not series_spec:
             providers.make_images(work, lines, style)
         profile = "rashifal" if daily else channel
-        voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
+        if channel == "makeover":
+            # Do not silently revert to the rejected robotic local voice.
+            voices = media.make_voices(str(work / "voice"), lines, speaker="shubh")
+        else:
+            voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
         original_duration = sum(d for _, d in voices)
         tempo = 1.0
         if series_spec and series_spec.get("series") == "ram":
@@ -313,11 +315,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         for i, (line, (audio, duration)) in enumerate(zip(lines, voices)):
             clip = work / f"{fmt}-{i:03d}.mp4"
             current = media.image_file(str(work), line["image"])
-            if channel == "makeover" and not subject:
-                composed = work / f"{fmt}-room-{i:03d}.jpg"
-                layout = room.PREVIEW[int(line["image"].rsplit("-",1)[1])] if preview else line["layout"]
-                room.compose(current, composed, w, h, layout, i, len(lines))
-                current = composed
+            # Makeover uses the original photograph directly; fixed contain/pad in make_scene preserves every edge.
             make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous)
             previous = current
             clips.append(clip)
@@ -327,6 +325,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         quality.verify_narration(work / f"{fmt}-raw.mp4")
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
+        if channel == "makeover":
+            reports[fmt].update(voice_provider="sarvam-bulbul-v3-shubh", framing="contain_no_crop", floor_plan=False, transitions="fixed_camera_cuts")
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
     quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel)
