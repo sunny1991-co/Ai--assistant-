@@ -64,7 +64,7 @@ def plan(day):
                        image="@birthday-0", mood="happy", items=[end(x) for x in bday[DO]], heading="क्या करें"))
     scenes.append(dict(text="और आज क्या न करें? " + " ".join(map(end, bday[DONT])),
                        image="@birthday-1", mood="normal", items=[end(x) for x in bday[DONT]], heading="क्या न करें"))
-    description = ("मनोरंजन के लिए काल्पनिक दैनिक राशिफल।\n\n🎂 जिनका आज जन्मदिन है — क्या करें: " + " ".join(map(end, bday[DO])) +
+    description = (f"{label}: मेष से मीन तक, आज की 12 राशियाँ।\n\n🎂 जिनका आज जन्मदिन है — क्या करें: " + " ".join(map(end, bday[DO])) +
                    " क्या न करें: " + " ".join(map(end, bday[DONT])))
     return dict(title=f"{label} का राशिफल", short_title=f"आज की 12 राशियाँ + जन्मदिन विशेष · {label}",
                 description=description, disclosure="मनोरंजन के लिए काल्पनिक दैनिक राशिफल; ज्योतिषीय दावा नहीं।",

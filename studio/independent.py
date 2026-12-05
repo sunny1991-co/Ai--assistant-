@@ -41,6 +41,19 @@ def lifestyle_subject(channel, topic):
     category = os.getenv("LIFESTYLE_CATEGORY", "")
     return category if category not in ("home", "garden", "kitchen") else ""
 
+def repeats_previous(ending, scenes, n=8):
+    """True when an opening scene copies 8+ consecutive words from the previous episode's ending."""
+    norm = lambda t: re.sub(r"[।॥,.!?;:\"'«»()—–-]", " ", t).split()
+    words = norm(ending)
+    grams = {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
+    if not grams:
+        return False
+    for scene in scenes:
+        w = norm(scene.get("text", ""))
+        if any(tuple(w[i:i + n]) in grams for i in range(len(w) - n + 1)):
+            return True
+    return False
+
 def plan(channel, topic, which="both", series_spec=None, _length_retry=False):
     brand, _, guide = BRANDS[channel]
     prompt = f"""Create an ORIGINAL Hindi YouTube production plan for {brand}, topic: {topic!r}.
@@ -65,6 +78,12 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
         prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty."
+        if series_spec.get("previous_ending"):
+            prompt += ("\nCONTINUE FROM PREVIOUS EPISODE: Part " + str(series_spec["number"] - 1) + " ended with these words: «" + series_spec["previous_ending"] +
+                       "». Begin this part from exactly that point in the story. The first scene may recall it in at most two short sentences; never repeat its narration, "
+                       "never restart the text from its beginning, and do not copy any sentence from it.")
+        if series_spec.get("previous_continuity"):
+            prompt += "\nKeep the illustration style of the previous part; use this continuity anchor unchanged: " + series_spec["previous_continuity"]
         if series_spec.get("series") == "ram":
             prompt += "\\nRAM SERIES CALIBRATION: For later Ram episodes, target 32–36 scenes with 30–34 words per scene, 1000–1150 total, based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
         if _length_retry:
@@ -122,6 +141,13 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 print("Serial image prompt count rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError("Serial episode needs 8–18 distinct visual prompts")
+        if repeats_previous(series_spec.get("previous_ending", ""), p["long"][:3]):
+            if not _length_retry:
+                print("Serial opening repeats the previous episode; one bounded editorial retry.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True)
+            print("Warning: opening still overlaps the previous episode ending", flush=True)
+        if series_spec.get("previous_continuity"):
+            p["continuity"] = series_spec["previous_continuity"]  # same characters and art style across parts
         p["title"] = series_spec["topic"]
         p["short_title"] = series_spec["topic"]
         p["description"] = "मूल ग्रंथ पर आधारित मौलिक कथा-वाचन। " + str(p.get("description", ""))
@@ -237,6 +263,8 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 
 def cache_identity(channel, topic, which):
     key = ["independent-v7-renovate-pan" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    if topic.strip().startswith(rashifal.PREFIX):
+        key[0] = "rashifal-v5-birthday"  # plans cached before the birthday cards must not be reused
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -309,6 +337,13 @@ def youtube_text(channel, p, made, daily=False, series=False, topic=""):
     if "short" in made:
         parts += [f"Short का शीर्षक: {p.get('short_title') or p['title']} #Shorts", ""]
     parts += [desc, ""]
+    ep = p.get("episode") or {}
+    if series and ep.get("number"):
+        if ep.get("previous"):
+            parts += [f"पिछला भाग: भाग {ep['number'] - 1:03d} — {ep['previous']}"]
+        if ep.get("next"):
+            parts += [f"अगला भाग: भाग {ep['number'] + 1:03d} — {ep['next']}"]
+        parts += [""]
     if disclosure.strip() not in desc:
         parts += [disclosure, ""]
     refs = [x["name"] + " — " + x["url"] for x in p.get("sources") or [] if x.get("name") and x.get("url")]

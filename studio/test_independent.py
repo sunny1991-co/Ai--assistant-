@@ -149,6 +149,40 @@ class StudioTests(unittest.TestCase):
         self.assertIn("pulled back", independent.BRANDS["makeover"][2])
         self.assertIn("never a frontal close-up", independent.BRANDS["makeover"][2])
 
+    def test_katha_continues_from_previous_ending(self):
+        from daily_katha import choose, previous_context, ASSETS
+        from katha_catalog import specification
+        prev = {"continuity": "Respectful traditional Indian devotional illustration, warm muted gold.",
+                "long": [{"text": f"दृश्य {i} की कथा।"} for i in range(28)] + [{"text": "अगले भाग में राम नाम की महिमा समझेंगे।"}, {"text": "जय श्रीराम।"}]}
+        rel = {"tag_name": specification("ram", 1)["tag"], "draft": False, "body": "Edition-day: 2026-12-05",
+               "assets": [{"name": x, "state": "uploaded", "size": 1, "id": 7} for x in ASSETS]}
+        spec = choose("ram", [rel], "2026-12-06")
+        self.assertEqual(spec["number"], 2)
+        spec = previous_context(spec, [rel], fetch=lambda a: json.dumps(prev, ensure_ascii=False))
+        self.assertTrue(spec["previous_ending"].endswith("जय श्रीराम।"))
+        self.assertIn("दृश्य 27", spec["previous_ending"])
+        self.assertEqual(spec["previous_continuity"], prev["continuity"])
+        # missing or broken previous script never blocks the next episode
+        bare = previous_context(choose("ram", [rel], "2026-12-06"), [rel], fetch=lambda a: (_ for _ in ()).throw(OSError("net")))
+        self.assertEqual(bare["number"], 2); self.assertNotIn("previous_ending", bare)
+        self.assertNotIn("previous_ending", previous_context(specification("ram", 1), []))
+        # prompt carries the ending; copied opening → one retry; anchor kept from part 1
+        ending = "इसी मंगल भावना के साथ आज का पहला भाग यहीं समाप्त करते हैं और आगे बढ़ते हैं"
+        spec2 = dict(specification("ram", 2), previous_ending=ending, previous_continuity=prev["continuity"])
+        p = fixture(); p["short"] = []; p["continuity"] = "A different new art style for characters and settings in this episode."
+        good = [{"text": " ".join(["कथा"] * 28), "image": "Illustration " + str(i // 3), "mood": "normal"} for i in range(30)]
+        bad = [dict(good[0], text=ending + " " + " ".join(["कथा"] * 12))] + good[1:]
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                side_effect=[(json.dumps(dict(p, long=bad), ensure_ascii=False), [], "m"), (json.dumps(dict(p, long=good), ensure_ascii=False), [], "m")]) as ai:
+            result = independent.plan("sanatan", spec2["topic"], "long", spec2)
+        self.assertEqual(ai.call_count, 2)
+        self.assertIn("CONTINUE FROM PREVIOUS EPISODE", ai.call_args_list[0].args[0])
+        self.assertIn(ending, ai.call_args_list[0].args[0])
+        self.assertEqual(result["continuity"], prev["continuity"])
+        t = independent.youtube_text("sanatan", result, ["long"], series=True)
+        self.assertIn("पिछला भाग: भाग 001 — मंगलाचरण और गुरु वंदना", t)
+        self.assertIn("अगला भाग: भाग 003", t)
+
     def test_katha_long_plan(self):
         from katha_catalog import specification
         spec=specification("ram",1)
