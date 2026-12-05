@@ -55,7 +55,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def finish_audio(src, dst, channel):
     # Original, low-volume instrumental pad. No third-party song or recording.
     notes = (196, 246.94, 293.66) if channel == "makeover" else (130.81, 196, 261.63)
-    layers = "+".join(f"0.007*sin(2*PI*{n}*t)*(0.5+0.5*sin(2*PI*{0.11+i*0.04}*t))" for i,n in enumerate(notes))
+    # Sanatan/Rashifal/Katha: the soft ॐ-like hum the owner chose (×1.35); makeover unchanged.
+    level = 0.007 if channel == "makeover" else 0.00945
+    layers = "+".join(f"{level}*sin(2*PI*{n}*t)*(0.5+0.5*sin(2*PI*{0.11+i*0.04}*t))" for i,n in enumerate(notes))
     music = f"aevalsrc={layers}:s=48000"
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),
                     "-f","lavfi","-i",music,

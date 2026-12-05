@@ -41,8 +41,8 @@ jobs:
         if: steps.next.outputs.has_work == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 espeak-ng
-          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile pyswisseph fonttools numpy
           python -c "from PIL import features; assert features.check('raqm')"
       - uses: actions/cache/restore@v4
         if: steps.next.outputs.has_work == 'true'

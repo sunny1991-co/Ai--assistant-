@@ -264,7 +264,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v7-renovate-pan" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v5-birthday"  # plans cached before the birthday cards must not be reused
+        key[0] = "rashifal-v6-pravachan"  # two Shorts, real panchang, pravachan voice: never reuse older plans
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -366,11 +366,12 @@ def make_teaser(work, out, lines, voices, series_spec):
             break
         picked.append((line, audio, duration)); total += duration
     close = [{"text": f"पूरी कथा चैनल पर देखें — भाग {series_spec['number']:03d}।", "mood": "normal"}]
-    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="sanatan")
+    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="pravachan")
     picked.append((dict(picked[-1][0], text=close[0]["text"]), c_audio, c_dur)); total += c_dur
     if not 20 <= total <= 60:
         raise ValueError(f"Teaser {total:.1f}s outside 20–60 s")
-    clips = []
+    first = media.image_file(str(work), picked[0][0]["image"])
+    clips = [hum_clip(first, work, work / "teaser-intro.mp4", 1080, 1920)]
     for i, (line, audio, duration) in enumerate(picked):
         clip = work / f"teaser-{i:03d}.mp4"
         make_scene(media.image_file(str(work), line["image"]), audio, duration, clip, 1080, 1920, line["text"], "sanatan", i, None)
@@ -379,7 +380,65 @@ def make_teaser(work, out, lines, voices, series_spec):
     manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
     run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / "teaser-raw.mp4")
     quality.finish_audio(work / "teaser-raw.mp4", out / "short.mp4", "sanatan")
-    return quality.verify_video(out / "short.mp4", 1080, 1920, total)
+    return quality.verify_video(out / "short.mp4", 1080, 1920, total + HUM_SECONDS)
+
+HUM_SECONDS = 2.0  # hum-only lead-in and tail (Rashifal, Katha)
+
+def hum_clip(image, work, dst, width, height, channel="sanatan"):
+    silence = work / "hum-silence.wav"
+    if not silence.exists():
+        run("-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t", f"{HUM_SECONDS}", "-c:a", "pcm_s16le", silence)
+    make_scene(image, silence, HUM_SECONDS, dst, width, height, "", channel, 0, None)
+    return dst
+
+def fit_short(voices, work, key, limit=171.0):
+    """A Short must stay under YouTube's 3 minutes with the hum clips: at most a gentle pitch-preserving speed-up."""
+    total = sum(d for _, d in voices)
+    if total <= limit:
+        return voices, 1.0
+    tempo = total / (limit - 1)
+    if tempo > 1.10:
+        raise ValueError(f"{key} narration {total:.1f}s too long for a Short")
+    folder = work / f"fitted-{key}"
+    folder.mkdir(exist_ok=True)
+    fitted = []
+    for i, (audio, _) in enumerate(voices):
+        dst = folder / f"{i:03d}.wav"
+        run("-i", audio, "-af", f"atempo={tempo:.6f}", "-c:a", "pcm_s16le", dst)
+        with wave.open(str(dst)) as wav:
+            fitted.append((str(dst), wav.getnframes() / wav.getframerate()))
+    return fitted, tempo
+
+def produce_daily(p, work, out, channel, topic):
+    """Daily Rashifal: two Shorts (मेष–कन्या, तुला–मीन + जन्मदिन), pravachan voice, ॐ hum, no captions."""
+    reports, texts = {}, []
+    for part in p["parts"]:
+        key, lines = part["key"], p[part["key"]]
+        rashifal.draw_cards(work, p, key)
+        voices, tempo = fit_short(independent_voice.make_voices(str(work / "voice"), lines, profile="pravachan"), work, key)
+        total = sum(d for _, d in voices)
+        if not 20 <= total <= 171:
+            raise ValueError(f"{key} voice duration out of bounds: {total:.1f} seconds")
+        images = [media.image_file(str(work), line["image"]) for line in lines]
+        clips = [hum_clip(images[0], work, work / f"{key}-intro.mp4", 1080, 1920)]
+        for i, (audio, duration) in enumerate(voices):
+            clip = work / f"{key}-{i:03d}.mp4"
+            make_scene(images[i], audio, duration, clip, 1080, 1920, "", "sanatan", i, images[i - 1] if i else None)
+            clips.append(clip)
+        clips.append(hum_clip(images[-1], work, work / f"{key}-outro.mp4", 1080, 1920))
+        manifest = work / f"{key}.txt"
+        manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
+        run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{key}-raw.mp4")
+        quality.verify_narration(work / f"{key}-raw.mp4")
+        quality.finish_audio(work / f"{key}-raw.mp4", out / part["file"], channel)
+        name = part["file"].removesuffix(".mp4")
+        reports[name] = dict(quality.verify_video(out / part["file"], 1080, 1920, total + 2 * HUM_SECONDS),
+                             voice="pravachan", narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])
+        texts.append(f"===== {part['file']} =====\n" + youtube_text(channel, dict(p, title=part["title"], short_title=part["title"]), ["short"], True, False, topic))
+    first = media.image_file(str(work), p["short"][0]["image"])
+    quality.make_thumbnail(first, first, out / "thumbnail.jpg", "rashifal")
+    (out / "quality.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / "youtube.txt").write_text("\n".join(texts), encoding="utf-8")
 
 def produce(channel, topic, out, which="both", cache_root=None, series_spec=None):
     brand, style, _ = BRANDS[channel]
@@ -404,6 +463,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     temp_script.write_text(payload, encoding="utf-8")
     temp_script.replace(script)
     (out / "script.json").write_text(payload, encoding="utf-8")
+    if daily:
+        return produce_daily(p, work, out, channel, topic)
     formats = [] if which == "long" else [("short", 1080, 1920)]
     if which in ("both", "long"):
         formats.append(("long", 1920, 1080))
@@ -415,12 +476,9 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         if preview:
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
-        elif daily:
-            lines = p[fmt]
-            rashifal.draw_cards(work, continuity, lines)
         elif not series_spec:
             providers.make_images(work, lines, style)
-        profile = "rashifal" if daily else channel
+        profile = "pravachan" if series_spec else channel
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
             import makeover_voice
@@ -467,6 +525,9 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             raise ValueError(f"{fmt} voice duration out of bounds: {total:.1f} seconds")
         clips = []
         previous = None
+        hum = bool(series_spec)  # Katha: ॐ hum alone for 2 s before and after the narration
+        if hum:
+            clips.append(hum_clip(media.image_file(str(work), lines[0]["image"]), work, work / f"{fmt}-intro.mp4", w, h, "chapter"))
         for i, (line, (audio, duration)) in enumerate(zip(lines, voices)):
             clip = work / f"{fmt}-{i:03d}.mp4"
             current = media.image_file(str(work), line["image"])
@@ -474,12 +535,14 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous, last=i == len(lines) - 1)
             previous = current
             clips.append(clip)
+        if hum:
+            clips.append(hum_clip(previous, work, work / f"{fmt}-outro.mp4", w, h, "chapter"))
         manifest = work / f"{fmt}.txt"
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{fmt}-raw.mp4")
         quality.verify_narration(work / f"{fmt}-raw.mp4")
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
-        reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total)
+        reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + (2 * HUM_SECONDS if hum else 0))
         if channel == "makeover":
             import makeover_voice
             reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="full_bleed_pan", floor_plan=False, transitions="soft_dissolve")

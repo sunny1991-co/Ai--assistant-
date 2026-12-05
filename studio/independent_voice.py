@@ -34,11 +34,58 @@ def phrases(text):
     import re
     return [part.strip() for part in re.split(r"(?<=[।!?])\s*|\s*[,;]\s*", text) if part.strip()]
 
+# Pravachan: calm, loving storyteller (owner-approved Rashifal sample v5). Whole sentences so Kokoro keeps its
+# own natural phrasing; no pitch-shift, echo or tempo change; spelling hints for words it reads oddly.
+SAY = {"राशि वालों": "राशी वालों", "चंद्रमा": "चन्द्रमा", "त्रयोदशी": "त्रयो दशी", "स्वाति": "स्वाती", "भोलेनाथ": "भोले नाथ",
+       "प्रदोष": "प्रदोष्", "साझेदारी": "साझे दारी", "दिनचर्या": "दिन चर्या", "रचनात्मकता": "रचनात्मक ता",
+       "आत्मविश्वास": "आत्म विश्वास", "अहंकार": "अहन्कार", "सूर्याय": "सूर्याय्", "शिवलिंग": "शिव लिंग", "वृषभ": "वृषभ्"}
+NUMBERS = ("एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस "
+           "तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस").split()
+WARM = ("प्रिय भक्तों", "सुप्रभात", "उपाय", "शुभ रंग", "और ")
+EQ = "highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3000:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2"
+
+def pravachan_text(text):
+    import re
+    t = text.replace("ॐ", "ओम").replace("…", ",").replace("—", ",").replace("\u093c", "")
+    t = re.sub(r"\b([0-9]{1,2})\b", lambda m: NUMBERS[int(m.group(1)) - 1] if 1 <= int(m.group(1)) <= 31 else m.group(1), t)
+    for a, b in SAY.items():
+        t = t.replace(a, b)
+    return re.sub(r"\s*,(\s*,)*", ",", t)
+
+def pravachan_audio(text, seed=0):
+    """Returns (float32 samples, rate) before EQ."""
+    import re
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    out, rate = [], None
+    sentences = [s for s in re.split(r"(?<=[।?!])\s*", pravachan_text(text)) if s.strip()]
+    for k, sentence in enumerate(sentences):
+        parts = [sentence]
+        if len(sentence.split()) >= 18 and "," in sentence:   # a long sentence breathes once, at its first comma
+            head, rest = sentence.split(",", 1)
+            parts = [head + ",", rest.strip()]
+        warm = sentence.startswith(WARM)
+        for j, part in enumerate(parts):
+            speed = .88 * (.95 if warm and j == 0 else 1) * rng.uniform(.98, 1.02)
+            audio, sr = load_voice().create(part, voice="hm_psi", lang="hi", speed=speed)
+            if rate is not None and rate != sr:
+                raise ValueError("Voice sample rate changed")
+            rate = sr
+            out.append(np.asarray(audio, dtype=np.float32).reshape(-1))
+            if j < len(parts) - 1:
+                out.append(np.zeros(round(rate * .12), dtype=np.float32))
+        out.append(np.zeros(round(rate * (rng.uniform(.35, .55) if k < len(sentences) - 1 else .5)), dtype=np.float32))
+    if rate is None:
+        raise ValueError("Empty Hindi narration")
+    return np.concatenate(out), rate
+
 def make_voices(directory, lines, profile="sanatan"):
     import numpy as np
     import soundfile
     folder = Path(directory)
     folder.mkdir(exist_ok=True, parents=True)
+    if profile == "pravachan":
+        return _make_pravachan(folder, lines)
     speed, pause, tail = PROFILES[profile]
     voices = []
     for i,line in enumerate(lines, 1):
@@ -63,4 +110,26 @@ def make_voices(directory, lines, profile="sanatan"):
             duration = wav.getnframes() / wav.getframerate()
         voices.append((str(path), duration))
         print(f"Hindi narration {i}/{len(lines)} ready ({profile}, {duration:.1f}s)", flush=True)
+    return voices
+
+def _make_pravachan(folder, lines):
+    import subprocess
+    import zlib
+    import soundfile
+    voices = []
+    for i, line in enumerate(lines, 1):
+        path = Path(media.voice_file(str(folder), line, "kokoro-pravachan-v1-psi-0.88"))
+        if not path.exists():
+            audio, rate = pravachan_audio(line["text"], seed=zlib.crc32(line["text"].encode()))
+            raw = path.with_suffix(".raw.wav")
+            soundfile.write(raw, audio, rate, format="WAV", subtype="PCM_16")
+            tmp = path.with_suffix(".tmp.wav")
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(raw), "-af", EQ,
+                            "-c:a", "pcm_s16le", str(tmp)], check=True)
+            raw.unlink()
+            tmp.replace(path)
+        with wave.open(str(path)) as wav:
+            duration = wav.getnframes() / wav.getframerate()
+        voices.append((str(path), duration))
+        print(f"Hindi narration {i}/{len(lines)} ready (pravachan, {duration:.1f}s)", flush=True)
     return voices

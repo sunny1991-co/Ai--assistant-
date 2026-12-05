@@ -32,8 +32,8 @@ jobs:
           python-version: '3.12'
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
-          pip install pillow numpy soundfile
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0
+          pip install pillow numpy soundfile pyswisseph fonttools
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
       - run: |
