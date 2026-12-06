@@ -30,8 +30,8 @@ $("override").onchange=controls;
 function event(target,name,action,timeout=12000){
   return new Promise((resolve,reject)=>{
     const cleanup=()=>{clearTimeout(timer);target.removeEventListener(name,ok);target.removeEventListener("error",fail);};
-    const ok=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(Error("MP4 पढ़ने में समस्या"));};
-    const timer=setTimeout(()=>{cleanup();reject(Error("वीडियो फ्रेम नहीं पढ़ा जा सका"));},timeout);
+    const ok=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(Error("MP4 पढ़ने में समस्या ("+name+", media error "+(target.error?.code||"?")+")"));};
+    const timer=setTimeout(()=>{cleanup();reject(Error("वीडियो फ्रेम नहीं पढ़ा जा सका ("+name+")"));},timeout);
     target.addEventListener(name,ok,{once:true});target.addEventListener("error",fail,{once:true});try{action();}catch(e){cleanup();reject(e);}
   });
 }
@@ -52,8 +52,8 @@ async function inspect(f){
     await event(v,"loadeddata",()=>{v.src=url;});
     const d=v.duration;
     if(!Number.isFinite(d)||d<2||d>15||!v.videoWidth||!v.videoHeight)throw Error("हर क्लिप 2–15 सेकंड की पढ़ने योग्य MP4 होनी चाहिए।");
-    await event(v,"seeked",()=>{v.currentTime=Math.min(.04,d/2);});const start=capture(v);
-    await event(v,"seeked",()=>{v.currentTime=Math.max(0,d-.06);});const end=capture(v);
+    const start=capture(v);
+    await event(v,"seeked",()=>{v.currentTime=Math.max(0,d-.12);});const end=capture(v);
     return {start,end,d,w:v.videoWidth,h:v.videoHeight};
   }finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);}
 }
@@ -71,7 +71,7 @@ function showPair(a,b,i){
 $("check").onclick=async()=>{
   if(busy||clips.length!==5)return;invalidate();busy=true;controls();status.textContent="फ्रेम पढ़ रहे हैं…";
   try{
-    const info=[];for(const f of clips)info.push(await inspect(f));
+    const info=[];for(const f of clips){try{info.push(await inspect(f));}catch(e){throw Error(f.name+": "+e.message);}}
     for(let i=0;i<info.length-1;i++)warnings=showPair(info[i],info[i+1],i)||warnings;
     const portrait=$("ratio").value==="portrait";
     if(info.some(x=>Math.abs(x.w/x.h-(portrait?9/16:16/9))>.06)){warnings=true;const p=document.createElement("p");p.className="warning";p.textContent="चुने आकार से कुछ क्लिप का आकार अलग है; कमरे को काटने की जगह काली पट्टियाँ रहेंगी।";pairs.append(p);}

@@ -63,7 +63,8 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           bash web/build-makeover-engine.sh
           npm install --no-audit --no-fund --ignore-scripts --no-save --prefix web/tests @playwright/test@1.51.1
-          web/tests/node_modules/.bin/playwright install --with-deps chromium
+          google-chrome --version
+          web/tests/node_modules/.bin/playwright install-deps chromium
       - name: Generate five synthetic eight-second MP4 fixtures
         run: |
           mkdir -p /tmp/makeover-test
