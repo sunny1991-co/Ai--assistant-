@@ -39,4 +39,10 @@ for(const topic of makeoverTopics){
 }
 assert.throws(()=>makeoverPrompts("invalid"));
 assert.throws(()=>makeoverPrompts("bedroom","invalid"));
+{
+  const {readFileSync}=await import("node:fs");
+  const shared=JSON.parse(readFileSync(new URL("../js/makeover-topics.json",import.meta.url),"utf8"));
+  assert.deepEqual(shared,makeoverTopics.map(({id,label,title,room,steps})=>({id,label,title,room,steps})));
+  for(const topic of makeoverTopics)assert.match(topic.title,/[\u0900-\u097F]/);
+}
 console.log("Makeover core checks passed");

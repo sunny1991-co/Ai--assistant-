@@ -608,6 +608,22 @@ class MakeoverChainTest(unittest.TestCase):
         self.assertFalse(ms.valid_chain(plan,"short"))
 
 class ClipMakeoverTest(unittest.TestCase):
+    def test_magic_makeover_steps_guide_the_narration(self):
+        from unittest import mock
+        import clip_makeover as cm
+        steps=cm.planned_steps("bedroom")
+        self.assertEqual(len(steps),5)
+        self.assertIsNone(cm.planned_steps(""))
+        with self.assertRaises(ValueError):
+            cm.planned_steps("garage")
+        reply='{"title":"नया कमरा","lines":[{"text":"वाह"}]}'
+        with mock.patch.dict(os.environ,{"GEMINI_API_KEY":"x"}), mock.patch.object(cm.writer,"gemini_with_images",return_value=reply) as ask, TemporaryDirectory() as d:
+            f=Path(d)/"a.jpg"; f.write_bytes(b"x")
+            cm.ask_gemini("बेडरूम",[f],[8.0],steps)
+            self.assertIn("Step 2: "+steps[1],ask.call_args[0][0])
+            cm.ask_gemini("बेडरूम",[f],[8.0])
+            self.assertNotIn("Step 1:",ask.call_args[0][0])
+
     def test_owner_clips_become_one_landscape_video(self):
         import tempfile
         import wave

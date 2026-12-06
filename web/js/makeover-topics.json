@@ -1,0 +1,54 @@
+[
+ {
+  "id": "bedroom",
+  "label": "पुराना बेडरूम",
+  "title": "पुराने बेडरूम का नया रूप",
+  "room": "a compact Indian bedroom with one window on the left and the entrance on the right",
+  "steps": [
+   "Show the worn room, faded walls, cluttered bed and old curtains; begin clearing loose clutter.",
+   "Finish clearing clutter and repaint walls in warm ivory; retain the existing floor and window.",
+   "Replace the old bed and storage with practical light-oak furniture; retain the painted walls.",
+   "Install neutral curtains, warm ceiling lights and compact bedside decor; retain all finished work.",
+   "Reveal the fully renovated bedroom in a slow, wide camera sweep; do not add or move furniture."
+  ]
+ },
+ {
+  "id": "living",
+  "label": "पुराना लिविंग रूम",
+  "title": "पुराने लिविंग रूम का नया रूप",
+  "room": "an Indian living room with a rectangular layout, window at the back and fixed entrance on the right",
+  "steps": [
+   "Show faded walls, worn sofa and clutter; begin clearing loose items.",
+   "Finish decluttering, repair the existing walls and repaint them soft cream.",
+   "Replace worn seating with a compact contemporary sofa and add a low wooden table.",
+   "Install simple curtains, warm lighting and a neutral rug; retain the sofa and table.",
+   "Reveal the finished living room in a slow wide sweep with no further changes."
+  ]
+ },
+ {
+  "id": "kitchen",
+  "label": "छोटा किचन",
+  "title": "छोटे किचन का नया रूप",
+  "room": "a compact L-shaped Indian kitchen with a fixed sink, window and entrance",
+  "steps": [
+   "Show stained cabinets, worn backsplash and cluttered counters; begin clearing the worktop.",
+   "Finish cleaning the counters, restore the walls and replace the backsplash with pale tiles.",
+   "Refinish the cabinet fronts and install a durable countertop, retaining sink and plumbing positions.",
+   "Add under-cabinet lighting and organized utensils; keep all previous finishes.",
+   "Reveal the practical finished kitchen in a slow wide sweep with no further changes."
+  ]
+ },
+ {
+  "id": "balcony",
+  "label": "बालकनी",
+  "title": "बालकनी का नया रूप",
+  "room": "a small Indian apartment balcony with a fixed railing, door and city view",
+  "steps": [
+   "Show the dusty balcony, empty pots and clutter; begin removing loose clutter.",
+   "Finish cleaning and restore the walls and floor; preserve the railing and exterior view.",
+   "Install compact weather-resistant seating and a small table without blocking the door.",
+   "Add plants and warm outdoor lighting; preserve all previous changes.",
+   "Reveal the finished balcony in a slow wide sweep without changing the layout."
+  ]
+ }
+]
