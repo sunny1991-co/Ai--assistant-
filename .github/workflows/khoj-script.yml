@@ -30,8 +30,8 @@ jobs:
         id: w
         env:
           TOPIC: ${{ inputs.topic }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ || secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
         run: python studio/khoj.py script "$TOPIC"
       - name: Save to the repository
         env:

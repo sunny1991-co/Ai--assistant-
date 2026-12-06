@@ -56,10 +56,10 @@ jobs:
       - name: Generate a ten-minute episode
         if: steps.next.outputs.has_work == 'true'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
         run: |
           TOPIC=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/katha-spec.json"))["topic"])')
           python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/katha-output" --which long --series-spec "$RUNNER_TEMP/katha-spec.json" --cache-root "$RUNNER_TEMP/katha-cache"

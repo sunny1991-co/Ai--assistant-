@@ -43,9 +43,9 @@ jobs:
         env:
           SLUG: ${{ inputs.slug }}
           WHICH: ${{ inputs.which }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
         run: python studio/khoj.py make "$SLUG" "$WHICH"
       - name: Keep the pictures (also when the daily picture limit stopped the run)
         if: always()

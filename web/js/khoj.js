@@ -11,6 +11,8 @@ const Khoj = (() => {
     ["SARVAM_API_KEY", "Sarvam API key (Khoji ki awaaz)", ""],
     ["GEMINI_API_KEY", "Gemini key (script + asli sources) — zaroori nahi, par sabse achha", ""],
   ];
+  // Each channel may have its own keys (e.g. GEMINI_API_KEY_MAKEOVER); an empty one falls back to the shared key.
+  const CHANNELS = [["", "साझा — सब चैनल"], ["_SANATAN", "सनातन रहस्य (राशिफल + कथा)"], ["_MAKEOVER", "नया रूप"], ["_KHOJ", "खोज की दुनिया"]];
   const MOOD = { "सामान्य": "🙂", "खुश": "😄", "हँसी": "😂", "दुख": "😢", "गुस्सा": "😠", "हैरानी": "😲", "शर्म": "☺️" };
   let timer = 0;
 
@@ -368,11 +370,17 @@ const Khoj = (() => {
     let have = [];
     try { have = ((await gh("GET", "/actions/secrets")).secrets || []).map(s => s.name); }
     catch (e) { el.innerHTML = `❌ ${esc(e.message)}<br><span class="muted">Token mein "Secrets: Read and write" chahiye.</span>`; return; }
-    el.innerHTML = KEYS.map(([n, d, def]) => `<label class="field">${have.includes(n) ? "✅" : "⬜"} ${esc(d)}
-        <input data-k="${n}" type="${def ? "text" : "password"}" autocomplete="off" value="${have.includes(n) ? "" : esc(def)}" placeholder="${have.includes(n) ? "laga hua — badalna ho to naya paste karo" : "paste karo"}"></label>`).join("") +
+    const suf = S.get("keyChannel", "");
+    const pick = `<label class="field">Kis channel ki chaabi?
+        <select id="kch">${CHANNELS.map(([v, t]) => `<option value="${v}"${v === suf ? " selected" : ""}>${esc(t)}</option>`).join("")}</select></label>` +
+      (suf ? `<p class="muted small">Is channel ki chaabi khaali ho to saajha chaabi lagegi — kisi doosre channel ki nahi.</p>` : "");
+    el.innerHTML = pick + KEYS.map(([base, d, def]) => { const n = base + suf, on = have.includes(n), dv = suf ? "" : def;
+      return `<label class="field">${on ? "✅" : (suf && have.includes(base) ? "↪️" : "⬜")} ${esc(d)}
+        <input data-k="${n}" type="${dv ? "text" : "password"}" autocomplete="off" value="${on ? "" : esc(dv)}" placeholder="${on ? "laga hua — badalna ho to naya paste karo" : (suf && have.includes(base) ? "abhi saajha chaabi lag rahi — alag chahiye to paste karo" : "paste karo")}"></label>`; }).join("") +
       `${S.get("key", "") ? '<button class="btn" id="kgem">✨ App wali Gemini key use karo</button> ' : ""}<button class="btn primary" id="kks">💾 Chaabiyan GitHub mein rakho</button>
        <p class="muted small">Chaabiyan GitHub mein band (encrypted) rakhi jaati hain; dobara dikhti nahi. Cloudflare token: dash.cloudflare.com → My Profile → API Tokens. Sarvam: dashboard.sarvam.ai → API Keys.</p>`;
-    const gb = $("#kgem"); if (gb) gb.onclick = () => { $('[data-k="GEMINI_API_KEY"]').value = S.get("key", ""); toast("Gemini key bhar di — ab 💾 dabao"); };
+    $("#kch").onchange = e => { S.set("keyChannel", e.target.value); keys(); };
+    const gb = $("#kgem"); if (gb) gb.onclick = () => { $('[data-k^="GEMINI_API_KEY"]').value = S.get("key", ""); toast("Gemini key bhar di — ab 💾 dabao"); };
     $("#kks").onclick = async () => {
       const todo = $$("[data-k]", el).map(i => [i.dataset.k, i.value.trim()]).filter(x => x[1]);
       if (!todo.length) { toast("Koi chaabi nahi bhari"); return; }
