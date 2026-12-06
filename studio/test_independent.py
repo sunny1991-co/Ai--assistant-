@@ -111,6 +111,14 @@ class StudioTests(unittest.TestCase):
             self.assertTrue(Path(path).is_file())
         self.assertEqual([c[0] for c in calls], ["प्रिय भक्तों,", " ".join(["आज"] * 20) + "।", "दूसरा वाक्य।"])
         self.assertTrue(all(c[1] == "hm_psi" and .8 <= c[2] <= .92 for c in calls))
+        # Katha: a pause at every comma and longer rests between sentences ("thoda thahrav")
+        calls.clear()
+        with patch.object(voice, "load_voice", return_value=Fake()), TemporaryDirectory() as d:
+            (kpath, kdur), = voice.make_voices(d, [{"text": "राम वन गए, सीता साथ गईं, लक्ष्मण भी चले। अयोध्या रो पड़ी।", "mood": "normal"}], profile="katha")
+            (ppath, pdur), = voice.make_voices(d, [{"text": "राम वन गए, सीता साथ गईं, लक्ष्मण भी चले। अयोध्या रो पड़ी।", "mood": "normal"}], profile="pravachan")
+        self.assertEqual([c[0] for c in calls[:4]], ["राम वन गए,", "सीता साथ गईं,", "लक्ष्मण भी चले।", "अयोध्या रो पड़ी।"])
+        self.assertGreater(kdur, pdur + 1.0)
+        self.assertNotEqual(Path(kpath).name, Path(ppath).name)
 
     def test_youtube_text_per_channel(self):
         daily = {"title":"5 दिसंबर 2026 का राशिफल","short_title":"आज की 12 राशियाँ","description":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल।\n\n🎂 जन्मदिन","disclosure":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल; ज्योतिषीय दावा नहीं।","sources":[]}

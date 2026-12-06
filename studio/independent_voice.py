@@ -46,14 +46,21 @@ EQ = "highpass=f=70,equalizer=f=180:t=q:w=1:g=1.5,equalizer=f=3000:t=q:w=1.2:g=1
 
 def pravachan_text(text):
     import re
-    t = text.replace("ॐ", "ओम").replace("…", ",").replace("—", ",").replace("\u093c", "")
+    t = text.replace("ॐ", "ओम").replace("…", ",").replace("—", ",")
+    t = re.sub("([कखगजफ])\u093c", r"\1", t)                     # ज़→ज, फ़→फ … but keep ड़ / ढ़
+    t = t.translate({0x0958: "क", 0x0959: "ख", 0x095A: "ग", 0x095B: "ज", 0x095E: "फ"})
     t = re.sub(r"\b([0-9]{1,2})\b", lambda m: NUMBERS[int(m.group(1)) - 1] if 1 <= int(m.group(1)) <= 31 else m.group(1), t)
     for a, b in SAY.items():
         t = t.replace(a, b)
     return re.sub(r"\s*,(\s*,)*", ",", t)
 
-def pravachan_audio(text, seed=0):
+# Katha: unhurried, with a pause at every comma and a longer rest between sentences (owner: "thoda thahrav").
+PACE = {"pravachan": dict(gap=(.35, .55), end=.5, comma_words=18, comma_gap=.12),
+        "katha": dict(gap=(.8, 1.05), end=1.0, comma_words=8, comma_gap=.32)}
+
+def pravachan_audio(text, seed=0, pace="pravachan"):
     """Returns (float32 samples, rate) before EQ."""
+    cfg = PACE[pace]
     import re
     import numpy as np
     rng = np.random.default_rng(seed)
@@ -61,7 +68,10 @@ def pravachan_audio(text, seed=0):
     sentences = [s for s in re.split(r"(?<=[।?!])\s*", pravachan_text(text)) if s.strip()]
     for k, sentence in enumerate(sentences):
         parts = [sentence]
-        if len(sentence.split()) >= 18 and "," in sentence:   # a long sentence breathes once, at its first comma
+        if pace == "katha" and len(sentence.split()) >= cfg["comma_words"]:   # breathe at every comma
+            parts = [x.strip() + "," for x in sentence.split(",")[:-1]] + [sentence.split(",")[-1].strip()]
+            parts = [x for x in parts if x.strip(", ")]
+        elif len(sentence.split()) >= cfg["comma_words"] and "," in sentence:   # a long sentence breathes once, at its first comma
             head, rest = sentence.split(",", 1)
             parts = [head + ",", rest.strip()]
         warm = sentence.startswith(WARM)
@@ -73,8 +83,8 @@ def pravachan_audio(text, seed=0):
             rate = sr
             out.append(np.asarray(audio, dtype=np.float32).reshape(-1))
             if j < len(parts) - 1:
-                out.append(np.zeros(round(rate * .12), dtype=np.float32))
-        out.append(np.zeros(round(rate * (rng.uniform(.35, .55) if k < len(sentences) - 1 else .5)), dtype=np.float32))
+                out.append(np.zeros(round(rate * cfg["comma_gap"]), dtype=np.float32))
+        out.append(np.zeros(round(rate * (rng.uniform(*cfg["gap"]) if k < len(sentences) - 1 else cfg["end"])), dtype=np.float32))
     if rate is None:
         raise ValueError("Empty Hindi narration")
     return np.concatenate(out), rate
@@ -84,8 +94,8 @@ def make_voices(directory, lines, profile="sanatan"):
     import soundfile
     folder = Path(directory)
     folder.mkdir(exist_ok=True, parents=True)
-    if profile == "pravachan":
-        return _make_pravachan(folder, lines)
+    if profile in PACE:
+        return _make_pravachan(folder, lines, profile)
     speed, pause, tail = PROFILES[profile]
     voices = []
     for i,line in enumerate(lines, 1):
@@ -112,15 +122,15 @@ def make_voices(directory, lines, profile="sanatan"):
         print(f"Hindi narration {i}/{len(lines)} ready ({profile}, {duration:.1f}s)", flush=True)
     return voices
 
-def _make_pravachan(folder, lines):
+def _make_pravachan(folder, lines, pace="pravachan"):
     import subprocess
     import zlib
     import soundfile
     voices = []
     for i, line in enumerate(lines, 1):
-        path = Path(media.voice_file(str(folder), line, "kokoro-pravachan-v1-psi-0.88"))
+        path = Path(media.voice_file(str(folder), line, f"kokoro-{pace}-v1-psi-0.88"))
         if not path.exists():
-            audio, rate = pravachan_audio(line["text"], seed=zlib.crc32(line["text"].encode()))
+            audio, rate = pravachan_audio(line["text"], seed=zlib.crc32(line["text"].encode()), pace=pace)
             raw = path.with_suffix(".raw.wav")
             soundfile.write(raw, audio, rate, format="WAV", subtype="PCM_16")
             tmp = path.with_suffix(".tmp.wav")
@@ -131,5 +141,5 @@ def _make_pravachan(folder, lines):
         with wave.open(str(path)) as wav:
             duration = wav.getnframes() / wav.getframerate()
         voices.append((str(path), duration))
-        print(f"Hindi narration {i}/{len(lines)} ready (pravachan, {duration:.1f}s)", flush=True)
+        print(f"Hindi narration {i}/{len(lines)} ready ({pace}, {duration:.1f}s)", flush=True)
     return voices

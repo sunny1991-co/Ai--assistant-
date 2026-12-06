@@ -379,7 +379,7 @@ def make_teaser(work, out, lines, voices, series_spec):
             break
         picked.append((line, audio, duration)); total += duration
     close = [{"text": f"पूरी कथा चैनल पर देखें — भाग {series_spec['number']:03d}।", "mood": "normal"}]
-    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="pravachan")
+    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="katha")
     picked.append((dict(picked[-1][0], text=close[0]["text"]), c_audio, c_dur)); total += c_dur
     if not 15 <= total <= 40:
         raise ValueError(f"Teaser {total:.1f}s outside 15–40 s")
@@ -495,7 +495,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             preview_editions.install_images(subject or channel, work)
         elif not series_spec:
             providers.make_images(work, lines, style)
-        profile = "pravachan" if series_spec else channel
+        profile = "katha" if series_spec else channel
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
             import makeover_voice
