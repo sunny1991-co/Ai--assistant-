@@ -73,7 +73,7 @@ def finish_rashifal_audio(src, dst, hum=2.0):
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
                         "-filter_complex","[0:a]aformat=channel_layouts=stereo,aecho=0.85:0.6:48|95:0.14|0.07,asplit[v][sc];"
                         "[1:a]pan=stereo|c0=c0|c1=c0,volume=0.32[b];"
-                        "[1:a]pan=stereo|c0=c1|c1=c1,volume=0.2[om];"   # owner: ॐ a little softer, still clearly heard
+                        "[1:a]pan=stereo|c0=c1|c1=c1,volume=0.1[om];"   # owner: ॐ a little softer, still clearly heard
                         "[b][sc]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=900[bd];"
                         "[v][bd]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=10,aresample=48000[n];"
                         # ॐ added after loudness levelling, so its level stays fixed (loudnorm would lift it in the quiet edges)
