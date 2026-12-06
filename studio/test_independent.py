@@ -570,5 +570,39 @@ class MakeoverChainTest(unittest.TestCase):
         plan["short"][1]["change"]=""
         self.assertFalse(ms.valid_chain(plan,"short"))
 
+class ClipMakeoverTest(unittest.TestCase):
+    def test_owner_clips_become_one_landscape_video(self):
+        import tempfile
+        import wave
+        from unittest import mock
+        import clip_makeover as cm
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d); clips=[]
+            for i,(sec,color) in enumerate(((4,"red"),(3,"green"),(4,"blue"))):
+                c=d/f"clip-{i+1:02d}.mp4"
+                independent.run("-f","lavfi","-i",f"color=c={color}:s=640x360:d={sec}:r=24","-f","lavfi","-i",f"anoisesrc=d={sec}",
+                                "-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-shortest",c)
+                clips.append(c)
+            def voices(folder,lines):
+                out=[]
+                Path(folder).mkdir(parents=True,exist_ok=True)
+                for i,l in enumerate(lines):
+                    w=Path(folder)/f"{i}.wav"; sec=5 if i==1 else 2   # clip 2 is shorter than its line: it must hold
+                    independent.run("-f","lavfi","-i",f"sine=f=220:d={sec}:r=24000","-c:a","pcm_s16le",w)
+                    out.append((str(w),sec))
+                return out
+            script={"title":"पुराना कमरा, नया रूप","description":"देखिए।","lines":[{"text":"यह कमरा देखिए"},{"text":"दीवारें बदल गईं"},{"text":"वाह, नया कमरा"}]}
+            with mock.patch.object(cm.makeover_voice,"make_voices",voices):
+                report=cm.make(clips,"पुराने कमरे का नया रूप",d/"out",d/"work",script=script)
+            self.assertEqual((report["width"],report["height"]),(1920,1080))
+            expected=independent.HUM_SECONDS+4+5.4+4+cm.makeover_stages.REVEAL_SECONDS
+            self.assertAlmostEqual(report["duration_seconds"],expected,delta=.4)
+            for name in ("long.mp4","thumbnail.jpg","youtube.txt","script.json","quality.json"):
+                self.assertTrue((d/"out"/name).stat().st_size>0)
+            with self.assertRaises(ValueError):
+                cm.check({"lines":[{"text":"hello"}]*3},3)          # Hindi required
+            with self.assertRaises(ValueError):
+                cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
+
 if __name__=="__main__":
     unittest.main()
