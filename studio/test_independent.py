@@ -601,6 +601,8 @@ class ClipMakeoverTest(unittest.TestCase):
                 self.assertTrue((d/"out"/name).stat().st_size>0)
             with self.assertRaises(ValueError):
                 cm.check({"lines":[{"text":"hello"}]*3},3)          # Hindi required
+            reply='Here you go:\n```json\n{"title": "नया कमरा", "lines": [{"text": "देखिए"},],}\n```'
+            self.assertEqual(cm.json_lines(reply)["lines"][0]["text"],"देखिए")
             with self.assertRaises(ValueError):
                 cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
 
