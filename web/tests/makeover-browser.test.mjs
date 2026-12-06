@@ -7,7 +7,7 @@ try{
   page.on("console",m=>console.log("BROWSER",m.type(),m.text()));
   page.on("requestfailed",r=>console.log("REQUEST FAILED",r.url(),r.failure()));
   await page.goto("http://127.0.0.1:8765/makeover-join.html");
-  const dir="/tmp/makeover-test/";
+  const dir=process.env.MAKEOVER_FIXTURE_DIR||"/tmp/makeover-test/";
   const files=[1,2,3,4,5].map(i=>dir+"clip-"+i+".mp4");
   await page.locator("#files").setInputFiles([...files.slice(0,4),dir+"mismatch.mp4"]);
   await page.locator("#check").click();

@@ -95,3 +95,36 @@ jobs:
           path: |
             /tmp/makeover-test/final.mp4
             /tmp/makeover-test/ffprobe.json
+      - name: Test continuous motion and verify all 960 frames in order
+        run: |
+          mkdir -p /tmp/makeover-motion
+          ffmpeg -v error -y -f lavfi -i testsrc2=s=180x320:r=24:d=40 -c:v libx264 -pix_fmt yuv420p -g 48 -keyint_min 48 -sc_threshold 0 -bf 0 /tmp/makeover-motion/reference.mp4
+          ffmpeg -v error -y -i /tmp/makeover-motion/reference.mp4 -map 0:v:0 -c copy -f segment -segment_time 8 -reset_timestamps 1 -segment_start_number 1 /tmp/makeover-motion/clip-%d.mp4
+          ffmpeg -v error -y -f lavfi -i color=c=white:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p /tmp/makeover-motion/mismatch.mp4
+          cp /tmp/makeover-test/music.m4a /tmp/makeover-motion/music.m4a
+          if ! curl -fsS http://127.0.0.1:8765/makeover-join.html >/dev/null; then python -m http.server 8765 --bind 127.0.0.1 --directory web >/tmp/makeover-motion-http.log 2>&1 & fi
+          MAKEOVER_FIXTURE_DIR=/tmp/makeover-motion/ node web/tests/makeover-browser.test.mjs
+          ffmpeg -v error -xerror -i /tmp/makeover-motion/final.mp4 -f null -
+          python - <<'PY'
+          import subprocess, json
+          from pathlib import Path
+          root=Path('/tmp/makeover-motion')
+          def frames(name):
+              return subprocess.check_output(['ffmpeg','-v','error','-i',str(root/name),'-map','0:v:0','-vf','scale=45:80:flags=area,format=gray','-f','rawvideo','-'])
+          a,b=frames('reference.mp4'),frames('final.mp4')
+          size=45*80
+          assert len(a)==len(b)==960*size,(len(a),len(b))
+          errors=[sum(abs(x-y) for x,y in zip(a[i:i+size],b[i:i+size]))/size for i in range(0,len(a),size)]
+          assert max(errors)<15, max(errors)
+          seams={str(t):round(max(errors[t-2:t+2]),3) for t in (192,384,576,768)}
+          report={'frames':960,'fps':24,'mean_pixel_error':round(sum(errors)/len(errors),3),'max_pixel_error':round(max(errors),3),'seam_neighborhood_error':seams,'fixture':'synthetic moving test pattern; not Flow footage'}
+          (root/'motion-report.json').write_text(json.dumps(report,indent=2))
+          print('All 960 moving frames verified in order:',report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: moving-makeover-40-second-acceptance
+          path: |
+            /tmp/makeover-motion/final.mp4
+            /tmp/makeover-motion/motion-report.json
