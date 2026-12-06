@@ -12,27 +12,113 @@ def fixture():
     return {"title":"परीक्षण", "short_title":"कथा", "description":"परीक्षण", "short":scenes(6,15), "long":scenes(30,24)}
 
 class StudioTests(unittest.TestCase):
+    def daily_reply(self, **change):
+        import rashifal
+        upay, rang = list(rashifal.UPAY), list(rashifal.RANG)
+        rashi = {sign: {"vani": f"चंद्रमा आपके भाव में है, इसलिए मन शांत रहेगा। आज {sign} वालों से बात होगी।",
+                        "line": "मन शांत, बातचीत का दिन", "upay": upay[i % len(upay)], "rang": rang[i % len(rang)]}
+                 for i, sign in enumerate(rashifal.SIGNS)}
+        bday = {"करें": ["परिवार के साथ मीठा खाएँ", "किसी पुराने मित्र को फोन करें"], "न करें": ["छोटी बातों पर गुस्सा न करें", "जल्दबाजी में बड़ा फैसला टालें"]}
+        data = {"rashi": rashi, "जन्मदिन": bday}
+        data.update(change)
+        return json.dumps(data, ensure_ascii=False)
+
+    def test_panchang_facts(self):
+        import panchang
+        p = panchang.compute("2026-12-06")
+        self.assertEqual((p["vaar"], p["paksha"], p["tithi"], p["parv"], p["parv_name"]), ("रविवार", "कृष्ण पक्ष", "त्रयोदशी", "प्रदोष", "रवि प्रदोष"))
+        self.assertEqual((p["nakshatra"], p["moon_sign"], p["with_moon"]), ("स्वाति", "तुला", ["शुक्र"]))
+        self.assertEqual((p["signs"]["मंगल"], p["signs"]["गुरु"], p["signs"]["शनि"]), ("सिंह", "सिंह", "मीन"))
+        self.assertEqual(p["houses"]["मेष"]["moon_house"], 7)
+        self.assertIn("जय भोलेनाथ", p["jaykara"]); self.assertIn("जय सूर्य देव", p["jaykara"])
+        self.assertIn("जय बजरंगबली", panchang.compute("2026-12-08")["jaykara"])   # मंगलवार
+        self.assertIn("जय गुरुदेव", panchang.compute("2026-12-24")["jaykara"])    # गुरुवार
+        ranges = panchang.sankranti_ranges(2026)
+        self.assertEqual(ranges["मेष"], "14 अप्रैल – 14 मई")
+        self.assertEqual(ranges["धनु"], "16 दिसंबर – 13 जनवरी")
+
+    def test_openings_rotate(self):
+        import panchang, rashifal
+        styles = set()
+        for day in ("2026-12-07", "2026-12-09", "2026-12-11"):
+            p = panchang.compute(day)
+            style, text, card = rashifal.opening(p, 0)
+            styles.add(style)
+            self.assertTrue(text.startswith(("प्रिय भक्तों", "सुप्रभात प्रभु-भक्तों")))
+            self.assertIn("मेष से कन्या तक", text)
+            self.assertNotEqual(style, rashifal.opening(p, 1)[0])  # the two Shorts open differently
+        self.assertEqual(styles, {"A", "B", "C"})
+        c = [rashifal.opening(panchang.compute(d), k) for d in ("2026-12-07", "2026-12-09", "2026-12-11") for k in (0, 1)]
+        self.assertTrue(any("ग्रहों की दिशा इस प्रकार है" in t for s, t, _ in c if s == "C"))
+        self.assertEqual(rashifal.opening(panchang.compute("2026-12-06"), 0)[0], "A")  # parv day: प्रदोष first
+
     def test_daily_edition(self):
         import rashifal
-        readings = dict.fromkeys(rashifal.SIGNS, "पुराने दोस्त से बात हो सकती है।")
-        bday = {"करें": ["परिवार के साथ मीठा खाएँ", "किसी पुराने मित्र को फोन करें"], "न करें": ["छोटी बातों पर गुस्सा न करें", "जल्दबाजी में बड़ा फैसला टालें"]}
-        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings, "जन्मदिन":bday}), [])):
-            edition = rashifal.plan("2026-12-04")
-        self.assertEqual(len(edition["short"]), 14)
-        self.assertEqual([s["text"].split("।")[0].removesuffix(" राशि") for s in edition["short"][:12]], rashifal.SIGNS)
-        self.assertEqual([s["image"] for s in edition["short"][12:]], ["@birthday-0", "@birthday-1"])
-        self.assertIn("किसी पुराने मित्र को फोन करें।", edition["short"][12]["text"])
-        self.assertIn("🎂 जिनका आज जन्मदिन है", edition["description"])
-        self.assertIn("4 दिसंबर 2026", edition["title"])
+        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
+            edition = rashifal.plan("2026-12-06")
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short-1.mp4", "short-2.mp4"])
+        one, two = edition["short"], edition["short2"]
+        self.assertEqual([s["kind"] for s in one], ["hook", "panchang"] + ["sign"] * 6 + ["end"])
+        self.assertEqual([s["kind"] for s in two], ["hook", "panchang"] + ["sign"] * 6 + ["birthday", "end"])
+        self.assertEqual([s["sign"] for s in one + two if s["kind"] == "sign"], rashifal.SIGNS)
+        self.assertEqual(one[2]["letters"], "चू, चे, चो, ला, ली, लू, ले, लो, अ")
+        self.assertEqual(one[2]["dates"], "14 अप्रैल – 14 मई")
+        self.assertTrue(one[2]["text"].startswith("मेष राशि वालों, चंद्रमा"))
+        self.assertIn("उपाय, सुबह सूर्य देव को जल चढ़ाइए। शुभ रंग, लाल।", one[2]["text"])
+        self.assertIn("त्रयोदशी", one[1]["text"]); self.assertIn("स्वाति नक्षत्र", one[1]["text"]); self.assertIn("आज छह दिसंबर", one[1]["text"])
+        self.assertIn("किसी पुराने मित्र को फोन करें।", two[-2]["text"])
+        self.assertIn("जय भोलेनाथ", one[-1]["text"])
+        self.assertIn("🎂 जन्मदिन", edition["description"])
+        self.assertIn("6 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
-            rashifal.draw_cards(tmp, edition["continuity"], edition["short"])
-            for scene in edition["short"]:
-                self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
-        # no invented birthday text: missing twice → the run fails
-        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(json.dumps({"short":readings}), [])) as ai:
-            with self.assertRaisesRegex(ValueError, "Birthday"):
-                rashifal.plan("2026-12-04")
-            self.assertEqual(ai.call_count, 2)
+            for key in ("short", "short2"):
+                rashifal.draw_cards(tmp, edition, key)
+                for scene in edition[key]:
+                    self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
+        # every card string is drawable by the font (no boxes)
+        for scene in one + two:
+            for value in [scene.get(k) for k in ("title", "sub", "sub2", "line", "upay", "rang", "letters", "dates")] + scene.get("rows", []):
+                if value:
+                    self.assertEqual(rashifal.missing_glyphs(value), [], value)
+        self.assertEqual(rashifal.missing_glyphs("क • ख"), ["•"])
+        # invented or unsafe AI text twice → the run fails (no made-up reading goes out)
+        for bad in ({"जन्मदिन": {}}, {"rashi": {}}):
+            with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(**bad), [])) as ai:
+                with self.assertRaises(ValueError):
+                    rashifal.plan("2026-12-06")
+                self.assertEqual(ai.call_count, 2)
+        reply = json.loads(self.daily_reply())
+        reply["rashi"]["मेष"]["vani"] = "आज पुखराज रत्न पहनिए, इससे पक्का धन लाभ होगा और सब ठीक होगा।"
+        with self.assertRaisesRegex(ValueError, "मेष"):
+            rashifal._check(reply)
+        reply = json.loads(self.daily_reply()); reply["rashi"]["मेष"]["upay"] = "नीलम पहनिए"
+        with self.assertRaisesRegex(ValueError, "upay"):
+            rashifal._check(reply)
+
+    def test_pravachan_voice(self):
+        import numpy as np
+        import independent_voice as voice
+        self.assertEqual(voice.pravachan_text("आज 6 दिसंबर। ॐ नमः शिवाय — 11 बार। मेष राशि वालों, चंद्रमा… त्रयोदशी"),
+                         "आज छह दिसंबर। ओम नमः शिवाय, ग्यारह बार। मेष राशी वालों, चन्द्रमा, त्रयो दशी")
+        calls = []
+        class Fake:
+            def create(self, text, voice, lang, speed):
+                calls.append((text, voice, round(speed, 2)))
+                return np.zeros(2400, dtype=np.float32), 24000
+        long = "प्रिय भक्तों, " + " ".join(["आज"] * 20) + "। दूसरा वाक्य।"
+        with patch.object(voice, "load_voice", return_value=Fake()), TemporaryDirectory() as d:
+            (path, duration), = voice.make_voices(d, [{"text": long, "mood": "normal"}], profile="pravachan")
+            self.assertTrue(Path(path).is_file())
+        self.assertEqual([c[0] for c in calls], ["प्रिय भक्तों,", " ".join(["आज"] * 20) + "।", "दूसरा वाक्य।"])
+        self.assertTrue(all(c[1] == "hm_psi" and .8 <= c[2] <= .92 for c in calls))
+        # Katha: a pause at every comma and longer rests between sentences ("thoda thahrav")
+        calls.clear()
+        with patch.object(voice, "load_voice", return_value=Fake()), TemporaryDirectory() as d:
+            (kpath, kdur), = voice.make_voices(d, [{"text": "राम वन गए, सीता साथ गईं, लक्ष्मण भी चले। अयोध्या रो पड़ी।", "mood": "normal"}], profile="katha")
+            (ppath, pdur), = voice.make_voices(d, [{"text": "राम वन गए, सीता साथ गईं, लक्ष्मण भी चले। अयोध्या रो पड़ी।", "mood": "normal"}], profile="pravachan")
+        self.assertEqual([c[0] for c in calls[:4]], ["राम वन गए,", "सीता साथ गईं,", "लक्ष्मण भी चले।", "अयोध्या रो पड़ी।"])
+        self.assertGreater(kdur, pdur + 1.0)
+        self.assertNotEqual(Path(kpath).name, Path(ppath).name)
 
     def test_youtube_text_per_channel(self):
         daily = {"title":"5 दिसंबर 2026 का राशिफल","short_title":"आज की 12 राशियाँ","description":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल।\n\n🎂 जन्मदिन","disclosure":"मनोरंजन के लिए काल्पनिक दैनिक राशिफल; ज्योतिषीय दावा नहीं।","sources":[]}
@@ -56,9 +142,9 @@ class StudioTests(unittest.TestCase):
                 patch.object(independent, "make_scene") as scene, patch.object(independent, "run"), \
                 patch.object(independent.quality, "finish_audio"), patch.object(independent.quality, "verify_video", side_effect=lambda p, w, h, t: {"duration_seconds": t}):
             r = independent.make_teaser(Path(d), Path(d), lines, voices, spec)
-        self.assertTrue(45 <= r["duration_seconds"] <= 58)
+        self.assertTrue(25 <= r["duration_seconds"] <= 35)  # 30-second Short incl. the 2 s hum lead-in
         self.assertIn("भाग 002", voice.call_args.args[1][0]["text"])
-        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in scene.call_args_list}, {"scene-0.jpg", "scene-1.jpg", "scene-2.jpg", "scene-3.jpg"})
+        self.assertEqual({c.args[0].rsplit("/", 1)[-1] for c in scene.call_args_list}, {"scene-0.jpg", "scene-1.jpg"})
         self.assertTrue(all(c.args[4:6] == (1080, 1920) for c in scene.call_args_list))
 
     def test_makeover_voice_retry_then_sarvam(self):
@@ -178,7 +264,8 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(ai.call_count, 2)
         self.assertIn("CONTINUE FROM PREVIOUS EPISODE", ai.call_args_list[0].args[0])
         self.assertIn(ending, ai.call_args_list[0].args[0])
-        self.assertEqual(result["continuity"], prev["continuity"])
+        self.assertEqual(result["continuity"], independent.katha_catalog.RAM_LOOK)  # one fixed look for every Ram part
+        self.assertIn(independent.katha_catalog.RAM_LOOK, ai.call_args_list[0].args[0])
         t = independent.youtube_text("sanatan", result, ["long"], series=True)
         self.assertIn("पिछला भाग: भाग 001 — मंगलाचरण और गुरु वंदना", t)
         self.assertIn("अगला भाग: भाग 003", t)
@@ -197,7 +284,7 @@ class StudioTests(unittest.TestCase):
         self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
         self.assertEqual(result["sources"][0]["url"],spec["source_url"])
         with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.independent_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
-            with self.assertRaisesRegex(ValueError,"outside 9–11 minutes"):
+            with self.assertRaisesRegex(ValueError,"outside 10–12 minutes"):
                 independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
             images.assert_not_called()
     def test_katha_bounded_length_retry(self):
@@ -208,12 +295,12 @@ class StudioTests(unittest.TestCase):
         p["continuity"]="Temple manuscript and devotional storytelling"
         def response(words):
             return (json.dumps(dict(p,long=[{"text":" ".join(["कथा"]*words),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)])),[],"mock")
-        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(42),response(28)]) as ai:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(48),response(28)]) as ai:
             result=independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
             self.assertIn("LENGTH CORRECTION",ai.call_args.args[0])
             self.assertEqual(sum(len(x["text"].split()) for x in result["long"]),840)
-        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(42)) as ai:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(48)) as ai:
             with self.assertRaisesRegex(ValueError,"narration length outside bounds"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
@@ -227,7 +314,7 @@ class StudioTests(unittest.TestCase):
         def response(x):
             return (json.dumps(x),[],"mock")
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(dict(p,continuity={})),response(good)]) as ai:
-            self.assertEqual(independent.plan("sanatan",spec["topic"],"long",spec)["continuity"],good["continuity"])
+            self.assertEqual(independent.plan("sanatan",spec["topic"],"long",spec)["continuity"],independent.katha_catalog.RAM_LOOK)
             self.assertEqual(ai.call_count,2)
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(dict(p,continuity="x"*601))) as ai:
             with self.assertRaisesRegex(ValueError,"continuity anchor"):
@@ -248,10 +335,10 @@ class StudioTests(unittest.TestCase):
                 voices,tempo=independent.fit_ram_narration([("fake",444.6)],d)
                 self.assertEqual(tempo,1)
                 run.assert_not_called()
-            independent.run("-f","lavfi","-i","sine=frequency=440:sample_rate=8000:duration=550",d/"sample.wav")
-            voices,tempo=independent.fit_ram_narration([(str(d/"sample.wav"),550)],d)
+            independent.run("-f","lavfi","-i","sine=frequency=440:sample_rate=8000:duration=620",d/"sample.wav")
+            voices,tempo=independent.fit_ram_narration([(str(d/"sample.wav"),620)],d)
             self.assertTrue(.88 <= tempo <= 1.12)
-            self.assertTrue(595 <= voices[0][1] <= 605)
+            self.assertTrue(655 <= voices[0][1] <= 665)  # 11 minutes (10–12 allowed)
     def test_both_brands(self):
         for channel in independent.BRANDS:
             with patch.dict(os.environ, {"GEMINI_API_KEY":"fake"}), patch.object(independent.writer,"gemini",return_value=(json.dumps(fixture()), [], "mock")) as ai:
