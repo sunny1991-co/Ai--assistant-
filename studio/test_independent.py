@@ -475,6 +475,18 @@ class KathaMusicTest(unittest.TestCase):
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
 
+class RashifalCoverTest(unittest.TestCase):
+    def test_cover_with_date(self):
+        import rashifal, panchang
+        from PIL import Image
+        self.assertTrue(rashifal.COVER.is_file())
+        p = panchang.compute("2026-12-08")
+        self.assertEqual(rashifal.missing_glyphs(f"{p['label']} — {p['vaar']}"), [])
+        with TemporaryDirectory() as d:
+            path = rashifal.draw_cover(Path(d) / "cover.jpg", p["label"], p["vaar"])
+            with Image.open(path) as im:
+                self.assertEqual(im.size, (1080, 1920))
+
 class RashifalSoundTest(unittest.TestCase):
     def test_om_is_soft_behind_the_voice(self):
         import numpy as np
