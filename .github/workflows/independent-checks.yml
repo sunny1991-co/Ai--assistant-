@@ -38,6 +38,7 @@ jobs:
       - run: python studio/test_independent.py
       - run: |
           node --check web/js/independent-studio.js
+          node --check web/js/keys.js
           node --check web/js/app.js
           node --check web/js/tools.js
           node --check web/js/khoj.js
