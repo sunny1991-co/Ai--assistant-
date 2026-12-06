@@ -58,8 +58,15 @@ const IndependentStudio = (() => {
       const r=await nativeCall("http",method,API+path,JSON.stringify(headers),body ? JSON.stringify(body):"");
       status=r.status; raw=r.text || "";
     }
-    if (status < 200 || status >= 300) throw new Error("GitHub HTTP " + status + " — token, permission या internet जाँचें।");
+    if (status === 401) throw Object.assign(new Error("GitHub token पुराना या गलत है — Khoj Studio में नया token लगाएँ।"), {code: 401});
+    if (status === 403) throw Object.assign(new Error("Token को इसकी permission नहीं — token में Actions और Contents “Read and write” चाहिए।"), {code: 403});
+    if (status < 200 || status >= 300) throw new Error("GitHub HTTP " + status + " — internet जाँचें या थोड़ी देर बाद फिर कोशिश करें।");
     return raw ? JSON.parse(raw) : null;
+  }
+  // A rejected or under-permitted token: say so plainly and offer the screen where the token is changed.
+  function problem(node,e){
+    node.replaceChildren(el("span",(e.code?"❌ ":"")+e.message,"small"));
+    if(e.code===401||e.code===403){node.append(" ");const fix=button("🔑 token बदलो",()=>{location.hash="#khoj";});node.append(fix);}
   }
   const el=(tag,text,cls) => {const e=document.createElement(tag); if(text)e.textContent=text; if(cls)e.className=cls; return e;};
   function button(text,fn){const b=el("button",text,"btn"); b.type="button"; b.onclick=fn; return b;}
@@ -79,7 +86,7 @@ const IndependentStudio = (() => {
       make.disabled=true;
       try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel:"sanatan",topic:topic(),which:"short",category:""}});
         info.textContent="अनुरोध स्वीकार हुआ। लगभग 15–25 मिनट में दोनों Shorts तैयार होंगे; फिर ↻ दबाएँ।";
-      }catch(e){info.textContent=e.message;}finally{make.disabled=false;}
+      }catch(e){problem(info,e);}finally{make.disabled=false;}
     });
     make.classList.add("primary");
     const check=async()=>{
@@ -100,7 +107,7 @@ const IndependentStudio = (() => {
         const runs=await request("/actions/workflows/independent-studios.yml/runs?per_page=20");
         const busy=(runs.workflow_runs||[]).some(x=>String(x.display_title||"").startsWith("sanatan · दैनिक राशिफल")&&x.status!=="completed");
         info.textContent=busy?"⏳ आज का राशिफल अभी बन रहा है।":"आज का राशिफल अभी नहीं बना। ऊपर का बटन दबाएँ या सुबह 5:47 का इंतज़ार करें।";
-      }catch(e){info.textContent=e.message;}
+      }catch(e){problem(info,e);}
     };
     card.append(make," ",button("↻ स्थिति",check),info);
     if(token())check();
@@ -269,7 +276,7 @@ const IndependentStudio = (() => {
           }
           jobs.append(item);
         });
-      }catch(e){jobs.replaceChildren(el("h3","वीडियो की स्थिति"),el("p",e.message,"small"));}
+      }catch(e){const p=el("p","","small");problem(p,e);jobs.replaceChildren(el("h3","वीडियो की स्थिति"),p);}
       try{
         const r=await request("/releases?per_page=50");
         gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"));
