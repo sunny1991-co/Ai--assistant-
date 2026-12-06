@@ -13,11 +13,12 @@ BACKOFF = (5, 10, 20)
 LAST_PROVIDER = None  # read by independent.py for quality.json
 
 VOICE = "hi-IN-MadhurNeural"
-RATE = "-5%"
+RATE = "+8%"   # lively creator pace (owner: the old -5% sounded dull)
+PITCH = "+2Hz"
 
 async def synthesize(text, path):
     import edge_tts
-    await asyncio.wait_for(edge_tts.Communicate(text, VOICE, rate=RATE).save(str(path)), timeout=90)
+    await asyncio.wait_for(edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH).save(str(path)), timeout=90)
 
 def make_voices(directory, lines):
     global LAST_PROVIDER
@@ -26,7 +27,7 @@ def make_voices(directory, lines):
     folder.mkdir(parents=True, exist_ok=True)
     out = []
     for i, line in enumerate(lines, 1):
-        path = Path(media.voice_file(str(folder), line, "edge-neural-v1-" + VOICE + RATE))
+        path = Path(media.voice_file(str(folder), line, "edge-neural-v2-" + VOICE + RATE + PITCH))
         if not path.exists():
             mp3 = path.with_suffix(".tmp.mp3")
             tmp = path.with_suffix(".tmp.wav")

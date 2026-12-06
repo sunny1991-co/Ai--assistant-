@@ -459,10 +459,10 @@ class KathaMusicTest(unittest.TestCase):
         import numpy as np
         import subprocess
         import tempfile
-        import bhakti_bed
+        import music_bed
         with tempfile.TemporaryDirectory() as d:
             d=Path(d)
-            bhakti_bed.make(d/"bed.wav",8)
+            music_bed.make(d/"bed.wav",8)
             data,rate=__import__("soundfile").read(str(d/"bed.wav"))
             self.assertEqual(rate,48000); self.assertAlmostEqual(len(data)/rate,8,delta=.01)
             self.assertLessEqual(np.abs(data).max(),.51)
@@ -474,6 +474,34 @@ class KathaMusicTest(unittest.TestCase):
             quiet=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
+
+class MakeoverStagesTest(unittest.TestCase):
+    def test_one_room_stages_wipe_and_upbeat_music(self):
+        import subprocess
+        import tempfile
+        import numpy as np
+        from PIL import Image
+        import makeover_stages as ms
+        import music_bed
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(64,96),(200,0,0)).save(d/"before.jpg"); Image.new("RGB",(64,96),(0,0,200)).save(d/"after.jpg")
+            px=lambda name:Image.open(d/name).convert("RGB").getpixel((32,5))
+            for stage in ms.STAGES: ms.compose(d/"before.jpg",d/"after.jpg",stage,d/f"{stage}.jpg")
+            self.assertGreater(px("before.jpg")[0],150); self.assertGreater(px("after.jpg")[2],150)
+            self.assertGreater(px("walls.jpg")[2],150)           # walls/ceiling already new
+            floor=lambda name:Image.open(d/name).convert("RGB").getpixel((32,93))
+            self.assertGreater(floor("walls.jpg")[0],150); self.assertGreater(floor("floor.jpg")[2],150)
+            plan={"after_image":"a bright finished modern living room","short":[{"stage":s} for s in ("before","walls","floor","after")]}
+            self.assertTrue(ms.valid(plan,"short"))
+            plan["short"][1]["stage"]="after"; plan["short"][2]["stage"]="walls"
+            self.assertFalse(ms.valid(plan,"short"))                # never goes back to an older stage
+            clips=ms.reveal_clip(d,d/"before.jpg",d/"after.jpg",d/"r.mp4",320,240,25,independent.run,independent.room.FONT)
+            total=sum(float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(c)])) for c in clips)
+            self.assertAlmostEqual(total,ms.REVEAL_SECONDS,delta=.15)
+            music_bed.make_upbeat(d/"up.wav",6)
+            data,rate=__import__("soundfile").read(str(d/"up.wav"))
+            self.assertAlmostEqual(len(data)/rate,6,delta=.01); self.assertGreater(np.sqrt((data**2).mean()),.02)
 
 if __name__=="__main__":
     unittest.main()

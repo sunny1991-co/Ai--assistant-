@@ -1,4 +1,5 @@
-"""Original devotional background for Katha: a slow bansuri-like melody (raga Bhupali notes) over a
+"""Original background music, synthesized here (no recording or third-party music).
+Katha (make): devotional bed, a slow bansuri-like melody (raga Bhupali notes) over a
 veena-like plucked drone. Synthesized here; no recording or third-party music is used."""
 import numpy as np
 
@@ -60,6 +61,49 @@ def make(path, seconds, seed=7):
     mix = mix[:total]
     n = np.arange(total)
     fade = np.minimum(1, np.minimum(n / (2 * RATE), (total - n) / (3 * RATE)))
+    mix = mix * fade / (np.abs(mix).max() or 1) * .5
+    soundfile.write(str(path), mix.astype(np.float32), RATE)
+    return path
+
+def make_upbeat(path, seconds, seed=11, bpm=104):
+    """Makeover: a light, happy groove: soft kick, shaker, claps and a plucked major-pentatonic riff."""
+    import soundfile
+    rng = np.random.default_rng(seed)
+    total = int(RATE * seconds)
+    mix = np.zeros(total + RATE * 4)
+    beat = 60 / bpm
+    t = np.arange(int(RATE * .35)) / RATE
+    kick = np.sin(2 * np.pi * (50 + 90 * np.exp(-t * 30)) * t) * np.exp(-t * 9) * .55
+    noise = rng.normal(0, 1, int(RATE * .06))
+    shaker = np.convolve(noise, [1, -1], "same") * np.exp(-np.arange(len(noise)) / RATE * 60) * .07
+    clap = rng.normal(0, 1, int(RATE * .12)) * np.exp(-np.arange(int(RATE * .12)) / RATE * 35) * .12
+    riff = [("S'", 1), ("D", .5), ("P", .5), ("G", 1), ("P", 1), ("R", .5), ("G", .5), ("S", 1), ("P,", 1)]
+    plucks = {}
+    def put(x, at):
+        i = int(at * RATE)
+        if i < len(mix):
+            mix[i:i + len(x)] += x[:len(mix) - i]
+    n = 0
+    while n * beat < seconds:
+        at = n * beat
+        if n % 2 == 0:
+            put(kick, at)
+        else:
+            put(clap, at)
+        put(shaker, at + beat / 2)
+        n += 1
+    at, k = 0.0, 0
+    while at < seconds:
+        note, d = riff[k % len(riff)]
+        f = SA * RATIO[note]
+        if f not in plucks:
+            plucks[f] = _pluck(rng, f, 1.2, amp=.18)
+        put(plucks[f], at)
+        at += d * beat
+        k += 1
+    mix = mix[:total]
+    idx = np.arange(total)
+    fade = np.minimum(1, np.minimum(idx / RATE, (total - idx) / (2 * RATE)))
     mix = mix * fade / (np.abs(mix).max() or 1) * .5
     soundfile.write(str(path), mix.astype(np.float32), RATE)
     return path

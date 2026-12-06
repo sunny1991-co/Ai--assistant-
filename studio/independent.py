@@ -17,6 +17,7 @@ import katha_catalog
 import independent_quality as quality
 import independent_voice
 import independent_room as room
+import makeover_stages
 from independent_providers import ImageProviders
 
 BRANDS = {
@@ -74,6 +75,12 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                   "Camera always pulled back several metres, three-quarter view, entire subject with space around it, never a frontal close-up. "
                   "Use everyday friendly Indian Hindi, no fabricated prices or product claims. " + prompt)
     elif channel == "makeover":
+        prompt += ("\nROOM MAKEOVER FROM ONE ROOM: also return top-level after_image (English, max 600 characters): the finished, dramatically renovated room "
+                   "seen from the far corner with a wide-angle lens, describing new wall colour, false-ceiling lighting, flooring, furniture, curtains, storage, decor and plants. "
+                   "Give every scene a field stage, one of before, walls, floor, furniture, after, in this order (repeats allowed): the first scene is before "
+                   "(describe how old, damaged and cluttered the room is), then walls and ceiling, then floor, then furniture, and the last scene is after (the big reveal). "
+                   "Narration: lively, excited friendly Hindi like a popular makeover creator; open with a punchy hook question in the first line, "
+                   "short energetic sentences, one wow line at the reveal; no fake prices or brands.")
         prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use one wide-angle camera from the far corner or doorway that shows the whole room floor to ceiling and wall to wall, the same in every image; keep room geometry, windows and doors fixed. Use short conversational Indian Hindi sentences."
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
@@ -275,7 +282,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
 def cache_identity(channel, topic, which):
-    key = ["independent-v8-wide-many-changes" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    key = ["independent-v9-one-room-stages" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
         key[0] = "rashifal-v6-pravachan"  # two Shorts, real panchang, pravachan voice: never reuse older plans
     if lifestyle_subject(channel, topic):
@@ -497,7 +504,11 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
         elif not series_spec:
-            providers.make_images(work, lines, style)
+            staged = makeover_stages.build(work, p, fmt, lines, style, providers) if channel == "makeover" and not subject else None
+            if staged:
+                lines = staged
+            else:
+                providers.make_images(work, lines, style)
         profile = "katha" if series_spec else channel
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
@@ -547,6 +558,11 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         clips = []
         previous = None
         hum = bool(series_spec)  # Katha: ॐ hum alone for 2 s before and after the narration
+        staged = channel == "makeover" and lines and lines[-1]["image"] == "@mk-after"
+        extra = 2 * HUM_SECONDS if hum else 0
+        if staged:   # hook: a 2 s glimpse of the finished room, then cut to the old one
+            clips.append(hum_clip(media.image_file(str(work), "@mk-after"), work, work / f"{fmt}-flash.mp4", w, h, "makeover"))
+            extra += HUM_SECONDS
         if hum:
             clips.append(hum_clip(media.image_file(str(work), lines[0]["image"]), work, work / f"{fmt}-intro.mp4", w, h, "chapter"))
         for i, (line, (audio, duration)) in enumerate(zip(lines, voices)):
@@ -558,12 +574,16 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             clips.append(clip)
         if hum:
             clips.append(hum_clip(previous, work, work / f"{fmt}-outro.mp4", w, h, "chapter"))
+        if staged:   # before → after wipe, then पहले | बाद में side by side
+            clips += makeover_stages.reveal_clip(work, media.image_file(str(work), "@mk-before"), media.image_file(str(work), "@mk-after"),
+                                                 work / f"{fmt}-reveal.mp4", w, h, 25, run, room.FONT)
+            extra += makeover_stages.REVEAL_SECONDS
         manifest = work / f"{fmt}.txt"
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{fmt}-raw.mp4")
         quality.verify_narration(work / f"{fmt}-raw.mp4")
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", "katha" if series_spec else channel)
-        reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + (2 * HUM_SECONDS if hum else 0))
+        reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + extra)
         if channel == "makeover":
             import makeover_voice
             reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="full_bleed_pan", floor_plan=False, transitions="soft_dissolve")
