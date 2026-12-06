@@ -10,6 +10,17 @@ try{
   const dir=process.env.MAKEOVER_FIXTURE_DIR||"/tmp/makeover-test/";
   const files=[1,2,3,4,5].map(i=>dir+"clip-"+i+".mp4");
   await page.locator("#files").setInputFiles([...files.slice(0,4),dir+"mismatch.mp4"]);
+  const pngEvent=page.waitForEvent("download");
+  await page.locator("#list li").first().getByRole("button",{name:"अगली क्लिप का Start Frame"}).click();
+  const png=await pngEvent;
+  assert.equal(png.suggestedFilename(),"Magic-Makeover-clip-1-end.png");
+  await png.saveAs(dir+"start-frame.png");
+  await page.waitForFunction(()=>!document.querySelector("#check").disabled,{},{timeout:30000});
+  const {readFile}=await import("node:fs/promises");
+  const data=await readFile(dir+"start-frame.png");
+  assert.equal(data.readUInt32BE(16),180);
+  assert.equal(data.readUInt32BE(20),320);
+  console.log("Original-size 180x320 next start frame PNG verified");
   await page.locator("#check").click();
   await page.waitForFunction(()=>!document.querySelector("#check").disabled,{},{timeout:90000});
   console.log("Mismatch review:",await page.locator("#status").textContent());

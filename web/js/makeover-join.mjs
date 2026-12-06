@@ -15,7 +15,8 @@ function render(){
     const li=document.createElement("li");li.append(document.createTextNode(f.name+" ("+(f.size/1048576).toFixed(1)+" MB) "));
     for(const [label,action] of [["↑",()=>{if(i){[clips[i-1],clips[i]]=[clips[i],clips[i-1]];}}],["↓",()=>{if(i<clips.length-1){[clips[i],clips[i+1]]=[clips[i+1],clips[i]];}}],["हटाएँ",()=>clips.splice(i,1)]]){
       const b=document.createElement("button");b.textContent=label;b.type="button";b.onclick=()=>{action();invalidate();render();};li.append(b);
-    }list.append(li);
+    }
+    const frameButton=document.createElement("button");frameButton.type="button";frameButton.textContent="अगली क्लिप का Start Frame";frameButton.onclick=()=>saveEndFrame(f,i);li.append(frameButton);list.append(li);
   });
   $("summary").textContent=clips.length+"/5 क्लिप • "+(clips.reduce((s,f)=>s+f.size,0)/1048576).toFixed(1)+" MB";controls();
 }
@@ -56,6 +57,27 @@ async function inspect(f){
     await event(v,"seeked",()=>{v.currentTime=Math.max(0,d-.12);});const end=capture(v);
     return {start,end,d,w:v.videoWidth,h:v.videoHeight};
   }finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);}
+}
+async function saveEndFrame(file,index){
+  if(busy)return;
+  busy=true;controls();
+  const v=document.createElement("video"),url=URL.createObjectURL(file);
+  v.muted=true;v.playsInline=true;v.preload="auto";
+  try{
+    status.textContent="क्लिप का अंतिम फ्रेम पढ़ रहे हैं…";
+    await event(v,"loadeddata",()=>{v.src=url;});
+    if(!Number.isFinite(v.duration)||v.duration<.1||!v.videoWidth||!v.videoHeight)throw Error("वीडियो का आकार या अवधि अमान्य है");
+    await event(v,"seeked",()=>{v.currentTime=Math.max(0,v.duration-.025);});
+    const canvas=document.createElement("canvas");
+    canvas.width=v.videoWidth;canvas.height=v.videoHeight;
+    canvas.getContext("2d").drawImage(v,0,0);
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG नहीं बना")),"image/png"));
+    const pngUrl=URL.createObjectURL(blob),link=document.createElement("a");
+    link.href=pngUrl;link.download="Magic-Makeover-clip-"+(index+1)+"-end.png";document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(pngUrl),60000);
+    status.textContent="अंतिम फ्रेम तैयार • "+canvas.width+"×"+canvas.height+"। अगले Flow वीडियो के Start Frame में यह PNG चुनें।";
+  }catch(e){status.textContent=file.name+": "+e.message;}
+  finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);busy=false;controls();}
 }
 function showPair(a,b,i){
   const p=document.createElement("p"),r=compareFrames(a.end.data,b.start.data,SAMPLE_W,SAMPLE_H);
