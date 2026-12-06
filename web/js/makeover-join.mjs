@@ -1,9 +1,10 @@
-import {compareFrames,normalizationArgs,concatArgs} from "./makeover-join-core.mjs";
+import {compareFrames,normalizationArgs,concatArgs,validOutputDuration} from "./makeover-join-core.mjs";
 const $=id=>document.getElementById(id), MAX_BYTES=100*1024*1024, SAMPLE_W=96,SAMPLE_H=96;
+let expectedDuration=0;
 let clips=[],checked=false,warnings=false,busy=false,engine=null,outputUrl=null;
 const pairs=$("pairs"),status=$("status");
-function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$("preview").pause();$("preview").removeAttribute("src");$("preview").load();$("preview").hidden=true;$("download").hidden=true;}
-function invalidate(){checked=false;warnings=false;$("override").checked=false;$("overrideLabel").hidden=true;pairs.replaceChildren();clearOutput();}
+function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$("preview").pause();$("preview").removeAttribute("src");$("preview").load();$("preview").hidden=true;$("download").hidden=true;$("download").removeAttribute("href");$("progress").value=0;}
+function invalidate(){expectedDuration=0;checked=false;warnings=false;$("override").checked=false;$("overrideLabel").hidden=true;pairs.replaceChildren();clearOutput();}
 function controls(){
   $("files").disabled=busy;$("ratio").disabled=busy;$("music").disabled=busy;$("override").disabled=busy;
   $("check").disabled=busy||clips.length!==5;$("make").disabled=busy||!checked||(warnings&&!$("override").checked);$("cancel").hidden=!engine||!busy;
@@ -97,6 +98,11 @@ $("check").onclick=async()=>{
     for(let i=0;i<info.length-1;i++)warnings=showPair(info[i],info[i+1],i)||warnings;
     const portrait=$("ratio").value==="portrait";
     if(info.some(x=>Math.abs(x.w/x.h-(portrait?9/16:16/9))>.06)){warnings=true;const p=document.createElement("p");p.className="warning";p.textContent="चुने आकार से कुछ क्लिप का आकार अलग है; कमरे को काटने की जगह काली पट्टियाँ रहेंगी।";pairs.append(p);}
+    expectedDuration=info.reduce((s,x)=>s+x.d,0);
+    if(info.some(x=>Math.abs(x.d-8)>.15)){
+      warnings=true;const p=document.createElement("p");p.className="warning";
+      p.textContent="कुछ क्लिप 8 सेकंड की नहीं हैं। अंतिम वीडियो लगभग "+expectedDuration.toFixed(2)+" सेकंड की होगी, जरूरी नहीं कि 40 सेकंड की हो।";pairs.append(p);
+    }
     $("overrideLabel").hidden=!warnings;checked=true;
     status.textContent=info.reduce((s,x)=>s+x.d,0).toFixed(2)+" सेकंड • "+(warnings?"कट स्वयं जाँचें।":"चारों कट का प्रारंभिक परीक्षण पूरा।");
   }catch(e){status.textContent=e.message;}finally{busy=false;controls();}
@@ -127,7 +133,8 @@ $("make").onclick=async()=>{
     if(typeof result==="string"||result.length<1000)throw Error("खाली या अमान्य MP4");
     outputUrl=URL.createObjectURL(new Blob([result],{type:"video/mp4"}));
     const v=$("preview");await event(v,"loadedmetadata",()=>{v.src=outputUrl;v.load();});
-    if(!Number.isFinite(v.duration)||v.videoWidth!==w||v.videoHeight!==h)throw Error("आउटपुट की तकनीकी जाँच विफल");
+    if(v.videoWidth!==w||v.videoHeight!==h)throw Error("आउटपुट की तकनीकी जाँच विफल");
+    if(!validOutputDuration(v.duration,expectedDuration))throw Error("MP4 की अवधि गलत है: अपेक्षित "+expectedDuration.toFixed(2)+" सेकंड, मिली "+v.duration.toFixed(2)+" सेकंड। अधूरी वीडियो डाउनलोड नहीं होगी।");
     v.hidden=false;$("download").href=outputUrl;$("download").hidden=false;$("progress").value=1;
     status.textContent="MP4 तैयार • "+v.duration.toFixed(2)+" सेकंड • "+w+"×"+h+"। पहले पूरी वीडियो देखें, फिर डाउनलोड करें।";
   }catch(e){clearOutput();status.textContent=engine===null&&ff?"निर्माण रोका गया।":("वीडियो नहीं बनी: "+(e.message||String(e)));}
