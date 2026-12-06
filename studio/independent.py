@@ -2,6 +2,7 @@
 import argparse
 import json
 import hashlib
+import shutil
 import wave
 import os
 from pathlib import Path
@@ -446,7 +447,9 @@ def produce_daily(p, work, out, channel, topic):
         if not 20 <= total <= 171:
             raise ValueError(f"{key} voice duration out of bounds: {total:.1f} seconds")
         images = [media.image_file(str(work), line["image"]) for line in lines]
-        clips = [hum_clip(images[0], work, work / f"{key}-intro.mp4", 1080, 1920)]
+        info = p["panchang"]
+        cover = rashifal.draw_cover(Path(work) / "img" / "cover.jpg", info["label"], info["vaar"])   # owner's cover + date
+        clips = [hum_clip(cover, work, work / f"{key}-intro.mp4", 1080, 1920)]
         for i, (audio, duration) in enumerate(voices):
             clip = work / f"{key}-{i:03d}.mp4"
             make_scene(images[i], audio, duration, clip, 1080, 1920, "", "sanatan", i, images[i - 1] if i else None)
@@ -461,8 +464,8 @@ def produce_daily(p, work, out, channel, topic):
         reports[name] = dict(quality.verify_video(out / part["file"], 1080, 1920, total + 2 * HUM_SECONDS),
                              voice="pravachan", narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])
         texts.append(f"===== {part['file']} =====\n" + youtube_text(channel, dict(p, title=part["title"], short_title=part["title"]), ["short"], True, False, topic))
-    first = media.image_file(str(work), p["short"][0]["image"])
-    quality.make_thumbnail(first, first, out / "thumbnail.jpg", "rashifal")
+    cover = Path(work) / "img" / "cover.jpg"
+    shutil.copyfile(cover, out / "thumbnail.jpg")   # vertical, like the Short itself
     (out / "quality.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False), encoding="utf-8")
     (out / "youtube.txt").write_text("\n".join(texts), encoding="utf-8")
 

@@ -402,3 +402,23 @@ def draw_cards(work, p, key):
     info = p["panchang"]
     for i, scene in enumerate(p[key]):
         draw_card(scene, dest / (scene["image"][1:] + ".jpg"), info["label"], info["vaar"], seed=i + (0 if key == "short" else 50))
+
+COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
+
+def draw_cover(path, label, vaar):
+    """Opening frame (the 2 s ॐ) and thumbnail: the owner's cover picture, whole and uncropped, over a blurred
+    fill of itself, with the day's date in a strip below."""
+    from PIL import ImageOps, ImageEnhance
+    with Image.open(COVER) as src:
+        art = src.convert("RGB")
+    im = ImageOps.fit(art, (1080, 1920)).filter(ImageFilter.GaussianBlur(28))
+    im = ImageEnhance.Brightness(im).enhance(.45)
+    art = art.resize((1080, round(art.height * 1080 / art.width)), Image.LANCZOS)
+    top = 150
+    im.paste(art, (0, top))
+    d = ImageDraw.Draw(im, "RGBA")
+    y = top + art.height + 55
+    d.rounded_rectangle((110, y, 970, y + 130), 36, fill=(110, 14, 20, 235), outline=(255, 205, 110, 255), width=5)
+    _text(d, (540, y + 63), f"{label} — {vaar}", 56, "#ffe3a3", 2)
+    im.save(path, quality=93)
+    return path
