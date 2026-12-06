@@ -88,6 +88,8 @@ const Settings = (() => {
       </div>
     </div>`;
     const gm2 = $("#gomem2"); if (gm2) gm2.onclick = () => App.go("memory");
+    // Studio backup keys shared by all channels; each channel's own keys live on its own screen.
+    $("#view .wrap").insertBefore(ChannelKeys.card("", "साझा (backup, सब चैनल)"), $("#view .wrap").children[3] || null);
 
     $("#kopen").onclick = () => openLink("https://aistudio.google.com/apikey");
     $("#ksave").onclick = async () => {
