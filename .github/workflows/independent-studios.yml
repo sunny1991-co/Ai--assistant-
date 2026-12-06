@@ -80,12 +80,22 @@ jobs:
       - name: Create Hindi videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          SARVAM_API_KEY_MAKEOVER: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_ACCOUNT_ID_MAKEOVER: ${{ secrets.CF_ACCOUNT_ID_MAKEOVER }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
-        run: python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
+        run: |
+          CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
+          python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
       - uses: actions/cache/save@v4
         if: always() && steps.cachekey.outcome == 'success'
         with:

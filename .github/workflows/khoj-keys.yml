@@ -9,12 +9,32 @@ jobs:
   keys:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [COMMON, SANATAN, MAKEOVER, KHOJ]
+    name: keys ${{ matrix.channel }}
     steps:
       - uses: actions/checkout@v4
       - name: Check keys
         env:
+          CHANNEL_KEYS: ${{ matrix.channel }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_ACCOUNT_ID_MAKEOVER: ${{ secrets.CF_ACCOUNT_ID_MAKEOVER }}
+          CF_ACCOUNT_ID_KHOJ: ${{ secrets.CF_ACCOUNT_ID_KHOJ }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
+          CF_API_TOKEN_KHOJ: ${{ secrets.CF_API_TOKEN_KHOJ }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          SARVAM_API_KEY_MAKEOVER: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
+          SARVAM_API_KEY_KHOJ: ${{ secrets.SARVAM_API_KEY_KHOJ }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python studio/check_keys.py
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+        run: |
+          source studio/channel_keys.sh
+          python studio/check_keys.py
