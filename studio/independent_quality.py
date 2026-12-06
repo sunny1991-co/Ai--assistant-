@@ -61,7 +61,7 @@ def finish_audio(src, dst, channel):
         return finish_rashifal_audio(src, dst)
     return _finish_pad(src, dst, channel)
 
-RASHIFAL_BED, RASHIFAL_OM = 0.06, 0.035   # owner: ॐ and music only softly in the background, the voice must be clear
+RASHIFAL_BED, RASHIFAL_OM = 0.06, 0.062   # owner: ॐ about 15 dB under the voice, music softly behind, voice clear
 
 def finish_rashifal_audio(src, dst, hum=2.0, bed_level=None, om_level=None):
     """Rashifal: the voice is levelled first and stays in front. Behind it, very softly, the bansuri-veena +
