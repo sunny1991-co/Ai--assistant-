@@ -36,7 +36,27 @@ concurrency:
   group: independent-studio-${{ inputs.channel || 'sanatan' }}-${{ inputs.topic || 'daily' }}-${{ inputs.which || 'short' }}
   cancel-in-progress: false
 jobs:
+  already:
+    # The morning run skips a date whose Rashifal was already made in advance from the app's calendar.
+    if: inputs.topic == ''
+    runs-on: ubuntu-latest
+    outputs:
+      made: ${{ steps.look.outputs.made }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="sanatan: दैनिक राशिफल $(TZ=Asia/Kolkata date +%F)"
+          if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq '.[] | select(.draft | not) | .name' | grep -Fxq "$NAME"; then
+            echo "::notice::$NAME पहले से बना है (app से), इसलिए आज दोबारा नहीं बनाया।"
+            echo "made=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "made=false" >> "$GITHUB_OUTPUT"
+          fi
   video:
+    needs: already
+    if: ${{ !cancelled() && needs.already.outputs.made != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:

@@ -107,3 +107,68 @@ def make_upbeat(path, seconds, seed=11, bpm=104):
     mix = mix * fade / (np.abs(mix).max() or 1) * .5
     soundfile.write(str(path), mix.astype(np.float32), RATE)
     return path
+
+# ---------- Rashifal: a chanted ॐ and a temple bell, both synthesized here (no recording) ----------
+def _formants(freqs, peaks):
+    """Spectral envelope from (centre, bandwidth, gain) resonances."""
+    env = np.zeros_like(freqs, dtype=float)
+    for c, bw, g in peaks:
+        env += g / (1 + ((freqs - c) / (bw / 2)) ** 2)
+    return env
+
+def om(seconds=2.6, f0=118.0, seed=3):
+    """A deep, chanted 'ओ…म्': a voiced source shaped first by the vowel ओ, then by the closed-lip म hum.
+    A deep octave below gives the temple-chant body; a hall-like tail follows."""
+    rng = np.random.default_rng(seed)
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    o_vowel = ((450, 90, 1.0), (800, 110, .55), (2830, 200, .06))
+    m_hum = ((250, 70, 1.0), (1150, 300, .04), (2200, 400, .015))
+    blend = np.clip((t / seconds - .3) / .2, 0, 1)                 # ओ for the first third, then म्
+    env = np.minimum(1, t / .18) * np.clip((seconds - t) / .7, 0, 1)
+    out = np.zeros(n)
+    for detune, amp in ((1.0, 1.0), (.5, .45)):   # with a deep octave below (exact, so no beating)
+        f = f0 * detune * (1 + .004 * np.sin(2 * np.pi * 4.6 * t + rng.uniform(0, 6)))
+        ph = 2 * np.pi * np.cumsum(f) / RATE
+        for h in range(1, 81):
+            fh = f0 * detune * h
+            if fh > 5000 or h > 80:
+                break
+            a = ((1 - blend) * _formants(np.array([fh]), o_vowel)[0] + blend * _formants(np.array([fh]), m_hum)[0]) / h ** .6
+            out += amp * a * np.sin(h * ph)
+    out *= env
+    tail = np.exp(-np.arange(int(RATE * 1.6)) / (RATE * .45)) * rng.normal(0, 1, int(RATE * 1.6))
+    size = n + len(tail)
+    wet = np.fft.irfft(np.fft.rfft(out, size) * np.fft.rfft(tail, size), size)[:n + RATE]
+    wet /= np.abs(wet).max() or 1
+    mix = np.concatenate([out / (np.abs(out).max() or 1), np.zeros(RATE)]) + .3 * wet
+    return mix / (np.abs(mix).max() or 1)
+
+def bell(seconds=3.0, f=760.0):
+    """Temple ghanti: inharmonic partials with long, different decays."""
+    t = np.arange(int(RATE * seconds)) / RATE
+    x = sum(a * np.exp(-t / d) * np.sin(2 * np.pi * f * r * t) for r, a, d in
+            ((.5, .5, 1.6), (1, 1, 1.2), (2.0, .5, .7), (2.76, .35, .45), (5.4, .2, .25), (8.9, .1, .12)))
+    x *= np.minimum(1, t / .003)
+    return x / np.abs(x).max()
+
+def rashifal_bed(path, seconds, om_at=()):
+    """Bansuri-veena bed (as in Katha) + soft tanpura drone; ॐ chant and a bell at each time in om_at."""
+    import soundfile, tempfile, os
+    with tempfile.TemporaryDirectory() as tmp:
+        make(os.path.join(tmp, "b.wav"), seconds, seed=21)
+        bed, _ = soundfile.read(os.path.join(tmp, "b.wav"))
+    n = len(bed)
+    t = np.arange(n) / RATE
+    drone = sum(a * np.sin(2 * np.pi * f * t) * (.6 + .4 * np.sin(2 * np.pi * lfo * t))
+                for f, a, lfo in ((SA / 2, .5, .09), (SA * 3 / 4, .3, .13), (SA, .25, .07)))
+    bed = bed + .08 * drone / np.abs(drone).max()
+    chant = np.zeros(n)
+    for at in om_at:
+        i = int(at * RATE)
+        for sig, gain, lag in ((om(1.9), .9, .15), (bell(), .35, 0)):
+            j = i + int(lag * RATE)
+            if j < n:
+                chant[j:j + len(sig)] += gain * sig[:n - j]
+    soundfile.write(str(path), np.stack([bed, chant], 1).astype(np.float32), RATE)   # ch0 bed, ch1 ॐ + bell
+    return path

@@ -57,7 +57,27 @@ def finish_audio(src, dst, channel):
         return finish_katha_audio(src, dst)
     if channel == "makeover":
         return finish_makeover_audio(src, dst)
+    if channel == "rashifal":
+        return finish_rashifal_audio(src, dst)
     return _finish_pad(src, dst, channel)
+
+def finish_rashifal_audio(src, dst, hum=2.0):
+    """Rashifal (owner: "ॐ ki awaaz", "thoda dharmik"): a chanted ॐ with a temple bell in the hum-only
+    opening and closing seconds, a soft temple-hall echo on the voice, and the bansuri-veena + tanpura bed
+    that dips under the voice. Everything is synthesized here."""
+    import tempfile
+    import music_bed
+    duration = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(src)]))
+    with tempfile.TemporaryDirectory() as tmp:
+        bed = music_bed.rashifal_bed(Path(tmp) / "bed.wav", duration + 1, om_at=(0.05, max(0, duration - hum)))
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
+                        "-filter_complex","[0:a]aformat=channel_layouts=stereo,aecho=0.85:0.6:48|95:0.14|0.07,asplit[v][sc];"
+                        "[1:a]pan=stereo|c0=c0|c1=c0,volume=0.32[b];"
+                        "[1:a]pan=stereo|c0=c1|c1=c1,volume=0.75[om];"
+                        "[b][sc]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=900[bd];"
+                        "[v][bd][om]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=10[a]",
+                        "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
+                        "-movflags","+faststart",str(dst)],check=True)
 
 def finish_makeover_audio(src, dst):
     """Makeover: original upbeat groove (soft beat + pluck) that dips under the voice and rises in the gaps and the reveal."""

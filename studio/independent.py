@@ -286,7 +286,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v6-pravachan"  # two Shorts, real panchang, pravachan voice: never reuse older plans
+        key[0] = "rashifal-v8-ek-short-saurmandal"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -436,7 +436,7 @@ def fit_short(voices, work, key, limit=171.0):
     return fitted, tempo
 
 def produce_daily(p, work, out, channel, topic):
-    """Daily Rashifal: two Shorts (मेष–कन्या, तुला–मीन + जन्मदिन), pravachan voice, ॐ hum, no captions."""
+    """Daily Rashifal: one Short with all twelve signs + जन्मदिन, pravachan voice, ॐ hum, no captions."""
     reports, texts = {}, []
     for part in p["parts"]:
         key, lines = part["key"], p[part["key"]]
@@ -456,7 +456,7 @@ def produce_daily(p, work, out, channel, topic):
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{key}-raw.mp4")
         quality.verify_narration(work / f"{key}-raw.mp4")
-        quality.finish_audio(work / f"{key}-raw.mp4", out / part["file"], channel)
+        quality.finish_audio(work / f"{key}-raw.mp4", out / part["file"], "rashifal")   # ॐ + bell + bhakti bed
         name = part["file"].removesuffix(".mp4")
         reports[name] = dict(quality.verify_video(out / part["file"], 1080, 1920, total + 2 * HUM_SECONDS),
                              voice="pravachan", narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])

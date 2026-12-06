@@ -71,32 +71,47 @@ const IndependentStudio = (() => {
   const el=(tag,text,cls) => {const e=document.createElement(tag); if(text)e.textContent=text; if(cls)e.className=cls; return e;};
   function button(text,fn){const b=el("button",text,"btn"); b.type="button"; b.onclick=fn; return b;}
   function safeAsset(url){try{const u=new URL(url);return u.protocol==="https:" && u.hostname==="github.com" && u.pathname.toLowerCase().startsWith("/"+REPOSITORY.toLowerCase()+"/releases/download/");}catch(e){return false;}}
-  // 🔮 One tap for today's Rashifal (two Shorts). It also runs by itself every morning at 5:47 IST.
+  // 🔮 Rashifal for a chosen date (default today): one Short with all twelve signs. It also runs by itself every
+  // morning at 5:47 IST, and skips a date that was already made in advance from here.
   function todayIST(){
     const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const part=t=>d.find(x=>x.type===t).value;
     return [part("year"),part("month"),part("day")].join("-");
   }
+  function addDays(iso,n){const d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+  function hindiDate(iso){
+    const m=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+    const [y,mo,d]=iso.split("-").map(Number);
+    const t=todayIST(), word=iso===t?"आज":iso===addDays(t,1)?"कल":iso===addDays(t,-1)?"बीते कल":"";
+    return d+" "+m[mo-1]+" "+y+(word?" ("+word+")":"");
+  }
   function rashifalCard(){
     const card=el("div","","card"), info=el("div","","small");
-    card.append(el("h3","🔮 आज का राशिफल"),el("p","रोज़ सुबह 5:47 बजे (भारतीय समय) 12 राशियों के 2 Shorts अपने आप बनते हैं। ज़रूरत हो तो यहाँ से खुद भी बना सकते हैं।","muted small"));
-    const topic=()=>"दैनिक राशिफल "+todayIST();
-    const make=button("🔮 आज का राशिफल बनाओ",async()=>{
+    card.append(el("h3","🔮 राशिफल"),el("p","रोज़ सुबह 5:47 बजे (भारतीय समय) सभी 12 राशियों का एक Short अपने आप बनता है। नीचे तारीख चुनकर किसी भी दिन (जैसे कल) का राशिफल पहले से बना सकते हैं।","muted small"));
+    const day=el("input");day.type="date";day.value=todayIST();day.min=addDays(todayIST(),-1);day.max=addDays(todayIST(),30);
+    const dl=el("label","📅 किस तारीख का राशिफल","field");dl.append(day);
+    const chosen=()=>{const v=day.value; return /^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=day.min&&v<=day.max?v:"";};
+    const topic=()=>"दैनिक राशिफल "+chosen();
+    const make=button("🔮 राशिफल बनाओ",async()=>{
       if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+      if(!chosen()){info.textContent="बीते कल से 30 दिन आगे तक की कोई तारीख चुनें।";return;}
       make.disabled=true;
       try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel:"sanatan",topic:topic(),which:"short",category:""}});
-        info.textContent="अनुरोध स्वीकार हुआ। लगभग 15–25 मिनट में दोनों Shorts तैयार होंगे; फिर ↻ दबाएँ।";
+        info.textContent="अनुरोध स्वीकार हुआ। लगभग 15–25 मिनट में "+hindiDate(chosen())+" का Short तैयार होगा; फिर ↻ दबाएँ।";
       }catch(e){problem(info,e);}finally{make.disabled=false;}
     });
     make.classList.add("primary");
     const check=async()=>{
+      if(!chosen()){info.textContent="बीते कल से 30 दिन आगे तक की कोई तारीख चुनें।";return;}
+      const when=hindiDate(chosen()), want=topic();
       info.textContent="जाँच रहे हैं…";
       try{
-        const releases=await request("/releases?per_page=30");
-        const today=(Array.isArray(releases)?releases:[]).find(r=>!r.draft&&r.name==="sanatan: "+topic());
-        if(today){
-          info.replaceChildren(el("p","✅ आज का राशिफल तैयार है:","small"));
-          for(const a of (today.assets||[]).filter(a=>a.name.endsWith(".mp4")&&safeAsset(a.browser_download_url))){
+        const releases=await request("/releases?per_page=50");
+        const found=(Array.isArray(releases)?releases:[]).find(r=>!r.draft&&r.name==="sanatan: "+want);
+        if(want!==topic()) return;          // the date changed while we were checking
+        if(found){
+          info.replaceChildren(el("p","✅ "+when+" का राशिफल तैयार है:","small"));
+          for(const a of (found.assets||[]).filter(a=>a.name.endsWith(".mp4")&&safeAsset(a.browser_download_url))){
             const row=el("div","","row");
             row.append(button("▶ "+a.name,()=>{const v=el("video");v.controls=true;v.playsInline=true;v.style.width="100%";v.src=a.browser_download_url;const old=info.querySelector("video");if(old)old.remove();info.append(v);}),
                        button("⬇ डाउनलोड",()=>openLink(a.browser_download_url)));
@@ -105,11 +120,13 @@ const IndependentStudio = (() => {
           return;
         }
         const runs=await request("/actions/workflows/independent-studios.yml/runs?per_page=20");
-        const busy=(runs.workflow_runs||[]).some(x=>String(x.display_title||"").startsWith("sanatan · दैनिक राशिफल")&&x.status!=="completed");
-        info.textContent=busy?"⏳ आज का राशिफल अभी बन रहा है।":"आज का राशिफल अभी नहीं बना। ऊपर का बटन दबाएँ या सुबह 5:47 का इंतज़ार करें।";
+        const busy=(runs.workflow_runs||[]).some(x=>{const t=String(x.display_title||"");return x.status!=="completed"&&(t.startsWith("sanatan · "+want)||(chosen()===todayIST()&&t==="sanatan · दैनिक राशिफल"));});
+        if(want!==topic()) return;
+        info.textContent=busy?"⏳ "+when+" का राशिफल अभी बन रहा है।":when+" का राशिफल अभी नहीं बना। ऊपर का बटन दबाएँ"+(chosen()===todayIST()?" या सुबह 5:47 का इंतज़ार करें।":"।");
       }catch(e){problem(info,e);}
     };
-    card.append(make," ",button("↻ स्थिति",check),info);
+    day.onchange=()=>{info.textContent="";if(token())check();};
+    card.append(dl,make," ",button("↻ स्थिति",check),info);
     if(token())check();
     return card;
   }
