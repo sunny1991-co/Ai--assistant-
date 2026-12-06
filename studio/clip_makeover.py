@@ -92,7 +92,7 @@ def make(clips, topic, out, work, script=None):
                   for k, f in enumerate((.15, .5, .9))]
         script = ask_gemini(topic, frames, seconds)
     script = check(script, len(clips))
-    lines = [{"text": l["text"]} for l in script["lines"]]
+    lines = [{"text": l["text"], "mood": "wow" if i == len(script["lines"]) - 1 else "happy"} for i, l in enumerate(script["lines"])]
     voices = makeover_voice.make_voices(str(work / "voice"), lines)
     first, last = frame(clips[0], 0.1, work / "first.jpg"), frame(clips[-1], max(0, seconds[-1] - 0.2), work / "last.jpg")
     parts = [I.hum_clip(last, work, work / "flash.mp4", W, H, "makeover")]          # 2 s glimpse of the finished room
