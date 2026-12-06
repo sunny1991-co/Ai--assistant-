@@ -90,25 +90,23 @@ def build(work, p, fmt, lines, style, providers, log=print):
     after = Path(media.image_file(str(work), after_prompt))
     if not after.exists():
         providers.make_images(work, [{"image": after_prompt}], style)
-    before = img / "mk-before-source.jpg"
+    # The source of the before picture is in its file name, so a cached fallback is never blended as one room.
+    before, same_room = img / "mk-before-i2i.jpg", True
     if not before.exists():
         try:
             _img2img(after, "photorealistic photo, " + BEFORE_LOOK + ", " + p["continuity"], before)
             log("Before picture made from the same room (img2img).")
         except Exception as exc:   # model unavailable: stay honest, a separate picture of the old room
-            log(f"img2img unavailable ({type(exc).__name__}); separate before picture.")
+            log(f"img2img unavailable ({exc}); separate before picture.")
             prompt = p["continuity"] + ". " + BEFORE_LOOK + ". Wide-angle lens from the far corner, camera pulled far back"
             providers.make_images(work, [{"image": prompt}], style)
-            before.write_bytes(Path(media.image_file(str(work), prompt)).read_bytes())
-            p["stage_fallback"] = True
+            before, same_room = Path(media.image_file(str(work), prompt)), False
     out = []
     for line in lines:
         stage = line["stage"]
-        if p.get("stage_fallback") and stage not in ("before", "after"):
+        if not same_room and stage not in ("before", "after"):
             stage = "before"           # never blend two different rooms
-        dst = img / f"mk-{stage}.jpg"
-        if not dst.exists():
-            compose(before, after, stage, dst)
+        compose(before, after, stage, img / f"mk-{stage}.jpg")   # always rebuilt: cheap and never stale
         out.append(dict(line, image="@mk-" + stage))
     return out
 
