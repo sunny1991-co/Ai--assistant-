@@ -5,6 +5,7 @@ import base64
 import json
 import os
 from pathlib import Path
+import urllib.error
 import urllib.request
 
 STAGES = ("before", "walls", "floor", "furniture", "after")
@@ -45,17 +46,24 @@ def _img2img(source, prompt, dst):
         raise RuntimeError("Cloudflare keys missing")
     from PIL import Image
     import io
-    with Image.open(source) as im:
-        buf = io.BytesIO()
-        im.convert("RGB").resize((768, 768), Image.LANCZOS).save(buf, "PNG")
-    body = {"prompt": prompt, "image": list(buf.getvalue()), "strength": 0.62, "num_steps": 20, "guidance": 7.5,
-            "width": 768, "height": 768,
-            "negative_prompt": "different room, new windows, moved door, people, text, watermark, cartoon"}
-    req = urllib.request.Request(
-        f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img",
-        json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + tok})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data, kind = r.read(), r.headers.get("Content-Type", "")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img"
+    last = None
+    for size, extra in ((768, {"width": 768, "height": 768}), (512, {})):   # second try: the model's plain defaults
+        with Image.open(source) as im:
+            buf = io.BytesIO()
+            im.convert("RGB").resize((size, size), Image.LANCZOS).save(buf, "PNG")
+        body = {"prompt": prompt, "image": list(buf.getvalue()), "strength": 0.62, "num_steps": 20, "guidance": 7.5,
+                "negative_prompt": "different room, new windows, moved door, people, text, watermark, cartoon", **extra}
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + tok})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data, kind = r.read(), r.headers.get("Content-Type", "")
+            break
+        except urllib.error.HTTPError as e:
+            last = RuntimeError(f"img2img HTTP {e.code}: " + e.read()[:200].decode("utf-8", "replace"))
+            print(last, flush=True)
+    else:
+        raise last
     if "json" in kind:                                    # some models wrap the picture in JSON
         data = base64.b64decode(json.loads(data)["result"]["image"])
     with Image.open(io.BytesIO(data)) as im:

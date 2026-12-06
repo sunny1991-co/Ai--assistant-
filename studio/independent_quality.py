@@ -139,7 +139,7 @@ def make_thumbnail(before, after, out, channel):
             canvas=ImageOps.pad(im.convert("RGB"),(1280,720),color="#101820")
     canvas.save(out,quality=94)
 
-def verify_narration(path):
+def verify_narration(path, max_silence=5):
     # Test unmixed voice, so background music cannot disguise silent narration.
     result = subprocess.run(["ffmpeg","-hide_banner","-nostats","-i",str(path),"-map","0:a:0",
                              "-af","volumedetect,silencedetect=noise=-45dB:d=3",
@@ -149,5 +149,5 @@ def verify_narration(path):
     if not peak or not mean or float(peak.group(1)) < -30 or float(mean.group(1)) < -42:
         raise ValueError("Narration missing or too quiet")
     for silence in re.findall(r"silence_duration:\s*(\d+(?:\.\d+)?)",result.stderr):
-        if float(silence) > 5:
+        if float(silence) > max_silence:
             raise ValueError("Unexpected silent narration interval")

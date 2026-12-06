@@ -581,7 +581,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         manifest = work / f"{fmt}.txt"
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{fmt}-raw.mp4")
-        quality.verify_narration(work / f"{fmt}-raw.mp4")
+        quality.verify_narration(work / f"{fmt}-raw.mp4", 5 + (makeover_stages.REVEAL_SECONDS if staged else 0))
         quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", "katha" if series_spec else channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + extra)
         if channel == "makeover":
