@@ -47,3 +47,49 @@ jobs:
           node web/tests/khoji-discovery.test.cjs
           node --check web/js/makeover-join.mjs
           node web/tests/makeover-join.test.mjs
+
+  makeover-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          bash web/build-makeover-engine.sh
+          npm install --no-audit --no-fund --ignore-scripts --no-save --prefix web/tests @playwright/test@1.51.1
+          web/tests/node_modules/.bin/playwright install --with-deps chromium
+      - name: Generate five synthetic eight-second MP4 fixtures
+        run: |
+          mkdir -p /tmp/makeover-test
+          ffmpeg -v error -y -f lavfi -i color=c=tan:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/makeover-test/clip-1.mp4
+          for n in 2 3 4 5; do cp /tmp/makeover-test/clip-1.mp4 /tmp/makeover-test/clip-$n.mp4; done
+          ffmpeg -v error -y -f lavfi -i color=c=blue:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/makeover-test/mismatch.mp4
+          ffmpeg -v error -y -f lavfi -i sine=frequency=440:duration=3 -c:a aac /tmp/makeover-test/music.m4a
+      - name: Browser MP4 import, seam warnings, actual render and download
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory web >/tmp/makeover-http.log 2>&1 &
+          node web/tests/makeover-browser.test.mjs
+          ffprobe -v error -show_streams -show_format -of json /tmp/makeover-test/final.mp4 > /tmp/makeover-test/ffprobe.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/makeover-test/ffprobe.json'))
+          v=next(s for s in p['streams'] if s['codec_type']=='video')
+          a=next(s for s in p['streams'] if s['codec_type']=='audio')
+          assert v['codec_name']=='h264' and (v['width'],v['height'])==(720,1280),v
+          assert a['codec_name']=='aac',a
+          assert abs(float(p['format']['duration'])-40)<0.15,p['format']['duration']
+          print('40-second synthetic fixture MP4 verified')
+          PY
+          ffmpeg -v error -xerror -i /tmp/makeover-test/final.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: synthetic-makeover-40-second-acceptance
+          path: |
+            /tmp/makeover-test/final.mp4
+            /tmp/makeover-test/ffprobe.json
