@@ -30,6 +30,10 @@ on:
         type: choice
         options: [both, short]
         default: both
+      reference_room:
+        description: Experimental fixed-camera reference edits (makeover short only; uses configured Cloudflare quota)
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -41,6 +45,7 @@ jobs:
     timeout-minutes: 120
     env:
       LIFESTYLE_CATEGORY: ${{ inputs.category }}
+      MAKEOVER_REFERENCE_SHORT: ${{ inputs.reference_room && '1' || '0' }}
       INDEPENDENT_LOCAL_VOICE: "1"
       OMP_NUM_THREADS: "2"
       CHANNEL: ${{ inputs.channel || 'sanatan' }}

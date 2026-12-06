@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'studio/independent.py'
+      - 'studio/room_reference.py'
+      - 'studio/test_room_reference.py'
       - 'studio/independent_quality.py'
       - 'studio/independent_room.py'
       - 'studio/independent_voice.py'
@@ -36,6 +38,7 @@ jobs:
           pip install pillow numpy soundfile pyswisseph fonttools
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
+      - run: python studio/test_room_reference.py
       - run: |
           node --check web/js/independent-studio.js
           node --check web/js/keys.js

@@ -18,6 +18,7 @@ import independent_quality as quality
 import independent_voice
 import independent_room as room
 from independent_providers import ImageProviders
+import room_reference
 
 BRANDS = {
     "makeover": ("नया रूप", "Photorealistic Indian renovation photograph, natural daylight, believable materials, no text, ",
@@ -75,6 +76,8 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                   "Use everyday friendly Indian Hindi, no fabricated prices or product claims. " + prompt)
     elif channel == "makeover":
         prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use the same wide camera position, preserve unchanged furniture and geometry. Use short conversational Indian Hindi sentences."
+    if channel == "makeover" and not subject and os.getenv("MAKEOVER_REFERENCE_SHORT") == "1":
+        prompt += "\nCreate exactly six short scenes in chronological order: old room, remove clutter, repair or repaint, replace one furniture item, replace lighting or curtains, finished reveal. Each image prompt states the complete accumulated room state and only the new change for this step. Keep all walls, ceiling, floor boundaries, door and window positions unchanged. Portrait 9:16 wide lens from doorway, entire room in frame. Do not add text to images."
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
     if series_spec:
@@ -194,10 +197,12 @@ def pan_filter(width, height, frames, fps, index, start_only=False, hold=0.0):
     return (f"{crop},zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={width}x{height}:fps={fps},"
             f"setsar=1,format=yuv420p")
 
-def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False):
+def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False, fixed_room=False):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 15 if channel == "chapter" else 25
     frames = max(1, round(duration * fps))
+    if channel == "makeover" and fixed_room:
+        return room_reference.render_scene(image, audio, duration, dst, width, height, previous, run)
     if channel == "makeover":
         return make_pan_scene(image, audio, duration, dst, width, height, text, index, previous, last, fps, frames)
     fixed = channel == "rashifal"
@@ -276,6 +281,8 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 
 def cache_identity(channel, topic, which):
     key = ["independent-v7-renovate-pan" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    if channel == "makeover" and os.getenv("MAKEOVER_REFERENCE_SHORT") == "1":
+        key.append("reference-room-v1")
     if topic.strip().startswith(rashifal.PREFIX):
         key[0] = "rashifal-v6-pravachan"  # two Shorts, real panchang, pravachan voice: never reuse older plans
     if lifestyle_subject(channel, topic):
@@ -468,7 +475,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     if daily and which != "short":
         raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
     subject = lifestyle_subject(channel, topic)
-    preview = preview_editions.edition(channel, topic, which)
+    fixed_room = channel == "makeover" and not subject and which == "short" and os.getenv("MAKEOVER_REFERENCE_SHORT") == "1"
+    preview = None if fixed_room else preview_editions.edition(channel, topic, which)
     p = preview or curated_ram_opening(series_spec) or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which, series_spec)))
     repair_media(work)
     reports = {}
@@ -496,6 +504,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         if preview:
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
+        elif fixed_room:
+            room_reference.make_images(work, lines, style)
         elif not series_spec:
             providers.make_images(work, lines, style)
         profile = "katha" if series_spec else channel
@@ -553,7 +563,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             clip = work / f"{fmt}-{i:03d}.mp4"
             current = media.image_file(str(work), line["image"])
             # Makeover uses the original photograph directly; fixed contain/pad in make_scene preserves every edge.
-            make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous, last=i == len(lines) - 1)
+            make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous, last=i == len(lines) - 1, fixed_room=fixed_room)
             previous = current
             clips.append(clip)
         if hum:
@@ -566,7 +576,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + (2 * HUM_SECONDS if hum else 0))
         if channel == "makeover":
             import makeover_voice
-            reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="full_bleed_pan", floor_plan=False, transitions="soft_dissolve")
+            reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="fixed_uncropped" if fixed_room else "full_bleed_pan", floor_plan=False, transitions="soft_dissolve", visual_mode="reference_image_sequence_not_motion_video" if fixed_room else "independent_stills", visual_review_required=True)
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
         if series_spec and fmt == "long":
