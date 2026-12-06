@@ -1,5 +1,5 @@
 """Room makeover from ONE room: the finished room is generated once, the worn "before" is made from that same
-picture (image-to-image), and every step in between reveals the new room area by area. Windows, doors and the
+picture with a Cloudflare picture-editing model when the account allows one, and every step in between reveals the new room area by area. Windows, doors and the
 camera therefore never move between scenes. Ends with a before→after wipe and a labelled split screen."""
 import base64
 import json
@@ -11,9 +11,85 @@ import urllib.request
 STAGES = ("before", "walls", "floor", "furniture", "after")
 REVEAL_SECONDS = 4.0          # 2.4 s wipe + 1.6 s split screen
 WIPE = 2.4
-BEFORE_LOOK = ("the same room before renovation, exactly the same walls, windows, doors, ceiling and camera position, "
-               "badly worn and neglected: peeling damp-stained paint, cracked dull floor tiles, old broken furniture, "
-               "faded torn curtains, clutter and boxes, dusty bare tube light, dim gloomy light")
+BEFORE_LOOK = ("Photo of a neglected old Indian living room, badly worn and dirty: damp stains and peeling paint, cracked dirty "
+               "floor tiles, broken sagging old sofa, torn faded curtains, cardboard boxes and clutter on the floor, cobwebs, "
+               "dusty bare tube light, dim gloomy light. No modern furniture, no decor, no plants")
+EDIT_PROMPT = ("Turn this exact room into its old neglected state before renovation. Keep exactly the same walls, windows, doors, "
+               "ceiling shape and camera position. " + BEFORE_LOOK)
+FINISH = ("sofa", "rug", "carpet", "curtain", "plant", "decor", "led", "cove", "lamp", "furniture", "table", "shelf", "tv",
+          "paint", "colour", "color", "wallpaper", "modern", "luxury", "cozy", "cosy", "warm", "beige", "cream", "wood", "marble")
+GEOMETRY = ("window", "door", "ceiling", "camera", "corner", "wall", "arch", "lens", "view", "rectangular", "square", "room")
+ROOM_VIEW = "Wide-angle lens from the far corner, camera pulled far back, the complete room floor to ceiling and wall to wall"
+
+def geometry(continuity):
+    """Only the fixed parts of the room (windows, doors, ceiling, camera) from the continuity anchor, no finishes."""
+    import re
+    keep = [c.strip() for c in re.split(r"[.;,]", continuity or "")
+            if any(w in c.lower() for w in GEOMETRY) and not any(w in c.lower() for w in FINISH)]
+    return ", ".join(x for x in keep if x)
+
+def _cf(model, *, json_body=None, form=None, timeout=180):
+    acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
+    if not (acc and tok):
+        raise RuntimeError("Cloudflare keys missing")
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/{model}"
+    if form is not None:
+        boundary = "----naya-roop-" + os.urandom(8).hex()
+        parts = []
+        for name, value in form.items():
+            if isinstance(value, bytes):
+                parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"; filename="{name}.png"\r\n'
+                             "Content-Type: image/png\r\n\r\n".encode() + value + b"\r\n")
+            else:
+                parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode())
+        body, kind = b"".join(parts) + f"--{boundary}--\r\n".encode(), "multipart/form-data; boundary=" + boundary
+    else:
+        body, kind = json.dumps(json_body).encode(), "application/json"
+    req = urllib.request.Request(url, body, {"Content-Type": kind, "Authorization": "Bearer " + tok})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data, kind = r.read(), r.headers.get("Content-Type", "")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{model} HTTP {e.code}: " + e.read()[:200].decode("utf-8", "replace")) from None
+    if "json" in kind:                                    # most models wrap the picture in JSON
+        data = base64.b64decode(json.loads(data)["result"]["image"])
+    return data
+
+def _save(data, dst):
+    from PIL import Image
+    import io
+    with Image.open(io.BytesIO(data)) as im:
+        im.convert("RGB").save(dst, quality=93)
+    return dst
+
+def flux(prompt, seed, dst):
+    """FLUX.1 schnell with a fixed seed, so two prompts that share the room description come out alike."""
+    return _save(_cf("black-forest-labs/flux-1-schnell", json_body={"prompt": prompt[:2000], "steps": 8, "seed": seed}), dst)
+
+def _png(source, size):
+    from PIL import Image
+    import io
+    with Image.open(source) as im:
+        buf = io.BytesIO()
+        im.convert("RGB").resize((size, size), Image.LANCZOS).save(buf, "PNG")
+    return buf.getvalue()
+
+def edit_from_after(source, dst, log=print):
+    """The same room, made old. Tries Cloudflare's picture-editing models in turn; raises if none is allowed."""
+    tries = [("black-forest-labs/flux-2-dev", dict(form={"prompt": EDIT_PROMPT, "input_image_0": _png(source, 1024), "steps": "20"})),
+             ("black-forest-labs/flux-2-klein-4b", dict(form={"prompt": EDIT_PROMPT, "input_image_0": _png(source, 1024)})),
+             ("runwayml/stable-diffusion-v1-5-img2img", dict(json_body={"prompt": "photorealistic photo, " + EDIT_PROMPT,
+              "image": list(_png(source, 512)), "strength": 0.62, "num_steps": 20, "guidance": 7.5,
+              "negative_prompt": "different room, new windows, moved door, people, text, watermark, cartoon"}))]
+    errors = []
+    for model, kw in tries:
+        try:
+            _save(_cf(model, **kw), dst)
+            log(f"Before picture made from the same room with {model}.")
+            return model
+        except Exception as exc:
+            errors.append(str(exc)); log(f"Picture editing not available: {exc}")
+    raise RuntimeError("; ".join(errors))
 
 def stage_mask(width, height, stage):
     """Soft-edged mask (L): 255 where the new room already shows. walls/ceiling first, then floor, then furniture."""
@@ -39,37 +115,6 @@ def compose(before, after, stage, dst):
         Image.composite(a, b, stage_mask(a.width, a.height, stage)).save(dst, quality=93)
     return dst
 
-def _img2img(source, prompt, dst):
-    """Cloudflare Workers AI Stable Diffusion img2img: keeps the room's geometry, changes its condition."""
-    acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
-    if not (acc and tok):
-        raise RuntimeError("Cloudflare keys missing")
-    from PIL import Image
-    import io
-    url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/runwayml/stable-diffusion-v1-5-img2img"
-    last = None
-    for size, extra in ((768, {"width": 768, "height": 768}), (512, {})):   # second try: the model's plain defaults
-        with Image.open(source) as im:
-            buf = io.BytesIO()
-            im.convert("RGB").resize((size, size), Image.LANCZOS).save(buf, "PNG")
-        body = {"prompt": prompt, "image": list(buf.getvalue()), "strength": 0.62, "num_steps": 20, "guidance": 7.5,
-                "negative_prompt": "different room, new windows, moved door, people, text, watermark, cartoon", **extra}
-        req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + tok})
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                data, kind = r.read(), r.headers.get("Content-Type", "")
-            break
-        except urllib.error.HTTPError as e:
-            last = RuntimeError(f"img2img HTTP {e.code}: " + e.read()[:200].decode("utf-8", "replace"))
-            print(last, flush=True)
-    else:
-        raise last
-    if "json" in kind:                                    # some models wrap the picture in JSON
-        data = base64.b64decode(json.loads(data)["result"]["image"])
-    with Image.open(io.BytesIO(data)) as im:
-        im.convert("RGB").save(dst, quality=93)
-    return dst
-
 def valid(p, fmt):
     lines = p.get(fmt) or []
     stages = [l.get("stage") for l in lines]
@@ -79,28 +124,28 @@ def valid(p, fmt):
 
 def build(work, p, fmt, lines, style, providers, log=print):
     """Returns scene lines whose images are the staged pictures of one room, or None to use the old path."""
-    import media
     if not valid(p, fmt):
         log("Makeover stages missing in the plan; using one picture per scene.")
         return None
     img = Path(work) / "img"
     img.mkdir(parents=True, exist_ok=True)
-    after_prompt = p["continuity"] + ". " + p["after_image"] + (". Wide-angle lens from the far corner, camera pulled far back, "
-                   "the complete room floor to ceiling and wall to wall, bright warm finished interior")
-    after = Path(media.image_file(str(work), after_prompt))
+    import zlib
+    seed = zlib.crc32((p.get("title", "") + p["after_image"]).encode()) % 1_000_000
+    room_shape = geometry(p["continuity"])
+    after = img / "mk-after-source.jpg"
     if not after.exists():
-        providers.make_images(work, [{"image": after_prompt}], style)
+        flux(style + p["after_image"] + ". " + room_shape + ". " + ROOM_VIEW + ", bright warm finished interior", seed, after)
     # The source of the before picture is in its file name, so a cached fallback is never blended as one room.
-    before, same_room = img / "mk-before-i2i.jpg", True
-    if not before.exists():
+    edited, seeded = img / "mk-before-edit.jpg", img / "mk-before-seed.jpg"
+    before, same_room = edited, True
+    if not edited.exists():
         try:
-            _img2img(after, "photorealistic photo, " + BEFORE_LOOK + ", " + p["continuity"], before)
-            log("Before picture made from the same room (img2img).")
-        except Exception as exc:   # model unavailable: stay honest, a separate picture of the old room
-            log(f"img2img unavailable ({exc}); separate before picture.")
-            prompt = p["continuity"] + ". " + BEFORE_LOOK + ". Wide-angle lens from the far corner, camera pulled far back"
-            providers.make_images(work, [{"image": prompt}], style)
-            before, same_room = Path(media.image_file(str(work), prompt)), False
+            edit_from_after(after, edited, log)
+        except Exception:   # no editing model allowed: same seed and room description, but honestly not the same room
+            log("No picture-editing model allowed on this Cloudflare account; separate before picture with the same seed.")
+            if not seeded.exists():
+                flux(BEFORE_LOOK + ". " + room_shape + ". " + ROOM_VIEW, seed, seeded)
+            before, same_room = seeded, False
     out = []
     for line in lines:
         stage = line["stage"]

@@ -503,5 +503,41 @@ class MakeoverStagesTest(unittest.TestCase):
             data,rate=__import__("soundfile").read(str(d/"up.wav"))
             self.assertAlmostEqual(len(data)/rate,6,delta=.01); self.assertGreater(np.sqrt((data**2).mean()),.02)
 
+class MakeoverEditTest(unittest.TestCase):
+    def test_geometry_keeps_room_shape_only(self):
+        import makeover_stages as ms
+        g=ms.geometry("Rectangular living room, two tall windows on the left wall, wooden door on the right, cream sofa, "
+                      "camera from the far corner; warm LED cove lighting")
+        self.assertIn("two tall windows",g); self.assertIn("camera from the far corner",g)
+        self.assertNotIn("sofa",g); self.assertNotIn("LED",g)
+
+    def test_edit_tries_models_in_turn_and_decodes_json(self):
+        import base64
+        import io
+        import tempfile
+        from unittest import mock
+        from PIL import Image
+        import makeover_stages as ms
+        buf=io.BytesIO(); Image.new("RGB",(8,8),(1,2,3)).save(buf,"PNG")
+        sent=[]
+        class Reply:
+            headers={"Content-Type":"application/json"}
+            def __init__(self,data): self.data=data
+            def read(self): return self.data
+            def __enter__(self): return self
+            def __exit__(self,*a): return False
+        def fake(req,timeout=0):
+            sent.append((req.full_url,req.headers.get("Content-type",""),req.data))
+            if "flux-2-dev" in req.full_url:
+                raise ms.urllib.error.HTTPError(req.full_url,403,"no",{},io.BytesIO(b'{"code":5018}'))
+            return Reply(json.dumps({"result":{"image":base64.b64encode(buf.getvalue()).decode()}}).encode())
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,{"CF_ACCOUNT_ID":"a","CF_API_TOKEN":"t"}), \
+             mock.patch.object(ms.urllib.request,"urlopen",fake):
+            src=Path(d)/"after.jpg"; Image.new("RGB",(32,32)).save(src)
+            self.assertEqual(ms.edit_from_after(src,Path(d)/"before.jpg",log=lambda *_:None),"black-forest-labs/flux-2-klein-4b")
+            self.assertEqual(Image.open(Path(d)/"before.jpg").size,(8,8))
+        self.assertTrue(sent[1][1].startswith("multipart/form-data; boundary="))
+        self.assertIn(b'name="input_image_0"',sent[1][2]); self.assertIn(b"same walls, windows",sent[1][2])
+
 if __name__=="__main__":
     unittest.main()
