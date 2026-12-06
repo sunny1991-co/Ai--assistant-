@@ -75,10 +75,12 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                   "Camera always pulled back several metres, three-quarter view, entire subject with space around it, never a frontal close-up. "
                   "Use everyday friendly Indian Hindi, no fabricated prices or product claims. " + prompt)
     elif channel == "makeover":
-        prompt += ("\nROOM MAKEOVER FROM ONE ROOM: also return top-level after_image (English, max 600 characters): the finished, dramatically renovated room "
-                   "seen from the far corner with a wide-angle lens, describing new wall colour, false-ceiling lighting, flooring, furniture, curtains, storage, decor and plants. "
-                   "Give every scene a field stage, one of before, walls, floor, furniture, after, in this order (repeats allowed): the first scene is before "
-                   "(describe how old, damaged and cluttered the room is), then walls and ceiling, then floor, then furniture, and the last scene is after (the big reveal). "
+        prompt += ("\nROOM MAKEOVER, ONE THING AT A TIME: write 6-8 short scenes. Also return top-level before_image (English, max 600 characters): "
+                   "the same room old, damaged, dirty and cluttered, seen from the far corner with a wide-angle lens. Give every scene a field change "
+                   "(English, max 250 characters): the ONE thing that is done in this scene, e.g. 'repair the cracks and paint all walls warm white'. "
+                   "The first scene's change is an empty string (we see the old room). Then one step per scene in this order: clear the clutter and "
+                   "remove the broken furniture, walls, ceiling and lights, floor, main furniture, curtains, finally decor and plants (the big reveal). "
+                   "The narration of each scene talks about exactly that step. "
                    "Narration: lively, excited friendly Hindi like a popular makeover creator; open with a punchy hook question in the first line, "
                    "short energetic sentences, one wow line at the reveal; no fake prices or brands.")
         prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use one wide-angle camera from the far corner or doorway that shows the whole room floor to ceiling and wall to wall, the same in every image; keep room geometry, windows and doors fixed. Use short conversational Indian Hindi sentences."
@@ -282,7 +284,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
 def cache_identity(channel, topic, which):
-    key = ["independent-v9-one-room-stages" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
+    key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
         key[0] = "rashifal-v6-pravachan"  # two Shorts, real panchang, pravachan voice: never reuse older plans
     if lifestyle_subject(channel, topic):
@@ -504,7 +506,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
         elif not series_spec:
-            staged = makeover_stages.build(work, p, fmt, lines, style, providers) if channel == "makeover" and not subject else None
+            staged = (makeover_stages.build_chain(work, p, fmt, lines, style) or makeover_stages.build(work, p, fmt, lines, style, providers)) if channel == "makeover" and not subject else None
             if staged:
                 lines = staged
             else:

@@ -539,5 +539,36 @@ class MakeoverEditTest(unittest.TestCase):
         self.assertTrue(sent[1][1].startswith("multipart/form-data; boundary="))
         self.assertIn(b'name="input_image_0"',sent[1][2]); self.assertIn(b"same walls, windows",sent[1][2])
 
+class MakeoverChainTest(unittest.TestCase):
+    def test_each_step_edits_the_previous_picture(self):
+        import tempfile
+        from unittest import mock
+        from PIL import Image
+        import makeover_stages as ms
+        calls=[]
+        def fake_flux(prompt,seed,dst): Image.new("RGB",(16,16),(0,0,0)).save(dst); return dst
+        def fake_edit(src,prompt,dst,log=print):
+            calls.append((Path(src).name,prompt)); shade=len(calls)*40
+            Image.new("RGB",(16,16),(shade,shade,shade)).save(dst); return "black-forest-labs/flux-2-dev"
+        plan={"before_image":"an old dusty bedroom with cracked walls","continuity":"two windows on the left wall",
+              "short":[{"text":"क","image":"x","change":""},{"text":"ख","image":"x","change":"paint all walls warm white"},
+                       {"text":"ग","image":"x","change":"lay light oak wooden flooring"},{"text":"घ","image":"x","change":"add a new double bed"},
+                       {"text":"ङ","image":"x","change":"add plants and soft lamps"}]}
+        self.assertTrue(ms.valid_chain(plan,"short"))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ms,"flux",fake_flux), mock.patch.object(ms,"edit",fake_edit):
+            lines=ms.build_chain(d,plan,"short",plan["short"],"",log=lambda *_:None)
+            self.assertEqual(len(calls),4)
+            for (src,_),line in zip(calls[1:],lines[1:-1]):
+                self.assertEqual(src,line["image"][1:]+".jpg")     # each edit starts from the previous step
+            self.assertTrue(all("Only change this: " in c[1] for c in calls))
+            self.assertEqual((lines[0]["image"],lines[-1]["image"]),("@mk-before","@mk-after"))
+            first=[l["image"] for l in lines]
+            plan["short"][2]["change"]="lay grey marble flooring"
+            calls.clear(); lines=ms.build_chain(d,plan,"short",plan["short"],"",log=lambda *_:None)
+            self.assertEqual(len(calls),3)                          # step 1 reused, later steps redone
+            self.assertEqual(lines[1]["image"],first[1]); self.assertNotEqual(lines[2]["image"],first[2])
+        plan["short"][1]["change"]=""
+        self.assertFalse(ms.valid_chain(plan,"short"))
+
 if __name__=="__main__":
     unittest.main()

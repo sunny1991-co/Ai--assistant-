@@ -74,22 +74,66 @@ def _png(source, size):
         im.convert("RGB").resize((size, size), Image.LANCZOS).save(buf, "PNG")
     return buf.getvalue()
 
-def edit_from_after(source, dst, log=print):
-    """The same room, made old. Tries Cloudflare's picture-editing models in turn; raises if none is allowed."""
-    tries = [("black-forest-labs/flux-2-dev", dict(form={"prompt": EDIT_PROMPT, "input_image_0": _png(source, 1024), "steps": "20"})),
-             ("black-forest-labs/flux-2-klein-4b", dict(form={"prompt": EDIT_PROMPT, "input_image_0": _png(source, 1024)})),
-             ("runwayml/stable-diffusion-v1-5-img2img", dict(json_body={"prompt": "photorealistic photo, " + EDIT_PROMPT,
+def edit(source, prompt, dst, log=print):
+    """Edit a picture of the room with Cloudflare's picture-editing models in turn; returns the model used."""
+    tries = [("black-forest-labs/flux-2-dev", dict(form={"prompt": prompt, "input_image_0": _png(source, 1024), "steps": "20"})),
+             ("black-forest-labs/flux-2-klein-4b", dict(form={"prompt": prompt, "input_image_0": _png(source, 1024)})),
+             ("runwayml/stable-diffusion-v1-5-img2img", dict(json_body={"prompt": "photorealistic photo, " + prompt,
               "image": list(_png(source, 512)), "strength": 0.62, "num_steps": 20, "guidance": 7.5,
               "negative_prompt": "different room, new windows, moved door, people, text, watermark, cartoon"}))]
     errors = []
     for model, kw in tries:
         try:
             _save(_cf(model, **kw), dst)
-            log(f"Before picture made from the same room with {model}.")
             return model
         except Exception as exc:
             errors.append(str(exc)); log(f"Picture editing not available: {exc}")
     raise RuntimeError("; ".join(errors))
+
+def edit_from_after(source, dst, log=print):
+    """The same room, made old."""
+    model = edit(source, EDIT_PROMPT, dst, log)
+    log(f"Before picture made from the same room with {model}.")
+    return model
+
+KEEP = ("Keep exactly the same room: same walls, windows, doors, ceiling shape, camera position, lens and everything "
+        "not mentioned. Photorealistic. Only change this: ")
+
+def valid_chain(p, fmt):
+    lines = p.get(fmt) or []
+    changes = [l.get("change") for l in lines]
+    return (isinstance(p.get("before_image"), str) and 20 <= len(p["before_image"]) <= 900 and 5 <= len(lines) <= 8
+            and changes[0] in ("", None) and all(isinstance(c, str) and 8 <= len(c) <= 300 for c in changes[1:]))
+
+def build_chain(work, p, fmt, lines, style, log=print):
+    """One real picture per step: the old room, then each step edits the previous picture with one change only,
+    so the same room gets one new thing at a time. Returns scene lines, or None to use another path."""
+    import hashlib
+    import shutil
+    if not valid_chain(p, fmt):
+        return None
+    img = Path(work) / "img"
+    img.mkdir(parents=True, exist_ok=True)
+    key = hashlib.sha1(p["before_image"].encode()).hexdigest()[:8]
+    first = img / f"mk-step-00-{key}.jpg"
+    try:
+        if not first.exists():
+            flux(BEFORE_LOOK + ". " + p["before_image"] + ". " + geometry(p.get("continuity", "")) + ". " + ROOM_VIEW, 0, first)
+        steps = [first]
+        for k, line in enumerate(lines[1:], 1):
+            key = hashlib.sha1((key + line["change"]).encode()).hexdigest()[:8]   # depends on every earlier step
+            dst = img / f"mk-step-{k:02d}-{key}.jpg"
+            if not dst.exists():
+                model = edit(steps[-1], KEEP + line["change"], dst, log)
+                log(f"Step {k}/{len(lines) - 1} made with {model}: {line['change'][:80]}")
+            steps.append(dst)
+    except Exception as exc:
+        log(f"Step-by-step pictures stopped ({exc}); using another method.")
+        return None
+    shutil.copyfile(steps[0], img / "mk-before.jpg")
+    shutil.copyfile(steps[-1], img / "mk-after.jpg")
+    names = ["@mk-before"] + [f"@{s.stem}" for s in steps[1:-1]] + ["@mk-after"]
+    return [dict(line, image=name) for line, name in zip(lines, names)]
 
 def stage_mask(width, height, stage):
     """Soft-edged mask (L): 255 where the new room already shows. walls/ceiling first, then floor, then furniture."""
