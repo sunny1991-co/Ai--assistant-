@@ -310,6 +310,8 @@ def curated_ram_opening(spec):
     if any(not 1 <= len(x["text"]) <= 450 or not 1 <= len(x["image"]) <= 900 or x["image"].startswith("@") for x in lines):
         raise ValueError("Curated Ram Katha scene invalid")
     p.update(title=spec["topic"], short_title=spec["topic"], episode=spec)
+    if spec.get("remake"):
+        p["continuity"] = katha_catalog.RAM_LOOK   # remade in the same 3D look as later parts
     return p
 
 def fit_ram_narration(voices, work):
@@ -393,7 +395,7 @@ def make_teaser(work, out, lines, voices, series_spec):
     manifest = work / "teaser.txt"
     manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
     run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / "teaser-raw.mp4")
-    quality.finish_audio(work / "teaser-raw.mp4", out / "short.mp4", "sanatan")
+    quality.finish_audio(work / "teaser-raw.mp4", out / "short.mp4", "katha")
     return quality.verify_video(out / "short.mp4", 1080, 1920, total + HUM_SECONDS)
 
 HUM_SECONDS = 2.0  # hum-only lead-in and tail (Rashifal, Katha)
@@ -514,7 +516,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
                 # Retain the rejected plan for inspection but regenerate next attempt.
                 script.replace(work / "rejected-duration-script.json")
                 raise ValueError(f"Serial narration {total:.1f}s outside {'10–12' if low == 600 else '9–11'} minutes; episode not advanced")
-            if series_spec["series"] == "ram" and series_spec["number"] == 1:
+            if series_spec["series"] == "ram" and series_spec["number"] == 1 and not series_spec.get("remake"):
                 import shutil
                 for i, image in enumerate(dict.fromkeys(line["image"] for line in lines)):
                     dest = Path(media.image_file(str(work), image))
@@ -560,7 +562,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{fmt}-raw.mp4")
         quality.verify_narration(work / f"{fmt}-raw.mp4")
-        quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", channel)
+        quality.finish_audio(work / f"{fmt}-raw.mp4", out / f"{fmt}.mp4", "katha" if series_spec else channel)
         reports[fmt] = quality.verify_video(out / f"{fmt}.mp4", w, h, total + (2 * HUM_SECONDS if hum else 0))
         if channel == "makeover":
             import makeover_voice
