@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {compareFrames,normalizationArgs,concatArgs,validOutputDuration} from "../js/makeover-join-core.mjs";
+import {compareFrames,normalizationArgs,concatArgs,validOutputDuration,makeoverTopics,makeoverPrompts} from "../js/makeover-join-core.mjs";
 const sample=x=>Uint8ClampedArray.from([x,x,x,255,x,x,x,255,x,x,x,255,x,x,x,255]);
 assert.equal(compareFrames(sample(50),sample(50),2,2).warning,false);
 assert.equal(compareFrames(sample(50),sample(55),2,2).warning,false);
@@ -24,4 +24,19 @@ assert.equal(validOutputDuration(32,40),false);
 assert.equal(validOutputDuration(48,40),false);
 assert.equal(validOutputDuration(NaN,40),false);
 assert.equal(validOutputDuration(0,0),false);
+for(const topic of makeoverTopics){
+  for(const ratio of ["portrait","landscape"]){
+    const prompts=makeoverPrompts(topic.id,ratio);
+    assert.equal(prompts.length,5);
+    assert.equal(new Set(prompts).size,5);
+    for(const [i,prompt] of prompts.entries()){
+      assert.ok(prompt.includes(topic.room));
+      assert.ok(prompt.includes("exactly 8 seconds"));
+      assert.ok(prompt.includes(ratio==="portrait"?"vertical 9:16":"horizontal 16:9"));
+      assert.equal(prompt.includes("previous clip final frame"),i>0);
+    }
+  }
+}
+assert.throws(()=>makeoverPrompts("invalid"));
+assert.throws(()=>makeoverPrompts("bedroom","invalid"));
 console.log("Makeover core checks passed");
