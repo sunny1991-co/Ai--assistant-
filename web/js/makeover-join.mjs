@@ -37,6 +37,28 @@ function event(target,name,action,timeout=12000){
     target.addEventListener(name,ok,{once:true});target.addEventListener("error",fail,{once:true});try{action();}catch(e){cleanup();reject(e);}
   });
 }
+// A seek can complete before Android Chrome presents the decoded frame.
+// Wait for a presentation callback when supported, with a bounded fallback for paused video.
+async function seekFrame(v,time){
+  let callbackId=null,timer=null;
+  const presented=new Promise(resolve=>{
+    timer=setTimeout(resolve,350);
+    if(typeof v.requestVideoFrameCallback==="function"){
+      callbackId=v.requestVideoFrameCallback(()=>resolve());
+    }
+  });
+  try{
+    if(Math.abs(v.currentTime-time)>.001||v.seeking){
+      await event(v,"seeked",()=>{v.currentTime=time;});
+    }
+    await presented;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(v.readyState<2)throw Error("वीडियो फ्रेम अभी उपलब्ध नहीं है।");
+  }finally{
+    clearTimeout(timer);
+    if(callbackId!==null&&typeof v.cancelVideoFrameCallback==="function")v.cancelVideoFrameCallback(callbackId);
+  }
+}
 function capture(v){
   const canvas=document.createElement("canvas");canvas.width=SAMPLE_W;canvas.height=SAMPLE_H;
   const c=canvas.getContext("2d",{willReadFrequently:true});
@@ -54,8 +76,8 @@ async function inspect(f){
     await event(v,"loadeddata",()=>{v.src=url;});
     const d=v.duration;
     if(!Number.isFinite(d)||d<2||d>15||!v.videoWidth||!v.videoHeight)throw Error("हर क्लिप 2–15 सेकंड की पढ़ने योग्य MP4 होनी चाहिए।");
-    const start=capture(v);
-    await event(v,"seeked",()=>{v.currentTime=Math.max(0,d-.12);});const end=capture(v);
+    await seekFrame(v,Math.min(.04,d/2));const start=capture(v);
+    await seekFrame(v,Math.max(0,d-.12));const end=capture(v);
     return {start,end,d,w:v.videoWidth,h:v.videoHeight};
   }finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);}
 }
@@ -68,7 +90,7 @@ async function saveEndFrame(file,index){
     status.textContent="क्लिप का अंतिम फ्रेम पढ़ रहे हैं…";
     await event(v,"loadeddata",()=>{v.src=url;});
     if(!Number.isFinite(v.duration)||v.duration<.1||!v.videoWidth||!v.videoHeight)throw Error("वीडियो का आकार या अवधि अमान्य है");
-    await event(v,"seeked",()=>{v.currentTime=Math.max(0,v.duration-.025);});
+    await seekFrame(v,Math.max(0,v.duration-.025));
     const canvas=document.createElement("canvas");
     canvas.width=v.videoWidth;canvas.height=v.videoHeight;
     canvas.getContext("2d").drawImage(v,0,0);
@@ -84,6 +106,7 @@ function showPair(a,b,i){
   const p=document.createElement("p"),r=compareFrames(a.end.data,b.start.data,SAMPLE_W,SAMPLE_H);
   const aspectMismatch=Math.abs(a.w/a.h-b.w/b.h)>.05;
   const warning=r.warning||aspectMismatch;
+  console.info("Makeover seam",i+1,"difference",r.difference,"aspectMismatch",aspectMismatch,"durations",a.d,b.d);
   p.textContent=`कट ${i+1} → ${i+2}: ${warning?"बदलाव दिख रहा है — जाँचें":"फ्रेम में बड़ा अंतर नहीं मिला"}`;
   if(warning)p.className="warning";
   const row=document.createElement("div");row.className="pair";
