@@ -63,8 +63,8 @@ def _save(data, dst):
     return dst
 
 def flux(prompt, seed, dst):
-    """FLUX.1 schnell with a fixed seed, so two prompts that share the room description come out alike."""
-    return _save(_cf("black-forest-labs/flux-1-schnell", json_body={"prompt": prompt[:2000], "steps": 8, "seed": seed}), dst)
+    """FLUX.1 schnell (Cloudflare's version takes no seed, so `seed` only keys the cache; the shared room description keeps them alike)."""
+    return _save(_cf("black-forest-labs/flux-1-schnell", json_body={"prompt": prompt[:2000], "steps": 8}), dst)
 
 def _png(source, size):
     from PIL import Image
