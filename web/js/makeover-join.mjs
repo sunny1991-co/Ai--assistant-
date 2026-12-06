@@ -1,9 +1,10 @@
-import {compareFrames,normalizationArgs,concatArgs} from "./makeover-join-core.mjs";
+import {compareFrames,normalizationArgs,concatArgs,validOutputDuration,makeoverTopics,makeoverPrompts} from "./makeover-join-core.mjs";
 const $=id=>document.getElementById(id), MAX_BYTES=100*1024*1024, SAMPLE_W=96,SAMPLE_H=96;
+let expectedDuration=0;
 let clips=[],checked=false,warnings=false,busy=false,engine=null,outputUrl=null;
 const pairs=$("pairs"),status=$("status");
-function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$("preview").pause();$("preview").removeAttribute("src");$("preview").load();$("preview").hidden=true;$("download").hidden=true;}
-function invalidate(){checked=false;warnings=false;$("override").checked=false;$("overrideLabel").hidden=true;pairs.replaceChildren();clearOutput();}
+function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$("preview").pause();$("preview").removeAttribute("src");$("preview").load();$("preview").hidden=true;$("download").hidden=true;$("download").removeAttribute("href");$("progress").value=0;}
+function invalidate(){expectedDuration=0;checked=false;warnings=false;$("override").checked=false;$("overrideLabel").hidden=true;pairs.replaceChildren();clearOutput();}
 function controls(){
   $("files").disabled=busy;$("ratio").disabled=busy;$("music").disabled=busy;$("override").disabled=busy;
   $("check").disabled=busy||clips.length!==5;$("make").disabled=busy||!checked||(warnings&&!$("override").checked);$("cancel").hidden=!engine||!busy;
@@ -36,6 +37,28 @@ function event(target,name,action,timeout=12000){
     target.addEventListener(name,ok,{once:true});target.addEventListener("error",fail,{once:true});try{action();}catch(e){cleanup();reject(e);}
   });
 }
+// A seek can complete before Android Chrome presents the decoded frame.
+// Wait for a presentation callback when supported, with a bounded fallback for paused video.
+async function seekFrame(v,time){
+  let callbackId=null,timer=null;
+  const presented=new Promise(resolve=>{
+    timer=setTimeout(resolve,350);
+    if(typeof v.requestVideoFrameCallback==="function"){
+      callbackId=v.requestVideoFrameCallback(()=>resolve());
+    }
+  });
+  try{
+    if(Math.abs(v.currentTime-time)>.001||v.seeking){
+      await event(v,"seeked",()=>{v.currentTime=time;});
+    }
+    await presented;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    if(v.readyState<2)throw Error("वीडियो फ्रेम अभी उपलब्ध नहीं है।");
+  }finally{
+    clearTimeout(timer);
+    if(callbackId!==null&&typeof v.cancelVideoFrameCallback==="function")v.cancelVideoFrameCallback(callbackId);
+  }
+}
 function capture(v){
   const canvas=document.createElement("canvas");canvas.width=SAMPLE_W;canvas.height=SAMPLE_H;
   const c=canvas.getContext("2d",{willReadFrequently:true});
@@ -53,8 +76,8 @@ async function inspect(f){
     await event(v,"loadeddata",()=>{v.src=url;});
     const d=v.duration;
     if(!Number.isFinite(d)||d<2||d>15||!v.videoWidth||!v.videoHeight)throw Error("हर क्लिप 2–15 सेकंड की पढ़ने योग्य MP4 होनी चाहिए।");
-    const start=capture(v);
-    await event(v,"seeked",()=>{v.currentTime=Math.max(0,d-.12);});const end=capture(v);
+    await seekFrame(v,Math.min(.04,d/2));const start=capture(v);
+    await seekFrame(v,Math.max(0,d-.12));const end=capture(v);
     return {start,end,d,w:v.videoWidth,h:v.videoHeight};
   }finally{v.removeAttribute("src");v.load();URL.revokeObjectURL(url);}
 }
@@ -67,7 +90,7 @@ async function saveEndFrame(file,index){
     status.textContent="क्लिप का अंतिम फ्रेम पढ़ रहे हैं…";
     await event(v,"loadeddata",()=>{v.src=url;});
     if(!Number.isFinite(v.duration)||v.duration<.1||!v.videoWidth||!v.videoHeight)throw Error("वीडियो का आकार या अवधि अमान्य है");
-    await event(v,"seeked",()=>{v.currentTime=Math.max(0,v.duration-.025);});
+    await seekFrame(v,Math.max(0,v.duration-.025));
     const canvas=document.createElement("canvas");
     canvas.width=v.videoWidth;canvas.height=v.videoHeight;
     canvas.getContext("2d").drawImage(v,0,0);
@@ -83,6 +106,7 @@ function showPair(a,b,i){
   const p=document.createElement("p"),r=compareFrames(a.end.data,b.start.data,SAMPLE_W,SAMPLE_H);
   const aspectMismatch=Math.abs(a.w/a.h-b.w/b.h)>.05;
   const warning=r.warning||aspectMismatch;
+  console.info("Makeover seam",i+1,"difference",r.difference,"aspectMismatch",aspectMismatch,"durations",a.d,b.d);
   p.textContent=`कट ${i+1} → ${i+2}: ${warning?"बदलाव दिख रहा है — जाँचें":"फ्रेम में बड़ा अंतर नहीं मिला"}`;
   if(warning)p.className="warning";
   const row=document.createElement("div");row.className="pair";
@@ -97,6 +121,11 @@ $("check").onclick=async()=>{
     for(let i=0;i<info.length-1;i++)warnings=showPair(info[i],info[i+1],i)||warnings;
     const portrait=$("ratio").value==="portrait";
     if(info.some(x=>Math.abs(x.w/x.h-(portrait?9/16:16/9))>.06)){warnings=true;const p=document.createElement("p");p.className="warning";p.textContent="चुने आकार से कुछ क्लिप का आकार अलग है; कमरे को काटने की जगह काली पट्टियाँ रहेंगी।";pairs.append(p);}
+    expectedDuration=info.reduce((s,x)=>s+x.d,0);
+    if(info.some(x=>Math.abs(x.d-8)>.15)){
+      warnings=true;const p=document.createElement("p");p.className="warning";
+      p.textContent="कुछ क्लिप 8 सेकंड की नहीं हैं। अंतिम वीडियो लगभग "+expectedDuration.toFixed(2)+" सेकंड की होगी, जरूरी नहीं कि 40 सेकंड की हो।";pairs.append(p);
+    }
     $("overrideLabel").hidden=!warnings;checked=true;
     status.textContent=info.reduce((s,x)=>s+x.d,0).toFixed(2)+" सेकंड • "+(warnings?"कट स्वयं जाँचें।":"चारों कट का प्रारंभिक परीक्षण पूरा।");
   }catch(e){status.textContent=e.message;}finally{busy=false;controls();}
@@ -127,10 +156,38 @@ $("make").onclick=async()=>{
     if(typeof result==="string"||result.length<1000)throw Error("खाली या अमान्य MP4");
     outputUrl=URL.createObjectURL(new Blob([result],{type:"video/mp4"}));
     const v=$("preview");await event(v,"loadedmetadata",()=>{v.src=outputUrl;v.load();});
-    if(!Number.isFinite(v.duration)||v.videoWidth!==w||v.videoHeight!==h)throw Error("आउटपुट की तकनीकी जाँच विफल");
+    if(v.videoWidth!==w||v.videoHeight!==h)throw Error("आउटपुट की तकनीकी जाँच विफल");
+    if(!validOutputDuration(v.duration,expectedDuration))throw Error("MP4 की अवधि गलत है: अपेक्षित "+expectedDuration.toFixed(2)+" सेकंड, मिली "+v.duration.toFixed(2)+" सेकंड। अधूरी वीडियो डाउनलोड नहीं होगी।");
     v.hidden=false;$("download").href=outputUrl;$("download").hidden=false;$("progress").value=1;
     status.textContent="MP4 तैयार • "+v.duration.toFixed(2)+" सेकंड • "+w+"×"+h+"। पहले पूरी वीडियो देखें, फिर डाउनलोड करें।";
   }catch(e){clearOutput();status.textContent=engine===null&&ff?"निर्माण रोका गया।":("वीडियो नहीं बनी: "+(e.message||String(e)));}
   finally{if(ff&&engine===ff)ff.terminate();engine=null;busy=false;controls();}
 };
 render();
+
+const topicSelect=$("promptTopic"),promptResults=$("promptResults"),promptStatus=$("promptStatus");
+for(const topic of makeoverTopics){
+  const option=document.createElement("option");option.value=topic.id;option.textContent=topic.label;topicSelect.append(option);
+}
+function showPrompts(){
+  promptResults.replaceChildren();
+  const prompts=makeoverPrompts(topicSelect.value,$("ratio").value);
+  prompts.forEach((prompt,i)=>{
+    const title=document.createElement("h3");title.textContent="क्लिप "+(i+1)+" • "+(i*8)+"–"+((i+1)*8)+" सेकंड";
+    const area=document.createElement("textarea");area.className="prompt-text";area.readOnly=true;area.value=prompt;area.setAttribute("aria-label","Flow prompt "+(i+1));
+    const copy=document.createElement("button");copy.type="button";copy.textContent="प्रॉम्प्ट कॉपी करें";
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(prompt);promptStatus.textContent="क्लिप "+(i+1)+" का प्रॉम्प्ट कॉपी हुआ।";}
+      catch{area.focus();area.select();promptStatus.textContent="प्रॉम्प्ट चुन लिया है; फोन का Copy विकल्प दबाएँ।";}
+    };
+    promptResults.append(title,area,copy);
+  });
+  promptStatus.textContent="पाँच क्रमवार प्रॉम्प्ट तैयार • 40 सेकंड की योजना।";
+}
+$("buildPrompts").onclick=showPrompts;
+$("dailyTopic").onclick=()=>{
+  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  topicSelect.value=makeoverTopics[day%makeoverTopics.length].id;showPrompts();
+};
+topicSelect.onchange=()=>{if(promptResults.childElementCount)showPrompts();};
+$("ratio").addEventListener("change",()=>{if(promptResults.childElementCount)showPrompts();});

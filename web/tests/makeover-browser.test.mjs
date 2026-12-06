@@ -7,6 +7,19 @@ try{
   page.on("console",m=>console.log("BROWSER",m.type(),m.text()));
   page.on("requestfailed",r=>console.log("REQUEST FAILED",r.url(),r.failure()));
   await page.goto("http://127.0.0.1:8765/makeover-join.html");
+  await page.locator("#promptTopic").selectOption("kitchen");
+  await page.locator("#buildPrompts").click();
+  assert.equal(await page.locator("#promptResults textarea").count(),5);
+  assert.match(await page.locator("#promptResults textarea").first().inputValue(),/compact L-shaped Indian kitchen/);
+  assert.match(await page.locator("#promptResults textarea").nth(1).inputValue(),/previous clip final frame/);
+  await page.locator("#ratio").selectOption("landscape");
+  assert.match(await page.locator("#promptResults textarea").first().inputValue(),/horizontal 16:9/);
+  await page.locator("#ratio").selectOption("portrait");
+  await page.locator("#dailyTopic").click();
+  assert.equal(await page.locator("#promptResults textarea").count(),5);
+  assert.match(await page.locator("#promptResults textarea").first().inputValue(),/vertical 9:16/);
+  console.log("Offline five-prompt planner and aspect refresh verified");
+
   const dir=process.env.MAKEOVER_FIXTURE_DIR||"/tmp/makeover-test/";
   const files=[1,2,3,4,5].map(i=>dir+"clip-"+i+".mp4");
   await page.locator("#files").setInputFiles([...files.slice(0,4),dir+"mismatch.mp4"]);
