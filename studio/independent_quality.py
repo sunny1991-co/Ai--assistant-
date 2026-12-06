@@ -57,7 +57,34 @@ def finish_audio(src, dst, channel):
         return finish_katha_audio(src, dst)
     if channel == "makeover":
         return finish_makeover_audio(src, dst)
+    if channel == "rashifal":
+        return finish_rashifal_audio(src, dst)
     return _finish_pad(src, dst, channel)
+
+RASHIFAL_BED, RASHIFAL_OM = 0.06, 0.062   # owner: ॐ about 15 dB under the voice, music softly behind, voice clear
+
+def finish_rashifal_audio(src, dst, hum=2.0, bed_level=None, om_level=None):
+    """Rashifal: the voice is levelled first and stays in front. Behind it, very softly, the bansuri-veena +
+    tanpura bed (dipping further while the narrator speaks) and a chanted ॐ with a temple bell in the hum-only
+    opening and closing seconds. Background levels are fixed after levelling, so they never rise over the voice.
+    Everything is synthesized here."""
+    import tempfile
+    import music_bed
+    bed_level = RASHIFAL_BED if bed_level is None else bed_level
+    om_level = RASHIFAL_OM if om_level is None else om_level
+    duration = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(src)]))
+    with tempfile.TemporaryDirectory() as tmp:
+        bed = music_bed.rashifal_bed(Path(tmp) / "bed.wav", duration + 1, om_at=(0.05, max(0, duration - hum)))
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
+                        "-filter_complex","[0:a]aformat=channel_layouts=stereo,aecho=0.9:0.7:40:0.05,"
+                        "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit[v][sc];"
+                        "[1:a]asplit[b0][o0];"
+                        f"[b0]pan=stereo|c0=c0|c1=c0,volume={bed_level}[b];"
+                        f"[o0]pan=stereo|c0=c1|c1=c1,volume={om_level}[om];"
+                        "[b][sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=700[bd];"
+                        "[v][bd][om]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.9:level=disabled[a]",
+                        "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
+                        "-movflags","+faststart",str(dst)],check=True)
 
 def finish_makeover_audio(src, dst):
     """Makeover: original upbeat groove (soft beat + pluck) that dips under the voice and rises in the gaps and the reveal."""

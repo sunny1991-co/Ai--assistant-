@@ -15,7 +15,7 @@ class StudioTests(unittest.TestCase):
     def daily_reply(self, **change):
         import rashifal
         upay, rang = list(rashifal.UPAY), list(rashifal.RANG)
-        rashi = {sign: {"vani": f"चंद्रमा आपके भाव में है, इसलिए मन शांत रहेगा। आज {sign} वालों से बात होगी।",
+        rashi = {sign: {"vani": "चंद्रमा आपके भाव में है, इसलिए मन शांत रहेगा।",
                         "line": "मन शांत, बातचीत का दिन", "upay": upay[i % len(upay)], "rang": rang[i % len(rang)]}
                  for i, sign in enumerate(rashifal.SIGNS)}
         bday = {"करें": ["परिवार के साथ मीठा खाएँ", "किसी पुराने मित्र को फोन करें"], "न करें": ["छोटी बातों पर गुस्सा न करें", "जल्दबाजी में बड़ा फैसला टालें"]}
@@ -45,10 +45,9 @@ class StudioTests(unittest.TestCase):
             style, text, card = rashifal.opening(p, 0)
             styles.add(style)
             self.assertTrue(text.startswith(("प्रिय भक्तों", "सुप्रभात प्रभु-भक्तों")))
-            self.assertIn("मेष से कन्या तक", text)
-            self.assertNotEqual(style, rashifal.opening(p, 1)[0])  # the two Shorts open differently
+            self.assertIn("मेष से मीन तक", text)
         self.assertEqual(styles, {"A", "B", "C"})
-        c = [rashifal.opening(panchang.compute(d), k) for d in ("2026-12-07", "2026-12-09", "2026-12-11") for k in (0, 1)]
+        c = [rashifal.opening(panchang.compute(d), k) for d in ("2026-12-07", "2026-12-09", "2026-12-11") for k in (0,)]
         self.assertTrue(any("ग्रहों की दिशा इस प्रकार है" in t for s, t, _ in c if s == "C"))
         self.assertEqual(rashifal.opening(panchang.compute("2026-12-06"), 0)[0], "A")  # parv day: प्रदोष first
 
@@ -56,27 +55,28 @@ class StudioTests(unittest.TestCase):
         import rashifal
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
             edition = rashifal.plan("2026-12-06")
-        self.assertEqual([x["file"] for x in edition["parts"]], ["short-1.mp4", "short-2.mp4"])
-        one, two = edition["short"], edition["short2"]
-        self.assertEqual([s["kind"] for s in one], ["hook", "panchang"] + ["sign"] * 6 + ["end"])
-        self.assertEqual([s["kind"] for s in two], ["hook", "panchang"] + ["sign"] * 6 + ["birthday", "end"])
-        self.assertEqual([s["sign"] for s in one + two if s["kind"] == "sign"], rashifal.SIGNS)
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4"])   # owner: one Short, all twelve signs
+        one = two = edition["short"]
+        self.assertEqual([s["kind"] for s in one], ["hook", "panchang"] + ["sign"] * 12 + ["birthday", "end"])
+        self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
+        self.assertNotIn("वीडियो में", one[-1]["text"])
+        self.assertIn("मेष से मीन तक", one[0]["text"])
         self.assertEqual(one[2]["letters"], "चू, चे, चो, ला, ली, लू, ले, लो, अ")
         self.assertEqual(one[2]["dates"], "14 अप्रैल – 14 मई")
         self.assertTrue(one[2]["text"].startswith("मेष राशि वालों, चंद्रमा"))
-        self.assertIn("उपाय, सुबह सूर्य देव को जल चढ़ाइए। शुभ रंग, लाल।", one[2]["text"])
+        self.assertTrue(one[2]["text"].endswith("उपाय, सुबह सूर्य देव को जल चढ़ाइए।"))
         self.assertIn("त्रयोदशी", one[1]["text"]); self.assertIn("स्वाति नक्षत्र", one[1]["text"]); self.assertIn("आज छह दिसंबर", one[1]["text"])
-        self.assertIn("किसी पुराने मित्र को फोन करें।", two[-2]["text"])
+        self.assertIn("परिवार के साथ मीठा खाएँ।", two[-2]["text"]); self.assertNotIn("पुराने मित्र", two[-2]["text"])
         self.assertIn("जय भोलेनाथ", one[-1]["text"])
         self.assertIn("🎂 जन्मदिन", edition["description"])
         self.assertIn("6 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
-            for key in ("short", "short2"):
+            for key in ("short",):
                 rashifal.draw_cards(tmp, edition, key)
                 for scene in edition[key]:
                     self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
         # every card string is drawable by the font (no boxes)
-        for scene in one + two:
+        for scene in one:
             for value in [scene.get(k) for k in ("title", "sub", "sub2", "line", "upay", "rang", "letters", "dates")] + scene.get("rows", []):
                 if value:
                     self.assertEqual(rashifal.missing_glyphs(value), [], value)
@@ -474,6 +474,31 @@ class KathaMusicTest(unittest.TestCase):
             quiet=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
+
+class RashifalSoundTest(unittest.TestCase):
+    def test_om_is_soft_behind_the_voice(self):
+        import numpy as np
+        import subprocess
+        import tempfile
+        import music_bed
+        om = music_bed.om(1.9)
+        rate = music_bed.RATE
+        self.assertGreater(np.sqrt((om[int(.3 * rate):int(1.5 * rate)] ** 2).mean()), .2)   # steady, no beating dips
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            # 2 s of silence (the hum-only opening), then voice; the finished track must carry a clear ॐ in the opening
+            independent.run("-f","lavfi","-i","color=c=black:s=320x240:d=10:r=24","-f","lavfi","-i","sine=f=220:d=6:r=24000",
+                            "-filter_complex","[1:a]adelay=2000,apad[a]","-map","0:v","-map","[a]","-t","10",
+                            "-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",d/"raw.mp4")
+            independent.quality.finish_audio(d/"raw.mp4",d/"done.mp4","rashifal")
+            def rms(at, length):
+                pcm=subprocess.check_output(["ffmpeg","-v","error","-ss",str(at),"-t",str(length),"-i",str(d/"done.mp4"),"-ac","1","-f","s16le","-"])
+                x=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
+                return np.sqrt((x**2).mean())
+            opening, voice = rms(.4, 1.2), rms(3, 4)
+            self.assertGreater(opening, .003)            # ॐ is there, softly
+            self.assertLess(opening, voice / 4)          # owner: at least 12 dB under the voice, never over it
+            independent.quality.verify_video(d/"done.mp4",320,240,10)
 
 class MakeoverStagesTest(unittest.TestCase):
     def test_one_room_stages_wipe_and_upbeat_music(self):
