@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {compareFrames,normalizationArgs,concatArgs} from "../js/makeover-join-core.mjs";
+const sample=x=>Uint8ClampedArray.from([x,x,x,255,x,x,x,255,x,x,x,255,x,x,x,255]);
+assert.equal(compareFrames(sample(50),sample(50),2,2).warning,false);
+assert.equal(compareFrames(sample(50),sample(55),2,2).warning,false);
+assert.equal(compareFrames(sample(0),sample(255),2,2).warning,true);
+assert.throws(()=>compareFrames(sample(0),sample(0),5,5));
+assert.match(normalizationArgs("in","out",720,1280).join(" "),/pad=720:1280/);
+assert.ok(concatArgs(false).includes("-an"));
+assert.ok(concatArgs(true).includes("-shortest"));
+console.log("Makeover core checks passed");

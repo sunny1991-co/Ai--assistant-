@@ -45,3 +45,120 @@ jobs:
           node --check web/js/trends.js
           node --check web/js/channel.js
           node web/tests/khoji-discovery.test.cjs
+          node --check web/js/makeover-join.mjs
+          node web/tests/makeover-join.test.mjs
+
+  makeover-browser:
+    # Playwright 1.51 supports 24.04, not the new ubuntu-latest 26.04 image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          bash web/build-makeover-engine.sh
+          npm install --no-audit --no-fund --ignore-scripts --no-save --prefix web/tests @playwright/test@1.51.1
+          google-chrome --version
+          web/tests/node_modules/.bin/playwright install-deps chromium
+      - name: Generate five synthetic eight-second MP4 fixtures
+        run: |
+          mkdir -p /tmp/makeover-test
+          ffmpeg -v error -y -f lavfi -i color=c=tan:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/makeover-test/clip-1.mp4
+          for n in 2 3 4 5; do cp /tmp/makeover-test/clip-1.mp4 /tmp/makeover-test/clip-$n.mp4; done
+          ffmpeg -v error -y -f lavfi -i color=c=blue:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/makeover-test/mismatch.mp4
+          ffmpeg -v error -y -f lavfi -i sine=frequency=440:duration=3 -c:a aac /tmp/makeover-test/music.m4a
+      - name: Browser MP4 import, seam warnings, actual render and download
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory web >/tmp/makeover-http.log 2>&1 &
+          node web/tests/makeover-browser.test.mjs
+          ffprobe -v error -show_streams -show_format -of json /tmp/makeover-test/final.mp4 > /tmp/makeover-test/ffprobe.json
+          python - <<'PY'
+          import json
+          p=json.load(open('/tmp/makeover-test/ffprobe.json'))
+          v=next(s for s in p['streams'] if s['codec_type']=='video')
+          a=next(s for s in p['streams'] if s['codec_type']=='audio')
+          assert v['codec_name']=='h264' and (v['width'],v['height'])==(720,1280),v
+          assert a['codec_name']=='aac',a
+          assert abs(float(p['format']['duration'])-40)<0.15,p['format']['duration']
+          print('40-second synthetic fixture MP4 verified')
+          PY
+          ffmpeg -v error -xerror -i /tmp/makeover-test/final.mp4 -f null -
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: synthetic-makeover-40-second-acceptance
+          path: |
+            /tmp/makeover-test/final.mp4
+            /tmp/makeover-test/ffprobe.json
+      - name: Test continuous motion and verify all 960 frames in order
+        run: |
+          mkdir -p /tmp/makeover-motion
+          ffmpeg -v error -y -f lavfi -i testsrc2=s=180x320:r=24:d=40 -c:v libx264 -pix_fmt yuv420p -g 48 -keyint_min 48 -sc_threshold 0 -bf 0 /tmp/makeover-motion/reference.mp4
+          ffmpeg -v error -y -i /tmp/makeover-motion/reference.mp4 -map 0:v:0 -c copy -f segment -segment_time 8 -reset_timestamps 1 -segment_start_number 1 /tmp/makeover-motion/clip-%d.mp4
+          ffmpeg -v error -y -f lavfi -i color=c=white:s=180x320:r=24:d=8 -c:v libx264 -pix_fmt yuv420p /tmp/makeover-motion/mismatch.mp4
+          cp /tmp/makeover-test/music.m4a /tmp/makeover-motion/music.m4a
+          if ! curl -fsS http://127.0.0.1:8765/makeover-join.html >/dev/null; then python -m http.server 8765 --bind 127.0.0.1 --directory web >/tmp/makeover-motion-http.log 2>&1 & fi
+          MAKEOVER_FIXTURE_DIR=/tmp/makeover-motion/ node web/tests/makeover-browser.test.mjs
+          ffmpeg -v error -xerror -i /tmp/makeover-motion/final.mp4 -f null -
+          python - <<'PY'
+          import subprocess, json
+          from pathlib import Path
+          root=Path('/tmp/makeover-motion')
+          def frames(name):
+              return subprocess.check_output(['ffmpeg','-v','error','-i',str(root/name),'-map','0:v:0','-vf','scale=45:80:flags=area,format=gray','-f','rawvideo','-'])
+          a,b=frames('reference.mp4'),frames('final.mp4')
+          size=45*80
+          assert len(a)==len(b)==960*size,(len(a),len(b))
+          errors=[sum(abs(x-y) for x,y in zip(a[i:i+size],b[i:i+size]))/size for i in range(0,len(a),size)]
+          assert max(errors)<15, max(errors)
+          seams={str(t):round(max(errors[t-2:t+2]),3) for t in (192,384,576,768)}
+          report={'frames':960,'fps':24,'mean_pixel_error':round(sum(errors)/len(errors),3),'max_pixel_error':round(max(errors),3),'seam_neighborhood_error':seams,'fixture':'synthetic moving test pattern; not Flow footage'}
+          (root/'motion-report.json').write_text(json.dumps(report,indent=2))
+          print('All 960 moving frames verified in order:',report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: moving-makeover-40-second-acceptance
+          path: |
+            /tmp/makeover-motion/final.mp4
+            /tmp/makeover-motion/motion-report.json
+
+  makeover-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare local engine and moving MP4 test fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          bash web/build-makeover-engine.sh
+          npm install --no-audit --no-fund --ignore-scripts --no-save --prefix web/tests @playwright/test@1.51.1
+          mkdir -p web/android-fixtures
+          ffmpeg -v error -y -f lavfi -i testsrc2=s=180x320:r=24:d=40 -c:v libx264 -pix_fmt yuv420p -g 48 -keyint_min 48 -sc_threshold 0 -bf 0 /tmp/reference.mp4
+          ffmpeg -v error -y -i /tmp/reference.mp4 -map 0:v:0 -c copy -f segment -segment_time 8 -reset_timestamps 1 -segment_start_number 1 web/android-fixtures/clip-%d.mp4
+      - name: Enable emulator acceleration
+        run: sudo chmod a+rw /dev/kvm
+      - name: Android Chrome end-to-end preview and download
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis_playstore
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          script: bash web/tests/run-makeover-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-makeover-acceptance
+          path: /tmp/makeover-android/
