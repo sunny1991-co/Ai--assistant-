@@ -256,7 +256,7 @@ class StudioTests(unittest.TestCase):
         ending = "इसी मंगल भावना के साथ आज का पहला भाग यहीं समाप्त करते हैं और आगे बढ़ते हैं"
         spec2 = dict(specification("ram", 2), previous_ending=ending, previous_continuity=prev["continuity"])
         p = fixture(); p["short"] = []; p["continuity"] = "A different new art style for characters and settings in this episode."
-        good = [{"text": " ".join(["कथा"] * 28), "image": "Illustration " + str(i // 3), "mood": "normal"} for i in range(30)]
+        good = [{"text": " ".join(["कथा"] * 40), "image": "Illustration " + str(i // 3), "mood": "normal"} for i in range(30)]
         bad = [dict(good[0], text=ending + " " + " ".join(["कथा"] * 12))] + good[1:]
         with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
                 side_effect=[(json.dumps(dict(p, long=bad), ensure_ascii=False), [], "m"), (json.dumps(dict(p, long=good), ensure_ascii=False), [], "m")]) as ai:
@@ -276,7 +276,7 @@ class StudioTests(unittest.TestCase):
         p=fixture()
         p["short"]=[]
         p["continuity"]="Temple manuscript and devotional storytelling"
-        p["long"]=[{"text":" ".join(["कथा"]*28),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
+        p["long"]=[{"text":" ".join(["कथा"]*40),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"}),patch.object(independent.writer,"gemini",return_value=(json.dumps(p),[],"mock")) as ai:
             result=independent.plan("sanatan",spec["topic"],"long",spec)
         self.assertEqual(result["episode"]["number"],1)
@@ -295,11 +295,13 @@ class StudioTests(unittest.TestCase):
         p["continuity"]="Temple manuscript and devotional storytelling"
         def response(words):
             return (json.dumps(dict(p,long=[{"text":" ".join(["कथा"]*words),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)])),[],"mock")
-        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(48),response(28)]) as ai:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",side_effect=[response(28),response(40)]) as ai:   # 840 words gave a 7.4-minute episode on 6 Dec
             result=independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
             self.assertIn("LENGTH CORRECTION",ai.call_args.args[0])
-            self.assertEqual(sum(len(x["text"].split()) for x in result["long"]),840)
+            self.assertIn("36 scenes",ai.call_args.args[0])
+            self.assertNotIn("Write 30 narration scenes",ai.call_args_list[0].args[0])
+            self.assertEqual(sum(len(x["text"].split()) for x in result["long"]),1200)
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"},clear=True),patch.object(independent.writer,"gemini",return_value=response(48)) as ai:
             with self.assertRaisesRegex(ValueError,"narration length outside bounds"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
@@ -309,7 +311,7 @@ class StudioTests(unittest.TestCase):
         spec=specification("ram",1)
         p=fixture()
         p["short"]=[]
-        p["long"]=[{"text":" ".join(["कथा"]*28),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
+        p["long"]=[{"text":" ".join(["कथा"]*40),"image":"Illustration "+str(i//3),"mood":"normal"} for i in range(30)]
         good=dict(p,continuity="Temple manuscript, consistent traditional Indian devotional illustration")
         def response(x):
             return (json.dumps(x),[],"mock")

@@ -89,10 +89,11 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         elif series_spec.get("previous_continuity"):
             prompt += "\nKeep the illustration style of the previous part; use this continuity anchor unchanged: " + series_spec["previous_continuity"]
         if series_spec.get("series") == "ram":
-            prompt += "\nRAM SERIES CALIBRATION: For later Ram episodes the video must last 10–12 minutes: target 34–36 scenes with 32–35 words per scene, 1120–1260 total, based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
+            prompt = re.sub(r"Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene \(780–900 words total\)\. ", "", prompt)
+            prompt += "\nRAM SERIES CALIBRATION: For later Ram episodes the video must last 10–12 minutes: write 35–36 scenes with 34–36 words per scene, 1200–1300 words total (never fewer than 1150), based on measured narration duration. This supersedes the generic word target. Keep 8–18 distinct visuals."
         if _length_retry:
-            prompt += ("\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 35 scenes of 32–34 words each;" if series_spec.get("series") == "ram" else "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each;")
-            prompt += " preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly 10 distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters."
+            prompt += ("\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 36 scenes of 34–35 words each (about 1240 words);" if series_spec.get("series") == "ram" else "\nLENGTH CORRECTION: The previous response failed an editorial validation gate. Return exactly 30 scenes of 27–29 words each;")
+            prompt += " preserve episode boundaries, remove repetition, and check the total before returning. Do not add extra narration. Use exactly " + ("12" if series_spec.get("series") == "ram" else "10") + " distinct image prompts, each repeated verbatim in three consecutive scenes. Include a nonempty top-level continuity string of 80–350 English characters."
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
@@ -133,7 +134,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Hindi narration required")
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
-        if not (60 <= words <= 145 if key == "short" else (750 <= words <= (1350 if series_spec.get("series") == "ram" else 1100) if series_spec else 550 <= words <= 950)):
+        if not (60 <= words <= 145 if key == "short" else ((1100 <= words <= 1400) if series_spec.get("series") == "ram" else (750 <= words <= 1100)) if series_spec else 550 <= words <= 950):
             if series_spec and key == "long" and not _length_retry:
                 print(f"Serial script length {words} rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
