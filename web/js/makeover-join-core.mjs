@@ -17,3 +17,8 @@ export function normalizationArgs(input,output,w,h){
 export function concatArgs(withMusic){
   return ["-f","concat","-safe","1","-i","parts.txt",...(withMusic?["-stream_loop","-1","-i","music","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-b:a","128k","-af","volume=0.35","-shortest"]:["-map","0:v:0","-c:v","copy","-an"]),"-movflags","+faststart","final.mp4"];
 }
+
+// Allow encoder frame rounding, but reject missing footage or truncated exports.
+export function validOutputDuration(actual,expected){
+  return Number.isFinite(actual)&&Number.isFinite(expected)&&expected>0&&Math.abs(actual-expected)<=0.35;
+}
