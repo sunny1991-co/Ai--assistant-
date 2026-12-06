@@ -45,3 +45,5 @@ jobs:
           node --check web/js/trends.js
           node --check web/js/channel.js
           node web/tests/khoji-discovery.test.cjs
+          node --check web/js/makeover-join.mjs
+          node web/tests/makeover-join.test.mjs

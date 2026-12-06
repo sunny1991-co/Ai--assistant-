@@ -146,6 +146,7 @@ const IndependentStudio = (() => {
       if(!t){info.textContent="पहले विषय लिखें।";return;}
       if(files.length<3||files.length>12){info.textContent="3 से 12 टुकड़े चुनें।";return;}
       if(files.some(f=>f.size>60*1048576)){info.textContent="हर टुकड़ा 60 MB से छोटा होना चाहिए।";return;}
+      if(!confirm("इस पुराने एडिटर में वीडियो सार्वजनिक GitHub पर अपलोड होंगी और Git history में रह सकती हैं। क्या आप सहमत हैं?"))return;
       make.disabled=true;
       const tag="clips-"+Date.now();
       try{
@@ -189,7 +190,17 @@ const IndependentStudio = (() => {
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
     if(channel==="sanatan") root.append(rashifalCard());
-    if(channel==="makeover") root.append(clipsCard());
+    if(channel==="makeover"){
+      const join=el("div","","card");
+      join.append(el("h3","🎬 Magic Makeover — Google Flow"),el("p","पाँच 8 सेकंड की MP4 जोड़ें, कट के दोनों फ्रेम देखें और पूरी वीडियो डाउनलोड करें। यह एडिटर Chrome में चलता है; क्लिप फोन से बाहर नहीं जातीं।","muted small"));
+      const launch=button("Import Videos → Download MP4",()=>openLink("https://sunny1991-co.github.io/Ai--assistant-/makeover-join.html"));
+      launch.classList.add("primary");
+      join.append(button("Open Google Flow",()=>openLink("https://labs.google/fx/tools/flow")),launch);
+      root.append(join);
+      const legacy=el("details"),summary=el("summary","पुराना ऑनलाइन एडिटर (GitHub upload)");
+      legacy.append(summary,el("p","सावधानी: पुराने एडिटर की क्लिप और परिणाम सार्वजनिक GitHub पर जा सकते हैं। निजी सामग्री यहाँ न भेजें।","muted small"),clipsCard());
+      root.append(legacy);
+    }
     if(channel==="sanatan"){
       const seriesCard=el("div","","card");
       seriesCard.append(el("h3","📖 दैनिक कथा सीरीज़"),el("p","रोज लगभग 10 मिनट। कहानी पिछले पूर्ण भाग से आगे बढ़ेगी। सुबह 7 बजे भारतीय समय पर श्रीराम कथा निर्धारित है; श्रीकृष्ण कथा का क्रम अलग है।","muted small"));
