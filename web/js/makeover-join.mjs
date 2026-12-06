@@ -1,4 +1,4 @@
-import {compareFrames,normalizationArgs,concatArgs,validOutputDuration} from "./makeover-join-core.mjs";
+import {compareFrames,normalizationArgs,concatArgs,validOutputDuration,makeoverTopics,makeoverPrompts} from "./makeover-join-core.mjs";
 const $=id=>document.getElementById(id), MAX_BYTES=100*1024*1024, SAMPLE_W=96,SAMPLE_H=96;
 let expectedDuration=0;
 let clips=[],checked=false,warnings=false,busy=false,engine=null,outputUrl=null;
@@ -164,3 +164,30 @@ $("make").onclick=async()=>{
   finally{if(ff&&engine===ff)ff.terminate();engine=null;busy=false;controls();}
 };
 render();
+
+const topicSelect=$("promptTopic"),promptResults=$("promptResults"),promptStatus=$("promptStatus");
+for(const topic of makeoverTopics){
+  const option=document.createElement("option");option.value=topic.id;option.textContent=topic.label;topicSelect.append(option);
+}
+function showPrompts(){
+  promptResults.replaceChildren();
+  const prompts=makeoverPrompts(topicSelect.value,$("ratio").value);
+  prompts.forEach((prompt,i)=>{
+    const title=document.createElement("h3");title.textContent="क्लिप "+(i+1)+" • "+(i*8)+"–"+((i+1)*8)+" सेकंड";
+    const area=document.createElement("textarea");area.className="prompt-text";area.readOnly=true;area.value=prompt;area.setAttribute("aria-label","Flow prompt "+(i+1));
+    const copy=document.createElement("button");copy.type="button";copy.textContent="प्रॉम्प्ट कॉपी करें";
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(prompt);promptStatus.textContent="क्लिप "+(i+1)+" का प्रॉम्प्ट कॉपी हुआ।";}
+      catch{area.focus();area.select();promptStatus.textContent="प्रॉम्प्ट चुन लिया है; फोन का Copy विकल्प दबाएँ।";}
+    };
+    promptResults.append(title,area,copy);
+  });
+  promptStatus.textContent="पाँच क्रमवार प्रॉम्प्ट तैयार • 40 सेकंड की योजना।";
+}
+$("buildPrompts").onclick=showPrompts;
+$("dailyTopic").onclick=()=>{
+  const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  topicSelect.value=makeoverTopics[day%makeoverTopics.length].id;showPrompts();
+};
+topicSelect.onchange=()=>{if(promptResults.childElementCount)showPrompts();};
+$("ratio").addEventListener("change",()=>{if(promptResults.childElementCount)showPrompts();});
