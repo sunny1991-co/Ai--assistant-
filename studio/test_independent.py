@@ -476,7 +476,7 @@ class KathaMusicTest(unittest.TestCase):
             independent.quality.verify_video(d/"done.mp4",320,240,8)
 
 class RashifalSoundTest(unittest.TestCase):
-    def test_om_and_bell_are_loud_in_the_opening(self):
+    def test_om_is_soft_behind_the_voice(self):
         import numpy as np
         import subprocess
         import tempfile
@@ -491,9 +491,13 @@ class RashifalSoundTest(unittest.TestCase):
                             "-filter_complex","[1:a]adelay=2000,apad[a]","-map","0:v","-map","[a]","-t","10",
                             "-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",d/"raw.mp4")
             independent.quality.finish_audio(d/"raw.mp4",d/"done.mp4","rashifal")
-            pcm=subprocess.check_output(["ffmpeg","-v","error","-ss","0.4","-t","1.2","-i",str(d/"done.mp4"),"-ac","1","-f","s16le","-"])
-            opening=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
-            self.assertGreater(np.sqrt((opening**2).mean()),.05)
+            def rms(at, length):
+                pcm=subprocess.check_output(["ffmpeg","-v","error","-ss",str(at),"-t",str(length),"-i",str(d/"done.mp4"),"-ac","1","-f","s16le","-"])
+                x=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
+                return np.sqrt((x**2).mean())
+            opening, voice = rms(.4, 1.2), rms(3, 4)
+            self.assertGreater(opening, .003)            # ॐ is there, softly
+            self.assertLess(opening, voice / 4)          # owner: at least 12 dB under the voice, never over it
             independent.quality.verify_video(d/"done.mp4",320,240,10)
 
 class MakeoverStagesTest(unittest.TestCase):
