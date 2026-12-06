@@ -587,6 +587,7 @@ class ClipMakeoverTest(unittest.TestCase):
                 out=[]
                 Path(folder).mkdir(parents=True,exist_ok=True)
                 for i,l in enumerate(lines):
+                    independent.media.voice_file(folder,l,"x")      # the real voice needs text and mood
                     w=Path(folder)/f"{i}.wav"; sec=5 if i==1 else 2   # clip 2 is shorter than its line: it must hold
                     independent.run("-f","lavfi","-i",f"sine=f=220:d={sec}:r=24000","-c:a","pcm_s16le",w)
                     out.append((str(w),sec))
@@ -601,6 +602,8 @@ class ClipMakeoverTest(unittest.TestCase):
                 self.assertTrue((d/"out"/name).stat().st_size>0)
             with self.assertRaises(ValueError):
                 cm.check({"lines":[{"text":"hello"}]*3},3)          # Hindi required
+            reply='Here you go:\n```json\n{"title": "नया कमरा", "lines": [{"text": "देखिए"},],}\n```'
+            self.assertEqual(cm.json_lines(reply)["lines"][0]["text"],"देखिए")
             with self.assertRaises(ValueError):
                 cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
 
