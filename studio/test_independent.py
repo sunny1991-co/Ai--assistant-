@@ -459,10 +459,10 @@ class KathaMusicTest(unittest.TestCase):
         import numpy as np
         import subprocess
         import tempfile
-        import bhakti_bed
+        import music_bed
         with tempfile.TemporaryDirectory() as d:
             d=Path(d)
-            bhakti_bed.make(d/"bed.wav",8)
+            music_bed.make(d/"bed.wav",8)
             data,rate=__import__("soundfile").read(str(d/"bed.wav"))
             self.assertEqual(rate,48000); self.assertAlmostEqual(len(data)/rate,8,delta=.01)
             self.assertLessEqual(np.abs(data).max(),.51)
@@ -474,6 +474,135 @@ class KathaMusicTest(unittest.TestCase):
             quiet=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
+
+class MakeoverStagesTest(unittest.TestCase):
+    def test_one_room_stages_wipe_and_upbeat_music(self):
+        import subprocess
+        import tempfile
+        import numpy as np
+        from PIL import Image
+        import makeover_stages as ms
+        import music_bed
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d)
+            Image.new("RGB",(64,96),(200,0,0)).save(d/"before.jpg"); Image.new("RGB",(64,96),(0,0,200)).save(d/"after.jpg")
+            px=lambda name:Image.open(d/name).convert("RGB").getpixel((32,5))
+            for stage in ms.STAGES: ms.compose(d/"before.jpg",d/"after.jpg",stage,d/f"{stage}.jpg")
+            self.assertGreater(px("before.jpg")[0],150); self.assertGreater(px("after.jpg")[2],150)
+            self.assertGreater(px("walls.jpg")[2],150)           # walls/ceiling already new
+            floor=lambda name:Image.open(d/name).convert("RGB").getpixel((32,93))
+            self.assertGreater(floor("walls.jpg")[0],150); self.assertGreater(floor("floor.jpg")[2],150)
+            plan={"after_image":"a bright finished modern living room","short":[{"stage":s} for s in ("before","walls","floor","after")]}
+            self.assertTrue(ms.valid(plan,"short"))
+            plan["short"][1]["stage"]="after"; plan["short"][2]["stage"]="walls"
+            self.assertFalse(ms.valid(plan,"short"))                # never goes back to an older stage
+            clips=ms.reveal_clip(d,d/"before.jpg",d/"after.jpg",d/"r.mp4",320,240,25,independent.run,independent.room.FONT)
+            total=sum(float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(c)])) for c in clips)
+            self.assertAlmostEqual(total,ms.REVEAL_SECONDS,delta=.15)
+            music_bed.make_upbeat(d/"up.wav",6)
+            data,rate=__import__("soundfile").read(str(d/"up.wav"))
+            self.assertAlmostEqual(len(data)/rate,6,delta=.01); self.assertGreater(np.sqrt((data**2).mean()),.02)
+
+class MakeoverEditTest(unittest.TestCase):
+    def test_geometry_keeps_room_shape_only(self):
+        import makeover_stages as ms
+        g=ms.geometry("Rectangular living room, two tall windows on the left wall, wooden door on the right, cream sofa, "
+                      "camera from the far corner; warm LED cove lighting")
+        self.assertIn("two tall windows",g); self.assertIn("camera from the far corner",g)
+        self.assertNotIn("sofa",g); self.assertNotIn("LED",g)
+
+    def test_edit_tries_models_in_turn_and_decodes_json(self):
+        import base64
+        import io
+        import tempfile
+        from unittest import mock
+        from PIL import Image
+        import makeover_stages as ms
+        buf=io.BytesIO(); Image.new("RGB",(8,8),(1,2,3)).save(buf,"PNG")
+        sent=[]
+        class Reply:
+            headers={"Content-Type":"application/json"}
+            def __init__(self,data): self.data=data
+            def read(self): return self.data
+            def __enter__(self): return self
+            def __exit__(self,*a): return False
+        def fake(req,timeout=0):
+            sent.append((req.full_url,req.headers.get("Content-type",""),req.data))
+            if "flux-2-dev" in req.full_url:
+                raise ms.urllib.error.HTTPError(req.full_url,403,"no",{},io.BytesIO(b'{"code":5018}'))
+            return Reply(json.dumps({"result":{"image":base64.b64encode(buf.getvalue()).decode()}}).encode())
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,{"CF_ACCOUNT_ID":"a","CF_API_TOKEN":"t"}), \
+             mock.patch.object(ms.urllib.request,"urlopen",fake):
+            src=Path(d)/"after.jpg"; Image.new("RGB",(32,32)).save(src)
+            self.assertEqual(ms.edit_from_after(src,Path(d)/"before.jpg",log=lambda *_:None),"black-forest-labs/flux-2-klein-4b")
+            self.assertEqual(Image.open(Path(d)/"before.jpg").size,(8,8))
+        self.assertTrue(sent[1][1].startswith("multipart/form-data; boundary="))
+        self.assertIn(b'name="input_image_0"',sent[1][2]); self.assertIn(b"same walls, windows",sent[1][2])
+
+class MakeoverChainTest(unittest.TestCase):
+    def test_each_step_edits_the_previous_picture(self):
+        import tempfile
+        from unittest import mock
+        from PIL import Image
+        import makeover_stages as ms
+        calls=[]
+        def fake_flux(prompt,seed,dst): Image.new("RGB",(16,16),(0,0,0)).save(dst); return dst
+        def fake_edit(src,prompt,dst,log=print):
+            calls.append((Path(src).name,prompt)); shade=len(calls)*40
+            Image.new("RGB",(16,16),(shade,shade,shade)).save(dst); return "black-forest-labs/flux-2-dev"
+        plan={"before_image":"an old dusty bedroom with cracked walls","continuity":"two windows on the left wall",
+              "short":[{"text":"क","image":"x","change":""},{"text":"ख","image":"x","change":"paint all walls warm white"},
+                       {"text":"ग","image":"x","change":"lay light oak wooden flooring"},{"text":"घ","image":"x","change":"add a new double bed"},
+                       {"text":"ङ","image":"x","change":"add plants and soft lamps"}]}
+        self.assertTrue(ms.valid_chain(plan,"short"))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(ms,"flux",fake_flux), mock.patch.object(ms,"edit",fake_edit):
+            lines=ms.build_chain(d,plan,"short",plan["short"],"",log=lambda *_:None)
+            self.assertEqual(len(calls),4)
+            for (src,_),line in zip(calls[1:],lines[1:-1]):
+                self.assertEqual(src,line["image"][1:]+".jpg")     # each edit starts from the previous step
+            self.assertTrue(all("Only change this: " in c[1] for c in calls))
+            self.assertEqual((lines[0]["image"],lines[-1]["image"]),("@mk-before","@mk-after"))
+            first=[l["image"] for l in lines]
+            plan["short"][2]["change"]="lay grey marble flooring"
+            calls.clear(); lines=ms.build_chain(d,plan,"short",plan["short"],"",log=lambda *_:None)
+            self.assertEqual(len(calls),3)                          # step 1 reused, later steps redone
+            self.assertEqual(lines[1]["image"],first[1]); self.assertNotEqual(lines[2]["image"],first[2])
+        plan["short"][1]["change"]=""
+        self.assertFalse(ms.valid_chain(plan,"short"))
+
+class ClipMakeoverTest(unittest.TestCase):
+    def test_owner_clips_become_one_landscape_video(self):
+        import tempfile
+        import wave
+        from unittest import mock
+        import clip_makeover as cm
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d); clips=[]
+            for i,(sec,color) in enumerate(((4,"red"),(3,"green"),(4,"blue"))):
+                c=d/f"clip-{i+1:02d}.mp4"
+                independent.run("-f","lavfi","-i",f"color=c={color}:s=640x360:d={sec}:r=24","-f","lavfi","-i",f"anoisesrc=d={sec}",
+                                "-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac","-shortest",c)
+                clips.append(c)
+            def voices(folder,lines):
+                out=[]
+                Path(folder).mkdir(parents=True,exist_ok=True)
+                for i,l in enumerate(lines):
+                    w=Path(folder)/f"{i}.wav"; sec=5 if i==1 else 2   # clip 2 is shorter than its line: it must hold
+                    independent.run("-f","lavfi","-i",f"sine=f=220:d={sec}:r=24000","-c:a","pcm_s16le",w)
+                    out.append((str(w),sec))
+                return out
+            script={"title":"पुराना कमरा, नया रूप","description":"देखिए।","lines":[{"text":"यह कमरा देखिए"},{"text":"दीवारें बदल गईं"},{"text":"वाह, नया कमरा"}]}
+            with mock.patch.object(cm.makeover_voice,"make_voices",voices):
+                report=cm.make(clips,"पुराने कमरे का नया रूप",d/"out",d/"work",script=script)
+            self.assertEqual((report["width"],report["height"]),(1920,1080))
+            expected=independent.HUM_SECONDS+4+5.4+4+cm.makeover_stages.REVEAL_SECONDS
+            self.assertAlmostEqual(report["duration_seconds"],expected,delta=.4)
+            for name in ("long.mp4","thumbnail.jpg","youtube.txt","script.json","quality.json"):
+                self.assertTrue((d/"out"/name).stat().st_size>0)
+            with self.assertRaises(ValueError):
+                cm.check({"lines":[{"text":"hello"}]*3},3)          # Hindi required
+            with self.assertRaises(ValueError):
+                cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
 
 if __name__=="__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 """AI script writer. Gemini (with Google Search, so facts come with real sources) when GEMINI_API_KEY is set,
 otherwise Sarvam (SARVAM_API_KEY). Returns the script dict used by scriptmd.dump()."""
-import json, os, re, urllib.request, urllib.error
+import base64, json, os, re, urllib.request, urllib.error
 
 EDITORIAL_GUIDE = """Choose the angle from the actual topic, including mixed topics. Follow one recognisable object, person at work (an illustrative role), or question through the story.
 For farming, show the crop, place and stage of work. Specify season or local conditions when they matter. For a business or supply chain, follow the product from input to customer and explain who does what. Give a price or cost only with a source, place, date and unit; distinguish sales from profit. A story can work without any figures.
@@ -139,6 +139,26 @@ def gemini(prompt, key):
                 if w.get("uri"):
                     found.append({"name": w.get("title", "web"), "url": w["uri"]})
             return text, found, f"Gemini {model}" + (" + Google Search" if search else "")
+    raise RuntimeError(f"Gemini nahi chala: {last}")
+
+
+def gemini_with_images(prompt, images, key):
+    """Gemini reads pictures too (JPEG bytes as inline parts); no web search. Returns the text."""
+    parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in images]
+    last = None
+    for model in gemini_models(key)[:6]:
+        try:
+            d = _post(f"{GEM}/{model}:generateContent?key={key}",
+                      {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000}}, {})
+        except ApiError as e:
+            last = e
+            print(f"Gemini {model} (pictures): {e.code}")
+            continue
+        c = (d.get("candidates") or [{}])[0]
+        text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
+        if text.strip():
+            return text
+        last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
     raise RuntimeError(f"Gemini nahi chala: {last}")
 
 

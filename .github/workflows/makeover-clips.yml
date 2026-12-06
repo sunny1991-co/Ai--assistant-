@@ -1,0 +1,74 @@
+name: Makeover from your clips
+run-name: "makeover · 🎞️ ${{ inputs.topic }}"
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release holding clip-01.mp4, clip-02.mp4, …
+        required: true
+      topic:
+        description: Hindi topic
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: makeover-clips-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag }}
+      TOPIC: ${{ inputs.topic }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2" "edge-tts>=7.2,<8"
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Download the clips
+        run: |
+          [[ "$TAG" =~ ^clips-[0-9]+$ ]] || { echo "Unexpected tag"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/clips"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release download "$TAG" -p 'clip-*.mp4' -D "$RUNNER_TEMP/clips"
+            echo "SOURCE=release" >> "$GITHUB_ENV"
+          else   # the phone used the fallback: a temporary folder on the clip-uploads branch
+            git fetch --depth 1 origin clip-uploads
+            git --work-tree="$RUNNER_TEMP/clips" checkout FETCH_HEAD -- "$TAG"
+            mv "$RUNNER_TEMP/clips/$TAG"/clip-*.mp4 "$RUNNER_TEMP/clips/"
+            echo "SOURCE=branch" >> "$GITHUB_ENV"
+          fi
+          ls -la "$RUNNER_TEMP/clips"
+      - name: Make the video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_MAKEOVER: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_MAKEOVER: ${{ secrets.CF_ACCOUNT_ID_MAKEOVER }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
+        run: |
+          CHANNEL_KEYS=MAKEOVER; source studio/channel_keys.sh
+          python studio/clip_makeover.py "$TOPIC" "$RUNNER_TEMP/out" "$RUNNER_TEMP"/clips/clip-*.mp4
+      - name: Publish download package (not YouTube)
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          gh release create "makeover-clips-$GITHUB_RUN_ID" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
+            --title "makeover: 🎞️ $TOPIC" --notes "Owner's own clips joined with AI narration. Review before uploading." --latest=false
+      - name: Remove the uploaded clips
+        if: success()
+        run: |
+          if [ "$SOURCE" = release ]; then gh release delete "$TAG" --yes --cleanup-tag; exit 0; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin clip-uploads && git checkout -B clip-uploads FETCH_HEAD
+          git rm -r -q "$TAG" && git commit -q -m "Remove used makeover clips $TAG" && git push -q origin clip-uploads

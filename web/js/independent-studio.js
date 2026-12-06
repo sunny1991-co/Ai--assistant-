@@ -106,11 +106,90 @@ const IndependentStudio = (() => {
     if(token())check();
     return card;
   }
+  // 🎞️ The owner's own short clips (e.g. 8-second clips made in the Gemini app) → one video of about a minute.
+  // Clips go to a temporary GitHub pre-release (or, if this phone blocks that upload, a temporary folder on the
+  // clip-uploads branch); the makeover-clips workflow joins them with Hindi narration and music, then removes them.
+  async function gh(method, url, body, raw){
+    const headers={Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",Authorization:"Bearer "+token()};
+    if(body!==undefined) headers["Content-Type"]=raw?"video/mp4":"application/json";
+    const payload=body===undefined?undefined:(raw?body:JSON.stringify(body));
+    let status,text;
+    try{const r=await fetch(url,{method,headers,body:payload,cache:"no-store"});status=r.status;text=await r.text();}
+    catch(e){ if(!IS_APP||raw) throw e;
+      const r=await nativeCall("http",method,url,JSON.stringify(headers),payload||"");status=r.status;text=r.text||""; }
+    let json=null;try{json=text?JSON.parse(text):null;}catch(e){/* not JSON */}
+    return {status,json};
+  }
+  function base64(buffer){
+    const bytes=new Uint8Array(buffer);let s="";
+    for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+    return btoa(s);
+  }
+  function clipsCard(){
+    const card=el("div","","card"), info=el("p","","small"), list=el("div");
+    card.append(el("h3","🎞️ अपने वीडियो टुकड़ों से 1 मिनट की वीडियो"),
+      el("p","Gemini app में 8 सेकंड के टुकड़े बनाइए: हर टुकड़े में एक ही कमरा, एक ही कैमरा (दरवाज़े से), और एक कदम: सफ़ाई → दीवार → फ़र्श → फ़र्नीचर → सजावट। 3–12 टुकड़े यहाँ चुनिए; हम उन्हें क्रम से जोड़कर हिंदी आवाज़, संगीत और “पहले | बाद में” के साथ एक वीडियो बनाएँगे।","muted small"));
+    const topic=el("input");topic.maxLength=180;topic.placeholder="जैसे: पुराने बेडरूम का नया रूप";
+    const tl=el("label","वीडियो का विषय","field");tl.append(topic);
+    const pick=el("input");pick.type="file";pick.accept="video/*,.mp4,.mov";pick.multiple=true;
+    const pl=el("label","वीडियो टुकड़े चुनें","field");pl.append(pick);
+    let files=[];
+    const draw=()=>{list.replaceChildren();files.forEach((f,i)=>{const row=el("div","","row");
+      row.append(el("span",(i+1)+". "+f.name+" ("+(f.size/1048576).toFixed(1)+" MB)","small"),
+        button("↑",()=>{if(i){[files[i-1],files[i]]=[files[i],files[i-1]];draw();}}),
+        button("↓",()=>{if(i<files.length-1){[files[i+1],files[i]]=[files[i],files[i+1]];draw();}}),
+        button("✕",()=>{files.splice(i,1);draw();}));list.append(row);});};
+    pick.onchange=()=>{files=files.concat(Array.from(pick.files||[]));pick.value="";draw();};
+    const make=button("🎬 टुकड़े जोड़कर वीडियो बनाओ",async()=>{
+      const t=topic.value.trim();
+      if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+      if(!t){info.textContent="पहले विषय लिखें।";return;}
+      if(files.length<3||files.length>12){info.textContent="3 से 12 टुकड़े चुनें।";return;}
+      if(files.some(f=>f.size>60*1048576)){info.textContent="हर टुकड़ा 60 MB से छोटा होना चाहिए।";return;}
+      make.disabled=true;
+      const tag="clips-"+Date.now();
+      try{
+        let viaRelease=true, rel;
+        try{
+          info.textContent="तैयारी…";
+          rel=await gh("POST",API+"/releases",{tag_name:tag,name:"(अस्थायी) "+t,prerelease:true,body:"Temporary clips for a makeover video; removed automatically."});
+          if(rel.status!==201) throw new Error("release "+rel.status);
+          for(let i=0;i<files.length;i++){
+            info.textContent=`टुकड़ा ${i+1}/${files.length} भेज रहे हैं…`;
+            const up=await gh("POST",`https://uploads.github.com/repos/${REPOSITORY}/releases/${rel.json.id}/assets?name=clip-${String(i+1).padStart(2,"0")}.mp4`,await files[i].arrayBuffer(),true);
+            if(up.status!==201) throw new Error("upload "+up.status);
+          }
+        }catch(e){            // this phone blocked the direct upload: temporary folder on the clip-uploads branch instead
+          viaRelease=false;
+          if(rel&&rel.json&&rel.json.id) await gh("DELETE",API+"/releases/"+rel.json.id).catch(()=>{});
+          await gh("DELETE",API+"/git/refs/tags/"+tag).catch(()=>{});
+          if(files.some(f=>f.size>40*1048576)) throw new Error("इस फ़ोन से हर टुकड़ा 40 MB से छोटा होना चाहिए।");
+          const branch=await gh("GET",API+"/git/ref/heads/clip-uploads");
+          if(branch.status===404){const main=await gh("GET",API+"/git/ref/heads/main");
+            const made=await gh("POST",API+"/git/refs",{ref:"refs/heads/clip-uploads",sha:main.json.object.sha});
+            if(made.status!==201) throw new Error("branch "+made.status);}
+          for(let i=0;i<files.length;i++){
+            info.textContent=`टुकड़ा ${i+1}/${files.length} भेज रहे हैं…`;
+            const put=await gh("PUT",`${API}/contents/${tag}/clip-${String(i+1).padStart(2,"0")}.mp4`,
+              {message:"Temporary makeover clip",branch:"clip-uploads",content:base64(await files[i].arrayBuffer())});
+            if(put.status!==201) throw new Error("टुकड़ा "+(i+1)+" नहीं गया (GitHub "+put.status+")");
+          }
+        }
+        await request("/actions/workflows/makeover-clips.yml/dispatches",{ref:"main",inputs:{tag,topic:t}});
+        info.textContent="✅ सारे टुकड़े पहुँच गए। वीडियो बनने में लगभग 10–15 मिनट लगेंगे; नीचे गैलरी में ↻ दबाकर देखें।"+(viaRelease?"":" (दूसरे रास्ते से भेजे)");
+        files=[];draw();
+      }catch(e){info.textContent="❌ "+e.message;}finally{make.disabled=false;}
+    });
+    make.classList.add("primary");
+    card.append(tl,pl,list,make,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/makeover-clips.yml")),info);
+    return card;
+  }
   function render(channel){
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
     if(channel==="sanatan") root.append(rashifalCard());
+    if(channel==="makeover") root.append(clipsCard());
     if(channel==="sanatan"){
       const seriesCard=el("div","","card");
       seriesCard.append(el("h3","📖 दैनिक कथा सीरीज़"),el("p","रोज लगभग 10 मिनट। कहानी पिछले पूर्ण भाग से आगे बढ़ेगी। सुबह 7 बजे भारतीय समय पर श्रीराम कथा निर्धारित है; श्रीकृष्ण कथा का क्रम अलग है।","muted small"));
