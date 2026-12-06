@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {compareFrames,normalizationArgs,concatArgs} from "../js/makeover-join-core.mjs";
+import {compareFrames,normalizationArgs,concatArgs,validOutputDuration} from "../js/makeover-join-core.mjs";
 const sample=x=>Uint8ClampedArray.from([x,x,x,255,x,x,x,255,x,x,x,255,x,x,x,255]);
 assert.equal(compareFrames(sample(50),sample(50),2,2).warning,false);
 assert.equal(compareFrames(sample(50),sample(55),2,2).warning,false);
@@ -8,4 +8,11 @@ assert.throws(()=>compareFrames(sample(0),sample(0),5,5));
 assert.match(normalizationArgs("in","out",720,1280).join(" "),/pad=720:1280/);
 assert.ok(concatArgs(false).includes("-an"));
 assert.ok(concatArgs(true).includes("-shortest"));
+assert.equal(validOutputDuration(40,40),true);
+assert.equal(validOutputDuration(40.125,40),true);
+assert.equal(validOutputDuration(39.5,40),false);
+assert.equal(validOutputDuration(32,40),false);
+assert.equal(validOutputDuration(48,40),false);
+assert.equal(validOutputDuration(NaN,40),false);
+assert.equal(validOutputDuration(0,0),false);
 console.log("Makeover core checks passed");
