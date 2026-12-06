@@ -111,11 +111,49 @@ def publish(specpath,out):
     gh("release","edit",tag,"--notes",notes,"--draft=false","--latest=false")
     print("Completed:",tag)
 
+def remake_select(series,number,path):
+    """A fresh edition of an already published episode (new music, 3D look). It never touches the
+    original release or the daily order: it publishes under its own tag <tag>-naya."""
+    spec=specification(series,number)
+    items=releases()
+    original=next((r for r in items if r["tag_name"]==spec["tag"] and ready(r)),None)
+    if not original:
+        raise ValueError("Only an already published episode can be remade")
+    spec=previous_context(spec,items)
+    spec.update(remake=True,edition_day=datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat())
+    Path(path).write_text(json.dumps(spec,ensure_ascii=False,indent=2),encoding="utf-8")
+    with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+        f.write("tag="+spec["tag"]+"\n")
+    print(spec["topic"])
+
+def remake_publish(specpath,out):
+    spec=json.loads(Path(specpath).read_text(encoding="utf-8"))
+    out=Path(out)
+    duration=float(json.loads((out/"quality.json").read_text())["long"]["duration_seconds"])
+    if not 600<=duration<=730:
+        raise ValueError("Video is outside the target length")
+    if json.loads((out/"script.json").read_text(encoding="utf-8")).get("episode",{}).get("tag")!=spec["tag"]:
+        raise ValueError("Script episode identity mismatch")
+    (out/"episode.json").write_text(json.dumps(spec,ensure_ascii=False,indent=2),encoding="utf-8")
+    names=[n for n in sorted(ASSETS)+["short.mp4"] if (out/n).is_file() and (out/n).stat().st_size]
+    if not ASSETS<=set(names):
+        raise ValueError("Missing episode asset")
+    tag=spec["tag"]+"-naya"
+    notes="नया संस्करण: 3D रूप, बांसुरी-वीणा का भक्ति संगीत। मूल भाग ("+spec["tag"]+") वैसा ही है।\n\n"+spec["source_url"]
+    if not any(r["tag_name"]==tag for r in releases()):
+        gh("release","create",tag,"--title",spec["topic"]+" (नया संस्करण)","--notes",notes,"--target",os.environ["GITHUB_SHA"],"--latest=false")
+    gh("release","upload",tag,*[str(out/n) for n in names],"--clobber")
+    print("Remade:",tag)
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="action",required=True)
     a=sub.add_parser("select");a.add_argument("series",choices=CATALOG);a.add_argument("spec")
     b=sub.add_parser("publish");b.add_argument("spec");b.add_argument("out")
+    c=sub.add_parser("remake-select");c.add_argument("series",choices=CATALOG);c.add_argument("number",type=int);c.add_argument("spec")
+    d=sub.add_parser("remake-publish");d.add_argument("spec");d.add_argument("out")
     args=p.parse_args()
     if args.action=="select":select(args.series,args.spec)
-    else:publish(args.spec,args.out)
+    elif args.action=="publish":publish(args.spec,args.out)
+    elif args.action=="remake-select":remake_select(args.series,args.number,args.spec)
+    else:remake_publish(args.spec,args.out)

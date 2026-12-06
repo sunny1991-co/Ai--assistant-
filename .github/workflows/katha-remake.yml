@@ -1,0 +1,81 @@
+name: Katha Remake (naya sangeet, 3D)
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: कौन सा भाग दोबारा बने (1, 2 …)
+        required: true
+        default: '1'
+permissions:
+  contents: write
+concurrency:
+  group: daily-katha
+  cancel-in-progress: false
+jobs:
+  remake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      INDEPENDENT_LOCAL_VOICE: '1'
+      INDEPENDENT_HF_MAX_IMAGES: '0'
+      OMP_NUM_THREADS: '2'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Choose the published episode to remake
+        id: next
+        run: python studio/daily_katha.py remake-select ram "${{ inputs.number }}" "$RUNNER_TEMP/katha-spec.json"
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile pyswisseph fonttools numpy
+          python -c "from PIL import features; assert features.check('raqm')"
+      # Remake cache of its own; bhaag 2+ may reuse the original episode's script, pictures and voice.
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-remake-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            katha-remake-v1-${{ steps.next.outputs.tag }}-
+            ${{ inputs.number != '1' && format('katha-v1-{0}-', steps.next.outputs.tag) || 'katha-remake-v1-none-' }}
+      - name: Use the original episode's script (same story, new look and music)
+        if: inputs.number != '1'
+        run: |
+          gh release download "${{ steps.next.outputs.tag }}" -p script.json -D "$RUNNER_TEMP/original"
+          python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "studio")
+          from independent import cache_identity
+          t = os.environ["RUNNER_TEMP"]
+          spec = json.load(open(t + "/katha-spec.json"))
+          work = os.path.join(t, "katha-cache", cache_identity("sanatan", spec["topic"], "long"))
+          os.makedirs(work, exist_ok=True)
+          if not os.path.exists(work + "/script.json"):
+              os.replace(t + "/original/script.json", work + "/script.json")
+          PY
+      - name: Generate the new edition
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
+        run: |
+          TOPIC=$(python -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/katha-spec.json"))["topic"])')
+          python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/katha-output" --which long --series-spec "$RUNNER_TEMP/katha-spec.json" --cache-root "$RUNNER_TEMP/katha-cache"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            ${{ runner.temp }}/katha-cache/*/script.json
+            ${{ runner.temp }}/katha-cache/*/img
+            ${{ runner.temp }}/katha-cache/*/voice
+          key: katha-remake-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish as a separate release (<tag>-naya)
+        run: python studio/daily_katha.py remake-publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"

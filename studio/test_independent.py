@@ -454,5 +454,26 @@ class StudioTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 independent.quality.verify_narration(d/"silent.wav")
 
+class KathaMusicTest(unittest.TestCase):
+    def test_bhakti_bed_is_audible_between_sentences(self):
+        import numpy as np
+        import subprocess
+        import tempfile
+        import bhakti_bed
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d)
+            bhakti_bed.make(d/"bed.wav",8)
+            data,rate=__import__("soundfile").read(str(d/"bed.wav"))
+            self.assertEqual(rate,48000); self.assertAlmostEqual(len(data)/rate,8,delta=.01)
+            self.assertLessEqual(np.abs(data).max(),.51)
+            # voice only in the first two seconds, then silence: the finished track must still carry music
+            independent.run("-f","lavfi","-i","color=c=black:s=320x240:d=8:r=24","-f","lavfi","-i","sine=f=220:d=2:r=24000",
+                            "-af","apad","-t","8","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",d/"raw.mp4")
+            independent.quality.finish_audio(d/"raw.mp4",d/"done.mp4","katha")
+            pcm=subprocess.check_output(["ffmpeg","-v","error","-ss","4","-t","3","-i",str(d/"done.mp4"),"-ac","1","-f","s16le","-"])
+            quiet=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
+            self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
+            independent.quality.verify_video(d/"done.mp4",320,240,8)
+
 if __name__=="__main__":
     unittest.main()

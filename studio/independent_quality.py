@@ -53,6 +53,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     Path(path).write_text(header, encoding="utf-8")
 
 def finish_audio(src, dst, channel):
+    if channel == "katha":
+        return finish_katha_audio(src, dst)
+    return _finish_pad(src, dst, channel)
+
+def finish_katha_audio(src, dst):
+    """Katha: original bansuri + veena bed that dips while the narrator speaks (sidechain), over the ॐ hum.
+    Levels are those of the sample the owner approved, so the music is clearly audible between sentences."""
+    import tempfile
+    import bhakti_bed
+    duration = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(src)]))
+    layers = "+".join(f"0.012*sin(2*PI*{n}*t)*(0.5+0.5*sin(2*PI*{0.11+i*0.04}*t))" for i,n in enumerate((130.81, 196, 261.63)))
+    with tempfile.TemporaryDirectory() as tmp:
+        bed = bhakti_bed.make(Path(tmp) / "bed.wav", duration + 1)
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
+                        "-f","lavfi","-i",f"aevalsrc={layers}:s=48000",
+                        "-filter_complex","[0:a]aformat=channel_layouts=stereo,asplit[v][sc];"
+                        "[1:a]aformat=channel_layouts=stereo,volume=0.35[b];"
+                        "[b][sc]sidechaincompress=threshold=0.03:ratio=4:attack=80:release=900[bd];"
+                        "[2:a]aformat=channel_layouts=stereo[om];"
+                        "[v][bd][om]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=9[a]",
+                        "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
+                        "-movflags","+faststart",str(dst)],check=True)
+
+def _finish_pad(src, dst, channel):
     # Original, low-volume instrumental pad. No third-party song or recording.
     notes = (196, 246.94, 293.66) if channel == "makeover" else (130.81, 196, 261.63)
     # Sanatan/Rashifal/Katha: the soft ॐ-like hum the owner chose (×1.35); makeover unchanged.
