@@ -64,10 +64,53 @@ const IndependentStudio = (() => {
   const el=(tag,text,cls) => {const e=document.createElement(tag); if(text)e.textContent=text; if(cls)e.className=cls; return e;};
   function button(text,fn){const b=el("button",text,"btn"); b.type="button"; b.onclick=fn; return b;}
   function safeAsset(url){try{const u=new URL(url);return u.protocol==="https:" && u.hostname==="github.com" && u.pathname.toLowerCase().startsWith("/"+REPOSITORY.toLowerCase()+"/releases/download/");}catch(e){return false;}}
+  // 🔮 One tap for today's Rashifal (two Shorts). It also runs by itself every morning at 5:47 IST.
+  function todayIST(){
+    const d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const part=t=>d.find(x=>x.type===t).value;
+    return [part("year"),part("month"),part("day")].join("-");
+  }
+  function rashifalCard(){
+    const card=el("div","","card"), info=el("div","","small");
+    card.append(el("h3","🔮 आज का राशिफल"),el("p","रोज़ सुबह 5:47 बजे (भारतीय समय) 12 राशियों के 2 Shorts अपने आप बनते हैं। ज़रूरत हो तो यहाँ से खुद भी बना सकते हैं।","muted small"));
+    const topic=()=>"दैनिक राशिफल "+todayIST();
+    const make=button("🔮 आज का राशिफल बनाओ",async()=>{
+      if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+      make.disabled=true;
+      try{await request("/actions/workflows/independent-studios.yml/dispatches",{ref:"main",inputs:{channel:"sanatan",topic:topic(),which:"short",category:""}});
+        info.textContent="अनुरोध स्वीकार हुआ। लगभग 15–25 मिनट में दोनों Shorts तैयार होंगे; फिर ↻ दबाएँ।";
+      }catch(e){info.textContent=e.message;}finally{make.disabled=false;}
+    });
+    make.classList.add("primary");
+    const check=async()=>{
+      info.textContent="जाँच रहे हैं…";
+      try{
+        const releases=await request("/releases?per_page=30");
+        const today=(Array.isArray(releases)?releases:[]).find(r=>!r.draft&&r.name==="sanatan: "+topic());
+        if(today){
+          info.replaceChildren(el("p","✅ आज का राशिफल तैयार है:","small"));
+          for(const a of (today.assets||[]).filter(a=>a.name.endsWith(".mp4")&&safeAsset(a.browser_download_url))){
+            const row=el("div","","row");
+            row.append(button("▶ "+a.name,()=>{const v=el("video");v.controls=true;v.playsInline=true;v.style.width="100%";v.src=a.browser_download_url;const old=info.querySelector("video");if(old)old.remove();info.append(v);}),
+                       button("⬇ डाउनलोड",()=>openLink(a.browser_download_url)));
+            info.append(row);
+          }
+          return;
+        }
+        const runs=await request("/actions/workflows/independent-studios.yml/runs?per_page=20");
+        const busy=(runs.workflow_runs||[]).some(x=>String(x.display_title||"").startsWith("sanatan · दैनिक राशिफल")&&x.status!=="completed");
+        info.textContent=busy?"⏳ आज का राशिफल अभी बन रहा है।":"आज का राशिफल अभी नहीं बना। ऊपर का बटन दबाएँ या सुबह 5:47 का इंतज़ार करें।";
+      }catch(e){info.textContent=e.message;}
+    };
+    card.append(make," ",button("↻ स्थिति",check),info);
+    if(token())check();
+    return card;
+  }
   function render(channel){
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
+    if(channel==="sanatan") root.append(rashifalCard());
     if(channel==="sanatan"){
       const seriesCard=el("div","","card");
       seriesCard.append(el("h3","📖 दैनिक कथा सीरीज़"),el("p","रोज लगभग 10 मिनट। कहानी पिछले पूर्ण भाग से आगे बढ़ेगी। सुबह 7 बजे भारतीय समय पर श्रीराम कथा निर्धारित है; श्रीकृष्ण कथा का क्रम अलग है।","muted small"));
