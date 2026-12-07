@@ -1,0 +1,223 @@
+"""Bhakti channel narration (Katha + Rashifal), chosen by the owner after listening to samples:
+Microsoft's Hindi neural voices — Madhur (man) and, in Katha, Swara (woman) taking turns scene by scene —
+at a calm but not slow pace. If Microsoft's service fails, the whole video is voiced by Google Gemini TTS
+(Charon / Sulafat); if that fails too, by the local Kokoro voice. One provider per video, never a mix."""
+import asyncio
+import base64
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.request
+import wave
+
+import media
+
+BACKOFF = (5, 10, 20)
+LAST_PROVIDER = None            # read by independent.py for quality.json
+RATE = "-6%"                    # owner: Madhur "katha-dheema" (-14%) was right, but "thoda fast bole"
+EDGE = {"man": ("hi-IN-MadhurNeural", "-3Hz"), "woman": ("hi-IN-SwaraNeural", "-2Hz")}
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+GEMINI = {"man": "Charon", "woman": "Sulafat"}
+STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm, warm, devotional kathavachak "
+         "telling a sacred story to listeners: steady pace, gentle pauses at commas and full stops, heartfelt but not dramatic.\n\n")
+TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
+# Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
+# Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
+PAUSE = {"katha": dict(sentence=1.0, comma=0.3, tail=1.0),
+         "pravachan": dict(sentence=1.0, comma=0.3, tail=1.0)}
+
+def speakers(lines, profile):
+    """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""
+    return ["woman" if profile == "katha" and i % 2 else "man" for i in range(len(lines))]
+
+def spoken(text):
+    t = text.replace("ॐ", "ओम").replace("…", ",").replace("—", ",")
+    return re.sub(r"\s*,(\s*,)*", ",", t).strip()
+
+def _wav(src, dst, raw=None, trim=0.0):
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *(raw or []), "-i", str(src), "-af",
+            (f"atrim=start={trim},asetpts=N/SR/TB,afade=t=in:d=0.04," if trim else "") + f"apad=pad_dur={TAIL}",
+            "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)]
+    subprocess.run(args, check=True)
+
+def _seconds(path):
+    with wave.open(str(path)) as w:
+        return w.getnframes() / w.getframerate()
+
+def _clean(word):
+    return re.sub(r"[^\w\u0900-\u097F]", "", word).replace("।", "").replace("॥", "")
+
+def pause_marks(text):
+    """[(word, kind)] for the spoken words; kind is 'sentence', 'comma' or None."""
+    out = []
+    for raw in text.split():
+        word = _clean(raw)
+        kind = "sentence" if re.search(r"[।॥?!.]$", raw) else "comma" if re.search(r"[,;:]$", raw) else None
+        if word:
+            out.append((word, kind))
+        elif kind and out:                       # a lone "।" after the last word
+            out[-1] = (out[-1][0], kind)
+    return out
+
+def pause_points(text, words, pause):
+    """[(seconds, silence)] between words; words are Microsoft's (text, start, end) in seconds.
+    Text words are lined up with Microsoft's in order; anything that does not line up gets no pause."""
+    marks, points, j = pause_marks(text), [], 0
+    for i, (word, kind) in enumerate(marks):
+        k = next((k for k in range(j, min(j + 3, len(words))) if _clean(words[k][0]) == word), None)
+        if k is None:
+            continue
+        j = k + 1
+        if kind and i < len(marks) - 1 and k + 1 < len(words):
+            points.append(((words[k][2] + words[k + 1][1]) / 2, pause[kind]))
+    return points
+
+def _cut(src, dst, points, tail):
+    cuts = [0.0] + [at for at, _ in points]
+    gaps = [gap for _, gap in points]
+    n = len(cuts)
+    graph = f"[0:a]aresample=24000,aformat=sample_fmts=s16:channel_layouts=mono,asplit={n}" + "".join(f"[s{i}]" for i in range(n)) + ";"
+    parts = []
+    for i, start in enumerate(cuts):
+        end = f":end={cuts[i + 1]:.3f}" if i + 1 < n else ""
+        graph += f"[s{i}]atrim=start={start:.3f}{end},asetpts=N/SR/TB[v{i}];"
+        parts.append(f"[v{i}]")
+        if i < len(gaps):
+            graph += f"aevalsrc=0:d={gaps[i]}:s=24000:c=mono,aformat=sample_fmts=s16[g{i}];"
+            parts.append(f"[g{i}]")
+    graph += "".join(parts) + f"concat=n={len(parts)}:v=0:a=1,apad=pad_dur={tail}[out]"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", graph,
+                    "-map", "[out]", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)], check=True)
+
+async def _edge(text, voice, pitch, path):
+    """Saves the mp3 and returns Microsoft's word timings [(text, start, end)] in seconds."""
+    import edge_tts
+    words = []
+    async def go():
+        with open(path, "wb") as f:
+            async for chunk in edge_tts.Communicate(text, voice, rate=RATE, pitch=pitch, boundary="WordBoundary").stream():
+                if chunk["type"] == "audio":
+                    f.write(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    words.append((chunk["text"], chunk["offset"] / 1e7, (chunk["offset"] + chunk["duration"]) / 1e7))
+    await asyncio.wait_for(go(), timeout=90)
+    return words
+
+def edge_raw(text, who, mp3):
+    """Microsoft audio (mp3) for one scene plus its word timings, saved next to it as JSON."""
+    voice, pitch = EDGE[who]
+    tmp = Path(mp3).with_suffix(".part.mp3")
+    for attempt, wait in enumerate((*BACKOFF, None), 1):
+        try:
+            words = asyncio.run(_edge(spoken(text), voice, pitch, tmp))
+            break
+        except Exception as exc:          # network / service errors: retry, then give up for the whole video
+            if wait is None:
+                raise RuntimeError(f"Microsoft voice failed: {type(exc).__name__}") from exc
+            print(f"Bhakti voice attempt {attempt} failed ({type(exc).__name__}); retry in {wait}s", flush=True)
+            time.sleep(wait)
+    Path(mp3).with_suffix(".json").write_text(json.dumps(words, ensure_ascii=False))
+    tmp.replace(mp3)
+
+def _duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+def _edge_all(folder, lines, who, pace, budget=None):
+    """All scenes by Microsoft with rests. With a budget (a Short), the rests shrink evenly until the voice fits."""
+    folder.mkdir(parents=True, exist_ok=True)
+    raw = []
+    for line, w in zip(lines, who):
+        mp3 = Path(media.voice_file(str(folder), line, f"edge-raw-{w}-{RATE}")).with_suffix(".mp3")
+        if not mp3.exists():
+            edge_raw(line["text"], w, mp3)
+        raw.append((mp3, json.loads(mp3.with_suffix(".json").read_text()), spoken(line["text"])))
+    pause = dict(PAUSE[pace])
+    if budget:
+        base = sum(_duration(m) for m, _, _ in raw)
+        rests = sum(g for m, words, say in raw for _, g in pause_points(say, words, pause)) + len(raw) * pause["tail"]
+        scale = max(0.0, min(1.0, (budget - base) / rests)) if rests else 1.0
+        if scale < 1:
+            print(f"Bhakti voice: {base:.1f}s of speech, rests scaled to {scale:.2f} to fit {budget:.0f}s", flush=True)
+        pause = {k: round(v * scale, 3) for k, v in pause.items()}
+        pause["tail"] = max(pause["tail"], 0.25)
+    out = []
+    for (mp3, words, say), line, w in zip(raw, lines, who):
+        path = Path(media.voice_file(str(folder), line, f"edge-v2-{w}-{RATE}-{json.dumps(pause, sort_keys=True)}"))
+        if not path.exists():
+            tmp = path.with_suffix(".part.wav")
+            _cut(mp3, tmp, pause_points(say, words, pause), pause["tail"])
+            tmp.replace(path)
+        out.append((str(path), _seconds(path)))
+    return out
+
+def gemini_audio(text, who, key):
+    """Returns (bytes, is_wav, rate). Some replies are WAV files, others raw 16-bit PCM."""
+    body = {"contents": [{"parts": [{"text": STYLE + spoken(text)}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"],
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI[who]}}}}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+                                 json.dumps(body, ensure_ascii=False).encode(),
+                                 {"Content-Type": "application/json", "x-goog-api-key": key})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        part = json.loads(r.read())["candidates"][0]["content"]["parts"][0]["inlineData"]
+    data = base64.b64decode(part["data"])
+    rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
+    return data, data[:4] == b"RIFF", rate.group(1) if rate else "24000"
+
+def gemini_line(text, who, dst, key):
+    for attempt, wait in enumerate((*BACKOFF, None), 1):
+        try:
+            data, is_wav, rate = gemini_audio(text, who, key)
+            break
+        except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError) as exc:
+            if wait is None:
+                raise RuntimeError(f"Gemini voice failed: {type(exc).__name__}") from exc
+            print(f"Gemini voice attempt {attempt} failed ({type(exc).__name__}); retry in {wait}s", flush=True)
+            time.sleep(wait)
+    raw = Path(dst).with_suffix(".tmp.wav" if is_wav else ".tmp.pcm")
+    raw.write_bytes(data)
+    _wav(raw, dst, None if is_wav else ["-f", "s16le", "-ar", rate, "-ac", "1"], trim=0.09)   # 3.8 TTS clicks at the start
+    raw.unlink(missing_ok=True)
+
+def _all(folder, lines, who, provider, make):
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    out = []
+    for line, w in zip(lines, who):
+        path = Path(media.voice_file(str(folder), line, f"{provider}-{w}-{RATE}"))
+        if not path.exists():
+            tmp = path.with_suffix(".part.wav")
+            make(line["text"], w, tmp)
+            tmp.replace(path)
+        out.append((str(path), _seconds(path)))
+    return out
+
+def make_voices(directory, lines, profile="pravachan", budget=None):
+    """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.
+    budget: seconds the whole narration should fit in (Shorts); only the Microsoft rests shrink for it."""
+    global LAST_PROVIDER
+    folder = Path(directory)
+    folder.mkdir(parents=True, exist_ok=True)
+    who = speakers(lines, profile)
+    try:
+        out = _edge_all(folder / "edge", lines, who, "katha" if profile == "katha" else "pravachan", budget)
+        LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
+        return out
+    except Exception as exc:
+        print(f"Microsoft voice unavailable ({exc}); the whole video uses Gemini TTS", flush=True)
+    key = os.environ.get("GEMINI_API_KEY")
+    if key:
+        try:
+            out = _all(folder / "gemini", lines, who, "gemini-v1-" + GEMINI_MODEL, lambda t, w, d: gemini_line(t, w, d, key))
+            LAST_PROVIDER = "gemini-charon" + ("+sulafat" if "woman" in who else "")
+            return out
+        except Exception as exc:
+            print(f"Gemini voice unavailable ({exc}); the whole video uses the local Kokoro voice", flush=True)
+    import independent_voice
+    LAST_PROVIDER = "kokoro-" + profile
+    return independent_voice.make_voices(str(folder / "kokoro"), lines, profile=profile)

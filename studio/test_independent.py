@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -48,7 +49,8 @@ class StudioTests(unittest.TestCase):
             self.assertIn("मेष से मीन तक", text)
         self.assertEqual(styles, {"A", "B", "C"})
         c = [rashifal.opening(panchang.compute(d), k) for d in ("2026-12-07", "2026-12-09", "2026-12-11") for k in (0,)]
-        self.assertTrue(any("ग्रहों की दिशा इस प्रकार है" in t for s, t, _ in c if s == "C"))
+        self.assertTrue(any(" | " in card[2] and "ग्रहों" not in t for s, t, card in c if s == "C"))   # planets on the card, voice kept short
+        self.assertTrue(all(len(t.split()) <= 22 for _, t, _ in c))
         self.assertEqual(rashifal.opening(panchang.compute("2026-12-06"), 0)[0], "A")  # parv day: प्रदोष first
 
     def test_daily_edition(self):
@@ -64,10 +66,17 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(one[2]["letters"], "चू, चे, चो, ला, ली, लू, ले, लो, अ")
         self.assertEqual(one[2]["dates"], "14 अप्रैल – 14 मई")
         self.assertTrue(one[2]["text"].startswith("मेष राशि वालों, चंद्रमा"))
-        self.assertTrue(one[2]["text"].endswith("उपाय, सुबह सूर्य देव को जल चढ़ाइए।"))
+        self.assertNotIn("उपाय", one[2]["text"]); self.assertTrue(one[2]["text"].endswith("।"))   # upay on the card only
+        self.assertIn("upay", one[2])
         self.assertIn("त्रयोदशी", one[1]["text"]); self.assertIn("स्वाति नक्षत्र", one[1]["text"]); self.assertIn("आज छह दिसंबर", one[1]["text"])
         self.assertIn("परिवार के साथ मीठा खाएँ।", two[-2]["text"]); self.assertNotIn("पुराने मित्र", two[-2]["text"])
-        self.assertIn("जय भोलेनाथ", one[-1]["text"])
+        self.assertIn("जय भोलेनाथ", one[-1]["text"]); self.assertIn("कल फिर मिलेंगे", one[-1]["text"])
+        self.assertIn("क्या आप जानते हैं? स्वाति नक्षत्र के देवता वायु देव हैं, और स्वामी ग्रह राहु।", one[1]["text"])
+        self.assertIn("देवता: वायु देव | स्वामी: राहु", one[1]["rows"])
+        import panchang
+        self.assertEqual((len(panchang.NAK_LORD), len(panchang.NAK_DEVTA)), (27, 27))
+        self.assertEqual(rashifal.nak_fact({"nakshatra": "उत्तराभाद्रपद", "nak_lord": "शनि", "nak_devta": None}),
+                         "उत्तराभाद्रपद नक्षत्र के स्वामी ग्रह शनि हैं।")   # unconfirmed devta: only the swami
         self.assertIn("🎂 जन्मदिन", edition["description"])
         self.assertIn("6 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
@@ -138,7 +147,7 @@ class StudioTests(unittest.TestCase):
         spec = {"number": 2}
         lines = [{"text":"कथा","image":f"@scene-{i}","mood":"normal"} for i in range(30)]
         voices = [(f"v{i}.wav", 12.0) for i in range(30)]
-        with TemporaryDirectory() as d, patch.object(independent.independent_voice, "make_voices", return_value=[("close.wav", 4.0)]) as voice, \
+        with TemporaryDirectory() as d, patch.object(independent.bhakti_voice, "make_voices", return_value=[("close.wav", 4.0)]) as voice, \
                 patch.object(independent, "make_scene") as scene, patch.object(independent, "run"), \
                 patch.object(independent.quality, "finish_audio"), patch.object(independent.quality, "verify_video", side_effect=lambda p, w, h, t: {"duration_seconds": t}):
             r = independent.make_teaser(Path(d), Path(d), lines, voices, spec)
@@ -283,7 +292,7 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(result["title"],spec["topic"])
         self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
         self.assertEqual(result["sources"][0]["url"],spec["source_url"])
-        with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.independent_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
+        with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.bhakti_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
             with self.assertRaisesRegex(ValueError,"outside 10–12 minutes"):
                 independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
             images.assert_not_called()
@@ -475,6 +484,79 @@ class KathaMusicTest(unittest.TestCase):
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
 
+class BhaktiVoiceTest(unittest.TestCase):
+    def test_turns_fallbacks_and_one_provider_per_video(self):
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        lines = [{"text": f"ॐ नमः शिवाय… भाग {i}", "mood": "normal"} for i in range(4)]
+        self.assertEqual(bv.speakers(lines, "katha"), ["man", "woman", "man", "woman"])
+        self.assertEqual(bv.speakers(lines, "pravachan"), ["man"] * 4)
+        self.assertEqual(bv.spoken("ॐ नमः शिवाय… जय"), "ओम नमः शिवाय, जय")
+        def fake(text, who, dst, *rest):
+            soundfile.write(str(dst), np.zeros(24000, dtype=np.float32), 24000, subtype="PCM_16")
+            calls.append(who)
+        def edge(text, who, mp3):          # 2 s of "speech", two words with a sentence end between them
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=2", "-ar", "24000", str(mp3)], check=True)
+            Path(mp3).with_suffix(".json").write_text(json.dumps([["ओम", 0.1, 0.8], ["नमः", 1.0, 1.9]]))
+            calls.append(who)
+        # Microsoft works: Madhur and Swara take turns
+        calls = []
+        with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
+            out = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 2 + lines[2:], "katha")
+        self.assertEqual(calls, ["man", "woman", "man", "woman"]); self.assertEqual(len(out), 4)
+        self.assertEqual(bv.LAST_PROVIDER, "microsoft-madhur+swara")
+        self.assertAlmostEqual(out[0][1], 2 + 1.0 + 1.0, delta=0.05)     # full 1 s rest after "ॐ।" plus the scene tail
+        # a Short with a budget: the rests shrink evenly so the narration fits
+        calls = []
+        with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
+            short = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 4, "pravachan", budget=11.0)
+        self.assertTrue(10.5 <= sum(x for _, x in short) <= 11.0)   # never over the budget
+        # Microsoft fails on line 3: the whole video is re-voiced by Gemini (no mix)
+        calls = []
+        def flaky(text, who, dst, *rest):
+            if len(calls) == 2: raise RuntimeError("down")
+            edge(text, who, dst)
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
+                patch.object(bv, "edge_raw", side_effect=flaky), patch.object(bv, "gemini_line", side_effect=fake) as g:
+            out = bv.make_voices(d, lines, "pravachan")
+        self.assertEqual(g.call_count, 4); self.assertEqual(bv.LAST_PROVIDER, "gemini-charon")
+        self.assertTrue(all("/gemini/" in path for path, _ in out))
+        # both fail: local Kokoro
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
+                patch.object(bv, "edge_raw", side_effect=RuntimeError("down")), patch.object(bv, "gemini_line", side_effect=RuntimeError("quota")), \
+                patch("independent_voice.make_voices", return_value=[("k.wav", 1.0)] * 4) as kokoro:
+            self.assertEqual(bv.make_voices(d, lines, "katha"), [("k.wav", 1.0)] * 4)
+        self.assertEqual(kokoro.call_args.kwargs["profile"], "katha"); self.assertEqual(bv.LAST_PROVIDER, "kokoro-katha")
+
+    def test_pauses_at_sentences_and_commas(self):
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        text = "राम वन गए, सीता साथ थीं। लक्ष्मण भी चले।"
+        self.assertEqual([k for _, k in bv.pause_marks(text)], [None, None, "comma", None, None, "sentence", None, None, "sentence"])
+        words = [(w, i * 0.5, i * 0.5 + 0.4) for i, w in enumerate(["राम", "वन", "गए", "सीता", "साथ", "थीं", "लक्ष्मण", "भी", "चले"])]
+        katha, rashi = bv.pause_points(text, words, bv.PAUSE["katha"]), bv.pause_points(text, words, bv.PAUSE["pravachan"])
+        self.assertEqual([round(a, 2) for a, _ in katha], [1.45, 2.95])          # midway between words, never after the last
+        self.assertEqual([g for _, g in katha], [0.3, 1.0]); self.assertEqual([g for _, g in rashi], [0.3, 1.0])
+        self.assertEqual(bv.pause_points(text, [("x", 0, .4), ("y", .5, .9)], bv.PAUSE["katha"]), [])   # nothing lines up: no pauses
+        with TemporaryDirectory() as d:
+            src, dst = Path(d) / "s.wav", Path(d) / "o.wav"
+            soundfile.write(str(src), (np.random.default_rng(1).standard_normal(24000 * 5) * .1).astype(np.float32), 24000, subtype="PCM_16")
+            bv._cut(src, dst, katha, 1.0)
+            self.assertAlmostEqual(bv._seconds(dst), 5 + 0.3 + 1.0 + 1.0, delta=0.02)
+
+    def test_gemini_wav_reply_is_trimmed(self):
+        import io
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        buf = io.BytesIO(); soundfile.write(buf, np.full(24000, .3, dtype=np.float32), 24000, format="WAV", subtype="PCM_16")
+        with TemporaryDirectory() as d, patch.object(bv, "gemini_audio", return_value=(buf.getvalue(), True, "24000")):
+            dst = Path(d) / "a.wav"
+            bv.gemini_line("नमस्ते", "man", dst, "k")
+            self.assertAlmostEqual(bv._seconds(dst), 1 - .09 + bv.TAIL, delta=.02)
+
 class RashifalCoverTest(unittest.TestCase):
     def test_cover_with_date(self):
         import rashifal, panchang
@@ -659,6 +741,19 @@ class ClipMakeoverTest(unittest.TestCase):
             self.assertEqual(cm.json_lines(reply)["lines"][0]["text"],"देखिए")
             with self.assertRaises(ValueError):
                 cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
+
+class WriterTimeoutTest(unittest.TestCase):
+    def test_hanging_model_moves_to_next_model(self):
+        import writer
+        calls=[]
+        def post(url, body, headers):
+            calls.append(url.split("/")[-1].split(":")[0])
+            if "busy" in url:
+                raise TimeoutError("The read operation timed out")
+            return {"candidates":[{"content":{"parts":[{"text":"ठीक"}]}}]}
+        with patch.object(writer,"gemini_models",return_value=["gemini-busy","gemini-ok"]), patch.object(writer,"_post",post):
+            text,_,used=writer.gemini("x","k")
+        self.assertEqual(text,"ठीक"); self.assertEqual(calls,["gemini-busy","gemini-ok"]); self.assertIn("gemini-ok",used)
 
 if __name__=="__main__":
     unittest.main()

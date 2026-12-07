@@ -128,6 +128,10 @@ def gemini(prompt, key):
                 if search and e.code in (400, 429, 403):
                     continue  # try the same model without search
                 break
+            except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
+                last = e  # a busy model that hangs or drops the connection: try the next model
+                print(f"Gemini {model}{' + search' if search else ''}: {type(e).__name__}")
+                break
             c = (d.get("candidates") or [{}])[0]
             text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
             if not text.strip():
