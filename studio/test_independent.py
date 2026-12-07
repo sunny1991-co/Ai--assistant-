@@ -49,7 +49,8 @@ class StudioTests(unittest.TestCase):
             self.assertIn("मेष से मीन तक", text)
         self.assertEqual(styles, {"A", "B", "C"})
         c = [rashifal.opening(panchang.compute(d), k) for d in ("2026-12-07", "2026-12-09", "2026-12-11") for k in (0,)]
-        self.assertTrue(any("ग्रहों की दिशा इस प्रकार है" in t for s, t, _ in c if s == "C"))
+        self.assertTrue(any(" | " in card[2] and "ग्रहों" not in t for s, t, card in c if s == "C"))   # planets on the card, voice kept short
+        self.assertTrue(all(len(t.split()) <= 22 for _, t, _ in c))
         self.assertEqual(rashifal.opening(panchang.compute("2026-12-06"), 0)[0], "A")  # parv day: प्रदोष first
 
     def test_daily_edition(self):
@@ -65,7 +66,8 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(one[2]["letters"], "चू, चे, चो, ला, ली, लू, ले, लो, अ")
         self.assertEqual(one[2]["dates"], "14 अप्रैल – 14 मई")
         self.assertTrue(one[2]["text"].startswith("मेष राशि वालों, चंद्रमा"))
-        self.assertTrue(one[2]["text"].endswith("उपाय, सुबह सूर्य देव को जल चढ़ाइए।"))
+        self.assertNotIn("उपाय", one[2]["text"]); self.assertTrue(one[2]["text"].endswith("।"))   # upay on the card only
+        self.assertIn("upay", one[2])
         self.assertIn("त्रयोदशी", one[1]["text"]); self.assertIn("स्वाति नक्षत्र", one[1]["text"]); self.assertIn("आज छह दिसंबर", one[1]["text"])
         self.assertIn("परिवार के साथ मीठा खाएँ।", two[-2]["text"]); self.assertNotIn("पुराने मित्र", two[-2]["text"])
         self.assertIn("जय भोलेनाथ", one[-1]["text"])
