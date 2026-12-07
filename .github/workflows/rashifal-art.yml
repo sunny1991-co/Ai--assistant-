@@ -1,0 +1,27 @@
+name: Rashifal art candidates
+on:
+  push:
+    branches: [rashifal-art]
+    paths: ['studio/rashifal_art.py', '.github/workflows/rashifal-art.yml']
+permissions:
+  contents: write
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make 24 candidates
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
+          pip install -q pillow
+          cd studio && python rashifal_art.py "$RUNNER_TEMP/art"
+      - name: Publish candidates (not YouTube)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "rashifal-art-$GITHUB_RUN_ID" "$RUNNER_TEMP"/art/*.jpg --target "$GITHUB_SHA" \
+            --title "Rashifal: 12 rashiyon ke chitra (chunne ke liye)" --notes "Do vikalp har rashi ke; owner ek chunega." --prerelease
