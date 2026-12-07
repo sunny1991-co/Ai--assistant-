@@ -187,7 +187,9 @@ function showPrompts(){
 $("buildPrompts").onclick=showPrompts;
 $("dailyTopic").onclick=()=>{
   const now=new Date(),day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
-  topicSelect.value=makeoverTopics[day%makeoverTopics.length].id;showPrompts();
+  topicSelect.value=makeoverTopics[day%makeoverTopics.length].id;voiceTopic();showPrompts();
 };
+const voiceTopic=()=>{$("voiceTopic").textContent=topicSelect.selectedOptions[0]?.textContent||"—";};
+topicSelect.addEventListener("change",voiceTopic);voiceTopic();
 topicSelect.onchange=()=>{if(promptResults.childElementCount)showPrompts();};
 $("ratio").addEventListener("change",()=>{if(promptResults.childElementCount)showPrompts();});

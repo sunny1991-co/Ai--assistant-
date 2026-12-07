@@ -9,6 +9,10 @@ on:
       topic:
         description: Hindi topic
         required: true
+      steps:
+        description: Magic Makeover topic whose five Flow steps guide the narration (bedroom, living, kitchen, balcony)
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -21,6 +25,7 @@ jobs:
     env:
       TAG: ${{ inputs.tag }}
       TOPIC: ${{ inputs.topic }}
+      STEPS: ${{ inputs.steps }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +41,7 @@ jobs:
       - name: Download the clips
         run: |
           [[ "$TAG" =~ ^clips-[0-9]+$ ]] || { echo "Unexpected tag"; exit 1; }
+          [[ "$STEPS" =~ ^(bedroom|living|kitchen|balcony)?$ ]] || { echo "Unexpected steps"; exit 1; }
           mkdir -p "$RUNNER_TEMP/clips"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release download "$TAG" -p 'clip-*.mp4' -D "$RUNNER_TEMP/clips"
@@ -59,7 +65,7 @@ jobs:
           CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
         run: |
           CHANNEL_KEYS=MAKEOVER; source studio/channel_keys.sh
-          python studio/clip_makeover.py "$TOPIC" "$RUNNER_TEMP/out" "$RUNNER_TEMP"/clips/clip-*.mp4
+          python studio/clip_makeover.py "$TOPIC" "$RUNNER_TEMP/out" "$RUNNER_TEMP"/clips/clip-*.mp4 --steps "$STEPS"
       - name: Publish download package (not YouTube)
         run: |
           OUT="$RUNNER_TEMP/out"

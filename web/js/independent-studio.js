@@ -151,10 +151,18 @@ const IndependentStudio = (() => {
   }
   function clipsCard(){
     const card=el("div","","card"), info=el("p","","small"), list=el("div");
-    card.append(el("h3","🎞️ अपने वीडियो टुकड़ों से 1 मिनट की वीडियो"),
-      el("p","Gemini app में 8 सेकंड के टुकड़े बनाइए: हर टुकड़े में एक ही कमरा, एक ही कैमरा (दरवाज़े से), और एक कदम: सफ़ाई → दीवार → फ़र्श → फ़र्नीचर → सजावट। 3–12 टुकड़े यहाँ चुनिए; हम उन्हें क्रम से जोड़कर हिंदी आवाज़, संगीत और “पहले | बाद में” के साथ एक वीडियो बनाएँगे।","muted small"));
+    card.append(el("h3","🎙️ हिंदी आवाज़ वाली वीडियो (अपनी क्लिप से)"),
+      el("p","Magic Makeover में Flow से बनी वही 5 क्लिप (जुड़ी हुई MP4 नहीं) यहाँ उसी क्रम में चुनिए और वही विषय चुनिए। 3–12 क्लिप चल सकती हैं। हम उन्हें क्रम से जोड़कर हिंदी आवाज़, कैप्शन, अपना बनाया संगीत और “पहले | बाद में” के साथ एक वीडियो बनाएँगे।","muted small"));
     const topic=el("input");topic.maxLength=180;topic.placeholder="जैसे: पुराने बेडरूम का नया रूप";
     const tl=el("label","वीडियो का विषय","field");tl.append(topic);
+    // Magic Makeover topics: the same five Flow steps guide the Hindi narration of those clips.
+    const flow=el("select"), fl=el("label","✨ Magic Makeover का विषय (Flow से बनी 5 क्लिप)","field");
+    flow.append(Object.assign(el("option","— अपना विषय ऊपर लिखा है —"),{value:""}));
+    let topics=[];
+    fetch("js/makeover-topics.json").then(r=>r.json()).then(list=>{topics=Array.isArray(list)?list:[];
+      for(const t of topics) flow.append(Object.assign(el("option",t.label),{value:t.id}));}).catch(()=>{fl.hidden=true;});
+    flow.onchange=()=>{const t=topics.find(x=>x.id===flow.value); if(t) topic.value=t.title;};
+    fl.append(flow);
     const pick=el("input");pick.type="file";pick.accept="video/*,.mp4,.mov";pick.multiple=true;
     const pl=el("label","वीडियो टुकड़े चुनें","field");pl.append(pick);
     let files=[];
@@ -170,7 +178,7 @@ const IndependentStudio = (() => {
       if(!t){info.textContent="पहले विषय लिखें।";return;}
       if(files.length<3||files.length>12){info.textContent="3 से 12 टुकड़े चुनें।";return;}
       if(files.some(f=>f.size>60*1048576)){info.textContent="हर टुकड़ा 60 MB से छोटा होना चाहिए।";return;}
-      if(!confirm("इस पुराने एडिटर में वीडियो सार्वजनिक GitHub पर अपलोड होंगी और Git history में रह सकती हैं। क्या आप सहमत हैं?"))return;
+      if(!confirm("यहाँ से क्लिप सार्वजनिक GitHub पर अपलोड होंगी और Git history में रह सकती हैं। क्या आप सहमत हैं?"))return;
       make.disabled=true;
       const tag="clips-"+Date.now();
       try{
@@ -200,13 +208,13 @@ const IndependentStudio = (() => {
             if(put.status!==201) throw new Error("टुकड़ा "+(i+1)+" नहीं गया (GitHub "+put.status+")");
           }
         }
-        await request("/actions/workflows/makeover-clips.yml/dispatches",{ref:"main",inputs:{tag,topic:t}});
+        await request("/actions/workflows/makeover-clips.yml/dispatches",{ref:"main",inputs:{tag,topic:t,steps:flow.value}});
         info.textContent="✅ सारे टुकड़े पहुँच गए। वीडियो बनने में लगभग 10–15 मिनट लगेंगे; नीचे गैलरी में ↻ दबाकर देखें।"+(viaRelease?"":" (दूसरे रास्ते से भेजे)");
         files=[];draw();
       }catch(e){info.textContent="❌ "+e.message;}finally{make.disabled=false;}
     });
     make.classList.add("primary");
-    card.append(tl,pl,list,make,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/makeover-clips.yml")),info);
+    card.append(fl,tl,pl,list,make,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/makeover-clips.yml")),info);
     return card;
   }
   function render(channel){
@@ -219,10 +227,11 @@ const IndependentStudio = (() => {
       join.append(el("h3","🎬 Magic Makeover — Google Flow"),el("p","पाँच 8 सेकंड की MP4 जोड़ें, कट के दोनों फ्रेम देखें और पूरी वीडियो डाउनलोड करें। यह एडिटर Chrome में चलता है; क्लिप फोन से बाहर नहीं जातीं।","muted small"));
       const launch=button("Import Videos → Download MP4",()=>openLink("https://sunny1991-co.github.io/Ai--assistant-/makeover-join.html"));
       launch.classList.add("primary");
-      join.append(button("Open Google Flow",()=>openLink("https://labs.google/fx/tools/flow")),launch);
+      join.append(button("Open Google Flow",()=>openLink("https://labs.google/fx/tools/flow")),launch,
+        el("p","हिंदी आवाज़, कैप्शन और संगीत चाहिए? वही 5 क्लिप नीचे “🎙️ हिंदी आवाज़ वाली वीडियो” में भेजिए।","muted small"));
       root.append(join);
-      const legacy=el("details"),summary=el("summary","पुराना ऑनलाइन एडिटर (GitHub upload)");
-      legacy.append(summary,el("p","सावधानी: पुराने एडिटर की क्लिप और परिणाम सार्वजनिक GitHub पर जा सकते हैं। निजी सामग्री यहाँ न भेजें।","muted small"),clipsCard());
+      const legacy=el("details"),summary=el("summary","🎙️ हिंदी आवाज़ वाली वीडियो — वही 5 क्लिप (GitHub upload)");
+      legacy.append(summary,el("p","सावधानी: यहाँ भेजी क्लिप और बनी वीडियो सार्वजनिक GitHub पर जा सकती हैं। निजी सामग्री यहाँ न भेजें।","muted small"),clipsCard());
       root.append(legacy);
     }
     if(channel==="sanatan"){
