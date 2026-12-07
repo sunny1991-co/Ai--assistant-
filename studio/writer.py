@@ -174,6 +174,24 @@ def sarvam(prompt, key):
     return m.get("content") or "", []
 
 
+GITHUB_MODELS = ("openai/gpt-4.1", "openai/gpt-4o", "microsoft/phi-4")   # owner: "script ka backup Microsoft se"
+
+def github_models(prompt, token):
+    """Backup writer: GitHub Models (Microsoft), called with the workflow's own GITHUB_TOKEN (permission models: read).
+    No separate key; usage is limited by GitHub's free rate limits. Tries each model in turn."""
+    last = None
+    for model in GITHUB_MODELS:
+        try:
+            d = _post("https://models.github.ai/inference/chat/completions",
+                      {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7, "max_tokens": 4000},
+                      {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}, timeout=180)
+            return d["choices"][0]["message"].get("content") or "", model
+        except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
+            last = exc
+            print(f"GitHub Models {model} failed: {str(exc)[:160]}", flush=True)
+    raise RuntimeError(f"GitHub Models unavailable: {last}")
+
+
 def _norm_lines(lines):
     out, prev = [], None
     for l in lines or []:

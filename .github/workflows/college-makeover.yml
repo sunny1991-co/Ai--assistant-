@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  models: read
 jobs:
   sample:
     uses: ./.github/workflows/independent-studios.yml
