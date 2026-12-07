@@ -109,8 +109,8 @@ class StudioTests(unittest.TestCase):
                  (lambda r: [v.update(rang="लाल") for v in r.values()], "Colours"),
                  (lambda r: [v.update(topic="धन") for v in r.values()], "topics"),
                  (lambda r: [v.update(vani=r["मेष"]["vani"]) for v in r.values()], "own reading"),
-                 (lambda r: [v.update(vani=f"आज {k} में सफलता मिलेगी, धैर्य रखें और सोचकर कदम उठाइए।") for k, v in enumerate(r.values())], "promises"),
-                 (lambda r: [v.update(vani=f"आज {k} में संभावना है, जल्दबाज़ी से बचें और शांत मन रखें।") for k, v in enumerate(r.values())], "से बचें")]
+                 (lambda r: [v.update(vani=f"आज {'क' * (k + 1)} में सफलता मिलेगी, धैर्य रखें और सोचकर कदम उठाइए।") for k, v in enumerate(r.values())], "promises"),
+                 (lambda r: [v.update(vani=f"आज {'क' * (k + 1)} में संभावना है, जल्दबाज़ी से बचें और शांत मन रखें।") for k, v in enumerate(r.values())], "से बचें")]
         for edit, msg in cases:
             with self.assertRaisesRegex(ValueError, msg):
                 rashifal._check(bad(edit))
