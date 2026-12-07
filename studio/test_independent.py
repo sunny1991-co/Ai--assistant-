@@ -495,7 +495,7 @@ class BhaktiVoiceTest(unittest.TestCase):
         self.assertEqual(bv.LAST_PROVIDER, "microsoft-madhur+swara")
         # Microsoft fails on line 3: the whole video is re-voiced by Gemini (no mix)
         calls = []
-        def flaky(text, who, dst):
+        def flaky(text, who, dst, *rest):
             if len(calls) == 2: raise RuntimeError("down")
             fake(text, who, dst)
         with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
@@ -509,6 +509,23 @@ class BhaktiVoiceTest(unittest.TestCase):
                 patch("independent_voice.make_voices", return_value=[("k.wav", 1.0)] * 4) as kokoro:
             self.assertEqual(bv.make_voices(d, lines, "katha"), [("k.wav", 1.0)] * 4)
         self.assertEqual(kokoro.call_args.kwargs["profile"], "katha"); self.assertEqual(bv.LAST_PROVIDER, "kokoro-katha")
+
+    def test_pauses_at_sentences_and_commas(self):
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        text = "राम वन गए, सीता साथ थीं। लक्ष्मण भी चले।"
+        self.assertEqual([k for _, k in bv.pause_marks(text)], [None, None, "comma", None, None, "sentence", None, None, "sentence"])
+        words = [(w, i * 0.5, i * 0.5 + 0.4) for i, w in enumerate(["राम", "वन", "गए", "सीता", "साथ", "थीं", "लक्ष्मण", "भी", "चले"])]
+        katha, rashi = bv.pause_points(text, words, bv.PAUSE["katha"]), bv.pause_points(text, words, bv.PAUSE["pravachan"])
+        self.assertEqual([round(a, 2) for a, _ in katha], [1.45, 2.95])          # midway between words, never after the last
+        self.assertEqual([g for _, g in katha], [0.3, 0.7]); self.assertEqual([g for _, g in rashi], [0.2, 0.5])
+        self.assertEqual(bv.pause_points(text, [("x", 0, .4), ("y", .5, .9)], bv.PAUSE["katha"]), [])   # nothing lines up: no pauses
+        with TemporaryDirectory() as d:
+            src, dst = Path(d) / "s.wav", Path(d) / "o.wav"
+            soundfile.write(str(src), (np.random.default_rng(1).standard_normal(24000 * 5) * .1).astype(np.float32), 24000, subtype="PCM_16")
+            bv._cut(src, dst, katha, 0.9)
+            self.assertAlmostEqual(bv._seconds(dst), 5 + 0.3 + 0.7 + 0.9, delta=0.02)
 
     def test_gemini_wav_reply_is_trimmed(self):
         import io
