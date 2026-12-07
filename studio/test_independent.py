@@ -706,5 +706,18 @@ class ClipMakeoverTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cm.make(clips[:2],"x",d/"o2",d/"w2",script=script)    # at least 3 clips
 
+class WriterTimeoutTest(unittest.TestCase):
+    def test_hanging_model_moves_to_next_model(self):
+        import writer
+        calls=[]
+        def post(url, body, headers):
+            calls.append(url.split("/")[-1].split(":")[0])
+            if "busy" in url:
+                raise TimeoutError("The read operation timed out")
+            return {"candidates":[{"content":{"parts":[{"text":"ठीक"}]}}]}
+        with patch.object(writer,"gemini_models",return_value=["gemini-busy","gemini-ok"]), patch.object(writer,"_post",post):
+            text,_,used=writer.gemini("x","k")
+        self.assertEqual(text,"ठीक"); self.assertEqual(calls,["gemini-busy","gemini-ok"]); self.assertIn("gemini-ok",used)
+
 if __name__=="__main__":
     unittest.main()
