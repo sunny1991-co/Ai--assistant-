@@ -174,6 +174,30 @@ def sarvam(prompt, key):
     return m.get("content") or "", []
 
 
+CF_TEXT_MODELS = ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct")
+
+def cloudflare(prompt, account, token):
+    """Backup writer: Cloudflare Workers AI with the account and token already used for images
+    (free daily allocation shared with images; a model that needs the paid plan answers 403 and the next is tried)."""
+    last = None
+    for model in CF_TEXT_MODELS:
+        try:
+            d = _post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}",
+                      {"messages": [{"role": "user", "content": prompt}], "max_tokens": 4000, "temperature": 0.7},
+                      {"Authorization": f"Bearer {token}"}, timeout=180)
+            r = d.get("result") or {}
+            text = r.get("response") or ((r.get("choices") or [{}])[0].get("message") or {}).get("content")
+            if isinstance(text, (dict, list)):
+                text = json.dumps(text, ensure_ascii=False)
+            if text:
+                return text, model
+            last = RuntimeError(f"empty reply from {model}")
+        except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
+            last = exc
+            print(f"Cloudflare {model} failed: {str(exc)[:200]}", flush=True)
+    raise RuntimeError(f"Cloudflare Workers AI unavailable: {last}")
+
+
 def _norm_lines(lines):
     out, prev = [], None
     for l in lines or []:

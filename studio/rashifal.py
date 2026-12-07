@@ -60,6 +60,7 @@ FORBIDDEN = ("रत्न", "नग ", "पुखराज", "नीलम", "�
 FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिलेगा", "निश्चय ही", "बीमार", "ऑपरेशन", "धन वर्षा", "करोड़", "लाखों", "दुर्भाग्य", "संकट")
 TOPICS = ("नौकरी", "व्यवसाय", "धन", "शिक्षा", "प्रेम", "विवाह", "परिवार", "सेहत", "नए अवसर", "व्यक्तिगत विकास")
 SLOTS = dict(hook=4.0, sign=8.5, birthday=6.0, end=8.0)   # owner: 4 + 12×8.5 + 6 + 8 = 120 s
+SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
 TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)
 BIRTHDAY_THEMES = ("नए जीवन वर्ष की शुरुआत", "अधूरे सपनों को पूरा करने का संकल्प", "आर्थिक अनुशासन", "करियर में नए लक्ष्य",
                    "प्रेम और पारिवारिक खुशहाली", "आत्मविश्वास", "मानसिक शांति", "भगवान से मंगलकामना")
@@ -93,6 +94,13 @@ def _ask(prompt):
             print(f"Gemini busy ({str(exc)[:80]}); retry in {wait}s", flush=True)
             import time
             time.sleep(wait)
+    if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):   # free backup before the paid Sarvam
+        try:
+            raw, model = writer.cloudflare(prompt, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])
+            print(f"Rashifal written by Cloudflare Workers AI ({model})", flush=True)
+            return _json_rashi(raw)
+        except (RuntimeError, ValueError) as exc:
+            print(f"Cloudflare backup failed ({str(exc)[:120]}); trying Sarvam", flush=True)
     raw, _ = writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])
     return _json_rashi(raw)
 
@@ -142,6 +150,11 @@ def _check(data, previous=None):
         raise ValueError("Use at least six different topics, none more than twice")
     if len({values[x]["rang"] for x in SIGNS}) < 10 or len({str(values[x]["ank"]) for x in SIGNS}) < 6 or len({values[x]["upay"] for x in SIGNS}) < 8:
         raise ValueError("Colours, numbers and upay must vary across the signs")
+    soft = sum(any(m in values[x]["vani"] for m in SOFT) for x in SIGNS)
+    if soft < 9:
+        raise ValueError("Readings sound like promises: use soft words like 'सकता है' or 'संभव' in most of them")
+    if sum("से बचें" in values[x]["vani"] for x in SIGNS) > 5:
+        raise ValueError("Too many readings in the same 'से बचें' pattern; vary the sentences")
     hook = data.get("hook")
     hook = hook if _hindi(hook, 4, 9) else None
     close = data.get("close")
@@ -220,9 +233,11 @@ def writer_prompt(day, previous=None):
               "hook = आज का नया, ध्यान खींचने वाला एक सवाल (5–9 शब्द), जैसे 'आज किस राशि के लिए बन रहे शुभ योग?' — कोई पक्का वादा नहीं। "
               "rashi = ठीक इन बारह हिंदी कुंजियों वाला object: " + ", ".join(SIGNS) + "। हर मान एक object: "
               "vani = 11–13 शब्द (14 से ज़्यादा कभी नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
+              "संभावना की भाषा लिखिए ('मिल सकता है', 'संभव है', 'योग बन रहे हैं'), 'मिलेगा/होगा' जैसा पक्का वादा नहीं; "
+              "हर राशि का वाक्य अलग ढंग से बनाइए — 'से बचें' वाला ढाँचा पाँच से ज़्यादा राशियों में नहीं; "
               "राशि का नाम, अंक या अंग्रेज़ी मत लिखिए; "
               "topic = इनमें से ठीक एक: " + ", ".join(TOPICS) + " (कम से कम छह अलग विषय, कोई विषय दो से ज़्यादा बार नहीं); "
-              "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द; bhav = आवाज़ का भाव, ठीक एक: " + ", ".join(TONES) + "; ank = शुभ अंक 1 से 9 (अलग-अलग); "
+              "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द, वह भी संभावना की भाषा में; bhav = आवाज़ का भाव, ठीक एक: " + ", ".join(TONES) + "; ank = शुभ अंक 1 से 9 (अलग-अलग); "
               "upay = इनमें से ठीक एक, अक्षरशः: " + " / ".join(UPAY) + "; rang = इनमें से ठीक एक: " + ", ".join(RANG) +
               " (बारह में कम से कम दस अलग रंग)। "
               f"birthday = आज जिनका जन्मदिन है उनके लिए 4–6 शब्दों का प्रेमपूर्ण शुभ संदेश, विषय: {theme}; जन्मतिथि से कोई भविष्यवाणी नहीं। "

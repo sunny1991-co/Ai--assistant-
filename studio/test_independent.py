@@ -17,7 +17,8 @@ class StudioTests(unittest.TestCase):
         import rashifal
         upay, rang, topics = list(rashifal.UPAY), list(rashifal.RANG), list(rashifal.TOPICS)
         words = "सुबह शाम घर दफ़्तर रिश्ते बातचीत योजना मेहनत धैर्य मुस्कान सेवा सपने".split()
-        rashi = {sign: {"vani": f"आज {words[i]} में अच्छी संभावना है, पर जल्दबाज़ी से बचें और शांत मन रखें।",
+        rashi = {sign: {"vani": (f"आज {words[i]} में अच्छी संभावना है, पर जल्दबाज़ी से बचें और शांत मन रखें।" if i % 3 == 0
+                                 else f"आज {words[i]} में शुभ योग बन सकता है, धैर्य रखें और सोचकर कदम उठाइए।"),
                         "line": f"{words[i]} में नई उम्मीद", "upay": upay[i % len(upay)], "rang": rang[i % len(rang)],
                         "topic": topics[i % len(topics)], "ank": str(i % 9 + 1)}
                  for i, sign in enumerate(rashifal.SIGNS)}
@@ -107,7 +108,9 @@ class StudioTests(unittest.TestCase):
                  (lambda r: r["मेष"].update(upay="नीलम पहनिए"), "upay"),
                  (lambda r: [v.update(rang="लाल") for v in r.values()], "Colours"),
                  (lambda r: [v.update(topic="धन") for v in r.values()], "topics"),
-                 (lambda r: [v.update(vani=r["मेष"]["vani"]) for v in r.values()], "own reading")]
+                 (lambda r: [v.update(vani=r["मेष"]["vani"]) for v in r.values()], "own reading"),
+                 (lambda r: [v.update(vani=f"आज {k} में सफलता मिलेगी, धैर्य रखें और सोचकर कदम उठाइए।") for k, v in enumerate(r.values())], "promises"),
+                 (lambda r: [v.update(vani=f"आज {k} में संभावना है, जल्दबाज़ी से बचें और शांत मन रखें।") for k, v in enumerate(r.values())], "से बचें")]
         for edit, msg in cases:
             with self.assertRaisesRegex(ValueError, msg):
                 rashifal._check(bad(edit))
@@ -115,6 +118,23 @@ class StudioTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "yesterday"):
             rashifal._check(reply, previous={"मेष": reply["rashi"]["मेष"]["vani"]})
         self.assertIsNone(rashifal._check(reply, previous={"जन्मदिन": reply["birthday"]})[3])   # yesterday's wish is not reused
+
+    def test_rashifal_writer_backup_is_cloudflare(self):
+        # Gemini busy → Cloudflare Workers AI (existing image account) → only then the paid Sarvam
+        import rashifal
+        env = {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "t", "SARVAM_API_KEY": "s"}
+        with patch.dict(os.environ, env, clear=True), patch.object(rashifal.writer, "cloudflare", return_value=(self.daily_reply(), "@cf/x")) as cf, \
+                patch.object(rashifal.writer, "sarvam") as sv:
+            self.assertIn("rashi", rashifal._ask("x"))
+        self.assertEqual((cf.call_count, sv.call_count), (1, 0))
+        with patch.dict(os.environ, env, clear=True), patch.object(rashifal.writer, "cloudflare", side_effect=RuntimeError("quota")), \
+                patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])) as sv:
+            rashifal._ask("x")
+        self.assertEqual(sv.call_count, 1)
+        reply = {"result": {"response": self.daily_reply()}, "success": True}
+        with patch.object(rashifal.writer, "_post", return_value=reply) as post:
+            text, model = rashifal.writer.cloudflare("x", "acc", "tok")
+        self.assertIn("rashi", text); self.assertIn("/accounts/acc/ai/run/@cf/", post.call_args[0][0])
 
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
