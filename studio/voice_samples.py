@@ -81,6 +81,24 @@ def sarvam(out):
         except (KeyError, IndexError, OSError, ValueError, subprocess.CalledProcessError) as e:
             log(f"Sarvam {model} {speaker}: {type(e).__name__} {str(e)[:200]}")
 
+RASHIFAL = ("प्रिय भक्तों, आज चंद्रमा, शुक्र के साथ तुला राशि में है… प्रेम और सुकून का योग। मेष से मीन तक, किसके लिए आज का दिन है सबसे खास?",
+            "आज सात दिसंबर, सोमवार। कृष्ण पक्ष की चतुर्दशी, और विशाखा नक्षत्र।",
+            "मेष राशि वालों, जीवनसाथी के संग साझा प्रयास सुखद रहेंगे। उपाय, शिवलिंग पर जल चढ़ाइए।",
+            "वृषभ राशि वालों, दैनिक कार्यों को सहज भाव से निपटाएँ। उपाय, गाय को हरा चारा खिलाइए।",
+            "और आज का, सबके लिए उपाय… शिवलिंग पर जल चढ़ाइए, और ओम नमः शिवाय ग्यारह बार बोलिए। अपनी राशि कमेंट में लिखिए। हर हर महादेव!")
+
+def rashifal(out):
+    """Rashifal lines from 7 December, one file per line (Madhur, Katha pace), joined later with the real sound mix."""
+    import asyncio
+    import edge_tts
+    for i, line in enumerate(RASHIFAL):
+        mp3 = out / f"5-rashifal-{i}.mp3"
+        try:
+            asyncio.run(asyncio.wait_for(edge_tts.Communicate(line.replace("…", ","), "hi-IN-MadhurNeural", rate="-14%", pitch="-3Hz").save(str(mp3)), timeout=120))
+            log(f"Rashifal line {i}: OK")
+        except Exception as e:
+            log(f"Rashifal line {i}: {type(e).__name__} {str(e)[:200]}")
+
 def swara(out):
     """Microsoft's Hindi neural voice hi-IN-SwaraNeural (woman), at the same calm Katha pace as Madhur."""
     import asyncio
@@ -112,4 +130,5 @@ if __name__ == "__main__":
     if only in ("", "sarvam"): sarvam(out)
     if only in ("", "madhur"): madhur(out)
     if only in ("", "swara"): swara(out)
+    if only == "rashifal": rashifal(out)
     (out / "log.txt").write_text("\n".join(LOG) + "\n", encoding="utf-8")
