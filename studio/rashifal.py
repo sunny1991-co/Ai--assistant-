@@ -78,11 +78,22 @@ def _hindi(value, low, high):
     return (isinstance(value, str) and low <= len(value.split()) <= high and any("ऀ" <= ch <= "ॿ" for ch in value)
             and not re.search(r"[A-Za-z0-9]", value) and not any(w in value for w in FORBIDDEN))
 
+WAIT = (60, 120)   # Gemini "503 overloaded" usually clears within minutes; Sarvam is the last resort
+
 def _ask(prompt):
-    try:
-        raw, _, _ = writer.gemini(prompt, os.environ["GEMINI_API_KEY"])
-    except (KeyError, RuntimeError, OSError, ValueError):
-        raw, _ = writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])
+    for wait in (*WAIT, None):
+        try:
+            raw, _, _ = writer.gemini(prompt, os.environ["GEMINI_API_KEY"])
+            return _json_rashi(raw)
+        except KeyError:
+            break
+        except (RuntimeError, OSError, ValueError) as exc:
+            if wait is None:
+                break
+            print(f"Gemini busy ({str(exc)[:80]}); retry in {wait}s", flush=True)
+            import time
+            time.sleep(wait)
+    raw, _ = writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])
     return _json_rashi(raw)
 
 def _json_rashi(text):
