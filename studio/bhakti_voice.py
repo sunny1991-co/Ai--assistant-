@@ -24,7 +24,10 @@ GEMINI_MODEL = "gemini-3.8-flash-tts"
 GEMINI = {"man": "Charon", "woman": "Sulafat"}
 STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm, warm, devotional kathavachak "
          "telling a sacred story to listeners: steady pace, gentle pauses at commas and full stops, heartfelt but not dramatic.\n\n")
-TAIL = 0.5                      # seconds of silence after each scene
+TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
+# Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
+PAUSE = {"katha": dict(sentence=0.7, comma=0.3, tail=0.9),
+         "pravachan": dict(sentence=0.5, comma=0.2, tail=0.6)}
 
 def speakers(lines, profile):
     """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""
@@ -44,23 +47,80 @@ def _seconds(path):
     with wave.open(str(path)) as w:
         return w.getnframes() / w.getframerate()
 
-async def _edge(text, voice, pitch, path):
-    import edge_tts
-    await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=RATE, pitch=pitch).save(str(path)), timeout=90)
+def _clean(word):
+    return re.sub(r"[^\w\u0900-\u097F]", "", word).replace("।", "").replace("॥", "")
 
-def edge_line(text, who, dst):
+def pause_marks(text):
+    """[(word, kind)] for the spoken words; kind is 'sentence', 'comma' or None."""
+    out = []
+    for raw in text.split():
+        word = _clean(raw)
+        kind = "sentence" if re.search(r"[।॥?!.]$", raw) else "comma" if re.search(r"[,;:]$", raw) else None
+        if word:
+            out.append((word, kind))
+        elif kind and out:                       # a lone "।" after the last word
+            out[-1] = (out[-1][0], kind)
+    return out
+
+def pause_points(text, words, pause):
+    """[(seconds, silence)] between words; words are Microsoft's (text, start, end) in seconds.
+    Text words are lined up with Microsoft's in order; anything that does not line up gets no pause."""
+    marks, points, j = pause_marks(text), [], 0
+    for i, (word, kind) in enumerate(marks):
+        k = next((k for k in range(j, min(j + 3, len(words))) if _clean(words[k][0]) == word), None)
+        if k is None:
+            continue
+        j = k + 1
+        if kind and i < len(marks) - 1 and k + 1 < len(words):
+            points.append(((words[k][2] + words[k + 1][1]) / 2, pause[kind]))
+    return points
+
+def _cut(src, dst, points, tail):
+    cuts = [0.0] + [at for at, _ in points]
+    gaps = [gap for _, gap in points]
+    n = len(cuts)
+    graph = f"[0:a]aresample=24000,aformat=sample_fmts=s16:channel_layouts=mono,asplit={n}" + "".join(f"[s{i}]" for i in range(n)) + ";"
+    parts = []
+    for i, start in enumerate(cuts):
+        end = f":end={cuts[i + 1]:.3f}" if i + 1 < n else ""
+        graph += f"[s{i}]atrim=start={start:.3f}{end},asetpts=N/SR/TB[v{i}];"
+        parts.append(f"[v{i}]")
+        if i < len(gaps):
+            graph += f"aevalsrc=0:d={gaps[i]}:s=24000:c=mono,aformat=sample_fmts=s16[g{i}];"
+            parts.append(f"[g{i}]")
+    graph += "".join(parts) + f"concat=n={len(parts)}:v=0:a=1,apad=pad_dur={tail}[out]"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", graph,
+                    "-map", "[out]", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)], check=True)
+
+async def _edge(text, voice, pitch, path):
+    """Saves the mp3 and returns Microsoft's word timings [(text, start, end)] in seconds."""
+    import edge_tts
+    words = []
+    async def go():
+        with open(path, "wb") as f:
+            async for chunk in edge_tts.Communicate(text, voice, rate=RATE, pitch=pitch, boundary="WordBoundary").stream():
+                if chunk["type"] == "audio":
+                    f.write(chunk["data"])
+                elif chunk["type"] == "WordBoundary":
+                    words.append((chunk["text"], chunk["offset"] / 1e7, (chunk["offset"] + chunk["duration"]) / 1e7))
+    await asyncio.wait_for(go(), timeout=90)
+    return words
+
+def edge_line(text, who, dst, profile="pravachan"):
     voice, pitch = EDGE[who]
     mp3 = Path(dst).with_suffix(".tmp.mp3")
+    say = spoken(text)
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
-            asyncio.run(_edge(spoken(text), voice, pitch, mp3))
+            words = asyncio.run(_edge(say, voice, pitch, mp3))
             break
         except Exception as exc:          # network / service errors: retry, then give up for the whole video
             if wait is None:
                 raise RuntimeError(f"Microsoft voice failed: {type(exc).__name__}") from exc
             print(f"Bhakti voice attempt {attempt} failed ({type(exc).__name__}); retry in {wait}s", flush=True)
             time.sleep(wait)
-    _wav(mp3, dst)
+    pause = PAUSE.get(profile, PAUSE["pravachan"])
+    _cut(mp3, dst, pause_points(say, words, pause), pause["tail"])
     mp3.unlink(missing_ok=True)
 
 def gemini_audio(text, who, key):
@@ -111,7 +171,8 @@ def make_voices(directory, lines, profile="pravachan"):
     folder.mkdir(parents=True, exist_ok=True)
     who = speakers(lines, profile)
     try:
-        out = _all(folder / "edge", lines, who, "edge-v1", edge_line)
+        pace = "katha" if profile == "katha" else "pravachan"
+        out = _all(folder / "edge", lines, who, f"edge-v2-{pace}", lambda t, w, d: edge_line(t, w, d, pace))
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
         return out
     except Exception as exc:
