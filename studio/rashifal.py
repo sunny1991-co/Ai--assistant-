@@ -19,7 +19,7 @@ SYMBOLS = dict(zip(SIGNS, "♈♉♊♋♌♍♎♏♐♑♒♓"))
 PREFIX = "दैनिक राशिफल "
 BIRTHDAY = "जन्मदिन"
 DO, DONT = "करें", "न करें"
-PARTS = (("short", SIGNS, "मेष से मीन तक"),)   # owner: one Short with all twelve signs (under 3 minutes)
+PARTS = (("short", SIGNS, "मेष से मीन तक"),)   # owner: one Short with all twelve signs, 90–120 seconds
 NUMBER = ("एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस "
           "तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस").split()
 HOUSE = ["अपने आप और आत्मविश्वास", "धन और वाणी", "साहस और भाई-बहन", "घर और परिवार", "बुद्धि और रचनात्मकता",
@@ -51,6 +51,13 @@ COLORS = dict(zip(SIGNS, (("#4a0e0e", "#b23a1e"), ("#0e3a2a", "#2e7d5b"), ("#0d2
 COLORS.update(hook=("#3a0d4a", "#c0392b"), panchang=("#1d1a3a", "#7a4b10"), birthday=("#3a1030", "#b0467a"), end=("#2a0d3a", "#6a1b4d"))
 FORBIDDEN = ("रत्न", "नग ", "पुखराज", "नीलम", "डर", "भय", "अशुभ", "दुर्घटना", "मृत्यु", "बीमारी", "रोग", "दवा", "इलाज",
              "निवेश", "शेयर", "लॉटरी", "कर्ज़", "कर्ज", "मुकदमा", "पक्का", "गारंटी", "निश्चित")
+FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिलेगा", "निश्चय ही", "बीमार", "ऑपरेशन", "धन वर्षा", "करोड़", "लाखों", "दुर्भाग्य", "संकट")
+TOPICS = ("नौकरी", "व्यवसाय", "धन", "शिक्षा", "प्रेम", "विवाह", "परिवार", "सेहत", "नए अवसर", "व्यक्तिगत विकास")
+SLOTS = dict(hook=4.0, sign=9.0, end=8.0)      # owner's timetable: 4 + 12×9 + 8 = 120 s
+CLOSES = ("ईश्वर आपके जीवन में सुख और शांति बनाए रखें। अपनी राशि कमेंट में बताएँ, और रोज़ के राशिफल के लिए भक्ति और भाग्य से जुड़ें।",
+          "आपका दिन मंगलमय हो। अपनी राशि कमेंट में लिखिए, और कल फिर भक्ति और भाग्य पर मिलिए।",
+          "प्रभु की कृपा आप पर बनी रहे। कमेंट में अपनी राशि बताइए, और रोज़ का राशिफल भक्ति और भाग्य पर देखिए।")
+
 FOOTER = ("सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है", "परंपरा पर आधारित, मनोरंजन हेतु — पंचांग: दिल्ली सूर्योदय, लाहिड़ी")
 
 def _hindi(value, low, high):
@@ -79,7 +86,12 @@ def _json_rashi(text):
                 return obj
     raise ValueError("AI reply had no rashi JSON")
 
-def _check(data):
+def _words(x):
+    return set(re.sub(r"[^\u0900-\u097F ]", " ", x).split())
+
+def _check(data, previous=None):
+    """12 independent readings (owner's master prompt): each 15–19 words with a hope, a caution and a tip; varied
+    topics, colours, numbers and upay; nothing repeated from yesterday; no guarantee, fear or illness talk."""
     values = data.get("rashi")
     if not isinstance(values, dict) or set(values) != set(SIGNS):
         raise ValueError("Daily horoscope must include each of the twelve signs")
@@ -87,47 +99,44 @@ def _check(data):
         v = values[sign]
         if not isinstance(v, dict):
             raise ValueError("Invalid reading for " + sign)
-        sentences = [s for s in re.split(r"[।!?]", str(v.get("vani", ""))) if s.strip()]
-        if not _hindi(v.get("vani"), 4, 11) or len(sentences) > 2:
-            raise ValueError("Invalid Hindi reading for " + sign)
-        if not _hindi(v.get("line"), 3, 9) or v.get("upay") not in UPAY or v.get("rang") not in RANG:
+        sentences = [x for x in re.split(r"[।!?]", str(v.get("vani", ""))) if x.strip()]
+        if not _hindi(v.get("vani"), 11, 17) or not 1 <= len(sentences) <= 3:   # ~15 words fit 9 s at a calm pace
+            raise ValueError(f"{sign}: reading must be one or two Hindi sentences of 12–16 words")
+        if not _hindi(v.get("line"), 3, 8) or v.get("upay") not in UPAY or v.get("rang") not in RANG:
             raise ValueError("Invalid card line, upay or colour for " + sign)
-    bday = data.get(BIRTHDAY)
-    if not isinstance(bday, dict) or not all(isinstance(bday.get(k), list) and 1 <= len(bday[k]) <= 2 and all(_hindi(x, 3, 9) for x in bday[k]) for k in (DO, DONT)):
-        raise ValueError("Birthday section needs one Hindi line each for करें and न करें")
-    return values, {k: bday[k][:1] for k in (DO, DONT)}   # one line each keeps the Short under 3 minutes
+        if v.get("topic") not in TOPICS or str(v.get("ank")) not in tuple("123456789"):
+            raise ValueError("Invalid topic or lucky number for " + sign)
+        if previous and sign in previous:
+            old = _words(previous[sign])
+            if old and len(_words(v["vani"]) & old) / max(len(old), 1) >= .6:
+                raise ValueError(f"{sign}: too close to yesterday's reading")
+    if len({values[x]["vani"].strip() for x in SIGNS}) < 12:
+        raise ValueError("Every sign needs its own reading")
+    topics = [values[x]["topic"] for x in SIGNS]
+    if len(set(topics)) < 6 or max(topics.count(t) for t in topics) > 2:
+        raise ValueError("Use at least six different topics, none more than twice")
+    if len({values[x]["rang"] for x in SIGNS}) < 10 or len({str(values[x]["ank"]) for x in SIGNS}) < 6 or len({values[x]["upay"] for x in SIGNS}) < 8:
+        raise ValueError("Colours, numbers and upay must vary across the signs")
+    hook = data.get("hook")
+    hook = hook if _hindi(hook, 4, 9) else None
+    close = data.get("close")
+    close = close if _hindi(close, 8, 20) and "भक्ति और भाग्य" in close else None
+    return values, hook, close
 
 def _end(x):
     return x.strip().rstrip("।.!?") + "।"
 
 def opening(p, part=0):
-    """Deterministic opening (no AI): A / B / C rotate by date; parv days prefer A."""
-    d = date.fromisoformat(p["date"])
-    style = "A" if p["parv"] else "ABC"[d.toordinal() % 3]
-    rng = PARTS[part][2]
-    moon, nak = p["moon_sign"], p["nakshatra"]
+    """The first 3 seconds (owner: "pehle teen second mein aakarshak aur sachcha hook"): one short line built only
+    from today's computed panchang — a parv, the moon's company, or the moon's sign. No long greeting."""
     graha = p["with_moon"][0] if p["with_moon"] else None
-    day_name = p["parv_name"] or p["vaar"]
-    if style == "A":
-        text = f"प्रिय भक्तों, आज {day_name} है। {rng}, सुनिए अपनी राशि का हाल।"
-        card = (f"आज {day_name}", "दिन की शुभ शुरुआत", "क्या आज मनोकामना पूरी होने का संकेत है?")
-    elif style == "B":
-        if graha:
-            text = f"प्रिय भक्तों, आज चंद्रमा, {graha} के साथ {moon} राशि में है। {rng}, किसके लिए आज का दिन खास है?"
-            card = (f"{panchang.BHAV[graha]} का योग", f"चंद्रमा + {graha}, {moon} राशि में", "किसके लिए आज का दिन सबसे खास?")
-        else:
-            text = f"प्रिय भक्तों, आज चंद्रमा {moon} राशि में है। {rng}, किसके लिए आज का दिन खास है?"
-            card = (f"चंद्रमा {moon} राशि में", f"{nak} नक्षत्र", "किसके लिए आज का दिन सबसे खास?")
-    else:
-        groups = panchang.planet_groups(p, 2)
-        if graha:
-            head = f"चंद्रमा + {graha}"
-        else:
-            head = f"चंद्रमा {moon} राशि में"
-        # spoken short so every sentence gets its 1 s rest; the planet groups stay on the card
-        text = f"सुप्रभात प्रभु-भक्तों! आज चंद्रमा {moon} राशि में है। {rng}, सुनिए अपनी राशि का हाल।"
-        card = ("सुप्रभात!", head, " | ".join(groups))
-    return style, text, card
+    if p["parv"]:
+        name = p["parv_name"]
+        return "A", f"आज {name}! जानिए अपनी राशि का हाल।", (f"आज {name}", "जानिए अपनी राशि का हाल")
+    if graha:
+        bhav = panchang.BHAV[graha]
+        return "B", f"चंद्रमा-{graha} साथ, आज {bhav} का योग!", (f"{bhav} का योग", f"आज चंद्रमा + {graha}, {p['moon_sign']} राशि में")
+    return "C", f"आज चंद्रमा {p['moon_sign']} राशि में! किसका दिन खास?", (f"चंद्रमा {p['moon_sign']} राशि में", "किसका दिन खास? देखिए अपनी राशि")
 
 def nak_fact(p):
     """Spoken 'did you know' about today's nakshatra, from the fixed tables in panchang.py (no AI)."""
@@ -147,61 +156,73 @@ def panchang_scene(p):
             f"नक्षत्र: {p['nakshatra']}", nak_row(p), f"चंद्रमा: {p['moon_sign']} राशि में"]
     return dict(kind="panchang", title="आज का पंचांग", rows=rows, text=text)
 
-def plan(day):
+def previous_readings():
+    """Yesterday's readings {sign: vani}, downloaded by the workflow (RASHIFAL_PREVIOUS); empty when there are none."""
+    import json
+    path = os.environ.get("RASHIFAL_PREVIOUS")
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
+    except (OSError, ValueError):
+        return {}
+    if isinstance(data.get("readings"), dict):
+        return {k: v for k, v in data["readings"].items() if k in SIGNS and isinstance(v, str)}
+    return {s["sign"]: s["text"] for s in data.get("short", []) if isinstance(s, dict) and s.get("kind") == "sign" and s.get("sign") in SIGNS}
+
+def plan(day, previous=None):
+    """previous: yesterday's readings {sign: vani}, so today's never repeat them."""
     p = panchang.compute(day)
     d = date.fromisoformat(p["date"])
     ranges = panchang.sankranti_ranges(d.year)
     facts = "\n".join(f"- {s}: चंद्रमा {p['houses'][s]['moon_house']}वें भाव ({HOUSE[p['houses'][s]['moon_house'] - 1]}); "
                       f"स्वामी {p['houses'][s]['lord']} {p['houses'][s]['lord_house']}वें भाव "
                       f"({HOUSE[p['houses'][s]['lord_house'] - 1]})" for s in SIGNS)
-    prompt = (f"आज {p['label']}, {p['vaar']} का दैनिक राशिफल लिखिए, एक शांत, प्रेम से समझाने वाले कथावाचक की तरह। "
+    prompt = (f"आज {p['label']}, {p['vaar']} का दैनिक राशिफल लिखिए, एक आत्मीय, शांत कथावाचक की तरह, सरल मधुर हिंदी में। "
               f"पंचांग (गणना से, बदलिए मत): {p['paksha']} {p['tithi']}, {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में"
               + (f" ({' और '.join(p['with_moon'])} के साथ)" if p["with_moon"] else "") + "। "
-              f"हर राशि के लिए यही असली भाव-स्थिति है:\n{facts}\n"
-              "केवल JSON लौटाइए, दो कुंजियाँ। कुंजी rashi: ठीक इन बारह हिंदी कुंजियों वाला object: " + ", ".join(SIGNS) + "। "
-              "हर मान एक object: vani = ठीक एक छोटा, गर्मजोशी भरा हिंदी वाक्य (5–8 शब्द), जो ऊपर दिए भाव पर आधारित हो "
-              "(जैसे 'सातवें भाव का चंद्रमा, साझेदारी में मिठास।'), राशि का नाम मत लिखिए, अंक नहीं; "
-              "line = कार्ड के लिए 4–8 शब्द का सार; upay = इनमें से ठीक एक, अक्षरशः: " + " / ".join(UPAY) + "; "
-              "rang = इनमें से ठीक एक: " + ", ".join(RANG) + "। "
-              f"कुंजी {BIRTHDAY}: जिनका आज जन्मदिन है, उनके लिए object, ठीक दो कुंजियाँ {DO} और {DONT}, "
-              "हर एक में ठीक एक छोटा (4–8 शब्द) सामान्य, स्नेह भरा हिंदी सुझाव, list के रूप में। "
-              "मना है: डराना, अशुभ, रत्न या नग पहनने का फायदा, दवा-इलाज, पैसा-निवेश या कानूनी सलाह, पक्का वादा, "
-              "ऊपर न दी गई कोई ग्रह-स्थिति। हर राशि का संदेश अलग हो।")
+              f"हर राशि के लिए यही असली भाव-स्थिति है (इसके अलावा कोई ग्रह-स्थिति मत लिखिए):\n{facts}\n"
+              "दर्शक जानना चाहते हैं: पैसा, नौकरी-तरक्की, व्यापार, प्रेम, विवाह, परिवार, रुके काम, सेहत का ध्यान, नए अवसर, मन की शांति। "
+              "केवल JSON लौटाइए, तीन कुंजियाँ। "
+              "hook = आज का नया, ध्यान खींचने वाला एक सवाल (5–9 शब्द), जैसे 'आज किस राशि के लिए बन रहे शुभ योग?' — कोई पक्का वादा नहीं। "
+              "rashi = ठीक इन बारह हिंदी कुंजियों वाला object: " + ", ".join(SIGNS) + "। हर मान एक object: "
+              "vani = 13–15 शब्द (इससे ज़्यादा नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
+              "राशि का नाम, अंक या अंग्रेज़ी मत लिखिए; "
+              "topic = इनमें से ठीक एक: " + ", ".join(TOPICS) + " (कम से कम छह अलग विषय, कोई विषय दो से ज़्यादा बार नहीं); "
+              "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द; ank = शुभ अंक 1 से 9 (अलग-अलग); "
+              "upay = इनमें से ठीक एक, अक्षरशः: " + " / ".join(UPAY) + "; rang = इनमें से ठीक एक: " + ", ".join(RANG) +
+              " (बारह में कम से कम दस अलग रंग)। "
+              "close = अंत का छोटा, भावनात्मक धन्यवाद (10–18 शब्द) जिसमें 'भक्ति और भाग्य' आए, राशि कमेंट करने का प्रेमपूर्ण निमंत्रण; "
+              "डराकर या भगवान के नाम पर like/subscribe मत कहिए। "
+              "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
+              + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
     try:
-        values, bday = _check(_ask(prompt))
-    except ValueError:
-        values, bday = _check(_ask(prompt))
-    out = dict(title=f"{p['label']} का राशिफल", continuity=p["label"], sources=[], long=[],
+        values, hook, close = _check(_ask(prompt), previous)
+    except ValueError as exc:
+        values, hook, close = _check(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।"), previous)
+    style, fallback, card = opening(p)
+    if hook:
+        card = (hook, card[1])
+    close = close or CLOSES[d.toordinal() % len(CLOSES)]
+    scenes = [dict(kind="hook", style=style, title=card[0], sub=card[1], text=hook or fallback, slot=SLOTS["hook"])]
+    for sign in SIGNS:
+        v = values[sign]
+        vani = " ".join(_end(x) for x in re.split(r"(?<=[।!?])\s*", v["vani"]) if x.strip())
+        scenes.append(dict(kind="sign", sign=sign, line=v["line"].strip().rstrip("।."), upay=v["upay"], rang=v["rang"],
+                           ank=str(v["ank"]), topic=v["topic"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
+                           graha=panchang.LORD[SIGNS.index(sign)], text=f"{sign} राशि, {vani}", slot=SLOTS["sign"]))
+    scenes.append(dict(kind="end", title="आपका दिन मंगलमय हो", rows=[f"{p['nakshatra']} नक्षत्र — " + nak_row(p), "अपनी राशि कमेंट करें", p["jaykara"] + "!"],
+                       text=close, slot=SLOTS["end"]))
+    for i, x in enumerate(scenes):
+        x.update(image=f"@short-{i}", mood="normal")
+    title = f"आज का राशिफल {p['label']} | " + (hook or "सभी 12 राशियाँ").rstrip("?।") + " | 12 राशियाँ"
+    out = dict(title=title[:95], short_title=title[:95], continuity=p["label"], sources=[], long=[], short=scenes,
                disclosure="परंपरा और पंचांग पर आधारित, मनोरंजन हेतु; सटीक फल जन्म-कुंडली से देखा जाता है।",
                panchang={k: p[k] for k in ("date", "label", "vaar", "paksha", "tithi", "parv", "nakshatra", "moon_sign", "with_moon")},
-               parts=[])
-    for part, (key, signs, rng) in enumerate(PARTS):
-        style, text, card = opening(p, part)
-        scenes = [dict(kind="hook", style=style, title=card[0], sub=card[1], sub2=card[2], text=text), panchang_scene(p)]
-        for sign in signs:
-            v = values[sign]
-            vani = " ".join(_end(s) for s in re.split(r"(?<=[।!?])\s*", v["vani"]) if s.strip())
-            scenes.append(dict(kind="sign", sign=sign, line=v["line"].strip().rstrip("।."), upay=v["upay"], rang=v["rang"],
-                               letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
-                               text=f"{sign} राशि वालों, {vani}"))   # upay and colour on the card only: room for 1 s rests
-        if part == len(PARTS) - 1:
-            scenes.append(dict(kind="birthday", do=[_end(x) for x in bday[DO]], dont=[_end(x) for x in bday[DONT]],
-                               text="जन्मदिन वालों को शुभकामनाएँ! करें, " + " ".join(map(_end, bday[DO])) +
-                                    " न करें, " + " ".join(map(_end, bday[DONT]))))
-        scenes.append(dict(kind="end", title="सबके लिए आज का उपाय", rows=[p["upay"], "आपका दिन कैसा रहा? राशि कमेंट करें", "कल फिर मिलेंगे", p["jaykara"] + "!"],
-                           text=f"आज सबके लिए उपाय, {p['upay']}। आपका दिन कैसा रहा? अपनी राशि के साथ कमेंट में लिखिए। कल फिर मिलेंगे। {p['jaykara']}!"))
-        for i, s in enumerate(scenes):
-            s.update(image=f"@{key}-{i}", mood="normal")
-        out[key] = scenes
-        title = f"आज का राशिफल {p['label']} — सभी 12 राशियाँ + जन्मदिन विशेष"
-        out["parts"].append(dict(file="short.mp4", key=key, title=title, signs=signs))
-    out["short_title"] = out["parts"][0]["title"]
+               parts=[dict(file="short.mp4", key="short", title=title[:95], signs=SIGNS)], readings={x: values[x]["vani"] for x in SIGNS})
     out["description"] = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
                           f", {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में।\n"
-                          "क्या आप जानते हैं? " + nak_fact(p) + "\n"
-                          "मेष से मीन, सभी 12 राशियाँ + जन्मदिन विशेष।\n"
-                          f"सबके लिए उपाय: {p['upay']}।\n\n🎂 जन्मदिन — क्या करें: " + " ".join(map(_end, bday[DO])) +
-                          " क्या न करें: " + " ".join(map(_end, bday[DONT])))
+                          "क्या आप जानते हैं? " + nak_fact(p) + "\n\n" +
+                          "\n".join(f"{SYMBOLS[x]} {x}: {values[x]['line']} — शुभ रंग {values[x]['rang']}, शुभ अंक {values[x]['ank']}" for x in SIGNS))
+    out["pinned_comment"] = "🙏 आपकी राशि कौन-सी है? कमेंट में लिखिए — और बताइए आज का दिन कैसा रहा।"
     return out
 
 # ---------- cards (1080×1920, pravachan style) ----------
@@ -282,7 +303,7 @@ def _base(c1, c2, seed, kind="sign"):
         im.alpha_composite(_sphere(size * 2, color), (int(x - size), int(y - size)))
     return im.convert("RGB")
 
-def _medallion(im, symbol, cx, cy, rad=185):
+def _medallion(im, symbol, cx, cy, rad=185, size=250):
     """The sign's symbol, large, in a glowing golden disc at the centre of the solar system."""
     glow = Image.new("RGBA", im.size)
     ImageDraw.Draw(glow).ellipse((cx - rad - 40, cy - rad - 40, cx + rad + 40, cy + rad + 40), fill=(255, 200, 90, 150))
@@ -292,7 +313,7 @@ def _medallion(im, symbol, cx, cy, rad=185):
     d = ImageDraw.Draw(im, "RGBA")
     d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), outline=(255, 245, 210, 255), width=6)
     d.ellipse((cx - rad + 18, cy - rad + 18, cx + rad - 18, cy + rad - 18), outline=(120, 50, 0, 200), width=3)
-    d.text((cx, cy + 8), symbol, font=ImageFont.truetype(SYMBOL_FONT, 250), fill="#5a1a00", anchor="mm",
+    d.text((cx, cy + 8 * size / 250), symbol, font=ImageFont.truetype(SYMBOL_FONT, size), fill="#5a1a00", anchor="mm",
            stroke_width=4, stroke_fill="#fff1c9")
 
 def _text(d, xy, s, size, fill="white", stroke=0):
@@ -339,11 +360,85 @@ def _box_rows(d, rows, top, size=44):
             y += step
         y += gap
 
+CX = 500   # text centre: everything stays in x 60–940, clear of the Shorts like/comment column
+
+def _ctext(d, y, s, size, fill="white", stroke=2):
+    _text(d, (CX, y), s, size, fill, stroke)
+
+def sign_overlay(scene, label, vaar):
+    """Text and symbol over a sign scene (safe zone y 160–1540): date and day, the sign's gold symbol, its big
+    name, the main reading, lucky colour and number, and one small upay."""
+    im = Image.new("RGBA", (1080, 1920))
+    shade = Image.new("RGBA", (1080, 1920))
+    ImageDraw.Draw(shade).rectangle((0, 1120, 1080, 1920), fill=(4, 4, 20, 150))
+    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
+    _medallion(im, SYMBOLS[scene["sign"]], 190, 420, rad=105, size=150)
+    d = ImageDraw.Draw(im, "RGBA")
+    _ctext(d, 190, f"{label} — {vaar}", 42, "#ffe3a3", 3)
+    _ctext(d, 1205, scene["sign"] + " राशि", 116, "white", 6)
+    d.rounded_rectangle((60, 1280, 940, 1420), 34, fill=(20, 8, 40, 200), outline=(255, 205, 110, 230), width=3)
+    rows, size = _fit(d, scene["line"], 56, 820, 2, 40)
+    for k, l in enumerate(rows):
+        _ctext(d, 1350 + (k - (len(rows) - 1) / 2) * (size + 12), l, size, "white", 2)
+    rang, ank = "शुभ रंग: " + scene["rang"], "शुभ अंक: " + scene["ank"]
+    tw = d.textlength(rang, font=_font(40))
+    x0 = CX - (tw + 60 + 40 + d.textlength(ank, font=_font(40))) / 2
+    d.ellipse((x0, 1462, x0 + 40, 1502), fill=RANG[scene["rang"]], outline="white", width=3)
+    _text(d, (x0 + 50 + tw / 2, 1482), rang, 40, "white", 2)
+    _text(d, (x0 + 50 + tw + 40 + d.textlength(ank, font=_font(40)) / 2, 1482), ank, 40, "#ffe3a3", 2)
+    up, us = _fit(d, "उपाय: " + scene["upay"], 36, 860, 1, 28)
+    _ctext(d, 1535, up[0], us, "#ffe3a3", 2)
+    return im
+
+def _cover_band(path, label, vaar, lines, top=1250):
+    """Hook and close: the owner's cover, a little smaller so nothing of it is hidden, and below it a gold-bordered
+    band with the lines of text and the date (all inside the Shorts safe zone)."""
+    from PIL import ImageOps, ImageEnhance
+    with Image.open(COVER) as src:
+        art = src.convert("RGB")
+    im = ImageEnhance.Brightness(ImageOps.fit(art, (1080, 1920)).filter(ImageFilter.GaussianBlur(28))).enhance(.4)
+    small = art.resize((880, round(art.height * 880 / art.width)), Image.LANCZOS)
+    im.paste(small, ((1080 - 880) // 2, top - small.height - 20))
+    d = ImageDraw.Draw(im, "RGBA")
+    lines = lines + [(f"{label} — {vaar}", 36, "#ffd98a")]
+    fitted = [_fit(d, text, size, 820, 2, 32) + (fill,) for text, size, fill in lines]
+    h = 50 + sum((s + 14) * len(r) for r, s, _ in fitted) + 16 * (len(fitted) - 1)
+    d.rounded_rectangle((60, top, 940, top + h), 40, fill=(70, 10, 20, 240), outline=(255, 205, 110, 255), width=5)
+    y = top + 25
+    for rows, size, fill in fitted:
+        for l in rows:
+            _ctext(d, y + (size + 14) / 2, l, size, fill, 3)
+            y += size + 14
+        y += 16
+    im.save(path, quality=93)
+    return path
+
+def draw_hook(path, label, vaar, title, sub):
+    return _cover_band(path, label, vaar, [(title, 72, "#ffe3a3"), (sub, 40, "white")])
+
+def draw_end(path, label, vaar, title, rows):
+    return _cover_band(path, label, vaar, [(title, 64, "#ffe3a3")] + [(r, 40, "white") for r in rows])
+
+def sign_layers(scene, label, vaar, seed=0):
+    import rashifal_3d
+    bg = rashifal_3d.background(*COLORS[scene["sign"]], scene["graha"], seed)
+    return bg, sign_overlay(scene, label, vaar)
+
 def draw_card(scene, path, label, vaar, seed=0):
     kind = scene["kind"]
-    im = _base(*COLORS[scene["sign"] if kind == "sign" else kind], seed, kind)
-    if kind == "sign":
-        _medallion(im, SYMBOLS[scene["sign"]], *SUN_AT["sign"])
+    if kind == "sign":   # still of the 3D scene (first frame); the video turns the planet
+        import rashifal_3d
+        bg, overlay = sign_layers(scene, label, vaar, seed)
+        planet = rashifal_3d.Planet(scene["graha"], radius=rashifal_3d.radius(scene["graha"]), seed=seed)
+        rashifal_3d.compose(bg, planet, overlay, 0, rashifal_3d.rings(planet)).save(path, quality=93)
+        return
+    if kind == "hook":
+        draw_hook(path, label, vaar, scene["title"], scene["sub"])
+        return
+    if kind == "end":
+        draw_end(path, label, vaar, scene["title"], scene["rows"])
+        return
+    im = _base(*COLORS[kind], seed, kind)
     d = ImageDraw.Draw(im, "RGBA")
     _header(d, label, vaar)
     if kind == "sign":
@@ -411,6 +506,16 @@ def draw_cards(work, p, key):
         draw_card(scene, dest / (scene["image"][1:] + ".jpg"), info["label"], info["vaar"], seed=i + (0 if key == "short" else 50))
 
 COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
+
+def draw_thumbnail(path, label, vaar):
+    """Thumbnail: the owner's cover (deities, the 12-sign wheel, sun and moon) with the date and a big gold badge."""
+    draw_cover(path, label, vaar)
+    im = Image.open(path).convert("RGB")
+    d = ImageDraw.Draw(im, "RGBA")
+    d.rounded_rectangle((250, 30, 830, 140), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
+    _text(d, (540, 85), "सभी 12 राशियाँ", 64, "#ffe9a8", 3)
+    im.save(path, quality=93)
+    return path
 
 def draw_cover(path, label, vaar):
     """Opening frame (the 2 s ॐ) and thumbnail: the owner's cover picture, whole and uncropped, over a blurred

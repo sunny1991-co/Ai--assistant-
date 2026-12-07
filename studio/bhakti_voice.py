@@ -128,8 +128,9 @@ def _duration(path):
                          capture_output=True, text=True, check=True).stdout
     return float(out.strip())
 
-def _edge_all(folder, lines, who, pace, budget=None):
-    """All scenes by Microsoft with rests. With a budget (a Short), the rests shrink evenly until the voice fits."""
+def _edge_all(folder, lines, who, pace, budget=None, slots=None):
+    """All scenes by Microsoft with rests. With a budget (a Short), the rests shrink evenly until the voice fits.
+    With slots (seconds per line), only a line longer than its slot gets shorter rests."""
     folder.mkdir(parents=True, exist_ok=True)
     raw = []
     for line, w in zip(lines, who):
@@ -147,11 +148,18 @@ def _edge_all(folder, lines, who, pace, budget=None):
         pause = {k: round(v * scale, 3) for k, v in pause.items()}
         pause["tail"] = max(pause["tail"], 0.25)
     out = []
-    for (mp3, words, say), line, w in zip(raw, lines, who):
-        path = Path(media.voice_file(str(folder), line, f"edge-v2-{w}-{RATE}-{json.dumps(pause, sort_keys=True)}"))
+    for k, ((mp3, words, say), line, w) in enumerate(zip(raw, lines, who)):
+        mine = dict(pause)
+        if slots and slots[k]:
+            mine["tail"] = 0.25            # the slot's own padding follows
+            base, gaps = _duration(mp3), sum(g for _, g in pause_points(say, words, mine))
+            if gaps and base + gaps + mine["tail"] > slots[k]:
+                scale = max(0.0, min(1.0, (slots[k] - base - mine["tail"]) / gaps))
+                mine = {key: (round(v * scale, 3) if key != "tail" else v) for key, v in mine.items()}
+        path = Path(media.voice_file(str(folder), line, f"edge-v2-{w}-{RATE}-{json.dumps(mine, sort_keys=True)}"))
         if not path.exists():
             tmp = path.with_suffix(".part.wav")
-            _cut(mp3, tmp, pause_points(say, words, pause), pause["tail"])
+            _cut(mp3, tmp, pause_points(say, words, mine), mine["tail"])
             tmp.replace(path)
         out.append((str(path), _seconds(path)))
     return out
@@ -197,7 +205,7 @@ def _all(folder, lines, who, provider, make):
         out.append((str(path), _seconds(path)))
     return out
 
-def make_voices(directory, lines, profile="pravachan", budget=None):
+def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.
     budget: seconds the whole narration should fit in (Shorts); only the Microsoft rests shrink for it."""
     global LAST_PROVIDER
@@ -205,7 +213,7 @@ def make_voices(directory, lines, profile="pravachan", budget=None):
     folder.mkdir(parents=True, exist_ok=True)
     who = speakers(lines, profile)
     try:
-        out = _edge_all(folder / "edge", lines, who, "katha" if profile == "katha" else "pravachan", budget)
+        out = _edge_all(folder / "edge", lines, who, "katha" if profile == "katha" else "pravachan", budget, slots)
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
         return out
     except Exception as exc:

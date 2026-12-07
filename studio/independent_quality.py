@@ -74,7 +74,8 @@ def finish_rashifal_audio(src, dst, hum=2.0, bed_level=None, om_level=None):
     om_level = RASHIFAL_OM if om_level is None else om_level
     duration = float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",str(src)]))
     with tempfile.TemporaryDirectory() as tmp:
-        bed = music_bed.rashifal_bed(Path(tmp) / "bed.wav", duration + 1, om_at=(0.05, max(0, duration - hum)))
+        # the hook speaks from the first frame, so the ॐ and bell close the Short only
+        bed = music_bed.rashifal_bed(Path(tmp) / "bed.wav", duration + 1, om_at=(max(0, duration - hum),))
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
                         "-filter_complex","[0:a]aformat=channel_layouts=stereo,aecho=0.9:0.7:40:0.05,"
                         "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit[v][sc];"
