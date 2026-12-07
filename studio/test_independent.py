@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -487,25 +488,35 @@ class BhaktiVoiceTest(unittest.TestCase):
         def fake(text, who, dst, *rest):
             soundfile.write(str(dst), np.zeros(24000, dtype=np.float32), 24000, subtype="PCM_16")
             calls.append(who)
+        def edge(text, who, mp3):          # 2 s of "speech", two words with a sentence end between them
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=2", "-ar", "24000", str(mp3)], check=True)
+            Path(mp3).with_suffix(".json").write_text(json.dumps([["ओम", 0.1, 0.8], ["नमः", 1.0, 1.9]]))
+            calls.append(who)
         # Microsoft works: Madhur and Swara take turns
         calls = []
-        with TemporaryDirectory() as d, patch.object(bv, "edge_line", side_effect=fake):
-            out = bv.make_voices(d, lines, "katha")
+        with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
+            out = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 2 + lines[2:], "katha")
         self.assertEqual(calls, ["man", "woman", "man", "woman"]); self.assertEqual(len(out), 4)
         self.assertEqual(bv.LAST_PROVIDER, "microsoft-madhur+swara")
+        self.assertAlmostEqual(out[0][1], 2 + 0.7 + 0.9, delta=0.05)     # full Katha rest after "ॐ।" plus the scene tail
+        # a Short with a budget: the rests shrink evenly so the narration fits
+        calls = []
+        with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
+            short = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 4, "pravachan", budget=11.0)
+        self.assertTrue(10.5 <= sum(x for _, x in short) <= 11.0)   # never over the budget
         # Microsoft fails on line 3: the whole video is re-voiced by Gemini (no mix)
         calls = []
         def flaky(text, who, dst, *rest):
             if len(calls) == 2: raise RuntimeError("down")
-            fake(text, who, dst)
+            edge(text, who, dst)
         with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
-                patch.object(bv, "edge_line", side_effect=flaky), patch.object(bv, "gemini_line", side_effect=fake) as g:
+                patch.object(bv, "edge_raw", side_effect=flaky), patch.object(bv, "gemini_line", side_effect=fake) as g:
             out = bv.make_voices(d, lines, "pravachan")
         self.assertEqual(g.call_count, 4); self.assertEqual(bv.LAST_PROVIDER, "gemini-charon")
         self.assertTrue(all("/gemini/" in path for path, _ in out))
         # both fail: local Kokoro
         with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
-                patch.object(bv, "edge_line", side_effect=RuntimeError("down")), patch.object(bv, "gemini_line", side_effect=RuntimeError("quota")), \
+                patch.object(bv, "edge_raw", side_effect=RuntimeError("down")), patch.object(bv, "gemini_line", side_effect=RuntimeError("quota")), \
                 patch("independent_voice.make_voices", return_value=[("k.wav", 1.0)] * 4) as kokoro:
             self.assertEqual(bv.make_voices(d, lines, "katha"), [("k.wav", 1.0)] * 4)
         self.assertEqual(kokoro.call_args.kwargs["profile"], "katha"); self.assertEqual(bv.LAST_PROVIDER, "kokoro-katha")

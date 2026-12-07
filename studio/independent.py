@@ -443,7 +443,7 @@ def produce_daily(p, work, out, channel, topic):
     for part in p["parts"]:
         key, lines = part["key"], p[part["key"]]
         rashifal.draw_cards(work, p, key)
-        voices, tempo = fit_short(bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan"), work, key)
+        voices, tempo = fit_short(bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", budget=168), work, key)
         total = sum(d for _, d in voices)
         if not 20 <= total <= 171:
             raise ValueError(f"{key} voice duration out of bounds: {total:.1f} seconds")
