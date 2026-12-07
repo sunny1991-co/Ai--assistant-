@@ -381,6 +381,9 @@ def youtube_text(channel, p, made, daily=False, series=False, topic=""):
     parts += ["टैग: " + ", ".join(tags)[:480], ""]
     if {"short", "long"} <= set(made):
         parts += ["अपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।", ""]
+    # YouTube (May 2026): undisclosed, meaningfully AI-made videos get an automatic label; disclosing is the
+    # creator's job and, per YouTube, the label alone does not change recommendations or monetisation.
+    parts += ["अपलोड करते समय: YouTube Studio में 'Altered or synthetic content' पर 'हाँ' चुनें (AI आवाज़ और AI चित्र)।", ""]
     return "\n".join(parts).rstrip() + "\n"
 
 def make_teaser(work, out, lines, voices, series_spec):
