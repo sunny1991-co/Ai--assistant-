@@ -99,6 +99,22 @@ def rashifal(out):
         except Exception as e:
             log(f"Rashifal line {i}: {type(e).__name__} {str(e)[:200]}")
 
+KATHA = ("तुलसीदास जी कहते हैं कि संतों का समाज साक्षात तीर्थराज प्रयाग के समान पवित्र है। जहाँ संतों का समागम होता है, वहाँ श्रद्धा और भक्ति की त्रिवेणी बहती है जो अंतःकरण को निर्मल बनाती है।",
+         "उस अलौकिक तीर्थ में राम भक्ति गंगा की धारा है और ब्रह्म विचार सरस्वती की भांति प्रवाहित होता है। साथ ही धर्म के नियम पापों को हरने वाली यमुना जी के समान कहे गए हैं।",
+         "इस प्रकार संतों का पावन समागम परम दुर्लभ माना गया है। जो मनुष्य इस सत्संग रूपी तीर्थराज में स्नान करता है, उसे धर्म, अर्थ, काम और मोक्ष ये चारों फल सहज प्राप्त होते हैं।",
+         "सत्संग की सबसे बड़ी विशेषता यह है कि इसका प्रभाव तत्काल दिखाई पड़ता है। काग कोयल बन जाते हैं और बगुले हंस हो जाते हैं, अर्थात दुष्ट व्यक्ति भी परम श्रेष्ठ बन जाता है।")
+
+def katha(out):
+    """Four Katha scenes through the real bhakti_voice chain (Madhur and Swara in turns)."""
+    sys.path.insert(0, str(Path(__file__).parent))
+    import shutil
+    import bhakti_voice
+    voices = bhakti_voice.make_voices(str(out / "work"), [{"text": t, "mood": "normal"} for t in KATHA], profile="katha")
+    for i, (path, sec) in enumerate(voices):
+        shutil.copy(path, out / f"6-katha-{i}.wav")
+    shutil.rmtree(out / "work")
+    log(f"Katha voices: {bhakti_voice.LAST_PROVIDER}, " + ", ".join(f"{s:.1f}s" for _, s in voices))
+
 def swara(out):
     """Microsoft's Hindi neural voice hi-IN-SwaraNeural (woman), at the same calm Katha pace as Madhur."""
     import asyncio
@@ -131,4 +147,5 @@ if __name__ == "__main__":
     if only in ("", "madhur"): madhur(out)
     if only in ("", "swara"): swara(out)
     if only == "rashifal": rashifal(out)
+    if only == "katha": katha(out)
     (out / "log.txt").write_text("\n".join(LOG) + "\n", encoding="utf-8")
