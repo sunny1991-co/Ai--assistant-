@@ -41,6 +41,12 @@ UPAY = {
     "ॐ नमो भगवते वासुदेवाय": "ॐ नमो भगवते वासुदेवाय, ग्यारह बार बोलिए",
     "चींटियों को आटा": "चींटियों को आटा डालिए",
     "घी का दीपक": "शाम को घी का दीपक जलाइए",
+    # Master prompt 5.0, module 21: simple, safe, voluntary habits
+    "क्रोध पर नियंत्रण": "आज क्रोध पर नियंत्रण रखिए",
+    "परिवार के साथ समय": "शाम को परिवार के साथ समय बिताइए",
+    "अपनी गलतियों पर विचार": "रात को शांत मन से अपनी गलतियों पर विचार कीजिए",
+    "पाँच मिनट ध्यान-प्रार्थना": "सुबह पाँच मिनट ध्यान और प्रार्थना कीजिए",
+    "पशु को पानी": "किसी पशु को पानी पिलाइए",
 }
 RANG = {"लाल": "#e53935", "सफ़ेद": "#f5f5f5", "हरा": "#43a047", "पीला": "#fdd835", "नीला": "#1e88e5", "केसरिया": "#fb8c00",
         "गुलाबी": "#ec407a", "सुनहरा": "#ffb300", "चाँदी जैसा सफ़ेद": "#cfd8dc", "बैंगनी": "#8e24aa", "आसमानी": "#4fc3f7",
@@ -53,7 +59,15 @@ FORBIDDEN = ("रत्न", "नग ", "पुखराज", "नीलम", "�
              "निवेश", "शेयर", "लॉटरी", "कर्ज़", "कर्ज", "मुकदमा", "पक्का", "गारंटी", "निश्चित")
 FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिलेगा", "निश्चय ही", "बीमार", "ऑपरेशन", "धन वर्षा", "करोड़", "लाखों", "दुर्भाग्य", "संकट")
 TOPICS = ("नौकरी", "व्यवसाय", "धन", "शिक्षा", "प्रेम", "विवाह", "परिवार", "सेहत", "नए अवसर", "व्यक्तिगत विकास")
-SLOTS = dict(hook=4.0, sign=9.0, end=8.0)      # owner's timetable: 4 + 12×9 + 8 = 120 s
+SLOTS = dict(hook=4.0, sign=8.5, birthday=6.0, end=8.0)   # owner: 4 + 12×8.5 + 6 + 8 = 120 s
+TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)
+BIRTHDAY_THEMES = ("नए जीवन वर्ष की शुरुआत", "अधूरे सपनों को पूरा करने का संकल्प", "आर्थिक अनुशासन", "करियर में नए लक्ष्य",
+                   "प्रेम और पारिवारिक खुशहाली", "आत्मविश्वास", "मानसिक शांति", "भगवान से मंगलकामना")
+BIRTHDAY_LINES = ("नया साल नई उम्मीदें लेकर आए।", "अधूरे सपने पूरे करने का संकल्प लीजिए।", "इस साल बचत की अच्छी आदत डालिए।",
+                  "करियर में नए लक्ष्य तय कीजिए।", "परिवार में प्रेम और खुशियाँ बढ़ें।", "खुद पर भरोसा रखिए, आगे बढ़िए।",
+                  "मन शांत रहे, जीवन मधुर बने।", "ईश्वर आपको सदा सुखी रखें।")
+BIRTHDAY_OPEN = "आज आपका जन्मदिन है?"
+BIRTHDAY_WISH = "जन्मदिन की हार्दिक शुभकामनाएँ।"
 CLOSES = ("ईश्वर आपके जीवन में सुख और शांति बनाए रखें। अपनी राशि कमेंट में बताएँ, और रोज़ के राशिफल के लिए भक्ति और भाग्य से जुड़ें।",
           "आपका दिन मंगलमय हो। अपनी राशि कमेंट में लिखिए, और कल फिर भक्ति और भाग्य पर मिलिए।",
           "प्रभु की कृपा आप पर बनी रहे। कमेंट में अपनी राशि बताइए, और रोज़ का राशिफल भक्ति और भाग्य पर देखिए।")
@@ -100,8 +114,8 @@ def _check(data, previous=None):
         if not isinstance(v, dict):
             raise ValueError("Invalid reading for " + sign)
         sentences = [x for x in re.split(r"[।!?]", str(v.get("vani", ""))) if x.strip()]
-        if not _hindi(v.get("vani"), 11, 17) or not 1 <= len(sentences) <= 3:   # ~15 words fit 9 s at a calm pace
-            raise ValueError(f"{sign}: reading must be one or two Hindi sentences of 12–16 words")
+        if not _hindi(v.get("vani"), 10, 14) or not 1 <= len(sentences) <= 3:   # ~13 words fit 8.5 s at a calm pace
+            raise ValueError(f"{sign}: reading must be one or two Hindi sentences of 10–14 words")
         if not _hindi(v.get("line"), 3, 8) or v.get("upay") not in UPAY or v.get("rang") not in RANG:
             raise ValueError("Invalid card line, upay or colour for " + sign)
         if v.get("topic") not in TOPICS or str(v.get("ank")) not in tuple("123456789"):
@@ -121,7 +135,11 @@ def _check(data, previous=None):
     hook = hook if _hindi(hook, 4, 9) else None
     close = data.get("close")
     close = close if _hindi(close, 8, 20) and "भक्ति और भाग्य" in close else None
-    return values, hook, close
+    birthday = data.get("birthday")
+    old = (previous or {}).get(BIRTHDAY)
+    if not _hindi(birthday, 4, 8) or (old and _words(birthday) == _words(old)):
+        birthday = None
+    return values, hook, close, birthday
 
 def _end(x):
     return x.strip().rstrip("।.!?") + "।"
@@ -165,7 +183,7 @@ def previous_readings():
     except (OSError, ValueError):
         return {}
     if isinstance(data.get("readings"), dict):
-        return {k: v for k, v in data["readings"].items() if k in SIGNS and isinstance(v, str)}
+        return {k: v for k, v in data["readings"].items() if (k in SIGNS or k == BIRTHDAY) and isinstance(v, str)}
     return {s["sign"]: s["text"] for s in data.get("short", []) if isinstance(s, dict) and s.get("kind") == "sign" and s.get("sign") in SIGNS}
 
 def plan(day, previous=None):
@@ -176,40 +194,47 @@ def plan(day, previous=None):
     facts = "\n".join(f"- {s}: चंद्रमा {p['houses'][s]['moon_house']}वें भाव ({HOUSE[p['houses'][s]['moon_house'] - 1]}); "
                       f"स्वामी {p['houses'][s]['lord']} {p['houses'][s]['lord_house']}वें भाव "
                       f"({HOUSE[p['houses'][s]['lord_house'] - 1]})" for s in SIGNS)
+    theme = BIRTHDAY_THEMES[d.toordinal() % len(BIRTHDAY_THEMES)]
     prompt = (f"आज {p['label']}, {p['vaar']} का दैनिक राशिफल लिखिए, एक आत्मीय, शांत कथावाचक की तरह, सरल मधुर हिंदी में। "
               f"पंचांग (गणना से, बदलिए मत): {p['paksha']} {p['tithi']}, {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में"
               + (f" ({' और '.join(p['with_moon'])} के साथ)" if p["with_moon"] else "") + "। "
               f"हर राशि के लिए यही असली भाव-स्थिति है (इसके अलावा कोई ग्रह-स्थिति मत लिखिए):\n{facts}\n"
               "दर्शक जानना चाहते हैं: पैसा, नौकरी-तरक्की, व्यापार, प्रेम, विवाह, परिवार, रुके काम, सेहत का ध्यान, नए अवसर, मन की शांति। "
-              "केवल JSON लौटाइए, तीन कुंजियाँ। "
+              "केवल JSON लौटाइए, चार कुंजियाँ। "
               "hook = आज का नया, ध्यान खींचने वाला एक सवाल (5–9 शब्द), जैसे 'आज किस राशि के लिए बन रहे शुभ योग?' — कोई पक्का वादा नहीं। "
               "rashi = ठीक इन बारह हिंदी कुंजियों वाला object: " + ", ".join(SIGNS) + "। हर मान एक object: "
-              "vani = 13–15 शब्द (इससे ज़्यादा नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
+              "vani = 11–13 शब्द (14 से ज़्यादा कभी नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
               "राशि का नाम, अंक या अंग्रेज़ी मत लिखिए; "
               "topic = इनमें से ठीक एक: " + ", ".join(TOPICS) + " (कम से कम छह अलग विषय, कोई विषय दो से ज़्यादा बार नहीं); "
-              "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द; ank = शुभ अंक 1 से 9 (अलग-अलग); "
+              "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द; bhav = आवाज़ का भाव, ठीक एक: " + ", ".join(TONES) + "; ank = शुभ अंक 1 से 9 (अलग-अलग); "
               "upay = इनमें से ठीक एक, अक्षरशः: " + " / ".join(UPAY) + "; rang = इनमें से ठीक एक: " + ", ".join(RANG) +
               " (बारह में कम से कम दस अलग रंग)। "
+              f"birthday = आज जिनका जन्मदिन है उनके लिए 5–7 शब्दों का प्रेमपूर्ण शुभ संदेश, विषय: {theme}; जन्मतिथि से कोई भविष्यवाणी नहीं। "
               "close = अंत का छोटा, भावनात्मक धन्यवाद (10–18 शब्द) जिसमें 'भक्ति और भाग्य' आए, राशि कमेंट करने का प्रेमपूर्ण निमंत्रण; "
               "डराकर या भगवान के नाम पर like/subscribe मत कहिए। "
               "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
               + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
     try:
-        values, hook, close = _check(_ask(prompt), previous)
+        values, hook, close, birthday = _check(_ask(prompt), previous)
     except ValueError as exc:
-        values, hook, close = _check(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।"), previous)
+        values, hook, close, birthday = _check(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।"), previous)
     style, fallback, card = opening(p)
     if hook:
         card = (hook, card[1])
     close = close or CLOSES[d.toordinal() % len(CLOSES)]
+    birthday = birthday or BIRTHDAY_LINES[d.toordinal() % len(BIRTHDAY_LINES)]
     scenes = [dict(kind="hook", style=style, title=card[0], sub=card[1], text=hook or fallback, slot=SLOTS["hook"])]
     for sign in SIGNS:
         v = values[sign]
         vani = " ".join(_end(x) for x in re.split(r"(?<=[।!?])\s*", v["vani"]) if x.strip())
         scenes.append(dict(kind="sign", sign=sign, line=v["line"].strip().rstrip("।."), upay=v["upay"], rang=v["rang"],
-                           ank=str(v["ank"]), topic=v["topic"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
+                           ank=str(v["ank"]), topic=v["topic"], bhav=v.get("bhav") if v.get("bhav") in TONES else "अपनापन",
+                           nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], text=f"{sign} राशि, {vani}", slot=SLOTS["sign"]))
-    scenes.append(dict(kind="end", title="आपका दिन मंगलमय हो", rows=[f"{p['nakshatra']} नक्षत्र — " + nak_row(p), "अपनी राशि कमेंट करें", p["jaykara"] + "!"],
+    scenes[0]["bhav"] = "उत्साह"
+    scenes.append(dict(kind="birthday", title=BIRTHDAY_OPEN, sub=BIRTHDAY_WISH, line=_end(birthday), theme=theme, bhav="प्रेम",
+                       text=f"आज जन्मदिन है? हार्दिक शुभकामनाएँ! {_end(birthday)}", slot=SLOTS["birthday"]))
+    scenes.append(dict(kind="end", bhav="श्रद्धा", title="आपका दिन मंगलमय हो", rows=[f"{p['nakshatra']} नक्षत्र — " + nak_row(p), "अपनी राशि कमेंट करें", p["jaykara"] + "!"],
                        text=close, slot=SLOTS["end"]))
     for i, x in enumerate(scenes):
         x.update(image=f"@short-{i}", mood="normal")
@@ -217,11 +242,12 @@ def plan(day, previous=None):
     out = dict(title=title[:95], short_title=title[:95], continuity=p["label"], sources=[], long=[], short=scenes,
                disclosure="परंपरा और पंचांग पर आधारित, मनोरंजन हेतु; सटीक फल जन्म-कुंडली से देखा जाता है।",
                panchang={k: p[k] for k in ("date", "label", "vaar", "paksha", "tithi", "parv", "nakshatra", "moon_sign", "with_moon")},
-               parts=[dict(file="short.mp4", key="short", title=title[:95], signs=SIGNS)], readings={x: values[x]["vani"] for x in SIGNS})
+               parts=[dict(file="short.mp4", key="short", title=title[:95], signs=SIGNS)], readings={**{x: values[x]["vani"] for x in SIGNS}, BIRTHDAY: birthday})
     out["description"] = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
                           f", {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में।\n"
                           "क्या आप जानते हैं? " + nak_fact(p) + "\n\n" +
-                          "\n".join(f"{SYMBOLS[x]} {x}: {values[x]['line']} — शुभ रंग {values[x]['rang']}, शुभ अंक {values[x]['ank']}" for x in SIGNS))
+                          "\n".join(f"{SYMBOLS[x]} {x}: {values[x]['line']} — शुभ रंग {values[x]['rang']}, शुभ अंक {values[x]['ank']}" for x in SIGNS) +
+                          f"\n\n🎂 जन्मदिन विशेष: {BIRTHDAY_WISH} {_end(birthday)}")
     out["pinned_comment"] = "🙏 आपकी राशि कौन-सी है? कमेंट में लिखिए — और बताइए आज का दिन कैसा रहा।"
     return out
 
@@ -365,30 +391,68 @@ CX = 500   # text centre: everything stays in x 60–940, clear of the Shorts li
 def _ctext(d, y, s, size, fill="white", stroke=2):
     _text(d, (CX, y), s, size, fill, stroke)
 
-def sign_overlay(scene, label, vaar):
-    """Text and symbol over a sign scene (safe zone y 160–1540): date and day, the sign's gold symbol, its big
-    name, the main reading, lucky colour and number, and one small upay."""
-    im = Image.new("RGBA", (1080, 1920))
+def date_row(label, vaar, nak=None):
+    return f"{vaar} | {label}" + (f" | {nak} नक्षत्र" if nak else "")
+
+def sign_overlay_parts(scene, label, vaar):
+    """The sign's text in the order the voice reaches it (master prompt 5.0, module 20) — each an RGBA layer:
+    base (shade, gold symbol, date | day | nakshatra, big sign name), reading, lucky colour and number, upay.
+    Everything stays in the Shorts safe zone (x 60–940, y 160–1540)."""
+    base = Image.new("RGBA", (1080, 1920))
     shade = Image.new("RGBA", (1080, 1920))
     ImageDraw.Draw(shade).rectangle((0, 1120, 1080, 1920), fill=(4, 4, 20, 150))
-    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
-    _medallion(im, SYMBOLS[scene["sign"]], 190, 420, rad=105, size=150)
-    d = ImageDraw.Draw(im, "RGBA")
-    _ctext(d, 190, f"{label} — {vaar}", 42, "#ffe3a3", 3)
+    base.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
+    _medallion(base, SYMBOLS[scene["sign"]], 190, 420, rad=105, size=150)
+    d = ImageDraw.Draw(base, "RGBA")
+    row, size = _fit(d, date_row(label, vaar, scene.get("nak")), 40, 860, 1, 28)
+    _ctext(d, 190, row[0], size, "#ffe3a3", 3)
     _ctext(d, 1205, scene["sign"] + " राशि", 116, "white", 6)
+    reading = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(reading, "RGBA")
     d.rounded_rectangle((60, 1280, 940, 1420), 34, fill=(20, 8, 40, 200), outline=(255, 205, 110, 230), width=3)
     rows, size = _fit(d, scene["line"], 56, 820, 2, 40)
     for k, l in enumerate(rows):
-        _ctext(d, 1350 + (k - (len(rows) - 1) / 2) * (size + 12), l, size, "white", 2)
+        _ctext(d, 1350 + (k - (len(rows) - 1) / 2) * (size + 12), l, size, "#fff6dc", 2)
+    luck = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(luck, "RGBA")
     rang, ank = "शुभ रंग: " + scene["rang"], "शुभ अंक: " + scene["ank"]
     tw = d.textlength(rang, font=_font(40))
     x0 = CX - (tw + 60 + 40 + d.textlength(ank, font=_font(40))) / 2
     d.ellipse((x0, 1462, x0 + 40, 1502), fill=RANG[scene["rang"]], outline="white", width=3)
     _text(d, (x0 + 50 + tw / 2, 1482), rang, 40, "white", 2)
     _text(d, (x0 + 50 + tw + 40 + d.textlength(ank, font=_font(40)) / 2, 1482), ank, 40, "#ffe3a3", 2)
+    upay = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(upay, "RGBA")
     up, us = _fit(d, "उपाय: " + scene["upay"], 36, 860, 1, 28)
     _ctext(d, 1535, up[0], us, "#ffe3a3", 2)
+    return [("base", base), ("reading", reading), ("luck", luck), ("upay", upay)]
+
+def sign_overlay(scene, label, vaar):
+    im = Image.new("RGBA", (1080, 1920))
+    for _, layer in sign_overlay_parts(scene, label, vaar):
+        im.alpha_composite(layer)
     return im
+
+def birthday_parts(scene, label, vaar):
+    """Birthday special text (module 25): the big question, then the wish, then today's message."""
+    title = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(title, "RGBA")
+    _ctext(d, 190, date_row(label, vaar), 40, "#ffe3a3", 3)
+    rows, size = _fit(d, scene["title"], 88, 860, 1, 60)
+    for k, l in enumerate(rows):
+        _ctext(d, 340 + k * (size + 18), l, size, "#ffe9a8", 6)
+    wish = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(wish, "RGBA")
+    rows, size = _fit(d, scene["sub"], 62, 860, 2, 44)
+    for k, l in enumerate(rows):
+        _ctext(d, 1210 + k * (size + 14), l, size, "white", 5)
+    msg = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(msg, "RGBA")
+    d.rounded_rectangle((60, 1330, 940, 1480), 34, fill=(60, 10, 40, 210), outline=(255, 205, 110, 230), width=3)
+    rows, size = _fit(d, scene["line"], 50, 820, 2, 36)
+    for k, l in enumerate(rows):
+        _ctext(d, 1405 + (k - (len(rows) - 1) / 2) * (size + 12), l, size, "#fff6dc", 2)
+    return [("title", title), ("wish", wish), ("message", msg)]
 
 def _cover_band(path, label, vaar, lines, top=1250):
     """Hook and close: the owner's cover, a little smaller so nothing of it is hidden, and below it a gold-bordered
@@ -437,6 +501,13 @@ def draw_card(scene, path, label, vaar, seed=0):
         return
     if kind == "end":
         draw_end(path, label, vaar, scene["title"], scene["rows"])
+        return
+    if kind == "birthday":
+        import rashifal_3d
+        im = rashifal_3d.birthday_frame(0)
+        for _, layer in birthday_parts(scene, label, vaar):
+            im.alpha_composite(layer)
+        im.convert("RGB").save(path, quality=93)
         return
     im = _base(*COLORS[kind], seed, kind)
     d = ImageDraw.Draw(im, "RGBA")

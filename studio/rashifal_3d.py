@@ -244,17 +244,44 @@ def _art_layer(path, c1, c2):
     glow.paste(art, ((W - size) // 2, 90), mask)
     return glow
 
-MOVES = ((1.00, 1.07, 0, 0), (1.07, 1.00, 0, 0), (1.03, 1.06, -30, 30), (1.03, 1.06, 30, -30))
+# Twelve different camera moves, one per sign (module 19): (zoom from, to, pan x from, to, pan y from, to, roll° from, to).
+# They are 2.5D moves on the artwork with parallax layers, not a full 3D camera.
+MOVES = {
+    "dolly-in":     (1.00, 1.10, 0, 0, 0, 0, 0, 0),
+    "dolly-out":    (1.10, 1.00, 0, 0, 0, 0, 0, 0),
+    "crane-up":     (1.08, 1.08, 0, 0, 55, -55, 0, 0),
+    "track-right":  (1.08, 1.08, -35, 35, 0, 0, 0, 0),
+    "hero-low":     (1.02, 1.10, 0, 0, 70, 10, 0, 0),
+    "orbit-sway":   (1.10, 1.10, -8, 8, 0, 0, -1.8, 1.8),
+    "macro-wide":   (1.24, 1.02, 0, 0, -60, 0, 0, 0),
+    "crane-down":   (1.08, 1.08, 0, 0, -55, 55, 0, 0),
+    "track-left":   (1.08, 1.08, 35, -35, 0, 0, 0, 0),
+    "dolly-roll":   (1.06, 1.12, 0, 0, 0, 0, 0, 1.4),
+    "crane-track":  (1.09, 1.09, -28, 28, 40, -40, 0, 0),
+    "orbit-dolly":  (1.07, 1.12, 6, -6, 0, 0, 1.4, -1.4),
+}
+MOVE_ORDER = tuple(MOVES)
+
+def _ease(k):
+    return k * k * (3 - 2 * k)
 
 def _camera(layer, t, seconds, move):
-    z0, z1, dx0, dx1 = move
-    k = t / max(seconds, 1e-6)
-    k = k * k * (3 - 2 * k)                        # ease in-out
-    z, dx = z0 + (z1 - z0) * k, dx0 + (dx1 - dx0) * k
-    w, h = int(W / z), int(H / z)
-    x0 = int((W - w) / 2 + dx)
-    y0 = int((H - h) / 2)
-    return layer.crop((x0, y0, x0 + w, y0 + h)).resize((W, H), Image.BILINEAR)
+    """Zoom, pan and a slight roll in one affine step; pans are clamped so no empty edge is ever shown."""
+    if isinstance(move, str):
+        move = MOVES[move]
+    move = tuple(move) + (0,) * (8 - len(move))
+    z0, z1, dx0, dx1, dy0, dy1, r0, r1 = move
+    k = _ease(min(max(t / max(seconds, 1e-6), 0), 1))
+    z, dx, dy, rot = z0 + (z1 - z0) * k, dx0 + (dx1 - dx0) * k, dy0 + (dy1 - dy0) * k, math.radians(r0 + (r1 - r0) * k)
+    c, sn = math.cos(rot), math.sin(rot)
+    lw, lh = layer.size
+    mx = max(0.0, (lw - (W * c + H * abs(sn)) / z) / 2)
+    my = max(0.0, (lh - (H * c + W * abs(sn)) / z) / 2)
+    dx, dy = max(-mx, min(mx, dx)), max(-my, min(my, dy))
+    cx, cy = lw / 2 + dx, lh / 2 + dy
+    a, b, d, e = c / z, -sn / z, sn / z, c / z
+    return layer.transform((W, H), Image.AFFINE, (a, b, cx - a * W / 2 - b * H / 2, d, e, cy - d * W / 2 - e * H / 2),
+                           Image.BILINEAR)
 
 def _flash(im, t, seconds):
     a = max(0.0, 1 - t / FLASH, 1 - (seconds - t) / FLASH)
@@ -278,11 +305,72 @@ def _encode(frames, seconds, audio, dst, make):
         raise RuntimeError(f"ffmpeg failed while rendering {dst}")
     return dst
 
-def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0):
-    """One sign: artwork with a camera move, stars drifting the other way (parallax), smoke, rising gold particles,
-    the ruling graha turning in 3D in the upper right, and the overlay text. Exactly seconds × 30 frames."""
+class Reveal:
+    """Text that appears when the voice reaches it: a 0.35 s fade with a small rise, then one gold shimmer sweep."""
+    FADE, SHINE = 0.35, 0.9
+
+    def __init__(self, layer, start):
+        self.start = start
+        box = layer.getbbox() or (0, 0, 1, 1)
+        self.box = box
+        self.rgba = np.asarray(layer.crop(box), np.float32)
+        self.static = layer.crop(box)
+        h, w = self.rgba.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w]
+        self.diag = xx + yy * .5
+        self.span = w + h * .5
+
+    def draw(self, im, t):
+        k = (t - self.start) / self.FADE
+        if k <= 0:
+            return
+        x0, y0 = self.box[:2]
+        if k >= 1 and t - self.start >= self.SHINE:
+            im.alpha_composite(self.static, (x0, y0))
+            return
+        arr = self.rgba.copy()
+        if k < 1:
+            arr[..., 3] *= _ease(k)
+        s = (t - self.start) / self.SHINE
+        if s < 1:
+            band = np.exp(-((self.diag - (-120 + s * (self.span + 240))) / 55) ** 2)[..., None]
+            arr[..., :3] = arr[..., :3] * (1 - .65 * band) + np.array((255, 236, 170)) * .65 * band
+        im.alpha_composite(Image.fromarray(arr.clip(0, 255).astype(np.uint8), "RGBA"), (x0, y0 + int(24 * (1 - _ease(min(k, 1))))))
+
+def _reveals(overlay):
+    if isinstance(overlay, Image.Image):
+        return [Reveal(overlay, 0.0)]
+    return [Reveal(layer, start) for layer, start in overlay]
+
+def _bokeh(seed, n=9):
+    """Near, out-of-focus light (depth of field): a few big soft gold discs drifting slowly."""
+    rng = np.random.default_rng(seed + 19)
+    sprite = Image.new("RGBA", (160, 160))
+    ImageDraw.Draw(sprite).ellipse((30, 30, 130, 130), fill=(255, 210, 140, 60))
+    sprite = sprite.filter(ImageFilter.GaussianBlur(14))
+    pts = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(8, 22), rng.uniform(0, 6.3)) for _ in range(n)]
+
+    def draw(im, t):
+        for x, y, v, ph in pts:
+            im.alpha_composite(sprite, (int(x + 30 * math.sin(t * .15 + ph)) - 80, int((y - v * t) % (H + 160)) - 160))
+    return draw
+
+def _sky(t):
+    """Stars, smoke and particles on one clock for the whole video, so the sky keeps flowing across scene cuts."""
+    return int(100 + 90 * math.sin(t / 23)), int(100 + 90 * math.cos(t / 31)), int(200 + 180 * math.sin(t / 17))
+
+_SKY = {}
+def _sky_layers():
+    if not _SKY:
+        _SKY.update(stars=_stars(0).filter(ImageFilter.GaussianBlur(.7)), smoke=_smoke(0), parts=Particles(0), bokeh=_bokeh(0))
+    return _SKY
+
+def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None):
+    """One sign: artwork with its own camera move, the shared sky (stars, smoke, particles, near bokeh) flowing on the
+    video clock t0 + t, the ruling graha turning in 3D in the upper right, and text revealed with the voice.
+    overlay: an RGBA image, or [(layer, start seconds)]. Exactly seconds × 30 frames."""
     layer = _art_layer(art, c1, c2) if art else background(c1, c2, graha, index).convert("RGB")
-    stars, smoke, parts = _stars(index), _smoke(index), Particles(index)
+    sky = _sky_layers()
     planet = Planet(graha, radius=95 if LOOK[graha].get("ring") else 115, seed=index)
     ring = rings(planet)
     pc = (820, 420)
@@ -290,14 +378,16 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0):
     halo = Image.new("RGBA", (2 * hr, 2 * hr))
     ImageDraw.Draw(halo).ellipse((hr * .2, hr * .2, hr * 1.8, hr * 1.8), fill=tuple(int(v) for v in _rgb(LOOK[graha]["glow"])) + (90,))
     halo = halo.filter(ImageFilter.GaussianBlur(hr * .25))
-    move = MOVES[index % len(MOVES)]
+    move = move or MOVE_ORDER[index % len(MOVE_ORDER)]
+    texts = _reveals(overlay)
     frames = round(seconds * FPS30)
 
     def make(t):
+        g = t0 + t
         im = _camera(layer, t, seconds, move).convert("RGBA")
-        sx = int(100 - 100 * (move[3] - move[2]) / 60 * t / seconds) if move[2] != move[3] else 100
-        im.alpha_composite(stars.crop((sx, int(100 + 25 * t / seconds), sx + W, int(100 + 25 * t / seconds) + H)))
-        im.alpha_composite(smoke.crop((0, int(400 - 30 * t), W, int(400 - 30 * t) + H)))
+        sx, sy, sm = _sky(g)
+        im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
+        im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
         im.alpha_composite(halo, (pc[0] - halo.width // 2, pc[1] - halo.height // 2))
         if ring:
             back, front = ring
@@ -305,8 +395,113 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0):
         im.alpha_composite(planet.frame(t, .05), (pc[0] - planet.size // 2, pc[1] - planet.size // 2))
         if ring:
             im.alpha_composite(front, (pc[0] - front.width // 2, pc[1] - front.height // 2))
-        parts.draw(im, t)
-        im.alpha_composite(overlay)
+        sky["parts"].draw(im, g)
+        sky["bokeh"](im, g)
+        for r in texts:
+            r.draw(im, t)
+        return _flash(im.convert("RGB"), t, seconds)
+    return _encode(frames, seconds, audio, dst, make)
+
+# ---------- birthday special (module 25): lotus, diya, falling petals, stars and divine light ----------
+def _petal(w, h, color):
+    """A shaded petal: deep at the base, light toward the tip, a soft central vein and a thin gold rim."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    u, v = (xx - (w - 1) / 2) / (w / 2), (yy - (h - 1) / 2) / (h / 2)
+    r = u ** 2 + v ** 2
+    inside = np.clip((1 - r) * min(w, h) / 3, 0, 1)
+    tip = (1 - (yy / (h - 1))) ** .8                       # 1 at the tip (top), 0 at the base
+    base = np.array(color[:3], np.float32)
+    rgb = base * (.55 + .45 * tip[..., None]) + (255 - base) * (.3 * tip ** 3)[..., None]
+    rgb = rgb + np.exp(-(u / .12) ** 2)[..., None] * 30 * tip[..., None]
+    rim = np.clip(1 - np.abs(r - .9) / .1, 0, 1) * .5
+    rgb = rgb * (1 - rim[..., None]) + np.array((255, 214, 140)) * rim[..., None]
+    side = (.85 + .15 * u)[..., None]                       # light from the upper left
+    a = inside * color[3]
+    return Image.fromarray(np.dstack([(rgb * side).clip(0, 255), a]).astype(np.uint8), "RGBA")
+
+def _lotus(size=520):
+    """A pink-gold lotus drawn from rotated petals (back row, then front row), lit from above."""
+    im = Image.new("RGBA", (size, size))
+    cx, cy = size // 2, int(size * .62)
+    for ring, (n, pw, ph, col, spread) in enumerate(((9, 90, 230, (214, 96, 140, 255), 160), (7, 96, 240, (240, 140, 170, 255), 120),
+                                                    (5, 100, 220, (255, 190, 200, 255), 70))):
+        k0 = size / 520
+        pw, ph = int(pw * k0), int(ph * k0)
+        petal = _petal(pw, ph, col)
+        for k in range(n):
+            ang = -spread / 2 + spread * k / max(n - 1, 1)
+            rp = petal.rotate(-ang, expand=True, resample=Image.BICUBIC)
+            r = math.radians(ang)
+            x = cx + math.sin(r) * ph * .42 - rp.width / 2
+            y = cy - math.cos(r) * ph * .42 - rp.height / 2 + ring * 12 * k0
+            im.alpha_composite(rp, (int(x), int(y)))
+    return im
+
+_BDAY = {}
+def _birthday_layers():
+    if not _BDAY:
+        yy, xx = np.mgrid[0:H, 0:W]
+        r = np.sqrt(((xx - W / 2) / 900) ** 2 + ((yy - 780) / 1200) ** 2).clip(0, 1)[..., None]
+        bg = _rgb("#b0467a") * .7 * (1 - r) ** 1.8 + _rgb("#12041a") * (1 - (1 - r) ** 1.8)
+        ang = np.arctan2(xx - W / 2, yy + 300)                       # light rays from above the top edge
+        rays = (np.cos(ang * 22) * .5 + .5) ** 6 * np.clip(1 - yy / 1300, 0, 1)
+        bg = bg + rays[..., None] * np.array((255, 214, 150)) * .18
+        _BDAY["bg"] = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
+        lotus = _lotus(620)
+        glow = Image.new("RGBA", (W, H))
+        ImageDraw.Draw(glow).ellipse((W / 2 - 340, 480, W / 2 + 340, 1060), fill=(255, 190, 120, 120))
+        _BDAY["glow"] = glow.filter(ImageFilter.GaussianBlur(80))
+        _BDAY["lotus"] = lotus
+        bowl = Image.new("RGBA", (220, 110))
+        bd = ImageDraw.Draw(bowl)
+        bd.pieslice((0, -110, 219, 109), 0, 180, fill=(176, 98, 40, 255))
+        bd.ellipse((0, -14, 219, 26), fill=(236, 170, 70, 255))
+        _BDAY["bowl"] = bowl
+        _BDAY["petals"] = [_petal(34, 22, (255, 150, 180, 235)).rotate(a, expand=True) for a in (0, 45, 90, 135)]
+        rng = np.random.default_rng(5)
+        _BDAY["fall"] = [(rng.uniform(0, W), rng.uniform(0, H), rng.uniform(60, 140), rng.uniform(0, 6.3), int(rng.integers(4)))
+                         for _ in range(38)]
+    return _BDAY
+
+def birthday_frame(t, t0=0.0):
+    b = _birthday_layers()
+    sky = _sky_layers()
+    g = t0 + t
+    im = b["bg"].copy()
+    sx, sy, _ = _sky(g)
+    im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
+    pulse = .85 + .15 * math.sin(g * 2.1)
+    glow = b["glow"].copy()
+    glow.putalpha(glow.getchannel("A").point(lambda a: int(a * pulse)))
+    im.alpha_composite(glow)
+    lotus = b["lotus"]
+    im.alpha_composite(lotus, (W // 2 - lotus.width // 2, 470))
+    im.alpha_composite(b["bowl"], (W // 2 - 110, 820))
+    flick = 1 + .08 * math.sin(g * 13) + .05 * math.sin(g * 29)
+    fh, fw = int(84 * flick), 38
+    flame = Image.new("RGBA", (200, 260))
+    fd = ImageDraw.Draw(flame)
+    fd.ellipse((100 - 70, 130 - 70, 100 + 70, 130 + 70), fill=(255, 170, 60, 90))
+    flame = flame.filter(ImageFilter.GaussianBlur(22))
+    fd = ImageDraw.Draw(flame)
+    fd.polygon([(100, 130 - fh), (100 - fw / 2, 130), (100 + fw / 2, 130)], fill=(255, 196, 70, 255))
+    fd.ellipse((100 - fw / 2, 130 - fw / 2 - 6, 100 + fw / 2, 130 + fw / 2 - 6), fill=(255, 196, 70, 255))
+    fd.ellipse((100 - 8, 130 - 30, 100 + 8, 130 + 2), fill=(255, 250, 220, 255))
+    im.alpha_composite(flame, (W // 2 - 100, 820 - 130 + 4))
+    for x, y, v, ph, k in b["fall"]:
+        p = b["petals"][(k + int(g * 2)) % 4]
+        im.alpha_composite(p, (int(x + 40 * math.sin(g * .7 + ph)) % W, int((y + v * g) % (H + 60)) - 60))
+    sky["parts"].draw(im, g)
+    return im
+
+def birthday_segment(overlay, audio, seconds, dst, t0=0.0):
+    texts = _reveals(overlay)
+    frames = round(seconds * FPS30)
+
+    def make(t):
+        im = birthday_frame(t, t0)
+        for r in texts:
+            r.draw(im, t)
         return _flash(im.convert("RGB"), t, seconds)
     return _encode(frames, seconds, audio, dst, make)
 
@@ -315,7 +510,7 @@ def still_segment(image, audio, seconds, dst, index=0):
     layer = Image.open(image).convert("RGB")
     parts = Particles(100 + index, 45)
     frames = round(seconds * FPS30)
-    move = (1.00, 1.05, 0, 0) if index == 0 else (1.05, 1.00, 0, 0)
+    move = (1.00, 1.05) if index == 0 else (1.05, 1.00)
 
     def make(t):
         im = _camera(layer, t, seconds, move).convert("RGBA")

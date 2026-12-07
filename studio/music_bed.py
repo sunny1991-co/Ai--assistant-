@@ -152,8 +152,9 @@ def bell(seconds=3.0, f=760.0):
     x *= np.minimum(1, t / .003)
     return x / np.abs(x).max()
 
-def rashifal_bed(path, seconds, om_at=()):
-    """Bansuri-veena bed (as in Katha) + soft tanpura drone; ॐ chant and a bell at each time in om_at."""
+def rashifal_bed(path, seconds, om_at=(), chimes_at=()):
+    """Bansuri-veena bed (as in Katha) + soft tanpura drone; ॐ chant and a bell at each time in om_at;
+    a light, festive pair of small bells at each time in chimes_at (the birthday special)."""
     import soundfile, tempfile, os
     with tempfile.TemporaryDirectory() as tmp:
         make(os.path.join(tmp, "b.wav"), seconds, seed=21)
@@ -170,5 +171,11 @@ def rashifal_bed(path, seconds, om_at=()):
             j = i + int(lag * RATE)
             if j < n:
                 chant[j:j + len(sig)] += gain * sig[:n - j]
+    for at in chimes_at:
+        for f, lag in ((1320.0, 0), (1760.0, .22), (1320.0, .5)):
+            sig = bell(1.6, f)
+            j = int((at + lag) * RATE)
+            if j < n:
+                chant[j:j + len(sig)] += .22 * sig[:n - j]
     soundfile.write(str(path), np.stack([bed, chant], 1).astype(np.float32), RATE)   # ch0 bed, ch1 ॐ + bell
     return path

@@ -22,6 +22,7 @@ class StudioTests(unittest.TestCase):
                         "topic": topics[i % len(topics)], "ank": str(i % 9 + 1)}
                  for i, sign in enumerate(rashifal.SIGNS)}
         data = {"hook": "आज किस राशि के लिए बन रहे शुभ योग?", "rashi": rashi,
+                "birthday": "करियर में नए लक्ष्य तय कीजिए।",
                 "close": "ईश्वर आपके जीवन में सुख और शांति बनाए रखें, अपनी राशि कमेंट में बताएँ और भक्ति और भाग्य से जुड़ें।"}
         data.update(change)
         return json.dumps(data, ensure_ascii=False)
@@ -60,13 +61,18 @@ class StudioTests(unittest.TestCase):
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
             edition = rashifal.plan("2026-12-06")
         one = edition["short"]
-        self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["end"])
+        self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
         self.assertEqual(sum(s["slot"] for s in one), 120)
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertEqual(one[0]["text"], "आज किस राशि के लिए बन रहे शुभ योग?")
         self.assertTrue(one[1]["text"].startswith("मेष राशि, आज सुबह")); self.assertEqual(one[1]["graha"], "मंगल")
         self.assertEqual((one[1]["ank"], one[1]["topic"]), ("1", "नौकरी"))
         self.assertIn("भक्ति और भाग्य", one[-1]["text"])
+        self.assertEqual((one[-2]["title"], one[-2]["line"]), ("आज आपका जन्मदिन है?", "करियर में नए लक्ष्य तय कीजिए।"))
+        self.assertTrue(one[-2]["text"].startswith("आज जन्मदिन है? हार्दिक शुभकामनाएँ!"))
+        self.assertIn("🎂 जन्मदिन विशेष", edition["description"]); self.assertEqual(edition["readings"]["जन्मदिन"], "करियर में नए लक्ष्य तय कीजिए।")
+        self.assertEqual({s["nak"] for s in one if s["kind"] == "sign"}, {"स्वाति"})
+        self.assertTrue(all(s["bhav"] in rashifal.TONES for s in one if s["kind"] == "sign"))
         self.assertIn("स्वाति नक्षत्र — देवता: वायु देव | स्वामी: राहु", one[-1]["rows"])
         self.assertIn("क्या आप जानते हैं? स्वाति नक्षत्र के देवता वायु देव हैं", edition["description"])
         self.assertIn("♈ मेष: सुबह में नई उम्मीद — शुभ रंग", edition["description"])
@@ -77,15 +83,16 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(rashifal.nak_fact({"nakshatra": "उत्तराभाद्रपद", "nak_lord": "शनि", "nak_devta": None}),
                          "उत्तराभाद्रपद नक्षत्र के स्वामी ग्रह शनि हैं।")   # unconfirmed devta: only the swami
         # a weak hook or close falls back to safe, fixed text
-        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(hook="x", close="like करो"), [])):
+        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(hook="x", close="like करो", birthday="आपको पक्का धन लाभ होगा"), [])):
             fallback = rashifal.plan("2026-12-06")
         self.assertIn("प्रदोष", fallback["short"][0]["text"]); self.assertIn("भक्ति और भाग्य", fallback["short"][-1]["text"])
+        self.assertIn(fallback["short"][-2]["line"], rashifal.BIRTHDAY_LINES)          # a guarantee in the wish → safe fixed line
         with TemporaryDirectory() as tmp:
             rashifal.draw_cards(tmp, edition, "short")
             for scene in one:
                 self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
         for scene in one:
-            for value in [scene.get(k) for k in ("title", "sub", "line", "upay", "rang", "ank")] + scene.get("rows", []):
+            for value in [scene.get(k) for k in ("title", "sub", "line", "upay", "rang", "ank", "nak")] + scene.get("rows", []):
                 if value:
                     self.assertEqual(rashifal.missing_glyphs(value), [], value)
         # unsafe, repeated or uniform readings are refused; twice → the run fails
@@ -106,6 +113,7 @@ class StudioTests(unittest.TestCase):
         reply = json.loads(self.daily_reply())
         with self.assertRaisesRegex(ValueError, "yesterday"):
             rashifal._check(reply, previous={"मेष": reply["rashi"]["मेष"]["vani"]})
+        self.assertIsNone(rashifal._check(reply, previous={"जन्मदिन": reply["birthday"]})[3])   # yesterday's wish is not reused
 
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
@@ -114,6 +122,26 @@ class StudioTests(unittest.TestCase):
         overlay = rashifal.sign_overlay(sc, "9 दिसंबर 2026", "बुधवार")
         alpha = np.asarray(overlay.getchannel("A"))
         self.assertEqual(int(alpha[:1000, 960:].max()), 0)       # nothing on the right column above the shade
+        bday = dict(kind="birthday", title=rashifal.BIRTHDAY_OPEN, sub=rashifal.BIRTHDAY_WISH, line="मन शांत रहे, जीवन मधुर बने।")
+        for _, layer in rashifal.birthday_parts(bday, "9 दिसंबर 2026", "बुधवार"):
+            self.assertEqual(int(np.asarray(layer.getchannel("A"))[:, 960:].max()), 0)
+        # text appears in the voice's order: fades in, then stays
+        from PIL import Image
+        parts = dict(rashifal.sign_overlay_parts(sc, "9 दिसंबर 2026", "बुधवार"))
+        reveal = rashifal_3d.Reveal(parts["upay"], 5.0)
+        def alpha_at(t):
+            im = Image.new("RGBA", (1080, 1920)); reveal.draw(im, t); return int(np.asarray(im.getchannel("A")).max())
+        self.assertEqual(alpha_at(4.9), 0); self.assertLess(alpha_at(5.1), alpha_at(6.5)); self.assertGreater(alpha_at(6.5), 200)
+        # twelve different camera moves, none showing an empty edge
+        self.assertEqual(len(set(rashifal_3d.MOVE_ORDER)), 12)
+        layer = Image.new("RGB", (1080, 1920), (90, 60, 30))
+        for move in rashifal_3d.MOVE_ORDER:
+            for t in (0, 4.2, 8.5):
+                frame = np.asarray(rashifal_3d._camera(layer, t, 8.5, move))
+                self.assertGreater(min(frame[0].min(), frame[-1].min(), frame[:, 0].min(), frame[:, -1].min()), 20, move)
+        import independent_quality
+        sample = "[Parsed_ebur128_0 @ x] Summary:\n\n  Integrated loudness:\n    I:         -15.1 LUFS\n    Threshold: -25.4 LUFS\n\n  True peak:\n    Peak:       -1.4 dBFS"
+        self.assertEqual(independent_quality.parse_loudness(sample), (-15.1, -1.4))
         with TemporaryDirectory() as d:
             wav = Path(d) / "v.wav"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=d=1", "-ar", "24000", str(wav)], check=True)
@@ -515,7 +543,9 @@ class BhaktiVoiceTest(unittest.TestCase):
         def fake(text, who, dst, *rest):
             soundfile.write(str(dst), np.zeros(24000, dtype=np.float32), 24000, subtype="PCM_16")
             calls.append(who)
-        def edge(text, who, mp3):          # 2 s of "speech", two words with a sentence end between them
+        tones = []
+        def edge(text, who, mp3, tone=None):          # 2 s of "speech", two words with a sentence end between them
+            tones.append(tone)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=2", "-ar", "24000", str(mp3)], check=True)
             Path(mp3).with_suffix(".json").write_text(json.dumps([["ओम", 0.1, 0.8], ["नमः", 1.0, 1.9]]))
             calls.append(who)
@@ -531,6 +561,11 @@ class BhaktiVoiceTest(unittest.TestCase):
         with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
             short = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 4, "pravachan", budget=11.0)
         self.assertTrue(10.5 <= sum(x for _, x in short) <= 11.0)   # never over the budget
+        # module 17: a caution line is read a little slower and lower; a plain line keeps the default voice
+        tones.clear()
+        with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
+            bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal", "bhav": "गंभीरता"}, {"text": "ॐ। जय", "mood": "normal", "bhav": "अपनापन"}], "pravachan")
+        self.assertEqual(tones, ["गंभीरता", None]); self.assertEqual(bv.TONE["गंभीरता"], ("-9%", "-5Hz"))
         # Microsoft fails on line 3: the whole video is re-voiced by Gemini (no mix)
         calls = []
         def flaky(text, who, dst, *rest):
