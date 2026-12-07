@@ -1,0 +1,28 @@
+name: Writer comparison (Gemini vs Microsoft)
+on:
+  push:
+    branches: [writer-compare]
+permissions:
+  contents: write
+  models: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyswisseph pillow fonttools numpy
+      - name: Write the same day's script with both
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+        run: |
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/compare_writers.py 2026-12-09 "$RUNNER_TEMP/compare.txt"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "writer-compare-$GITHUB_RUN_ID" "$RUNNER_TEMP/compare.txt" "$RUNNER_TEMP/compare.json" --title "Writer comparison $GITHUB_RUN_ID" --notes "Gemini vs GitHub Models, same prompt" --latest=false
