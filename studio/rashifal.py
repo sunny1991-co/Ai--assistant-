@@ -227,7 +227,7 @@ def plan(day, previous=None):
               "line = स्क्रीन के लिए मुख्य भविष्यफल, 4–7 शब्द; bhav = आवाज़ का भाव, ठीक एक: " + ", ".join(TONES) + "; ank = शुभ अंक 1 से 9 (अलग-अलग); "
               "upay = इनमें से ठीक एक, अक्षरशः: " + " / ".join(UPAY) + "; rang = इनमें से ठीक एक: " + ", ".join(RANG) +
               " (बारह में कम से कम दस अलग रंग)। "
-              f"birthday = आज जिनका जन्मदिन है उनके लिए 5–7 शब्दों का प्रेमपूर्ण शुभ संदेश, विषय: {theme}; जन्मतिथि से कोई भविष्यवाणी नहीं। "
+              f"birthday = आज जिनका जन्मदिन है उनके लिए 4–6 शब्दों का प्रेमपूर्ण शुभ संदेश, विषय: {theme}; जन्मतिथि से कोई भविष्यवाणी नहीं। "
               "close = अंत का छोटा, भावनात्मक धन्यवाद (10–18 शब्द) जिसमें 'भक्ति और भाग्य' आए, राशि कमेंट करने का प्रेमपूर्ण निमंत्रण; "
               "डराकर या भगवान के नाम पर like/subscribe मत कहिए। "
               "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
@@ -251,7 +251,8 @@ def plan(day, previous=None):
                            graha=panchang.LORD[SIGNS.index(sign)], text=f"{sign} राशि, {vani}", slot=SLOTS["sign"]))
     scenes[0]["bhav"] = "उत्साह"
     scenes.append(dict(kind="birthday", title=BIRTHDAY_OPEN, sub=BIRTHDAY_WISH, line=_end(birthday), theme=theme, bhav="प्रेम",
-                       text=f"आज जन्मदिन है? हार्दिक शुभकामनाएँ! {_end(birthday)}", slot=SLOTS["birthday"]))
+                       text=f"जन्मदिन की हार्दिक शुभकामनाएँ! {_end(birthday)}", short_text="जन्मदिन की हार्दिक शुभकामनाएँ!",
+                       slot=SLOTS["birthday"]))
     scenes.append(dict(kind="end", bhav="श्रद्धा", title="आपका दिन मंगलमय हो", rows=[f"{p['nakshatra']} नक्षत्र — " + nak_row(p), "अपनी राशि कमेंट करें", p["jaykara"] + "!"],
                        text=close, slot=SLOTS["end"]))
     for i, x in enumerate(scenes):

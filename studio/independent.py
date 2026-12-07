@@ -291,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v14-120s-janmdin"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v15-120s-janmdin"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -507,6 +507,15 @@ def produce_daily(p, work, out, channel, topic):
     voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", slots=[s - 0.4 for s in slots])
     clips, report, moves, t0, chimes = [], [], [], 0.0, []
     for i, ((audio, seconds), line) in enumerate(zip(voices, lines)):
+        if line.get("short_text") and seconds > (line["slot"] - 0.15) * 1.08:
+            # the birthday wish must fit its 6 s: if the message makes it too long, only the wish is spoken
+            print(f"Line {i} is {seconds:.1f}s for a {line['slot']:.0f}s slot; speaking only the wish", flush=True)
+            line = dict(line, text=line["short_text"])
+            lines[i] = line
+            before = bhakti_voice.LAST_PROVIDER
+            [(audio, seconds)] = bhakti_voice.make_voices(str(work / "voice"), [line], profile="pravachan", slots=[line["slot"] - 0.4])
+            if bhakti_voice.LAST_PROVIDER != before:
+                raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
         audio, tempo = fit_slot(audio, seconds, line["slot"], work, i)
         spoken = seconds / tempo
         report.append(dict(kind=line["kind"], sign=line.get("sign"), voice_seconds=round(seconds, 2), tempo=round(tempo, 3),
