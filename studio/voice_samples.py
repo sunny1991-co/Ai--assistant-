@@ -81,7 +81,22 @@ def sarvam(out):
         except (KeyError, IndexError, OSError, ValueError, subprocess.CalledProcessError) as e:
             log(f"Sarvam {model} {speaker}: {type(e).__name__} {str(e)[:200]}")
 
+def madhur(out):
+    """Microsoft's Hindi neural voice hi-IN-MadhurNeural (as in Makeover), at a calm Katha pace."""
+    import asyncio
+    import edge_tts
+    for name, rate, pitch in (("saamaanya", "-5%", "+0Hz"), ("katha-dheema", "-14%", "-3Hz")):
+        mp3 = out / f"3-madhur-{name}.mp3"
+        try:
+            asyncio.run(asyncio.wait_for(edge_tts.Communicate(TEXT, "hi-IN-MadhurNeural", rate=rate, pitch=pitch).save(str(mp3)), timeout=120))
+            log(f"Madhur {name} (rate {rate}, pitch {pitch}): OK")
+        except Exception as e:   # unofficial endpoint: report any failure plainly
+            log(f"Madhur {name}: {type(e).__name__} {str(e)[:200]}")
+
 if __name__ == "__main__":
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-    gemini(out); sarvam(out)
+    only = os.environ.get("ONLY", "")
+    if only in ("", "gemini"): gemini(out)
+    if only in ("", "sarvam"): sarvam(out)
+    if only in ("", "madhur"): madhur(out)
     (out / "log.txt").write_text("\n".join(LOG) + "\n", encoding="utf-8")
