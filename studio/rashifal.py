@@ -206,9 +206,14 @@ def previous_readings():
 
 def plan(day, previous=None):
     """previous: yesterday's readings {sign: vani}, so today's never repeat them."""
+    p, d, theme, prompt = writer_prompt(day, previous)
+    ranges = panchang.sankranti_ranges(d.year)
+    return _plan(p, d, theme, prompt, ranges, previous)
+
+def writer_prompt(day, previous=None):
+    """The panchang and the exact instructions the AI writer gets for a day (also used to compare writers)."""
     p = panchang.compute(day)
     d = date.fromisoformat(p["date"])
-    ranges = panchang.sankranti_ranges(d.year)
     facts = "\n".join(f"- {s}: चंद्रमा {p['houses'][s]['moon_house']}वें भाव ({HOUSE[p['houses'][s]['moon_house'] - 1]}); "
                       f"स्वामी {p['houses'][s]['lord']} {p['houses'][s]['lord_house']}वें भाव "
                       f"({HOUSE[p['houses'][s]['lord_house'] - 1]})" for s in SIGNS)
@@ -232,6 +237,9 @@ def plan(day, previous=None):
               "डराकर या भगवान के नाम पर like/subscribe मत कहिए। "
               "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
               + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
+    return p, d, theme, prompt
+
+def _plan(p, d, theme, prompt, ranges, previous):
     try:
         values, hook, close, birthday = _check(_ask(prompt), previous)
     except ValueError as exc:
