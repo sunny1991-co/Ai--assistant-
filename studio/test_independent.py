@@ -139,6 +139,7 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn("Short", t); self.assertIn("#रामकथा", t); self.assertIn("स्रोत", t)
         t = independent.youtube_text("sanatan", katha, ["short", "long"], series=True)
         self.assertIn("Short का शीर्षक", t); self.assertIn("Related video", t)
+        self.assertEqual(t.count("Altered or synthetic content"), 1)   # AI disclosure reminder, once
         room = {"title":"छोटा कमरा","short_title":"नया कमरा","description":"बदलाव","sources":[]}
         t = independent.youtube_text("makeover", room, ["short", "long"], topic="छोटा बेडरूम")
         self.assertIn("#नयारूप", t); self.assertIn("AI-निर्मित काल्पनिक डिजाइन", t); self.assertNotIn("स्रोत", t); self.assertIn("बेडरूम", t)
