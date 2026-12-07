@@ -136,6 +136,26 @@ class StudioTests(unittest.TestCase):
             text, model = rashifal.writer.cloudflare("x", "acc", "tok")
         self.assertIn("rashi", text); self.assertIn("/accounts/acc/ai/run/@cf/", post.call_args[0][0])
 
+    def test_rashifal_repairs_only_bad_readings(self):
+        # a writer that misses the word limit for one sign is asked to rewrite just that sign
+        import rashifal
+        reply = json.loads(self.daily_reply())
+        reply["rashi"]["मेष"]["vani"] = "आज बहुत अच्छा दिन है " * 5
+        fix = json.dumps({"rashi": {"मेष": {"vani": "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।"}}}, ensure_ascii=False)
+        with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
+                patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
+            edition = rashifal.plan("2026-12-06")
+        self.assertEqual(sv.call_count, 2); self.assertIn("अभी 25 शब्द", sv.call_args[0][0])
+        self.assertEqual(edition["readings"]["मेष"], "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।")
+        # Gemini's daily quota (429) is not waited for: straight to the backup
+        rashifal._GEMINI_DOWN = False
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "g", "SARVAM_API_KEY": "s"}, clear=True), \
+                patch.object(rashifal.writer, "gemini", side_effect=RuntimeError("generativelanguage.googleapis.com error 429: quota")) as gm, \
+                patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])), patch("time.sleep") as nap:
+            rashifal._ask("x"); rashifal._ask("y")
+        self.assertEqual((gm.call_count, nap.call_count), (1, 0))
+        rashifal._GEMINI_DOWN = False
+
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
         import numpy as np, subprocess, rashifal, rashifal_3d

@@ -81,15 +81,22 @@ def _hindi(value, low, high):
 
 WAIT = (60, 120, 240)   # Gemini "503 overloaded" usually clears within minutes; Sarvam is the last resort
 
+_GEMINI_DOWN = False   # set once Gemini is out for this run, so later calls go straight to the backup
+
 def _ask(prompt):
+    global _GEMINI_DOWN
     for wait in (*WAIT, None):
+        if _GEMINI_DOWN:
+            break
         try:
             raw, _, _ = writer.gemini(prompt, os.environ["GEMINI_API_KEY"])
             return _json_rashi(raw)
         except KeyError:
             break
         except (RuntimeError, OSError, ValueError) as exc:
-            if wait is None:
+            if wait is None or " 429" in str(exc):          # daily quota used up: waiting will not help
+                _GEMINI_DOWN = True
+                print(f"Gemini unavailable ({str(exc)[:80]}); using the backup writer", flush=True)
                 break
             print(f"Gemini busy ({str(exc)[:80]}); retry in {wait}s", flush=True)
             import time
@@ -232,7 +239,7 @@ def writer_prompt(day, previous=None):
               "केवल JSON लौटाइए, चार कुंजियाँ। "
               "hook = आज का नया, ध्यान खींचने वाला एक सवाल (5–9 शब्द), जैसे 'आज किस राशि के लिए बन रहे शुभ योग?' — कोई पक्का वादा नहीं। "
               "rashi = ठीक इन बारह हिंदी कुंजियों वाला object: " + ", ".join(SIGNS) + "। हर मान एक object: "
-              "vani = 11–13 शब्द (14 से ज़्यादा कभी नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
+              "vani = 11–13 शब्द (शब्द गिनिए; 10 से कम या 14 से ज़्यादा कभी नहीं), एक या दो वाक्य: एक सकारात्मक संभावना, एक सावधानी और एक व्यावहारिक सुझाव, ऊपर के भाव पर आधारित; "
               "संभावना की भाषा लिखिए ('मिल सकता है', 'संभव है', 'योग बन रहे हैं'), 'मिलेगा/होगा' जैसा पक्का वादा नहीं; "
               "हर राशि का वाक्य अलग ढंग से बनाइए — 'से बचें' वाला ढाँचा पाँच से ज़्यादा राशियों में नहीं; "
               "राशि का नाम, अंक या अंग्रेज़ी मत लिखिए; "
@@ -247,11 +254,40 @@ def writer_prompt(day, previous=None):
               + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
     return p, d, theme, prompt
 
+def _bad_lengths(data):
+    """Signs whose reading is outside 10–14 Hindi words (with their word counts)."""
+    values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
+    out = {}
+    for sign in SIGNS:
+        v = values.get(sign) if isinstance(values.get(sign), dict) else {}
+        if not _hindi(v.get("vani"), 10, 14):
+            out[sign] = (str(v.get("vani", "")), len(str(v.get("vani", "")).split()))
+    return out
+
+def _repair(data, tries=2):
+    """Ask the writer to rewrite only the signs whose reading is too long or too short, and merge them in."""
+    for _ in range(tries):
+        bad = _bad_lengths(data)
+        if not bad or len(bad) == 12 and not data.get("rashi"):
+            return data
+        print("Rewriting readings of " + ", ".join(f"{k} ({n} शब्द)" for k, (_, n) in bad.items()), flush=True)
+        ask = ("इन राशियों की vani दोबारा लिखिए: हर एक ठीक 11 से 13 शब्द, एक या दो वाक्य, संभावना की भाषा, "
+               "कोई अंक या अंग्रेज़ी नहीं, डर या पक्का वादा नहीं। केवल JSON लौटाइए: {\"rashi\": {राशि: {\"vani\": \"...\"}}}।\n"
+               + "\n".join(f"- {k}: अभी {n} शब्द: {t}" for k, (t, n) in bad.items()))
+        try:
+            fixed = _ask(ask).get("rashi") or {}
+        except ValueError:
+            continue
+        for k, v in fixed.items():
+            if k in bad and isinstance(v, dict) and isinstance(data["rashi"].get(k), dict):
+                data["rashi"][k]["vani"] = v.get("vani", data["rashi"][k]["vani"])
+    return data
+
 def _plan(p, d, theme, prompt, ranges, previous):
     try:
-        values, hook, close, birthday = _check(_ask(prompt), previous)
+        values, hook, close, birthday = _check(_repair(_ask(prompt)), previous)
     except ValueError as exc:
-        values, hook, close, birthday = _check(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।"), previous)
+        values, hook, close, birthday = _check(_repair(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।")), previous)
     style, fallback, card = opening(p)
     if hook:
         card = (hook, card[1])
