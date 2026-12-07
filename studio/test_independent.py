@@ -138,7 +138,7 @@ class StudioTests(unittest.TestCase):
         spec = {"number": 2}
         lines = [{"text":"कथा","image":f"@scene-{i}","mood":"normal"} for i in range(30)]
         voices = [(f"v{i}.wav", 12.0) for i in range(30)]
-        with TemporaryDirectory() as d, patch.object(independent.independent_voice, "make_voices", return_value=[("close.wav", 4.0)]) as voice, \
+        with TemporaryDirectory() as d, patch.object(independent.bhakti_voice, "make_voices", return_value=[("close.wav", 4.0)]) as voice, \
                 patch.object(independent, "make_scene") as scene, patch.object(independent, "run"), \
                 patch.object(independent.quality, "finish_audio"), patch.object(independent.quality, "verify_video", side_effect=lambda p, w, h, t: {"duration_seconds": t}):
             r = independent.make_teaser(Path(d), Path(d), lines, voices, spec)
@@ -283,7 +283,7 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(result["title"],spec["topic"])
         self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
         self.assertEqual(result["sources"][0]["url"],spec["source_url"])
-        with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.independent_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
+        with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.bhakti_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
             with self.assertRaisesRegex(ValueError,"outside 10–12 minutes"):
                 independent.produce("sanatan",spec["topic"],Path(d)/"out","long",series_spec=spec)
             images.assert_not_called()
@@ -474,6 +474,52 @@ class KathaMusicTest(unittest.TestCase):
             quiet=np.frombuffer(pcm,dtype=np.int16).astype(float)/32768
             self.assertGreater(np.sqrt((quiet**2).mean()),.01)   # clearly audible bansuri/veena, not just a faint hum
             independent.quality.verify_video(d/"done.mp4",320,240,8)
+
+class BhaktiVoiceTest(unittest.TestCase):
+    def test_turns_fallbacks_and_one_provider_per_video(self):
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        lines = [{"text": f"ॐ नमः शिवाय… भाग {i}", "mood": "normal"} for i in range(4)]
+        self.assertEqual(bv.speakers(lines, "katha"), ["man", "woman", "man", "woman"])
+        self.assertEqual(bv.speakers(lines, "pravachan"), ["man"] * 4)
+        self.assertEqual(bv.spoken("ॐ नमः शिवाय… जय"), "ओम नमः शिवाय, जय")
+        def fake(text, who, dst, *rest):
+            soundfile.write(str(dst), np.zeros(24000, dtype=np.float32), 24000, subtype="PCM_16")
+            calls.append(who)
+        # Microsoft works: Madhur and Swara take turns
+        calls = []
+        with TemporaryDirectory() as d, patch.object(bv, "edge_line", side_effect=fake):
+            out = bv.make_voices(d, lines, "katha")
+        self.assertEqual(calls, ["man", "woman", "man", "woman"]); self.assertEqual(len(out), 4)
+        self.assertEqual(bv.LAST_PROVIDER, "microsoft-madhur+swara")
+        # Microsoft fails on line 3: the whole video is re-voiced by Gemini (no mix)
+        calls = []
+        def flaky(text, who, dst):
+            if len(calls) == 2: raise RuntimeError("down")
+            fake(text, who, dst)
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
+                patch.object(bv, "edge_line", side_effect=flaky), patch.object(bv, "gemini_line", side_effect=fake) as g:
+            out = bv.make_voices(d, lines, "pravachan")
+        self.assertEqual(g.call_count, 4); self.assertEqual(bv.LAST_PROVIDER, "gemini-charon")
+        self.assertTrue(all("/gemini/" in path for path, _ in out))
+        # both fail: local Kokoro
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"GEMINI_API_KEY": "x"}), \
+                patch.object(bv, "edge_line", side_effect=RuntimeError("down")), patch.object(bv, "gemini_line", side_effect=RuntimeError("quota")), \
+                patch("independent_voice.make_voices", return_value=[("k.wav", 1.0)] * 4) as kokoro:
+            self.assertEqual(bv.make_voices(d, lines, "katha"), [("k.wav", 1.0)] * 4)
+        self.assertEqual(kokoro.call_args.kwargs["profile"], "katha"); self.assertEqual(bv.LAST_PROVIDER, "kokoro-katha")
+
+    def test_gemini_wav_reply_is_trimmed(self):
+        import io
+        import numpy as np
+        import soundfile
+        import bhakti_voice as bv
+        buf = io.BytesIO(); soundfile.write(buf, np.full(24000, .3, dtype=np.float32), 24000, format="WAV", subtype="PCM_16")
+        with TemporaryDirectory() as d, patch.object(bv, "gemini_audio", return_value=(buf.getvalue(), True, "24000")):
+            dst = Path(d) / "a.wav"
+            bv.gemini_line("नमस्ते", "man", dst, "k")
+            self.assertAlmostEqual(bv._seconds(dst), 1 - .09 + bv.TAIL, delta=.02)
 
 class RashifalCoverTest(unittest.TestCase):
     def test_cover_with_date(self):

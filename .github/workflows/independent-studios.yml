@@ -79,7 +79,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
-          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
+          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Makeover neural voice dependency
         if: env.CHANNEL == 'makeover'
