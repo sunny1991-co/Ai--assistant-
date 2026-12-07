@@ -26,8 +26,9 @@ STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm
          "telling a sacred story to listeners: steady pace, gentle pauses at commas and full stops, heartfelt but not dramatic.\n\n")
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
-PAUSE = {"katha": dict(sentence=0.7, comma=0.3, tail=0.9),
-         "pravachan": dict(sentence=0.5, comma=0.2, tail=0.6)}
+# Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
+PAUSE = {"katha": dict(sentence=1.0, comma=0.3, tail=1.0),
+         "pravachan": dict(sentence=1.0, comma=0.3, tail=1.0)}
 
 def speakers(lines, profile):
     """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""

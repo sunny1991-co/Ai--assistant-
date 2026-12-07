@@ -498,7 +498,7 @@ class BhaktiVoiceTest(unittest.TestCase):
             out = bv.make_voices(d, [{"text": "ॐ। नमः", "mood": "normal"}] * 2 + lines[2:], "katha")
         self.assertEqual(calls, ["man", "woman", "man", "woman"]); self.assertEqual(len(out), 4)
         self.assertEqual(bv.LAST_PROVIDER, "microsoft-madhur+swara")
-        self.assertAlmostEqual(out[0][1], 2 + 0.7 + 0.9, delta=0.05)     # full Katha rest after "ॐ।" plus the scene tail
+        self.assertAlmostEqual(out[0][1], 2 + 1.0 + 1.0, delta=0.05)     # full 1 s rest after "ॐ।" plus the scene tail
         # a Short with a budget: the rests shrink evenly so the narration fits
         calls = []
         with TemporaryDirectory() as d, patch.object(bv, "edge_raw", side_effect=edge):
@@ -530,13 +530,13 @@ class BhaktiVoiceTest(unittest.TestCase):
         words = [(w, i * 0.5, i * 0.5 + 0.4) for i, w in enumerate(["राम", "वन", "गए", "सीता", "साथ", "थीं", "लक्ष्मण", "भी", "चले"])]
         katha, rashi = bv.pause_points(text, words, bv.PAUSE["katha"]), bv.pause_points(text, words, bv.PAUSE["pravachan"])
         self.assertEqual([round(a, 2) for a, _ in katha], [1.45, 2.95])          # midway between words, never after the last
-        self.assertEqual([g for _, g in katha], [0.3, 0.7]); self.assertEqual([g for _, g in rashi], [0.2, 0.5])
+        self.assertEqual([g for _, g in katha], [0.3, 1.0]); self.assertEqual([g for _, g in rashi], [0.3, 1.0])
         self.assertEqual(bv.pause_points(text, [("x", 0, .4), ("y", .5, .9)], bv.PAUSE["katha"]), [])   # nothing lines up: no pauses
         with TemporaryDirectory() as d:
             src, dst = Path(d) / "s.wav", Path(d) / "o.wav"
             soundfile.write(str(src), (np.random.default_rng(1).standard_normal(24000 * 5) * .1).astype(np.float32), 24000, subtype="PCM_16")
-            bv._cut(src, dst, katha, 0.9)
-            self.assertAlmostEqual(bv._seconds(dst), 5 + 0.3 + 0.7 + 0.9, delta=0.02)
+            bv._cut(src, dst, katha, 1.0)
+            self.assertAlmostEqual(bv._seconds(dst), 5 + 0.3 + 1.0 + 1.0, delta=0.02)
 
     def test_gemini_wav_reply_is_trimmed(self):
         import io
