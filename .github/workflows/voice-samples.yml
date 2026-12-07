@@ -1,0 +1,27 @@
+name: Katha voice samples
+on:
+  push:
+    branches: [voice-samples]
+    paths: ['studio/voice_samples.py', '.github/workflows/voice-samples.yml']
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python studio/voice_samples.py "$RUNNER_TEMP/out"
+          ls -la "$RUNNER_TEMP/out"
+      - name: Publish samples (not YouTube)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "voice-samples-$GITHUB_RUN_ID" "$RUNNER_TEMP"/out/* --target "$GITHUB_SHA" \
+            --title "Katha awaaz ke namune" --notes "Same Katha passage in different voices, for the owner to compare." --prerelease
