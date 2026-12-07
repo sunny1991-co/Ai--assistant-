@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
-          pip install pillow "kokoro-onnx>=0.4,<0.6" soundfile pyswisseph fonttools numpy
+          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy
           python -c "from PIL import features; assert features.check('raqm')"
       # Remake cache of its own; bhaag 2+ may reuse the original episode's script, pictures and voice.
       - uses: actions/cache/restore@v4

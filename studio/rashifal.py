@@ -109,36 +109,42 @@ def opening(p, part=0):
     graha = p["with_moon"][0] if p["with_moon"] else None
     day_name = p["parv_name"] or p["vaar"]
     if style == "A":
-        text = (f"प्रिय भक्तों, आज {day_name} है… "
-                f"क्या आज आपकी मनोकामना पूरी होने का संकेत है? {rng}, सुनिए अपनी राशि का हाल।")
+        text = f"प्रिय भक्तों, आज {day_name} है। {rng}, सुनिए अपनी राशि का हाल।"
         card = (f"आज {day_name}", "दिन की शुभ शुरुआत", "क्या आज मनोकामना पूरी होने का संकेत है?")
     elif style == "B":
         if graha:
-            text = (f"प्रिय भक्तों, आज चंद्रमा, {graha} के साथ {moon} राशि में है… {panchang.BHAV[graha]} का योग। "
-                    f"{rng}, किसके लिए आज का दिन है सबसे खास?")
+            text = f"प्रिय भक्तों, आज चंद्रमा, {graha} के साथ {moon} राशि में है। {rng}, किसके लिए आज का दिन खास है?"
             card = (f"{panchang.BHAV[graha]} का योग", f"चंद्रमा + {graha}, {moon} राशि में", "किसके लिए आज का दिन सबसे खास?")
         else:
-            text = (f"प्रिय भक्तों, आज चंद्रमा {moon} राशि और {nak} नक्षत्र में है… "
-                    f"{rng}, किसके लिए आज का दिन है सबसे खास?")
+            text = f"प्रिय भक्तों, आज चंद्रमा {moon} राशि में है। {rng}, किसके लिए आज का दिन खास है?"
             card = (f"चंद्रमा {moon} राशि में", f"{nak} नक्षत्र", "किसके लिए आज का दिन सबसे खास?")
     else:
         groups = panchang.planet_groups(p, 2)
         if graha:
-            text = f"सुप्रभात प्रभु-भक्तों! आज चंद्रमा, {graha} के साथ {panchang.BHAV[graha]} का योग बना रहा है… "
             head = f"चंद्रमा + {graha}"
         else:
-            text = f"सुप्रभात प्रभु-भक्तों! आज चंद्रमा {moon} राशि, {nak} नक्षत्र में है… "
             head = f"चंद्रमा {moon} राशि में"
-        text += f"और आज ग्रहों की दिशा इस प्रकार है: {', और '.join(groups)}। {rng}, सुनिए अपनी राशि का हाल।"
+        # spoken short so every sentence gets its 1 s rest; the planet groups stay on the card
+        text = f"सुप्रभात प्रभु-भक्तों! आज चंद्रमा {moon} राशि में है। {rng}, सुनिए अपनी राशि का हाल।"
         card = ("सुप्रभात!", head, " | ".join(groups))
     return style, text, card
 
+def nak_fact(p):
+    """Spoken 'did you know' about today's nakshatra, from the fixed tables in panchang.py (no AI)."""
+    devta = p.get("nak_devta")
+    if devta:
+        return f"{p['nakshatra']} नक्षत्र के देवता {devta} हैं, और स्वामी ग्रह {p['nak_lord']}।"
+    return f"{p['nakshatra']} नक्षत्र के स्वामी ग्रह {p['nak_lord']} हैं।"
+
+def nak_row(p):
+    return (f"देवता: {p['nak_devta']} | " if p.get("nak_devta") else "") + f"स्वामी: {p['nak_lord']}"
+
 def panchang_scene(p):
     d = date.fromisoformat(p["date"])
-    text = (f"आज {NUMBER[d.day - 1]} {MONTHS[d.month - 1]}, {p['vaar']}। {p['paksha']} की {p['tithi']}, और {p['nakshatra']} नक्षत्र। "
-            + (f"{p['parv_line']}।" if p["parv_line"] else ""))   # short: one Short holds all twelve signs
+    text = (f"आज {NUMBER[d.day - 1]} {MONTHS[d.month - 1]}, {p['vaar']}। {p['tithi']}, {p['nakshatra']} नक्षत्र। "
+            + (f"{p['parv_line']}। " if p["parv_line"] else "") + "क्या आप जानते हैं? " + nak_fact(p))
     rows = [f"{p['vaar']}, {p['label']}", f"{p['paksha']} {p['tithi']}" + (f" — {p['parv']}" if p["parv"] else ""),
-            f"नक्षत्र: {p['nakshatra']}", f"चंद्रमा: {p['moon_sign']} राशि में"]
+            f"नक्षत्र: {p['nakshatra']}", nak_row(p), f"चंद्रमा: {p['moon_sign']} राशि में"]
     return dict(kind="panchang", title="आज का पंचांग", rows=rows, text=text)
 
 def plan(day):
@@ -177,13 +183,13 @@ def plan(day):
             vani = " ".join(_end(s) for s in re.split(r"(?<=[।!?])\s*", v["vani"]) if s.strip())
             scenes.append(dict(kind="sign", sign=sign, line=v["line"].strip().rstrip("।."), upay=v["upay"], rang=v["rang"],
                                letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
-                               text=f"{sign} राशि वालों, {vani} उपाय, {UPAY[v['upay']]}।"))   # colour on the card only
+                               text=f"{sign} राशि वालों, {vani}"))   # upay and colour on the card only: room for 1 s rests
         if part == len(PARTS) - 1:
             scenes.append(dict(kind="birthday", do=[_end(x) for x in bday[DO]], dont=[_end(x) for x in bday[DONT]],
-                               text="जन्मदिन वालों को ढेरों शुभकामनाएँ! आज करें, " + " ".join(map(_end, bday[DO])) +
-                                    " और न करें, " + " ".join(map(_end, bday[DONT]))))
-        scenes.append(dict(kind="end", title="सबके लिए आज का उपाय", rows=[p["upay"], "अपनी राशि कमेंट में लिखिए", p["jaykara"] + "!"],
-                           text=f"और आज का, सबके लिए उपाय… {p['upay']}। अपनी राशि कमेंट में लिखिए। {p['jaykara']}!"))
+                               text="जन्मदिन वालों को शुभकामनाएँ! करें, " + " ".join(map(_end, bday[DO])) +
+                                    " न करें, " + " ".join(map(_end, bday[DONT]))))
+        scenes.append(dict(kind="end", title="सबके लिए आज का उपाय", rows=[p["upay"], "आपका दिन कैसा रहा? राशि कमेंट करें", "कल फिर मिलेंगे", p["jaykara"] + "!"],
+                           text=f"आज सबके लिए उपाय, {p['upay']}। आपका दिन कैसा रहा? अपनी राशि के साथ कमेंट में लिखिए। कल फिर मिलेंगे। {p['jaykara']}!"))
         for i, s in enumerate(scenes):
             s.update(image=f"@{key}-{i}", mood="normal")
         out[key] = scenes
@@ -192,6 +198,7 @@ def plan(day):
     out["short_title"] = out["parts"][0]["title"]
     out["description"] = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
                           f", {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में।\n"
+                          "क्या आप जानते हैं? " + nak_fact(p) + "\n"
                           "मेष से मीन, सभी 12 राशियाँ + जन्मदिन विशेष।\n"
                           f"सबके लिए उपाय: {p['upay']}।\n\n🎂 जन्मदिन — क्या करें: " + " ".join(map(_end, bday[DO])) +
                           " क्या न करें: " + " ".join(map(_end, bday[DONT])))

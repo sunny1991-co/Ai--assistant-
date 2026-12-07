@@ -14,6 +14,7 @@ import media
 import writer
 import preview_editions
 import rashifal
+import bhakti_voice
 import katha_catalog
 import independent_quality as quality
 import independent_voice
@@ -287,7 +288,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v8-ek-short-saurmandal"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v11-jaankari"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -395,7 +396,7 @@ def make_teaser(work, out, lines, voices, series_spec):
             break
         picked.append((line, audio, duration)); total += duration
     close = [{"text": f"पूरी कथा चैनल पर देखें — भाग {series_spec['number']:03d}।", "mood": "normal"}]
-    (c_audio, c_dur), = independent_voice.make_voices(str(work / "voice-teaser"), close, profile="katha")
+    (c_audio, c_dur), = bhakti_voice.make_voices(str(work / "voice-teaser"), close, profile="pravachan")   # closing line: Madhur
     picked.append((dict(picked[-1][0], text=close[0]["text"]), c_audio, c_dur)); total += c_dur
     if not 15 <= total <= 40:
         raise ValueError(f"Teaser {total:.1f}s outside 15–40 s")
@@ -445,7 +446,7 @@ def produce_daily(p, work, out, channel, topic):
     for part in p["parts"]:
         key, lines = part["key"], p[part["key"]]
         rashifal.draw_cards(work, p, key)
-        voices, tempo = fit_short(independent_voice.make_voices(str(work / "voice"), lines, profile="pravachan"), work, key)
+        voices, tempo = fit_short(bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", budget=168), work, key)
         total = sum(d for _, d in voices)
         if not 20 <= total <= 171:
             raise ValueError(f"{key} voice duration out of bounds: {total:.1f} seconds")
@@ -465,7 +466,7 @@ def produce_daily(p, work, out, channel, topic):
         quality.finish_audio(work / f"{key}-raw.mp4", out / part["file"], "rashifal")   # ॐ + bell + bhakti bed
         name = part["file"].removesuffix(".mp4")
         reports[name] = dict(quality.verify_video(out / part["file"], 1080, 1920, total + 2 * HUM_SECONDS),
-                             voice="pravachan", narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])
+                             voice=bhakti_voice.LAST_PROVIDER, narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])
         texts.append(f"===== {part['file']} =====\n" + youtube_text(channel, dict(p, title=part["title"], short_title=part["title"]), ["short"], True, False, topic))
     cover = Path(work) / "img" / "cover.jpg"
     shutil.copyfile(cover, out / "thumbnail.jpg")   # vertical, like the Short itself
@@ -522,6 +523,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             # Do not silently revert to the rejected robotic local voice.
             import makeover_voice
             voices = makeover_voice.make_voices(str(work / "voice"), lines)
+        elif series_spec:   # Katha: Madhur and Swara take turns (owner); Gemini, then Kokoro as backups
+            voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="katha")
         else:
             voices = independent_voice.make_voices(str(work / "voice"), lines, profile=profile) if os.getenv("INDEPENDENT_LOCAL_VOICE", "1") == "1" else media.make_voices(str(work / "voice"), lines)
         original_duration = sum(d for _, d in voices)
@@ -595,6 +598,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         if channel == "makeover":
             import makeover_voice
             reports[fmt].update(voice_provider=makeover_voice.LAST_PROVIDER or "edge-neural-hi-IN-MadhurNeural-experimental", framing="full_bleed_pan", floor_plan=False, transitions="soft_dissolve")
+        if series_spec:
+            reports[fmt].update(voice_provider=bhakti_voice.LAST_PROVIDER)
         if series_spec and series_spec.get("series") == "ram":
             reports[fmt].update(original_narration_seconds=round(original_duration,2), narration_tempo=round(tempo,6), script_origin=p.get("script_origin","provider"))
         if series_spec and fmt == "long":
