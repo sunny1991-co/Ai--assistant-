@@ -93,13 +93,6 @@ def _ask(prompt):
             print(f"Gemini busy ({str(exc)[:80]}); retry in {wait}s", flush=True)
             import time
             time.sleep(wait)
-    if os.environ.get("GITHUB_MODELS_TOKEN"):           # Microsoft's GitHub Models, before the paid Sarvam
-        try:
-            raw, model = writer.github_models(prompt, os.environ["GITHUB_MODELS_TOKEN"])
-            print(f"Rashifal written by GitHub Models ({model})", flush=True)
-            return _json_rashi(raw)
-        except (RuntimeError, ValueError) as exc:
-            print(f"GitHub Models backup failed ({str(exc)[:120]}); trying Sarvam", flush=True)
     raw, _ = writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])
     return _json_rashi(raw)
 

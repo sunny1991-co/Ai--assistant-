@@ -32,7 +32,6 @@ on:
         default: both
 permissions:
   contents: write
-  models: read      # GitHub Models (Microsoft) as the Rashifal writer's backup, with the built-in token
 concurrency:
   group: independent-studio-${{ inputs.channel || 'sanatan' }}-${{ inputs.topic || 'daily' }}-${{ inputs.which || 'short' }}
   cancel-in-progress: false
@@ -116,7 +115,6 @@ jobs:
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
-          GITHUB_MODELS_TOKEN: ${{ github.token }}
           SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
           SARVAM_API_KEY_MAKEOVER: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}

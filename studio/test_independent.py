@@ -116,19 +116,6 @@ class StudioTests(unittest.TestCase):
             rashifal._check(reply, previous={"मेष": reply["rashi"]["मेष"]["vani"]})
         self.assertIsNone(rashifal._check(reply, previous={"जन्मदिन": reply["birthday"]})[3])   # yesterday's wish is not reused
 
-    def test_rashifal_writer_backup_is_github_models(self):
-        # owner: "script ka backup Microsoft se" — GitHub Models before the paid Sarvam
-        import rashifal
-        env = {"GITHUB_MODELS_TOKEN": "t", "SARVAM_API_KEY": "s"}
-        with patch.dict(os.environ, env, clear=True), patch.object(rashifal.writer, "github_models", return_value=(self.daily_reply(), "openai/gpt-4.1")) as gm, \
-                patch.object(rashifal.writer, "sarvam") as sv:
-            self.assertIn("rashi", rashifal._ask("x"))
-        self.assertEqual((gm.call_count, sv.call_count), (1, 0))
-        with patch.dict(os.environ, env, clear=True), patch.object(rashifal.writer, "github_models", side_effect=RuntimeError("down")), \
-                patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])) as sv:
-            rashifal._ask("x")
-        self.assertEqual(sv.call_count, 1)
-
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
         import numpy as np, subprocess, rashifal, rashifal_3d
