@@ -182,9 +182,19 @@ def github_models(prompt, token):
     last = None
     for model in GITHUB_MODELS:
         try:
-            d = _post("https://models.github.ai/inference/chat/completions",
-                      {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7, "max_tokens": 4000},
-                      {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}, timeout=180)
+            body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0.7,
+                               "max_tokens": 4000}).encode()
+            req = urllib.request.Request("https://models.github.ai/inference/chat/completions", body,
+                                         {"Content-Type": "application/json", "Accept": "application/json",
+                                          "Authorization": f"Bearer {token}", "X-GitHub-Api-Version": "2022-11-28"})
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    status, kind, raw = r.status, r.headers.get("Content-Type"), r.read()
+            except urllib.error.HTTPError as e:
+                status, kind, raw = e.code, e.headers.get("Content-Type"), e.read()
+            if status != 200 or not raw.strip():
+                raise ApiError(f"HTTP {status} ({kind}): {raw[:300].decode('utf-8', 'replace')!r}", status)
+            d = json.loads(raw)
             return d["choices"][0]["message"].get("content") or "", model
         except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
             last = exc

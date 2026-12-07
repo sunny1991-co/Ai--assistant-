@@ -78,7 +78,7 @@ def _hindi(value, low, high):
     return (isinstance(value, str) and low <= len(value.split()) <= high and any("ऀ" <= ch <= "ॿ" for ch in value)
             and not re.search(r"[A-Za-z0-9]", value) and not any(w in value for w in FORBIDDEN))
 
-WAIT = (60, 120)   # Gemini "503 overloaded" usually clears within minutes; Sarvam is the last resort
+WAIT = (60, 120, 240)   # Gemini "503 overloaded" usually clears within minutes; Sarvam is the last resort
 
 def _ask(prompt):
     for wait in (*WAIT, None):
