@@ -54,8 +54,10 @@ def gemini(out):
                 r = post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}", body, {})
                 part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
                 rate = re.search(r"rate=(\d+)", part.get("mimeType", "")); rate = rate.group(1) if rate else "24000"
-                raw = out / f"g-{voice}.pcm"; raw.write_bytes(base64.b64decode(part["data"]))
-                to_mp3(["-f", "s16le", "-ar", rate, "-ac", "1"], raw, out / f"1-gemini-{voice}.mp3"); raw.unlink()
+                data = base64.b64decode(part["data"])
+                is_wav = data[:4] == b"RIFF"                       # some models return a WAV file, others raw PCM
+                raw = out / (f"g-{voice}.wav" if is_wav else f"g-{voice}.pcm"); raw.write_bytes(data)
+                to_mp3([] if is_wav else ["-f", "s16le", "-ar", rate, "-ac", "1"], raw, out / f"1-gemini-{voice}.mp3"); raw.unlink()
                 log(f"Gemini {model} {voice}: OK ({part.get('mimeType')})")
                 break
             except urllib.error.HTTPError as e:
