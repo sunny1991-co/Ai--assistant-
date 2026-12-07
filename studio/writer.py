@@ -194,7 +194,10 @@ def github_models(prompt, token):
                 status, kind, raw = e.code, e.headers.get("Content-Type"), e.read()
             if status != 200 or not raw.strip():
                 raise ApiError(f"HTTP {status} ({kind}): {raw[:300].decode('utf-8', 'replace')!r}", status)
-            d = json.loads(raw)
+            try:
+                d = json.loads(raw)
+            except ValueError:
+                raise ApiError(f"not JSON, HTTP {status} ({kind}): {raw[:300].decode('utf-8', 'replace')!r}", status)
             return d["choices"][0]["message"].get("content") or "", model
         except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
             last = exc
