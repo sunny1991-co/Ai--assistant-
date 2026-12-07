@@ -5,6 +5,14 @@ from datetime import date, timedelta
 SIGNS = "मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन".split()
 NAKSHATRAS = ("अश्विनी भरणी कृत्तिका रोहिणी मृगशिरा आर्द्रा पुनर्वसु पुष्य आश्लेषा मघा पूर्वाफाल्गुनी उत्तराफाल्गुनी हस्त चित्रा "
               "स्वाति विशाखा अनुराधा ज्येष्ठा मूल पूर्वाषाढ़ा उत्तराषाढ़ा श्रवण धनिष्ठा शतभिषा पूर्वाभाद्रपद उत्तराभाद्रपद रेवती").split()
+# Nakshatra swami: the Vimshottari order (Brihat Parashara Hora Shastra) — केतु, शुक्र, सूर्य, चंद्र, मंगल, राहु, गुरु, शनि, बुध,
+# repeating from अश्विनी. Devta: the traditional jyotish list (Brihat Samhita order; Vedic Nakshatra Suktam lineage),
+# each checked against published tables. उत्तराभाद्रपद could not be confirmed from a source, so it has no devta (None)
+# and that day the video names only the swami. Never fill a gap by guessing.
+NAK_LORD = ["केतु", "शुक्र", "सूर्य", "चंद्र", "मंगल", "राहु", "गुरु", "शनि", "बुध"] * 3
+NAK_DEVTA = ["अश्विनी कुमार", "यम देव", "अग्नि देव", "प्रजापति ब्रह्मा", "सोम देव", "रुद्र", "देवमाता अदिति", "देवगुरु बृहस्पति",
+             "नाग देवता", "पितर", "भग देव", "अर्यमा देव", "सविता देव", "विश्वकर्मा", "वायु देव", "इंद्र और अग्नि", "मित्र देव",
+             "देवराज इंद्र", "निऋति", "जल देवता", "विश्वेदेव", "भगवान विष्णु", "अष्ट वसु", "वरुण देव", "अज एकपाद", None, "पूषा देव"]
 TITHIS = "प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी".split()
 MONTHS = "जनवरी फरवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split()
 VAAR = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"]
@@ -123,7 +131,8 @@ def compute(day):
         "date": d.isoformat(), "label": f"{d.day} {MONTHS[d.month - 1]} {d.year}", "spoken_date": f"{d.day} {MONTHS[d.month - 1]}",
         "vaar": vaar, "paksha": paksha, "tithi": tithi, "tithi_number": t_rise, "parv": parv,
         "parv_name": PRADOSH[vaar] if parv == "प्रदोष" else parv,
-        "nakshatra": NAKSHATRAS[int(moon // (360 / 27))], "moon_sign": signs["चंद्र"], "signs": signs,
+        "nakshatra": NAKSHATRAS[int(moon // (360 / 27))], "nak_lord": NAK_LORD[int(moon // (360 / 27))],
+        "nak_devta": NAK_DEVTA[int(moon // (360 / 27))], "moon_sign": signs["चंद्र"], "signs": signs,
         "with_moon": with_moon, "devta": devta, "jaykara": jaykara, "upay": upay, "parv_line": parv_line, "houses": houses,
     }
 

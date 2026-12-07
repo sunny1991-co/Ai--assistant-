@@ -70,7 +70,13 @@ class StudioTests(unittest.TestCase):
         self.assertIn("upay", one[2])
         self.assertIn("त्रयोदशी", one[1]["text"]); self.assertIn("स्वाति नक्षत्र", one[1]["text"]); self.assertIn("आज छह दिसंबर", one[1]["text"])
         self.assertIn("परिवार के साथ मीठा खाएँ।", two[-2]["text"]); self.assertNotIn("पुराने मित्र", two[-2]["text"])
-        self.assertIn("जय भोलेनाथ", one[-1]["text"])
+        self.assertIn("जय भोलेनाथ", one[-1]["text"]); self.assertIn("कल फिर मिलेंगे", one[-1]["text"])
+        self.assertIn("क्या आप जानते हैं? स्वाति नक्षत्र के देवता वायु देव हैं, और स्वामी ग्रह राहु।", one[1]["text"])
+        self.assertIn("देवता: वायु देव | स्वामी: राहु", one[1]["rows"])
+        import panchang
+        self.assertEqual((len(panchang.NAK_LORD), len(panchang.NAK_DEVTA)), (27, 27))
+        self.assertEqual(rashifal.nak_fact({"nakshatra": "उत्तराभाद्रपद", "nak_lord": "शनि", "nak_devta": None}),
+                         "उत्तराभाद्रपद नक्षत्र के स्वामी ग्रह शनि हैं।")   # unconfirmed devta: only the swami
         self.assertIn("🎂 जन्मदिन", edition["description"])
         self.assertIn("6 दिसंबर 2026", edition["title"])
         with TemporaryDirectory() as tmp:
