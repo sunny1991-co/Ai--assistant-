@@ -254,33 +254,49 @@ def writer_prompt(day, previous=None):
               + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
     return p, d, theme, prompt
 
-def _bad_lengths(data):
-    """Signs whose reading is outside 10–14 Hindi words (with their word counts)."""
+def _sign_problem(v):
+    """Why one sign's reading fails the rules of _check (None if it passes)."""
+    if not isinstance(v, dict):
+        return "कोई object नहीं"
+    vani = str(v.get("vani", ""))
+    sentences = [x for x in re.split(r"[।!?]", vani) if x.strip()]
+    if not _hindi(v.get("vani"), 10, 14) or not 1 <= len(sentences) <= 3:
+        return f"vani में {len(vani.split())} शब्द और {len(sentences)} वाक्य हैं; चाहिए 11–13 शब्द, एक या दो वाक्य"
+    if not _hindi(v.get("line"), 3, 8):
+        return "line 4–7 हिंदी शब्दों की हो"
+    if v.get("upay") not in UPAY:
+        return "upay दी गई सूची से अक्षरशः हो"
+    if v.get("rang") not in RANG:
+        return "rang दी गई सूची से हो"
+    if v.get("topic") not in TOPICS or str(v.get("ank")) not in tuple("123456789"):
+        return "topic सूची से और ank 1 से 9 हो"
+    return None
+
+def _bad_signs(data):
     values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
-    out = {}
-    for sign in SIGNS:
-        v = values.get(sign) if isinstance(values.get(sign), dict) else {}
-        if not _hindi(v.get("vani"), 10, 14):
-            out[sign] = (str(v.get("vani", "")), len(str(v.get("vani", "")).split()))
-    return out
+    return {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
 
 def _repair(data, tries=2):
-    """Ask the writer to rewrite only the signs whose reading is too long or too short, and merge them in."""
+    """Ask the writer to rewrite only the signs that break a rule, and merge them in."""
+    import json
     for _ in range(tries):
-        bad = _bad_lengths(data)
-        if not bad or len(bad) == 12 and not data.get("rashi"):
+        bad = _bad_signs(data)
+        if not bad or not data.get("rashi"):
             return data
-        print("Rewriting readings of " + ", ".join(f"{k} ({n} शब्द)" for k, (_, n) in bad.items()), flush=True)
-        ask = ("इन राशियों की vani दोबारा लिखिए: हर एक ठीक 11 से 13 शब्द, एक या दो वाक्य, संभावना की भाषा, "
-               "कोई अंक या अंग्रेज़ी नहीं, डर या पक्का वादा नहीं। केवल JSON लौटाइए: {\"rashi\": {राशि: {\"vani\": \"...\"}}}।\n"
-               + "\n".join(f"- {k}: अभी {n} शब्द: {t}" for k, (t, n) in bad.items()))
+        print("Rewriting " + "; ".join(f"{k}: {why}" for k, why in bad.items()), flush=True)
+        ask = ("इन राशियों के object दोबारा लिखिए, हर नियम के साथ: vani 11–13 शब्द, एक या दो वाक्य, संभावना की भाषा, "
+               "कोई अंक या अंग्रेज़ी नहीं; line 4–7 शब्द; topic इनमें से: " + ", ".join(TOPICS) + "; ank 1–9; "
+               "upay इनमें से अक्षरशः: " + " / ".join(UPAY) + "; rang इनमें से: " + ", ".join(RANG) + "। "
+               "केवल JSON लौटाइए: {\"rashi\": {राशि: {vani, line, topic, ank, upay, rang, bhav}}}।\n"
+               + "\n".join(f"- {k} (समस्या: {why}): " + json.dumps(data["rashi"].get(k), ensure_ascii=False) for k, why in bad.items()))
         try:
             fixed = _ask(ask).get("rashi") or {}
         except ValueError:
             continue
         for k, v in fixed.items():
-            if k in bad and isinstance(v, dict) and isinstance(data["rashi"].get(k), dict):
-                data["rashi"][k]["vani"] = v.get("vani", data["rashi"][k]["vani"])
+            if k in bad and isinstance(v, dict):
+                old = data["rashi"].get(k) if isinstance(data["rashi"].get(k), dict) else {}
+                data["rashi"][k] = {**old, **{f: v[f] for f in ("vani", "line", "topic", "ank", "upay", "rang", "bhav") if f in v}}
     return data
 
 def _plan(p, d, theme, prompt, ranges, previous):

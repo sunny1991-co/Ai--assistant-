@@ -145,8 +145,17 @@ class StudioTests(unittest.TestCase):
         with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
                 patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
             edition = rashifal.plan("2026-12-06")
-        self.assertEqual(sv.call_count, 2); self.assertIn("अभी 25 शब्द", sv.call_args[0][0])
+        self.assertEqual(sv.call_count, 2); self.assertIn("25 शब्द", sv.call_args[0][0])
         self.assertEqual(edition["readings"]["मेष"], "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।")
+        # a colour outside the list is fixed the same way, the rest of that sign kept
+        reply = json.loads(self.daily_reply())
+        reply["rashi"]["वृश्चिक"]["rang"] = "मैजेंटा"
+        fix = json.dumps({"rashi": {"वृश्चिक": {"rang": "भूरा"}}}, ensure_ascii=False)
+        with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
+                patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
+            edition = rashifal.plan("2026-12-06")
+        self.assertEqual(sv.call_count, 2); self.assertIn("rang दी गई सूची से", sv.call_args[0][0])
+        self.assertEqual(next(s["rang"] for s in edition["short"] if s.get("sign") == "वृश्चिक"), "भूरा")
         # Gemini's daily quota (429) is not waited for: straight to the backup
         rashifal._GEMINI_DOWN = False
         with patch.dict(os.environ, {"GEMINI_API_KEY": "g", "SARVAM_API_KEY": "s"}, clear=True), \
