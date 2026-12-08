@@ -3,6 +3,8 @@ import json
 import os
 import re
 import subprocess
+import time
+import hashlib
 from pathlib import Path
 
 def main():
@@ -40,7 +42,32 @@ def main():
     }), encoding="utf8")
     subprocess.run(["kaggle","kernels","push","-p",str(folder),"--accelerator","NvidiaTeslaT4","--timeout","7200"],check=True)
     print("Private Kaggle run submitted: https://www.kaggle.com/code/"+user+"/"+slug)
-    print("Submission is not proof of audio generation. Check Kaggle output and report.json.")
+    handle = user + "/" + slug
+    deadline = time.monotonic() + 8100
+    while time.monotonic() < deadline:
+        result = subprocess.run(["kaggle", "kernels", "status", handle], capture_output=True, text=True, check=True, timeout=90)
+        status = result.stdout.strip().lower()
+        print("Kaggle status:", status, flush=True)
+        if re.search(r"\b(complete|completed)\b", status):
+            break
+        if re.search(r"\b(error|failed|cancelled|canceled)\b", status):
+            raise SystemExit("Kaggle generation failed. Inspect private notebook logs.")
+        time.sleep(60)
+    else:
+        raise SystemExit("GPU acceptance timed out; check the existing Kaggle job before resubmitting.")
+    out = Path("music_gpu_output")
+    out.mkdir(exist_ok=False)
+    subprocess.run(["kaggle", "kernels", "output", handle, "-p", str(out)], check=True, timeout=300)
+    reports = list(out.rglob("report.json"))
+    if len(reports) != 1:
+        raise SystemExit("Missing or ambiguous acceptance report")
+    report = json.loads(reports[0].read_text(encoding="utf8"))
+    song = reports[0].parent / "song.mp3"
+    if not song.is_file() or report.get("technical_passed") is not True:
+        raise SystemExit("No technically verified song")
+    if hashlib.sha256(song.read_bytes()).hexdigest() != report.get("sha256"):
+        raise SystemExit("Downloaded song hash does not match acceptance report")
+    print("MP3 downloaded and verified; listening review remains pending.")
 
 if __name__ == "__main__":
     main()
