@@ -291,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v20-casual-comma"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v21-bas-179s"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -478,7 +478,7 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
         "सही राशियाँ क्रम से": signs == expected,
         "सभी भविष्यफल अलग": len({l["text"] for l in lines if l["kind"] == "sign"}) == len(expected),
         "तारीख और दिन": p["panchang"]["vaar"] == panchang.compute(p["panchang"]["date"])["vaar"],
-        "अधिकतम 150 सेकंड": duration <= rashifal.MAX_SECONDS + 0.1,
+        "अधिकतम 179 सेकंड": duration <= rashifal.MAX_SECONDS + 0.1,
         "हर हिस्सा अपनी आवाज़ जितना": abs(duration - sum(l["slot"] for l in lines)) <= 0.1,
         "30 FPS": abs(fps - 30) < 0.01,
         "1080×1920": (video["width"], video["height"]) == (1080, 1920),
@@ -498,7 +498,7 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
 def produce_daily(p, work, out, channel, topic):
-    """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (175 s): the panchang
+    """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (179 s): the panchang
     hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
     sky, the turning graha; graha → ख़ास → बचें → उपाय revealed with the voice), the birthday special (part 2) and the
     close. Every part is as long as its voice; one voice for both Shorts."""
@@ -530,7 +530,7 @@ def produce_daily(p, work, out, channel, topic):
                 if bhakti_voice.LAST_PROVIDER != provider:
                     raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
         print(f"{key} voice seconds: " + ", ".join(f"{l.get('sign') or l['kind']} {sec:.1f}" for l, (_, sec) in zip(lines, vs)), flush=True)
-        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 175 s
+        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 179 s
         images = [media.image_file(str(work), line["image"]) for line in lines]
         clips, report, part_moves, t0, chimes = [], [], [], 0.0, []
         for i, ((audio, seconds), line) in enumerate(zip(vs, lines)):

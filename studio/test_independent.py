@@ -82,7 +82,7 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
         self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         mesh = one[1]
-        self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "सुबह की जल्दबाज़ी से बचना।"])
+        self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
         self.assertEqual(mesh["spoken"][3], f"उपाय? {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
         self.assertEqual(mesh["text"], " ".join(mesh["spoken"])); self.assertEqual(mesh["graha"], "मंगल")
         self.assertIn("कल फिर मिलते हैं", one[-1]["text"])
@@ -203,29 +203,29 @@ class StudioTests(unittest.TestCase):
         signs = [s for s in out["short"] if s["kind"] == "sign"]
         for s in signs:
             self.assertEqual((s["khas"], s["bache"], s["upay"]), tuple(ex["rashi"][s["sign"]][k] for k in ("khas", "bache", "upay")))
-        self.assertEqual(signs[0]["text"], "मेष वालों, चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, अचानक फ़ैसलों से बचना। "
+        self.assertEqual(signs[0]["text"], "मेष वालों, चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, बस अचानक फ़ैसलों से बचना। "
                                            "उपाय? हनुमान जी को गुड़-चना।")
         self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन वालों, चंद्र और बुध छठे भाव में")
         self.assertIn("सहकर्मियों से बहस से बचना", signs[2]["text"])
         self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेहरबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
 
     def test_slots_follow_the_voice(self):
-        # every part is as long as its voice plus a breath, never under its floor, at most 150 s in whole frames
+        # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames
         import rashifal
         kinds = ["hook"] + ["sign"] * 12 + ["birthday", "end"]
         for seconds in ([6.5] + [10.0] * 12 + [4.0, 7.0], [2.0] + [5.0] * 12 + [3.0, 4.0], [6.0] + [11.0] * 12 + [4.0, 7.0]):
             lines = [dict(kind=k) for k in kinds]
             slots = rashifal.fit_slots(lines, seconds)
-            self.assertLessEqual(round(sum(slots) * 30), 175 * 30)
+            self.assertLessEqual(round(sum(slots) * 30), round(rashifal.MAX_SECONDS * 30))
             for l, v, s in zip(lines, seconds, slots):
                 self.assertEqual(round(s * 30), s * 30)
                 self.assertGreaterEqual(s, rashifal.FLOOR[l["kind"]] - 1e-9)
-                if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) <= 175:
+                if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) <= rashifal.MAX_SECONDS:
                     self.assertGreaterEqual(s, v + rashifal.BREATH - .01)
-            if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) > 175:
-                self.assertEqual(round(sum(slots) * 30), 175 * 30)
+            if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) > rashifal.MAX_SECONDS:
+                self.assertEqual(round(sum(slots) * 30), round(rashifal.MAX_SECONDS * 30))
                 self.assertTrue(all(11.0 / (s - .15) <= 1.08 for s in slots[1:13]))   # the speed-up stays within 8 %
-        with self.assertRaisesRegex(ValueError, "too long for 175s"):                  # far too long: stop, say which lines
+        with self.assertRaisesRegex(ValueError, "too long for 179s"):                  # far too long: stop, say which lines
             rashifal.fit_slots([dict(kind=k) for k in kinds], [8.0] + [14.5] * 12 + [6.0, 9.0])
 
     def test_rashifal_segment_is_exact(self):

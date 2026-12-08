@@ -52,10 +52,10 @@ FORBIDDEN = ("रत्न", "नग ", "पुखराज", "नीलम", "�
              "निवेश", "शेयर", "लॉटरी", "कर्ज़", "कर्ज", "मुकदमा", "पक्का", "गारंटी", "निश्चित")
 FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिलेगा", "निश्चय ही", "बीमार", "ऑपरेशन", "धन वर्षा", "करोड़", "लाखों", "दुर्भाग्य", "संकट")
 # Seconds: every part takes the time its voice needs (plus a breath), never less than its floor; the whole Short
-# stays at most 175 s, under the 3-minute Shorts limit.
+# stays at most 179 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
 VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
-MAX_SECONDS = 175.0     # owner: "3 min tak chali jaye koi dikkat nahi" — kept under the 3-minute Shorts limit
+MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
 BREATH = 0.3
 SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
 TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)
@@ -461,8 +461,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
         sky = graha_line(sign, h, p["with_moon"])
         items, label = strip(h, p["moon_sign"])
         khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
-        # owner: casual, like talking to a friend — "मेष वालों, … से बचना। उपाय? …" (a comma, not "!", keeps it in 175 s)
-        parts = [f"{sign} वालों, {sky_short(sign, h)}।", f"{khas},", f"{bache_spoken(bache)}।", f"उपाय? {upay[sign]}।"]
+        # owner: casual, like talking to a friend — "मेष वालों, … बस … से बचना। उपाय? …" (a comma, not "!", keeps it in 179 s)
+        parts = [f"{sign} वालों, {sky_short(sign, h)}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय? {upay[sign]}।"]
         signs[sign] = dict(kind="sign", sign=sign, sky=sky, strip=items, balance=label, khas=khas, bache=bache, upay=upay[sign],
                            bhav=tone(label), nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], spoken=parts, text=" ".join(parts), slot=FLOOR["sign"])
