@@ -39,6 +39,14 @@ def main():
         (out/"request.json").write_text(json.dumps(params, ensure_ascii=False, indent=2), encoding="utf8")
         song = out/"song.mp3"
         client.compose(params, str(song), timeout=1800)
+        metadata = client.last_song or {}
+        (out/"song_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf8")
+        lyrics = metadata.get("lyrics")
+        if isinstance(lyrics, str) and lyrics.strip():
+            (out/"generated_lyrics.txt").write_text(lyrics, encoding="utf8")
+            report["lyrics_available_for_review"] = True
+        else:
+            report["lyrics_available_for_review"] = False
         report.update(inspect_audio(song, args.duration))
         report["technical_passed"] = True
     finally:
