@@ -1,0 +1,40 @@
+name: Music GPU submission
+on:
+  push:
+    branches: [music/ace-composer-prototype]
+    paths: [music_studio/gpu_request.json, .github/workflows/music-gpu.yml]
+permissions:
+  contents: read
+concurrency:
+  group: music-gpu
+  cancel-in-progress: false
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KAGGLE_USERNAME: ${{ vars.MUSIC_KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check authorization and request
+        id: ready
+        shell: bash
+        run: |
+          if [[ -n "$KAGGLE_USERNAME" && -n "$KAGGLE_API_TOKEN" && -f music_studio/gpu_request.json ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No GPU job submitted. Configure Kaggle authorization and an explicit job request."
+          fi
+      - name: Install official Kaggle CLI
+        if: steps.ready.outputs.ready == 'true'
+        run: python -m pip install kaggle
+      - name: Submit private notebook
+        if: steps.ready.outputs.ready == 'true'
+        run: python music_studio/kaggle_submit.py
