@@ -278,7 +278,7 @@ def _bad_signs(data):
     values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
     return {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
 
-def _repair(data, tries=2):
+def _repair(data, tries=3):
     """Ask the writer to rewrite only the signs that break a rule, and merge them in."""
     import json
     for _ in range(tries):
@@ -289,7 +289,8 @@ def _repair(data, tries=2):
         ask = ("इन राशियों के object दोबारा लिखिए, हर नियम के साथ: vani 11–13 शब्द, एक या दो वाक्य, संभावना की भाषा, "
                "कोई अंक या अंग्रेज़ी नहीं; line 4–7 शब्द; topic इनमें से: " + ", ".join(TOPICS) + "; ank 1–9; "
                "upay इनमें से अक्षरशः: " + " / ".join(UPAY) + "; rang इनमें से: " + ", ".join(RANG) + "। "
-               "केवल JSON लौटाइए: {\"rashi\": {राशि: {vani, line, topic, ank, upay, rang, bhav}}}।\n"
+               "vani के चार अलग विकल्प दीजिए (list), अलग-अलग लंबाई के: 10, 11, 12 और 13 शब्द। "
+               "केवल JSON लौटाइए: {\"rashi\": {राशि: {vani: [चार विकल्प], line, topic, ank, upay, rang, bhav}}}।\n"
                + "\n".join(f"- {k} (समस्या: {why}): " + json.dumps(data["rashi"].get(k), ensure_ascii=False) for k, why in bad.items()))
         try:
             fixed = _ask(ask).get("rashi") or {}
@@ -299,7 +300,13 @@ def _repair(data, tries=2):
         for k, v in fixed.items():
             if k in bad and isinstance(v, dict):
                 old = data["rashi"].get(k) if isinstance(data["rashi"].get(k), dict) else {}
-                data["rashi"][k] = {**old, **{f: v[f] for f in ("vani", "line", "topic", "ank", "upay", "rang", "bhav") if f in v}}
+                new = {**old, **{f: v[f] for f in ("line", "topic", "ank", "upay", "rang", "bhav") if f in v}}
+                options = v.get("vani") if isinstance(v.get("vani"), list) else [v.get("vani")]
+                for option in [o for o in options if isinstance(o, str)] + [old.get("vani")]:   # first option within the rules
+                    if not _sign_problem({**new, "vani": option}) or option == old.get("vani"):
+                        new["vani"] = option
+                        break
+                data["rashi"][k] = new
     return data
 
 def _plan(p, d, theme, prompt, ranges, previous):

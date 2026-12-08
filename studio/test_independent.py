@@ -141,7 +141,7 @@ class StudioTests(unittest.TestCase):
         import rashifal
         reply = json.loads(self.daily_reply())
         reply["rashi"]["मेष"]["vani"] = "आज बहुत अच्छा दिन है " * 5
-        fix = json.dumps({"rashi": {"मेष": {"vani": "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।"}}}, ensure_ascii=False)
+        fix = json.dumps({"rashi": {"मेष": {"vani": ["आज साहस दिखाइए।", "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।"]}}}, ensure_ascii=False)
         with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
                 patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
             edition = rashifal.plan("2026-12-06")
