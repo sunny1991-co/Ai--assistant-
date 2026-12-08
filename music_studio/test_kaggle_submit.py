@@ -139,9 +139,12 @@ class KaggleSubmissionTests(unittest.TestCase):
                 Path("music_studio/song_a.txt").write_text("[Chorus]\nगीत", encoding="utf8")
                 songs = [{"genre":"bhakti","topic":"भक्ति","duration":60,"lyrics_file":"music_studio/song_a.txt"},
                          {"genre":"sad","topic":"याद","duration":45,"lyrics_file":"music_studio/song_a.txt"}]
-                Path("music_studio/gpu_request.json").write_text(json.dumps({"songs":songs}), encoding="utf8")
+                Path("music_studio/gpu_request.json").write_text(json.dumps({"songs":songs,"accelerator":"NvidiaTeslaP100"}), encoding="utf8")
                 def fake_cli(args, **kwargs):
                     if args[2] == "push":
+                        self.assertEqual(args[args.index("--accelerator")+1], "NvidiaTeslaP100")
+                        setup = "".join(json.loads(Path("kaggle_job/music.ipynb").read_text())["cells"][1]["source"])
+                        self.assertIn("GPU architecture not supported", setup)
                         nb = json.loads(Path("kaggle_job/music.ipynb").read_text())
                         startup = "".join(nb["cells"][2]["source"])
                         self.assertIn("NEED_LLM=False", startup)

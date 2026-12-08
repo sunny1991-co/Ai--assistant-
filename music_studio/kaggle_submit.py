@@ -87,6 +87,7 @@ def print_startup_error(handle, user):
     print("--- end ---")
 
 
+ACCELERATORS = ("NvidiaTeslaT4", "NvidiaTeslaP100")
 GENRES = ("bhakti", "hindi", "sad", "punjabi", "haryanvi", "dj")
 MAX_SONGS = 4
 
@@ -182,7 +183,12 @@ def build_cache():
 
 def main():
     user, job = _credentials()
-    jobs = parse_request(json.loads(Path("music_studio/gpu_request.json").read_text(encoding="utf8")))
+    request = json.loads(Path("music_studio/gpu_request.json").read_text(encoding="utf8"))
+    jobs = parse_request(request)
+    accelerator = request.get("accelerator", "NvidiaTeslaT4")
+    if accelerator not in ACCELERATORS:
+        raise SystemExit("accelerator must be one of " + ", ".join(ACCELERATORS))
+    print("Kaggle GPU:", accelerator)
     need_llm = any(not j["lyrics_file"] for j in jobs)
     print(f"Songs in this run: {len(jobs)}; LLM {'on (automatic lyrics)' if need_llm else 'off (reviewed lyrics, fast mode)'}")
     slug = "sahayak-music-" + job
@@ -207,7 +213,7 @@ def main():
         "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [], "competition_sources": [],
         "kernel_sources": [user+"/"+CACHE_SLUG] if cached else []
-    }, user, ["--accelerator","NvidiaTeslaT4","--timeout","7200"])
+    }, user, ["--accelerator",accelerator,"--timeout","7200"])
     print("Private Kaggle run submitted:", slug)
     handle = user + "/" + slug
     def failed():

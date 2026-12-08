@@ -1,1 +1,1 @@
-{"request_id": "fast-reviewed-lyrics-1", "songs": [{"genre": "bhakti", "topic": "हनुमान जी पर अटूट विश्वास", "duration": 60, "lyrics_file": "music_studio/hanuman_reviewed_lyrics.txt"}]}
+{"request_id": "fast-p100-1", "songs": [{"genre": "bhakti", "topic": "हनुमान जी पर अटूट विश्वास", "duration": 60, "lyrics_file": "music_studio/hanuman_reviewed_lyrics.txt"}], "accelerator": "NvidiaTeslaP100"}
