@@ -41,12 +41,34 @@ def build_kwargs(api_params, genre, lyrics, duration):
     return kwargs
 
 
-def first_audio(result):
-    for item in result if isinstance(result, (list, tuple)) else [result]:
-        path = item.get("value") or item.get("path") if isinstance(item, dict) else item
-        if isinstance(path, str) and Path(path).is_file():
-            return Path(path)
+def _paths(item):
+    """Yield file paths from Gradio outputs: plain paths, FileData dicts or update dicts."""
+    if isinstance(item, str):
+        yield item
+    elif isinstance(item, dict):
+        for key in ("path", "value", "name"):
+            if key in item:
+                yield from _paths(item[key])
+    elif isinstance(item, (list, tuple)):
+        for sub in item:
+            yield from _paths(sub)
+
+
+def first_audio(*outputs):
+    """Search the newest output first; return the first existing audio file."""
+    for result in reversed(outputs):
+        for path in _paths(list(result) if isinstance(result, (list, tuple)) else [result]):
+            if path.lower().endswith((".mp3", ".wav", ".flac", ".ogg")) and Path(path).is_file():
+                return Path(path)
     raise RuntimeError("The Space returned no audio file")
+
+
+def status_text(result):
+    """The Space's own status and details messages (outputs 9 and 10), shortened."""
+    if not isinstance(result, (list, tuple)):
+        return ""
+    texts = [r for r in result[9:11] if isinstance(r, str) and r.strip()]
+    return " | ".join(t.strip().replace("\n", " ")[:300] for t in texts)
 
 
 def main():
@@ -78,9 +100,18 @@ def main():
                   "source": "huggingface-space:" + SPACE, "genre": job["genre"], "topic": job["topic"]}
         try:
             t = time.monotonic()
-            result = client.predict(api_name=ENDPOINT, **kwargs)
-            report["generation_seconds"] = round(time.monotonic() - t)
-            shutil.copy(first_audio(result), out/"song.mp3")
+            job_handle = client.submit(api_name=ENDPOINT, **kwargs)
+            try:
+                job_handle.result()
+            finally:
+                outputs = list(job_handle.outputs())
+                report["generation_seconds"] = round(time.monotonic() - t)
+                print(f"Space updates received: {len(outputs)}")
+                for o in outputs[-3:]:
+                    msg = status_text(o)
+                    if msg:
+                        print("Space status:", msg)
+            shutil.copy(first_audio(*outputs), out/"song.mp3")
             (out/"generated_lyrics.txt").write_text(lyrics, encoding="utf8")
             report.update(inspect_audio(out/"song.mp3", job["duration"]))
             report["technical_passed"] = True

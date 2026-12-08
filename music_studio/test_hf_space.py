@@ -1,7 +1,7 @@
 import json
 import unittest
 from pathlib import Path
-from hf_space import FIELDS, build_kwargs, first_audio
+from hf_space import FIELDS, build_kwargs, first_audio, status_text
 
 API = json.loads((Path(__file__).resolve().parent / "hf_space_api.json").read_text(encoding="utf8"))
 
@@ -33,8 +33,15 @@ class HfSpaceTests(unittest.TestCase):
         with tempfile.NamedTemporaryFile(suffix=".mp3") as f:
             self.assertEqual(first_audio([None, {"value": f.name}]), Path(f.name))
             self.assertEqual(first_audio((f.name, None)), Path(f.name))
+            self.assertEqual(first_audio([{"__type__": "update", "value": {"path": f.name}}]), Path(f.name))
+            # audio in an earlier update, final update carries only status text
+            self.assertEqual(first_audio([f.name], [None, "done"]), Path(f.name))
         with self.assertRaises(RuntimeError):
             first_audio([None, "/no/such/file.mp3"])
+
+    def test_status_text(self):
+        result = [None] * 9 + ["details\nline", "Generated 1 song"]
+        self.assertEqual(status_text(result), "details line | Generated 1 song")
 
 
 if __name__ == "__main__":
