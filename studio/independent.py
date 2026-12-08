@@ -291,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v16-120s-likhi"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v17-graha-150s"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -477,7 +477,8 @@ def rashifal_checks(path, p, lines, voice_report, moves=()):
         "12 राशियाँ": signs == rashifal.SIGNS,
         "सभी भविष्यफल अलग": len({l["text"] for l in lines if l["kind"] == "sign"}) == 12,
         "तारीख और दिन": p["panchang"]["vaar"] == panchang.compute(p["panchang"]["date"])["vaar"],
-        "120 सेकंड": abs(duration - 120) <= 0.1,
+        "अधिकतम 150 सेकंड": duration <= rashifal.MAX_SECONDS + 0.1,
+        "हर हिस्सा अपनी आवाज़ जितना": abs(duration - sum(l["slot"] for l in lines)) <= 0.1,
         "30 FPS": abs(fps - 30) < 0.01,
         "1080×1920": (video["width"], video["height"]) == (1080, 1920),
         "कोई ब्लैक स्क्रीन नहीं": black == 0,
@@ -492,32 +493,33 @@ def rashifal_checks(path, p, lines, voice_report, moves=()):
     failed = [k for k, ok in checks.items() if not ok]
     if failed:
         raise ValueError("Rashifal quality check failed: " + ", ".join(failed))
-    return dict(checks=checks, duration_seconds=round(duration, 3), fps=fps, lufs=lufs, true_peak=peak,
+    return dict(checks=checks, writer=p.get("writer"), duration_seconds=round(duration, 3), fps=fps, lufs=lufs, true_peak=peak,
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
 def produce_daily(p, work, out, channel, topic):
-    """Daily Rashifal (owner's master prompts): exactly 120 s at 30 fps — 4 s hook over the owner's cover, twelve 8.5 s
-    sign scenes (artwork, its own camera move, the flowing sky, the turning graha, text revealed with the voice),
-    a 6 s birthday special and an 8 s close."""
+    """Daily Rashifal (owner's master prompts), 30 fps, at most 150 s: the panchang hook over the owner's cover, twelve
+    sign scenes (artwork, its own camera move, the flowing sky, the turning graha; graha → ख़ास → बचें → उपाय revealed
+    with the voice), the birthday special and the close. Every part is as long as its voice."""
     lines = p["short"]
     info = p["panchang"]
     rashifal.draw_cards(work, p, "short")
     images = [media.image_file(str(work), line["image"]) for line in lines]
-    slots = [line["slot"] for line in lines]
-    longest = [rashifal.SIGN_RANGE[1] if l["kind"] == "sign" else l["slot"] for l in lines]
-    voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", slots=[s - 0.4 for s in longest])
-    rashifal.sign_slots(lines, [sec for _, sec in voices])   # each sign gets its voice's time; still exactly 120 s
-    clips, report, moves, t0, chimes = [], [], [], 0.0, []
-    for i, ((audio, seconds), line) in enumerate(zip(voices, lines)):
-        if line.get("short_text") and seconds > (line["slot"] - 0.15) * 1.08:
-            # the birthday wish must fit its 6 s: if the message makes it too long, only the wish is spoken
-            print(f"Line {i} is {seconds:.1f}s for a {line['slot']:.0f}s slot; speaking only the wish", flush=True)
-            line = dict(line, text=line["short_text"])
-            lines[i] = line
+    voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan",
+                                      slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in lines])
+    for i, line in enumerate(lines):
+        if line.get("short_text") and voices[i][1] > rashifal.VOICE_MAX[line["kind"]]:
+            # a birthday message too long for its part: only the wish is spoken
+            print(f"Line {i} is {voices[i][1]:.1f}s; speaking only the wish", flush=True)
+            lines[i] = dict(line, text=line["short_text"])
             before = bhakti_voice.LAST_PROVIDER
-            [(audio, seconds)] = bhakti_voice.make_voices(str(work / "voice"), [line], profile="pravachan", slots=[line["slot"] - 0.4])
+            voices[i] = bhakti_voice.make_voices(str(work / "voice"), [lines[i]], profile="pravachan",
+                                                 slots=[rashifal.VOICE_MAX[line["kind"]] - 0.4])[0]
             if bhakti_voice.LAST_PROVIDER != before:
                 raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
+    print("Voice seconds: " + ", ".join(f"{l.get('sign') or l['kind']} {sec:.1f}" for l, (_, sec) in zip(lines, voices)), flush=True)
+    rashifal.fit_slots(lines, [sec for _, sec in voices])   # every part as long as its voice; at most 150 s
+    clips, report, moves, t0, chimes = [], [], [], 0.0, []
+    for i, ((audio, seconds), line) in enumerate(zip(voices, lines)):
         audio, tempo = fit_slot(audio, seconds, line["slot"], work, i)
         spoken = seconds / tempo
         report.append(dict(kind=line["kind"], sign=line.get("sign"), voice_seconds=round(seconds, 2), tempo=round(tempo, 3),
@@ -525,8 +527,8 @@ def produce_daily(p, work, out, channel, topic):
         clip = work / f"short-{i:03d}.mp4"
         if line["kind"] == "sign":
             parts = dict(rashifal.sign_overlay_parts(line, info["label"], info["vaar"]))
-            at = [0.0, min(1.3, .2 * spoken), .55 * spoken, .75 * spoken]      # in the order the voice says them
-            overlay = list(zip((parts[k] for k in ("base", "reading", "luck", "upay")), at))
+            at = rashifal.reveal_times(line, spoken)                           # in the order the voice says them
+            overlay = list(zip((parts[k] for k in ("base", "sky", "khas", "bache", "upay")), at))
             c1, c2 = rashifal.COLORS[line["sign"]]
             move = rashifal_3d.MOVE_ORDER[len(moves)]
             moves.append(move)

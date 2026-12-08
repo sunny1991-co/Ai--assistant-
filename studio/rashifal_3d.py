@@ -244,6 +244,52 @@ def _art_layer(path, c1, c2):
     glow.paste(art, ((W - size) // 2, 90), mask)
     return glow
 
+def _art_parts(path, c1, c2):
+    """The deep-space glow and the feathered artwork as separate layers, so the turning chakra goes between them."""
+    from PIL import ImageOps
+    art = ImageOps.fit(Image.open(path).convert("RGB"), (1180, 1180), Image.LANCZOS).convert("RGBA")
+    mask = Image.new("L", (1180, 1180), 0)
+    ImageDraw.Draw(mask).ellipse((40, 40, 1140, 1140), fill=255)
+    art.putalpha(mask.filter(ImageFilter.GaussianBlur(90)))
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((xx - W / 2) / 800) ** 2 + ((yy - 700) / 1100) ** 2).clip(0, 1)[..., None]
+    deep = _rgb(c1) * .55 + _rgb("#04061a") * .45          # each sign's own deep colour, not one navy for all
+    glow = Image.fromarray((_rgb(c2) * .6 * (1 - r) ** 2 + deep * (1 - (1 - r) ** 2)).astype(np.uint8))
+    return glow.convert("RGBA"), art, ((W - 1180) // 2, 90)
+
+# Each sign's own turning chakra behind its artwork (owner: "background different, ghumta hua sa lage"):
+# its colour, the number of light rays and petals, and the turning direction all differ from sign to sign.
+CHAKRA = 1700
+CHAKRA_AT = (540, 680)
+CHAKRA_SPEED = 6.0          # degrees per second
+
+def chakra(index, color):
+    """A glowing mandala (rays, a petal ring, a circle of twelve dots) in the sign's colour, RGBA, CHAKRA px square."""
+    n_rays, n_petals = 12 + 4 * (index % 4), 8 + 2 * (index % 5)
+    yy, xx = np.mgrid[0:CHAKRA, 0:CHAKRA].astype(np.float32)
+    x, y = (xx - CHAKRA / 2) / (CHAKRA / 2), (yy - CHAKRA / 2) / (CHAKRA / 2)
+    r, th = np.sqrt(x * x + y * y), np.arctan2(y, x)
+    fade = np.clip(1.15 - r, 0, 1)
+    rays = ((.5 + .5 * np.cos(n_rays * th)) ** 8) * np.exp(-r * 1.4) * (r > .1) * fade
+    petal_r = .40 + .07 * np.cos(n_petals * th)
+    lines = np.exp(-((r - petal_r) / .008) ** 2) + .8 * np.exp(-((r - .52) / .005) ** 2) + .6 * np.exp(-((r - .30) / .005) ** 2)
+    dots = np.zeros_like(r)
+    for k in range(12):
+        a = 2 * np.pi * k / 12
+        dots += np.exp(-(((x - .58 * np.cos(a)) ** 2 + (y - .58 * np.sin(a)) ** 2) / .00012))
+    light = np.clip(_rgb(color) * .6 + 255 * .4, 0, 255)
+    gold = _rgb("#ffd27a")
+    a_rays, a_lines = np.clip(rays * 200, 0, 190), np.clip((lines + dots) * 230 * fade, 0, 235)
+    alpha = np.clip(a_rays + a_lines, 0, 255)
+    w = (a_lines / np.maximum(alpha, 1))[..., None]
+    rgb = light * (1 - w) + gold * w
+    return Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+
+def chakra_frame(img, t, index):
+    small = img.resize((CHAKRA // 2, CHAKRA // 2), Image.BILINEAR) if img.width == CHAKRA else img
+    turned = small.rotate((1 if index % 2 == 0 else -1) * CHAKRA_SPEED * t, resample=Image.BILINEAR)
+    return turned.resize((CHAKRA, CHAKRA), Image.BILINEAR)
+
 # Twelve different camera moves, one per sign (module 19): (zoom from, to, pan x from, to, pan y from, to, roll° from, to).
 # They are 2.5D moves on the artwork with parallax layers, not a full 3D camera.
 MOVES = {
@@ -365,15 +411,32 @@ def _sky_layers():
         _SKY.update(stars=_stars(0).filter(ImageFilter.GaussianBlur(.7)), smoke=_smoke(0), parts=Particles(0), bokeh=_bokeh(0))
     return _SKY
 
+# The graha (owner: "animated grah, ghumte hue lage"): one full turn in about 8 s, a gentle float, and a small
+# moon circling it, passing behind and in front.
+PLANET_R = (150, 118)      # plain / ringed (शनि's rings need room)
+PLANET_AT = (790, 440)
+SPIN, MOON_SPIN, ORBIT = .12, .2, .09   # turns per second
+
+def planet_center(t):
+    return PLANET_AT[0], int(round(PLANET_AT[1] + 8 * math.sin(2 * math.pi * t / 4.0)))
+
+def moon_position(planet, pc, t, index=0):
+    """Where the little moon is: an ellipse around the graha, tilted; behind it in the far half of the orbit."""
+    a = 2 * math.pi * (ORBIT * t + index / 12)
+    x = pc[0] + 1.55 * planet.r * math.cos(a)
+    y = pc[1] + .38 * planet.r * math.sin(a) - .18 * planet.r * math.cos(a)
+    return int(round(x)), int(round(y)), math.sin(a) > 0
+
 def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None):
     """One sign: artwork with its own camera move, the shared sky (stars, smoke, particles, near bokeh) flowing on the
     video clock t0 + t, the ruling graha turning in 3D in the upper right, and text revealed with the voice.
     overlay: an RGBA image, or [(layer, start seconds)]. Exactly seconds × 30 frames."""
-    layer = _art_layer(art, c1, c2) if art else background(c1, c2, graha, index).convert("RGB")
+    glow, art_rgba, art_at = _art_parts(art, c1, c2) if art else (background(c1, c2, graha, index).convert("RGBA"), None, None)
+    wheel = chakra(index, c2).resize((CHAKRA // 2, CHAKRA // 2), Image.LANCZOS)
     sky = _sky_layers()
-    planet = Planet(graha, radius=95 if LOOK[graha].get("ring") else 115, seed=index)
+    planet = Planet(graha, radius=PLANET_R[1] if LOOK[graha].get("ring") else PLANET_R[0], seed=index)
     ring = rings(planet)
-    pc = (820, 420)
+    moon = None if graha == "चंद्र" else Planet("चंद्र", radius=26, seed=index + 7)   # a small moon circling the graha
     hr = int(planet.r * 2)
     halo = Image.new("RGBA", (2 * hr, 2 * hr))
     ImageDraw.Draw(halo).ellipse((hr * .2, hr * .2, hr * 1.8, hr * 1.8), fill=tuple(int(v) for v in _rgb(LOOK[graha]["glow"])) + (90,))
@@ -384,17 +447,32 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
 
     def make(t):
         g = t0 + t
-        im = _camera(layer, t, seconds, move).convert("RGBA")
+        layer = glow.copy()
+        turning = chakra_frame(wheel, t, index)
+        at = (CHAKRA_AT[0] - CHAKRA // 2, CHAKRA_AT[1] - CHAKRA // 2)
+        layer.alpha_composite(turning, at)
+        if art_rgba is not None:
+            layer.alpha_composite(art_rgba, art_at)
+            faint = turning.copy()
+            faint.putalpha(turning.getchannel("A").point(lambda v: int(v * .32)))
+            layer.alpha_composite(faint, at)        # a soft glow of the chakra over the artwork too
+        im = _camera(layer.convert("RGB"), t, seconds, move).convert("RGBA")
         sx, sy, sm = _sky(g)
         im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
         im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
+        pc = planet_center(t)
         im.alpha_composite(halo, (pc[0] - halo.width // 2, pc[1] - halo.height // 2))
+        mx, my, front_moon = moon_position(planet, pc, t, index)
+        if moon and not front_moon:
+            im.alpha_composite(moon.frame(t, MOON_SPIN), (mx - moon.size // 2, my - moon.size // 2))
         if ring:
             back, front = ring
             im.alpha_composite(back, (pc[0] - back.width // 2, pc[1] - back.height // 2))
-        im.alpha_composite(planet.frame(t, .05), (pc[0] - planet.size // 2, pc[1] - planet.size // 2))
+        im.alpha_composite(planet.frame(t, SPIN), (pc[0] - planet.size // 2, pc[1] - planet.size // 2))
         if ring:
             im.alpha_composite(front, (pc[0] - front.width // 2, pc[1] - front.height // 2))
+        if moon and front_moon:
+            im.alpha_composite(moon.frame(t, MOON_SPIN), (mx - moon.size // 2, my - moon.size // 2))
         sky["parts"].draw(im, g)
         sky["bokeh"](im, g)
         for r in texts:

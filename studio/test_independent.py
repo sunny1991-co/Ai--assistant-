@@ -15,16 +15,10 @@ def fixture():
 class StudioTests(unittest.TestCase):
     def daily_reply(self, **change):
         import rashifal
-        upay, rang, topics = list(rashifal.UPAY), list(rashifal.RANG), list(rashifal.TOPICS)
         words = "सुबह शाम घर दफ़्तर रिश्ते बातचीत योजना मेहनत धैर्य मुस्कान सेवा सपने".split()
-        rashi = {sign: {"vani": (f"आज {words[i]} में अच्छी संभावना है, पर जल्दबाज़ी से बचें और शांत मन रखें।" if i % 3 == 0
-                                 else f"आज {words[i]} में शुभ योग बन सकता है, धैर्य रखें और सोचकर कदम उठाइए।"),
-                        "line": f"{words[i]} में नई उम्मीद", "upay": upay[i % len(upay)], "rang": rang[i % len(rang)],
-                        "topic": topics[i % len(topics)], "ank": str(i % 9 + 1)}
+        rashi = {sign: {"khas": f"{words[i]} में नई खुशी मिल सकती है", "bache": f"{words[i]} की जल्दबाज़ी से"}
                  for i, sign in enumerate(rashifal.SIGNS)}
-        data = {"hook": "आज किस राशि के लिए बन रहे शुभ योग?", "rashi": rashi,
-                "birthday": "करियर में नए लक्ष्य तय कीजिए।",
-                "close": "ईश्वर आपके जीवन में सुख और शांति बनाए रखें, अपनी राशि कमेंट में बताएँ और भक्ति और भाग्य से जुड़ें।"}
+        data = {"rashi": rashi, "birthday": "करियर में नए लक्ष्य तय कीजिए।"}
         data.update(change)
         return json.dumps(data, ensure_ascii=False)
 
@@ -42,59 +36,75 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(ranges["मेष"], "14 अप्रैल – 14 मई")
         self.assertEqual(ranges["धनु"], "16 दिसंबर – 13 जनवरी")
 
-    def test_openings_rotate(self):
-        # owner: a true, catchy hook in the first 3 seconds — short, and only from the computed panchang
+    def test_hook_sky_and_close_from_the_panchang(self):
+        # owner: the opening names the nakshatra, tithi and grahas; each sign starts with its real sky (no AI)
         import panchang, rashifal
-        styles = set()
-        for day in ("2026-12-06", "2026-12-07", "2026-12-09", "2026-12-11"):
-            p = panchang.compute(day)
-            style, text, card = rashifal.opening(p, 0)
-            styles.add(style)
-            self.assertLessEqual(len(text.split()), 9)                     # about 3 seconds spoken
-            self.assertNotIn("प्रिय भक्तों", text)                           # no long greeting
-            self.assertIn(p["moon_sign"] if style == "C" else (p["parv_name"] if style == "A" else p["with_moon"][0]), text + card[1])
-        self.assertEqual(rashifal.opening(panchang.compute("2026-12-06"), 0)[0], "A")  # parv day: प्रदोष first
-        self.assertTrue(styles >= {"A", "B"})
+        p = panchang.compute("2026-12-09")
+        text, card = rashifal.hook_line(p)
+        self.assertEqual(text, "ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! आज किसका दिन ख़ास?")
+        self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
+        self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("आज रवि प्रदोष! स्वाति नक्षत्र"))
+        h = p["houses"]
+        self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
+        self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
+        self.assertEqual(rashifal.graha_line("मिथुन", h["मिथुन"], p["with_moon"]), "छठे भाव में चंद्र, बुध, सूर्य साथ")
+        self.assertEqual(rashifal.graha_line("तुला", h["तुला"], p["with_moon"]), "स्वामी शुक्र अपनी ही राशि में, चंद्रमा दूसरे भाव में")
+        self.assertEqual(rashifal.graha_line("वृश्चिक", h["वृश्चिक"], p["with_moon"]), "चंद्रमा आपकी ही राशि में, स्वामी मंगल दसवें भाव में")
+        labels = {s: rashifal.balance(h[s], p["moon_sign"])[0] for s in rashifal.SIGNS}
+        self.assertEqual(labels, {"मेष": "सावधानी + साथ", "वृषभ": "मिला-जुला", "मिथुन": "मिला-जुला", "कर्क": "मिला-जुला",
+                                  "सिंह": "मिला-जुला", "कन्या": "शुभ", "तुला": "मिला-जुला", "वृश्चिक": "मन संभालें, कर्म मज़बूत",
+                                  "धनु": "सावधानी + साथ", "मकर": "शुभ", "कुंभ": "शुभ", "मीन": "धैर्य रखें"})
+        self.assertEqual(rashifal.strip(h["वृश्चिक"], p["moon_sign"])[0][0], ("चंद्र: 1ला भाव (नीच)", True))
+        self.assertEqual(rashifal.close_line(p), ("आज चंद्रमा का सबसे ज़्यादा साथ — कन्या, मकर और कुंभ को। " + rashifal.CLOSE_TAIL,
+                                                  ["कन्या", "मकर", "कुंभ"]))
+        # upay: twelve different on a day, and a sign never gets the same one within 7 days
+        from datetime import date, timedelta
+        d = date(2026, 12, 10)
+        self.assertEqual(len({rashifal.upay_for(s, d) for s in rashifal.SIGNS}), 12)
+        for s in rashifal.SIGNS:
+            week = [rashifal.upay_for(s, d + timedelta(k)) for k in range(7)]
+            self.assertEqual(len(set(week)), 7)
+        for items in rashifal.UPAY_GRAHA.values():
+            for u in items:
+                self.assertEqual(rashifal.missing_glyphs(u), [], u)
+                self.assertFalse(any(w in u for w in rashifal.FORBIDDEN), u)
 
     def test_daily_edition(self):
-        # owner's master prompt: hook (4 s) + twelve signs (9 s) + close (8 s) = exactly 120 s
+        # order per sign: graha → ख़ास → बचें → उपाय; hook, sky, upay and close by code, ख़ास/बचें by the writer
         import rashifal
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
             edition = rashifal.plan("2026-12-06")
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
-        self.assertEqual(sum(s["slot"] for s in one), 120)
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
-        self.assertEqual(one[0]["text"], "आज किस राशि के लिए बन रहे शुभ योग?")
-        self.assertTrue(one[1]["text"].startswith("मेष राशि, आज सुबह")); self.assertEqual(one[1]["graha"], "मंगल")
-        self.assertEqual((one[1]["ank"], one[1]["topic"]), ("1", "नौकरी"))
+        self.assertTrue(one[0]["text"].startswith("आज रवि प्रदोष! स्वाति नक्षत्र"))
+        mesh = one[1]
+        self.assertEqual(mesh["spoken"][0], "मेष राशि, " + mesh["sky"] + "।")
+        self.assertEqual(mesh["spoken"][1:3], ["ख़ास: सुबह में नई खुशी मिल सकती है।", "बचें: सुबह की जल्दबाज़ी से।"])
+        self.assertEqual(mesh["spoken"][3], f"उपाय: {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
+        self.assertEqual(mesh["text"], " ".join(mesh["spoken"])); self.assertEqual(mesh["graha"], "मंगल")
         self.assertIn("भक्ति और भाग्य", one[-1]["text"])
         self.assertEqual((one[-2]["title"], one[-2]["line"]), ("आज आपका जन्मदिन है?", "करियर में नए लक्ष्य तय कीजिए।"))
-        self.assertEqual(one[-2]["text"], "जन्मदिन की हार्दिक शुभकामनाएँ! करियर में नए लक्ष्य तय कीजिए।")
         self.assertEqual(one[-2]["short_text"], "जन्मदिन की हार्दिक शुभकामनाएँ!")
-        self.assertIn("🎂 जन्मदिन विशेष", edition["description"]); self.assertEqual(edition["readings"]["जन्मदिन"], "करियर में नए लक्ष्य तय कीजिए।")
+        self.assertIn("🎂 जन्मदिन विशेष", edition["description"]); self.assertIn("संतुलन का आधार", edition["description"])
         self.assertEqual({s["nak"] for s in one if s["kind"] == "sign"}, {"स्वाति"})
         self.assertTrue(all(s["bhav"] in rashifal.TONES for s in one if s["kind"] == "sign"))
-        self.assertIn("स्वाति नक्षत्र — देवता: वायु देव | स्वामी: राहु", one[-1]["rows"])
         self.assertIn("क्या आप जानते हैं? स्वाति नक्षत्र के देवता वायु देव हैं", edition["description"])
-        self.assertIn("♈ मेष: सुबह में नई उम्मीद — शुभ रंग", edition["description"])
         self.assertIn("6 दिसंबर 2026", edition["title"]); self.assertIn("कमेंट", edition["pinned_comment"])
-        self.assertEqual(edition["readings"]["मेष"], json.loads(self.daily_reply())["rashi"]["मेष"]["vani"])
+        self.assertEqual(edition["readings"]["मेष"], "सुबह में नई खुशी मिल सकती है। सुबह की जल्दबाज़ी से")
         import panchang
         self.assertEqual((len(panchang.NAK_LORD), len(panchang.NAK_DEVTA)), (27, 27))
         self.assertEqual(rashifal.nak_fact({"nakshatra": "उत्तराभाद्रपद", "nak_lord": "शनि", "nak_devta": None}),
                          "उत्तराभाद्रपद नक्षत्र के स्वामी ग्रह शनि हैं।")   # unconfirmed devta: only the swami
-        # a weak hook or close falls back to safe, fixed text
-        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(hook="x", close="like करो", birthday="आपको पक्का धन लाभ होगा"), [])):
+        with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(birthday="आपको पक्का धन लाभ होगा"), [])):
             fallback = rashifal.plan("2026-12-06")
-        self.assertIn("प्रदोष", fallback["short"][0]["text"]); self.assertIn("भक्ति और भाग्य", fallback["short"][-1]["text"])
         self.assertIn(fallback["short"][-2]["line"], rashifal.BIRTHDAY_LINES)          # a guarantee in the wish → safe fixed line
         with TemporaryDirectory() as tmp:
             rashifal.draw_cards(tmp, edition, "short")
             for scene in one:
                 self.assertTrue(Path(independent.media.image_file(tmp, scene["image"])).is_file())
         for scene in one:
-            for value in [scene.get(k) for k in ("title", "sub", "line", "upay", "rang", "ank", "nak")] + scene.get("rows", []):
+            for value in [scene.get(k) for k in ("title", "sub", "line", "upay", "khas", "bache", "balance", "nak")] + scene.get("rows", []) + [t for t, _ in scene.get("strip", [])]:
                 if value:
                     self.assertEqual(rashifal.missing_glyphs(value), [], value)
         # a reply with no readings fails the run after one call — no retry loop spending the quota
@@ -104,20 +114,17 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(ai.call_count, 1)
         def bad(edit):
             reply = json.loads(self.daily_reply()); edit(reply["rashi"]); return reply
-        cases = [(lambda r: r["मेष"].update(vani="आज पुखराज रत्न पहनिए, इससे धन लाभ ज़रूर मिलेगा और सब काम बनेंगे, चिंता मत कीजिए आप।"), "मेष"),
-                 (lambda r: r["मेष"].update(upay="नीलम पहनिए"), "upay"),
-                 (lambda r: [v.update(rang="लाल") for v in r.values()], "Colours"),
-                 (lambda r: [v.update(topic="धन") for v in r.values()], "topics"),
-                 (lambda r: [v.update(vani=r["मेष"]["vani"]) for v in r.values()], "own reading"),
-                 (lambda r: [v.update(vani=f"आज {'क' * (k + 1)} में सफलता मिलेगी, धैर्य रखें और सोचकर कदम उठाइए।") for k, v in enumerate(r.values())], "promises"),
-                 (lambda r: [v.update(vani=f"आज {'क' * (k + 1)} में संभावना है, जल्दबाज़ी से बचें और शांत मन रखें।") for k, v in enumerate(r.values())], "से बचें")]
+        cases = [(lambda r: r["मेष"].update(khas="पुखराज रत्न से धन लाभ ज़रूर मिलेगा"), "मेष"),
+                 (lambda r: r["मेष"].update(bache=""), "मेष"),
+                 (lambda r: [v.update(khas=r["मेष"]["khas"]) for v in r.values()], "own reading"),
+                 (lambda r: [v.update(khas=f"{'क' * (k + 1)} में सफलता मिलेगी") for k, v in enumerate(r.values())], "promises")]
         for edit, msg in cases:
             with self.assertRaisesRegex(ValueError, msg):
                 rashifal._check(bad(edit))
         reply = json.loads(self.daily_reply())
         with self.assertRaisesRegex(ValueError, "yesterday"):
-            rashifal._check(reply, previous={"मेष": reply["rashi"]["मेष"]["vani"]})
-        self.assertIsNone(rashifal._check(reply, previous={"जन्मदिन": reply["birthday"]})[3])   # yesterday's wish is not reused
+            rashifal._check(reply, previous={"मेष": rashifal._reading(reply["rashi"]["मेष"])})
+        self.assertIsNone(rashifal._check(reply, previous={"जन्मदिन": reply["birthday"]})[1])   # yesterday's wish is not reused
 
     def test_rashifal_writer_backup_is_cloudflare(self):
         # Gemini busy → Cloudflare Workers AI (existing image account) → only then the paid Sarvam
@@ -140,29 +147,15 @@ class StudioTests(unittest.TestCase):
         # a writer that misses the word limit for one sign is asked to rewrite just that sign
         import rashifal
         reply = json.loads(self.daily_reply())
-        reply["rashi"]["मेष"]["vani"] = "आज बहुत अच्छा दिन है " * 5
-        fix = json.dumps({"rashi": {"मेष": {"vani": ["आज साहस दिखाइए।", "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।"]}}}, ensure_ascii=False)
+        reply["rashi"]["मेष"]["khas"] = "आज बहुत अच्छा दिन है " * 5
+        fix = json.dumps({"rashi": {"मेष": [{"khas": "x", "bache": "y"}, {"khas": "साहस से रुका काम बन सकता है", "bache": "बेवजह बहस से"}]}}, ensure_ascii=False)
         with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
                 patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
             edition = rashifal.plan("2026-12-06")
         self.assertEqual(sv.call_count, 2); self.assertIn("25 शब्द", sv.call_args[0][0])
-        self.assertEqual(edition["readings"]["मेष"], "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।")
+        self.assertEqual(edition["readings"]["मेष"], "साहस से रुका काम बन सकता है। बेवजह बहस से")
         # a bare repair reply (Llama drops the outer key) is still understood
-        self.assertEqual(rashifal._json_rashi('{"मेष": {"vani": "x"}}'), {"rashi": {"मेष": {"vani": "x"}}})
-        # colour, upay, number, topic and screen line outside the rules are fixed in code: no AI call at all
-        reply = json.loads(self.daily_reply())
-        reply["rashi"]["वृश्चिक"].update(rang="मैजेंटा", upay="नीलम पहनिए", ank="12", topic="लॉटरी", line="x")
-        for v in list(reply["rashi"].values())[:6]:
-            v["rang"] = "लाल"                                    # too few colours across the day
-        with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
-                patch.object(rashifal.writer, "sarvam", return_value=(json.dumps(reply, ensure_ascii=False), [])) as sv:
-            edition = rashifal.plan("2026-12-06")
-        self.assertEqual(sv.call_count, 1)
-        signs = [s for s in edition["short"] if s["kind"] == "sign"]
-        self.assertGreaterEqual(len({s["rang"] for s in signs}), 10)
-        v = next(s for s in signs if s["sign"] == "वृश्चिक")
-        self.assertTrue(v["rang"] in rashifal.RANG and v["upay"] in rashifal.UPAY and v["ank"] in "123456789" and v["topic"] in rashifal.TOPICS)
-        self.assertTrue(3 <= len(v["line"].split()) <= 8)
+        self.assertEqual(rashifal._json_rashi('{"मेष": [{"khas": "x"}]}'), {"rashi": {"मेष": [{"khas": "x"}]}})
         # Gemini's daily quota (429) is not waited for: straight to the backup
         rashifal._GEMINI_DOWN = False
         with patch.dict(os.environ, {"GEMINI_API_KEY": "g", "SARVAM_API_KEY": "s"}, clear=True), \
@@ -185,11 +178,12 @@ class StudioTests(unittest.TestCase):
         # owner: "ek script bnao aur use gemini m attached kr dena" — the hand-written day guides the style
         import rashifal
         ex = rashifal.example()
-        self.assertEqual(rashifal._check(ex)[1], ex["hook"])                 # the example itself passes every rule
+        self.assertEqual(rashifal._check(ex)[1], ex["birthday"])             # the example itself passes every rule
         _, _, _, prompt = rashifal.writer_prompt("2026-12-10")
-        self.assertIn(ex["rashi"]["मेष"]["vani"], prompt); self.assertIn("मत दोहराइए", prompt)
+        self.assertIn(ex["rashi"]["मेष"]["khas"], prompt); self.assertIn("मत दोहराइए", prompt)
+        self.assertNotIn(ex["rashi"]["मेष"]["upay"], prompt)                 # upay come from code, not the writer
         copied = json.loads(self.daily_reply())
-        copied["rashi"]["मेष"]["vani"] = ex["rashi"]["मेष"]["vani"]
+        copied["rashi"]["मेष"] = {k: ex["rashi"]["मेष"][k] for k in ("khas", "bache")}
         against = rashifal._against("2026-12-10", {})
         self.assertIn("नमूने", rashifal._bad_signs(copied, against)["मेष"])
         with self.assertRaisesRegex(ValueError, "style example"):
@@ -197,39 +191,50 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(rashifal._against("2026-12-09", {}), {})            # on its own day it is the script itself
 
     def test_example_day_uses_the_hand_written_script(self):
-        # owner: "Meri likhi script se" — 9 Dec is made from the hand-written script, zero AI calls
+        # owner: "Meri likhi script se" — 9 Dec is made from the approved script, zero AI calls
         import rashifal
         ex = rashifal.example()
         with patch.object(rashifal, "_ask", side_effect=AssertionError("no AI call")), \
              patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")):
             out = rashifal.plan(ex["date"])
         self.assertEqual(out["writer"], "hand-written")
-        for sign in rashifal.SIGNS:
-            self.assertEqual(out["readings"][sign], ex["rashi"][sign]["vani"])
-        self.assertEqual(out["short"][0]["text"], ex["hook"])
-        self.assertEqual(out["short"][-1]["text"], ex["close"])
+        signs = [s for s in out["short"] if s["kind"] == "sign"]
+        for s in signs:
+            self.assertEqual((s["khas"], s["bache"], s["upay"]), tuple(ex["rashi"][s["sign"]][k] for k in ("khas", "bache", "upay")))
+        self.assertEqual(signs[0]["text"], "मेष राशि, चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में। ख़ास: नई सोच काम आ सकती है। "
+                                           "बचें: अचानक फ़ैसलों से। उपाय: हनुमान जी को गुड़-चना।")
+        self.assertEqual(out["short"][-1]["text"], "आज चंद्रमा का सबसे ज़्यादा साथ — कन्या, मकर और कुंभ को। " + rashifal.CLOSE_TAIL)
 
-    def test_sign_slots_follow_the_voice(self):
-        # each sign gets its voice's time (7–10.5 s); the twelve always make exactly 102 s in whole frames
+    def test_slots_follow_the_voice(self):
+        # every part is as long as its voice plus a breath, never under its floor, at most 150 s in whole frames
         import rashifal
-        for voices in ([6.0] * 12, [9.8, 5.0, 7.2, 8.8, 6.1, 9.9, 7.7, 6.6, 8.0, 9.0, 5.5, 7.0], [9.5] * 12):
-            lines = [dict(kind="hook", slot=4.0)] + [dict(kind="sign", slot=8.5) for _ in range(12)] + [dict(kind="birthday", slot=6.0), dict(kind="end", slot=8.0)]
-            seconds = [3.0] + voices + [4.0, 6.0]
-            slots = rashifal.sign_slots(lines, seconds)
-            self.assertEqual(round(sum(slots) * 30), 3060)
-            self.assertEqual(round(sum(l["slot"] for l in lines) * 30), 3600)        # exactly 120 s
-            for v, s in zip(voices, slots):
+        kinds = ["hook"] + ["sign"] * 12 + ["birthday", "end"]
+        for seconds in ([6.5] + [10.0] * 12 + [4.0, 7.0], [2.0] + [5.0] * 12 + [3.0, 4.0], [6.0] + [11.0] * 12 + [4.0, 7.0]):
+            lines = [dict(kind=k) for k in kinds]
+            slots = rashifal.fit_slots(lines, seconds)
+            self.assertLessEqual(round(sum(slots) * 30), 4500)
+            for l, v, s in zip(lines, seconds, slots):
                 self.assertEqual(round(s * 30), s * 30)
-                if sum(x + .45 for x in voices) <= 102:
-                    self.assertGreaterEqual(s, v + .4); self.assertTrue(6.99 <= s <= 10.51, s)
+                self.assertGreaterEqual(s, rashifal.FLOOR[l["kind"]] - 1e-9)
+                if sum(max(rashifal.FLOOR[k], x + .45) for k, x in zip(kinds, seconds)) <= 150:
+                    self.assertGreaterEqual(s, v + .44)
+            if sum(seconds) > 150:
+                self.assertEqual(round(sum(slots) * 30), 4500)
+                self.assertTrue(all(11.0 / (s - .15) <= 1.08 for s in slots[1:13]))   # the speed-up stays within 8 %
+        with self.assertRaisesRegex(ValueError, "too long for 150s"):                  # far too long: stop, say which lines
+            rashifal.fit_slots([dict(kind=k) for k in kinds], [8.0] + [12.5] * 12 + [6.0, 9.0])
 
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
         import numpy as np, subprocess, rashifal, rashifal_3d
-        sc = dict(kind="sign", sign="मकर", graha="शनि", line="मेहनत का फल मिल सकता है", upay="शिवलिंग पर जल", rang="नीला", ank="8")
+        sc = dict(kind="sign", sign="मकर", graha="शनि", khas="मित्रों से लाभ मिल सकता है", bache="काम टालने से", upay="पीपल के नीचे सरसों तेल का दीपक",
+                  strip=[("चंद्र: 11वाँ भाव", True), ("शनि: 3रा भाव", True)], balance="शुभ",
+                  spoken=["मकर राशि, चंद्रमा ग्यारहवें भाव में।", "ख़ास: मित्रों से लाभ मिल सकता है।", "बचें: काम टालने से।", "उपाय: पीपल के नीचे सरसों तेल का दीपक।"])
         overlay = rashifal.sign_overlay(sc, "9 दिसंबर 2026", "बुधवार")
         alpha = np.asarray(overlay.getchannel("A"))
         self.assertEqual(int(alpha[:1000, 960:].max()), 0)       # nothing on the right column above the shade
+        at = rashifal.reveal_times(sc, 10.0)
+        self.assertEqual(len(at), 5); self.assertEqual(at, sorted(at)); self.assertLess(at[-1], 10.0)
         bday = dict(kind="birthday", title=rashifal.BIRTHDAY_OPEN, sub=rashifal.BIRTHDAY_WISH, line="मन शांत रहे, जीवन मधुर बने।")
         for _, layer in rashifal.birthday_parts(bday, "9 दिसंबर 2026", "बुधवार"):
             self.assertEqual(int(np.asarray(layer.getchannel("A"))[:, 960:].max()), 0)
