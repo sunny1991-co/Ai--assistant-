@@ -146,6 +146,31 @@ def gemini(prompt, key):
     raise RuntimeError(f"Gemini nahi chala: {last}")
 
 
+PLAIN_MODELS = ("gemini-flash-latest", "gemini-2.5-flash")
+
+def gemini_plain(prompt, key, models=PLAIN_MODELS):
+    """One request, no Google Search, no model listing (Rashifal: every call counts against the free daily quota).
+    Moves to the next model only when a model is gone (404); any other error is raised at once."""
+    last = None
+    for model in models:
+        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000, "responseMimeType": "application/json"}}
+        try:
+            d = _post(f"{GEM}/{model}:generateContent?key={key}", body, {}, timeout=240)
+        except ApiError as e:
+            print(f"Gemini {model}: {e.code}", flush=True)
+            if e.code == 404:
+                last = e
+                continue
+            raise
+        c = (d.get("candidates") or [{}])[0]
+        text = "".join(part.get("text", "") for part in c.get("content", {}).get("parts", []))
+        if not text.strip():
+            raise RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+        return text, model
+    raise RuntimeError(f"Gemini models not found: {last}")
+
+
 def gemini_with_images(prompt, images, key):
     """Gemini reads pictures too (JPEG bytes as inline parts); no web search. Returns the text."""
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in images]
@@ -172,6 +197,30 @@ def sarvam(prompt, key):
                "max_tokens": 30000, "temperature": 0.7}, {"api-subscription-key": key})
     m = d["choices"][0]["message"]
     return m.get("content") or "", []
+
+
+CF_TEXT_MODELS = ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct")
+
+def cloudflare(prompt, account, token):
+    """Backup writer: Cloudflare Workers AI with the account and token already used for images
+    (free daily allocation shared with images; a model that needs the paid plan answers 403 and the next is tried)."""
+    last = None
+    for model in CF_TEXT_MODELS:
+        try:
+            d = _post(f"https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}",
+                      {"messages": [{"role": "user", "content": prompt}], "max_tokens": 4000, "temperature": 0.7},
+                      {"Authorization": f"Bearer {token}"}, timeout=180)
+            r = d.get("result") or {}
+            text = r.get("response") or ((r.get("choices") or [{}])[0].get("message") or {}).get("content")
+            if isinstance(text, (dict, list)):
+                text = json.dumps(text, ensure_ascii=False)
+            if text:
+                return text, model
+            last = RuntimeError(f"empty reply from {model}")
+        except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
+            last = exc
+            print(f"Cloudflare {model} failed: {str(exc)[:200]}", flush=True)
+    raise RuntimeError(f"Cloudflare Workers AI unavailable: {last}")
 
 
 def _norm_lines(lines):

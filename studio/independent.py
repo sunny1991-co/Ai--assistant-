@@ -15,6 +15,9 @@ import writer
 import preview_editions
 import rashifal
 import bhakti_voice
+import rashifal_3d
+import rashifal_art
+import panchang
 import katha_catalog
 import independent_quality as quality
 import independent_voice
@@ -288,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v11-jaankari"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v28-curiosity-first"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -384,6 +387,9 @@ def youtube_text(channel, p, made, daily=False, series=False, topic=""):
         parts += ["अपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।", ""]
     # YouTube (May 2026): undisclosed, meaningfully AI-made videos get an automatic label; disclosing is the
     # creator's job and, per YouTube, the label alone does not change recommendations or monetisation.
+    if daily and p.get("pinned_comment"):
+        parts += ["पिन करने वाला कमेंट: " + p["pinned_comment"], "",
+                  "अपलोड का सुझाव: सुबह 5:30–6:30 (IST) — पक्का समय YouTube Analytics → 'When your viewers are on YouTube' से तय करें।", ""]
     parts += ["अपलोड करते समय: YouTube Studio में 'Altered or synthetic content' पर 'हाँ' चुनें (AI आवाज़ और AI चित्र)।", ""]
     return "\n".join(parts).rstrip() + "\n"
 
@@ -440,36 +446,140 @@ def fit_short(voices, work, key, limit=171.0):
             fitted.append((str(dst), wav.getnframes() / wav.getframerate()))
     return fitted, tempo
 
+RASHIFAL_FPS = 30
+
+def fit_slot(audio, seconds, slot, work, i):
+    """A line must end 0.15 s before its slot ends; a longer one gets at most a gentle 8 % pitch-preserving speed-up."""
+    room = slot - 0.15
+    if seconds <= room:
+        return audio, 1.0
+    tempo = seconds / room
+    if tempo > 1.08:
+        raise ValueError(f"Rashifal line {i} is {seconds:.1f}s, too long for its {slot:.0f}s slot")
+    dst = work / f"slot-{i}.wav"
+    run("-i", audio, "-af", f"atempo={tempo:.5f}", "-c:a", "pcm_s16le", dst)
+    return str(dst), tempo
+
+def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday=True):
+    """The owner's final checklist, measured on the finished MP4; any miss stops the run."""
+    meta = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)]))
+    video = next(s for s in meta["streams"] if s["codec_type"] == "video")
+    duration = float(meta["format"]["duration"])
+    from fractions import Fraction
+    fps = float(Fraction(video["r_frame_rate"]))  # e.g. "30/1"
+    black = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-vf", "blackdetect=d=0.1:pix_th=0.08", "-an", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr.count("black_start")
+    decode = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "null", "-"], capture_output=True, text=True).stderr.strip()
+    expected = list(signs or rashifal.SIGNS)
+    signs = [l["sign"] for l in lines if l["kind"] == "sign"]
+    lufs, peak = quality.loudness(path)
+    today = panchang.compute(p["panchang"]["date"])
+    checks = {
+        "सही राशियाँ क्रम से": signs == expected,
+        "सभी भविष्यफल अलग": len({l["text"] for l in lines if l["kind"] == "sign"}) == len(expected),
+        "तारीख और दिन": p["panchang"]["vaar"] == panchang.compute(p["panchang"]["date"])["vaar"],
+        "अधिकतम 179 सेकंड": duration <= rashifal.MAX_SECONDS + 0.1,
+        "हर हिस्सा अपनी आवाज़ जितना": abs(duration - sum(l["slot"] for l in lines)) <= 0.1,
+        "30 FPS": abs(fps - 30) < 0.01,
+        "1080×1920": (video["width"], video["height"]) == (1080, 1920),
+        "कोई ब्लैक स्क्रीन नहीं": black == 0,
+        "MP4 पूरा चलता है": decode == "",
+        "हर लाइन अपने समय में": all(v["fits"] for v in voice_report),
+        "जन्मदिन विशेष": [l["kind"] for l in lines].count("birthday") == (1 if birthday else 0),
+        "नक्षत्र पंचांग से": all(l.get("nak") == today["nakshatra"] for l in lines if l["kind"] == "sign"),
+        "हर राशि का अलग कैमरा मूवमेंट": len(set(moves)) == len(expected),
+        "लाउडनेस −16 से −14 LUFS": lufs is not None and -16.0 <= lufs <= -14.0,
+        "ट्रू पीक ≤ −1 dBTP": peak is not None and peak <= -1.0,
+    }
+    failed = [k for k, ok in checks.items() if not ok]
+    if failed:
+        raise ValueError("Rashifal quality check failed: " + ", ".join(failed))
+    return dict(checks=checks, writer=p.get("writer"), duration_seconds=round(duration, 3), fps=fps, lufs=lufs, true_peak=peak,
+                human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
+
 def produce_daily(p, work, out, channel, topic):
-    """Daily Rashifal: one Short with all twelve signs + जन्मदिन, pravachan voice, ॐ hum, no captions."""
-    reports, texts = {}, []
-    for part in p["parts"]:
-        key, lines = part["key"], p[part["key"]]
+    """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (179 s): the panchang
+    hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
+    sky, the turning graha; graha → ख़ास → बचें → उपाय revealed with the voice), the birthday special (part 2) and the
+    close. Every part is as long as its voice; one voice for both Shorts."""
+    info = p["panchang"]
+    keys = [x["key"] for x in p["parts"]]
+    every = [line for key in keys for line in p[key]]
+    for key in keys:
         rashifal.draw_cards(work, p, key)
-        voices, tempo = fit_short(bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", budget=168), work, key)
-        total = sum(d for _, d in voices)
-        if not 20 <= total <= 171:
-            raise ValueError(f"{key} voice duration out of bounds: {total:.1f} seconds")
+    voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal",
+                                      # rests shrink only as far as needed; up to 5 % more comes from fit_slot's gentle speed-up
+                                      budget=rashifal.MAX_SECONDS * 1.05 * len(keys) - rashifal.BREATH * len(every),
+                                      slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
+    provider = bhakti_voice.LAST_PROVIDER
+    by_key, k = {}, 0
+    for key in keys:
+        by_key[key] = voices[k:k + len(p[key])]
+        k += len(p[key])
+    reports, moves, texts = {}, [], []
+    for n, part in enumerate(p["parts"], 1):
+        key = part["key"]
+        lines, vs = p[key], by_key[key]
+        for i, line in enumerate(lines):
+            if line.get("short_text") and vs[i][1] > rashifal.VOICE_MAX[line["kind"]]:
+                # a birthday message too long for its part: only the wish is spoken
+                print(f"{key} line {i} is {vs[i][1]:.1f}s; speaking only the wish", flush=True)
+                lines[i] = dict(line, text=line["short_text"])
+                vs[i] = bhakti_voice.make_voices(str(work / "voice"), [lines[i]], profile="rashifal",
+                                                 slots=[rashifal.VOICE_MAX[line["kind"]] - 0.4])[0]
+                if bhakti_voice.LAST_PROVIDER != provider:
+                    raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
+        print(f"{key} voice seconds: " + ", ".join(f"{l.get('sign') or l['kind']} {sec:.1f}" for l, (_, sec) in zip(lines, vs)), flush=True)
+        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 179 s
         images = [media.image_file(str(work), line["image"]) for line in lines]
-        info = p["panchang"]
-        cover = rashifal.draw_cover(Path(work) / "img" / "cover.jpg", info["label"], info["vaar"])   # owner's cover + date
-        clips = [hum_clip(cover, work, work / f"{key}-intro.mp4", 1080, 1920)]
-        for i, (audio, duration) in enumerate(voices):
+        clips, report, part_moves, t0, chimes = [], [], [], 0.0, []
+        for i, ((audio, seconds), line) in enumerate(zip(vs, lines)):
+            audio, tempo = fit_slot(audio, seconds, line["slot"], work, f"{key}-{i}")
+            spoken = seconds / tempo
+            report.append(dict(kind=line["kind"], sign=line.get("sign"), voice_seconds=round(seconds, 2), tempo=round(tempo, 3),
+                               slot=line["slot"], fits=spoken <= line["slot"] - 0.1, bhav=line.get("bhav")))
             clip = work / f"{key}-{i:03d}.mp4"
-            make_scene(images[i], audio, duration, clip, 1080, 1920, "", "sanatan", i, images[i - 1] if i else None)
+            if line["kind"] == "sign":
+                layers = dict(rashifal.sign_overlay_parts(line, info["label"], info["vaar"]))
+                at = rashifal.reveal_times(line, spoken)                           # in the order the voice says them
+                overlay = list(zip((layers[x] for x in ("base", "sky", "khas", "bache", "upay")), at))
+                c1, c2 = rashifal.COLORS[line["sign"]]
+                index = rashifal.SIGNS.index(line["sign"])
+                move = rashifal_3d.MOVE_ORDER[index]                               # twelve different moves over both Shorts
+                moves.append(move); part_moves.append(move)
+                report[-1]["camera"] = move
+                rashifal_3d.sign_segment(rashifal_art.asset(line["sign"]), c1, c2, line["graha"], overlay, audio, line["slot"], clip,
+                                         index=index, t0=t0, move=move)
+            elif line["kind"] == "birthday":
+                layers = dict(rashifal.birthday_parts(line, info["label"], info["vaar"]))
+                overlay = [(layers["title"], 0.0), (layers["wish"], .25 * spoken), (layers["message"], .5 * spoken)]
+                chimes.append(t0 + .2)
+                rashifal_3d.birthday_segment(overlay, audio, line["slot"], clip, t0=t0)
+            else:   # hook and close: the turning zodiac wheel (owner: motion, less deity imagery)
+                overlay = [(layer, share * spoken) for layer, share in rashifal.wheel_parts(line, info["label"], info["vaar"])]
+                rashifal_3d.wheel_segment(overlay, audio, line["slot"], clip, t0=t0, grahas=info.get("with_moon") or (),
+                                          index=0 if line["kind"] == "hook" else 1)
             clips.append(clip)
-        clips.append(hum_clip(images[-1], work, work / f"{key}-outro.mp4", 1080, 1920))
+            t0 += line["slot"]
         manifest = work / f"{key}.txt"
         manifest.write_text("".join(f"file '{c.name}'\n" for c in clips), encoding="utf-8")
-        run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", work / f"{key}-raw.mp4")
-        quality.verify_narration(work / f"{key}-raw.mp4")
-        quality.finish_audio(work / f"{key}-raw.mp4", out / part["file"], "rashifal")   # ॐ + bell + bhakti bed
-        name = part["file"].removesuffix(".mp4")
-        reports[name] = dict(quality.verify_video(out / part["file"], 1080, 1920, total + 2 * HUM_SECONDS),
-                             voice=bhakti_voice.LAST_PROVIDER, narration_tempo=round(tempo, 4), opening=lines[0].get("style"), signs=part["signs"])
-        texts.append(f"===== {part['file']} =====\n" + youtube_text(channel, dict(p, title=part["title"], short_title=part["title"]), ["short"], True, False, topic))
-    cover = Path(work) / "img" / "cover.jpg"
-    shutil.copyfile(cover, out / "thumbnail.jpg")   # vertical, like the Short itself
+        raw = work / f"{key}-raw.mp4"
+        run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", raw)
+        quality.verify_narration(raw)
+        quality.finish_rashifal_audio(raw, out / part["file"], chimes_at=tuple(chimes))   # soft music bed, bells, ॐ at the close
+        checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
+                                 birthday=n == len(p["parts"]))
+        reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
+                            art="owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
+        thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
+        rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
+                                badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(p["parts"]) > 1 else "सभी 12 राशियाँ",
+                                head=p.get("headline"))
+        texts.append(f"===== {part['file']} ({thumb.name}) =====\n" +
+                     youtube_text(channel, dict(p, title=part["title"], short_title=part["short_title"], description=part["description"]),
+                                  ["short"], True, False, topic))
+    if len(set(moves)) != 12:
+        raise ValueError("Rashifal quality check failed: 12 अलग कैमरा मूवमेंट")
     (out / "quality.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False), encoding="utf-8")
     (out / "youtube.txt").write_text("\n".join(texts), encoding="utf-8")
 
@@ -485,7 +595,7 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         raise ValueError("दैनिक राशिफल के लिए Short चुनें।")
     subject = lifestyle_subject(channel, topic)
     preview = preview_editions.edition(channel, topic, which)
-    p = preview or curated_ram_opening(series_spec) or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX)) if daily else plan(channel, topic, which, series_spec)))
+    p = preview or curated_ram_opening(series_spec) or (json.loads(script.read_text(encoding="utf-8")) if script.exists() else (rashifal.plan(topic.removeprefix(rashifal.PREFIX), rashifal.previous_readings()) if daily else plan(channel, topic, which, series_spec)))
     repair_media(work)
     reports = {}
     continuity = p.get("continuity", "")

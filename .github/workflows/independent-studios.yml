@@ -97,6 +97,18 @@ jobs:
             ${{ runner.temp }}/independent-cache/*/voice
           key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.cachekey.outputs.key }}-
+      - name: Yesterday's Rashifal (so today's readings never repeat it)
+        if: startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DAY="${TOPIC#दैनिक राशिफल }"
+          PREV="sanatan: दैनिक राशिफल $(date -d "$DAY -1 day" +%F)"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=60" --jq ".[] | select(.name == \"$PREV\") | .assets[] | select(.name == \"script.json\") | .id" | head -1 || true)
+          if [ -n "$ID" ]; then
+            gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > "$RUNNER_TEMP/rashifal-previous.json" \
+              && echo "RASHIFAL_PREVIOUS=$RUNNER_TEMP/rashifal-previous.json" >> "$GITHUB_ENV" || true
+          fi
       - name: Create Hindi videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -113,9 +125,17 @@ jobs:
           CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
+          RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
         run: |
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
           python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
+      - name: Keep the AI replies (so a failed run never has to ask again)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rashifal-ai-replies
+          path: ${{ runner.temp }}/rashifal-ai-replies.txt
+          if-no-files-found: ignore
       - uses: actions/cache/save@v4
         if: always() && steps.cachekey.outcome == 'success'
         with:
@@ -131,4 +151,4 @@ jobs:
           OUT="$RUNNER_TEMP/independent-output"
           TOPIC_ID=$(printf '%s' "$TOPIC" | sha256sum | cut -c1-16)
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
-          gh release create "$TAG" "$OUT/"*.mp4 "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
+          gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false

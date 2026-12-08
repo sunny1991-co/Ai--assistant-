@@ -20,6 +20,10 @@ BACKOFF = (5, 10, 20)
 LAST_PROVIDER = None            # read by independent.py for quality.json
 RATE = "-6%"                    # owner: Madhur "katha-dheema" (-14%) was right, but "thoda fast bole"
 EDGE = {"man": ("hi-IN-MadhurNeural", "-3Hz"), "woman": ("hi-IN-SwaraNeural", "-2Hz")}
+# Master prompt 5.0, module 17: the mood of each line. Microsoft's Hindi voices have no emotion styles, so only
+# the pace and pitch move a little: caution slower and lower, hope a touch brighter, God's name slow and soft.
+TONE = {"उत्साह": ("-3%", "-1Hz"), "अपनापन": (None, None), "गंभीरता": ("-9%", "-5Hz"),
+        "श्रद्धा": ("-10%", "-4Hz"), "प्रेम": ("-5%", "-1Hz")}
 GEMINI_MODEL = "gemini-3.8-flash-tts"
 GEMINI = {"man": "Charon", "woman": "Sulafat"}
 STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm, warm, devotional kathavachak "
@@ -28,7 +32,10 @@ TAIL = 0.5                      # seconds of silence after each scene (Gemini ba
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
 # Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
 PAUSE = {"katha": dict(sentence=1.0, comma=0.3, tail=1.0),
-         "pravachan": dict(sentence=1.0, comma=0.3, tail=1.0)}
+         "pravachan": dict(sentence=1.0, comma=0.3, tail=1.0),
+         # owner: all twelve signs in one 2.5 min Short — short rests and a slightly quicker Madhur
+         "rashifal": dict(sentence=0.45, comma=0.2, tail=1.0)}
+PACE_RATE = {"rashifal": 17}     # percent faster than RATE for this profile (every tone moves with it)
 
 def speakers(lines, profile):
     """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""
@@ -93,13 +100,13 @@ def _cut(src, dst, points, tail):
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", graph,
                     "-map", "[out]", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(dst)], check=True)
 
-async def _edge(text, voice, pitch, path):
+async def _edge(text, voice, pitch, path, rate=None):
     """Saves the mp3 and returns Microsoft's word timings [(text, start, end)] in seconds."""
     import edge_tts
     words = []
     async def go():
         with open(path, "wb") as f:
-            async for chunk in edge_tts.Communicate(text, voice, rate=RATE, pitch=pitch, boundary="WordBoundary").stream():
+            async for chunk in edge_tts.Communicate(text, voice, rate=rate or RATE, pitch=pitch, boundary="WordBoundary").stream():
                 if chunk["type"] == "audio":
                     f.write(chunk["data"])
                 elif chunk["type"] == "WordBoundary":
@@ -107,13 +114,19 @@ async def _edge(text, voice, pitch, path):
     await asyncio.wait_for(go(), timeout=90)
     return words
 
-def edge_raw(text, who, mp3):
+def _faster(rate, extra):
+    return f"{int((rate or RATE).rstrip('%')) + extra:+d}%" if extra else rate
+
+def edge_raw(text, who, mp3, tone=None, faster=0):
     """Microsoft audio (mp3) for one scene plus its word timings, saved next to it as JSON."""
     voice, pitch = EDGE[who]
+    rate, tpitch = TONE.get(tone, (None, None))
+    rate = _faster(rate, faster)
+    pitch = tpitch or pitch
     tmp = Path(mp3).with_suffix(".part.mp3")
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
-            words = asyncio.run(_edge(spoken(text), voice, pitch, tmp))
+            words = asyncio.run(_edge(spoken(text), voice, pitch, tmp, rate))
             break
         except Exception as exc:          # network / service errors: retry, then give up for the whole video
             if wait is None:
@@ -128,14 +141,17 @@ def _duration(path):
                          capture_output=True, text=True, check=True).stdout
     return float(out.strip())
 
-def _edge_all(folder, lines, who, pace, budget=None):
-    """All scenes by Microsoft with rests. With a budget (a Short), the rests shrink evenly until the voice fits."""
+def _edge_all(folder, lines, who, pace, budget=None, slots=None):
+    """All scenes by Microsoft with rests. With a budget (a Short), the rests shrink evenly until the voice fits.
+    With slots (seconds per line), only a line longer than its slot gets shorter rests."""
     folder.mkdir(parents=True, exist_ok=True)
     raw = []
     for line, w in zip(lines, who):
-        mp3 = Path(media.voice_file(str(folder), line, f"edge-raw-{w}-{RATE}")).with_suffix(".mp3")
+        tone = line.get("bhav") if TONE.get(line.get("bhav"), (None, None)) != (None, None) else None
+        fast = PACE_RATE.get(pace, 0)
+        mp3 = Path(media.voice_file(str(folder), line, f"edge-raw-{w}-{RATE}" + (f"-{tone}" if tone else "") + (f"-f{fast}" if fast else ""))).with_suffix(".mp3")
         if not mp3.exists():
-            edge_raw(line["text"], w, mp3)
+            edge_raw(line["text"], w, mp3, tone, fast)
         raw.append((mp3, json.loads(mp3.with_suffix(".json").read_text()), spoken(line["text"])))
     pause = dict(PAUSE[pace])
     if budget:
@@ -147,11 +163,18 @@ def _edge_all(folder, lines, who, pace, budget=None):
         pause = {k: round(v * scale, 3) for k, v in pause.items()}
         pause["tail"] = max(pause["tail"], 0.25)
     out = []
-    for (mp3, words, say), line, w in zip(raw, lines, who):
-        path = Path(media.voice_file(str(folder), line, f"edge-v2-{w}-{RATE}-{json.dumps(pause, sort_keys=True)}"))
+    for k, ((mp3, words, say), line, w) in enumerate(zip(raw, lines, who)):
+        mine = dict(pause)
+        if slots and slots[k]:
+            mine["tail"] = 0.25            # the slot's own padding follows
+            base, gaps = _duration(mp3), sum(g for _, g in pause_points(say, words, mine))
+            if gaps and base + gaps + mine["tail"] > slots[k]:
+                scale = max(0.0, min(1.0, (slots[k] - base - mine["tail"]) / gaps))
+                mine = {key: (round(v * scale, 3) if key != "tail" else v) for key, v in mine.items()}
+        path = Path(media.voice_file(str(folder), line, f"edge-v2-{w}-{RATE}-{json.dumps(mine, sort_keys=True)}"))
         if not path.exists():
             tmp = path.with_suffix(".part.wav")
-            _cut(mp3, tmp, pause_points(say, words, pause), pause["tail"])
+            _cut(mp3, tmp, pause_points(say, words, mine), mine["tail"])
             tmp.replace(path)
         out.append((str(path), _seconds(path)))
     return out
@@ -197,7 +220,7 @@ def _all(folder, lines, who, provider, make):
         out.append((str(path), _seconds(path)))
     return out
 
-def make_voices(directory, lines, profile="pravachan", budget=None):
+def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.
     budget: seconds the whole narration should fit in (Shorts); only the Microsoft rests shrink for it."""
     global LAST_PROVIDER
@@ -205,7 +228,7 @@ def make_voices(directory, lines, profile="pravachan", budget=None):
     folder.mkdir(parents=True, exist_ok=True)
     who = speakers(lines, profile)
     try:
-        out = _edge_all(folder / "edge", lines, who, "katha" if profile == "katha" else "pravachan", budget)
+        out = _edge_all(folder / "edge", lines, who, profile if profile in PAUSE else "pravachan", budget, slots)
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
         return out
     except Exception as exc:
