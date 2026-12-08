@@ -657,7 +657,7 @@ def sign_overlay_parts(scene, label, vaar):
     बचें, उपाय. Everything stays in the Shorts safe zone (x 60–940, y 160–1545)."""
     base = Image.new("RGBA", (1080, 1920))
     shade = Image.new("RGBA", (1080, 1920))
-    ImageDraw.Draw(shade).rectangle((0, 1100, 1080, 1920), fill=(4, 4, 20, 160))
+    ImageDraw.Draw(shade).rectangle((0, 1100, 1080, 1920), fill=(4, 4, 20, 115))   # lighter: the chakra shows behind the text
     base.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
     _medallion(base, SYMBOLS[scene["sign"]], 190, 420, rad=105, size=150)
     d = ImageDraw.Draw(base, "RGBA")
@@ -756,7 +756,7 @@ def wheel_parts(scene, label, vaar):
         return im, ImageDraw.Draw(im, "RGBA")
     top, d = layer()
     shade = Image.new("RGBA", (1080, 1920))
-    ImageDraw.Draw(shade).rectangle((0, 1190, 1080, 1600), fill=(4, 4, 24, 150))
+    ImageDraw.Draw(shade).rectangle((0, 1190, 1080, 1600), fill=(4, 4, 24, 105))
     top.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
     d = ImageDraw.Draw(top, "RGBA")
     _ctext(d, 200, "ॐ", 58, "#ffcf6e", 3)
@@ -878,7 +878,7 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
     _text(d, (540, 115), badge, 64 if len(badge) < 16 else 52, "#ffe9a8", 3)
     _text(d, (540, 250), "ॐ", 70, "#ffcf6e", 3)
     shade = Image.new("RGBA", im.size)
-    ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 170))
+    ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 120))
     im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
     d = ImageDraw.Draw(im, "RGBA")
     _text(d, (540, 1320), "आज का राशिफल", 118, "#ffe3a3", 7)

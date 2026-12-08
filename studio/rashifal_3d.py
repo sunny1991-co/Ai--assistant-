@@ -260,7 +260,7 @@ def _art_parts(path, c1, c2):
 # Each sign's own turning chakra behind its artwork (owner: "background different, ghumta hua sa lage"):
 # its colour, the number of light rays and petals, and the turning direction all differ from sign to sign.
 CHAKRA = 1700
-CHAKRA_AT = (540, 680)
+CHAKRA_AT = (540, 900)       # owner: the turning chakra reaches low, the text sits over it
 CHAKRA_SPEED = 6.0          # degrees per second
 
 def chakra(index, color):
@@ -584,7 +584,7 @@ def birthday_segment(overlay, audio, seconds, dst, t0=0.0):
     return _encode(frames, seconds, audio, dst, make)
 
 # ---------- hook and close (owner: "motion wala bnao, bhagwan ki photo kam karo"): the turning zodiac wheel ----------
-WHEEL_AT, WHEEL_R = (540, 760), 380
+WHEEL_AT, WHEEL_R = (540, 890), 500     # owner: big, reaching low; the text sits over it
 SYMBOL_FONT = "/usr/share/fonts/truetype/noto/NotoSansSymbols-Bold.ttf"
 SIGN_SYMBOLS = "♈♉♊♋♌♍♎♏♐♑♒♓"
 _WHEEL = {}
@@ -605,30 +605,30 @@ def _wheel_layers():
     d = ImageDraw.Draw(ring)
     c = size * s / 2
     gold, soft = (255, 205, 110, 255), (255, 205, 110, 120)
-    for rad, width, col in ((R, 8, gold), (R - 92, 5, gold), (R - 18, 2, soft), (R - 74, 2, soft)):
+    for rad, width, col in ((R, 9, gold), (R - 120, 6, gold), (R - 24, 2, soft), (R - 96, 2, soft)):
         d.ellipse((c - rad * s, c - rad * s, c + rad * s, c + rad * s), outline=col, width=width * s)
-    font = ImageFont.truetype(SYMBOL_FONT, 54 * s)
+    font = ImageFont.truetype(SYMBOL_FONT, 72 * s)
     for i, sym in enumerate(SIGN_SYMBOLS):
         a = math.radians(i * 30 - 90)
         b = math.radians(i * 30 - 75)                         # dividers between the signs
-        d.line((c + (R - 92) * s * math.cos(b), c + (R - 92) * s * math.sin(b), c + R * s * math.cos(b), c + R * s * math.sin(b)),
+        d.line((c + (R - 120) * s * math.cos(b), c + (R - 120) * s * math.sin(b), c + R * s * math.cos(b), c + R * s * math.sin(b)),
                fill=soft, width=3 * s)
-        x, y = c + (R - 46) * s * math.cos(a), c + (R - 46) * s * math.sin(a)
+        x, y = c + (R - 60) * s * math.cos(a), c + (R - 60) * s * math.sin(a)
         d.text((x, y), sym, font=font, fill=(255, 226, 150, 255), anchor="mm", stroke_width=2 * s, stroke_fill=(90, 30, 0, 255))
     _WHEEL["ring"] = ring.resize((size, size), Image.LANCZOS)
     ticks = Image.new("RGBA", (size * s, size * s))
     d = ImageDraw.Draw(ticks)
     for i in range(72):
         a = math.radians(i * 5)
-        r0 = (R - 128 if i % 6 == 0 else R - 114) * s
-        d.line((c + r0 * math.cos(a), c + r0 * math.sin(a), c + (R - 104) * s * math.cos(a), c + (R - 104) * s * math.sin(a)),
+        r0 = (R - 172 if i % 6 == 0 else R - 154) * s
+        d.line((c + r0 * math.cos(a), c + r0 * math.sin(a), c + (R - 140) * s * math.cos(a), c + (R - 140) * s * math.sin(a)),
                fill=(255, 215, 140, 200 if i % 6 == 0 else 110), width=3 * s)
     _WHEEL["ticks"] = ticks.resize((size, size), Image.LANCZOS)
     glow = Image.new("RGBA", (size, size))
     ImageDraw.Draw(glow).ellipse((size / 2 - R - 10, size / 2 - R - 10, size / 2 + R + 10, size / 2 + R + 10), outline=(255, 170, 70, 150), width=40)
     _WHEEL["ring_glow"] = glow.filter(ImageFilter.GaussianBlur(30))
-    _WHEEL["sun"] = Planet("सूर्य", radius=130, seed=3)
-    hr = 300
+    _WHEEL["sun"] = Planet("सूर्य", radius=170, seed=3)
+    hr = 390
     halo = Image.new("RGBA", (2 * hr, 2 * hr))
     ImageDraw.Draw(halo).ellipse((hr * .25, hr * .25, hr * 1.75, hr * 1.75), fill=(255, 170, 60, 150))
     _WHEEL["halo"] = halo.filter(ImageFilter.GaussianBlur(70))
@@ -641,7 +641,7 @@ def _orbit(t, rx, ry, speed, phase):
 def _orbiters(grahas):
     """The moon and today's grahas with it, small and turning, each on its own orbit round the sun."""
     names = ["चंद्र"] + [g for g in grahas if g in LOOK and g not in ("चंद्र", "सूर्य")]
-    return [(Planet(g, radius=30 if g == "चंद्र" else 24, seed=11 + i), 205 + 30 * i, 58 + 10 * i, .11 - .02 * i, i / 3)
+    return [(Planet(g, radius=38 if g == "चंद्र" else 30, seed=11 + i), 265 + 36 * i, 72 + 12 * i, .11 - .02 * i, i / 3)
             for i, g in enumerate(names[:3])]
 
 def wheel_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
