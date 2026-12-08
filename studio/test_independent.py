@@ -150,7 +150,7 @@ class StudioTests(unittest.TestCase):
         # a colour outside the list is fixed the same way, the rest of that sign kept
         reply = json.loads(self.daily_reply())
         reply["rashi"]["वृश्चिक"]["rang"] = "मैजेंटा"
-        fix = json.dumps({"rashi": {"वृश्चिक": {"rang": "भूरा"}}}, ensure_ascii=False)
+        fix = json.dumps({"वृश्चिक": {"rang": "भूरा"}}, ensure_ascii=False)     # Llama often drops the outer key
         with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
                 patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
             edition = rashifal.plan("2026-12-06")

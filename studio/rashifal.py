@@ -124,6 +124,8 @@ def _json_rashi(text):
                 continue
             if isinstance(obj, dict) and "rashi" in obj:
                 return obj
+            if isinstance(obj, dict) and obj and set(obj) <= set(SIGNS):     # a repair reply without the outer "rashi"
+                return {"rashi": obj}
     raise ValueError("AI reply had no rashi JSON")
 
 def _words(x):
@@ -291,7 +293,8 @@ def _repair(data, tries=2):
                + "\n".join(f"- {k} (समस्या: {why}): " + json.dumps(data["rashi"].get(k), ensure_ascii=False) for k, why in bad.items()))
         try:
             fixed = _ask(ask).get("rashi") or {}
-        except ValueError:
+        except (ValueError, RuntimeError) as exc:      # a failed repair leaves the sign for the full retry
+            print(f"Repair failed ({str(exc)[:120]})", flush=True)
             continue
         for k, v in fixed.items():
             if k in bad and isinstance(v, dict):
