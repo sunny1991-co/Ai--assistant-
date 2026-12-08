@@ -152,14 +152,22 @@ def _join(names):
 HEAD_FALLBACK = ("किस राशि को सफलता का सबसे बड़ा योग?", "धन लाभ का योग किन राशियों में?", "किस राशि की किस्मत चमक सकती है?",
                  "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?",
                  "क्या आपकी राशि आज की ख़ास लिस्ट में है?", "आपकी राशि के लिए आज का छुपा संकेत क्या है?")
-# Owner's weekday lines (सोमवार's is ours, in the same style): (on screen, what the voice asks)
-HEAD_VAAR = {"सोमवार": ("मन की शांति और नई शुरुआत — क्या कहती है आपकी राशि?", "क्या कहती है आपकी राशि?"),
-             "मंगलवार": ("मेहनत और सफलता की राह में आज क्या ख़ास है?", "मेहनत और सफलता की राह में आज क्या ख़ास है?"),
-             "बुधवार": ("धन, प्रेम और नौकरी — क्या कहती है आपकी राशि?", "धन, प्रेम और नौकरी में क्या कहती है आपकी राशि?"),
-             "गुरुवार": ("आज के ग्रह किस ओर संकेत कर रहे हैं?", "आज के ग्रह किस ओर संकेत कर रहे हैं?"),
-             "शुक्रवार": ("प्रेम, परिवार और समृद्धि में कैसा रहेगा आज?", "प्रेम, परिवार और समृद्धि में कैसा रहेगा आज?"),
-             "शनिवार": ("संघर्ष और सफलता के बीच आज किस बात का ध्यान रखें?", "संघर्ष और सफलता के बीच आज किस बात का ध्यान रखें?"),
-             "रविवार": ("नई उम्मीदों के साथ जानिए अपना आज का राशिफल।", "किसके लिए आज नई उम्मीदें?")}
+# Weekday questions (owner's lines first, then ours in the same style), two per day, taking turns week by week. On
+# screen they always come with the day's nakshatra, so the same weekday never repeats (owner: "nakshatra se badle").
+HEAD_VAAR = {"सोमवार": ("मन की शांति और नई शुरुआत में क्या कहती है आपकी राशि?", "शिव जी के दिन किस राशि के लिए शुभ संकेत?"),
+             "मंगलवार": ("मेहनत और सफलता की राह में आज क्या ख़ास है?", "हनुमान जी के दिन किसके लिए हिम्मत और जीत के संकेत?"),
+             "बुधवार": ("धन, प्रेम और नौकरी में क्या कहती है आपकी राशि?", "गणेश जी के दिन किसके रुके काम बन सकते हैं?"),
+             "गुरुवार": ("आज के ग्रह किस ओर संकेत कर रहे हैं?", "गुरुवार को किसके भाग्य में तरक्की के योग?"),
+             "शुक्रवार": ("प्रेम, परिवार और समृद्धि में कैसा रहेगा आज?", "लक्ष्मी जी के दिन धन लाभ का योग किस राशि में?"),
+             "शनिवार": ("संघर्ष और सफलता के बीच आज किस बात का ध्यान रखें?", "शनि देव के दिन किसे मिल सकती है राहत?"),
+             "रविवार": ("नई उम्मीदों के साथ किसका दिन होगा ख़ास?", "सूर्य देव के दिन किसका मान-सम्मान बढ़ सकता है?")}
+
+def vaar_line(p):
+    """(on screen, spoken): the day's nakshatra with this week's weekday question."""
+    week = date.fromisoformat(p["date"]).toordinal() // 7
+    q = HEAD_VAAR[p["vaar"]][week % 2]
+    return f"{p['nakshatra']} नक्षत्र का {p['vaar']} — {q}", q
+
 HEAD_ASK = ("किस राशि को लाभ?", "किसकी किस्मत चमक सकती है?", "किस राशि को सफलता का योग?", "धन लाभ का योग किस राशि में?")
 
 def _head_events(p):
@@ -192,7 +200,7 @@ def _head_options(p):
         ask = HEAD_ASK[(n + k) % len(HEAD_ASK)]
         out.append((f"{event} — {ask}", ask))
     plain = [(HEAD_FALLBACK[(n + k) % len(HEAD_FALLBACK)],) * 2 for k in range(len(HEAD_FALLBACK))]
-    vaar = [HEAD_VAAR[p["vaar"]]]
+    vaar = [vaar_line(p)]
     best = close_line(p)[1]                  # curiosity (owner: "jigyasa badhe"), true: the close names these signs
     if 1 <= len(best) <= 4:
         out.insert(1 if p["parv"] else 0, (f"आज सिर्फ़ {len(best)} राशियों पर चंद्रमा मेहरबान — क्या आपकी राशि इनमें है?"
@@ -832,10 +840,11 @@ def _cover_band(path, label, vaar, lines, top=1250):
 def _head_rows(d, question, size, width, low):
     """The headline in at most two rows: the sky event on one, the question on the other (split at "—")."""
     if " — " in question:
-        parts = question.split(" — ", 1)
-        while size > low and any(d.textlength(x, font=_font(size)) > width for x in parts):
+        head, ask = question.split(" — ", 1)
+        size = max(low + 8, size - 8) if len(question) > 60 else size     # long lines: a little smaller, then wrap
+        while size > low and d.textlength(head, font=_font(size)) > width:
             size -= 4
-        return parts, size
+        return [head] + _wrap(d, ask, size, width), size
     return _fit(d, question, size, width, 2, low)
 
 def wheel_parts(scene, label, vaar):

@@ -44,7 +44,9 @@ class StudioTests(unittest.TestCase):
         for p, (line1, question, ask) in zip(days, heads):
             self.assertFalse(rashifal.missing_glyphs(line1 + question))
             self.assertFalse([w for w in rashifal.FORBIDDEN if w in question], question)    # a question, never a promise
-            self.assertTrue(ask.endswith("?") and (question.endswith(ask) or (question, ask) == rashifal.HEAD_VAAR[p["vaar"]]))
+            self.assertTrue(ask.endswith("?") and question.endswith(ask))
+            if question.endswith(rashifal.HEAD_VAAR[p["vaar"]]):          # a weekday line always carries the nakshatra
+                self.assertTrue(question.startswith(f"{p['nakshatra']} नक्षत्र का {p['vaar']}"))
             self.assertEqual(line1, f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}, {p['vaar']}")
             if " एक साथ " in question:                     # the yoga it names is really in the sky that day
                 names, sign = question.split(" एक साथ ")[0], question.split(" एक साथ ")[1].split(" में")[0]
@@ -62,7 +64,10 @@ class StudioTests(unittest.TestCase):
         for a, b in zip(heads, heads[1:]):
             self.assertNotEqual(a[1], b[1])                   # changes every day
         self.assertGreaterEqual(len({h[1] for h in heads}), 12)
-        self.assertTrue(any(h[1] in [q for q, _ in rashifal.HEAD_VAAR.values()] for h in heads))   # the weekday lines appear too
+        self.assertTrue(any(" नक्षत्र का " in h[1] for h in heads))                      # the weekday lines appear too
+        lines = [rashifal.vaar_line(p)[0] for p in days]
+        for a, b in zip(lines, lines[7:]):
+            self.assertNotEqual(a, b)                          # the same weekday a week later says something else
         self.assertEqual(heads[4][:2], ("आज चतुर्थी", "किस राशि पर ख़ास कृपा?"))   # 13 Dec: a parv leads
 
     def test_hook_sky_and_close_from_the_panchang(self):
