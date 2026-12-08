@@ -597,7 +597,8 @@ def _wheel_layers():
     yy, xx = np.mgrid[0:H, 0:W]
     r = np.sqrt(((xx - WHEEL_AT[0]) / 1000) ** 2 + ((yy - WHEEL_AT[1]) / 1250) ** 2).clip(0, 1)[..., None]
     k = (1 - r) ** 1.6
-    bg = _rgb("#3a1a6e") * k + _rgb("#05061c") * (1 - k)
+    bg = _rgb("#5a2296") * k + _rgb("#0a0624") * (1 - k)          # brighter violet at the centre (owner: "aakarshit")
+    bg = bg + _rgb("#ff8a2a") * (np.clip(1 - r * 2.2, 0, 1) ** 2) * .35   # warm saffron glow round the sun
     _WHEEL["bg"] = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
     s, R = 2, WHEEL_R
     size = 2 * (R + 30)
@@ -605,6 +606,15 @@ def _wheel_layers():
     d = ImageDraw.Draw(ring)
     c = size * s / 2
     gold, soft = (255, 205, 110, 255), (255, 205, 110, 120)
+    import rashifal
+    band = Image.new("RGBA", (size * s, size * s))
+    bd = ImageDraw.Draw(band)
+    for i, sign in enumerate(rashifal.SIGNS):                 # each rashi's own colour in its slice of the ring
+        col = tuple(int(v) for v in _rgb(rashifal.COLORS[sign][1])) + (190,)
+        bd.pieslice((c - R * s, c - R * s, c + R * s, c + R * s), i * 30 - 105, i * 30 - 75, fill=col)
+    bd.ellipse((c - (R - 120) * s, c - (R - 120) * s, c + (R - 120) * s, c + (R - 120) * s), fill=(0, 0, 0, 0))
+    ring.alpha_composite(band)
+    d = ImageDraw.Draw(ring)
     for rad, width, col in ((R, 9, gold), (R - 120, 6, gold), (R - 24, 2, soft), (R - 96, 2, soft)):
         d.ellipse((c - rad * s, c - rad * s, c + rad * s, c + rad * s), outline=col, width=width * s)
     font = ImageFont.truetype(SYMBOL_FONT, 72 * s)
@@ -632,6 +642,12 @@ def _wheel_layers():
     halo = Image.new("RGBA", (2 * hr, 2 * hr))
     ImageDraw.Draw(halo).ellipse((hr * .25, hr * .25, hr * 1.75, hr * 1.75), fill=(255, 170, 60, 150))
     _WHEEL["halo"] = halo.filter(ImageFilter.GaussianBlur(70))
+    n = 1900                                                  # soft gold sunburst behind the wheel, turning slowly
+    rays = Image.new("RGBA", (n // 2, n // 2))
+    rd = ImageDraw.Draw(rays)
+    for i in range(24):
+        rd.pieslice((0, 0, n // 2, n // 2), i * 15, i * 15 + 6, fill=(255, 196, 110, 46))
+    _WHEEL["rays"] = rays.filter(ImageFilter.GaussianBlur(6)).resize((n // 3, n // 3), Image.LANCZOS)   # turned small, then enlarged
     return _WHEEL
 
 def _orbit(t, rx, ry, speed, phase):
@@ -653,6 +669,8 @@ def wheel_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
     im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
     im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
     turn = 1 if index == 0 else -1
+    rays = w["rays"].rotate(turn * 3 * t, resample=Image.BILINEAR).resize((1900, 1900), Image.BILINEAR)
+    im.alpha_composite(rays, (WHEEL_AT[0] - rays.width // 2, WHEEL_AT[1] - rays.height // 2))
     ring = w["ring"]
     at = (WHEEL_AT[0] - ring.width // 2, WHEEL_AT[1] - ring.height // 2)
     pulse = .75 + .25 * math.sin(g * 1.7)

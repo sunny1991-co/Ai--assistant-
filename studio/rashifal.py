@@ -170,6 +170,16 @@ def close_line(p):
         lead = f"तो आज चंद्रमा मेहरबान है — {_join(best)} पर!"
     return f"{lead} {CLOSE_TAIL}", best
 
+# Spoken spellings only (the screen keeps the normal word): the Microsoft voice reads these with an extra vowel
+# ("मे-ह-नत") and sounds machine-like; the half letter gives the natural "मेह्नत" (owner: "human ki tarah").
+SAY = {"मेहनत": "मेह्नत", "मेहरबान": "मेह्रबान", "सेहत": "सेह्त", "रहमत": "रेह्मत", "बहस": "बेहस", "पहल": "पेहल",
+       "कहकर": "कहके", "होकर": "होके"}
+
+def say(text):
+    for word, spoken in SAY.items():
+        text = re.sub(rf"(?<![\u0900-\u097F]){word}(?![\u0900-\u097F])", spoken, text)
+    return text
+
 def _hindi(value, low, high):
     return (isinstance(value, str) and low <= len(value.split()) <= high and any("ऀ" <= ch <= "ॿ" for ch in value)
             and not re.search(r"[A-Za-z0-9]", value) and not any(w in value for w in FORBIDDEN))
@@ -492,7 +502,9 @@ def _plan(p, d, theme, prompt, ranges, previous):
                                 + ([f"{other} — भाग {2 if n == 1 else 1} में"] if many else []) + ["अपनी राशि कमेंट करें", p["jaykara"] + "!"],
                            text=f"{lead} {other}, भाग {NUMBER[1 if n == 1 else 0]} में। {tail}" if many else close, slot=FLOOR["end"]))
         for i, x in enumerate(scenes):
-            x.update(image=f"@{key}-{i}", mood="normal")
+            x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]))
+            if x.get("short_text"):
+                x["short_text"] = say(x["short_text"])
         title = (f"आज का राशिफल {p['label']} भाग {n} ({span}) | {p['nakshatra']} नक्षत्र" if many else
                  f"आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र, {p['moon_sign']} में चंद्रमा | 12 राशियाँ")
         desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']} ({s['balance']}): {s['sky']}। ख़ास: {s['khas']}। "
@@ -876,12 +888,13 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
     d = ImageDraw.Draw(im, "RGBA")
     d.rounded_rectangle((250, 60, 830, 170), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
     _text(d, (540, 115), badge, 64 if len(badge) < 16 else 52, "#ffe9a8", 3)
-    _text(d, (540, 250), "ॐ", 70, "#ffcf6e", 3)
+    _text(d, (540, 222), "ॐ", 56, "#ffcf6e", 3)
+    _text(d, (540, 318), "आज किसका दिन ख़ास?", 84, "#fff27a", 8)        # the hook question, big and bright
     shade = Image.new("RGBA", im.size)
     ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 120))
     im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
     d = ImageDraw.Draw(im, "RGBA")
-    _text(d, (540, 1320), "आज का राशिफल", 118, "#ffe3a3", 7)
+    _text(d, (540, 1320), "आज का राशिफल", 124, "#ffe08a", 9)
     d.rounded_rectangle((130, 1430, 950, 1550), 36, fill=(110, 14, 20, 235), outline=(255, 205, 110, 255), width=5)
     _text(d, (540, 1490), f"{label} — {vaar}", 54, "#ffe3a3", 2)
     im = im.convert("RGB")

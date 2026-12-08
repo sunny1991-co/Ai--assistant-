@@ -206,8 +206,10 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(signs[0]["text"], "मेष वालों, चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, बस अचानक फ़ैसलों से बचना। "
                                            "उपाय है हनुमान जी को गुड़-चना।")
         self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन वालों, चंद्र और बुध छठे भाव में")
-        self.assertIn("सहकर्मियों से बहस से बचना", signs[2]["text"])
-        self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेहरबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
+        self.assertIn("सहकर्मियों से बेहस से बचना", signs[2]["text"])        # spoken spelling (natural "बेहस")
+        self.assertEqual(signs[2]["bache"], "सहकर्मियों से बहस")                # the screen keeps the normal word
+        self.assertEqual(rashifal.say("मेहनत, मेहरबान, सेहत, बहसबाज़"), "मेह्नत, मेह्रबान, सेह्त, बहसबाज़")
+        self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेह्रबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames
