@@ -263,6 +263,11 @@ def _sign_problem(v):
     vani = str(v.get("vani", ""))
     sentences = [x for x in re.split(r"[।!?]", vani) if x.strip()]
     if not _hindi(v.get("vani"), 10, 14) or not 1 <= len(sentences) <= 3:
+        banned = [w for w in FORBIDDEN if w in vani]
+        if banned:
+            return f"vani में मना शब्द है ({', '.join(banned)}); इसे हटाकर लिखिए"
+        if re.search(r"[A-Za-z0-9]", vani):
+            return "vani में अंग्रेज़ी अक्षर या अंक है; केवल हिंदी शब्द"
         return f"vani में {len(vani.split())} शब्द और {len(sentences)} वाक्य हैं; चाहिए 11–13 शब्द, एक या दो वाक्य"
     if not _hindi(v.get("line"), 3, 8):
         return "line 4–7 हिंदी शब्दों की हो"
@@ -275,8 +280,20 @@ def _sign_problem(v):
     return None
 
 def _bad_signs(data):
+    """Each sign's own problem, plus the day-level rules _check applies: soft language in at least 9 readings and
+    the 'से बचें' pattern in at most 5 — the signs that tip a day over are sent back too."""
     values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
-    return {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
+    bad = {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
+    ok = [s for s in SIGNS if s not in bad]
+    vani = {s: str(values[s].get("vani", "")) for s in ok}
+    hard = [s for s in ok if not any(m in vani[s] for m in SOFT)]
+    soft_total = sum(1 for s in SIGNS if isinstance(values.get(s), dict) and any(m in str(values[s].get("vani", "")) for m in SOFT))
+    for s in hard[:max(0, 9 - soft_total)]:
+        bad[s] = "पक्के वादे जैसी भाषा; 'सकता है', 'संभव है' या 'योग' जैसे संभावना के शब्द लिखिए"
+    avoid = [s for s in ok if s not in bad and "से बचें" in vani[s]]
+    for s in avoid[5:]:
+        bad[s] = "'से बचें' वाला ढाँचा बहुत बार आया; यह वाक्य अलग ढंग से लिखिए, 'से बचें' के बिना"
+    return bad
 
 def _repair(data, tries=3):
     """Ask the writer to rewrite only the signs that break a rule, and merge them in."""
@@ -302,7 +319,9 @@ def _repair(data, tries=3):
                 old = data["rashi"].get(k) if isinstance(data["rashi"].get(k), dict) else {}
                 new = {**old, **{f: v[f] for f in ("line", "topic", "ank", "upay", "rang", "bhav") if f in v}}
                 options = v.get("vani") if isinstance(v.get("vani"), list) else [v.get("vani")]
-                for option in [o for o in options if isinstance(o, str)] + [old.get("vani")]:   # first option within the rules
+                options = [o for o in options if isinstance(o, str)]
+                options.sort(key=lambda o: not any(m in o for m in SOFT))          # soft wording first
+                for option in options + [old.get("vani")]:   # first option within the rules
                     if not _sign_problem({**new, "vani": option}) or option == old.get("vani"):
                         new["vani"] = option
                         break
