@@ -196,6 +196,19 @@ class StudioTests(unittest.TestCase):
             rashifal._check(copied, against)
         self.assertEqual(rashifal._against("2026-12-09", {}), {})            # on its own day it is the script itself
 
+    def test_example_day_uses_the_hand_written_script(self):
+        # owner: "Meri likhi script se" — 9 Dec is made from the hand-written script, zero AI calls
+        import rashifal
+        ex = rashifal.example()
+        with patch.object(rashifal, "_ask", side_effect=AssertionError("no AI call")), \
+             patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")):
+            out = rashifal.plan(ex["date"])
+        self.assertEqual(out["writer"], "hand-written")
+        for sign in rashifal.SIGNS:
+            self.assertEqual(out["readings"][sign], ex["rashi"][sign]["vani"])
+        self.assertEqual(out["short"][0]["text"], ex["hook"])
+        self.assertEqual(out["short"][-1]["text"], ex["close"])
+
     def test_sign_slots_follow_the_voice(self):
         # each sign gets its voice's time (7–10.5 s); the twelve always make exactly 102 s in whole frames
         import rashifal

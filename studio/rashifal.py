@@ -445,12 +445,20 @@ def _repair(data, against=None, tries=1):
     return data
 
 def _plan(p, d, theme, prompt, ranges, previous):
-    try:
-        data = _ask(prompt)
-    except ValueError:           # a reply without JSON: ask once more, it is the only way forward
-        data = _ask(prompt + "\nकेवल JSON लौटाइए, कोई और पाठ नहीं।")
     against = _against(p["date"], previous)
-    values, hook, close, birthday = _check(_local_fix(_repair(_local_fix(data), against)), against)   # at most one repair call
+    own = example()
+    if own and own.get("date") == p["date"]:   # the hand-written script for this day: no AI call at all
+        print("Rashifal script: hand-written example (no AI call)", flush=True)
+        import copy
+        source = "hand-written"
+        values, hook, close, birthday = _check(_local_fix(copy.deepcopy(own)), against)
+    else:
+        try:
+            data = _ask(prompt)
+        except ValueError:           # a reply without JSON: ask once more, it is the only way forward
+            data = _ask(prompt + "\nकेवल JSON लौटाइए, कोई और पाठ नहीं।")
+        source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
+        values, hook, close, birthday = _check(_local_fix(_repair(_local_fix(data), against)), against)   # at most one repair call
     style, fallback, card = opening(p)
     if hook:
         card = (hook, card[1])
@@ -473,7 +481,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
     for i, x in enumerate(scenes):
         x.update(image=f"@short-{i}", mood="normal")
     title = f"आज का राशिफल {p['label']} | " + (hook or "सभी 12 राशियाँ").rstrip("?।") + " | 12 राशियाँ"
-    out = dict(title=title[:95], short_title=title[:95], continuity=p["label"], sources=[], long=[], short=scenes,
+    out = dict(title=title[:95], short_title=title[:95], continuity=p["label"], writer=source, sources=[], long=[], short=scenes,
                disclosure="परंपरा और पंचांग पर आधारित, मनोरंजन हेतु; सटीक फल जन्म-कुंडली से देखा जाता है।",
                panchang={k: p[k] for k in ("date", "label", "vaar", "paksha", "tithi", "parv", "nakshatra", "moon_sign", "with_moon")},
                parts=[dict(file="short.mp4", key="short", title=title[:95], signs=SIGNS)], readings={**{x: values[x]["vani"] for x in SIGNS}, BIRTHDAY: birthday})
