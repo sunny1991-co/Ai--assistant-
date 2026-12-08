@@ -461,8 +461,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
         sky = graha_line(sign, h, p["with_moon"])
         items, label = strip(h, p["moon_sign"])
         khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
-        # owner: casual, like talking to a friend — "मेष वालों! … उपाय? …"
-        parts = [f"{sign} वालों! {sky_short(sign, h)}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय? {upay[sign]}।"]
+        # owner: casual, like talking to a friend — "मेष वालों, … से बचना। उपाय? …" (a comma, not "!", keeps it in 175 s)
+        parts = [f"{sign} वालों, {sky_short(sign, h)}।", f"{khas},", f"{bache_spoken(bache)}।", f"उपाय? {upay[sign]}।"]
         signs[sign] = dict(kind="sign", sign=sign, sky=sky, strip=items, balance=label, khas=khas, bache=bache, upay=upay[sign],
                            bhav=tone(label), nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], spoken=parts, text=" ".join(parts), slot=FLOOR["sign"])
