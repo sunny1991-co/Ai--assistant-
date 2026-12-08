@@ -55,7 +55,7 @@ class StudioTests(unittest.TestCase):
                                   "सिंह": "मिला-जुला", "कन्या": "शुभ", "तुला": "मिला-जुला", "वृश्चिक": "मन संभालें, कर्म मज़बूत",
                                   "धनु": "सावधानी + साथ", "मकर": "शुभ", "कुंभ": "शुभ", "मीन": "धैर्य रखें"})
         self.assertEqual(rashifal.strip(h["वृश्चिक"], p["moon_sign"])[0][0], ("चंद्र: 1ला भाव (नीच)", True))
-        self.assertEqual(rashifal.close_line(p), ("आज चंद्रमा का सबसे ज़्यादा साथ — कन्या, मकर और कुंभ को। " + rashifal.CLOSE_TAIL,
+        self.assertEqual(rashifal.close_line(p), ("आज चंद्रमा मेहरबान — कन्या, मकर और कुंभ पर। " + rashifal.CLOSE_TAIL,
                                                   ["कन्या", "मकर", "कुंभ"]))
         # upay: twelve different on a day, and a sign never gets the same one within 7 days
         from datetime import date, timedelta
@@ -207,7 +207,7 @@ class StudioTests(unittest.TestCase):
                                            "उपाय, हनुमान जी को गुड़-चना।")
         self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन: चंद्र और बुध छठे भाव में")
         self.assertIn("सहकर्मियों से बहस से बचें", signs[2]["text"])
-        self.assertEqual(out["short"][-1]["text"], "आज चंद्रमा का सबसे ज़्यादा साथ — कन्या, मकर और कुंभ को। " + rashifal.CLOSE_TAIL)
+        self.assertEqual(out["short"][-1]["text"], "आज चंद्रमा मेहरबान — कन्या, मकर और कुंभ पर। " + rashifal.CLOSE_TAIL)
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most 150 s in whole frames
@@ -216,17 +216,17 @@ class StudioTests(unittest.TestCase):
         for seconds in ([6.5] + [10.0] * 12 + [4.0, 7.0], [2.0] + [5.0] * 12 + [3.0, 4.0], [6.0] + [11.0] * 12 + [4.0, 7.0]):
             lines = [dict(kind=k) for k in kinds]
             slots = rashifal.fit_slots(lines, seconds)
-            self.assertLessEqual(round(sum(slots) * 30), 4500)
+            self.assertLessEqual(round(sum(slots) * 30), 175 * 30)
             for l, v, s in zip(lines, seconds, slots):
                 self.assertEqual(round(s * 30), s * 30)
                 self.assertGreaterEqual(s, rashifal.FLOOR[l["kind"]] - 1e-9)
-                if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) <= 150:
+                if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) <= 175:
                     self.assertGreaterEqual(s, v + rashifal.BREATH - .01)
-            if sum(seconds) > 150:
-                self.assertEqual(round(sum(slots) * 30), 4500)
+            if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) > 175:
+                self.assertEqual(round(sum(slots) * 30), 175 * 30)
                 self.assertTrue(all(11.0 / (s - .15) <= 1.08 for s in slots[1:13]))   # the speed-up stays within 8 %
-        with self.assertRaisesRegex(ValueError, "too long for 150s"):                  # far too long: stop, say which lines
-            rashifal.fit_slots([dict(kind=k) for k in kinds], [8.0] + [12.5] * 12 + [6.0, 9.0])
+        with self.assertRaisesRegex(ValueError, "too long for 175s"):                  # far too long: stop, say which lines
+            rashifal.fit_slots([dict(kind=k) for k in kinds], [8.0] + [14.5] * 12 + [6.0, 9.0])
 
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons

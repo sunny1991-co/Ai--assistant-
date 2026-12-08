@@ -498,7 +498,7 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
 def produce_daily(p, work, out, channel, topic):
-    """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most 150 s: the panchang
+    """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (175 s): the panchang
     hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
     sky, the turning graha; graha → ख़ास → बचें → उपाय revealed with the voice), the birthday special (part 2) and the
     close. Every part is as long as its voice; one voice for both Shorts."""
@@ -508,7 +508,8 @@ def produce_daily(p, work, out, channel, topic):
     for key in keys:
         rashifal.draw_cards(work, p, key)
     voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal",
-                                      budget=rashifal.MAX_SECONDS * len(keys) - rashifal.BREATH * len(every),
+                                      # rests shrink only as far as needed; up to 5 % more comes from fit_slot's gentle speed-up
+                                      budget=rashifal.MAX_SECONDS * 1.05 * len(keys) - rashifal.BREATH * len(every),
                                       slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
     provider = bhakti_voice.LAST_PROVIDER
     by_key, k = {}, 0
@@ -529,7 +530,7 @@ def produce_daily(p, work, out, channel, topic):
                 if bhakti_voice.LAST_PROVIDER != provider:
                     raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
         print(f"{key} voice seconds: " + ", ".join(f"{l.get('sign') or l['kind']} {sec:.1f}" for l, (_, sec) in zip(lines, vs)), flush=True)
-        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 150 s
+        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 175 s
         images = [media.image_file(str(work), line["image"]) for line in lines]
         clips, report, part_moves, t0, chimes = [], [], [], 0.0, []
         for i, ((audio, seconds), line) in enumerate(zip(vs, lines)):

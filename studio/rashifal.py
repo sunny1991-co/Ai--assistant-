@@ -52,10 +52,10 @@ FORBIDDEN = ("रत्न", "नग ", "पुखराज", "नीलम", "�
              "निवेश", "शेयर", "लॉटरी", "कर्ज़", "कर्ज", "मुकदमा", "पक्का", "गारंटी", "निश्चित")
 FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिलेगा", "निश्चय ही", "बीमार", "ऑपरेशन", "धन वर्षा", "करोड़", "लाखों", "दुर्भाग्य", "संकट")
 # Seconds: every part takes the time its voice needs (plus a breath), never less than its floor; the whole Short
-# stays at most 150 s (owner: "pura nahin a pa raha to 2.5 minute kar lo").
+# stays at most 175 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
 VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
-MAX_SECONDS = 150.0
+MAX_SECONDS = 175.0     # owner: "3 min tak chali jaye koi dikkat nahi" — kept under the 3-minute Shorts limit
 BREATH = 0.3
 SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
 TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)
@@ -66,7 +66,7 @@ BIRTHDAY_LINES = ("नया साल नई उम्मीदें लेक
                   "मन शांत रहे, जीवन मधुर बने।", "ईश्वर आपको सदा सुखी रखें।")
 BIRTHDAY_OPEN = "आज आपका जन्मदिन है?"
 BIRTHDAY_WISH = "जन्मदिन की हार्दिक शुभकामनाएँ।"
-CLOSE_TAIL = "अपनी राशि कमेंट में लिखिए, और भक्ति और भाग्य से जुड़े रहिए।"
+CLOSE_TAIL = "अपनी राशि कमेंट कीजिए, भक्ति और भाग्य से जुड़े रहिए।"
 
 FOOTER = ("सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है", "परंपरा पर आधारित, मनोरंजन हेतु — पंचांग: दिल्ली सूर्योदय, लाहिड़ी")
 
@@ -165,7 +165,7 @@ def close_line(p):
     if len(best) > 4:
         lead = f"आज {len(best)} राशियों पर चंद्रमा मेहरबान।"
     else:
-        lead = f"आज चंद्रमा का सबसे ज़्यादा साथ — {_join(best)} को।"
+        lead = f"आज चंद्रमा मेहरबान — {_join(best)} पर।"
     return f"{lead} {CLOSE_TAIL}", best
 
 def _hindi(value, low, high):
@@ -369,7 +369,7 @@ def _against(day, previous):
 
 def fit_slots(lines, seconds, fps=30):
     """Each part gets the time its voice needs plus a breath (never under its floor), in whole frames. If the whole
-    would pass 150 s, only the signs are shortened in proportion (the voice speeds up at most 8 %).
+    would pass MAX_SECONDS, only the signs are shortened in proportion (the voice speeds up at most 8 %).
     Changes line["slot"] in place and returns the slots."""
     need = [max(FLOOR[l["kind"]], s + BREATH) for l, s in zip(lines, seconds)]
     signs = [i for i, l in enumerate(lines) if l["kind"] == "sign"]
@@ -381,7 +381,7 @@ def fit_slots(lines, seconds, fps=30):
             need[i] *= room / total
     frames = [math.ceil(n * fps - 1e-6) for n in need]   # never shorter than the voice needs
     if sum(need) > MAX_SECONDS - 1e-6:
-        frames[signs[-1]] += round(MAX_SECONDS * fps) - sum(frames)     # exactly 150 s in whole frames
+        frames[signs[-1]] += round(MAX_SECONDS * fps) - sum(frames)     # exactly MAX_SECONDS in whole frames
     for l, f in zip(lines, frames):
         l["slot"] = f / fps
     over = [(i, s) for i, (l, s) in enumerate(zip(lines, seconds)) if s / (l["slot"] - 0.15) > 1.08]
