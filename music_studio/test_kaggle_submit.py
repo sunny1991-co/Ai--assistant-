@@ -44,16 +44,22 @@ class KaggleSubmissionTests(unittest.TestCase):
                         self.assertIn(repr(topic), code)
                         self.assertIn(repr("45"), code)
                     if args[2] == "status":
-                        return subprocess.CompletedProcess(args, 0, stdout="Kernel status: COMPLETE")
+                        return subprocess.CompletedProcess(args, 0, stdout="test-user/sahayak-music-123 has status COMPLETE")
                     if args[2] == "output":
                         folder = Path("music_gpu_output/test")
                         folder.mkdir()
                         data = b"mock-only audio"
                         (folder/"song.mp3").write_bytes(data)
                         (folder/"report.json").write_text(json.dumps({"technical_passed":True,"sha256":hashlib.sha256(data).hexdigest()}))
+                    if args[2] == "push":
+                        return subprocess.CompletedProcess(args, 0, stdout="Pushed, see https://www.kaggle.com/code/test-user/sahayak-music-123")
                     return subprocess.CompletedProcess(args, 0)
-                with patch.dict(os.environ, {"KAGGLE_API_TOKEN":"fake-test-token","KAGGLE_USERNAME":"test-user","GITHUB_RUN_ID":"123"}, clear=True), patch.object(subprocess, "run", side_effect=fake_cli) as run:
+                printed = []
+                with patch.dict(os.environ, {"KAGGLE_API_TOKEN":"fake-test-token","KAGGLE_USERNAME":"test-user","GITHUB_RUN_ID":"123"}, clear=True), patch.object(subprocess, "run", side_effect=fake_cli) as run, \
+                        patch("builtins.print", side_effect=lambda *a, **k: printed.append(" ".join(map(str, a)))):
                     kaggle_submit.main()
+                    self.assertNotIn("test-user", "\n".join(printed))
+                    self.assertIn("MP3 downloaded and verified", "\n".join(printed))
                     self.assertEqual([c.args[0][2] for c in run.call_args_list], ["push","status","output"])
             finally:
                 os.chdir(original)

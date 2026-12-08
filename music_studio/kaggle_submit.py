@@ -10,6 +10,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def hide_user(text, user):
+    """The repository is public: never print the Kaggle username."""
+    return re.sub(re.escape(user), "<user>", text, flags=re.I) if user else text
+
+
 def print_startup_error(handle, user):
     """Fetch the notebook output and print only the redacted ACE error summary."""
     import sys
@@ -39,6 +44,8 @@ def main():
     job = os.environ.get("GITHUB_RUN_ID", "")
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", user) or not re.fullmatch(r"[0-9]+", job):
         raise SystemExit("Invalid Kaggle username or run ID")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("::add-mask::" + user)
     request = json.loads(Path("music_studio/gpu_request.json").read_text(encoding="utf8"))
     genre = request.get("genre")
     topic = request.get("topic")
@@ -66,14 +73,15 @@ def main():
         "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [], "competition_sources": [], "kernel_sources": []
     }), encoding="utf8")
-    subprocess.run(["kaggle","kernels","push","-p",str(folder),"--accelerator","NvidiaTeslaT4","--timeout","7200"],check=True)
-    print("Private Kaggle run submitted: https://www.kaggle.com/code/"+user+"/"+slug)
+    pushed = subprocess.run(["kaggle","kernels","push","-p",str(folder),"--accelerator","NvidiaTeslaT4","--timeout","7200"],check=True,capture_output=True,text=True)
+    print(hide_user((pushed.stdout or "").strip(), user))
+    print("Private Kaggle run submitted:", slug)
     handle = user + "/" + slug
     deadline = time.monotonic() + 8100
     while time.monotonic() < deadline:
         result = subprocess.run(["kaggle", "kernels", "status", handle], capture_output=True, text=True, check=True, timeout=90)
         status = result.stdout.strip().lower()
-        print("Kaggle status:", status, flush=True)
+        print("Kaggle status:", hide_user(status, user), flush=True)
         if re.search(r"\b(complete|completed)\b", status):
             break
         if re.search(r"\b(error|failed|cancelled|canceled)\b", status):

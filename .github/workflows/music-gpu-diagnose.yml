@@ -17,8 +17,9 @@ jobs:
       - name: Classify existing failed notebook logs without publishing private logs
         env:
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
-          KAGGLE_USERNAME: ${{ vars.MUSIC_KAGGLE_USERNAME }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || vars.MUSIC_KAGGLE_USERNAME }}
         run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           python - <<'PY'
           import os, subprocess
           handle=os.environ["KAGGLE_USERNAME"]+"/sahayak-music-48064064343"
