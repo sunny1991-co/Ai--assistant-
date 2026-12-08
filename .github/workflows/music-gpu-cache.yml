@@ -1,0 +1,27 @@
+name: Music model cache (CPU, no GPU quota)
+on:
+  push:
+    branches: [music/ace-composer-prototype]
+    paths: [music_studio/cache_request.json, .github/workflows/music-gpu-cache.yml]
+permissions:
+  contents: read
+concurrency:
+  group: music-cache
+  cancel-in-progress: false
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || vars.MUSIC_KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'kaggle>=1.8.0' six
+      - name: Build the private ACE-Step cache notebook on Kaggle CPU
+        run: python music_studio/kaggle_submit.py --cache

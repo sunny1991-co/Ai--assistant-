@@ -19,3 +19,9 @@ The six presets are initial heuristics, not validated music chart research. Lyri
 The Music GPU submission workflow intentionally stops if authorization is missing. Create an API token in your own Kaggle account at https://www.kaggle.com/settings/api. In the repository Actions settings, add secret `MUSIC_KAGGLE_TOKEN` (token only, never commit it or post it in chat) and variable `MUSIC_KAGGLE_USERNAME` (your Kaggle username). Only authorize workflows you trust. Then a fresh explicit change to `music_studio/gpu_request.json` on the music prototype branch starts one private notebook. Kaggle GPU quotas and availability still apply; no paid compute is provisioned.
 
 The workflow polls and retrieves the private output and checks the audio hash against its technical report. The repository is public, so do not upload the unpublished MP3 as a public Actions artifact. The actual MP3 remains available in the authorized user's private Kaggle notebook output. No song is publish-ready until lyric and listening review passes. The workflow and GPU path have not yet completed a real generation.
+
+## Faster runs: saved model cache
+- Change `request_id` in `music_studio/cache_request.json` to build the cache. This runs a private, CPU-only Kaggle notebook, so it uses no GPU quota.
+- The notebook installs ACE-Step at a pinned commit (`ACE_COMMIT` in `kaggle_submit.py`) and downloads the models, then saves everything as one notebook output, `sahayak_cache.tar[.zst]`.
+- Song runs attach that output automatically when it exists, and skip the install and download steps.
+- Rebuild the cache after changing `ACE_COMMIT`.
