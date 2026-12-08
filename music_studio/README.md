@@ -25,3 +25,10 @@ The workflow polls and retrieves the private output and checks the audio hash ag
 - The notebook installs ACE-Step at a pinned commit (`ACE_COMMIT` in `kaggle_submit.py`) and downloads the models, then saves everything as one notebook output, `sahayak_cache.tar[.zst]`.
 - Song runs attach that output automatically when it exists, and skip the install and download steps.
 - Rebuild the cache after changing `ACE_COMMIT`.
+
+## Fast mode: reviewed lyrics, no LLM
+- In `gpu_request.json`, give each song a `lyrics_file` (a reviewed `music_studio/*.txt`). Up to 4 songs per run share one setup:
+  `{"songs": [{"genre": "bhakti", "topic": "...", "duration": 60, "lyrics_file": "music_studio/hanuman_reviewed_lyrics.txt"}]}`
+- When every song has lyrics, the server starts without the LLM (`ACESTEP_INIT_LLM=false`), and the request sets `thinking` to false. ACE-Step decides CPU offload from the GPU's memory.
+- Songs without lyrics use the slower automatic mode, which needs the LLM.
+- Verified MP3s are kept as the `songs` workflow artifact for 7 days.

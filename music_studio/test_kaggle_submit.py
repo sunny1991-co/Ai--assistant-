@@ -46,7 +46,9 @@ class KaggleSubmissionTests(unittest.TestCase):
                         self.assertIn("def ace_summary", startup)
                         code = "".join(nb["cells"][-1]["source"])
                         self.assertIn(repr(topic), code)
-                        self.assertIn(repr("45"), code)
+                        self.assertIn("'duration': 45", code)
+                        self.assertIn("'lyrics_file': None", code)
+                        self.assertIn("NEED_LLM=True", startup)
                     if args[2] == "status":
                         return subprocess.CompletedProcess(args, 0, stdout="test-user/sahayak-music-123 has status COMPLETE")
                     if args[2] == "output":
@@ -126,6 +128,48 @@ class KaggleSubmissionTests(unittest.TestCase):
                 self.assertNotIn("test-user", "\n".join(printed))
             finally:
                 os.chdir(original)
+
+    def test_fast_batch_without_llm(self):
+        original = Path.cwd()
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                os.chdir(d)
+                Path("music_studio").mkdir()
+                shutil.copy(SOURCE/"kaggle_gpu_test.ipynb", "music_studio")
+                Path("music_studio/song_a.txt").write_text("[Chorus]\nगीत", encoding="utf8")
+                songs = [{"genre":"bhakti","topic":"भक्ति","duration":60,"lyrics_file":"music_studio/song_a.txt"},
+                         {"genre":"sad","topic":"याद","duration":45,"lyrics_file":"music_studio/song_a.txt"}]
+                Path("music_studio/gpu_request.json").write_text(json.dumps({"songs":songs}), encoding="utf8")
+                def fake_cli(args, **kwargs):
+                    if args[2] == "push":
+                        nb = json.loads(Path("kaggle_job/music.ipynb").read_text())
+                        startup = "".join(nb["cells"][2]["source"])
+                        self.assertIn("NEED_LLM=False", startup)
+                        jobs = "".join(nb["cells"][3]["source"])
+                        self.assertEqual(jobs.count("music_studio/song_a.txt"), 2)
+                        compile(startup, "<s>", "exec"); compile(jobs, "<j>", "exec")
+                    if args[2] == "status":
+                        return subprocess.CompletedProcess(args, 0, stdout="has status complete")
+                    if args[2] == "output":
+                        for name in ("a", "b"):
+                            folder = Path("music_gpu_output")/name
+                            folder.mkdir()
+                            data = name.encode() * 10
+                            (folder/"song.mp3").write_bytes(data)
+                            (folder/"report.json").write_text(json.dumps({"technical_passed":True,"sha256":hashlib.sha256(data).hexdigest(),"genre":"bhakti","duration_seconds":60}))
+                    return subprocess.CompletedProcess(args, 0)
+                with patch.dict(os.environ, {"KAGGLE_API_TOKEN":"fake-test-token","KAGGLE_USERNAME":"test-user","GITHUB_RUN_ID":"126"}, clear=True), patch.object(subprocess, "run", side_effect=fake_cli):
+                    kaggle_submit.main()
+            finally:
+                os.chdir(original)
+
+    def test_bad_requests_rejected(self):
+        bad = [{"songs": []}, {"songs": [{"genre":"bhakti","topic":"x","duration":60}]*5},
+               {"genre":"bhakti","topic":"x","duration":60,"lyrics_file":"../secret.txt"},
+               {"genre":"bhakti","topic":"x","duration":60,"lyrics_file":"music_studio/missing.txt"}]
+        for request in bad:
+            with self.assertRaises(SystemExit):
+                kaggle_submit.parse_request(request)
 
 if __name__ == "__main__":
     unittest.main()

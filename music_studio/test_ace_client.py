@@ -9,6 +9,7 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(params["lyrics"], "मेरा गीत")
             self.assertIn("native pronunciation", params["caption"])
             self.assertEqual(params["audio_format"], "mp3")
+            self.assertFalse(params["thinking"])  # reviewed lyrics: fast, no LLM
 
     def test_automatic_lyrics(self):
         for genre in PRESETS:

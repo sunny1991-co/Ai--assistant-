@@ -42,3 +42,14 @@ jobs:
       - name: Submit private notebook and verify returned song
         if: steps.ready.outputs.ready == 'true'
         run: python music_studio/kaggle_submit.py
+      - name: Keep the verified songs for listening review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: songs
+          path: |
+            music_gpu_output/**/song.mp3
+            music_gpu_output/**/report.json
+            music_gpu_output/**/generated_lyrics.txt
+          retention-days: 7
+          if-no-files-found: error

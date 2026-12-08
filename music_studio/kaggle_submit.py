@@ -87,6 +87,29 @@ def print_startup_error(handle, user):
     print("--- end ---")
 
 
+GENRES = ("bhakti", "hindi", "sad", "punjabi", "haryanvi", "dj")
+MAX_SONGS = 4
+
+
+def parse_request(request):
+    """Accept {"songs": [...]} (up to 4) or the older single-song form."""
+    songs = request.get("songs") if "songs" in request else [request]
+    if not isinstance(songs, list) or not 1 <= len(songs) <= MAX_SONGS:
+        raise SystemExit(f"Request 1 to {MAX_SONGS} songs")
+    jobs = []
+    for song in songs:
+        genre, topic, duration = song.get("genre"), song.get("topic"), song.get("duration")
+        lyrics = song.get("lyrics_file")
+        if genre not in GENRES or not isinstance(topic, str) or not topic.strip() or len(topic) > 300 or type(duration) is not int or not 10 <= duration <= 180:
+            raise SystemExit("Invalid song request")
+        if lyrics is not None:
+            if not isinstance(lyrics, str) or not re.fullmatch(r"music_studio/[a-z0-9_-]+\.txt", lyrics) or not Path(lyrics).is_file() \
+                    or not Path(lyrics).read_text(encoding="utf8").strip():
+                raise SystemExit("lyrics_file must be a nonempty music_studio/*.txt file in this branch")
+        jobs.append({"genre": genre, "topic": topic.strip(), "duration": duration, "lyrics_file": lyrics})
+    return jobs
+
+
 def _credentials():
     if not os.environ.get("KAGGLE_API_TOKEN"):
         raise SystemExit("Missing Kaggle authorization; no job submitted.")
@@ -159,12 +182,9 @@ def build_cache():
 
 def main():
     user, job = _credentials()
-    request = json.loads(Path("music_studio/gpu_request.json").read_text(encoding="utf8"))
-    genre = request.get("genre")
-    topic = request.get("topic")
-    duration = request.get("duration")
-    if genre not in ("bhakti", "hindi", "sad", "punjabi", "haryanvi", "dj") or not isinstance(topic, str) or not topic.strip() or len(topic)>300 or type(duration) is not int or not 10<=duration<=180:
-        raise SystemExit("Invalid song request")
+    jobs = parse_request(json.loads(Path("music_studio/gpu_request.json").read_text(encoding="utf8")))
+    need_llm = any(not j["lyrics_file"] for j in jobs)
+    print(f"Songs in this run: {len(jobs)}; LLM {'on (automatic lyrics)' if need_llm else 'off (reviewed lyrics, fast mode)'}")
     slug = "sahayak-music-" + job
     folder = Path("kaggle_job")
     folder.mkdir(exist_ok=False)
@@ -175,7 +195,8 @@ def main():
             continue
         source = _prepare("".join(cell["source"]))
         source = source.replace('output=root/("music_test_"+uuid.uuid4().hex[:8])', 'output=pathlib.Path("/kaggle/working")/("music_test_"+uuid.uuid4().hex[:8])')
-        source = source.replace('"--genre","bhakti","--topic","हनुमान जी पर अटूट विश्वास","--duration","60"', '"--genre",'+repr(genre)+',"--topic",'+repr(topic)+',"--duration",'+repr(str(duration)))
+        source = re.sub(r"^JOBS=.*$", lambda m: "JOBS=" + repr(jobs), source, flags=re.M)
+        source = source.replace("NEED_LLM=True", "NEED_LLM=" + repr(need_llm), 1)
         cell["source"] = source.splitlines(keepends=True)
     (folder/"music.ipynb").write_text(json.dumps(nb, ensure_ascii=False), encoding="utf8")
     cached = bool(re.search(r"\b(complete|completed)\b", _kernel_status(user+"/"+CACHE_SLUG)))
@@ -196,16 +217,18 @@ def main():
     out = Path("music_gpu_output")
     out.mkdir(exist_ok=False)
     subprocess.run(["kaggle", "kernels", "output", handle, "-p", str(out)], check=True, timeout=300)
-    reports = list(out.rglob("report.json"))
-    if len(reports) != 1:
-        raise SystemExit("Missing or ambiguous acceptance report")
-    report = json.loads(reports[0].read_text(encoding="utf8"))
-    song = reports[0].parent / "song.mp3"
-    if not song.is_file() or report.get("technical_passed") is not True:
-        raise SystemExit("No technically verified song")
-    if hashlib.sha256(song.read_bytes()).hexdigest() != report.get("sha256"):
-        raise SystemExit("Downloaded song hash does not match acceptance report")
-    print("MP3 downloaded and verified; listening review remains pending.")
+    reports = sorted(out.rglob("report.json"))
+    if len(reports) != len(jobs):
+        raise SystemExit(f"Expected {len(jobs)} acceptance reports, found {len(reports)}")
+    for report_path in reports:
+        report = json.loads(report_path.read_text(encoding="utf8"))
+        song = report_path.parent / "song.mp3"
+        if not song.is_file() or report.get("technical_passed") is not True:
+            raise SystemExit("No technically verified song: " + report_path.parent.name)
+        if hashlib.sha256(song.read_bytes()).hexdigest() != report.get("sha256"):
+            raise SystemExit("Downloaded song hash does not match acceptance report")
+        print(f"Verified: {report_path.parent.name} {report.get('genre')} {report.get('duration_seconds', 0):.0f}s")
+    print(f"{len(reports)} MP3 downloaded and verified; listening review remains pending.")
 
 if __name__ == "__main__":
     import sys

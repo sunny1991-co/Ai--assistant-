@@ -19,17 +19,18 @@ VOCAL = "Natural human phrasing, accurate native pronunciation, audible lyrics, 
 
 LANGUAGES = {"punjabi": "pa", "haryanvi": "hi"}
 
-def build_request(genre, lyrics, duration):
+def build_request(genre, lyrics, duration, thinking=False):
+    """Reviewed lyrics: by default skip LLM "thinking" (much faster, no LLM needed)."""
     if genre not in PRESETS or not lyrics.strip() or not 10 <= duration <= 600:
         raise ValueError("Choose a supported genre, nonempty lyrics and 10–600 seconds.")
     bpm, style = PRESETS[genre]
     return {"task_type": "text2music", "caption": style + ". " + VOCAL,
             "lyrics": lyrics.strip(), "audio_duration": duration, "bpm": bpm,
             "audio_format": "mp3", "vocal_language": LANGUAGES.get(genre, "hi"),
-            "thinking": True, "use_cot_caption": False, "use_cot_language": False, "batch_size": 1}
+            "thinking": thinking, "use_cot_caption": False, "use_cot_language": False, "batch_size": 1}
 
 def build_auto_request(genre, topic, duration):
-    params = build_request(genre, "placeholder", duration)
+    params = build_request(genre, "placeholder", duration, thinking=True)
     if not topic.strip():
         raise ValueError("Enter a song topic")
     language = {"punjabi": "Punjabi (Gurmukhi)", "haryanvi": "Haryanvi (Devanagari)"}.get(genre, "Hindi (Devanagari)")
