@@ -37,6 +37,9 @@ class KaggleSubmissionTests(unittest.TestCase):
                         for cell in nb["cells"]:
                             if cell["cell_type"] == "code":
                                 compile("".join(cell["source"]), "<notebook>", "exec")
+                        startup = "".join(nb["cells"][2]["source"])
+                        self.assertNotIn("@@LOG_REDACT@@", startup)
+                        self.assertIn("def ace_summary", startup)
                         code = "".join(nb["cells"][-1]["source"])
                         self.assertIn(repr(topic), code)
                         self.assertIn(repr("45"), code)
@@ -52,6 +55,33 @@ class KaggleSubmissionTests(unittest.TestCase):
                 with patch.dict(os.environ, {"KAGGLE_API_TOKEN":"fake-test-token","KAGGLE_USERNAME":"test-user","GITHUB_RUN_ID":"123"}, clear=True), patch.object(subprocess, "run", side_effect=fake_cli) as run:
                     kaggle_submit.main()
                     self.assertEqual([c.args[0][2] for c in run.call_args_list], ["push","status","output"])
+            finally:
+                os.chdir(original)
+
+    def test_failed_run_prints_only_redacted_error(self):
+        original = Path.cwd()
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                os.chdir(d)
+                Path("music_studio").mkdir()
+                shutil.copy(SOURCE/"kaggle_gpu_test.ipynb", "music_studio")
+                Path("music_studio/gpu_request.json").write_text(json.dumps({"genre":"bhakti","topic":"भक्ति","duration":30}), encoding="utf8")
+                def fake_cli(args, **kwargs):
+                    if args[2] == "status":
+                        return subprocess.CompletedProcess(args, 0, stdout="Kernel status: ERROR")
+                    if args[2] == "output":
+                        Path("music_gpu_error").mkdir(exist_ok=True)
+                        Path("music_gpu_error/ace_error.txt").write_text("ACE exited during startup\nError initializing model: boom for test-user hf_secretsecret123", encoding="utf8")
+                    return subprocess.CompletedProcess(args, 0)
+                printed = []
+                with patch.dict(os.environ, {"KAGGLE_API_TOKEN":"fake-test-token","KAGGLE_USERNAME":"test-user","GITHUB_RUN_ID":"124"}, clear=True), \
+                        patch.object(subprocess, "run", side_effect=fake_cli), patch("builtins.print", side_effect=lambda *a, **k: printed.append(" ".join(map(str, a)))):
+                    with self.assertRaises(SystemExit):
+                        kaggle_submit.main()
+                text = "\n".join(printed)
+                self.assertIn("Error initializing model: boom", text)
+                self.assertNotIn("hf_secretsecret123", text)
+                self.assertNotIn("for test-user", text)
             finally:
                 os.chdir(original)
 

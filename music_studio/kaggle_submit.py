@@ -7,6 +7,31 @@ import time
 import hashlib
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+
+
+def print_startup_error(handle, user):
+    """Fetch the notebook output and print only the redacted ACE error summary."""
+    import sys
+    sys.path.insert(0, str(HERE))
+    from log_redact import redact
+    out = Path("music_gpu_error")
+    try:
+        out.mkdir(exist_ok=True)
+        subprocess.run(["kaggle", "kernels", "output", handle, "-p", str(out)], check=True, timeout=300, capture_output=True)
+    except (subprocess.SubprocessError, OSError):
+        print("Could not fetch the notebook output for an error summary.")
+        return
+    found = list(out.rglob("ace_error.txt"))
+    if not found:
+        print("No ace_error.txt in the notebook output; the failure happened outside ACE startup.")
+        return
+    lines = found[0].read_text(encoding="utf8", errors="replace").splitlines()[:40]
+    print("--- ACE startup error (redacted) ---")
+    print(redact("\n".join(lines), (user,)))
+    print("--- end ---")
+
+
 def main():
     if not os.environ.get("KAGGLE_API_TOKEN"):
         raise SystemExit("Missing Kaggle authorization; no job submitted.")
@@ -29,6 +54,7 @@ def main():
         if cell["cell_type"] != "code":
             continue
         source = "".join(cell["source"])
+        source = source.replace("# @@LOG_REDACT@@", (HERE/"log_redact.py").read_text(encoding="utf8"))
         source = source.replace('root=pathlib.Path("/kaggle/working")', 'root=pathlib.Path("/tmp/sahayak_music_runtime")\nroot.mkdir(exist_ok=True)')
         source = source.replace('output=root/("music_test_"+uuid.uuid4().hex[:8])', 'output=pathlib.Path("/kaggle/working")/("music_test_"+uuid.uuid4().hex[:8])')
         source = source.replace('"--genre","bhakti","--topic","हनुमान जी पर अटूट विश्वास","--duration","60"', '"--genre",'+repr(genre)+',"--topic",'+repr(topic)+',"--duration",'+repr(str(duration)))
@@ -51,6 +77,7 @@ def main():
         if re.search(r"\b(complete|completed)\b", status):
             break
         if re.search(r"\b(error|failed|cancelled|canceled)\b", status):
+            print_startup_error(handle, user)
             raise SystemExit("Kaggle generation failed. Inspect private notebook logs.")
         time.sleep(60)
     else:
