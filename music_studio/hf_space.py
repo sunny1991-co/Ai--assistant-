@@ -16,6 +16,8 @@ from ace_client import LANGUAGES, PRESETS, VOCAL  # noqa: E402
 
 SPACE = "ACE-Music/Ace-Step-v1.5"
 ENDPOINT = "/generation_wrapper"
+# The Space offers two DiT models; if its default (XL) is not loaded, use the turbo one.
+MODELS = ("acestep-v15-xl-turbo", "acestep-v15-turbo")
 # Gradio parameter names of /generation_wrapper, read from the Space's API listing.
 FIELDS = {"mode": "generation_mode", "caption": "param_4", "lyrics": "param_5", "bpm": "param_6",
           "language": "param_9", "duration": "param_15", "batch": "param_16", "format": "param_30",
@@ -99,18 +101,22 @@ def main():
         report = {"technical_passed": False, "human_review": "pending", "publish_ready": False,
                   "source": "huggingface-space:" + SPACE, "genre": job["genre"], "topic": job["topic"]}
         try:
-            t = time.monotonic()
-            job_handle = client.submit(api_name=ENDPOINT, **kwargs)
-            try:
-                job_handle.result()
-            finally:
-                outputs = list(job_handle.outputs())
-                report["generation_seconds"] = round(time.monotonic() - t)
-                print(f"Space updates received: {len(outputs)}")
-                for o in outputs[-3:]:
-                    msg = status_text(o)
-                    if msg:
+            for model in MODELS:
+                kwargs["selected_model"] = model
+                t = time.monotonic()
+                job_handle = client.submit(api_name=ENDPOINT, **kwargs)
+                try:
+                    job_handle.result()
+                finally:
+                    outputs = list(job_handle.outputs())
+                    report["generation_seconds"] = round(time.monotonic() - t)
+                    messages = [m for m in (status_text(o) for o in outputs[-3:]) if m]
+                    print(f"[{model}] Space updates: {len(outputs)}")
+                    for msg in messages:
                         print("Space status:", msg)
+                if not any("not fully initialized" in m for m in messages):
+                    break
+            report["model"] = model
             shutil.copy(first_audio(*outputs), out/"song.mp3")
             (out/"generated_lyrics.txt").write_text(lyrics, encoding="utf8")
             report.update(inspect_audio(out/"song.mp3", job["duration"]))
