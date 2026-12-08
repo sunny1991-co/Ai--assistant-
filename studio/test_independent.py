@@ -83,7 +83,7 @@ class StudioTests(unittest.TestCase):
         self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         mesh = one[1]
         self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
-        self.assertEqual(mesh["spoken"][3], f"उपाय? {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
+        self.assertEqual(mesh["spoken"][3], f"उपाय है {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
         self.assertEqual(mesh["text"], " ".join(mesh["spoken"])); self.assertEqual(mesh["graha"], "मंगल")
         self.assertIn("कल फिर मिलते हैं", one[-1]["text"])
         self.assertEqual((one[-2]["title"], one[-2]["line"]), ("आज आपका जन्मदिन है?", "करियर में नए लक्ष्य तय कीजिए।"))
@@ -204,7 +204,7 @@ class StudioTests(unittest.TestCase):
         for s in signs:
             self.assertEqual((s["khas"], s["bache"], s["upay"]), tuple(ex["rashi"][s["sign"]][k] for k in ("khas", "bache", "upay")))
         self.assertEqual(signs[0]["text"], "मेष वालों, चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, बस अचानक फ़ैसलों से बचना। "
-                                           "उपाय? हनुमान जी को गुड़-चना।")
+                                           "उपाय है हनुमान जी को गुड़-चना।")
         self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन वालों, चंद्र और बुध छठे भाव में")
         self.assertIn("सहकर्मियों से बहस से बचना", signs[2]["text"])
         self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेहरबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
