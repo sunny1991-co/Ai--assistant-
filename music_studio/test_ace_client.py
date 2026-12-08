@@ -34,6 +34,16 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(client.compose(build_request("bhakti", "गीत", 60), "song.mp3"), "song.mp3")
             download.assert_called_once_with("/v1/audio?path=sample.mp3", "song.mp3")
 
+    def test_metadata_is_from_requested_task(self):
+        client = AceClient("http://localhost:8001")
+        result = [{"file": "/v1/audio?path=sample.mp3", "lyrics": "नया गीत", "seed_value": "42", "metas": {"duration": 60}}]
+        import json
+        rows = [{"task_id": "other", "status": 2}, {"task_id": "mine", "status": 1, "result": json.dumps(result)}]
+        with patch.object(client, "request", side_effect=[{"task_id": "mine"}, rows]), patch.object(client, "download", return_value="song.mp3"):
+            self.assertEqual(client.compose({}, "song.mp3"), "song.mp3")
+        self.assertEqual(client.last_song["lyrics"], "नया गीत")
+        self.assertEqual(client.last_song["seed_value"], "42")
+
     def test_failure(self):
         client = AceClient("http://localhost:8001")
         with patch.object(client, "request", side_effect=[{"task_id": "test"}, [{"status": 2}]]):
