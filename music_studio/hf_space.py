@@ -59,7 +59,10 @@ def main():
         raise SystemExit("The free Space path needs reviewed lyrics_file for every song.")
     token = os.environ.get("HF_TOKEN") or None
     print("Hugging Face account:", "yes (free daily quota)" if token else "no (anonymous, smallest quota)")
-    client = Client(SPACE, hf_token=token, verbose=False)
+    try:
+        client = Client(SPACE, token=token, verbose=False)      # gradio_client >= 1.0
+    except TypeError:
+        client = Client(SPACE, hf_token=token, verbose=False)   # older releases
     api = client.view_api(print_info=False, return_format="dict")["named_endpoints"].get(ENDPOINT)
     if not api:
         raise SystemExit("The Space no longer offers " + ENDPOINT)
