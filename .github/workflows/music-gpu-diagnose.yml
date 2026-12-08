@@ -9,94 +9,21 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # Which private Kaggle notebook to read (slug only, no username).
+      DIAG_SLUG: sahayak-music-cache
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install 'kaggle>=1.8.0' six
-      - name: Classify existing failed notebook logs without publishing private logs
+      - name: Print a short, redacted error summary of the notebook log
         env:
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || vars.MUSIC_KAGGLE_USERNAME }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          python - <<'PY'
-          import os, subprocess
-          handle=os.environ["KAGGLE_USERNAME"]+"/sahayak-music-48064064343"
-          r=subprocess.run(["kaggle","kernels","logs",handle],capture_output=True,text=True,timeout=90)
-          print("Log fetch exit:",r.returncode)
-          log=r.stdout+"\n"+r.stderr
-          patterns={
-            "CUDA out of memory":"out of memory",
-            "CUDA unavailable":"cuda is not available",
-            "Missing Python module":"modulenotfounderror",
-            "Python subprocess failure":"calledprocesserror",
-            "uv dependency installation failure":"failed to resolve",
-            "Network unavailable":"network is unreachable",
-            "Disk space exhausted":"no space left on device",
-            "Server startup failure":"ace exited",
-            "Health check timed out":"ace did not become healthy",
-            "Git clone failure":"fatal:",
-            "Python version mismatch":"requires-python",
-            "Model access denied":"gatedrepoerror",
-            "Missing file":"filenotfounderror",
-            "Notebook cell execution failed":"cell execution error",
-            "Server health response mismatch":"ace server not healthy",
-          }
-          for label,pattern in patterns.items():
-              if pattern in log.lower(): print("Detected:",label)
-          import re
-          checks = {
-              "Unsupported CLI options": r"(unrecognized arguments|no such option|unexpected extra argument)",
-              "Missing executable": r"(failed to spawn|command not found|no such file or directory)",
-              "Import failure": r"(importerror|cannot import name)",
-              "CUDA driver incompatibility": r"(cuda driver version is insufficient|no kernel image is available|cuda error:)",
-              "Torch memory exhaustion": r"(cuda out of memory|outofmemoryerror)",
-              "Unsupported GPU precision": r"(bfloat16 is only supported|bf16 is not supported)",
-              "Model weights download failed": r"(localentrynotfounderror|repositorynotfounderror|hfhubhttperror)",
-              "Unsupported Python version": r"(python version.*not supported|requires python)",
-              "Unexpected keyword argument": r"got an unexpected keyword argument",
-              "No module named ACE": r"no module named [\x27\x22]acestep",
-              "API server port conflict": r"address already in use",
-              "Invalid model name": r"(invalid model|unknown model|model not found)",
-              "Permission denied": r"permission denied",
-              "Missing shared library": r"cannot open shared object file",
-          }
-          for label,pattern in checks.items():
-              if re.search(pattern,log,re.I): print("Specific failure:",label)
-          for option in ["--host","--port","--no-sync","--init-llm","--lm-model-path"]:
-              if any(option in line and re.search(r"(unrecognized arguments|no such option|unexpected extra argument)",line,re.I) for line in log.splitlines()): print("Rejected option:",option)
-          # Print only standard exception class names and non-sensitive cell numbers, not private log text.
-          print("Exception types:",sorted(set(re.findall(r"\b[A-Za-z_][A-Za-z_0-9]*(?:Error|Exception)\b",log)))[:30])
-          phrases = {
-              "Lightning no GPU backend": "no supported gpu backend found",
-              "Lightning invalid GPU count": "you requested gpu",
-              "Lightning GPU not available": "gpuaccelerator",
-              "Lightning notebook multiprocessing": "not compatible with an interactive environment",
-              "Missing master address": "master_addr expected",
-              "Missing master port": "master_port expected",
-              "Distributed rank missing": "rank expected",
-              "Distributed world size missing": "world_size expected",
-              "NCCL backend failure": "nccl error",
-              "Torch CUDA device unavailable": "no cuda gpus are available",
-              "CUDA device index invalid": "invalid device ordinal",
-              "Kaggle TPU detection": "tpuaccelerator",
-              "GPU architecture mismatch": "not compatible with the current pytorch installation",
-              "Torch distributed initialization": "init_process_group",
-              "Training module imported": "acestep.training",
-              "Lightning dependency failure": "lightning_fabric",
-              "API model initialization failed": "application startup failed",
-              "GPU detected as CPU": "device: cpu",
-              "Missing checkpoint": "checkpoint not found",
-              "Backend precision conflict": "precision is not supported",
-              "Triton failure": "triton.runtime",
-          }
-          for label, phrase in phrases.items():
-              if phrase in log.lower(): print("Startup fingerprint:", label)
-          # Only print known package/module names found on traceback frames.
-          for module in ["startup_model_init","startup_llm_init","api_server","gpu_config","handler","lightning_fabric","accelerator_connector","torch.distributed","cluster_environment","slurm","torchao","transformers"]:
-              if any(module in line.lower() and ("file " in line.lower() or "traceback" in line.lower()) for line in log.splitlines()):
-                  print("Traceback module:",module)
-          print("Log length:",len(log))
-          if r.returncode: raise SystemExit(1)
-          PY
+          python music_studio/kaggle_submit.py --logs "$DIAG_SLUG"

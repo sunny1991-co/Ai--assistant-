@@ -38,6 +38,32 @@ def hide_user(text, user):
     return re.sub(re.escape(user), "<user>", text, flags=re.I) if user else text
 
 
+def log_text(raw):
+    """Kaggle returns the notebook log as JSON entries; join their text."""
+    try:
+        return "".join(e.get("data", "") for e in json.loads(raw) if isinstance(e, dict))
+    except (ValueError, TypeError):
+        return raw
+
+
+def print_log_summary(handle, user):
+    """Print a short, redacted error summary of a private notebook's log."""
+    import sys
+    sys.path.insert(0, str(HERE))
+    from log_redact import ace_summary
+    try:
+        r = subprocess.run(["kaggle", "kernels", "logs", handle], capture_output=True, text=True, timeout=120)
+    except (subprocess.SubprocessError, OSError):
+        print("Could not fetch the notebook log.")
+        return
+    if r.returncode != 0:
+        print("Could not fetch the notebook log (exit", r.returncode, ").")
+        return
+    print("--- Notebook log errors (redacted) ---")
+    print(ace_summary(log_text(r.stdout), (user,)))
+    print("--- end ---")
+
+
 def print_startup_error(handle, user):
     """Fetch the notebook output and print only the redacted ACE error summary."""
     import sys
@@ -53,6 +79,7 @@ def print_startup_error(handle, user):
     found = list(out.rglob("ace_error.txt"))
     if not found:
         print("No ace_error.txt in the notebook output; the failure happened outside ACE startup.")
+        print_log_summary(handle, user)
         return
     lines = found[0].read_text(encoding="utf8", errors="replace").splitlines()[:40]
     print("--- ACE startup error (redacted) ---")
@@ -124,7 +151,8 @@ def build_cache():
     }, user, ["--timeout", "10800"])
     print("Private cache build submitted (CPU only, no GPU quota):", CACHE_SLUG)
     def failed():
-        raise SystemExit("Cache build failed. Inspect the private notebook log on Kaggle.")
+        print_log_summary(user+"/"+CACHE_SLUG, user)
+        raise SystemExit("Cache build failed.")
     _wait(user+"/"+CACHE_SLUG, user, 11400, failed)
     print("Cache ready. Later song runs attach it automatically.")
 
@@ -181,4 +209,10 @@ def main():
 
 if __name__ == "__main__":
     import sys
-    build_cache() if sys.argv[1:] == ["--cache"] else main()
+    if sys.argv[1:] == ["--cache"]:
+        build_cache()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--logs" and re.fullmatch(r"[a-z0-9-]+", sys.argv[2]):
+        who = os.environ.get("KAGGLE_USERNAME", "")
+        print_log_summary(who + "/" + sys.argv[2], who)
+    else:
+        main()

@@ -46,5 +46,12 @@ class RedactTests(unittest.TestCase):
         self.assertNotIn("[-10000:]", cell)  # raw log is never printed
 
 
+    def test_kaggle_json_log_is_joined(self):
+        from kaggle_submit import log_text
+        raw = json.dumps([{"stream_name": "stderr", "data": "Traceback\n"}, {"data": "ValueError: x\n"}])
+        self.assertEqual(log_text(raw), "Traceback\nValueError: x\n")
+        self.assertEqual(log_text("plain"), "plain")
+
+
 if __name__ == "__main__":
     unittest.main()
