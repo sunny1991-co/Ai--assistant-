@@ -150,7 +150,16 @@ def _join(names):
 # The day's attention headline (owner: "pratidin change hota rahe"): built only from the real sky, always a question
 # about a possibility (never a promise such as "धन वर्षा"); the close of the video answers it.
 HEAD_FALLBACK = ("किस राशि को सफलता का सबसे बड़ा योग?", "धन लाभ का योग किन राशियों में?", "किस राशि की किस्मत चमक सकती है?",
-                 "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?")
+                 "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?",
+                 "क्या आपकी राशि आज की ख़ास लिस्ट में है?", "आपकी राशि के लिए आज का छुपा संकेत क्या है?")
+# Owner's weekday lines (सोमवार's is ours, in the same style): (on screen, what the voice asks)
+HEAD_VAAR = {"सोमवार": ("मन की शांति और नई शुरुआत — क्या कहती है आपकी राशि?", "क्या कहती है आपकी राशि?"),
+             "मंगलवार": ("मेहनत और सफलता की राह में आज क्या ख़ास है?", "मेहनत और सफलता की राह में आज क्या ख़ास है?"),
+             "बुधवार": ("धन, प्रेम और नौकरी — क्या कहती है आपकी राशि?", "धन, प्रेम और नौकरी में क्या कहती है आपकी राशि?"),
+             "गुरुवार": ("आज के ग्रह किस ओर संकेत कर रहे हैं?", "आज के ग्रह किस ओर संकेत कर रहे हैं?"),
+             "शुक्रवार": ("प्रेम, परिवार और समृद्धि में कैसा रहेगा आज?", "प्रेम, परिवार और समृद्धि में कैसा रहेगा आज?"),
+             "शनिवार": ("संघर्ष और सफलता के बीच आज किस बात का ध्यान रखें?", "संघर्ष और सफलता के बीच आज किस बात का ध्यान रखें?"),
+             "रविवार": ("नई उम्मीदों के साथ जानिए अपना आज का राशिफल।", "किसके लिए आज नई उम्मीदें?")}
 HEAD_ASK = ("किस राशि को लाभ?", "किसकी किस्मत चमक सकती है?", "किस राशि को सफलता का योग?", "धन लाभ का योग किस राशि में?")
 
 def _head_events(p):
@@ -183,9 +192,18 @@ def _head_options(p):
         ask = HEAD_ASK[(n + k) % len(HEAD_ASK)]
         out.append((f"{event} — {ask}", ask))
     plain = [(HEAD_FALLBACK[(n + k) % len(HEAD_FALLBACK)],) * 2 for k in range(len(HEAD_FALLBACK))]
-    if not p["parv"] and n % 3 == 0:         # every third day a plain question leads, so long yogas do not repeat
-        return plain[:1] + out + plain[1:]
-    return out + plain
+    vaar = [HEAD_VAAR[p["vaar"]]]
+    best = close_line(p)[1]                  # curiosity (owner: "jigyasa badhe"), true: the close names these signs
+    if 1 <= len(best) <= 4:
+        out.insert(1 if p["parv"] else 0, (f"आज सिर्फ़ {len(best)} राशियों पर चंद्रमा मेहरबान — क्या आपकी राशि इनमें है?"
+                                         if len(best) > 1 else "आज सिर्फ़ एक राशि पर चंद्रमा मेहरबान — कहीं वो आपकी तो नहीं?",
+                                         "क्या आपकी राशि इनमें है?" if len(best) > 1 else "कहीं वो आपकी तो नहीं?"))
+    moon = (f"चंद्रमा आज {p['moon_sign']} में — आपकी राशि पर क्या असर?", "आपकी राशि पर क्या असर?")
+    plain = plain[:2] + [moon] + plain[2:]
+    if not p["parv"] and n % 3 == 0:         # every third day a plain line leads (the weekday's own, or a question)
+        lead = vaar if (n // 3) % 2 == 0 else plain[:1]
+        return lead + out + [x for x in vaar + plain if x not in lead]
+    return out + plain + vaar
 
 def headline(p, previous=True):
     """(line1, question on screen, question spoken). Never the same question two days running."""
@@ -194,7 +212,7 @@ def headline(p, previous=True):
     if previous:
         yesterday = headline(panchang.compute(date.fromisoformat(p["date"]) - timedelta(days=1)), previous=False)[1]
         pick = next(o for o in options if o[0] != yesterday)
-    line1 = f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}"
+    line1 = f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}, {p['vaar']}"
     return line1, pick[0], pick[1]
 
 def hook_line(p):
@@ -833,7 +851,8 @@ def wheel_parts(scene, label, vaar):
     d = ImageDraw.Draw(top, "RGBA")
     if scene.get("head"):          # owner: the day's own question, big, on the first frame people see
         line1, question = scene["head"]
-        _ctext(d, 190, f"ॐ  आज का राशिफल | {line1.replace('आज ', '')}, {vaar}", 36, "#ffcf6e", 3)
+        day = line1.replace("आज ", "", 1) + ("" if vaar in line1 else f", {vaar}")
+        _ctext(d, 190, f"ॐ  आज का राशिफल | {day}", 36, "#ffcf6e", 3)
         rows, size = _head_rows(d, question, 70, 840, 44)
         for k, l in enumerate(rows):
             _ctext(d, 262 + k * (size + 12) + (0 if len(rows) > 1 else 20), l, size, "#fff27a", 7)
