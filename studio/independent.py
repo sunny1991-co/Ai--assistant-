@@ -504,7 +504,9 @@ def produce_daily(p, work, out, channel, topic):
     rashifal.draw_cards(work, p, "short")
     images = [media.image_file(str(work), line["image"]) for line in lines]
     slots = [line["slot"] for line in lines]
-    voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", slots=[s - 0.4 for s in slots])
+    longest = [rashifal.SIGN_RANGE[1] if l["kind"] == "sign" else l["slot"] for l in lines]
+    voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pravachan", slots=[s - 0.4 for s in longest])
+    rashifal.sign_slots(lines, [sec for _, sec in voices])   # each sign gets its voice's time; still exactly 120 s
     clips, report, moves, t0, chimes = [], [], [], 0.0, []
     for i, ((audio, seconds), line) in enumerate(zip(voices, lines)):
         if line.get("short_text") and seconds > (line["slot"] - 0.15) * 1.08:

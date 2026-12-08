@@ -146,6 +146,31 @@ def gemini(prompt, key):
     raise RuntimeError(f"Gemini nahi chala: {last}")
 
 
+PLAIN_MODELS = ("gemini-flash-latest", "gemini-2.5-flash")
+
+def gemini_plain(prompt, key, models=PLAIN_MODELS):
+    """One request, no Google Search, no model listing (Rashifal: every call counts against the free daily quota).
+    Moves to the next model only when a model is gone (404); any other error is raised at once."""
+    last = None
+    for model in models:
+        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000, "responseMimeType": "application/json"}}
+        try:
+            d = _post(f"{GEM}/{model}:generateContent?key={key}", body, {}, timeout=240)
+        except ApiError as e:
+            print(f"Gemini {model}: {e.code}", flush=True)
+            if e.code == 404:
+                last = e
+                continue
+            raise
+        c = (d.get("candidates") or [{}])[0]
+        text = "".join(part.get("text", "") for part in c.get("content", {}).get("parts", []))
+        if not text.strip():
+            raise RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+        return text, model
+    raise RuntimeError(f"Gemini models not found: {last}")
+
+
 def gemini_with_images(prompt, images, key):
     """Gemini reads pictures too (JPEG bytes as inline parts); no web search. Returns the text."""
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in images]

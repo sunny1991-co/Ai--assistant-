@@ -125,9 +125,17 @@ jobs:
           CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
+          RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
         run: |
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
           python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
+      - name: Keep the AI replies (so a failed run never has to ask again)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rashifal-ai-replies
+          path: ${{ runner.temp }}/rashifal-ai-replies.txt
+          if-no-files-found: ignore
       - uses: actions/cache/save@v4
         if: always() && steps.cachekey.outcome == 'success'
         with:

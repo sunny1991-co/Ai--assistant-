@@ -79,36 +79,54 @@ def _hindi(value, low, high):
     return (isinstance(value, str) and low <= len(value.split()) <= high and any("ऀ" <= ch <= "ॿ" for ch in value)
             and not re.search(r"[A-Za-z0-9]", value) and not any(w in value for w in FORBIDDEN))
 
-WAIT = (60, 120, 240)   # Gemini "503 overloaded" usually clears within minutes; Sarvam is the last resort
-
+VANI_WORDS = (8, 17)   # sign slots follow the voice (7–10.5 s), so the exact count no longer matters
 _GEMINI_DOWN = False   # set once Gemini is out for this run, so later calls go straight to the backup
+CALLS = []             # [(writer, raw reply)] for this run: saved by the workflow, never asked again
+
+def _keep(who, raw):
+    CALLS.append((who, raw))
+    path = os.environ.get("RASHIFAL_RAW")
+    if path:
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(f"===== {who} =====\n{raw}\n\n")
+        except OSError:
+            pass
 
 def _ask(prompt):
+    """One AI call: Gemini (one request, no search); if its quota is used up, Cloudflare once; Sarvam last.
+    No waiting loops — every call spends the free daily quota."""
     global _GEMINI_DOWN
-    for wait in (*WAIT, None):
-        if _GEMINI_DOWN:
-            break
-        try:
-            raw, _, _ = writer.gemini(prompt, os.environ["GEMINI_API_KEY"])
-            return _json_rashi(raw)
-        except KeyError:
-            break
-        except (RuntimeError, OSError, ValueError) as exc:
-            if wait is None or " 429" in str(exc):          # daily quota used up: waiting will not help
+    key = os.environ.get("GEMINI_API_KEY")
+    if key and not _GEMINI_DOWN:
+        for attempt in (1, 2):
+            try:
+                raw, model = writer.gemini_plain(prompt, key)
+                _keep(f"Gemini {model}", raw)
+                print(f"Rashifal written by Gemini ({model})", flush=True)
+                return _json_rashi(raw)
+            except ValueError:
+                raise
+            except (RuntimeError, OSError) as exc:
+                busy = " 503" in str(exc) or "503" == str(getattr(exc, "code", ""))
+                if attempt == 1 and busy:               # overloaded, not out of quota: one short wait
+                    print("Gemini busy (503); one retry in 45 s", flush=True)
+                    import time
+                    time.sleep(45)
+                    continue
                 _GEMINI_DOWN = True
                 print(f"Gemini unavailable ({str(exc)[:80]}); using the backup writer", flush=True)
                 break
-            print(f"Gemini busy ({str(exc)[:80]}); retry in {wait}s", flush=True)
-            import time
-            time.sleep(wait)
     if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):   # free backup before the paid Sarvam
         try:
             raw, model = writer.cloudflare(prompt, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])
+            _keep(f"Cloudflare {model}", raw)
             print(f"Rashifal written by Cloudflare Workers AI ({model})", flush=True)
             return _json_rashi(raw)
-        except (RuntimeError, ValueError) as exc:
+        except RuntimeError as exc:
             print(f"Cloudflare backup failed ({str(exc)[:120]}); trying Sarvam", flush=True)
     raw, _ = writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])
+    _keep("Sarvam", raw)
     return _json_rashi(raw)
 
 def _json_rashi(text):
@@ -128,6 +146,16 @@ def _json_rashi(text):
                 return {"rashi": obj}
     raise ValueError("AI reply had no rashi JSON")
 
+EXAMPLE_FILE = Path(__file__).with_name("assets") / "rashifal-example.json"
+
+def example():
+    """The owner-approved style example (a full day written by hand), attached to every writer prompt."""
+    import json
+    try:
+        return json.loads(EXAMPLE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
 def _words(x):
     return set(re.sub(r"[^\u0900-\u097F ]", " ", x).split())
 
@@ -142,16 +170,17 @@ def _check(data, previous=None):
         if not isinstance(v, dict):
             raise ValueError("Invalid reading for " + sign)
         sentences = [x for x in re.split(r"[।!?]", str(v.get("vani", ""))) if x.strip()]
-        if not _hindi(v.get("vani"), 10, 14) or not 1 <= len(sentences) <= 3:   # ~13 words fit 8.5 s at a calm pace
-            raise ValueError(f"{sign}: reading must be one or two Hindi sentences of 10–14 words")
+        if not _hindi(v.get("vani"), *VANI_WORDS) or not 1 <= len(sentences) <= 3:
+            raise ValueError(f"{sign}: reading must be one to three Hindi sentences of {VANI_WORDS[0]}–{VANI_WORDS[1]} words")
         if not _hindi(v.get("line"), 3, 8) or v.get("upay") not in UPAY or v.get("rang") not in RANG:
             raise ValueError("Invalid card line, upay or colour for " + sign)
         if v.get("topic") not in TOPICS or str(v.get("ank")) not in tuple("123456789"):
             raise ValueError("Invalid topic or lucky number for " + sign)
         if previous and sign in previous:
-            old = _words(previous[sign])
-            if old and len(_words(v["vani"]) & old) / max(len(old), 1) >= .6:
-                raise ValueError(f"{sign}: too close to yesterday's reading")
+            for text in (previous[sign] if isinstance(previous[sign], list) else [previous[sign]]):
+                old = _words(text)
+                if old and len(_words(v["vani"]) & old) / max(len(old), 1) >= .6:
+                    raise ValueError(f"{sign}: too close to yesterday's reading or the style example")
     if len({values[x]["vani"].strip() for x in SIGNS}) < 12:
         raise ValueError("Every sign needs its own reading")
     topics = [values[x]["topic"] for x in SIGNS]
@@ -169,8 +198,9 @@ def _check(data, previous=None):
     close = data.get("close")
     close = close if _hindi(close, 8, 20) and "भक्ति और भाग्य" in close else None
     birthday = data.get("birthday")
-    old = (previous or {}).get(BIRTHDAY)
-    if not _hindi(birthday, 4, 8) or (old and _words(birthday) == _words(old)):
+    old = (previous or {}).get(BIRTHDAY) or []
+    old = old if isinstance(old, list) else [old]
+    if not _hindi(birthday, 4, 8) or any(_words(birthday) == _words(o) for o in old):
         birthday = None
     return values, hook, close, birthday
 
@@ -254,7 +284,23 @@ def writer_prompt(day, previous=None):
               "डराकर या भगवान के नाम पर like/subscribe मत कहिए। "
               "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
               + ("\nकल के ये संदेश दोहराइए मत:\n" + "\n".join(f"- {k}: {v}" for k, v in previous.items()) if previous else ""))
+    ex = example()
+    if ex:
+        import json
+        sample = {k: ex[k] for k in ("hook", "rashi", "birthday", "close")}
+        prompt += ("\n\nनीचे एक पूरा नमूना है (किसी और दिन का)। इसकी शैली अपनाइए: छोटे, आत्मीय, अलग-अलग ढंग के वाक्य, "
+                   "हर राशि में एक उम्मीद, एक सावधानी या सुझाव, संभावना की भाषा। इसके वाक्य या वाक्यांश मत दोहराइए — "
+                   "आज की असली भाव-स्थिति के अनुसार बिल्कुल नया लिखिए।\n" + json.dumps(sample, ensure_ascii=False))
     return p, d, theme, prompt
+
+def _against(day, previous):
+    """Yesterday's readings plus the style example's (unless today is the example's own day): never copied."""
+    ex = example()
+    out = {k: [v] for k, v in (previous or {}).items()}
+    if ex and ex.get("date") != day:
+        for sign, v in ex["rashi"].items():
+            out.setdefault(sign, []).append(v["vani"])
+    return out
 
 def _sign_problem(v):
     """Why one sign's reading fails the rules of _check (None if it passes)."""
@@ -262,13 +308,13 @@ def _sign_problem(v):
         return "कोई object नहीं"
     vani = str(v.get("vani", ""))
     sentences = [x for x in re.split(r"[।!?]", vani) if x.strip()]
-    if not _hindi(v.get("vani"), 10, 14) or not 1 <= len(sentences) <= 3:
+    if not _hindi(v.get("vani"), *VANI_WORDS) or not 1 <= len(sentences) <= 3:
         banned = [w for w in FORBIDDEN if w in vani]
         if banned:
             return f"vani में मना शब्द है ({', '.join(banned)}); इसे हटाकर लिखिए"
         if re.search(r"[A-Za-z0-9]", vani):
             return "vani में अंग्रेज़ी अक्षर या अंक है; केवल हिंदी शब्द"
-        return f"vani में {len(vani.split())} शब्द और {len(sentences)} वाक्य हैं; चाहिए 11–13 शब्द, एक या दो वाक्य"
+        return f"vani में {len(vani.split())} शब्द और {len(sentences)} वाक्य हैं; चाहिए 10–14 शब्द, एक या दो वाक्य"
     if not _hindi(v.get("line"), 3, 8):
         return "line 4–7 हिंदी शब्दों की हो"
     if v.get("upay") not in UPAY:
@@ -279,11 +325,83 @@ def _sign_problem(v):
         return "topic सूची से और ank 1 से 9 हो"
     return None
 
-def _bad_signs(data):
+SIGN_RANGE = (7.0, 10.5)   # seconds a sign may take; together the twelve always take exactly 12 × 8.5 = 102 s
+
+def sign_slots(lines, seconds, fps=30):
+    """Give each sign the time its voice needs (plus a breath), within 7–10.5 s, so the twelve add up to exactly
+    102 s in whole frames. Hook, birthday and close keep their fixed slots. Changes line["slot"] in place."""
+    idx = [i for i, l in enumerate(lines) if l["kind"] == "sign"]
+    total = SLOTS["sign"] * len(idx)
+    need = [seconds[i] + 0.45 for i in idx]
+    lo, hi = SIGN_RANGE
+    if sum(need) > total:                       # longer than 102 s: share the time in proportion (tempo ≤ 1.08 follows)
+        slots = [n * total / sum(need) for n in need]
+    else:
+        slots = [min(max(n, lo), hi) for n in need]
+        for _ in range(20):                     # hand out the spare time to the signs that can still grow
+            spare = total - sum(slots)
+            room = [k for k, x in enumerate(slots) if (x < hi if spare > 0 else x > lo)]
+            if abs(spare) < 1e-6 or not room:
+                break
+            for k in room:
+                slots[k] = min(max(slots[k] + spare / len(room), lo), hi)
+    frames = [round(x * fps) for x in slots]
+    frames[frames.index(max(frames))] += round(total * fps) - sum(frames)   # exact 102 s in whole frames
+    for i, f in zip(idx, frames):
+        lines[i]["slot"] = f / fps
+    return [lines[i]["slot"] for i in idx]
+
+def _line_from(vani):
+    """Screen line from the reading itself: its first clause, 3–8 words."""
+    first = re.split(r"[,।!?]", vani)[0].split()
+    words = first[:7] if len(first) >= 3 else vani.replace("।", "").split()[:6]
+    return " ".join(words)
+
+def _local_fix(data):
+    """Fix in code what code can fix — no AI call: values outside the lists, a bad screen line, and the day's
+    variety of colours, numbers, upay and topics. Only the wording of a reading ever goes back to the AI."""
+    values = data.get("rashi")
+    if not isinstance(values, dict):
+        return data
+    signs = [s for s in SIGNS if isinstance(values.get(s), dict)]
+    def spread(field, pool, need, cap=1):
+        seen = {}
+        for s in signs:
+            v = values[s]
+            val = str(v.get(field)) if field == "ank" else v.get(field)
+            if val not in pool or seen.get(val, 0) >= cap:
+                v[field] = None
+            else:
+                seen[val] = seen.get(val, 0) + 1
+                v[field] = val
+        free = [x for x in pool if x not in seen]
+        for s in signs:
+            if values[s][field] is None:
+                pick = free.pop(0) if free else min(pool, key=lambda x: seen.get(x, 0))
+                seen[pick] = seen.get(pick, 0) + 1
+                values[s][field] = pick
+    spread("rang", list(RANG), 10)
+    spread("upay", list(UPAY), 8)
+    spread("topic", list(TOPICS), 6, cap=2)
+    spread("ank", list("123456789"), 6, cap=2)
+    for s in signs:
+        v = values[s]
+        if not _hindi(v.get("line"), 3, 8) and _hindi(v.get("vani"), *VANI_WORDS):
+            v["line"] = _line_from(v["vani"])
+        if v.get("bhav") not in TONES:
+            v["bhav"] = "अपनापन"
+    return data
+
+def _bad_signs(data, against=None):
     """Each sign's own problem, plus the day-level rules _check applies: soft language in at least 9 readings and
     the 'से बचें' pattern in at most 5 — the signs that tip a day over are sent back too."""
     values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
     bad = {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
+    for s in SIGNS:
+        v = values.get(s)
+        if s not in bad and isinstance(v, dict) and any(
+                _words(t) and len(_words(str(v.get("vani", ""))) & _words(t)) / len(_words(t)) >= .6 for t in (against or {}).get(s, [])):
+            bad[s] = "कल के या नमूने के वाक्य से बहुत मिलता है; बिल्कुल नया लिखिए"
     ok = [s for s in SIGNS if s not in bad]
     vani = {s: str(values[s].get("vani", "")) for s in ok}
     hard = [s for s in ok if not any(m in vani[s] for m in SOFT)]
@@ -295,20 +413,18 @@ def _bad_signs(data):
         bad[s] = "'से बचें' वाला ढाँचा बहुत बार आया; यह वाक्य अलग ढंग से लिखिए, 'से बचें' के बिना"
     return bad
 
-def _repair(data, tries=3):
+def _repair(data, against=None, tries=1):
     """Ask the writer to rewrite only the signs that break a rule, and merge them in."""
     import json
     for _ in range(tries):
-        bad = _bad_signs(data)
+        bad = _bad_signs(data, against)
         if not bad or not data.get("rashi"):
             return data
         print("Rewriting " + "; ".join(f"{k}: {why}" for k, why in bad.items()), flush=True)
-        ask = ("इन राशियों के object दोबारा लिखिए, हर नियम के साथ: vani 11–13 शब्द, एक या दो वाक्य, संभावना की भाषा, "
-               "कोई अंक या अंग्रेज़ी नहीं; line 4–7 शब्द; topic इनमें से: " + ", ".join(TOPICS) + "; ank 1–9; "
-               "upay इनमें से अक्षरशः: " + " / ".join(UPAY) + "; rang इनमें से: " + ", ".join(RANG) + "। "
-               "vani के चार अलग विकल्प दीजिए (list), अलग-अलग लंबाई के: 10, 11, 12 और 13 शब्द। "
-               "केवल JSON लौटाइए: {\"rashi\": {राशि: {vani: [चार विकल्प], line, topic, ank, upay, rang, bhav}}}।\n"
-               + "\n".join(f"- {k} (समस्या: {why}): " + json.dumps(data["rashi"].get(k), ensure_ascii=False) for k, why in bad.items()))
+        ask = ("इन राशियों की vani दोबारा लिखिए (बाक़ी सब वैसा ही रहेगा): हर एक 10–14 शब्द, एक या दो वाक्य, "
+               "संभावना की भाषा ('सकता है', 'संभव है'), कोई अंक, अंग्रेज़ी, डर या पक्का वादा नहीं। "
+               "हर राशि के लिए vani के तीन अलग विकल्प (list)। केवल JSON: {\"rashi\": {राशि: {\"vani\": [तीन विकल्प]}}}।\n"
+               + "\n".join(f"- {k} (समस्या: {why}): {(data['rashi'].get(k) or {}).get('vani', '')}" for k, why in bad.items()))
         try:
             fixed = _ask(ask).get("rashi") or {}
         except (ValueError, RuntimeError) as exc:      # a failed repair leaves the sign for the full retry
@@ -330,9 +446,11 @@ def _repair(data, tries=3):
 
 def _plan(p, d, theme, prompt, ranges, previous):
     try:
-        values, hook, close, birthday = _check(_repair(_ask(prompt)), previous)
-    except ValueError as exc:
-        values, hook, close, birthday = _check(_repair(_ask(prompt + f"\nपिछला जवाब अस्वीकार हुआ: {exc}। नियम ध्यान से मानिए।")), previous)
+        data = _ask(prompt)
+    except ValueError:           # a reply without JSON: ask once more, it is the only way forward
+        data = _ask(prompt + "\nकेवल JSON लौटाइए, कोई और पाठ नहीं।")
+    against = _against(p["date"], previous)
+    values, hook, close, birthday = _check(_local_fix(_repair(_local_fix(data), against)), against)   # at most one repair call
     style, fallback, card = opening(p)
     if hook:
         card = (hook, card[1])

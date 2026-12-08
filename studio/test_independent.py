@@ -97,11 +97,11 @@ class StudioTests(unittest.TestCase):
             for value in [scene.get(k) for k in ("title", "sub", "line", "upay", "rang", "ank", "nak")] + scene.get("rows", []):
                 if value:
                     self.assertEqual(rashifal.missing_glyphs(value), [], value)
-        # unsafe, repeated or uniform readings are refused; twice → the run fails
+        # a reply with no readings fails the run after one call — no retry loop spending the quota
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(rashi={}), [])) as ai:
             with self.assertRaises(ValueError):
                 rashifal.plan("2026-12-06")
-            self.assertEqual(ai.call_count, 2)
+            self.assertEqual(ai.call_count, 1)
         def bad(edit):
             reply = json.loads(self.daily_reply()); edit(reply["rashi"]); return reply
         cases = [(lambda r: r["मेष"].update(vani="आज पुखराज रत्न पहनिए, इससे धन लाभ ज़रूर मिलेगा और सब काम बनेंगे, चिंता मत कीजिए आप।"), "मेष"),
@@ -147,23 +147,68 @@ class StudioTests(unittest.TestCase):
             edition = rashifal.plan("2026-12-06")
         self.assertEqual(sv.call_count, 2); self.assertIn("25 शब्द", sv.call_args[0][0])
         self.assertEqual(edition["readings"]["मेष"], "आज साहस से काम बन सकता है, धैर्य रखें और मुस्कुराइए।")
-        # a colour outside the list is fixed the same way, the rest of that sign kept
+        # a bare repair reply (Llama drops the outer key) is still understood
+        self.assertEqual(rashifal._json_rashi('{"मेष": {"vani": "x"}}'), {"rashi": {"मेष": {"vani": "x"}}})
+        # colour, upay, number, topic and screen line outside the rules are fixed in code: no AI call at all
         reply = json.loads(self.daily_reply())
-        reply["rashi"]["वृश्चिक"]["rang"] = "मैजेंटा"
-        fix = json.dumps({"वृश्चिक": {"rang": "भूरा"}}, ensure_ascii=False)     # Llama often drops the outer key
+        reply["rashi"]["वृश्चिक"].update(rang="मैजेंटा", upay="नीलम पहनिए", ank="12", topic="लॉटरी", line="x")
+        for v in list(reply["rashi"].values())[:6]:
+            v["rang"] = "लाल"                                    # too few colours across the day
         with patch.dict(os.environ, {"SARVAM_API_KEY": "s"}, clear=True), \
-                patch.object(rashifal.writer, "sarvam", side_effect=[(json.dumps(reply, ensure_ascii=False), []), (fix, [])]) as sv:
+                patch.object(rashifal.writer, "sarvam", return_value=(json.dumps(reply, ensure_ascii=False), [])) as sv:
             edition = rashifal.plan("2026-12-06")
-        self.assertEqual(sv.call_count, 2); self.assertIn("rang दी गई सूची से", sv.call_args[0][0])
-        self.assertEqual(next(s["rang"] for s in edition["short"] if s.get("sign") == "वृश्चिक"), "भूरा")
+        self.assertEqual(sv.call_count, 1)
+        signs = [s for s in edition["short"] if s["kind"] == "sign"]
+        self.assertGreaterEqual(len({s["rang"] for s in signs}), 10)
+        v = next(s for s in signs if s["sign"] == "वृश्चिक")
+        self.assertTrue(v["rang"] in rashifal.RANG and v["upay"] in rashifal.UPAY and v["ank"] in "123456789" and v["topic"] in rashifal.TOPICS)
+        self.assertTrue(3 <= len(v["line"].split()) <= 8)
         # Gemini's daily quota (429) is not waited for: straight to the backup
         rashifal._GEMINI_DOWN = False
         with patch.dict(os.environ, {"GEMINI_API_KEY": "g", "SARVAM_API_KEY": "s"}, clear=True), \
-                patch.object(rashifal.writer, "gemini", side_effect=RuntimeError("generativelanguage.googleapis.com error 429: quota")) as gm, \
+                patch.object(rashifal.writer, "gemini_plain", side_effect=rashifal.writer.ApiError("generativelanguage.googleapis.com error 429: quota", 429)) as gm, \
                 patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])), patch("time.sleep") as nap:
             rashifal._ask("x"); rashifal._ask("y")
         self.assertEqual((gm.call_count, nap.call_count), (1, 0))
         rashifal._GEMINI_DOWN = False
+        # Gemini for Rashifal: one request, no Google Search, a 429 is raised at once
+        ok = {"candidates": [{"content": {"parts": [{"text": self.daily_reply()}]}}]}
+        with patch.object(rashifal.writer, "_post", return_value=ok) as post:
+            text, model = rashifal.writer.gemini_plain("x", "k")
+        self.assertEqual(post.call_count, 1); self.assertNotIn("tools", post.call_args[0][1]); self.assertEqual(model, "gemini-flash-latest")
+        with patch.object(rashifal.writer, "_post", side_effect=rashifal.writer.ApiError("429", 429)) as post:
+            with self.assertRaises(rashifal.writer.ApiError):
+                rashifal.writer.gemini_plain("x", "k")
+        self.assertEqual(post.call_count, 1)
+
+    def test_style_example_is_attached_and_never_copied(self):
+        # owner: "ek script bnao aur use gemini m attached kr dena" — the hand-written day guides the style
+        import rashifal
+        ex = rashifal.example()
+        self.assertEqual(rashifal._check(ex)[1], ex["hook"])                 # the example itself passes every rule
+        _, _, _, prompt = rashifal.writer_prompt("2026-12-10")
+        self.assertIn(ex["rashi"]["मेष"]["vani"], prompt); self.assertIn("मत दोहराइए", prompt)
+        copied = json.loads(self.daily_reply())
+        copied["rashi"]["मेष"]["vani"] = ex["rashi"]["मेष"]["vani"]
+        against = rashifal._against("2026-12-10", {})
+        self.assertIn("नमूने", rashifal._bad_signs(copied, against)["मेष"])
+        with self.assertRaisesRegex(ValueError, "style example"):
+            rashifal._check(copied, against)
+        self.assertEqual(rashifal._against("2026-12-09", {}), {})            # on its own day it is the script itself
+
+    def test_sign_slots_follow_the_voice(self):
+        # each sign gets its voice's time (7–10.5 s); the twelve always make exactly 102 s in whole frames
+        import rashifal
+        for voices in ([6.0] * 12, [9.8, 5.0, 7.2, 8.8, 6.1, 9.9, 7.7, 6.6, 8.0, 9.0, 5.5, 7.0], [9.5] * 12):
+            lines = [dict(kind="hook", slot=4.0)] + [dict(kind="sign", slot=8.5) for _ in range(12)] + [dict(kind="birthday", slot=6.0), dict(kind="end", slot=8.0)]
+            seconds = [3.0] + voices + [4.0, 6.0]
+            slots = rashifal.sign_slots(lines, seconds)
+            self.assertEqual(round(sum(slots) * 30), 3060)
+            self.assertEqual(round(sum(l["slot"] for l in lines) * 30), 3600)        # exactly 120 s
+            for v, s in zip(voices, slots):
+                self.assertEqual(round(s * 30), s * 30)
+                if sum(x + .45 for x in voices) <= 102:
+                    self.assertGreaterEqual(s, v + .4); self.assertTrue(6.99 <= s <= 10.51, s)
 
     def test_rashifal_segment_is_exact(self):
         # a 3D sign scene is exactly its slot at 30 fps, and its text stays left of the Shorts buttons
