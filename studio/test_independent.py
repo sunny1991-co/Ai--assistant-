@@ -74,14 +74,16 @@ class StudioTests(unittest.TestCase):
         import rashifal
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
             edition = rashifal.plan("2026-12-06")
+        # owner: "ek m he karni hai, time 2.5 min" — one Short with all twelve signs and the birthday special
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4"])
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
+        self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
         self.assertTrue(one[0]["text"].startswith("आज रवि प्रदोष! स्वाति नक्षत्र"))
         mesh = one[1]
-        self.assertEqual(mesh["spoken"][0], "मेष राशि, " + mesh["sky"] + "।")
-        self.assertEqual(mesh["spoken"][1:3], ["ख़ास: सुबह में नई खुशी मिल सकती है।", "बचें: सुबह की जल्दबाज़ी से।"])
-        self.assertEqual(mesh["spoken"][3], f"उपाय: {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
+        self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "सुबह की जल्दबाज़ी से बचें।"])
+        self.assertEqual(mesh["spoken"][3], f"उपाय, {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
         self.assertEqual(mesh["text"], " ".join(mesh["spoken"])); self.assertEqual(mesh["graha"], "मंगल")
         self.assertIn("भक्ति और भाग्य", one[-1]["text"])
         self.assertEqual((one[-2]["title"], one[-2]["line"]), ("आज आपका जन्मदिन है?", "करियर में नए लक्ष्य तय कीजिए।"))
@@ -201,8 +203,10 @@ class StudioTests(unittest.TestCase):
         signs = [s for s in out["short"] if s["kind"] == "sign"]
         for s in signs:
             self.assertEqual((s["khas"], s["bache"], s["upay"]), tuple(ex["rashi"][s["sign"]][k] for k in ("khas", "bache", "upay")))
-        self.assertEqual(signs[0]["text"], "मेष राशि, चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में। ख़ास: नई सोच काम आ सकती है। "
-                                           "बचें: अचानक फ़ैसलों से। उपाय: हनुमान जी को गुड़-चना।")
+        self.assertEqual(signs[0]["text"], "मेष: चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, अचानक फ़ैसलों से बचें। "
+                                           "उपाय, हनुमान जी को गुड़-चना।")
+        self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन: चंद्र और बुध छठे भाव में")
+        self.assertIn("सहकर्मियों से बहस से बचें", signs[2]["text"])
         self.assertEqual(out["short"][-1]["text"], "आज चंद्रमा का सबसे ज़्यादा साथ — कन्या, मकर और कुंभ को। " + rashifal.CLOSE_TAIL)
 
     def test_slots_follow_the_voice(self):
@@ -216,8 +220,8 @@ class StudioTests(unittest.TestCase):
             for l, v, s in zip(lines, seconds, slots):
                 self.assertEqual(round(s * 30), s * 30)
                 self.assertGreaterEqual(s, rashifal.FLOOR[l["kind"]] - 1e-9)
-                if sum(max(rashifal.FLOOR[k], x + .45) for k, x in zip(kinds, seconds)) <= 150:
-                    self.assertGreaterEqual(s, v + .44)
+                if sum(max(rashifal.FLOOR[k], x + rashifal.BREATH) for k, x in zip(kinds, seconds)) <= 150:
+                    self.assertGreaterEqual(s, v + rashifal.BREATH - .01)
             if sum(seconds) > 150:
                 self.assertEqual(round(sum(slots) * 30), 4500)
                 self.assertTrue(all(11.0 / (s - .15) <= 1.08 for s in slots[1:13]))   # the speed-up stays within 8 %
@@ -657,7 +661,7 @@ class BhaktiVoiceTest(unittest.TestCase):
             soundfile.write(str(dst), np.zeros(24000, dtype=np.float32), 24000, subtype="PCM_16")
             calls.append(who)
         tones = []
-        def edge(text, who, mp3, tone=None):          # 2 s of "speech", two words with a sentence end between them
+        def edge(text, who, mp3, tone=None, faster=0):   # 2 s of "speech", two words with a sentence end between them
             tones.append(tone)
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=2", "-ar", "24000", str(mp3)], check=True)
             Path(mp3).with_suffix(".json").write_text(json.dumps([["ओम", 0.1, 0.8], ["नमः", 1.0, 1.9]]))

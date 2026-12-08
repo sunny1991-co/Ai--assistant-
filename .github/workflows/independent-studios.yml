@@ -151,4 +151,4 @@ jobs:
           OUT="$RUNNER_TEMP/independent-output"
           TOPIC_ID=$(printf '%s' "$TOPIC" | sha256sum | cut -c1-16)
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
-          gh release create "$TAG" "$OUT/"*.mp4 "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
+          gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false

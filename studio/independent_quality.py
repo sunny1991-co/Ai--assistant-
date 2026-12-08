@@ -86,7 +86,7 @@ def finish_rashifal_audio(src, dst, hum=2.0, bed_level=None, om_level=None, chim
                         "[v][bd][om]amix=inputs=3:duration=first:normalize=0,"
                         "loudnorm=I=-15:TP=-1.5:LRA=9,aresample=48000,alimiter=limit=0.82:level=disabled[a]",
                         "-map","0:v","-map","[a]","-c:v","copy","-c:a","aac","-b:a","192k","-ar","48000",
-                        "-movflags","+faststart",str(dst)],check=True)
+                        "-shortest","-movflags","+faststart",str(dst)],check=True)   # ends with the last frame
 
 def loudness(path):
     """Integrated loudness (LUFS) and true peak (dBTP) of a finished file, measured by ffmpeg's EBU R128 meter."""
