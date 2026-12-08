@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from ace_client import AceClient, PRESETS, build_request
+from ace_client import AceClient, PRESETS, build_request, build_auto_request
 
 class ComposerTests(unittest.TestCase):
     def test_presets(self):
@@ -9,6 +9,17 @@ class ComposerTests(unittest.TestCase):
             self.assertEqual(params["lyrics"], "मेरा गीत")
             self.assertIn("native pronunciation", params["caption"])
             self.assertEqual(params["audio_format"], "mp3")
+
+    def test_automatic_lyrics(self):
+        for genre in PRESETS:
+            p = build_auto_request(genre, "घर की याद", 60)
+            self.assertTrue(p["sample_mode"])
+            self.assertTrue(p["thinking"])
+            self.assertNotIn("lyrics", p)
+            self.assertIn("घर की याद", p["sample_query"])
+            self.assertEqual(p["vocal_language"], "pa" if genre == "punjabi" else "hi")
+        with self.assertRaises(ValueError):
+            build_auto_request("bhakti", "", 60)
 
     def test_invalid(self):
         for args in [("unknown", "song", 60), ("bhakti", "", 60), ("bhakti", "song", 601)]:
