@@ -150,8 +150,8 @@ def _join(names):
 # The day's attention headline (owner: "pratidin change hota rahe"): built only from the real sky, always a question
 # about a possibility (never a promise such as "धन वर्षा"); the close of the video answers it.
 HEAD_FALLBACK = ("किस राशि को सफलता का सबसे बड़ा योग?", "धन लाभ का योग किन राशियों में?", "किस राशि की किस्मत चमक सकती है?",
-                 "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?",
-                 "क्या आपकी राशि आज की ख़ास लिस्ट में है?", "आपकी राशि के लिए आज का छुपा संकेत क्या है?")
+                 "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?")
+HEAD_CURIOUS = ("क्या आपकी राशि आज की ख़ास लिस्ट में है?", "आपकी राशि के लिए आज का छुपा संकेत क्या है?")
 # Weekday questions (owner's lines first, then ours in the same style), two per day, taking turns week by week. On
 # screen they always come with the day's nakshatra, so the same weekday never repeats (owner: "nakshatra se badle").
 HEAD_VAAR = {"सोमवार": ("मन की शांति और नई शुरुआत में क्या कहती है आपकी राशि?", "शिव जी के दिन किस राशि के लिए शुभ संकेत?"),
@@ -201,17 +201,23 @@ def _head_options(p):
         out.append((f"{event} — {ask}", ask))
     plain = [(HEAD_FALLBACK[(n + k) % len(HEAD_FALLBACK)],) * 2 for k in range(len(HEAD_FALLBACK))]
     vaar = [vaar_line(p)]
-    best = close_line(p)[1]                  # curiosity (owner: "jigyasa badhe"), true: the close names these signs
+    # curiosity (owner: "jigyasa badhe", "zyada din pehle"): all true — the count is the close's real list
+    curious = [(f"चंद्रमा आज {p['moon_sign']} में — आपकी राशि पर क्या असर?", "आपकी राशि पर क्या असर?")]
+    curious += [(q, q) for q in HEAD_CURIOUS]
+    curious = curious[n % len(curious):] + curious[:n % len(curious)]
+    best = close_line(p)[1]
     if 1 <= len(best) <= 4:
-        out.insert(1 if p["parv"] else 0, (f"आज सिर्फ़ {len(best)} राशियों पर चंद्रमा मेहरबान — क्या आपकी राशि इनमें है?"
-                                         if len(best) > 1 else "आज सिर्फ़ एक राशि पर चंद्रमा मेहरबान — कहीं वो आपकी तो नहीं?",
-                                         "क्या आपकी राशि इनमें है?" if len(best) > 1 else "कहीं वो आपकी तो नहीं?"))
-    moon = (f"चंद्रमा आज {p['moon_sign']} में — आपकी राशि पर क्या असर?", "आपकी राशि पर क्या असर?")
-    plain = plain[:2] + [moon] + plain[2:]
-    if not p["parv"] and n % 3 == 0:         # every third day a plain line leads (the weekday's own, or a question)
-        lead = vaar if (n // 3) % 2 == 0 else plain[:1]
-        return lead + out + [x for x in vaar + plain if x not in lead]
-    return out + plain + vaar
+        q = (f"आज सिर्फ़ {len(best)} राशियों पर चंद्रमा मेहरबान — क्या आपकी राशि इनमें है?" if len(best) > 1
+             else "आज सिर्फ़ एक राशि पर चंद्रमा मेहरबान — कहीं वो आपकी तो नहीं?")
+        curious.insert(0, (q, q.replace(" — ", ", ")))     # spoken in full: "इनमें" needs the count before it
+    if p["parv"]:                            # a parv leads, curiosity next
+        return out[:1] + curious + out[1:] + vaar + plain
+    slot = (n + 1) % 5                       # 3 days in 5 curiosity leads, then a real yoga, then the weekday line
+    if slot <= 2:
+        return curious + out + vaar + plain
+    if slot == 3 and out:
+        return out + curious + vaar + plain
+    return vaar + curious + out + plain
 
 def headline(p, previous=True):
     """(line1, question on screen, question spoken). Never the same question two days running."""

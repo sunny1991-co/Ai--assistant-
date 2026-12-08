@@ -44,7 +44,7 @@ class StudioTests(unittest.TestCase):
         for p, (line1, question, ask) in zip(days, heads):
             self.assertFalse(rashifal.missing_glyphs(line1 + question))
             self.assertFalse([w for w in rashifal.FORBIDDEN if w in question], question)    # a question, never a promise
-            self.assertTrue(ask.endswith("?") and question.endswith(ask))
+            self.assertTrue(ask.endswith("?") and (question.endswith(ask) or ask == question.replace(" — ", ", ")))
             if question.endswith(rashifal.HEAD_VAAR[p["vaar"]]):          # a weekday line always carries the nakshatra
                 self.assertTrue(question.startswith(f"{p['nakshatra']} नक्षत्र का {p['vaar']}"))
             self.assertEqual(line1, f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}, {p['vaar']}")
@@ -64,7 +64,9 @@ class StudioTests(unittest.TestCase):
         for a, b in zip(heads, heads[1:]):
             self.assertNotEqual(a[1], b[1])                   # changes every day
         self.assertGreaterEqual(len({h[1] for h in heads}), 12)
-        self.assertTrue(any(" नक्षत्र का " in h[1] for h in heads))                      # the weekday lines appear too
+        self.assertTrue(any(" नक्षत्र का " in h[1] for h in heads))
+        curious = [h for h in heads if h[1].startswith(("आज सिर्फ़ ", "चंद्रमा आज ")) or h[1] in rashifal.HEAD_CURIOUS]
+        self.assertGreaterEqual(len(curious), len(heads) // 2)              # owner: curiosity leads on most days                      # the weekday lines appear too
         lines = [rashifal.vaar_line(p)[0] for p in days]
         for a, b in zip(lines, lines[7:]):
             self.assertNotEqual(a, b)                          # the same weekday a week later says something else
@@ -75,7 +77,7 @@ class StudioTests(unittest.TestCase):
         import panchang, rashifal
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, किसके लिए आज तरक्की के संकेत?")   # the day's own question
+        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है?")   # the day's own question
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
         self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         h = p["houses"]
