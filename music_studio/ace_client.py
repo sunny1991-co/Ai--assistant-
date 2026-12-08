@@ -17,13 +17,27 @@ PRESETS = {
 }
 VOCAL = "Natural human phrasing, accurate native pronunciation, audible lyrics, no long intro, no imitation of existing singers or melodies."
 
+LANGUAGES = {"punjabi": "pa", "haryanvi": "hi"}
+
 def build_request(genre, lyrics, duration):
     if genre not in PRESETS or not lyrics.strip() or not 10 <= duration <= 600:
         raise ValueError("Choose a supported genre, nonempty lyrics and 10–600 seconds.")
     bpm, style = PRESETS[genre]
     return {"task_type": "text2music", "caption": style + ". " + VOCAL,
             "lyrics": lyrics.strip(), "audio_duration": duration, "bpm": bpm,
-            "audio_format": "mp3", "use_cot_caption": False, "batch_size": 1}
+            "audio_format": "mp3", "vocal_language": LANGUAGES.get(genre, "hi"),
+            "thinking": True, "use_cot_caption": False, "use_cot_language": False, "batch_size": 1}
+
+def build_auto_request(genre, topic, duration):
+    params = build_request(genre, "placeholder", duration)
+    if not topic.strip():
+        raise ValueError("Enter a song topic")
+    language = {"punjabi": "Punjabi (Gurmukhi)", "haryanvi": "Haryanvi (Devanagari)"}.get(genre, "Hindi (Devanagari)")
+    params.pop("lyrics")
+    params.update(sample_mode=True, sample_query=(f"Write an original {language} song about {topic.strip()}. "
+        f"{params['caption']} Start with a short memorable sung hook, then distinct verses and chorus. "
+        "Use natural idiomatic words, singable meter, and no copied lyrics. Keep vocals clear."))
+    return params
 
 class AceClient:
     def __init__(self, base, key=None):
@@ -81,9 +95,12 @@ class AceClient:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--genre", choices=PRESETS, default="bhakti")
-    parser.add_argument("--lyrics", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--lyrics")
+    source.add_argument("--topic")
     parser.add_argument("--duration", type=int, default=60)
     parser.add_argument("--output", default="song.mp3")
     args = parser.parse_args()
-    params = build_request(args.genre, Path(args.lyrics).read_text(encoding="utf-8"), args.duration)
+    params = (build_request(args.genre, Path(args.lyrics).read_text(encoding="utf-8"), args.duration)
+              if args.lyrics else build_auto_request(args.genre, args.topic, args.duration))
     print(AceClient(os.environ["ACE_STEP_URL"], os.environ.get("ACE_STEP_API_KEY")).compose(params, args.output))
