@@ -1,6 +1,6 @@
 """Daily Hindi Rashifal for the Sanatan gallery: one Short a day (मेष से मीन, सभी 12 राशियाँ + जन्मदिन),
 with the real panchang (computed, never invented), a rotating opening, and the pravachan card style."""
-from datetime import date
+from datetime import date, timedelta
 import math
 import os
 from pathlib import Path
@@ -147,6 +147,56 @@ def upay_for(sign, d):
 def _join(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " और " + names[-1]
 
+# The day's attention headline (owner: "pratidin change hota rahe"): built only from the real sky, always a question
+# about a possibility (never a promise such as "धन वर्षा"); the close of the video answers it.
+HEAD_FALLBACK = ("किस राशि को सफलता का सबसे बड़ा योग?", "धन लाभ का योग किन राशियों में?", "किस राशि की किस्मत चमक सकती है?",
+                 "किसके लिए आज तरक्की के संकेत?", "किस राशि के लिए आज शुभ संकेत?")
+HEAD_ASK = ("किस राशि को लाभ?", "किसकी किस्मत चमक सकती है?", "किस राशि को सफलता का योग?", "धन लाभ का योग किस राशि में?")
+
+def _head_events(p):
+    """The day's real-sky events as headline openings (from the computed positions only)."""
+    out = []
+    together = {}
+    for g in panchang.PLANETS:
+        if g != "चंद्र":
+            together.setdefault(p["signs"][g], []).append(g)
+    if p["with_moon"]:
+        out.append("चंद्र + " + " + ".join(p["with_moon"]) + " की युति")
+    for sign in SIGNS:                                   # two or more grahas in one sign (e.g. बुध और शनि)
+        names = together.get(sign, [])
+        if len(names) >= 2:
+            out.append(f"{_join(names)} एक साथ {sign} में")
+    if p["moon_sign"] == "वृषभ":
+        out.insert(0, "उच्च का चंद्रमा")
+    elif p["moon_sign"] == "कर्क":
+        out.insert(0, "चंद्रमा अपने घर में")
+    return out
+
+def _head_options(p):
+    """[(question on screen, what the voice asks)] in order of preference: the parv, then a real-sky event (they and
+    the question's ending turn day by day), then the plain questions."""
+    n = date.fromisoformat(p["date"]).toordinal()
+    out = [("किस राशि पर ख़ास कृपा?", "किस राशि पर ख़ास कृपा?")] if p["parv"] else []
+    events = _head_events(p)
+    for k in range(len(events)):
+        event = events[(n + k) % len(events)]
+        ask = HEAD_ASK[(n + k) % len(HEAD_ASK)]
+        out.append((f"{event} — {ask}", ask))
+    plain = [(HEAD_FALLBACK[(n + k) % len(HEAD_FALLBACK)],) * 2 for k in range(len(HEAD_FALLBACK))]
+    if not p["parv"] and n % 3 == 0:         # every third day a plain question leads, so long yogas do not repeat
+        return plain[:1] + out + plain[1:]
+    return out + plain
+
+def headline(p, previous=True):
+    """(line1, question on screen, question spoken). Never the same question two days running."""
+    options = _head_options(p)
+    pick = options[0]
+    if previous:
+        yesterday = headline(panchang.compute(date.fromisoformat(p["date"]) - timedelta(days=1)), previous=False)[1]
+        pick = next(o for o in options if o[0] != yesterday)
+    line1 = f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}"
+    return line1, pick[0], pick[1]
+
 def hook_line(p):
     """The opening (owner: nakshatra, tithi and the grahas, not only the moon), from the computed panchang."""
     tithi = f"{p['paksha'].replace(' पक्ष', '')} {p['tithi']}"
@@ -156,7 +206,7 @@ def hook_line(p):
     else:
         sky, card_sky = f"चंद्रमा {p['moon_sign']} राशि में", f"चंद्रमा {p['moon_sign']} राशि में"
     lead = f"दोस्तों, आज {p['parv_name']}! " if p["parv"] else "दोस्तों, आज "
-    text = f"{lead}{p['nakshatra']} नक्षत्र, {tithi}… और {sky}! देखते हैं, आज किसका दिन ख़ास!"
+    text = f"{lead}{p['nakshatra']} नक्षत्र, {tithi}… और {sky}! देखते हैं, {headline(p)[2]}"
     return text, (f"{p['nakshatra']} नक्षत्र", f"{tithi} | {card_sky}")
 
 def close_line(p):
@@ -482,7 +532,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
     head = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
             f", {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में"
             + (f" ({', '.join(p['with_moon'])} के साथ)" if p["with_moon"] else "") + "।\n" + "क्या आप जानते हैं? " + nak_fact(p))
-    out = dict(continuity=p["label"], writer=source, sources=[], long=[],
+    day_head = headline(p)
+    out = dict(continuity=p["label"], writer=source, headline=list(day_head[:2]), sources=[], long=[],
                disclosure="परंपरा और पंचांग पर आधारित, मनोरंजन हेतु; सटीक फल जन्म-कुंडली से देखा जाता है।",
                panchang={k: p[k] for k in ("date", "label", "vaar", "paksha", "tithi", "parv", "nakshatra", "moon_sign", "with_moon")},
                parts=[], readings={**{x: _reading(values[x]) for x in SIGNS}, BIRTHDAY: birthday},
@@ -490,7 +541,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
     for n, (key, part_signs, span, other) in enumerate(PARTS, 1):
         # owner: two Shorts, six signs each, so every sign is spoken in full (graha → ख़ास → बचें → उपाय)
         many = len(PARTS) > 1
-        scenes = [dict(kind="hook", title=card[0], sub=f"भाग {n}: {span}" if many else card[1],
+        scenes = [dict(kind="hook", title=card[0], sub=f"भाग {n}: {span}" if many else card[1], head=list(day_head[:2]),
                        text=f"{hook} भाग {NUMBER[n - 1]}: {span}।" if many else hook, bhav="उत्साह", slot=FLOOR["hook"])]
         scenes += [dict(signs[s]) for s in part_signs]
         if n == len(PARTS):
@@ -506,7 +557,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
             if x.get("short_text"):
                 x["short_text"] = say(x["short_text"])
         title = (f"आज का राशिफल {p['label']} भाग {n} ({span}) | {p['nakshatra']} नक्षत्र" if many else
-                 f"आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र, {p['moon_sign']} में चंद्रमा | 12 राशियाँ")
+                 f"{day_head[1]} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र")
         desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']} ({s['balance']}): {s['sky']}। ख़ास: {s['khas']}। "
                                            f"बचें: {s['bache']}। उपाय: {s['upay']}।" for s in scenes if s["kind"] == "sign")
                 + (f"\n\n🎂 जन्मदिन विशेष: {BIRTHDAY_WISH} {_end(birthday)}" if n == len(PARTS) else "")
@@ -760,6 +811,15 @@ def _cover_band(path, label, vaar, lines, top=1250):
     im.save(path, quality=93)
     return path
 
+def _head_rows(d, question, size, width, low):
+    """The headline in at most two rows: the sky event on one, the question on the other (split at "—")."""
+    if " — " in question:
+        parts = question.split(" — ", 1)
+        while size > low and any(d.textlength(x, font=_font(size)) > width for x in parts):
+            size -= 4
+        return parts, size
+    return _fit(d, question, size, width, 2, low)
+
 def wheel_parts(scene, label, vaar):
     """Hook and close text over the turning wheel (owner: less deity imagery, only a small ॐ):
     [(layer, start as a share of the spoken time)], all inside the Shorts safe zone (x 60–940, y 160–1545)."""
@@ -771,9 +831,16 @@ def wheel_parts(scene, label, vaar):
     ImageDraw.Draw(shade).rectangle((0, 1190, 1080, 1600), fill=(4, 4, 24, 105))
     top.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
     d = ImageDraw.Draw(top, "RGBA")
-    _ctext(d, 200, "ॐ", 58, "#ffcf6e", 3)
-    _ctext(d, 274, "आज का राशिफल", 66, "#ffe3a3", 5)
-    _ctext(d, 344, f"{vaar} | {label}", 38, "#fff3d6", 3)
+    if scene.get("head"):          # owner: the day's own question, big, on the first frame people see
+        line1, question = scene["head"]
+        _ctext(d, 190, f"ॐ  आज का राशिफल | {line1.replace('आज ', '')}, {vaar}", 36, "#ffcf6e", 3)
+        rows, size = _head_rows(d, question, 70, 840, 44)
+        for k, l in enumerate(rows):
+            _ctext(d, 262 + k * (size + 12) + (0 if len(rows) > 1 else 20), l, size, "#fff27a", 7)
+    else:
+        _ctext(d, 200, "ॐ", 58, "#ffcf6e", 3)
+        _ctext(d, 274, "आज का राशिफल", 66, "#ffe3a3", 5)
+        _ctext(d, 344, f"{vaar} | {label}", 38, "#fff3d6", 3)
     out = [(top, 0.0)]
     title, d = layer()
     if scene["kind"] == "hook":
@@ -881,15 +948,17 @@ def draw_cards(work, p, key):
 
 COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
 
-def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"):
+def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ", head=None):
     """Thumbnail (owner: less deity imagery): the glowing zodiac wheel and sun, a small ॐ, big title, date and badge."""
     import rashifal_3d
     im = rashifal_3d.wheel_frame(2.0)
     d = ImageDraw.Draw(im, "RGBA")
-    d.rounded_rectangle((250, 60, 830, 170), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
-    _text(d, (540, 115), badge, 64 if len(badge) < 16 else 52, "#ffe9a8", 3)
-    _text(d, (540, 222), "ॐ", 56, "#ffcf6e", 3)
-    _text(d, (540, 318), "आज किसका दिन ख़ास?", 84, "#fff27a", 8)        # the hook question, big and bright
+    line1, question = head or (f"आज {label.rsplit(' ', 1)[0]}", "आज किसका दिन ख़ास?")
+    d.rounded_rectangle((230, 50, 850, 150), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
+    _text(d, (540, 100), line1, 60 if len(line1) < 18 else 48, "#ffe9a8", 3)
+    rows, size = _head_rows(d, question, 84, 1000, 52)       # the day's question, big and bright (owner: "aakarshit")
+    for k, l in enumerate(rows):
+        _text(d, (540, 225 + k * (size + 14) + (0 if len(rows) > 1 else 30)), l, size, "#fff27a", 8)
     shade = Image.new("RGBA", im.size)
     ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 120))
     im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
@@ -897,6 +966,7 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
     _text(d, (540, 1320), "आज का राशिफल", 124, "#ffe08a", 9)
     d.rounded_rectangle((130, 1430, 950, 1550), 36, fill=(110, 14, 20, 235), outline=(255, 205, 110, 255), width=5)
     _text(d, (540, 1490), f"{label} — {vaar}", 54, "#ffe3a3", 2)
+    _text(d, (540, 1610), badge, 50, "#ffe9a8", 4)
     im = im.convert("RGB")
     im.save(path, quality=93)
     return path

@@ -291,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v24-human-words"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v25-headline"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -573,7 +573,8 @@ def produce_daily(p, work, out, channel, topic):
                             art="owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
         rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
-                                badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(p["parts"]) > 1 else "सभी 12 राशियाँ")
+                                badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(p["parts"]) > 1 else "सभी 12 राशियाँ",
+                                head=p.get("headline"))
         texts.append(f"===== {part['file']} ({thumb.name}) =====\n" +
                      youtube_text(channel, dict(p, title=part["title"], short_title=part["short_title"], description=part["description"]),
                                   ["short"], True, False, topic))

@@ -36,12 +36,35 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(ranges["मेष"], "14 अप्रैल – 14 मई")
         self.assertEqual(ranges["धनु"], "16 दिसंबर – 13 जनवरी")
 
+    def test_daily_headline_is_true_and_changes(self):
+        import datetime
+        import panchang, rashifal
+        days = [panchang.compute(datetime.date(2026, 12, 9) + datetime.timedelta(days=k)) for k in range(30)]
+        heads = [rashifal.headline(p) for p in days]
+        for p, (line1, question, ask) in zip(days, heads):
+            self.assertFalse(rashifal.missing_glyphs(line1 + question))
+            self.assertFalse([w for w in rashifal.FORBIDDEN if w in question], question)    # a question, never a promise
+            self.assertTrue(question.endswith("?") and ask.endswith("?") and question.endswith(ask))
+            self.assertEqual(line1, f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}")
+            if " एक साथ " in question:                     # the yoga it names is really in the sky that day
+                names, sign = question.split(" एक साथ ")[0], question.split(" एक साथ ")[1].split(" में")[0]
+                for g in names.replace(" और ", ", ").split(", "):
+                    self.assertEqual(p["signs"][g], sign, question)
+            if question.startswith("चंद्र + "):
+                self.assertTrue(p["with_moon"] and all(g in question for g in p["with_moon"]))
+            if question.startswith("उच्च का चंद्रमा"):
+                self.assertEqual(p["moon_sign"], "वृषभ")
+        for a, b in zip(heads, heads[1:]):
+            self.assertNotEqual(a[1], b[1])                   # changes every day
+        self.assertGreaterEqual(len({h[1] for h in heads}), 12)
+        self.assertEqual(heads[4][:2], ("आज चतुर्थी", "किस राशि पर ख़ास कृपा?"))   # 13 Dec: a parv leads
+
     def test_hook_sky_and_close_from_the_panchang(self):
         # owner: the opening names the nakshatra, tithi and grahas; each sign starts with its real sky (no AI)
         import panchang, rashifal
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज किसका दिन ख़ास!")
+        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, किस राशि के लिए आज शुभ संकेत?")   # the day's own question
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
         self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         h = p["houses"]
