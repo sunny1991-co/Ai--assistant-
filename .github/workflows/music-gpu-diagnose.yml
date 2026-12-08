@@ -1,0 +1,52 @@
+name: Music GPU diagnosis
+on:
+  push:
+    branches: [music/ace-composer-prototype]
+    paths: [.github/workflows/music-gpu-diagnose.yml]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'kaggle>=1.8.0' six
+      - name: Classify existing failed notebook logs without publishing private logs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+          KAGGLE_USERNAME: ${{ vars.MUSIC_KAGGLE_USERNAME }}
+        run: |
+          python - <<'PY'
+          import os, subprocess
+          handle=os.environ["KAGGLE_USERNAME"]+"/sahayak-music-48061838675"
+          r=subprocess.run(["kaggle","kernels","logs",handle],capture_output=True,text=True,timeout=90)
+          print("Log fetch exit:",r.returncode)
+          log=r.stdout+"\n"+r.stderr
+          patterns={
+            "CUDA out of memory":"out of memory",
+            "CUDA unavailable":"cuda is not available",
+            "Missing Python module":"modulenotfounderror",
+            "Python subprocess failure":"calledprocesserror",
+            "uv dependency installation failure":"failed to resolve",
+            "Network unavailable":"network is unreachable",
+            "Disk space exhausted":"no space left on device",
+            "Server startup failure":"ace exited",
+            "Health check timed out":"ace did not become healthy",
+            "Git clone failure":"fatal:",
+            "Python version mismatch":"requires-python",
+            "Model access denied":"gatedrepoerror",
+            "Missing file":"filenotfounderror",
+            "Notebook cell execution failed":"cell execution error",
+            "Server health response mismatch":"ace server not healthy",
+          }
+          for label,pattern in patterns.items():
+              if pattern in log.lower(): print("Detected:",label)
+          import re
+          # Print only standard exception class names and non-sensitive cell numbers, not private log text.
+          print("Exception types:",sorted(set(re.findall(r"\b[A-Za-z_][A-Za-z_0-9]*(?:Error|Exception)\b",log)))[:30])
+          print("Log length:",len(log))
+          if r.returncode: raise SystemExit(1)
+          PY
