@@ -77,7 +77,7 @@ def finish_rashifal_audio(src, dst, hum=2.0, bed_level=None, om_level=None, chim
         # the hook speaks from the first frame, so the ॐ and bell close the Short only
         bed = music_bed.rashifal_bed(Path(tmp) / "bed.wav", duration + 1, om_at=(max(0, duration - hum),), chimes_at=chimes_at)
         subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(src),"-i",str(bed),
-                        "-filter_complex","[0:a]aformat=channel_layouts=stereo,aecho=0.9:0.7:40:0.05,"
+                        "-filter_complex","[0:a]aformat=channel_layouts=stereo,"   # owner: casual, like talking to a friend (no hall echo)
                         "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit[v][sc];"
                         "[1:a]asplit[b0][o0];"
                         f"[b0]pan=stereo|c0=c0|c1=c0,volume={bed_level}[b];"

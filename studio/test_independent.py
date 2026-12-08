@@ -41,9 +41,9 @@ class StudioTests(unittest.TestCase):
         import panchang, rashifal
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! आज किसका दिन ख़ास?")
+        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज किसका दिन ख़ास!")
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
-        self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
         self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
@@ -55,7 +55,7 @@ class StudioTests(unittest.TestCase):
                                   "सिंह": "मिला-जुला", "कन्या": "शुभ", "तुला": "मिला-जुला", "वृश्चिक": "मन संभालें, कर्म मज़बूत",
                                   "धनु": "सावधानी + साथ", "मकर": "शुभ", "कुंभ": "शुभ", "मीन": "धैर्य रखें"})
         self.assertEqual(rashifal.strip(h["वृश्चिक"], p["moon_sign"])[0][0], ("चंद्र: 1ला भाव (नीच)", True))
-        self.assertEqual(rashifal.close_line(p), ("आज चंद्रमा मेहरबान — कन्या, मकर और कुंभ पर। " + rashifal.CLOSE_TAIL,
+        self.assertEqual(rashifal.close_line(p), ("तो आज चंद्रमा मेहरबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL,
                                                   ["कन्या", "मकर", "कुंभ"]))
         # upay: twelve different on a day, and a sign never gets the same one within 7 days
         from datetime import date, timedelta
@@ -80,12 +80,12 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4"])
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
-        self.assertTrue(one[0]["text"].startswith("आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
         mesh = one[1]
-        self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "सुबह की जल्दबाज़ी से बचें।"])
-        self.assertEqual(mesh["spoken"][3], f"उपाय, {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
+        self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
+        self.assertEqual(mesh["spoken"][3], f"उपाय? {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
         self.assertEqual(mesh["text"], " ".join(mesh["spoken"])); self.assertEqual(mesh["graha"], "मंगल")
-        self.assertIn("भक्ति और भाग्य", one[-1]["text"])
+        self.assertIn("कल फिर मिलते हैं", one[-1]["text"])
         self.assertEqual((one[-2]["title"], one[-2]["line"]), ("आज आपका जन्मदिन है?", "करियर में नए लक्ष्य तय कीजिए।"))
         self.assertEqual(one[-2]["short_text"], "जन्मदिन की हार्दिक शुभकामनाएँ!")
         self.assertIn("🎂 जन्मदिन विशेष", edition["description"]); self.assertIn("संतुलन का आधार", edition["description"])
@@ -203,11 +203,11 @@ class StudioTests(unittest.TestCase):
         signs = [s for s in out["short"] if s["kind"] == "sign"]
         for s in signs:
             self.assertEqual((s["khas"], s["bache"], s["upay"]), tuple(ex["rashi"][s["sign"]][k] for k in ("khas", "bache", "upay")))
-        self.assertEqual(signs[0]["text"], "मेष: चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, अचानक फ़ैसलों से बचें। "
-                                           "उपाय, हनुमान जी को गुड़-चना।")
-        self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन: चंद्र और बुध छठे भाव में")
-        self.assertIn("सहकर्मियों से बहस से बचें", signs[2]["text"])
-        self.assertEqual(out["short"][-1]["text"], "आज चंद्रमा मेहरबान — कन्या, मकर और कुंभ पर। " + rashifal.CLOSE_TAIL)
+        self.assertEqual(signs[0]["text"], "मेष वालों! चंद्र आठवें, मंगल पाँचवें। नई सोच काम आ सकती है, बस अचानक फ़ैसलों से बचना। "
+                                           "उपाय? हनुमान जी को गुड़-चना।")
+        self.assertEqual(signs[2]["text"].split("।")[0], "मिथुन वालों! चंद्र और बुध छठे भाव में")
+        self.assertIn("सहकर्मियों से बहस से बचना", signs[2]["text"])
+        self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेहरबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most 150 s in whole frames
@@ -262,7 +262,12 @@ class StudioTests(unittest.TestCase):
         with TemporaryDirectory() as d:
             wav = Path(d) / "v.wav"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=d=1", "-ar", "24000", str(wav)], check=True)
-            dst = rashifal_3d.still_segment(rashifal.COVER, wav, 1.0, Path(d) / "s.mp4")
+            hook = dict(kind="hook", title="स्वाति नक्षत्र", sub="कृष्ण त्रयोदशी | चंद्रमा तुला राशि में")
+            parts = rashifal.wheel_parts(hook, "6 दिसंबर 2026", "रविवार")
+            for layer, _ in parts:      # hook/close text stays in the Shorts safe zone
+                x0, y0, x1, y1 = layer.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox()
+                self.assertTrue(x0 >= 60 and x1 <= 940 and y0 >= 150 and y1 <= 1560, (x0, y0, x1, y1))
+            dst = rashifal_3d.wheel_segment([(l, s) for l, s in parts], wav, 1.0, Path(d) / "s.mp4", grahas=["मंगल", "राहु"])
             frames = subprocess.check_output(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v",
                                               "-show_entries", "stream=nb_read_frames,r_frame_rate", "-of", "csv=p=0", str(dst)], text=True).strip()
             self.assertEqual(frames, "30/1,30")

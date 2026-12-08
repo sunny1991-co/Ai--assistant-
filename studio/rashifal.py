@@ -66,7 +66,7 @@ BIRTHDAY_LINES = ("नया साल नई उम्मीदें लेक
                   "मन शांत रहे, जीवन मधुर बने।", "ईश्वर आपको सदा सुखी रखें।")
 BIRTHDAY_OPEN = "आज आपका जन्मदिन है?"
 BIRTHDAY_WISH = "जन्मदिन की हार्दिक शुभकामनाएँ।"
-CLOSE_TAIL = "अपनी राशि कमेंट कीजिए, भक्ति और भाग्य से जुड़े रहिए।"
+CLOSE_TAIL = "अपनी राशि कमेंट में बताना, कल फिर मिलते हैं!"
 
 FOOTER = ("सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है", "परंपरा पर आधारित, मनोरंजन हेतु — पंचांग: दिल्ली सूर्योदय, लाहिड़ी")
 
@@ -107,7 +107,8 @@ def sky_short(sign, h):
     return f"चंद्र {ORD[mh - 1]}, {lord} {ORD[lh - 1]}"
 
 def bache_spoken(bache):
-    return f"{bache} बचें" if bache.endswith(" से") else f"{bache} से बचें"
+    """Casual (owner): "…से बचना", as a friend would say it."""
+    return f"{bache} बचना" if bache.endswith(" से") else f"{bache} से बचना"
 
 def balance(h, moon_sign):
     """(label, moon favourable, lord supportive) by the two traditional rules above."""
@@ -133,7 +134,8 @@ def strip(h, moon_sign):
     return items, label
 
 def tone(label):
-    return "उत्साह" if label == "शुभ" else "गंभीरता" if label == "धैर्य रखें" else "अपनापन"
+    # owner: "bolne ka tarika casual rakho" — friendly throughout, never the slow solemn tones
+    return "उत्साह" if label == "शुभ" else "अपनापन"
 
 def upay_for(sign, d):
     """Today's upay for a sign: its lord's list, turned one step a day (no repeat within 7 days)."""
@@ -153,8 +155,8 @@ def hook_line(p):
         card_sky = "चंद्र + " + " + ".join(p["with_moon"]) + f" — {p['moon_sign']} में"
     else:
         sky, card_sky = f"चंद्रमा {p['moon_sign']} राशि में", f"चंद्रमा {p['moon_sign']} राशि में"
-    lead = f"आज {p['parv_name']}! " if p["parv"] else ""
-    text = f"{lead}{p['nakshatra']} नक्षत्र, {tithi}… और {sky}! आज किसका दिन ख़ास?"
+    lead = f"दोस्तों, आज {p['parv_name']}! " if p["parv"] else "दोस्तों, आज "
+    text = f"{lead}{p['nakshatra']} नक्षत्र, {tithi}… और {sky}! देखते हैं, आज किसका दिन ख़ास!"
     return text, (f"{p['nakshatra']} नक्षत्र", f"{tithi} | {card_sky}")
 
 def close_line(p):
@@ -163,9 +165,9 @@ def close_line(p):
     if not best:
         best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[1]]
     if len(best) > 4:
-        lead = f"आज {len(best)} राशियों पर चंद्रमा मेहरबान।"
+        lead = f"तो आज {len(best)} राशियों पर चंद्रमा मेहरबान है!"
     else:
-        lead = f"आज चंद्रमा मेहरबान — {_join(best)} पर।"
+        lead = f"तो आज चंद्रमा मेहरबान है — {_join(best)} पर!"
     return f"{lead} {CLOSE_TAIL}", best
 
 def _hindi(value, low, high):
@@ -459,7 +461,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
         sky = graha_line(sign, h, p["with_moon"])
         items, label = strip(h, p["moon_sign"])
         khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
-        parts = [f"{sign}: {sky_short(sign, h)}।", f"{khas},", f"{bache_spoken(bache)}।", f"उपाय, {upay[sign]}।"]
+        # owner: casual, like talking to a friend — "मेष वालों! … उपाय? …"
+        parts = [f"{sign} वालों! {sky_short(sign, h)}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय? {upay[sign]}।"]
         signs[sign] = dict(kind="sign", sign=sign, sky=sky, strip=items, balance=label, khas=khas, bache=bache, upay=upay[sign],
                            bhav=tone(label), nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], spoken=parts, text=" ".join(parts), slot=FLOOR["sign"])
@@ -484,7 +487,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
             scenes.append(dict(kind="birthday", title=BIRTHDAY_OPEN, sub=BIRTHDAY_WISH, line=_end(birthday), theme=theme, bhav="प्रेम",
                                text=f"जन्मदिन की हार्दिक शुभकामनाएँ! {_end(birthday)}", short_text="जन्मदिन की हार्दिक शुभकामनाएँ!",
                                slot=FLOOR["birthday"]))
-        scenes.append(dict(kind="end", bhav="श्रद्धा", title="आपका दिन मंगलमय हो",
+        scenes.append(dict(kind="end", bhav="अपनापन", title="आपका दिन मंगलमय हो",
                            rows=[f"आज ख़ास: {_join(best)}" if len(best) <= 4 else f"{p['nakshatra']} नक्षत्र — " + nak_row(p)]
                                 + ([f"{other} — भाग {2 if n == 1 else 1} में"] if many else []) + ["अपनी राशि कमेंट करें", p["jaykara"] + "!"],
                            text=f"{lead} {other}, भाग {NUMBER[1 if n == 1 else 0]} में। {tail}" if many else close, slot=FLOOR["end"]))
@@ -745,6 +748,48 @@ def _cover_band(path, label, vaar, lines, top=1250):
     im.save(path, quality=93)
     return path
 
+def wheel_parts(scene, label, vaar):
+    """Hook and close text over the turning wheel (owner: less deity imagery, only a small ॐ):
+    [(layer, start as a share of the spoken time)], all inside the Shorts safe zone (x 60–940, y 160–1545)."""
+    def layer():
+        im = Image.new("RGBA", (1080, 1920))
+        return im, ImageDraw.Draw(im, "RGBA")
+    top, d = layer()
+    shade = Image.new("RGBA", (1080, 1920))
+    ImageDraw.Draw(shade).rectangle((0, 1190, 1080, 1600), fill=(4, 4, 24, 150))
+    top.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(top, "RGBA")
+    _ctext(d, 200, "ॐ", 58, "#ffcf6e", 3)
+    _ctext(d, 274, "आज का राशिफल", 66, "#ffe3a3", 5)
+    _ctext(d, 344, f"{vaar} | {label}", 38, "#fff3d6", 3)
+    out = [(top, 0.0)]
+    title, d = layer()
+    if scene["kind"] == "hook":
+        rows, size = _fit(d, scene["title"], 92, 860, 1, 60)
+        _ctext(d, 1265, rows[0], size, "#ffe3a3", 6)
+        sub, d2 = layer()
+        rows, size = _fit(d2, scene["sub"], 46, 840, 2, 34)
+        y = 1385
+        d2.rounded_rectangle((70, y - 40, 930, y - 40 + 80 + (size + 14) * (len(rows) - 1) + 10), 36,
+                             fill=(70, 10, 40, 200), outline=(255, 205, 110, 230), width=4)
+        for k, l in enumerate(rows):
+            _ctext(d2, y + k * (size + 14), l, size, "white", 3)
+        return out + [(title, .15), (sub, .4)]
+    rows, size = _fit(d, scene["title"], 68, 860, 1, 48)
+    _ctext(d, 1250, rows[0], size, "#ffe3a3", 5)
+    body, d2 = layer()
+    for k, r in enumerate(scene["rows"][:4]):
+        rr, sz = _fit(d2, r, 42, 840, 1, 30)
+        _ctext(d2, 1345 + k * 58, rr[0], sz, "#ffd98a" if k == len(scene["rows"]) - 1 else "white", 3)
+    return out + [(title, .05), (body, .3)]
+
+def wheel_still(scene, label, vaar, t=0.0):
+    import rashifal_3d
+    im = rashifal_3d.wheel_frame(t, index=0 if scene["kind"] == "hook" else 1)
+    for l, _ in wheel_parts(scene, label, vaar):
+        im.alpha_composite(l)
+    return im.convert("RGB")
+
 def draw_hook(path, label, vaar, title, sub):
     return _cover_band(path, label, vaar, [(title, 72, "#ffe3a3"), (sub, 40, "white")])
 
@@ -764,11 +809,8 @@ def draw_card(scene, path, label, vaar, seed=0):
         planet = rashifal_3d.Planet(scene["graha"], radius=rashifal_3d.radius(scene["graha"]), seed=seed)
         rashifal_3d.compose(bg, planet, overlay, 0, rashifal_3d.rings(planet)).save(path, quality=93)
         return
-    if kind == "hook":
-        draw_hook(path, label, vaar, scene["title"], scene["sub"])
-        return
-    if kind == "end":
-        draw_end(path, label, vaar, scene["title"], scene["rows"])
+    if kind in ("hook", "end"):   # still of the turning wheel (the video moves it)
+        wheel_still(scene, label, vaar).save(path, quality=93)
         return
     if kind == "birthday":
         import rashifal_3d
@@ -828,12 +870,21 @@ def draw_cards(work, p, key):
 COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
 
 def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"):
-    """Thumbnail: the owner's cover (deities, the 12-sign wheel, sun and moon) with the date and a big gold badge."""
-    draw_cover(path, label, vaar)
-    im = Image.open(path).convert("RGB")
+    """Thumbnail (owner: less deity imagery): the glowing zodiac wheel and sun, a small ॐ, big title, date and badge."""
+    import rashifal_3d
+    im = rashifal_3d.wheel_frame(2.0)
     d = ImageDraw.Draw(im, "RGBA")
-    d.rounded_rectangle((250, 30, 830, 140), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
-    _text(d, (540, 85), badge, 64 if len(badge) < 16 else 52, "#ffe9a8", 3)
+    d.rounded_rectangle((250, 60, 830, 170), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
+    _text(d, (540, 115), badge, 64 if len(badge) < 16 else 52, "#ffe9a8", 3)
+    _text(d, (540, 250), "ॐ", 70, "#ffcf6e", 3)
+    shade = Image.new("RGBA", im.size)
+    ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 170))
+    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(im, "RGBA")
+    _text(d, (540, 1320), "आज का राशिफल", 118, "#ffe3a3", 7)
+    d.rounded_rectangle((130, 1430, 950, 1550), 36, fill=(110, 14, 20, 235), outline=(255, 205, 110, 255), width=5)
+    _text(d, (540, 1490), f"{label} — {vaar}", 54, "#ffe3a3", 2)
+    im = im.convert("RGB")
     im.save(path, quality=93)
     return path
 

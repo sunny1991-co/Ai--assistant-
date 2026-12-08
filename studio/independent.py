@@ -291,7 +291,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v18-ek-short-150s"  # one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v19-casual-wheel"  # one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -555,8 +555,10 @@ def produce_daily(p, work, out, channel, topic):
                 overlay = [(layers["title"], 0.0), (layers["wish"], .25 * spoken), (layers["message"], .5 * spoken)]
                 chimes.append(t0 + .2)
                 rashifal_3d.birthday_segment(overlay, audio, line["slot"], clip, t0=t0)
-            else:
-                rashifal_3d.still_segment(images[i], audio, line["slot"], clip, index=0 if line["kind"] == "hook" else 1)
+            else:   # hook and close: the turning zodiac wheel (owner: motion, less deity imagery)
+                overlay = [(layer, share * spoken) for layer, share in rashifal.wheel_parts(line, info["label"], info["vaar"])]
+                rashifal_3d.wheel_segment(overlay, audio, line["slot"], clip, t0=t0, grahas=info.get("with_moon") or (),
+                                          index=0 if line["kind"] == "hook" else 1)
             clips.append(clip)
             t0 += line["slot"]
         manifest = work / f"{key}.txt"

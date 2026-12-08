@@ -583,6 +583,118 @@ def birthday_segment(overlay, audio, seconds, dst, t0=0.0):
         return _flash(im.convert("RGB"), t, seconds)
     return _encode(frames, seconds, audio, dst, make)
 
+# ---------- hook and close (owner: "motion wala bnao, bhagwan ki photo kam karo"): the turning zodiac wheel ----------
+WHEEL_AT, WHEEL_R = (540, 760), 380
+SYMBOL_FONT = "/usr/share/fonts/truetype/noto/NotoSansSymbols-Bold.ttf"
+SIGN_SYMBOLS = "♈♉♊♋♌♍♎♏♐♑♒♓"
+_WHEEL = {}
+
+def _wheel_layers():
+    """Deep night sky, a gold ring of the 12 rashi symbols, an inner ring of ticks and a glowing sun at the centre."""
+    if _WHEEL:
+        return _WHEEL
+    from PIL import ImageFont
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((xx - WHEEL_AT[0]) / 1000) ** 2 + ((yy - WHEEL_AT[1]) / 1250) ** 2).clip(0, 1)[..., None]
+    k = (1 - r) ** 1.6
+    bg = _rgb("#3a1a6e") * k + _rgb("#05061c") * (1 - k)
+    _WHEEL["bg"] = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    s, R = 2, WHEEL_R
+    size = 2 * (R + 30)
+    ring = Image.new("RGBA", (size * s, size * s))
+    d = ImageDraw.Draw(ring)
+    c = size * s / 2
+    gold, soft = (255, 205, 110, 255), (255, 205, 110, 120)
+    for rad, width, col in ((R, 8, gold), (R - 92, 5, gold), (R - 18, 2, soft), (R - 74, 2, soft)):
+        d.ellipse((c - rad * s, c - rad * s, c + rad * s, c + rad * s), outline=col, width=width * s)
+    font = ImageFont.truetype(SYMBOL_FONT, 54 * s)
+    for i, sym in enumerate(SIGN_SYMBOLS):
+        a = math.radians(i * 30 - 90)
+        b = math.radians(i * 30 - 75)                         # dividers between the signs
+        d.line((c + (R - 92) * s * math.cos(b), c + (R - 92) * s * math.sin(b), c + R * s * math.cos(b), c + R * s * math.sin(b)),
+               fill=soft, width=3 * s)
+        x, y = c + (R - 46) * s * math.cos(a), c + (R - 46) * s * math.sin(a)
+        d.text((x, y), sym, font=font, fill=(255, 226, 150, 255), anchor="mm", stroke_width=2 * s, stroke_fill=(90, 30, 0, 255))
+    _WHEEL["ring"] = ring.resize((size, size), Image.LANCZOS)
+    ticks = Image.new("RGBA", (size * s, size * s))
+    d = ImageDraw.Draw(ticks)
+    for i in range(72):
+        a = math.radians(i * 5)
+        r0 = (R - 128 if i % 6 == 0 else R - 114) * s
+        d.line((c + r0 * math.cos(a), c + r0 * math.sin(a), c + (R - 104) * s * math.cos(a), c + (R - 104) * s * math.sin(a)),
+               fill=(255, 215, 140, 200 if i % 6 == 0 else 110), width=3 * s)
+    _WHEEL["ticks"] = ticks.resize((size, size), Image.LANCZOS)
+    glow = Image.new("RGBA", (size, size))
+    ImageDraw.Draw(glow).ellipse((size / 2 - R - 10, size / 2 - R - 10, size / 2 + R + 10, size / 2 + R + 10), outline=(255, 170, 70, 150), width=40)
+    _WHEEL["ring_glow"] = glow.filter(ImageFilter.GaussianBlur(30))
+    _WHEEL["sun"] = Planet("सूर्य", radius=130, seed=3)
+    hr = 300
+    halo = Image.new("RGBA", (2 * hr, 2 * hr))
+    ImageDraw.Draw(halo).ellipse((hr * .25, hr * .25, hr * 1.75, hr * 1.75), fill=(255, 170, 60, 150))
+    _WHEEL["halo"] = halo.filter(ImageFilter.GaussianBlur(70))
+    return _WHEEL
+
+def _orbit(t, rx, ry, speed, phase):
+    a = 2 * math.pi * (speed * t + phase)
+    return (WHEEL_AT[0] + rx * math.cos(a), WHEEL_AT[1] + ry * math.sin(a) - .25 * ry * math.cos(a)), math.sin(a) > 0
+
+def _orbiters(grahas):
+    """The moon and today's grahas with it, small and turning, each on its own orbit round the sun."""
+    names = ["चंद्र"] + [g for g in grahas if g in LOOK and g not in ("चंद्र", "सूर्य")]
+    return [(Planet(g, radius=30 if g == "चंद्र" else 24, seed=11 + i), 205 + 30 * i, 58 + 10 * i, .11 - .02 * i, i / 3)
+            for i, g in enumerate(names[:3])]
+
+def wheel_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
+    w = _wheel_layers()
+    sky = _sky_layers()
+    g = t0 + t
+    im = w["bg"].copy()
+    sx, sy, sm = _sky(g)
+    im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
+    im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
+    turn = 1 if index == 0 else -1
+    ring = w["ring"]
+    at = (WHEEL_AT[0] - ring.width // 2, WHEEL_AT[1] - ring.height // 2)
+    pulse = .75 + .25 * math.sin(g * 1.7)
+    rg = w["ring_glow"].copy()
+    rg.putalpha(rg.getchannel("A").point(lambda a: int(a * pulse)))
+    im.alpha_composite(rg, at)
+    im.alpha_composite(ring.rotate(turn * 7 * t, resample=Image.BICUBIC), at)
+    im.alpha_composite(w["ticks"].rotate(-turn * 14 * t, resample=Image.BICUBIC), at)
+    halo = w["halo"].copy()
+    halo.putalpha(halo.getchannel("A").point(lambda a: int(a * (.8 + .2 * math.sin(g * 2.3)))))
+    im.alpha_composite(halo, (WHEEL_AT[0] - halo.width // 2, WHEEL_AT[1] - halo.height // 2))
+    orbiters = _orbiters(grahas) if orbiters is None else orbiters
+    placed = []
+    for planet, rx, ry, speed, phase in orbiters:
+        (x, y), front = _orbit(t, rx, ry, speed, phase + index * .17)
+        placed.append((planet.frame(t, MOON_SPIN), int(x) - planet.size // 2, int(y) - planet.size // 2, front))
+    for p, x, y, front in placed:
+        if not front:
+            im.alpha_composite(p, (x, y))
+    sun = w["sun"]
+    im.alpha_composite(sun.frame(t, SPIN), (WHEEL_AT[0] - sun.size // 2, WHEEL_AT[1] - sun.size // 2))
+    for p, x, y, front in placed:
+        if front:
+            im.alpha_composite(p, (x, y))
+    sky["parts"].draw(im, g)
+    sky["bokeh"](im, g)
+    return im
+
+def wheel_segment(overlay, audio, seconds, dst, t0=0.0, grahas=(), index=0):
+    """Hook (index 0) and close (index 1): the zodiac wheel turning, the sun spinning, the moon and today's grahas
+    circling it, the shared sky flowing, and the text revealed with the voice. Exactly seconds × 30 frames."""
+    texts = _reveals(overlay)
+    orbiters = _orbiters(grahas)
+    frames = round(seconds * FPS30)
+
+    def make(t):
+        im = wheel_frame(t, t0, grahas, index, orbiters)
+        for r in texts:
+            r.draw(im, t)
+        return _flash(im.convert("RGB"), t, seconds)
+    return _encode(frames, seconds, audio, dst, make)
+
 def still_segment(image, audio, seconds, dst, index=0):
     """Hook and close: the owner's cover (with its text) on a slow zoom, gold particles and soft light cuts."""
     layer = Image.open(image).convert("RGB")
