@@ -233,6 +233,76 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(out, [("x.wav", 1.0)])
         self.assertEqual((bhakti_voice.LAST_PROVIDER, seen["pace"]), ("microsoft-madhur", "pravachan"))
 
+    def test_rewrite_says_how_many_words_and_gemini_overload_is_waited_out(self):
+        import os
+        import writer
+        self.assertIn("110-190", festival_video._length_help("short: 79 शब्द"))
+        self.assertIn("650-1150", festival_video._length_help("long: 165 शब्द"))
+        self.assertEqual(festival_video._length_help("hook: x"), "")
+        replies = [writer.ApiError("error 503: overloaded", 503), writer.ApiError("error 503", 503), ('{"short": [1]}', "m")]
+
+        def fake(text, key, models=None):
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        replies[:] = [writer.ApiError("503", 503)] * 2 + [writer.ApiError("503", 503)] * 2 + [('{"short": [1]}', "m")]
+        waits = []
+        festival_video._GEMINI_DOWN = False
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), patch.object(writer, "gemini_plain", fake):
+            self.assertEqual(festival_video._ask("x", sleep=waits.append), {"short": [1]})
+        self.assertEqual(waits, list(festival_video.GEMINI_RETRY))      # both models busy twice, then answered
+        self.assertFalse(festival_video._GEMINI_DOWN)
+
+    def test_long_script_chapter_by_chapter_when_the_writer_stops_short(self):
+        f = festival_video.facts([festivals.year_events(2027)[0]])
+        good = good_script()
+        short_long = dict(good, long=good["long"][:3])
+        asked = []
+
+        def ask(text):
+            asked.append(text)
+            if len(asked) == 1:
+                return short_long
+            if len(asked) == 2:
+                raise RuntimeError("JSON nahi mila")        # one broken chapter answer is asked again
+            n = len(asked) - 2
+            return {"long": [{"chapter": "x", "text": " ".join(["भक्ति"] * 26), "caption": "शब्द"} for _ in range(7)]}
+        out = festival_video.write_script(f, ask=ask)
+        self.assertEqual(len(asked), 2 + len(festival_video.CHAPTERS))
+        self.assertEqual([x["chapter"] for x in out["long"][::7]], [c[0] for c in festival_video.CHAPTERS])
+        self.assertEqual(festival_video.check(out), [])
+
+    def test_parts_rendered_together_equal_one_pass(self):
+        """Owner: "dono ek jaisi ho, kabhi aage piche na ho" — the long video drawn in parts at the same time is
+        frame for frame the one-pass video (same count, same order, only encoder noise), with the whole narration."""
+        import subprocess
+        import tempfile
+        import numpy as np
+        e = next(x for x in festivals.year_events(2027) if x["name"] == "महाशिवरात्रि")
+        f = festival_video.facts([e])
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            voices = []
+            for i in range(3):
+                wav = tmp / f"v{i}.wav"
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=f={200 + 90 * i}:d=3",
+                                "-ar", "48000", str(wav)], check=True)
+                voices.append((str(wav), 3.0))
+            lines = [{"text": "क", "caption": f"पंक्ति {i}", "chapter": f"अध्याय {i}"} for i in range(3)]
+            out = {}
+            for jobs in (1, 2):
+                dst = tmp / f"o{jobs}.mp4"
+                festival_video.render(lines, voices, f, "shiv", dst, True, tmp / f"w{jobs}", jobs=jobs, size=(320, 180))
+                raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(dst), "-f", "rawvideo",
+                                               "-pix_fmt", "gray", "-"])
+                out[jobs] = np.frombuffer(raw, np.uint8).reshape(-1, 180, 320).astype(float)
+                dur = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                                               "stream=duration", "-of", "csv=p=0", str(dst)])
+                self.assertAlmostEqual(float(dur), 11.0, delta=0.1)
+            self.assertEqual(out[1].shape, out[2].shape)
+            self.assertLess(np.abs(out[1] - out[2]).mean(axis=(1, 2)).max(), 6)   # every frame matches its twin
+
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])
         bad = good_script()
