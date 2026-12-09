@@ -44,7 +44,7 @@ class CalendarTests(unittest.TestCase):
             self.assertEqual(len(days), 9, label)
             d0 = date.fromisoformat(days[0]["date"])
             self.assertEqual([e["date"] for e in days], [(d0 + timedelta(days=k)).isoformat() for k in range(9)])
-        self.assertTrue(any(e["name"] == "अधिक ज्येष्ठ अमावस्या" for e in evs))
+        self.assertTrue(any("अधिक ज्येष्ठ" in e["name"] and "अमावस्या" in e["name"] for e in evs))
 
     def test_eclipses_match_the_nasa_list(self):
         for year in (2026, 2027):
@@ -91,6 +91,32 @@ class CalendarTests(unittest.TestCase):
         diwali = next(e for e in evs if e["ref"] == "Diwali")
         self.assertEqual((diwali["date"], diwali["status"]), ("2027-10-29", "VERIFIED"))
 
+    def test_more_parvs(self):
+        for year in (2026, 2027):
+            evs = festivals.year_events(year)
+            by = {}
+            for e in evs:
+                by.setdefault(e["name"], []).append(e)
+            jan = by["कृष्ण जन्माष्टमी"][0]["date"]
+            radha = by["राधा अष्टमी"][0]["date"]
+            self.assertIn((date.fromisoformat(radha) - date.fromisoformat(jan)).days, (14, 15, 16))
+            makar = by["मकर संक्रांति"][0]["date"]
+            self.assertEqual(by["लोहड़ी"][0]["date"], (date.fromisoformat(makar) - timedelta(days=1)).isoformat())
+            somvar = [e for e in evs if e["name"].startswith("सावन सोमवार")]
+            self.assertTrue(4 <= len(somvar) <= 9, len(somvar))
+            self.assertTrue(all(e["vaar"] == "सोमवार" for e in somvar))
+            for e in evs:
+                if e["name"].startswith("सोमवती"):
+                    self.assertEqual(e["vaar"], "सोमवार")
+                if e["name"].startswith("शनिश्चरी"):
+                    self.assertEqual(e["vaar"], "शनिवार")
+            for name in ("बैसाखी (मेष संक्रांति)", "विश्वकर्मा पूजा (कन्या संक्रांति)", "धनु संक्रांति — खरमास प्रारंभ"):
+                self.assertEqual(len(by[name]), 1, name)
+            for e in evs:
+                self.assertIn(e["theme"], festival_scene.THEMES, e["name"])
+        lohri = next(e for e in festivals.year_events(2027) if e["name"] == "लोहड़ी")
+        self.assertEqual(lohri["status"], "CHECK")      # follows the official Makar Sankranti date
+
     def test_due_is_two_days_ahead(self):
         ek = next(x for x in festivals.year_events(2027) if x["name"].endswith("एकादशी"))
         day = date.fromisoformat(ek["date"])
@@ -124,7 +150,7 @@ class BackgroundTests(unittest.TestCase):
 def good_script():
     w = "श्रद्धा भक्ति पूजा दीपक जल फूल प्रणाम आरती भजन ध्यान".split()
     line = lambda n, i: " ".join(w[(i + k) % 10] for k in range(n))
-    return {"title": "शीर्षक", "short_title": "छोटा", "description": "विवरण।", "tags": ["टैग"],
+    return {"hook": "महाशिवरात्रि पर किन राशियों के लिए बन रहा है विशेष संयोग?", "title": "शीर्षक", "short_title": "छोटा", "description": "विवरण।", "tags": ["टैग"],
             "short": [{"text": line(20, i), "caption": "शब्द"} for i in range(7)],
             "long": [{"chapter": "परिचय", "text": line(25, i), "caption": "शब्द"} for i in range(32)]}
 
@@ -140,6 +166,31 @@ class ScriptTests(unittest.TestCase):
         p = good_script()
         p["long"] = p["long"][:5]
         self.assertTrue(any(x.startswith("long:") for x in festival_video.check(p)))
+
+    def test_hook_is_a_curious_question_without_fear(self):
+        for hook in (None, "महाशिवरात्रि का पर्व", "क्या?", "महाशिवरात्रि पर किस राशि पर आएगा संकट?"):
+            p = good_script()
+            p["hook"] = hook
+            self.assertTrue(any(x.startswith("hook") for x in festival_video.check(p)), hook)
+        p = good_script()
+        p["long"][-2]["text"] += " पुखराज पहनें"
+        self.assertIn("उपाय में रत्न/दवा/पैसे की बात", festival_video.check(p))
+        text = festival_video.prompt(festival_video.facts([festivals.year_events(2027)[0]]))
+        self.assertIn('"hook"', text)
+        self.assertIn("सरल उपाय", text)
+
+    def test_voice_samples_are_offered_dry_and_with_mandir_acoustics(self):
+        import subprocess
+        import tempfile
+        import bhakti_voice
+        import voice_samples
+        self.assertIn("pandit", bhakti_voice.PANDIT_STYLE)
+        self.assertEqual([o[0] for o in voice_samples.OPTIONS], list("ABCDE"))
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dst = Path(tmp) / "a.wav", Path(tmp) / "b.wav"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=1", str(src)], check=True)
+            bhakti_voice.mandir(src, dst)
+            self.assertGreater(dst.stat().st_size, 1000)
 
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])

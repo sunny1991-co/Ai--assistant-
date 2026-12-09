@@ -1,0 +1,41 @@
+name: Festival voice samples
+# Owner: "ai voice kahi na lage, ek dum pandit ji jaise". The same short passage in each available voice
+# (Microsoft Madhur, Google Gemini in a pandit-ji style, Sarvam), dry and with the mandir acoustics,
+# published as a release so the owner can listen and choose. Changes nothing in the videos.
+run-name: "sanatan · आवाज़ नमूने"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install "edge-tts>=7.2,<8"
+      - name: Make the samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+        run: |
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/voice_samples.py "$RUNNER_TEMP/voice-samples"
+      - name: Publish (download package)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$RUNNER_TEMP/voice-samples"
+          gh release create "sanatan-voice-samples-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp3 "$OUT/samples.txt" \
+            --title "sanatan: आवाज़ नमूने (पंडित जी शैली)" --notes-file "$OUT/samples.txt" --latest=false

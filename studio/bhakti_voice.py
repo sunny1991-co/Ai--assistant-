@@ -28,6 +28,11 @@ GEMINI_MODEL = "gemini-3.8-flash-tts"
 GEMINI = {"man": "Charon", "woman": "Sulafat"}
 STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm, warm, devotional kathavachak "
          "telling a sacred story to listeners: steady pace, gentle pauses at commas and full stops, heartfelt but not dramatic.\n\n")
+# Owner: "ai voice kahi na lage, ek dum pandit ji jaise" — the style for the voice samples (festival videos)
+PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced, elderly North-Indian temple pandit giving a "
+                "pravachan to devotees: deep, warm, resonant voice; unhurried pace with natural breaths and pauses; "
+                "clear, reverent Sanskrit pronunciation of deity names and tithis; gently rising on questions; "
+                "heartfelt and devotional, never theatrical, never like an announcer.\n\n")
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
 # Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
@@ -179,11 +184,11 @@ def _edge_all(folder, lines, who, pace, budget=None, slots=None):
         out.append((str(path), _seconds(path)))
     return out
 
-def gemini_audio(text, who, key):
+def gemini_audio(text, who, key, style=None, voice=None):
     """Returns (bytes, is_wav, rate). Some replies are WAV files, others raw 16-bit PCM."""
-    body = {"contents": [{"parts": [{"text": STYLE + spoken(text)}]}],
+    body = {"contents": [{"parts": [{"text": (style or STYLE) + spoken(text)}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": GEMINI[who]}}}}}
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or GEMINI[who]}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
                                  json.dumps(body, ensure_ascii=False).encode(),
                                  {"Content-Type": "application/json", "x-goog-api-key": key})
@@ -193,10 +198,10 @@ def gemini_audio(text, who, key):
     rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
     return data, data[:4] == b"RIFF", rate.group(1) if rate else "24000"
 
-def gemini_line(text, who, dst, key):
+def gemini_line(text, who, dst, key, style=None, voice=None):
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
-            data, is_wav, rate = gemini_audio(text, who, key)
+            data, is_wav, rate = gemini_audio(text, who, key, style, voice)
             break
         except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError) as exc:
             if wait is None:
@@ -207,6 +212,16 @@ def gemini_line(text, who, dst, key):
     raw.write_bytes(data)
     _wav(raw, dst, None if is_wav else ["-f", "s16le", "-ar", rate, "-ac", "1"], trim=0.09)   # 3.8 TTS clicks at the start
     raw.unlink(missing_ok=True)
+
+MANDIR = ("highpass=f=70,equalizer=f=180:t=q:w=1.1:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,"
+          "aecho=0.8:0.55:60|110|170:0.22|0.15|0.09,loudnorm=I=-16:TP=-1.5:LRA=11")
+
+def mandir(src, dst):
+    """'Mandir acoustics' for a dry voice: a little low-mid warmth, softer sibilance and a short, light hall
+    (three early reflections) so it sounds spoken in a room, not from a speech engine."""
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-af", MANDIR,
+                    "-ar", "48000", "-ac", "1", str(dst)], check=True)
+    return dst
 
 def _all(folder, lines, who, provider, make):
     Path(folder).mkdir(parents=True, exist_ok=True)

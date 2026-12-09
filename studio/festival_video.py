@@ -52,6 +52,9 @@ FORBIDDEN = [
 ]
 
 
+UPAY_FORBIDDEN = re.compile(r"रत्न|पुखराज|नीलम|दवा|इलाज|लॉटरी|निवेश|शेयर|वरना")
+
+
 def facts(events):
     main = events[0]
     return {"date": main["date"], "label": _label(main["date"]), "vaar": main["vaar"], "name": main["name"],
@@ -83,8 +86,18 @@ def prompt(f):
     - भाषा सरल, आदरपूर्ण, बोलचाल की हिंदी। किसी दूसरे धर्म या परंपरा की निंदा नहीं।
     - शुरुआत के पास एक पंक्ति में बताइए: "गोचर अनुसार इस दिन {', '.join(f['shubh_rashi'])} राशि वालों के लिए यह पर्व विशेष शुभ माना जाता है; बाकी सभी राशियाँ भी श्रद्धा से पूजा करें।" इन राशियों के सिवा कोई और राशि मत जोड़िए, और किसी राशि का अलग फल मत बताइए।
     - सेहत से जुड़ी बात हो तो कहिए कि व्रत अपनी सेहत के अनुसार रखें।
+    जिज्ञासा और अंदाज़ (दर्शक अंत तक रुके):
+    - "hook": एक छोटा सवाल (8 से 14 शब्द, अंत में "?"), जो सुनते ही जानने की इच्छा जगाए — केवल ऊपर के तथ्यों से
+      (पर्व, तिथि, वार का संयोग, विशेष शुभ राशियाँ)। कोई नई या मनगढ़ंत बात नहीं, कोई डर नहीं।
+      जैसे: "{f['name']} पर किन राशियों के लिए बन रहा है विशेष शुभ संयोग?"
+    - short और long दोनों की पहली पंक्ति यही hook हो; फिर पर्व और तारीख।
+    - शुरू में कहिए "अंत में बताएँगे इस दिन का एक सरल उपाय", और अंत से पहले सचमुच एक सरल, पारंपरिक उपाय बताइए
+      (दीप, दान, जप, सेवा जैसा; कोई रत्न, दवा, पैसे का वादा नहीं)।
+    - title और short_title भी जिज्ञासा वाले सवाल हों (डराने वाले नहीं, झूठा वादा नहीं)।
+    - अंदाज़ अनुभवी पंडित जी के प्रवचन जैसा: "भक्तों", "देखिए", "ध्यान दीजिए" जैसे संबोधन, छोटे वाक्य, बीच-बीच में ठहराव।
     केवल JSON लौटाइए:
-    {{"title": "YouTube शीर्षक (60 अक्षर तक, तारीख सहित)",
+    {{"hook": "जिज्ञासा जगाने वाला सवाल?",
+      "title": "YouTube शीर्षक (60 अक्षर तक, तारीख सहित)",
       "short_title": "Short का शीर्षक (50 अक्षर तक)",
       "description": "3-4 वाक्य का विवरण",
       "tags": ["10 से 15 हिंदी/अंग्रेज़ी टैग"],
@@ -110,6 +123,15 @@ def check(p):
     for rx, why in FORBIDDEN:
         if rx.search(text):
             bad.append(why)
+    hook = p.get("hook")
+    if not isinstance(hook, str) or not hook.strip().endswith("?") or not 5 <= len(hook.split()) <= 18:
+        bad.append("hook: 5-18 शब्द का सवाल चाहिए")
+    import rashifal
+    bait = " ".join(str(p.get(k, "")) for k in ("hook", "title", "short_title"))
+    if any(w in bait for w in rashifal.FORBIDDEN):
+        bad.append("hook/शीर्षक में डर या वादे वाला शब्द")
+    if UPAY_FORBIDDEN.search(text):
+        bad.append("उपाय में रत्न/दवा/पैसे की बात")
     for k in ("title", "short_title", "description"):
         if not isinstance(p.get(k), str) or not p[k].strip():
             bad.append(f"{k} खाली")
@@ -285,10 +307,20 @@ def _scrim(w, h, top=0, bottom=150, mid=None):
     return Image.fromarray(arr, "RGBA")
 
 
-def poster(w, h, f, scrim=True):
+def _ask_lines(draw, ask, width, size, low):
+    """The question on the poster in at most 2 lines, else the fixed question."""
+    lines, font = _fit(draw, ask, width, size, low)
+    if len(lines) > 2:
+        lines, font = _fit(draw, ASK, width, size, low)
+    return lines, font
+
+
+def poster(w, h, f, scrim=True, ask=None):
     """The festival's bold card (transparent): date ribbon, huge gold name, the question, the 12 rashi chips with
     the shubh ones glowing, and the basis line. Used for the thumbnails and the videos' opening hook."""
-    im = _scrim(w, h, 60, 200, 110) if scrim else Image.new("RGBA", (w, h))
+    # thumbnails: a darker scrim; in the videos a light one, so the background keeps visibly rotating behind
+    im = (_scrim(w, h, 15, 150, 45) if scrim == "light" else _scrim(w, h, 60, 200, 110) if scrim
+          else Image.new("RGBA", (w, h)))
     d = ImageDraw.Draw(im)
     wide = w > h
     u = h / 720 if wide else w / 1080                     # one unit = 1 px of the 1280x720 / 1080x1920 design
@@ -300,8 +332,11 @@ def poster(w, h, f, scrim=True):
         for line in lines:
             bold_text(im, (w / 2, y), line, font)
             y += font.size * 1.12
-        bold_text(im, (w / 2, max(y + 8 * u, 375 * u)), ASK, _font(int(54 * u)), gold=False, fill=(255, 255, 255),
-                  glow=(220, 30, 20))
+        qlines, qf = _ask_lines(d, ask or ASK, w * .94, int(54 * u), int(40 * u))
+        qy = max(y + 8 * u, (375 if len(qlines) == 1 else 335) * u)
+        for line in qlines:
+            bold_text(im, (w / 2, qy), line, qf, gold=False, fill=(255, 255, 255), glow=(220, 30, 20))
+            qy += qf.size * 1.12
         rashi_chips(im, (30 * u, 430 * u, w - 30 * u, 640 * u), shubh, cols=12)
         d.text((w / 2, 685 * u), FOOTER, font=_font(int(24 * u)), anchor="mm", fill=(255, 255, 255, 210),
                stroke_width=2, stroke_fill=(0, 0, 0, 200))
@@ -313,8 +348,11 @@ def poster(w, h, f, scrim=True):
             bold_text(im, (w / 2, y), line, font)
             y += font.size * 1.12
         y += 40 * u
-        af = _font(int(80 * u))
-        for line in ("किन राशियों के लिए", "विशेष शुभ?"):
+        if ask:
+            qlines, af = _ask_lines(d, ask, w * .92, int(80 * u), int(56 * u))
+        else:
+            qlines, af = ("किन राशियों के लिए", "विशेष शुभ?"), _font(int(80 * u))
+        for line in qlines:
             bold_text(im, (w / 2, y), line, af, gold=False, fill=(255, 255, 255), glow=(220, 30, 20))
             y += af.size * 1.15
         rashi_chips(im, (50 * u, y + 20 * u, w - 50 * u, y + 760 * u), shubh, cols=4)
@@ -326,7 +364,7 @@ def poster(w, h, f, scrim=True):
 
 
 def end_card(w, h, f):
-    im = _scrim(w, h, 120, 190)
+    im = _scrim(w, h, 40, 150)          # light: the rotating background stays visible under the jaykara
     wide = w > h
     u = h / 720 if wide else w / 1080
     d = ImageDraw.Draw(im)
@@ -377,12 +415,12 @@ def text_layer(w, h, title, sub, caption, wide, shubh=()):
     return im
 
 
-def thumbnail(dst, f, theme, size=(1280, 720)):
+def thumbnail(dst, f, theme, size=(1280, 720), ask=None):
     w, h = size
     scene = festival_scene.Background(theme, w, h)
     scene.glyph = None                                   # the title takes the centre
     bg = scene.make(4.0).convert("RGBA")
-    bg.alpha_composite(poster(w, h, f))
+    bg.alpha_composite(poster(w, h, f, ask=ask))
     bg.convert("RGB").save(dst, quality=92)
 
 
@@ -391,7 +429,7 @@ def _seconds(path):
         return wav.getnframes() / wav.getframerate()
 
 
-def render(lines, voices, f, theme, dst, wide, work):
+def render(lines, voices, f, theme, dst, wide, work, ask=None):
     """Background + per-line text over the whole narration in one pass (the background never jumps)."""
     w, h = (1920, 1080) if wide else (1080, 1920)
     work.mkdir(parents=True, exist_ok=True)
@@ -410,7 +448,7 @@ def render(lines, voices, f, theme, dst, wide, work):
     layers = {}
     frames = int(total * FPS)
     import rashifal_3d
-    hook_full = poster(w, h, f)
+    hook_full = poster(w, h, f, scrim="light", ask=ask)
     hook = rashifal_3d.Reveal(hook_full, 0.0)
     end = end_card(w, h, f)
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
@@ -471,7 +509,7 @@ def produce(events, out, ask=None, voice=None):
         lines = p[key]
         voices = voice(str(work / f"voice-{key}"), lines)
         raw = work / f"{key}-raw.mp4"
-        render(lines, voices, f, theme, raw, wide, work)
+        render(lines, voices, f, theme, raw, wide, work, p.get("hook"))
         quality.verify_narration(raw)
         quality.finish_rashifal_audio(raw, out / f"{key}.mp4")
         dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -479,8 +517,8 @@ def produce(events, out, ask=None, voice=None):
         report[key] = {"seconds": round(dur, 1), "lines": len(lines), "words": sum(len(x["text"].split()) for x in lines)}
     if report["short"]["seconds"] > 179:
         raise ValueError("Short is longer than 179 s")
-    thumbnail(out / "thumbnail.jpg", f, theme)
-    thumbnail(out / "short-cover.jpg", f, theme, (1080, 1920))
+    thumbnail(out / "thumbnail.jpg", f, theme, ask=p.get("hook"))
+    thumbnail(out / "short-cover.jpg", f, theme, (1080, 1920), ask=p.get("hook"))
     note = ("तारीख सरकारी सूची से मिलान की गई है।" if f["status"] == "VERIFIED"
             else "तिथि पंचांग गणना (दिल्ली) से; अपने स्थानीय पंचांग से भी मिला लें।")
     tags = ", ".join(p.get("tags", []))

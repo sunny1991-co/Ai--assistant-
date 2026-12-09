@@ -1,0 +1,105 @@
+"""Voice samples for the festival videos (owner: "ai voice kahi na lage, ek dum pandit ji jaise").
+The same short Mahashivratri passage in each available voice, dry and with the mandir acoustics, so the
+owner can listen and choose. Nothing here changes the voice the videos use.
+Output: NN-name.mp3 files and samples.txt (which file is which, and which voices were not available)."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import bhakti_voice
+
+TEXT = [
+    "भक्तों, क्या आप जानते हैं, महाशिवरात्रि की रात को इतना विशेष क्यों माना जाता है?",
+    "देखिए, फाल्गुन मास की कृष्ण चतुर्दशी की यह रात, भगवान शिव और माता पार्वती के मिलन की रात मानी जाती है।",
+    "इस दिन सच्चे मन से शिवलिंग पर जल और बेलपत्र अर्पित कीजिए, और ॐ नमः शिवाय का जप कीजिए।",
+    "ध्यान दीजिए, व्रत अपनी सेहत के अनुसार ही रखें। हर हर महादेव!",
+]
+
+
+def _mp3(wav, dst):
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), "-ac", "1",
+                    "-c:a", "libmp3lame", "-b:a", "128k", str(dst)], check=True)
+
+
+def _join(parts, dst, gap=0.6):
+    """The lines one after another with a short breath between them."""
+    lst = Path(dst).with_suffix(".txt")
+    silence = Path(dst).with_name("gap.wav")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                    f"anullsrc=r=48000:cl=mono", "-t", str(gap), str(silence)], check=True)
+    norm = []
+    for i, p in enumerate(parts):
+        n = Path(dst).with_name(f"{Path(dst).stem}-{i}.wav")
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(p), "-ar", "48000", "-ac", "1",
+                        str(n)], check=True)
+        norm += [n, silence]
+    lst.write_text("".join(f"file '{x.resolve()}'\n" for x in norm), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-c:a", "pcm_s16le", str(dst)], check=True)
+    return dst
+
+
+def edge(work, tag):
+    parts = []
+    for i, t in enumerate(TEXT):
+        mp3 = work / f"{tag}-{i}.mp3"
+        bhakti_voice.edge_raw(t, "man", mp3)
+        parts.append(mp3)
+    return _join(parts, work / f"{tag}.wav")
+
+
+def gemini(work, tag, voice):
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY नहीं है")
+    text = " ".join(TEXT)          # one call: the model keeps one natural flow across the lines
+    dst = work / f"{tag}.wav"
+    bhakti_voice.gemini_line(text, "man", dst, key, style=bhakti_voice.PANDIT_STYLE, voice=voice)
+    return dst
+
+
+def sarvam(work, tag, speaker):
+    import media
+    lines = [{"text": t, "mood": "normal"} for t in TEXT]
+    out = media.make_voices(str(work / tag), lines, speaker=speaker, log=lambda *a: None)
+    return _join([p for p, _ in out], work / f"{tag}.wav")
+
+
+OPTIONS = [
+    ("A", "माइक्रोसॉफ्ट मधुर (अभी वाली आवाज़)", lambda w, t: edge(w, t)),
+    ("B", "गूगल Gemini — Charon, पंडित जी शैली", lambda w, t: gemini(w, t, "Charon")),
+    ("C", "गूगल Gemini — Algenib (गहरी, भारी), पंडित जी शैली", lambda w, t: gemini(w, t, "Algenib")),
+    ("D", "गूगल Gemini — Sadaltager (ज्ञानी, ठहरी हुई), पंडित जी शैली", lambda w, t: gemini(w, t, "Sadaltager")),
+    ("E", "सर्वम Bulbul — Shubh", lambda w, t: sarvam(w, t, "shubh")),
+]
+
+
+def main(out):
+    out = Path(out)
+    work = out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    notes = ["आवाज़ के नमूने — एक ही पाठ, हर आवाज़ में दो रूप:",
+             "  -सादा  = जैसी आवाज़ आती है", "  -मंदिर = हल्की गर्माहट और कमरे जैसी गूँज (मंदिर में प्रवचन जैसा)", ""]
+    made = 0
+    for letter, label, make in OPTIONS:
+        try:
+            wav = make(work, letter)
+            _mp3(wav, out / f"{letter}-सादा.mp3")
+            _mp3(bhakti_voice.mandir(wav, work / f"{letter}-mandir.wav"), out / f"{letter}-मंदिर.mp3")
+            notes.append(f"{letter}: {label}")
+            made += 1
+        except Exception as exc:  # noqa: BLE001 - one voice missing must not stop the others
+            notes.append(f"{letter}: {label} — नहीं बन सकी ({type(exc).__name__}: {str(exc)[:80]})")
+            print(f"{letter} failed: {exc}", file=sys.stderr, flush=True)
+    notes += ["", "पसंद की आवाज़ का अक्षर (और सादा/मंदिर) बताइए; फिर वही पर्व की वीडियो में लगेगी।"]
+    (out / "samples.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    print("\n".join(notes))
+    if not made:
+        raise SystemExit("कोई भी आवाज़ नहीं बन सकी")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "voice-samples")
