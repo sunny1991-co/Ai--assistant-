@@ -130,6 +130,92 @@ const IndependentStudio = (() => {
     if(token())check();
     return card;
   }
+  // 🪔 This month's festivals, vrats, sankranti and eclipses (studio/festivals.py → web/data/festivals-YYYY.json).
+  // The newest calendar comes from the repo (so a ✓ added later shows at once); offline, the copy inside the app.
+  // A video for each date is made by itself 2 days before (festival-videos.yml); "अभी बनाओ" makes it now.
+  const KIND={tyohar:["त्योहार","#e8590c"],jayanti:["जयंती","#c2255c"],vrat:["व्रत","#2f9e44"],sankranti:["संक्रांति","#f59f00"],grahan:["ग्रहण","#5f3dc4"]};
+  const calendars={};
+  async function calendarYear(y){
+    if(calendars[y])return calendars[y];
+    let data=null;
+    if(token()){try{const r=await request("/contents/web/data/festivals-"+y+".json?ref=main");
+      data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(r.content||"").replace(/\s/g,"")),c=>c.charCodeAt(0))));}catch(e){data=null;}}
+    if(!data){try{const r=await fetch("data/festivals-"+y+".json",{cache:"no-store"});if(r.ok)data=await r.json();}catch(e){data=null;}}
+    if(data&&Array.isArray(data.events))calendars[y]=data;
+    return calendars[y]||null;
+  }
+  function badge(e){
+    if(e.status==="VERIFIED")return "✓ "+(e.kind==="grahan"?"NASA ग्रहण सूची से मिलान":"सरकारी सूची से मिलान");
+    if(e.status==="CHECK")return "⚠ सरकारी सूची में तारीख "+(e.official_date?hindiDate(e.official_date):"अलग")+" — स्थानीय पंचांग से मिलाएँ";
+    return "पंचांग गणना (दिल्ली) — स्थानीय पंचांग से मिला लें";
+  }
+  function festivalCard(){
+    const card=el("div","","card"), grid=el("div"), detail=el("div","","small"), head=el("div","","row");
+    card.append(el("h3","🪔 इस महीने के पर्व"),el("p","हर त्योहार, व्रत, संक्रांति और ग्रहण। हर तारीख की वीडियो (1 Short + 1 लंबी) 2 दिन पहले अपने आप बनती है; अपलोड आप खुद करें।","muted small"));
+    let [y,m]=todayIST().split("-").map(Number);
+    const title=el("strong");
+    const move=k=>{m+=k;if(m<1){m=12;y--;}if(m>12){m=1;y++;}draw();};
+    head.append(button("◀",()=>move(-1)),title,button("▶",()=>move(1)));
+    grid.style.cssText="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0";
+    const months=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+    async function show(iso,events){
+      detail.replaceChildren(el("h4",hindiDate(iso)));
+      for(const e of events){
+        const box=el("div");box.style.cssText="border-left:4px solid "+KIND[e.kind][1]+";padding:4px 8px;margin:6px 0";
+        box.append(el("div",e.name,""),el("div",KIND[e.kind][0]+" · "+e.vaar+" · "+e.tithi,"muted small"),el("div",badge(e),"small"));
+        if(e.note)box.append(el("div",e.note,"muted small"));
+        detail.append(box);
+      }
+      const status=el("div","","small"), wanted=events.some(e=>e.video);
+      if(!wanted){detail.append(el("p","इस तारीख के लिए वीडियो नहीं बनती (जैसे भारत में न दिखने वाला ग्रहण)।","muted small"));return;}
+      const make=button("🎬 अभी बनाओ",async()=>{
+        if(!token()){status.textContent="पहले GitHub token जोड़ें।";return;}
+        make.disabled=true;
+        try{await request("/actions/workflows/festival-videos.yml/dispatches",{ref:"main",inputs:{date:iso}});
+          status.textContent="अनुरोध स्वीकार हुआ। लगभग 30–45 मिनट में Short और लंबी वीडियो तैयार होंगी; नीचे गैलरी में दिखेंगी।";
+        }catch(e){problem(status,e);}finally{make.disabled=false;}
+      });
+      make.classList.add("primary");
+      detail.append(make,status);
+      if(!token()){status.textContent=events.some(e=>e.auto_video)?"वीडियो 2 दिन पहले अपने आप बनेगी।":"⚠ जाँच बाकी, इसलिए अपने आप नहीं बनेगी — चाहें तो “अभी बनाओ” दबाएँ।";return;}
+      try{
+        const r=await request("/releases?per_page=60");
+        const found=(Array.isArray(r)?r:[]).find(x=>!x.draft&&String(x.name||"").startsWith("sanatan: पर्व "+iso));
+        status.textContent=found?"✅ वीडियो तैयार है — नीचे गैलरी में “"+found.name+"”।":
+          events.some(e=>e.auto_video)?"वीडियो "+hindiDate(addDays(iso,-2))+" को अपने आप बनेगी।":"⚠ जाँच बाकी, इसलिए अपने आप नहीं बनेगी — चाहें तो “अभी बनाओ” दबाएँ।";
+      }catch(e){problem(status,e);}
+    }
+    async function draw(){
+      title.textContent=" "+months[m-1]+" "+y+" ";
+      grid.replaceChildren(...["सो","मं","बु","गु","शु","श","र"].map(d=>{const c=el("div",d,"muted small");c.style.textAlign="center";return c;}));
+      detail.replaceChildren(el("p","लोड हो रहा है…","muted small"));
+      const data=await calendarYear(y);
+      if(!data){detail.replaceChildren(el("p",y+" का कैलेंडर अभी उपलब्ध नहीं है।","muted small"));return;}
+      const key=y+"-"+String(m).padStart(2,"0");
+      const byDay={};
+      for(const e of data.events)if(e.date.startsWith(key))(byDay[e.date]=byDay[e.date]||[]).push(e);
+      const first=new Date(Date.UTC(y,m-1,1)).getUTCDay(), days=new Date(Date.UTC(y,m,0)).getUTCDate();
+      for(let i=0;i<(first+6)%7;i++)grid.append(el("div"));
+      const today=todayIST();
+      for(let d=1;d<=days;d++){
+        const iso=key+"-"+String(d).padStart(2,"0"), evs=byDay[iso]||[];
+        const cell=el("button","","");cell.type="button";
+        cell.style.cssText="min-height:52px;padding:2px;border-radius:8px;border:1px solid "+(iso===today?"#e8590c":"rgba(128,128,128,.3)")+";background:transparent;color:inherit;font-size:12px;text-align:left;overflow:hidden";
+        cell.append(el("div",String(d),""));
+        for(const e of evs.slice(0,2)){const chip=el("div",e.name.split(" — ")[0].slice(0,14),"");chip.style.cssText="background:"+KIND[e.kind][1]+";color:#fff;border-radius:4px;font-size:9px;padding:0 2px;margin-top:1px;white-space:nowrap;overflow:hidden";cell.append(chip);}
+        if(evs.length>2)cell.append(el("div","+"+(evs.length-2),"muted small"));
+        if(evs.length)cell.onclick=()=>show(iso,evs);else cell.disabled=true;
+        grid.append(cell);
+      }
+      const upcoming=Object.keys(byDay).sort().find(k=>k>=today)||Object.keys(byDay).sort()[0];
+      if(upcoming)show(upcoming,byDay[upcoming]);else detail.replaceChildren(el("p","इस महीने कोई पर्व नहीं मिला।","muted small"));
+    }
+    const legend=el("div","","small");
+    for(const k of Object.keys(KIND)){const s=el("span"," "+KIND[k][0]+" ","");s.style.cssText="background:"+KIND[k][1]+";color:#fff;border-radius:4px;margin-right:4px;padding:0 4px";legend.append(s);}
+    card.append(head,legend,grid,detail);
+    draw();
+    return card;
+  }
   // 🎞️ The owner's own short clips (e.g. 8-second clips made in the Gemini app) → one video of about a minute.
   // Clips go to a temporary GitHub pre-release (or, if this phone blocks that upload, a temporary folder on the
   // clip-uploads branch); the makeover-clips workflow joins them with Hindi narration and music, then removes them.
@@ -221,7 +307,7 @@ const IndependentStudio = (() => {
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
     const heading=el("h2",b.icon+" "+b.name);root.append(heading,el("p",b.sub,"muted"));
-    if(channel==="sanatan") root.append(rashifalCard());
+    if(channel==="sanatan") root.append(festivalCard(),rashifalCard());
     if(channel==="makeover"){
       const join=el("div","","card");
       join.append(el("h3","🎬 Magic Makeover — Google Flow"),el("p","पाँच 8 सेकंड की MP4 जोड़ें, कट के दोनों फ्रेम देखें और पूरी वीडियो डाउनलोड करें। यह एडिटर Chrome में चलता है; क्लिप फोन से बाहर नहीं जातीं।","muted small"));
