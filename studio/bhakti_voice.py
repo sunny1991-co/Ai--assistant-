@@ -35,7 +35,16 @@ PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced, elderly 
                 "heartfelt and devotional, never theatrical, never like an announcer.\n\n")
 # Owner picked from the samples: "C sada aur D mandir dono best" — the festival Short gets C (deep, dry, clear on
 # phone speakers over the bed), the long pravachan gets D with the mandir acoustics. Profile -> (Gemini voice, mandir)
-PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True)}
+PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True),
+          # owner on the daily Rashifal: "Pandit ji wali" — the same C voice (dry), told to keep a brisk, friendly pace
+          # because twelve signs must fit two 179 s Shorts
+          "pandit-rashifal": ("Algenib", False)}
+RASHIFAL_PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced North-Indian pandit ji giving the daily "
+                         "rashifal to his regular listeners: deep, warm, trustworthy voice; brisk, lively, friendly pace like "
+                         "talking to family, with only short natural pauses; clear pronunciation of rashi, graha and nakshatra "
+                         "names; gently rising on questions; never slow, never theatrical, never like an announcer.\n\n")
+PANDIT_STYLES = {"pandit-rashifal": RASHIFAL_PANDIT_STYLE}
+PANDIT_BACKUP = {"pandit-rashifal": "rashifal"}   # Microsoft pace when the pandit voice is out (default: pravachan)
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
 # Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
@@ -261,17 +270,19 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     key = os.environ.get("GEMINI_API_KEY")
     if profile in PANDIT:
         voice, hall = PANDIT[profile]
+        style = PANDIT_STYLES.get(profile, PANDIT_STYLE)
+        name = "pandit" if style is PANDIT_STYLE else profile
         if key:
             try:
-                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-pandit-v1-{GEMINI_MODEL}",
-                           lambda t, w, d: gemini_line(t, w, d, key, style=PANDIT_STYLE, voice=voice))
+                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-{name}-v1-{GEMINI_MODEL}",
+                           lambda t, w, d: gemini_line(t, w, d, key, style=style, voice=voice))
                 if hall:
                     out = [_with_hall(a) for a, _ in out]
                 LAST_PROVIDER = f"gemini-{voice.lower()}-pandit" + ("+mandir" if hall else "")
                 return out
             except Exception as exc:
                 print(f"Pandit voice (Gemini {voice}) unavailable ({exc}); the whole video uses Microsoft Madhur", flush=True)
-        profile = "pravachan"
+        profile = PANDIT_BACKUP.get(profile, "pravachan")
     try:
         out = _edge_all(folder / "edge", lines, who, profile if profile in PAUSE else "pravachan", budget, slots)
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
