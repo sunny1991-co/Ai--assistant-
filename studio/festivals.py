@@ -368,6 +368,21 @@ def auto_video(e):
     return True
 
 
+@lru_cache(maxsize=None)
+def shubh_rashi(iso):
+    """Signs the channel's daily-rashifal rule rates "शुभ" on this date (Moon gochar in
+    houses 1/3/6/7/10/11 from the sign AND the sign lord not in 6/8/12; rashifal.balance),
+    in zodiac order. If none qualifies, the signs with a favourable Moon gochar.
+    Returns (signs, basis)."""
+    import rashifal
+    p = panchang.compute(iso)
+    good = [s for s in SIGNS if rashifal.balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+    if good:
+        return good, "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
+    return ([s for s in SIGNS if p["houses"][s]["moon_house"] in rashifal.MOON_GOOD],
+            "गोचर: चंद्रमा अनुकूल")
+
+
 def month_events(year, month):
     return [e for e in year_events(year) if e["date"][:7] == f"{year:04d}-{month:02d}"]
 
@@ -382,7 +397,9 @@ def year_json(year):
     evs = year_events(year)
     return {"year": year, "version": 1,
             "note": "तिथियाँ दिल्ली के सूर्योदय/प्रदोष/निशीथ के अनुसार पंचांग गणना; ✓ = आधिकारिक सूची से मिलान",
-            "events": [{**{k: v for k, v in e.items() if k != "ref"}, "auto_video": auto_video(e)} for e in evs]}
+            "events": [{**{k: v for k, v in e.items() if k != "ref"}, "auto_video": auto_video(e),
+                        "shubh_rashi": shubh_rashi(e["date"])[0], "shubh_basis": shubh_rashi(e["date"])[1]}
+                       for e in evs]}
 
 
 def write_years(folder, years):

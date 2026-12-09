@@ -14,7 +14,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-04",
@@ -27,7 +36,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-05",
@@ -40,7 +57,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-07",
@@ -53,7 +78,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-15",
@@ -66,7 +98,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"कन्या",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-19",
@@ -79,7 +118,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-20",
@@ -92,7 +138,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-22",
@@ -105,7 +158,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-01-25",
@@ -118,7 +180,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"तुला",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-02",
@@ -131,7 +200,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-03",
@@ -144,7 +219,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-04",
@@ -157,7 +239,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-06",
@@ -170,7 +259,15 @@
 "video": false,
 "status": "VERIFIED",
 "source": "NASA Eclipse (eclipse.gsfc.nasa.gov)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-06",
@@ -183,7 +280,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-11",
@@ -196,7 +301,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-13",
@@ -209,7 +321,16 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-17",
@@ -222,7 +343,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-18",
@@ -235,7 +363,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-20",
@@ -248,7 +383,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-21",
@@ -261,7 +403,16 @@
 "video": false,
 "status": "VERIFIED",
 "source": "NASA Eclipse (eclipse.gsfc.nasa.gov)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"तुला",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-02-23",
@@ -274,7 +425,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-03",
@@ -287,7 +445,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"तुला",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-05",
@@ -300,7 +464,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-06",
@@ -313,7 +486,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-08",
@@ -326,7 +508,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"कन्या",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-15",
@@ -339,7 +529,15 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-18",
@@ -352,7 +550,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-20",
@@ -365,7 +571,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-21",
@@ -378,7 +592,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-22",
@@ -391,7 +613,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-22",
@@ -404,7 +633,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-03-25",
@@ -417,7 +653,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-02",
@@ -430,7 +673,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-04",
@@ -443,7 +694,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-05",
@@ -456,7 +713,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-06",
@@ -469,7 +732,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-07",
@@ -482,7 +754,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-08",
@@ -495,7 +776,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-09",
@@ -508,7 +798,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-10",
@@ -521,7 +820,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-11",
@@ -534,7 +840,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-12",
@@ -547,7 +860,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कन्या",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-13",
@@ -560,7 +880,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कन्या",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-14",
@@ -573,7 +900,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-14",
@@ -586,7 +922,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-15",
@@ -599,7 +944,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-15",
@@ -612,7 +966,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-17",
@@ -625,7 +988,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-18",
@@ -638,7 +1009,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-19",
@@ -651,7 +1030,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-20",
@@ -664,7 +1051,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-20",
@@ -677,7 +1072,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-04-24",
@@ -690,7 +1093,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-02",
@@ -703,7 +1113,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-03",
@@ -716,7 +1133,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-04",
@@ -729,7 +1153,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-06",
@@ -742,7 +1173,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-08",
@@ -755,7 +1194,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-09",
@@ -768,7 +1215,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-15",
@@ -781,7 +1236,15 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"सिंह",
+"तुला",
+"वृश्चिक",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-16",
@@ -794,7 +1257,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-17",
@@ -807,7 +1278,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-18",
@@ -820,7 +1299,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"सिंह",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-20",
@@ -833,7 +1319,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"सिंह",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-05-23",
@@ -846,7 +1339,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"तुला",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-01",
@@ -859,7 +1358,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-02",
@@ -872,7 +1379,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-03",
@@ -885,7 +1401,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-04",
@@ -898,7 +1423,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-04",
@@ -911,7 +1444,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-13",
@@ -924,7 +1465,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-14",
@@ -937,7 +1486,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-15",
@@ -950,7 +1506,14 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-16",
@@ -963,7 +1526,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-18",
@@ -976,7 +1546,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-18",
@@ -989,7 +1567,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-22",
@@ -1002,7 +1588,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-06-30",
@@ -1015,7 +1610,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-01",
@@ -1028,7 +1632,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-02",
@@ -1041,7 +1653,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-04",
@@ -1054,7 +1674,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"सिंह",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-05",
@@ -1067,7 +1696,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-14",
@@ -1080,7 +1718,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-15",
@@ -1093,7 +1739,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-17",
@@ -1106,7 +1760,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-18",
@@ -1119,7 +1780,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-18",
@@ -1132,7 +1800,14 @@
 "video": false,
 "status": "VERIFIED",
 "source": "NASA Eclipse (eclipse.gsfc.nasa.gov)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-22",
@@ -1145,7 +1820,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कन्या",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-29",
@@ -1158,7 +1840,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-31",
@@ -1171,7 +1860,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-07-31",
@@ -1184,7 +1880,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-02",
@@ -1197,7 +1900,16 @@
 "video": true,
 "status": "VERIFIED",
 "source": "NASA Eclipse (eclipse.gsfc.nasa.gov)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-02",
@@ -1210,7 +1922,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-04",
@@ -1223,7 +1944,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-06",
@@ -1236,7 +1964,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-08",
@@ -1249,7 +1984,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-12",
@@ -1262,7 +2004,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-14",
@@ -1275,7 +2025,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-17",
@@ -1288,7 +2045,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-17",
@@ -1301,7 +2064,13 @@
 "video": false,
 "status": "VERIFIED",
 "source": "NASA Eclipse (eclipse.gsfc.nasa.gov)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-17",
@@ -1314,7 +2083,13 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-17",
@@ -1327,7 +2102,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-20",
@@ -1340,7 +2121,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-24",
@@ -1353,7 +2141,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-28",
@@ -1366,7 +2162,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"सिंह",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-29",
@@ -1379,7 +2183,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-30",
@@ -1392,7 +2204,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-08-31",
@@ -1405,7 +2225,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"तुला",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-03",
@@ -1418,7 +2245,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-04",
@@ -1431,7 +2265,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-11",
@@ -1444,7 +2287,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-13",
@@ -1457,7 +2306,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"सिंह",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-14",
@@ -1470,7 +2326,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"कन्या",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-15",
@@ -1483,7 +2348,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"कन्या",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-17",
@@ -1496,7 +2370,14 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-19",
@@ -1509,7 +2390,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"मिथुन",
+"कर्क",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-26",
@@ -1522,7 +2410,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-27",
@@ -1535,7 +2431,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-28",
@@ -1548,7 +2452,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-29",
@@ -1561,7 +2471,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-09-30",
@@ -1574,7 +2490,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-01",
@@ -1587,7 +2510,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-02",
@@ -1600,7 +2530,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-03",
@@ -1613,7 +2551,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-04",
@@ -1626,7 +2572,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-05",
@@ -1639,7 +2592,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-06",
@@ -1652,7 +2612,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-07",
@@ -1665,7 +2632,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-07",
@@ -1678,7 +2652,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-08",
@@ -1691,7 +2672,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-09",
@@ -1704,7 +2692,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-09",
@@ -1717,7 +2712,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-11",
@@ -1730,7 +2732,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"सिंह",
+"कन्या",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-12",
@@ -1743,7 +2752,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"सिंह",
+"कन्या",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-15",
@@ -1756,7 +2772,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-15",
@@ -1769,7 +2792,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-18",
@@ -1782,7 +2812,14 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-18",
@@ -1795,7 +2832,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-18",
@@ -1808,7 +2852,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-22",
@@ -1821,7 +2872,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-25",
@@ -1834,7 +2893,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-27",
@@ -1847,7 +2914,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-27",
@@ -1860,7 +2934,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-27",
@@ -1873,7 +2954,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-28",
@@ -1886,7 +2974,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-29",
@@ -1899,7 +2994,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-29",
@@ -1912,7 +3015,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-30",
@@ -1925,7 +3036,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-10-31",
@@ -1938,7 +3057,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-04",
@@ -1951,7 +3078,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-10",
@@ -1964,7 +3098,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-11",
@@ -1977,7 +3119,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"तुला",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-14",
@@ -1990,7 +3140,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-14",
@@ -2003,7 +3161,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-17",
@@ -2016,7 +3182,15 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-17",
@@ -2029,7 +3203,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"सिंह",
+"कन्या",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-24",
@@ -2042,7 +3224,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"कन्या",
+"वृश्चिक",
+"धनु"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-25",
@@ -2055,7 +3245,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-26",
@@ -2068,7 +3266,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-11-28",
@@ -2081,7 +3287,13 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-03",
@@ -2094,7 +3306,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-09",
@@ -2107,7 +3328,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कन्या",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-09",
@@ -2120,7 +3348,14 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कन्या",
+"तुला",
+"मकर",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-11",
@@ -2133,7 +3368,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"कर्क",
+"तुला",
+"वृश्चिक",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-13",
@@ -2146,7 +3389,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-13",
@@ -2159,7 +3410,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"कर्क",
+"सिंह",
+"वृश्चिक",
+"धनु",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-16",
@@ -2172,7 +3431,16 @@
 "video": false,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": false
+"auto_video": false,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-16",
@@ -2185,7 +3453,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"कर्क",
+"कन्या",
+"तुला",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-23",
@@ -2198,7 +3475,16 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मेष",
+"वृषभ",
+"सिंह",
+"तुला",
+"धनु",
+"मकर"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-25",
@@ -2211,7 +3497,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-25",
@@ -2224,7 +3518,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"वृषभ",
+"मिथुन",
+"कन्या",
+"मकर",
+"कुंभ"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 },
 {
 "date": "2027-12-27",
@@ -2237,7 +3539,15 @@
 "video": true,
 "status": "COMPUTED",
 "source": "पंचांग गणना (दिल्ली, लाहिड़ी)",
-"auto_video": true
+"auto_video": true,
+"shubh_rashi": [
+"मिथुन",
+"तुला",
+"धनु",
+"कुंभ",
+"मीन"
+],
+"shubh_basis": "गोचर: चंद्रमा और राशि-स्वामी दोनों अनुकूल"
 }
 ]
 }
