@@ -33,6 +33,9 @@ PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced, elderly 
                 "pravachan to devotees: deep, warm, resonant voice; unhurried pace with natural breaths and pauses; "
                 "clear, reverent Sanskrit pronunciation of deity names and tithis; gently rising on questions; "
                 "heartfelt and devotional, never theatrical, never like an announcer.\n\n")
+# Owner picked from the samples: "C sada aur D mandir dono best" — the festival Short gets C (deep, dry, clear on
+# phone speakers over the bed), the long pravachan gets D with the mandir acoustics. Profile -> (Gemini voice, mandir)
+PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True)}
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
 # Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
@@ -227,13 +230,20 @@ def _all(folder, lines, who, provider, make):
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = []
     for line, w in zip(lines, who):
-        path = Path(media.voice_file(str(folder), line, f"{provider}-{w}-{RATE}"))
+        path = Path(media.voice_file(str(folder), {"mood": "normal", **line}, f"{provider}-{w}-{RATE}"))
         if not path.exists():
             tmp = path.with_suffix(".part.wav")
             make(line["text"], w, tmp)
             tmp.replace(path)
         out.append((str(path), _seconds(path)))
     return out
+
+def _with_hall(path):
+    """The line with the mandir acoustics (cached next to the dry line)."""
+    hall = Path(path).with_name(Path(path).stem + "-mandir.wav")
+    if not hall.exists():
+        mandir(path, hall)
+    return str(hall), _seconds(hall)
 
 def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.
@@ -242,13 +252,26 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     folder = Path(directory)
     folder.mkdir(parents=True, exist_ok=True)
     who = speakers(lines, profile)
+    key = os.environ.get("GEMINI_API_KEY")
+    if profile in PANDIT:
+        voice, hall = PANDIT[profile]
+        if key:
+            try:
+                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-pandit-v1-{GEMINI_MODEL}",
+                           lambda t, w, d: gemini_line(t, w, d, key, style=PANDIT_STYLE, voice=voice))
+                if hall:
+                    out = [_with_hall(a) for a, _ in out]
+                LAST_PROVIDER = f"gemini-{voice.lower()}-pandit" + ("+mandir" if hall else "")
+                return out
+            except Exception as exc:
+                print(f"Pandit voice (Gemini {voice}) unavailable ({exc}); the whole video uses Microsoft Madhur", flush=True)
+        profile = "pravachan"
     try:
         out = _edge_all(folder / "edge", lines, who, profile if profile in PAUSE else "pravachan", budget, slots)
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
         return out
     except Exception as exc:
         print(f"Microsoft voice unavailable ({exc}); the whole video uses Gemini TTS", flush=True)
-    key = os.environ.get("GEMINI_API_KEY")
     if key:
         try:
             out = _all(folder / "gemini", lines, who, "gemini-v1-" + GEMINI_MODEL, lambda t, w, d: gemini_line(t, w, d, key))

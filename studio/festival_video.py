@@ -502,7 +502,9 @@ def produce(events, out, ask=None, voice=None):
         import bhakti_voice
 
         def voice(folder, lines):
-            return bhakti_voice.make_voices(folder, [{"text": x["text"]} for x in lines], profile="pravachan")
+            # owner's choice: C (Gemini Algenib, dry) for the Short, D (Gemini Sadaltager + mandir) for the long video
+            profile = "pandit-long" if folder.endswith("long") else "pandit-short"
+            return bhakti_voice.make_voices(folder, [{"text": x["text"]} for x in lines], profile=profile)
     report = {"facts": f}
     rashi = f"गोचर अनुसार विशेष शुभ राशियाँ: {', '.join(f['shubh_rashi'])} (सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है)"
     for key, wide in (("short", False), ("long", True)):
@@ -514,7 +516,8 @@ def produce(events, out, ask=None, voice=None):
         quality.finish_rashifal_audio(raw, out / f"{key}.mp4")
         dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                              "-of", "csv=p=0", str(out / f"{key}.mp4")]))
-        report[key] = {"seconds": round(dur, 1), "lines": len(lines), "words": sum(len(x["text"].split()) for x in lines)}
+        import bhakti_voice
+        report[key] = {"voice": bhakti_voice.LAST_PROVIDER, "seconds": round(dur, 1), "lines": len(lines), "words": sum(len(x["text"].split()) for x in lines)}
     if report["short"]["seconds"] > 179:
         raise ValueError("Short is longer than 179 s")
     thumbnail(out / "thumbnail.jpg", f, theme, ask=p.get("hook"))
