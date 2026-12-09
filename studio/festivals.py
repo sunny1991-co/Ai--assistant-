@@ -41,29 +41,42 @@ NAVDURGA = ["शैलपुत्री", "ब्रह्मचारिणी
 # (name, amanta masa index, tithi 1..30, moment, kind, theme, reference key or None)
 # moment: rise | madhyahna | aparahna | pradosh | nishita | moonrise
 RULES = [
+    ("गणेश जयंती", 10, 4, "madhyahna", "jayanti", "ganesh", None),
+    ("रथ सप्तमी", 10, 7, "rise", "tyohar", "surya", None),
     ("वसंत पंचमी", 10, 5, "rise", "tyohar", "saraswati", "Vasant Panchami"),
     ("महाशिवरात्रि", 10, 29, "nishita", "tyohar", "shiv", "Maha Shivaratri"),
     ("होलिका दहन", 11, 15, "pradosh", "tyohar", "holi", "Holika Dahan"),
+    ("रंग पंचमी", 11, 20, "rise", "tyohar", "holi", None),
+    ("शीतला अष्टमी", 11, 23, "rise", "vrat", "devi", None),
+    ("हिंदू नव वर्ष (गुड़ी पड़वा)", 0, 1, "rise", "tyohar", "surya", None),
+    ("गणगौर", 0, 3, "rise", "vrat", "devi", None),
     ("राम नवमी", 0, 9, "madhyahna", "jayanti", "ram", "Rama Navami"),
     ("महावीर जयंती", 0, 13, "rise", "jayanti", "mahavir", "Mahavir Jayanti"),
     ("हनुमान जयंती", 0, 15, "rise", "jayanti", "hanuman", None),
     ("अक्षय तृतीया", 1, 3, "rise", "tyohar", "lakshmi", None),
     ("परशुराम जयंती", 1, 3, "pradosh", "jayanti", "vishnu", None),
+    ("गंगा सप्तमी", 1, 7, "madhyahna", "tyohar", "ganga", None),
+    ("सीता नवमी", 1, 9, "madhyahna", "jayanti", "ram", None),
     ("नृसिंह जयंती", 1, 14, "pradosh", "jayanti", "vishnu", None),
     ("बुद्ध पूर्णिमा", 1, 15, "rise", "jayanti", "buddha", "Buddha Purnima"),
     ("वट सावित्री व्रत", 1, 30, "rise", "vrat", "devi", None),
+    ("शनि जयंती", 1, 30, "rise", "jayanti", "pitru", None),
     ("गंगा दशहरा", 2, 10, "rise", "tyohar", "ganga", None),
     ("कबीर जयंती", 2, 15, "rise", "jayanti", "guru", None),
     ("जगन्नाथ रथ यात्रा", 3, 2, "rise", "tyohar", "jagannath", "Rath Yatra"),
     ("गुरु पूर्णिमा", 3, 15, "rise", "tyohar", "guru", None),
     ("हरियाली तीज", 4, 3, "rise", "vrat", "devi", None),
     ("नाग पंचमी", 4, 5, "rise", "tyohar", "shiv", None),
+    ("कजरी तीज", 4, 18, "rise", "vrat", "devi", None),
     ("तुलसीदास जयंती", 4, 7, "rise", "jayanti", "ram", None),
     ("रक्षा बंधन", 4, 15, "rise", "tyohar", "rakhi", "Raksha Bandhan"),
     ("कृष्ण जन्माष्टमी", 4, 23, "nishita", "jayanti", "krishna", "Janmashtami"),
     ("हरतालिका तीज", 5, 3, "rise", "vrat", "devi", None),
     ("गणेश चतुर्थी", 5, 4, "madhyahna", "tyohar", "ganesh", "Ganesh Chaturthi"),
+    ("ऋषि पंचमी", 5, 5, "madhyahna", "vrat", "guru", None),
+    ("राधा अष्टमी", 5, 8, "madhyahna", "jayanti", "krishna", None),
     ("अनंत चतुर्दशी", 5, 14, "rise", "tyohar", "vishnu", None),
+    ("पितृ पक्ष प्रारंभ", 5, 16, "aparahna", "vrat", "pitru", None),
     ("सर्व पितृ अमावस्या", 5, 30, "aparahna", "vrat", "pitru", None),
     ("दुर्गा अष्टमी", 6, 8, "rise", "tyohar", "devi", "Durga Ashtami"),
     ("महानवमी", 6, 9, "rise", "tyohar", "devi", "Maha Navami"),
@@ -78,14 +91,27 @@ RULES = [
     ("गोवर्धन पूजा", 7, 1, "rise", "tyohar", "krishna", "Govardhan Puja"),
     ("भाई दूज", 7, 2, "aparahna", "tyohar", "diwali", "Bhai Duj"),
     ("छठ पूजा", 7, 6, "rise", "tyohar", "surya", "Chhath Puja"),
+    ("तुलसी विवाह", 7, 12, "pradosh", "tyohar", "vishnu", None),
     ("गुरु नानक जयंती", 7, 15, "rise", "jayanti", "prakash", "Guru Nanak"),
+    ("देव दीपावली", 7, 15, "pradosh", "tyohar", "ganga", None),
+    ("काल भैरव जयंती", 7, 23, "nishita", "jayanti", "shiv", None),
     ("कार्तिक पूर्णिमा", 7, 15, "rise", "tyohar", "ganga", None),
     ("विवाह पंचमी", 8, 5, "rise", "tyohar", "ram", None),
     ("गीता जयंती", 8, 11, "rise", "jayanti", "krishna", None),
+    ("अन्नपूर्णा जयंती", 8, 15, "rise", "jayanti", "lakshmi", None),
     ("दत्तात्रेय जयंती", 8, 15, "pradosh", "jayanti", "guru", None),
+    ("मौनी अमावस्या", 9, 30, "rise", "tyohar", "ganga", None),
 ]
+# Rules decided by a tithi but traditionally observed differently in some regions
+NOTES = {"तुलसी विवाह": "कई जगह देवउठनी एकादशी को ही तुलसी विवाह होता है",
+         "काल भैरव जयंती": "निशीथ काल (आधी रात) की अष्टमी से"}
 NAVRATRI = ((0, "चैत्र"), (6, "शारदीय"))  # nine days from Shukla Pratipada
 SANKRANTI_FESTIVAL = {"मकर": ("मकर संक्रांति", "Makar Sankranti")}
+# Sankrantis with their own observance (computed, no official list): name, theme, note
+SANKRANTI_PARV = {"मेष": ("बैसाखी (मेष संक्रांति)", "surya", "सौर नव वर्ष; खरमास समाप्त"),
+                  "कन्या": ("विश्वकर्मा पूजा (कन्या संक्रांति)", "surya", ""),
+                  "धनु": ("धनु संक्रांति — खरमास प्रारंभ", "surya", "खरमास में विवाह आदि शुभ कार्य नहीं किए जाते"),
+                  "मीन": ("मीन संक्रांति — खरमास प्रारंभ", "surya", "खरमास में विवाह आदि शुभ कार्य नहीं किए जाते")}
 MONTHLY_THEME = {"एकादशी": "vishnu", "प्रदोष": "shiv", "पूर्णिमा": "chandra", "अमावस्या": "pitru",
                  "संकष्टी चतुर्थी": "ganesh", "मासिक शिवरात्रि": "shiv"}
 
@@ -252,7 +278,7 @@ def year_events(year):
         for d in days:
             if _matches(d, moment, masa, tithi) and not (evs and evs[-1]["name"] == name
                                                          and (d - date.fromisoformat(evs[-1]["date"])).days < 3):
-                evs.append(_event(d, name, kind, theme, ref, label=tithi_label(tithi, masa)))
+                evs.append(_event(d, name, kind, theme, ref, label=tithi_label(tithi, masa), note=NOTES.get(name, "")))
     holika = [e for e in evs if e["name"] == "होलिका दहन"]
     for e in holika:
         d = date.fromisoformat(e["date"]) + timedelta(days=1)
@@ -295,7 +321,16 @@ def year_events(year):
             evs.append(_event(d, f"{pm} पूर्णिमा", "vrat", "chandra", None, label=tithi_label(15, m, adhik)))
         if hit(d, "rise", (30,)) and not _dup(evs, "अमावस्या", d):
             am = f"अधिक {MASA[m]}" if adhik else MASA[(m + 1) % 12]
-            evs.append(_event(d, f"{am} अमावस्या", "vrat", "pitru", None, label=tithi_label(30, m, adhik)))
+            special = {0: "सोमवती", 5: "शनिश्चरी"}.get(d.weekday())    # Monday / Saturday
+            evs.append(_event(d, f"{special} अमावस्या ({am})" if special else f"{am} अमावस्या", "vrat", "pitru", None,
+                              label=tithi_label(30, m, adhik),
+                              note=f"{VAAR[d.weekday()]} को अमावस्या का विशेष संयोग" if special else ""))
+        # सावन सोमवार: Mondays of the purnimanta Shravan (amanta Ashadha Krishna + Shravan Shukla, plus an adhik Shravan)
+        if d.weekday() == 0 and ((m == 3 and _t > 15 and not adhik) or (m == 4 and (adhik or _t <= 15))):
+            n = sum(1 for e in evs if e["name"].startswith("सावन सोमवार")
+                    and (d - date.fromisoformat(e["date"])).days < 70) + 1
+            evs.append(_event(d, f"सावन सोमवार ({NTH_SOMVAR[n - 1]})", "vrat", "shiv", None,
+                              label=tithi_label(_t, m, adhik)))
         if hit(d, "moonrise", (19,)) and not _dup(evs, "संकष्टी", d):
             evs.append(_event(d, "संकष्टी चतुर्थी", "vrat", "ganesh", None,
                               label=tithi_label(19, f["moonrise"][1], f["moonrise"][2]), note="चंद्रोदय के समय चतुर्थी"))
@@ -304,8 +339,14 @@ def year_events(year):
                               label=tithi_label(29, f["nishita"][1], f["nishita"][2])))
     for d, sign in _sankrantis(year):
         name, ref = SANKRANTI_FESTIVAL.get(sign, (f"{sign} संक्रांति", None))
-        evs.append(_event(d, name, "tyohar" if ref else "sankranti", "surya", ref,
-                          label=f"सूर्य का {sign} राशि में प्रवेश", video=bool(ref) or sign in ("मेष", "कर्क")))
+        note = "खरमास समाप्त" if sign == "मकर" else ""
+        if sign in SANKRANTI_PARV:
+            name, _theme, note = SANKRANTI_PARV[sign]
+        evs.append(_event(d, name, "tyohar" if ref else "sankranti", "surya", ref, note=note,
+                          label=f"सूर्य का {sign} राशि में प्रवेश", video=bool(ref) or sign in ("मेष", "कर्क", *SANKRANTI_PARV)))
+        if sign == "मकर":
+            evs.append(_event(d - timedelta(days=1), "लोहड़ी", "tyohar", "holi", None,
+                              label="मकर संक्रांति की पूर्व संध्या", note="पंजाब और उत्तर भारत में मकर संक्रांति से एक दिन पहले"))
     for e in eclipses(year):
         body = "सूर्य" if e["kind"] == "sol" else "चंद्र"
         evs.append(_event(e["date"], f"{e['type']} {body} ग्रहण", "grahan", "grahan", None,
@@ -315,6 +356,14 @@ def year_events(year):
                                 else "भारत में दिखाई नहीं देगा, सूतक नहीं"),
                           video=e["visible_in_india"] and e["local_type"] != "उपच्छाया"))
     _attach_status(evs, year)
+    # Lohri is the eve of Makar Sankranti: when the official list puts Sankranti on another day, so does Lohri
+    makar = next((e for e in evs if e["ref"] == "Makar Sankranti"), None)
+    if makar and makar["status"] == "CHECK":
+        for e in evs:
+            if e["name"] == "लोहड़ी":
+                e["status"] = "CHECK"
+                e["official_date"] = (date.fromisoformat(makar["official_date"]) - timedelta(days=1)).isoformat()
+                e["source"] = makar["source"]
     # one festival on a date hides the generic monthly vrat of the same kind
     names = {(e["date"], e["theme"]) for e in evs if e["kind"] != "vrat"}
     evs = [e for e in evs if not (e["kind"] == "vrat" and e["name"].endswith(("पूर्णिमा", "अमावस्या"))
@@ -322,6 +371,7 @@ def year_events(year):
     return sorted(evs, key=lambda e: (e["date"], KIND_ORDER[e["kind"]], e["name"]))
 
 
+NTH_SOMVAR = ("पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ", "छठा", "सातवाँ", "आठवाँ", "नौवाँ")
 KIND_ORDER = {"tyohar": 0, "jayanti": 1, "grahan": 2, "sankranti": 3, "vrat": 4}
 
 
