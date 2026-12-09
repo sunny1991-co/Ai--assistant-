@@ -78,6 +78,19 @@ class CalendarTests(unittest.TestCase):
         finally:
             festivals.year_events.cache_clear()
 
+    def test_2027_matches_the_dopt_holiday_order(self):
+        ref = festivals.reference(2027)
+        self.assertIn("dopt.gov.in", ref["dates_source"])
+        evs = [e for e in festivals.year_events(2027) if e["ref"] in ref["dates"]]
+        verified = [e for e in evs if e["status"] == "VERIFIED"]
+        self.assertGreaterEqual(len(verified), 15)
+        for e in evs:
+            if e["status"] == "CHECK":
+                self.assertEqual(e["official_date"], ref["dates"][e["ref"]])
+                self.assertFalse(festivals.auto_video(e))      # a disputed date never gets a video by itself
+        diwali = next(e for e in evs if e["ref"] == "Diwali")
+        self.assertEqual((diwali["date"], diwali["status"]), ("2027-10-29", "VERIFIED"))
+
     def test_due_is_two_days_ahead(self):
         ek = next(x for x in festivals.year_events(2027) if x["name"].endswith("एकादशी"))
         day = date.fromisoformat(ek["date"])
