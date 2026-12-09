@@ -145,23 +145,47 @@ def write_script(f, ask=None):
     problems = check(reply)
     if problems:
         print("Script needs one rewrite: " + ", ".join(problems), flush=True)
-        reply = ask(base + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(problems))
+        reply = ask(base + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(problems)
+                    + "".join(_length_help(x) for x in problems))
         problems = check(reply)
     if problems:
         raise ValueError("Festival script failed the checks: " + ", ".join(problems))
     return reply
 
 
-def _ask(text):
-    """Gemini first, then Cloudflare, then Sarvam (the channel's existing writers)."""
+def _length_help(problem):
+    """A word-count problem spelled out, so the rewrite knows exactly how much to add."""
+    m = re.match(r"(short|long): (\d+) शब्द", problem)
+    if not m:
+        return ""
+    key, have = m.group(1), int(m.group(2))
+    lo, hi = SHORT_WORDS if key == "short" else LONG_WORDS
+    rows = "6-8 पंक्तियाँ, हर पंक्ति 18-25 शब्द" if key == "short" else "28-40 पंक्तियाँ, हर पंक्ति 22-30 शब्द"
+    return f"\n- {key} में अभी केवल {have} शब्द हैं; कुल {lo}-{hi} शब्द चाहिए ({rows})। हर पंक्ति पूरी बात कहे।"
+
+
+GEMINI_RETRY = (30, 90)       # seconds: Gemini "overloaded" (503) / rate limit (429) usually clears within minutes
+
+
+def _ask(text, sleep=None):
+    """Gemini first (waiting out a short overload), then Cloudflare, then Sarvam (the channel's existing writers)."""
+    import time
     import writer
+    sleep = sleep or time.sleep
     key = os.environ.get("GEMINI_API_KEY")
     raw = None
     if key:
-        try:
-            raw, _ = writer.gemini_plain(text, key)
-        except Exception as exc:  # noqa: BLE001
-            print(f"Gemini unavailable ({str(exc)[:80]})", flush=True)
+        for wait in (*GEMINI_RETRY, None):
+            try:
+                raw, _ = writer.gemini_plain(text, key)
+                break
+            except Exception as exc:  # noqa: BLE001
+                busy = getattr(exc, "code", None) in (429, 500, 503) or " 503" in str(exc) or " 429" in str(exc)
+                print(f"Gemini unavailable ({str(exc)[:80]})", flush=True)
+                if not busy or wait is None:
+                    break
+                print(f"Gemini busy; trying again in {wait} s", flush=True)
+                sleep(wait)
     if raw is None and os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
         try:
             raw, _ = writer.cloudflare(text, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])

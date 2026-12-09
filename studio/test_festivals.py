@@ -233,6 +233,24 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(out, [("x.wav", 1.0)])
         self.assertEqual((bhakti_voice.LAST_PROVIDER, seen["pace"]), ("microsoft-madhur", "pravachan"))
 
+    def test_rewrite_says_how_many_words_and_gemini_overload_is_waited_out(self):
+        import os
+        import writer
+        self.assertIn("110-190", festival_video._length_help("short: 79 शब्द"))
+        self.assertIn("650-1150", festival_video._length_help("long: 165 शब्द"))
+        self.assertEqual(festival_video._length_help("hook: x"), "")
+        replies = [writer.ApiError("error 503: overloaded", 503), writer.ApiError("error 503", 503), ('{"short": [1]}', "m")]
+
+        def fake(text, key):
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        waits = []
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), patch.object(writer, "gemini_plain", fake):
+            self.assertEqual(festival_video._ask("x", sleep=waits.append), {"short": [1]})
+        self.assertEqual(waits, list(festival_video.GEMINI_RETRY))
+
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])
         bad = good_script()
