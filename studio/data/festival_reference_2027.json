@@ -1,8 +1,31 @@
 {
  "year": 2027,
- "dates_source": "",
- "dates_note": "Big-festival dates go here ONLY from the official Government of India (DoPT) holiday order for this year, e.g. {\"Diwali\": \"2026-11-08\"}. Keys = the reference names in festivals.RULES. Not yet filled: the DoPT page could not be read from the build machine.",
- "dates": {},
+ "dates_source": "DoPT O.M. F. No.12/2/2023-JCA (July 2026), Annexure I & II: https://dopt.gov.in/static/uploads/2026/08/2ffd159748162a48c025f7e6ca5807d5.pdf",
+ "dates_note": "Big-festival dates from the official DoPT holiday order for 2027 (Delhi/New Delhi offices; Annexure I = gazetted, II = restricted). Keys = reference names in festivals.RULES.",
+ "dates": {
+  "Makar Sankranti": "2027-01-14",
+  "Vasant Panchami": "2027-02-11",
+  "Maha Shivaratri": "2027-03-06",
+  "Holika Dahan": "2027-03-22",
+  "Holi": "2027-03-23",
+  "Rama Navami": "2027-04-15",
+  "Mahavir Jayanti": "2027-04-19",
+  "Buddha Purnima": "2027-05-20",
+  "Rath Yatra": "2027-07-05",
+  "Raksha Bandhan": "2027-08-17",
+  "Janmashtami": "2027-08-25",
+  "Ganesh Chaturthi": "2027-09-04",
+  "Durga Ashtami": "2027-10-07",
+  "Maha Navami": "2027-10-08",
+  "Dussehra": "2027-10-09",
+  "Maharishi Valmiki": "2027-10-15",
+  "Karaka Chaturthi": "2027-10-18",
+  "Diwali": "2027-10-29",
+  "Govardhan Puja": "2027-10-30",
+  "Bhai Duj": "2027-10-31",
+  "Chhath Puja": "2027-11-04",
+  "Guru Nanak": "2027-11-14"
+ },
  "eclipses_source": [
   "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html",
   "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
@@ -39,5 +62,6 @@
    "type": "Penumbral",
    "greatest_utc": "2027-08-17T07:14:59Z"
   }
- ]
+ ],
+ "dates_fetched": "2026-12-09"
 }
