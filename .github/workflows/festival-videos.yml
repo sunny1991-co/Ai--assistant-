@@ -11,6 +11,10 @@ on:
       date:
         description: "YYYY-MM-DD (खाली = आज से 2 दिन बाद)"
         required: false
+      test:
+        description: "जाँच के लिए: रिलीज़ नहीं बनेगी, फ़ाइलें केवल Actions artifact में"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -81,8 +85,19 @@ jobs:
         run: |
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
           python studio/festival_video.py $ARGS --out "$RUNNER_TEMP/festival-output"
+      - name: Test output (no release)
+        if: steps.pick.outputs.go == 'true' && inputs.test
+        uses: actions/upload-artifact@v4
+        with:
+          name: festival-test-${{ steps.pick.outputs.day }}
+          path: |
+            ${{ runner.temp }}/festival-output/*.mp4
+            ${{ runner.temp }}/festival-output/*.jpg
+            ${{ runner.temp }}/festival-output/*.json
+            ${{ runner.temp }}/festival-output/*.txt
+          retention-days: 5
       - name: Publish download package (not YouTube)
-        if: steps.pick.outputs.go == 'true'
+        if: steps.pick.outputs.go == 'true' && !inputs.test
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ steps.pick.outputs.day }}

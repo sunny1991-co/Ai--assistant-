@@ -264,10 +264,12 @@ class ScriptTests(unittest.TestCase):
             asked.append(text)
             if len(asked) == 1:
                 return short_long
+            if len(asked) == 2:
+                raise RuntimeError("JSON nahi mila")        # one broken chapter answer is asked again
             n = len(asked) - 2
             return {"long": [{"chapter": "x", "text": " ".join(["भक्ति"] * 26), "caption": "शब्द"} for _ in range(7)]}
         out = festival_video.write_script(f, ask=ask)
-        self.assertEqual(len(asked), 1 + len(festival_video.CHAPTERS))
+        self.assertEqual(len(asked), 2 + len(festival_video.CHAPTERS))
         self.assertEqual([x["chapter"] for x in out["long"][::7]], [c[0] for c in festival_video.CHAPTERS])
         self.assertEqual(festival_video.check(out), [])
 

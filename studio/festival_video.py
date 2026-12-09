@@ -150,12 +150,20 @@ def _long_by_chapters(f, ask):
     rules = prompt(f).split("केवल JSON लौटाइए:")[0]
     out = []
     for name, about in CHAPTERS:
-        part = ask(rules + textwrap.dedent(f"""
-        अब केवल लंबे वीडियो का एक अध्याय लिखिए: "{name}" — {about}।
-        6-8 पंक्तियाँ, हर पंक्ति 22-30 शब्द (कुल 150-220 शब्द), पंडित जी के प्रवचन जैसे अंदाज़ में।
-        केवल JSON लौटाइए: {{"long": [{{"chapter": "{name}", "text": "बोलने की पंक्ति", "caption": "स्क्रीन पर 3-6 शब्द"}}]}}
-        """))
-        lines = [x for x in (part or {}).get("long") or [] if isinstance(x, dict) and x.get("text")]
+        lines = []
+        for _ in range(2):                    # a broken or empty answer: ask for that chapter once more
+            try:
+                part = ask(rules + textwrap.dedent(f"""
+                अब केवल लंबे वीडियो का एक अध्याय लिखिए: "{name}" — {about}।
+                6-8 पंक्तियाँ, हर पंक्ति 22-30 शब्द (कुल 150-220 शब्द), पंडित जी के प्रवचन जैसे अंदाज़ में।
+                केवल JSON लौटाइए: {{"long": [{{"chapter": "{name}", "text": "बोलने की पंक्ति", "caption": "स्क्रीन पर 3-6 शब्द"}}]}}
+                """))
+            except (RuntimeError, ValueError) as exc:
+                print(f"Chapter {name}: no usable answer ({str(exc)[:60]})", flush=True)
+                continue
+            lines = [x for x in (part or {}).get("long") or [] if isinstance(x, dict) and x.get("text")]
+            if lines:
+                break
         for x in lines:
             x["chapter"] = name
         out += lines
