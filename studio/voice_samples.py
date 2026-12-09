@@ -64,7 +64,7 @@ def gemini(work, tag, voice):
 def sarvam(work, tag, speaker):
     import media
     lines = [{"text": t, "mood": "normal"} for t in TEXT]
-    out = media.make_voices(str(work / tag), lines, speaker=speaker, log=lambda *a: None)
+    out = media.make_voices(str(work / tag), lines, speaker=speaker, log=lambda *a: print(*a, file=sys.stderr, flush=True))
     return _join([p for p, _ in out], work / f"{tag}.wav")
 
 
@@ -81,14 +81,16 @@ def main(out):
     out = Path(out)
     work = out / "work"
     work.mkdir(parents=True, exist_ok=True)
+    # file names stay ASCII (GitHub release assets reject Devanagari names)
     notes = ["आवाज़ के नमूने — एक ही पाठ, हर आवाज़ में दो रूप:",
-             "  -सादा  = जैसी आवाज़ आती है", "  -मंदिर = हल्की गर्माहट और कमरे जैसी गूँज (मंदिर में प्रवचन जैसा)", ""]
+             "  X-saada.mp3  = सादा: जैसी आवाज़ आती है",
+             "  X-mandir.mp3 = मंदिर: हल्की गर्माहट और कमरे जैसी गूँज (मंदिर में प्रवचन जैसा)", ""]
     made = 0
     for letter, label, make in OPTIONS:
         try:
             wav = make(work, letter)
-            _mp3(wav, out / f"{letter}-सादा.mp3")
-            _mp3(bhakti_voice.mandir(wav, work / f"{letter}-mandir.wav"), out / f"{letter}-मंदिर.mp3")
+            _mp3(wav, out / f"{letter}-saada.mp3")
+            _mp3(bhakti_voice.mandir(wav, work / f"{letter}-mandir.wav"), out / f"{letter}-mandir.mp3")
             notes.append(f"{letter}: {label}")
             made += 1
         except Exception as exc:  # noqa: BLE001 - one voice missing must not stop the others
