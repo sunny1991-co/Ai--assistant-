@@ -17,6 +17,11 @@ on:
       - 'studio/katha_catalog.py'
       - '.github/workflows/daily-katha.yml'
       - 'studio/test_independent.py'
+      - 'studio/festival*.py'
+      - 'studio/test_festivals.py'
+      - 'studio/panchang.py'
+      - 'studio/data/**'
+      - '.github/workflows/festival-videos.yml'
       - 'web/**'
       - '.github/workflows/independent-*.yml'
 permissions:
@@ -36,6 +41,7 @@ jobs:
           pip install pillow numpy soundfile pyswisseph fonttools
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
+      - run: python studio/test_festivals.py
       - run: |
           node --check web/js/independent-studio.js
           node --check web/js/keys.js

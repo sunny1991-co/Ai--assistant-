@@ -1,0 +1,94 @@
+name: Festival videos
+# Every morning: the festival / vrat / grahan of the date 2 days ahead gets one Short and one long
+# video (studio/festival_video.py) on its own moving background. From the app's calendar a date can
+# be made at once. Output is a GitHub release (download package), never a YouTube upload.
+run-name: "sanatan · पर्व ${{ inputs.date || 'दो दिन बाद' }}"
+on:
+  schedule:
+    - cron: '23 1 * * *'        # 06:53 IST
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "YYYY-MM-DD (खाली = आज से 2 दिन बाद)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: festival-videos-${{ inputs.date || 'daily' }}
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OMP_NUM_THREADS: "2"
+      PYTHONPATH: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Which date
+        id: pick
+        env:
+          WANT: ${{ inputs.date }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$WANT" ]; then
+            [[ "$WANT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::तारीख YYYY-MM-DD में दें"; exit 1; }
+            DAY="$WANT"; ARGS="--date $WANT"
+          else
+            DAY=$(TZ=Asia/Kolkata date -d '+2 day' +%F); ARGS="--due --today $(TZ=Asia/Kolkata date +%F)"
+          fi
+          NAMES=$(python - "$DAY" "$WANT" <<'PY'
+          import sys, festivals
+          day, manual = sys.argv[1], sys.argv[2]
+          evs = [e for e in festivals.year_events(int(day[:4])) if e["date"] == day and e["video"]]
+          if not manual:
+              held = [e["name"] for e in evs if not festivals.auto_video(e)]
+              for n in held:
+                  print(f"::notice::{n} ({day}): तारीख जाँच बाकी, अपने आप वीडियो नहीं बनी — ऐप से 'अभी बनाओ' दबाएँ", file=sys.stderr)
+              evs = [e for e in evs if festivals.auto_video(e)]
+          print(" · ".join(e["name"] for e in evs))
+          PY
+          )
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          echo "names=$NAMES" >> "$GITHUB_OUTPUT"
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          if [ -z "$NAMES" ]; then echo "::notice::$DAY को कोई पर्व नहीं जिसकी वीडियो बने।"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$WANT" ] && gh api "repos/$GITHUB_REPOSITORY/releases?per_page=60" --jq '.[] | select(.draft | not) | .name' | grep -q "^sanatan: पर्व $DAY"; then
+            echo "::notice::$DAY की वीडियो पहले से बनी है (ऐप से)।"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - name: Make the Short and the long video
+        if: steps.pick.outputs.go == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          ARGS: ${{ steps.pick.outputs.args }}
+        run: |
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/festival_video.py $ARGS --out "$RUNNER_TEMP/festival-output"
+      - name: Publish download package (not YouTube)
+        if: steps.pick.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.pick.outputs.day }}
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: |
+          OUT="$RUNNER_TEMP/festival-output"
+          gh release create "sanatan-parv-$DAY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT/short.mp4" "$OUT/long.mp4" \
+            "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
+            --title "sanatan: पर्व $DAY $NAMES" --notes "AI-generated draft. Review before uploading." --latest=false

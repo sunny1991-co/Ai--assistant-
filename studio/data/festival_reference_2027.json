@@ -1,0 +1,43 @@
+{
+ "year": 2027,
+ "dates_source": "",
+ "dates_note": "Big-festival dates go here ONLY from the official Government of India (DoPT) holiday order for this year, e.g. {\"Diwali\": \"2026-11-08\"}. Keys = the reference names in festivals.RULES. Not yet filled: the DoPT page could not be read from the build machine.",
+ "dates": {},
+ "eclipses_source": [
+  "https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html",
+  "https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html"
+ ],
+ "eclipses_fetched": "2026-12-09",
+ "eclipses": [
+  {
+   "date_ist": "2027-02-06",
+   "kind": "sol",
+   "type": "Annular",
+   "greatest_utc": "2027-02-06T16:00:47Z"
+  },
+  {
+   "date_ist": "2027-08-02",
+   "kind": "sol",
+   "type": "Total",
+   "greatest_utc": "2027-08-02T10:07:49Z"
+  },
+  {
+   "date_ist": "2027-02-21",
+   "kind": "lun",
+   "type": "Penumbral",
+   "greatest_utc": "2027-02-20T23:14:06Z"
+  },
+  {
+   "date_ist": "2027-07-18",
+   "kind": "lun",
+   "type": "Penumbral",
+   "greatest_utc": "2027-07-18T16:04:09Z"
+  },
+  {
+   "date_ist": "2027-08-17",
+   "kind": "lun",
+   "type": "Penumbral",
+   "greatest_utc": "2027-08-17T07:14:59Z"
+  }
+ ]
+}
