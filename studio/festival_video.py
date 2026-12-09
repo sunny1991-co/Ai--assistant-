@@ -569,7 +569,8 @@ def produce(events, out, ask=None, voice=None):
         def voice(folder, lines):
             # owner's choice: C (Gemini Algenib, dry) for the Short, D (Gemini Sadaltager + mandir) for the long video
             profile = "pandit-long" if folder.endswith("long") else "pandit-short"
-            return bhakti_voice.make_voices(folder, [{"text": x["text"]} for x in lines], profile=profile)
+            # "mood" is part of every voice cache key (media.voice_file), also on the Microsoft / Kokoro fallbacks
+            return bhakti_voice.make_voices(folder, [{"text": x["text"], "mood": "normal"} for x in lines], profile=profile)
     report = {"facts": f}
     rashi = f"गोचर अनुसार विशेष शुभ राशियाँ: {', '.join(f['shubh_rashi'])} (सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है)"
     for key, wide in (("short", False), ("long", True)):

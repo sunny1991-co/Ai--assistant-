@@ -201,15 +201,21 @@ def gemini_audio(text, who, key, style=None, voice=None):
     rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
     return data, data[:4] == b"RIFF", rate.group(1) if rate else "24000"
 
+RATE_LIMIT_WAIT = 65            # Gemini TTS counts requests per minute: after a 429, wait the minute out
+
 def gemini_line(text, who, dst, key, style=None, voice=None):
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
             data, is_wav, rate = gemini_audio(text, who, key, style, voice)
             break
         except (urllib.error.URLError, OSError, KeyError, IndexError, ValueError) as exc:
+            code = getattr(exc, "code", None)
+            why = f"{type(exc).__name__}{f' {code}' if code else ''}"
             if wait is None:
-                raise RuntimeError(f"Gemini voice failed: {type(exc).__name__}") from exc
-            print(f"Gemini voice attempt {attempt} failed ({type(exc).__name__}); retry in {wait}s", flush=True)
+                raise RuntimeError(f"Gemini voice failed: {why}") from exc
+            if code == 429:
+                wait = max(wait, RATE_LIMIT_WAIT)
+            print(f"Gemini voice attempt {attempt} failed ({why}); retry in {wait}s", flush=True)
             time.sleep(wait)
     raw = Path(dst).with_suffix(".tmp.wav" if is_wav else ".tmp.pcm")
     raw.write_bytes(data)
