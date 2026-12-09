@@ -192,6 +192,47 @@ class ScriptTests(unittest.TestCase):
             bhakti_voice.mandir(src, dst)
             self.assertGreater(dst.stat().st_size, 1000)
 
+    def test_pandit_voice_short_dry_long_with_mandir(self):
+        import os
+        import subprocess
+        import tempfile
+        import bhakti_voice
+        calls = []
+
+        def fake_gemini(text, who, dst, key, style=None, voice=None):
+            calls.append((voice, style))
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=1", str(dst)], check=True)
+
+        lines = [{"text": "भक्तों, देखिए।"}, {"text": "हर हर महादेव।"}]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), \
+                patch.object(bhakti_voice, "gemini_line", fake_gemini):
+            short = bhakti_voice.make_voices(os.path.join(tmp, "voice-short"), lines, profile="pandit-short")
+            self.assertEqual(bhakti_voice.LAST_PROVIDER, "gemini-algenib-pandit")
+            self.assertFalse(any("mandir" in a for a, _ in short))
+            long = bhakti_voice.make_voices(os.path.join(tmp, "voice-long"), lines, profile="pandit-long")
+            self.assertEqual(bhakti_voice.LAST_PROVIDER, "gemini-sadaltager-pandit+mandir")
+            self.assertTrue(all(a.endswith("-mandir.wav") and sec > 0.9 for a, sec in long))
+        self.assertEqual({c[0] for c in calls}, {"Algenib", "Sadaltager"})
+        self.assertTrue(all(c[1] == bhakti_voice.PANDIT_STYLE for c in calls))
+
+    def test_pandit_voice_falls_back_whole_video_to_microsoft(self):
+        import os
+        import tempfile
+        import bhakti_voice
+
+        def broken(*a, **k):
+            raise RuntimeError("quota")
+        seen = {}
+
+        def fake_edge(folder, lines, who, pace, budget=None, slots=None):
+            seen["pace"] = pace
+            return [("x.wav", 1.0)] * len(lines)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), \
+                patch.object(bhakti_voice, "gemini_line", broken), patch.object(bhakti_voice, "_edge_all", fake_edge):
+            out = bhakti_voice.make_voices(tmp, [{"text": "क"}], profile="pandit-long")
+        self.assertEqual(out, [("x.wav", 1.0)])
+        self.assertEqual((bhakti_voice.LAST_PROVIDER, seen["pace"]), ("microsoft-madhur", "pravachan"))
+
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])
         bad = good_script()
