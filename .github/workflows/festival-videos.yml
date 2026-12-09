@@ -90,5 +90,5 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/festival-output"
           gh release create "sanatan-parv-$DAY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT/short.mp4" "$OUT/long.mp4" \
-            "$OUT/thumbnail.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
+            "$OUT/thumbnail.jpg" "$OUT/short-cover.jpg" "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
             --title "sanatan: पर्व $DAY $NAMES" --notes "AI-generated draft. Review before uploading." --latest=false

@@ -147,6 +147,54 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("मुहूर्त", text)          # the rule not to give times
         self.assertIn("श्लोक", text)
 
+    def test_shubh_rashi_follow_the_daily_rashifal_rule(self):
+        import rashifal
+        for iso in ("2026-11-08", "2027-03-06", "2027-08-17"):
+            p = panchang.compute(iso)
+            want = [s for s in panchang.SIGNS if rashifal.balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+            got, basis = festivals.shubh_rashi(iso)
+            self.assertTrue(got)
+            if want:
+                self.assertEqual(got, want)
+            else:
+                self.assertEqual(got, [s for s in panchang.SIGNS if p["houses"][s]["moon_house"] in rashifal.MOON_GOOD])
+            self.assertIn("गोचर", basis)
+
+    def test_every_calendar_event_names_its_shubh_rashi(self):
+        data = festivals.year_json(2027)
+        for e in data["events"]:
+            self.assertTrue(e["shubh_rashi"] and set(e["shubh_rashi"]) <= set(panchang.SIGNS), e["name"])
+            self.assertEqual(e["shubh_rashi"], festivals.shubh_rashi(e["date"])[0])
+
+    def test_prompt_names_only_the_shubh_rashi(self):
+        e = next(x for x in festivals.year_events(2027) if x["name"] == "महाशिवरात्रि")
+        f = festival_video.facts([e])
+        text = festival_video.prompt(f)
+        self.assertIn(", ".join(f["shubh_rashi"]), text)
+        self.assertIn("कोई और राशि मत जोड़िए", text)
+
+    def test_bold_thumbnails_and_video_layers(self):
+        import tempfile
+        from PIL import Image
+        e = next(x for x in festivals.year_events(2027) if x["name"] == "महाशिवरात्रि")
+        f = festival_video.facts([e])
+        with tempfile.TemporaryDirectory() as tmp:
+            for size in ((1280, 720), (1080, 1920)):
+                dst = Path(tmp) / f"t{size[0]}.jpg"
+                festival_video.thumbnail(dst, f, f["theme"], size)
+                self.assertEqual(Image.open(dst).size, size)
+        for w, h in ((1920, 1080), (1080, 1920)):
+            hook = festival_video.poster(w, h, f, scrim=False)
+            self.assertEqual(hook.size, (w, h))
+            self.assertIsNotNone(hook.getbbox())
+            plain = festival_video.text_layer(w, h, f["name"], "x", "", w > h)
+            strip = festival_video.text_layer(w, h, f["name"], "x", "", w > h, f["shubh_rashi"])
+            self.assertNotEqual(plain.tobytes(), strip.tobytes())   # the shubh-rashi strip is drawn
+            self.assertIsNotNone(festival_video.end_card(w, h, f).getbbox())
+        for theme in festival_scene.THEMES:
+            self.assertIn(theme, festival_video.JAYKARA)
+        self.assertFalse(any(festival_video.FORBIDDEN[2][0].search(x) for x in festival_video.JAYKARA.values()))
+
 
 if __name__ == "__main__":
     unittest.main()

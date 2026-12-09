@@ -164,6 +164,7 @@ const IndependentStudio = (() => {
         const box=el("div");box.style.cssText="border-left:4px solid "+KIND[e.kind][1]+";padding:4px 8px;margin:6px 0";
         box.append(el("div",e.name,""),el("div",KIND[e.kind][0]+" · "+e.vaar+" · "+e.tithi,"muted small"),el("div",badge(e),"small"));
         if(e.note)box.append(el("div",e.note,"muted small"));
+        if(e.shubh_rashi&&e.shubh_rashi.length)box.append(el("div","✨ विशेष शुभ राशियाँ (गोचर अनुसार): "+e.shubh_rashi.join(", "),"small"));
         detail.append(box);
       }
       const status=el("div","","small"), wanted=events.some(e=>e.video);
