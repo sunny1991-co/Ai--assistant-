@@ -494,57 +494,117 @@ def _seconds(path):
         return wav.getnframes() / wav.getframerate()
 
 
-def render(lines, voices, f, theme, dst, wide, work, ask=None):
-    """Background + per-line text over the whole narration in one pass (the background never jumps)."""
-    w, h = (1920, 1080) if wide else (1080, 1920)
+JOBS = int(os.environ.get("FESTIVAL_RENDER_JOBS", "2"))   # owner: "1 thik hai" — render in parts at the same time
+
+
+class _Frames:
+    """Frame i of a video, as a pure function of i: the background, the hook card, the line's text and the closing
+    card all depend only on the time i / FPS. So any range of frames can be drawn by any process, and the parts,
+    joined in frame order, are the same video as one pass (owner: "dono ek jaisi ho, kabhi aage piche na ho")."""
+
+    def __init__(self, lines, voices, f, theme, wide, ask, size):
+        import rashifal_3d
+        self.w, self.h = size
+        self.lines, self.f, self.wide = lines, f, wide
+        self.starts, t = [], 0.0
+        for _, sec in voices:
+            self.starts.append(t)
+            t += sec
+        self.speech_end = t
+        self.total = t + 2.0                                    # the bed's ॐ and bell close the video
+        self.count = int(self.total * FPS)
+        self.bg = festival_scene.Background(theme, self.w, self.h)
+        self.sub = f"{f['label']} | {f['vaar']} | {f['tithi']}"     # the Devanagari font has no "·"
+        self.hook_full = poster(self.w, self.h, f, scrim="light", ask=ask)
+        self.hook = rashifal_3d.Reveal(self.hook_full, 0.0)
+        self.end = end_card(self.w, self.h, f)
+        self.layers = {}
+
+    def line_at(self, t):
+        return max(j for j, s in enumerate(self.starts) if s <= t) if t < self.speech_end else None
+
+    def frame(self, i):
+        t = i / FPS
+        w, h, k = self.w, self.h, self.line_at(t)
+        title = (self.lines[k].get("chapter") if self.wide and k is not None else None) or self.f["name"]
+        caption = self.lines[k].get("caption", "") if k is not None else ""
+        im = self.bg.make(t).convert("RGBA")
+        if t < HOOK - .4:                              # opening: the bold card with the shubh rashis
+            self.hook.draw(im, t)
+        elif t < HOOK:                                 # ...fading out into the narration's titles
+            im.alpha_composite(Image.blend(Image.new("RGBA", (w, h)), self.hook_full, (HOOK - t) / .4))
+        elif t >= self.total - END:                    # closing: jaykara
+            a = min(1.0, (t - (self.total - END)) / .4)
+            im.alpha_composite(self.end if a >= 1 else Image.blend(Image.new("RGBA", self.end.size), self.end, a))
+        else:
+            key = (title, caption)
+            if key not in self.layers:                 # only the current one is kept
+                self.layers = {key: text_layer(w, h, title, self.sub, caption, self.wide, self.f["shubh_rashi"])}
+            im.alpha_composite(self.layers[key])
+        return im.convert("RGB")
+
+    def encode(self, first, last, dst, threads):
+        """Frames [first, last) to a silent mp4 (every part starts on a key frame, so the parts join cleanly)."""
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{self.w}x{self.h}", "-r", str(FPS), "-i", "-", "-frames:v", str(last - first), "-an",
+               "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-threads", str(threads), "-pix_fmt", "yuv420p",
+               str(dst)]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        try:
+            for i in range(first, last):
+                proc.stdin.write(self.frame(i).tobytes())
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError(f"ffmpeg failed while rendering {dst}")
+
+
+def _count_frames(path):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0",
+                                   "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(path)])
+    return int(out.decode().strip().split(",")[0])
+
+
+def render(lines, voices, f, theme, dst, wide, work, ask=None, jobs=None, size=None):
+    """Background + per-line text over the whole narration. The frames are drawn in `jobs` parts at the same time
+    (consecutive frame ranges), joined in order without re-encoding, and the one narration track goes on top."""
+    import multiprocessing
+    w, h = size or ((1920, 1080) if wide else (1080, 1920))
+    tag = "long" if wide else "short"
     work.mkdir(parents=True, exist_ok=True)
-    narration = work / f"narration-{'long' if wide else 'short'}.wav"
-    lst = work / f"voices-{'long' if wide else 'short'}.txt"
+    narration = work / f"narration-{tag}.wav"
+    lst = work / f"voices-{tag}.txt"
     lst.write_text("".join(f"file '{Path(a).resolve()}'\n" for a, _ in voices), encoding="utf-8")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(narration)], check=True)
-    starts, t = [], 0.0
-    for _, sec in voices:
-        starts.append(t)
-        t += sec
-    total = t + 2.0                                    # the bed's ॐ and bell close the video
-    bg = festival_scene.Background(theme, w, h)
-    sub = f"{f['label']} | {f['vaar']} | {f['tithi']}"     # the Devanagari font has no "·"
-    layers = {}
-    frames = int(total * FPS)
-    import rashifal_3d
-    hook_full = poster(w, h, f, scrim="light", ask=ask)
-    hook = rashifal_3d.Reveal(hook_full, 0.0)
-    end = end_card(w, h, f)
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
-           "-r", str(FPS), "-i", "-", "-i", str(narration), "-map", "0:v", "-map", "1:a", "-af", "apad",
-           "-frames:v", str(frames), "-t", f"{frames / FPS:.3f}", "-c:v", "libx264", "-preset", "fast", "-crf", "20",
-           "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", str(dst)]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    try:
-        for i in range(frames):
-            t = i / FPS
-            k = max(j for j, s in enumerate(starts) if s <= t) if t < starts[-1] + voices[-1][1] else None
-            title = (lines[k].get("chapter") if wide and k is not None else None) or f["name"]
-            caption = lines[k].get("caption", "") if k is not None else ""
-            frame = bg.make(t).convert("RGBA")
-            if t < HOOK - .4:                              # opening: the bold card with the shubh rashis
-                hook.draw(frame, t)
-            elif t < HOOK:                                 # ...fading out into the narration's titles
-                frame.alpha_composite(Image.blend(Image.new("RGBA", (w, h)), hook_full, (HOOK - t) / .4))
-            elif t >= total - END:                         # closing: jaykara
-                k = min(1.0, (t - (total - END)) / .4)
-                frame.alpha_composite(end if k >= 1 else Image.blend(Image.new("RGBA", end.size), end, k))
-            else:
-                key = (title, caption)
-                if key not in layers:
-                    layers = {key: text_layer(w, h, title, sub, caption, wide, f["shubh_rashi"])}   # only the current one
-                frame.alpha_composite(layers[key])
-            proc.stdin.write(frame.convert("RGB").tobytes())
-    finally:
-        proc.stdin.close()
-    if proc.wait():
-        raise RuntimeError(f"ffmpeg failed while rendering {dst}")
+    fr = _Frames(lines, voices, f, theme, wide, ask, (w, h))
+    jobs = max(1, min(jobs or JOBS, fr.count // (FPS * 5) or 1))          # parts of at least 5 s
+    cuts = [fr.count * k // jobs for k in range(jobs + 1)]
+    parts = [work / f"{tag}-part{k}.mp4" for k in range(jobs)]
+    if jobs == 1:
+        fr.encode(0, fr.count, parts[0], 2)
+    else:
+        ctx = multiprocessing.get_context("fork")         # each part shares the prepared cards, draws its own frames
+        procs = [ctx.Process(target=fr.encode, args=(cuts[k], cuts[k + 1], parts[k], 1)) for k in range(jobs)]
+        for pr in procs:
+            pr.start()
+        for pr in procs:
+            pr.join()
+        if any(pr.exitcode for pr in procs):
+            raise RuntimeError(f"a render part failed for {dst}")
+    for k, part in enumerate(parts):                      # every part is exactly its frame range, in order
+        if _count_frames(part) != cuts[k + 1] - cuts[k]:
+            raise RuntimeError(f"{part.name}: wrong frame count")
+    joined = work / f"{tag}-video.mp4"
+    plist = work / f"{tag}-parts.txt"
+    plist.write_text("".join(f"file '{x.resolve()}'\n" for x in parts), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(plist),
+                    "-c", "copy", str(joined)], check=True)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(joined), "-i", str(narration),
+                    "-map", "0:v", "-map", "1:a", "-af", "apad", "-t", f"{fr.count / FPS:.3f}", "-c:v", "copy",
+                    "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", str(dst)], check=True)
+    if _count_frames(dst) != fr.count:
+        raise RuntimeError(f"{dst}: joined video has the wrong number of frames")
     return dst
 
 
