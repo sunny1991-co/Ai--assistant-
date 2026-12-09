@@ -138,6 +138,30 @@ def check(p):
     return bad
 
 
+CHAPTERS = (("परिचय", "पर्व, तारीख, तिथि और विशेष शुभ राशियाँ; अंत में सरल उपाय बताने का वादा"),
+            ("महत्व और कथा-सार", "पर्व का महत्व और प्रचलित कथा का सरल सार (कोई श्लोक-उद्धरण नहीं)"),
+            ("पूजा विधि", "घर पर सरल पूजा के चरण (समय नहीं, स्थानीय पंचांग देखने को कहें)"),
+            ("क्या करें, क्या न करें", "व्यावहारिक बातें, व्रत सेहत के अनुसार; एक सरल पारंपरिक उपाय"),
+            ("समापन", "भाव भरा समापन, शुभकामना और जयकारा"))
+
+
+def _long_by_chapters(f, ask):
+    """The long script in five small requests (same facts and rules), for writers with a short answer limit."""
+    rules = prompt(f).split("केवल JSON लौटाइए:")[0]
+    out = []
+    for name, about in CHAPTERS:
+        part = ask(rules + textwrap.dedent(f"""
+        अब केवल लंबे वीडियो का एक अध्याय लिखिए: "{name}" — {about}।
+        6-8 पंक्तियाँ, हर पंक्ति 22-30 शब्द (कुल 150-220 शब्द), पंडित जी के प्रवचन जैसे अंदाज़ में।
+        केवल JSON लौटाइए: {{"long": [{{"chapter": "{name}", "text": "बोलने की पंक्ति", "caption": "स्क्रीन पर 3-6 शब्द"}}]}}
+        """))
+        lines = [x for x in (part or {}).get("long") or [] if isinstance(x, dict) and x.get("text")]
+        for x in lines:
+            x["chapter"] = name
+        out += lines
+    return out
+
+
 def write_script(f, ask=None):
     ask = ask or _ask
     base = prompt(f)
@@ -145,6 +169,12 @@ def write_script(f, ask=None):
     problems = check(reply)
     if problems:
         print("Script needs one rewrite: " + ", ".join(problems), flush=True)
+        if any(x.startswith("long:") for x in problems) and isinstance(reply, dict) and reply.get("short"):
+            # a short-answer writer (the backup models stop near 4000 tokens): the long video chapter by chapter
+            reply["long"] = _long_by_chapters(f, ask)
+            problems = check(reply)
+            print("Long script written chapter by chapter" + (": " + ", ".join(problems) if problems else ""), flush=True)
+    if problems:
         reply = ask(base + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(problems)
                     + "".join(_length_help(x) for x in problems))
         problems = check(reply)
@@ -165,27 +195,38 @@ def _length_help(problem):
 
 
 GEMINI_RETRY = (30, 90)       # seconds: Gemini "overloaded" (503) / rate limit (429) usually clears within minutes
+_GEMINI_DOWN = False          # set once Gemini stays busy through the waits: later calls of this run skip it
+
+
+def _gemini(text, key, sleep):
+    """Each Gemini model in turn (an overloaded one may be alone); waits out a busy spell twice, then gives up
+    for the rest of the run. Returns the raw answer or None."""
+    import writer
+    global _GEMINI_DOWN
+    if _GEMINI_DOWN:
+        return None
+    for wait in (*GEMINI_RETRY, None):
+        busy = False
+        for model in writer.PLAIN_MODELS:
+            try:
+                return writer.gemini_plain(text, key, models=(model,))[0]
+            except Exception as exc:  # noqa: BLE001
+                print(f"Gemini {model} unavailable ({str(exc)[:80]})", flush=True)
+                busy = busy or getattr(exc, "code", None) in (429, 500, 503)
+        if not busy or wait is None:
+            break
+        print(f"Gemini busy; trying again in {wait} s", flush=True)
+        sleep(wait)
+    _GEMINI_DOWN = True
+    return None
 
 
 def _ask(text, sleep=None):
     """Gemini first (waiting out a short overload), then Cloudflare, then Sarvam (the channel's existing writers)."""
     import time
     import writer
-    sleep = sleep or time.sleep
     key = os.environ.get("GEMINI_API_KEY")
-    raw = None
-    if key:
-        for wait in (*GEMINI_RETRY, None):
-            try:
-                raw, _ = writer.gemini_plain(text, key)
-                break
-            except Exception as exc:  # noqa: BLE001
-                busy = getattr(exc, "code", None) in (429, 500, 503) or " 503" in str(exc) or " 429" in str(exc)
-                print(f"Gemini unavailable ({str(exc)[:80]})", flush=True)
-                if not busy or wait is None:
-                    break
-                print(f"Gemini busy; trying again in {wait} s", flush=True)
-                sleep(wait)
+    raw = _gemini(text, key, sleep or time.sleep) if key else None
     if raw is None and os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
         try:
             raw, _ = writer.cloudflare(text, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])

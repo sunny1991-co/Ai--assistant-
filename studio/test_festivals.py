@@ -241,15 +241,35 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(festival_video._length_help("hook: x"), "")
         replies = [writer.ApiError("error 503: overloaded", 503), writer.ApiError("error 503", 503), ('{"short": [1]}', "m")]
 
-        def fake(text, key):
+        def fake(text, key, models=None):
             r = replies.pop(0)
             if isinstance(r, Exception):
                 raise r
             return r
+        replies[:] = [writer.ApiError("503", 503)] * 2 + [writer.ApiError("503", 503)] * 2 + [('{"short": [1]}', "m")]
         waits = []
+        festival_video._GEMINI_DOWN = False
         with patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), patch.object(writer, "gemini_plain", fake):
             self.assertEqual(festival_video._ask("x", sleep=waits.append), {"short": [1]})
-        self.assertEqual(waits, list(festival_video.GEMINI_RETRY))
+        self.assertEqual(waits, list(festival_video.GEMINI_RETRY))      # both models busy twice, then answered
+        self.assertFalse(festival_video._GEMINI_DOWN)
+
+    def test_long_script_chapter_by_chapter_when_the_writer_stops_short(self):
+        f = festival_video.facts([festivals.year_events(2027)[0]])
+        good = good_script()
+        short_long = dict(good, long=good["long"][:3])
+        asked = []
+
+        def ask(text):
+            asked.append(text)
+            if len(asked) == 1:
+                return short_long
+            n = len(asked) - 2
+            return {"long": [{"chapter": "x", "text": " ".join(["भक्ति"] * 26), "caption": "शब्द"} for _ in range(7)]}
+        out = festival_video.write_script(f, ask=ask)
+        self.assertEqual(len(asked), 1 + len(festival_video.CHAPTERS))
+        self.assertEqual([x["chapter"] for x in out["long"][::7]], [c[0] for c in festival_video.CHAPTERS])
+        self.assertEqual(festival_video.check(out), [])
 
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])
