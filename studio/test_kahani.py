@@ -123,7 +123,9 @@ class KahaniTests(unittest.TestCase):
         self.assertEqual([scenes[k]["camera"] for k in (1, 4)], ["close", "close"])
         self.assertIsNone(scenes[0]["bhav"])
         self.assertEqual(scenes[2]["bhav"], "श्रद्धा")
-        self.assertEqual(lines[0]["bhav"], "उत्साह")
+        self.assertEqual(lines[0]["bhav"], "आश्चर्य")
+        self.assertEqual([x["bhav"] for x in lines if x["kind"] == "cliff"], ["रहस्य"])
+        self.assertEqual([x["lead"] for x in lines if x["kind"] == "cliff"], [0.7])
         with tempfile.TemporaryDirectory() as tmp:          # the close-up moves towards the subject's head
             f = Path(tmp) / "a.png"
             picture(f, seed=12)
@@ -164,6 +166,24 @@ class KahaniTests(unittest.TestCase):
         self.assertEqual(lines[2]["who"], "child")
         self.assertEqual(lines[2]["speaker"], "प्रह्लाद")
         self.assertEqual({x["who"] for x in lines if not x.get("speaker")}, {"narrator"})
+
+    def test_feelings_bend_a_character_voice_and_dots_are_a_beat(self):
+        import bhakti_voice as bv
+        self.assertEqual(bv.pause_marks("माँ… तुम")[0], ("माँ", "beat"))
+        self.assertEqual(bv.pause_points("माँ… तुम", [("माँ", 0.0, 0.4), ("तुम", 0.5, 0.8)], {"comma": 0.3})[0][1],
+                         0.3 * 2.2)
+        sent = {}
+
+        async def fake(text, voice, pitch, path, rate=None):
+            sent.update(voice=voice, pitch=pitch, rate=rate)
+            Path(path).write_bytes(b"x")
+            return []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(bv, "_edge", fake):
+            bv.edge_raw("नहीं!", "asura", Path(tmp) / "a.mp3", "क्रोध")
+            self.assertEqual(sent["pitch"], "-19Hz")            # the asura's -20Hz, bent up by anger
+            self.assertEqual(sent["rate"], "-4%")               # anger +2%, the asura 6% slower
+            bv.edge_raw("माँ…", "man", Path(tmp) / "b.mp3", "करुणा")
+            self.assertEqual(sent["pitch"], "-4Hz")             # the narrator follows the feeling fully
 
     def test_light_lip_sync(self):
         import wave

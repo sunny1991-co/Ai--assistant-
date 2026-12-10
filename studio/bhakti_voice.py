@@ -34,7 +34,10 @@ VOICE_FX = {"divine": "aecho=0.8:0.6:70|130:0.30|0.18,bass=g=3,loudnorm=I=-16:TP
 # Master prompt 5.0, module 17: the mood of each line. Microsoft's Hindi voices have no emotion styles, so only
 # the pace and pitch move a little: caution slower and lower, hope a touch brighter, God's name slow and soft.
 TONE = {"उत्साह": ("-3%", "-1Hz"), "अपनापन": (None, None), "गंभीरता": ("-9%", "-5Hz"),
-        "श्रद्धा": ("-10%", "-4Hz"), "प्रेम": ("-5%", "-1Hz")}
+        "श्रद्धा": ("-10%", "-4Hz"), "प्रेम": ("-5%", "-1Hz"),
+        # owner: "bolne ka style aur better" — story feelings (kahani, katha, samvad)
+        "क्रोध": ("+2%", "+3Hz"), "डर": ("+4%", "+5Hz"), "करुणा": ("-14%", "-4Hz"),
+        "आश्चर्य": ("-6%", "+4Hz"), "रहस्य": ("-16%", "-6Hz")}
 GEMINI_MODEL = "gemini-3.8-flash-tts"
 GEMINI = {"man": "Charon", "woman": "Sulafat"}
 STYLE = ("Read the following Hindi text aloud in natural Indian Hindi, as a calm, warm, devotional kathavachak "
@@ -85,7 +88,8 @@ def pause_marks(text):
     out = []
     for raw in text.split():
         word = _clean(raw)
-        kind = "sentence" if re.search(r"[।॥?!.]$", raw) else "comma" if re.search(r"[,;:]$", raw) else None
+        kind = ("sentence" if re.search(r"[।॥?!.]$", raw) else "beat" if raw.endswith("…") else
+                "comma" if re.search(r"[,;:]$", raw) else None)
         if word:
             out.append((word, kind))
         elif kind and out:                       # a lone "।" after the last word
@@ -102,7 +106,7 @@ def pause_points(text, words, pause):
             continue
         j = k + 1
         if kind and i < len(marks) - 1 and k + 1 < len(words):
-            points.append(((words[k][2] + words[k + 1][1]) / 2, pause[kind]))
+            points.append(((words[k][2] + words[k + 1][1]) / 2, pause.get(kind, pause["comma"] * 2.2)))
     return points
 
 def _cut(src, dst, points, tail):
@@ -144,8 +148,10 @@ def edge_raw(text, who, mp3, tone=None, faster=0):
     voice, pitch = EDGE[who]
     rate, tpitch = TONE.get(tone, (None, None))
     rate = _faster(rate, faster + CHARACTER.get(who, 0))
-    if who not in CHARACTER:              # a character keeps its own pitch; the feeling changes only the pace
+    if who not in CHARACTER:
         pitch = tpitch or pitch
+    elif tpitch:                          # a character keeps its own voice; the feeling bends it a little
+        pitch = f"{int(pitch.rstrip('Hz')) + int(tpitch.rstrip('Hz')) // 2:+d}Hz"
     tmp = Path(mp3).with_suffix(".part.mp3")
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
@@ -175,7 +181,9 @@ def _edge_all(folder, lines, who, pace, budget=None, slots=None):
         mp3 = Path(media.voice_file(str(folder), line, f"edge-raw-{w}-{RATE}" + (f"-{tone}" if tone else "") + (f"-f{fast}" if fast else ""))).with_suffix(".mp3")
         if not mp3.exists():
             edge_raw(line["text"], w, mp3, tone, fast)
-        raw.append((mp3, json.loads(mp3.with_suffix(".json").read_text()), spoken(line["text"])))
+        # story voices keep "…" as a longer, dramatic rest; everything else reads it as a comma
+        say = spoken(line["text"].replace("…", "⁂")).replace("⁂", "…") if w in CHARACTER else spoken(line["text"])
+        raw.append((mp3, json.loads(mp3.with_suffix(".json").read_text()), say))
     pause = dict(PAUSE[pace])
     if budget:
         base = sum(_duration(m) for m, _, _ in raw)
@@ -199,6 +207,13 @@ def _edge_all(folder, lines, who, pace, budget=None, slots=None):
             tmp = path.with_suffix(".part.wav")
             _cut(mp3, tmp, pause_points(say, words, mine), mine["tail"])
             tmp.replace(path)
+        if line.get("lead"):                  # a breath before the line: a character starts, the story turns
+            led = path.with_name(path.stem + f"-lead{line['lead']}.wav")
+            if not led.exists():
+                ms = int(line["lead"] * 1000)
+                subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-af",
+                                f"adelay={ms}:all=1", "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(led)], check=True)
+            path = led
         if w in VOICE_FX:                     # a deity's hall, an asura's weight
             fx = path.with_name(path.stem + f"-{w}.wav")
             if not fx.exists():

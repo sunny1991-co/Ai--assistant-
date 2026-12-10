@@ -22,7 +22,7 @@ import paurani
 # Owner: fewer pictures, but faces and feelings must look real. Scenes 2 and 5 of each part reuse the picture before
 # them as a slow close-up on the face (so a part needs 4 pictures, a story 12, instead of 18).
 SHARED = {1: 0, 4: 3}
-BHAV = ("श्रद्धा", "गंभीरता", "उत्साह", "प्रेम", "अपनापन")
+BHAV = ("श्रद्धा", "गंभीरता", "उत्साह", "प्रेम", "अपनापन", "क्रोध", "डर", "करुणा", "आश्चर्य", "रहस्य")
 # owner: every character in a voice that suits them (bhakti_voice.EDGE presets); the narrator tells the rest
 VOICES = ("narrator", "child", "woman", "old-woman", "elder", "deep", "asura", "divine")
 SAY_WORDS = (5, 22)
@@ -86,7 +86,8 @@ def part_prompt(idea, outline, n, before, katha=None):
 - दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में उसका नाम इनमें से एक: {speakers}। वह केवल ऊपर दी घटनाओं वाली बात या अपना भाव (श्रद्धा, क्रोध, भरोसा) बोले, कोई नई जानकारी, वरदान या श्लोक नहीं। अगर उस पल कोई पात्र बोलने लायक न हो तो "speaker": "" और text में उसका भाव बताएँ।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
-- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
+- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य।
+- बोलने लायक लिखें: छोटे वाक्य, साँस के लिए अल्पविराम, रहस्य या रुकाव पर "…", भाव वाले वाक्य पर "!"; संवाद में संबोधन ("पिताजी!", "हे प्रभु…", "माँ…")।
 - हर "image": अंग्रेज़ी में उसी पल का भव्य सिनेमाई दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), मुख्य पात्र सामने; देवता तेजस्वी और गरिमामय, असुर भयानक योद्धा; कोई खून नहीं, कोई लिखावट नहीं। 15-40 शब्द।
 - "image" में दृश्य में दिखने वाले हर पात्र का अंग्रेज़ी नाम ठीक इसी रूप में लिखें: {", ".join(spec["cast"])}; जो पात्र उस पल तक प्रकट नहीं हुआ, उसका नाम न लिखें।
 - वध/अंत का दृश्य सीधे न दिखाएँ: भगवान का विजयी, तेजस्वी रूप और झुका हुआ हारा असुर दिखाएँ।
@@ -102,7 +103,8 @@ def part_prompt(idea, outline, n, before, katha=None):
 - दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में पात्र का नाम, "voice" में उसकी आवाज़: child (बच्चा) | woman (स्त्री) | old-woman (बूढ़ी माँ) | elder (बुज़ुर्ग पुरुष) | deep (गंभीर पुरुष) | narrator (साधारण पुरुष)।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
-- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
+- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य।
+- बोलने लायक लिखें: छोटे वाक्य, साँस के लिए अल्पविराम, रहस्य या रुकाव पर "…", भाव वाले वाक्य पर "!"; संवाद में संबोधन ("पिताजी!", "हे प्रभु…", "माँ…")।
 - हर "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास; कोई लिखावट नहीं। 15-40 शब्द।
 - "effect": diya | snow | rain | smoke | petals | none; "camera": in | out | left | right | up।
 केवल JSON लौटाइए:
@@ -273,8 +275,10 @@ def lines_of(p, n):
                  who=s.get("voice", "narrator") if x["kind"] == "scene" and s.get("speaker") else "narrator",
                  **({"speaker": s["speaker"], "speaker_color": PILL.get(s.get("voice"), PILL["narrator"])}
                     if x["kind"] == "scene" and s.get("speaker") else {}),
-                 bhav=s.get("bhav") if s.get("bhav") in BHAV else ("उत्साह" if x["kind"] == "hook" else
-                                                                  "गंभीरता" if x["kind"] == "cliff" else None))
+                 bhav=("आश्चर्य" if x["kind"] == "hook" else "रहस्य" if x["kind"] == "cliff" and n < PARTS
+                       else "करुणा" if x["kind"] == "cliff" else s.get("bhav") if x["kind"] == "scene" and s.get("bhav") in BHAV
+                       else None),
+                 lead=(0.7 if x["kind"] == "cliff" else 0.3 if x["kind"] == "scene" and s.get("speaker") else 0))
     return out
 
 
@@ -557,7 +561,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None)
     if voice is None:
         import bhakti_voice
         def voice(lines):
-            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"), "who": x.get("who", "narrator")} for x in lines],
+            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"), "who": x.get("who", "narrator"), "lead": x.get("lead", 0)} for x in lines],
                                             profile="pandit-short", budget=PARTS * 74.0)   # rests shrink only past ~74 s a part
     voices = voice(every)                                                      # one voice for the whole story
     import bhakti_voice
