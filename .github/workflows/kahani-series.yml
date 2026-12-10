@@ -1,0 +1,88 @@
+name: Kahani series
+# Owner: an imaginary bhakti story in three Shorts (about a minute each) that stop at a turning point, with
+# moving, realistic scenes (studio/kahani.py). Started from the app. Output is a GitHub release (download
+# package), never a YouTube upload.
+run-name: "sanatan · कहानी · ${{ inputs.idea }}"
+on:
+  workflow_dispatch:
+    inputs:
+      idea:
+        description: "कहानी का विचार, जैसे: गरीब भक्त और भगवान"
+        required: true
+      test:
+        description: "जाँच के लिए: रिलीज़ नहीं बनेगी, फ़ाइलें केवल Actions artifact में"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: kahani-${{ inputs.idea }}
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OMP_NUM_THREADS: "2"
+      PYTHONPATH: studio
+      KAHANI_DEPTH_MODEL: ${{ github.workspace }}/.kahani-model/depth-anything-v2-small.onnx
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy \
+            "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5"
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Depth model cache
+        uses: actions/cache@v4
+        with:
+          path: .kahani-model
+          key: depth-anything-v2-small-onnx-v1
+      - name: Depth model (Depth Anything V2 Small, Apache-2.0)
+        run: |
+          mkdir -p .kahani-model
+          if [ ! -s "$KAHANI_DEPTH_MODEL" ]; then
+            curl -fsSL --retry 3 -o "$KAHANI_DEPTH_MODEL" \
+              https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx \
+              || { echo "::warning::गहराई मॉडल नहीं मिला; अनुमानित गहराई से वीडियो बनेगी"; rm -f "$KAHANI_DEPTH_MODEL"; }
+          fi
+      - name: Make the three Shorts
+        env:
+          IDEA: ${{ inputs.idea }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+        run: |
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/kahani.py "$IDEA" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"
+      - name: Test output (no release)
+        if: inputs.test
+        uses: actions/upload-artifact@v4
+        with:
+          name: kahani-test-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/kahani-output/*.mp4
+            ${{ runner.temp }}/kahani-output/*.jpg
+            ${{ runner.temp }}/kahani-output/*.json
+            ${{ runner.temp }}/kahani-output/*.txt
+          retention-days: 5
+      - name: Publish download package (not YouTube)
+        if: ${{ !inputs.test }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$RUNNER_TEMP/kahani-output"
+          TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/script.json")
+          gh release create "sanatan-kahani-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/part*.mp4 "$OUT"/thumbnail*.jpg \
+            "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
+            --title "sanatan: कहानी $TITLE" --notes "AI-generated draft. Review before uploading." --latest=false

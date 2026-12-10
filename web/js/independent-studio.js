@@ -304,6 +304,48 @@ const IndependentStudio = (() => {
     card.append(fl,tl,pl,list,make,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/makeover-clips.yml")),info);
     return card;
   }
+  // 🎬 Kahani series (studio/kahani.py, kahani-series.yml): an imaginary bhakti story in three ~1 minute Shorts
+  // that stop at a turning point, with moving, realistic scenes. The release holds part1-3.mp4 and thumbnails.
+  function kahaniCard(){
+    const card=el("div","","card"), info=el("div","","small");
+    card.append(el("h3","🎬 कहानी सीरीज़ (3 भाग)"),el("p","एक काल्पनिक भक्ति कहानी, तीन Short (लगभग 1 मिनट)। भाग 1 और 2 रोचक मोड़ पर रुकते हैं। दृश्य गहराई में चलते हैं। लगभग 30–45 मिनट लगते हैं।","muted small"));
+    const idea=el("input");idea.placeholder="कहानी का विचार";idea.maxLength=120;
+    const il=el("label","💡 कहानी का विचार","field");il.append(idea);
+    const ideas=el("div","","row");
+    for(const t of ["गरीब भक्त और भगवान","मंदिर की आख़िरी घंटी","बूढ़ी माँ का दीया","भूखे साधु की परीक्षा"]) ideas.append(button(t,()=>{idea.value=t;}));
+    const want=()=>idea.value.trim();
+    const make=button("🎬 कहानी बनाओ",async()=>{
+      if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+      if(want().length<3){info.textContent="कहानी का विचार लिखें या ऊपर से चुनें।";return;}
+      make.disabled=true;
+      try{await request("/actions/workflows/kahani-series.yml/dispatches",{ref:"main",inputs:{idea:want(),test:false}});
+        info.textContent="अनुरोध स्वीकार हुआ। लगभग 30–45 मिनट में तीनों भाग तैयार होंगे; फिर ↻ दबाएँ।";
+      }catch(e){problem(info,e);}finally{make.disabled=false;}
+    });
+    make.classList.add("primary");
+    const check=async()=>{
+      info.textContent="जाँच रहे हैं…";
+      try{
+        const releases=await request("/releases?per_page=50");
+        const found=(Array.isArray(releases)?releases:[]).filter(r=>!r.draft&&String(r.name||"").startsWith("sanatan: कहानी ")).slice(0,3);
+        const runs=await request("/actions/workflows/kahani-series.yml/runs?per_page=10");
+        const busy=(runs.workflow_runs||[]).filter(x=>x.status!=="completed").length;
+        info.replaceChildren(el("p",busy?"⏳ "+busy+" कहानी अभी बन रही है।":"","small"));
+        if(!found.length){info.append(el("p","अभी कोई कहानी नहीं बनी।","small"));return;}
+        for(const r of found){
+          info.append(el("p","✅ "+r.name.replace("sanatan: ",""),"small"));
+          for(const a of (r.assets||[]).filter(a=>a.name.endsWith(".mp4")&&safeAsset(a.browser_download_url))){
+            const row=el("div","","row");
+            row.append(button("▶ "+a.name,()=>{const v=el("video");v.controls=true;v.playsInline=true;v.style.width="100%";v.src=a.browser_download_url;const old=info.querySelector("video");if(old)old.remove();info.append(v);}),
+                       button("⬇ डाउनलोड",()=>openLink(a.browser_download_url)));
+            info.append(row);
+          }
+        }
+      }catch(e){problem(info,e);}
+    };
+    card.append(il,ideas,make," ",button("↻ स्थिति",check),info);
+    return card;
+  }
   function render(channel){
     const b=BRANDS[channel]; if(!b)return;
     const root=el("div","","wrap");
@@ -339,7 +381,7 @@ const IndependentStudio = (() => {
       });
       next.classList.add("primary");
       seriesCard.append(next,button("निर्माण स्थिति",()=>openLink("https://github.com/"+REPOSITORY+"/actions/workflows/daily-katha.yml")),msg);
-      root.append(seriesCard);
+      root.append(seriesCard,kahaniCard());
     }
     const form=el("div","","card");
     form.append(el("h3","नया वीडियो"),el("p","एक विषय से हिंदी Short और लंबा वीडियो। AI दृश्य हैं, प्रकाशित करने से पहले जाँचें।","muted small"));

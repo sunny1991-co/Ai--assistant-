@@ -1,0 +1,129 @@
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+import kahani
+import kahani_motion as motion
+
+
+def story(words=18, scenes=6):
+    text = " ".join(["भक्त"] * words)
+    part = lambda n: {"title": f"भाग {n}", "hook": "उस रात मंदिर के द्वार पर कौन खड़ा था?",
+                      "scenes": [{"text": text, "image": f"poor devotee scene {n}-{k}", "effect": "diya", "camera": "in"}
+                                 for k in range(scenes)],
+                      "cliff": "और तभी दरवाज़ा अपने आप खुल गया…"}
+    return {"title": "गरीब भक्त", "continuity": "An old thin Indian devotee in a white dhoti and saffron shawl, grey beard, "
+            "small village temple on a hill.", "parts": [part(n) for n in (1, 2, 3)]}
+
+
+def picture(path, seed=0):
+    im = Image.new("RGB", (1024, 1024), (40, 60, 90))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 600, 1024, 1024), fill=(90, 70, 40))
+    d.ellipse((380 + seed * 10, 380, 640 + seed * 10, 900), fill=(230, 150, 60))      # the subject
+    im.save(path)
+
+
+class KahaniTests(unittest.TestCase):
+    def test_script_checks_and_one_rewrite(self):
+        good = story()
+        self.assertEqual(kahani.check(good), [])
+        bad = story()
+        bad["parts"][0]["hook"] = "कहानी शुरू"
+        bad["parts"][1]["scenes"][0]["text"] += " गीता में कहा है"
+        problems = kahani.check(bad)
+        self.assertTrue(any("hook" in x for x in problems))
+        self.assertTrue(any("श्लोक" in x for x in problems))
+        self.assertTrue(any("शब्द" in x for x in kahani.check(story(words=4))))
+        replies = [bad, good]
+        asked = []
+
+        def ask(text):
+            asked.append(text)
+            return json.loads(json.dumps(replies.pop(0)))
+        p = kahani.plan("गरीब भक्त और भगवान", ask)
+        self.assertEqual(len(asked), 2)
+        self.assertIn("कमियाँ", asked[1])
+        self.assertEqual(p["idea"], "गरीब भक्त और भगवान")
+        with self.assertRaises(ValueError):
+            kahani.plan("x", lambda t: story(words=3))
+
+    def test_lines_have_question_cliff_and_next_part(self):
+        p = story()
+        lines = kahani.lines_of(p, 1)
+        self.assertEqual([x["kind"] for x in lines], ["hook"] + ["scene"] * 6 + ["cliff", "next"])
+        self.assertIn("भाग दो कल", lines[-1]["text"])
+        self.assertIn("सब्सक्राइब", kahani.lines_of(p, 3)[-1]["text"])
+        self.assertTrue(all(p["continuity"][:30] in x["image"] for x in lines))
+        self.assertEqual(lines[0]["image"], lines[1]["image"])          # the question shows the first scene
+
+    def test_depth_parallax_moves_near_more_than_far(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            picture(Path(tmp) / "a.jpg")
+            with patch.object(motion, "MODEL", "/missing.onnx"):
+                sc = motion.Scene(Path(tmp) / "a.jpg", "right", w=216, h=384)
+            self.assertEqual(motion.LAST_DEPTH, "estimated")
+            a, b = sc.frame(0.0, 0.0), sc.frame(1.0, 0.0)
+            diff = np.abs(a - b).mean(axis=2)
+            near = diff[int(384 * .85):, :].mean()
+            far = diff[:int(384 * .15), :].mean()
+            self.assertGreater(near, far)
+            self.assertGreater(diff.mean(), 1.0)                        # the picture really moves
+
+    def test_on_screen_text_has_every_glyph(self):
+        import rashifal
+        for text in [kahani.DISCLAIMER, *kahani.NEXT.values(), "भाग 1 | गरीब भक्त"]:
+            self.assertEqual(rashifal.missing_glyphs(text), [], text)
+
+    def test_atmosphere_draws_and_frames_loop(self):
+        im = Image.new("RGBA", (1080, 1920), (0, 0, 0, 255))
+        for kind in motion.EFFECTS:
+            motion.Atmosphere(kind).draw(im, 1.3)
+        self.assertGreater(np.asarray(im)[..., :3].max(), 0)
+
+    def test_produce_three_moving_shorts(self):
+        p = story(words=19, scenes=5)
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+
+            def images(lines):
+                import media
+                for k, x in enumerate(lines):
+                    f = Path(media.image_file(str(work), x["image"]))
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    if not f.exists():
+                        picture(f, k % 5)
+
+            def voice(lines):
+                out = []
+                for k, x in enumerate(lines):
+                    f = work / f"v{k}.wav"
+                    sec = 1.2 + .25 * len(x["text"].split())
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                    f"sine=f=220:d={sec}", "-ar", "48000", str(f)], check=True)
+                    out.append((str(f), sec))
+                return out
+            with patch.object(motion, "MODEL", "/missing.onnx"), patch.object(motion, "W", 216), patch.object(motion, "H", 384), \
+                    patch.object(kahani, "PART_SECONDS", (10, 120)), \
+                    patch.object(kahani.Frames, "frame", lambda self, i: Image.new("RGB", (216, 384), (i % 255, 0, 0))):
+                r = kahani.produce("गरीब भक्त", Path(tmp) / "out", work, ask=lambda t: json.loads(json.dumps(p)),
+                                   voice=voice, images=images)
+            out = Path(tmp) / "out"
+            for n in (1, 2, 3):
+                self.assertTrue((out / f"part{n}.mp4").exists())
+                self.assertTrue((out / f"thumbnail{n}.jpg").exists())
+                self.assertEqual(r["parts"][n]["scenes"], 5)
+            text = (out / "youtube.txt").read_text(encoding="utf-8")
+            self.assertIn("काल्पनिक", text)
+            self.assertIn("भाग 2 कल", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,241 @@
+"""Kahani scenes that move (owner: "thoda realistic chale… logon ka attraction ho"), on the CPU, no Kaggle.
+
+Each still (Cloudflare FLUX) gets a depth map (Depth Anything V2 Small, ONNX, Apache-2.0; or an estimated one
+when the model is not there). A frame then moves the camera through the picture: near pixels shift and grow more
+than far ones (a "3D photo"), the near subject breathes and sways a little, and the scene's own atmosphere
+(diya sparks, snow, rain, smoke, petals) drifts over it. Every frame is a pure function of its time.
+"""
+import math
+import os
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+W, H = 1080, 1920
+MARGIN = 1.14            # the picture is a little larger than the frame, so the camera has room to move
+MODEL = os.environ.get("KAHANI_DEPTH_MODEL", str(Path.home() / ".cache" / "kahani" / "depth-anything-v2-small.onnx"))
+LAST_DEPTH = None        # "depth-anything-v2-small" or "estimated" (for quality.json)
+
+
+# ---------- picture and depth ----------
+
+def cover(im, w, h):
+    """Scale to fill w×h and crop the centre."""
+    im = im.convert("RGB")
+    s = max(w / im.width, h / im.height)
+    im = im.resize((max(w, round(im.width * s)), max(h, round(im.height * s))), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def estimated_depth(h, w):
+    """Without the model: the lower and central part of a portrait scene is usually nearer."""
+    y = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+    x = np.linspace(-1, 1, w, dtype=np.float32)[None, :]
+    d = 0.25 + 0.55 * y ** 1.4 + 0.2 * np.exp(-(x ** 2) / 0.18) * np.exp(-((y - .62) ** 2) / 0.08)
+    return np.clip(d, 0, 1).astype(np.float32)
+
+
+_SESSION = None
+
+
+def _session():
+    global _SESSION
+    if _SESSION is None:
+        import onnxruntime as ort
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = int(os.environ.get("OMP_NUM_THREADS", "2"))
+        _SESSION = ort.InferenceSession(MODEL, opts, providers=["CPUExecutionProvider"])
+    return _SESSION
+
+
+def model_depth(im):
+    """Relative depth from Depth Anything V2 Small, 1 = nearest, smoothed so the warp never tears."""
+    s = _session()
+    side = 518                                     # a multiple of the model's 14-pixel patches
+    x = np.asarray(im.convert("RGB").resize((side, side), Image.BICUBIC), dtype=np.float32) / 255.0
+    x = (x - np.array([0.485, 0.456, 0.406], np.float32)) / np.array([0.229, 0.224, 0.225], np.float32)
+    x = x.transpose(2, 0, 1)[None].astype(np.float32)
+    out = np.squeeze(s.run(None, {s.get_inputs()[0].name: x})[0]).astype(np.float32)
+    lo, hi = np.percentile(out, 2), np.percentile(out, 98)
+    d = np.clip((out - lo) / max(hi - lo, 1e-6), 0, 1)
+    return np.asarray(Image.fromarray((d * 255).astype(np.uint8)).resize(im.size, Image.BICUBIC)
+                      .filter(ImageFilter.GaussianBlur(6)), dtype=np.float32) / 255.0
+
+
+def depth(im):
+    global LAST_DEPTH
+    if Path(MODEL).exists():
+        try:
+            d = model_depth(im)
+            LAST_DEPTH = "depth-anything-v2-small"
+            return d
+        except Exception as exc:  # noqa: BLE001
+            print(f"Depth model failed ({str(exc)[:120]}); using estimated depth", flush=True)
+    LAST_DEPTH = "estimated"
+    return estimated_depth(im.height, im.width)
+
+
+# ---------- the moving camera ----------
+
+def ease(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+CAMERAS = ("in", "right", "out", "left", "up")
+
+
+class Scene:
+    """One still and its depth; frame(u, t) is the picture at progress u (0..1) of the scene and clock time t."""
+
+    def __init__(self, path, camera="in", w=W, h=H):
+        self.w, self.h = w, h
+        self.cw, self.ch = round(w * MARGIN), round(h * MARGIN)
+        pic = cover(Image.open(path), self.cw, self.ch)
+        self.src8 = np.ascontiguousarray(np.asarray(pic, dtype=np.uint8))
+        self.src = self.src8.astype(np.float32)
+        self.d = depth(pic)
+        self.camera = camera if camera in CAMERAS else "in"
+        ox, oy = (self.cw - w) / 2, (self.ch - h) / 2
+        # depth where each output pixel starts (the warp is small, so this is close enough)
+        self.dd = self.d[int(oy):int(oy) + h, int(ox):int(ox) + w]
+        self.ox, self.oy = ox, oy
+
+    def frame(self, u, t):
+        """Float32 RGB frame. The displacement is smooth, so it is worked out on a quarter-size grid and scaled up;
+        OpenCV's remap then samples the picture (numpy does it when OpenCV is missing)."""
+        e, w, h = ease(u), self.w, self.h
+        zoom, px, py = 1.0, 0.0, 0.0
+        if self.camera == "in":
+            zoom = 1.0 + 0.10 * e
+        elif self.camera == "out":
+            zoom = 1.10 - 0.10 * e
+        elif self.camera in ("left", "right"):
+            px = (1 if self.camera == "right" else -1) * (e - .5) * 90
+            zoom = 1.04
+        else:  # up: the camera rises
+            py = (e - .5) * 110
+            zoom = 1.04
+        g = self._grid()
+        xx, yy, dd, near = g["xx"], g["yy"], g["dd"], g["near"]
+        cx, cy = w / 2, h / 2
+        # near pixels grow and move more than far ones: the parallax that makes depth
+        z = 1.0 + (zoom - 1.0) * (0.45 + 1.1 * dd)
+        sx = cx + (xx - cx) / z + self.ox - px * (0.25 + 1.2 * dd)
+        sy = cy + (yy - cy) / z + self.oy - py * (0.25 + 1.2 * dd)
+        # the subject breathes (rises a little) and sways (more at the top than at the feet)
+        sy -= near * 3.5 * math.sin(2 * math.pi * t / 3.4) * (1 - yy / h)
+        sx -= near * 3.0 * math.sin(2 * math.pi * t / 4.6 + 1.0) * (1 - yy / h)
+        try:
+            import cv2
+        except ImportError:
+            cv2 = None
+        if cv2 is None or g["step"] == 1:
+            if g["step"] != 1:
+                return _bilinear(self.src, *(_up(a, w, h) for a in (sx, sy)))
+            return _bilinear(self.src, sx, sy)
+        mx = cv2.resize(sx.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+        my = cv2.resize(sy.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
+        return cv2.remap(self.src8, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+
+    def _grid(self):
+        if not hasattr(self, "_g"):
+            step = 4 if self.w >= 400 else 1
+            gw, gh = self.w // step, self.h // step
+            yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float32)
+            xx, yy = xx * self.w / gw, yy * self.h / gh
+            dd = np.asarray(Image.fromarray((self.dd * 255).astype(np.uint8)).resize((gw, gh), Image.BILINEAR),
+                            dtype=np.float32) / 255.0
+            self._g = dict(step=step, xx=xx, yy=yy, dd=dd, near=np.clip((dd - .62) / .3, 0, 1))
+        return self._g
+
+
+def _up(a, w, h):
+    return np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((w, h), Image.BILINEAR), dtype=np.float32)
+
+
+def _bilinear(src, sx, sy):
+    h, w = src.shape[:2]
+    sx = np.clip(sx, 0, w - 1.001)
+    sy = np.clip(sy, 0, h - 1.001)
+    x0, y0 = sx.astype(np.int32), sy.astype(np.int32)
+    fx, fy = (sx - x0)[..., None], (sy - y0)[..., None]
+    a, b = src[y0, x0], src[y0, x0 + 1]
+    c, d = src[y0 + 1, x0], src[y0 + 1, x0 + 1]
+    top = a + (b - a) * fx
+    out = top + ((c + (d - c) * fx) - top) * fy
+    return out
+
+
+# ---------- atmosphere ----------
+
+EFFECTS = ("diya", "snow", "rain", "smoke", "petals", "none")
+
+
+class Atmosphere:
+    """The scene's weather or light, drawn over the picture: a pure function of the clock time."""
+
+    def __init__(self, kind, w=W, h=H, seed=0):
+        rng = np.random.default_rng(seed)
+        self.kind = kind if kind in EFFECTS else "none"
+        self.w, self.h = w, h
+        n = {"snow": 90, "rain": 120, "diya": 40, "petals": 26, "smoke": 7}.get(self.kind, 0)
+        self.p = rng.uniform(0, 1, (n, 4)).astype(np.float32)
+
+    def tint(self, rgb, t):
+        """A diya scene flickers warmly; snow and rain are a little cooler."""
+        if self.kind == "diya":
+            f = 1.0 + 0.035 * math.sin(t * 9.1) * math.sin(t * 3.7 + 1.3)
+            return np.clip(rgb * np.array([f * 1.03, f, f * .95], np.float32), 0, 255)
+        if self.kind in ("snow", "rain"):
+            return rgb * np.array([.96, .98, 1.04], np.float32)
+        return rgb
+
+    def draw(self, im, t):
+        if self.kind == "none":
+            return im
+        if self.kind == "smoke":                          # soft and large: drawn small, blurred, scaled up
+            small = Image.new("RGBA", (self.w // 4, self.h // 4))
+            d = ImageDraw.Draw(small)
+            for x, y, v, ph in self.p:
+                px = (x * self.w + 60 * math.sin(t * .25 + ph * 6)) / 4
+                py = (self.h * (.55 + .4 * y) - ((18 + 14 * v) * t) % (self.h * .5)) / 4
+                r = (120 + 140 * v) / 4
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(235, 235, 240, 30))
+            im.alpha_composite(small.filter(ImageFilter.GaussianBlur(10)).resize(im.size, Image.BILINEAR))
+            return im
+        layer = Image.new("RGBA", im.size)
+        d = ImageDraw.Draw(layer)
+        w, h = self.w, self.h
+        for x, y, v, ph in self.p:
+            if self.kind == "snow":
+                px = (x * w + 30 * math.sin(t * (.6 + v) + ph * 6)) % w
+                py = (y * h + (60 + 90 * v) * t) % h
+                r = 2 + 4 * v
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(255, 255, 255, int(150 + 90 * v)))
+            elif self.kind == "rain":
+                px = (x * w + 120 * t) % w
+                py = (y * h + (900 + 500 * v) * t) % h
+                d.line((px, py, px - 8, py + 34 + 20 * v), fill=(210, 225, 255, 110), width=2)
+            elif self.kind == "diya":
+                px = x * w + 25 * math.sin(t * .7 + ph * 6)
+                py = h - ((y * h + (40 + 60 * v) * t) % (h * .8))
+                r = 2 + 3 * v
+                a = int(120 + 120 * (.5 + .5 * math.sin(t * 3 + ph * 6)))
+                d.ellipse((px - r * 2.5, py - r * 2.5, px + r * 2.5, py + r * 2.5), fill=(255, 150, 40, a // 4))
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(255, 214, 120, a))
+            elif self.kind == "petals":
+                px = (x * w + 50 * math.sin(t * .8 * (v + .5) + ph * 6)) % w
+                py = (y * h + (70 + 60 * v) * t) % h
+                a = t * 1.5 * (v + .3) + ph * 6
+                dx, dy = 12 * math.cos(a), 6 * math.sin(a)
+                d.ellipse((px - abs(dx) - 4, py - abs(dy) - 3, px + abs(dx) + 4, py + abs(dy) + 3), fill=(255, 120, 150, 210))
+            elif self.kind == "smoke":
+                px = x * w + 60 * math.sin(t * .25 + ph * 6)
+                py = h * (.55 + .4 * y) - ((18 + 14 * v) * t) % (h * .5)
+                r = 120 + 140 * v
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(235, 235, 240, 26))
+        im.alpha_composite(layer)
+        return im

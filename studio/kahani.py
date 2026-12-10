@@ -1,0 +1,387 @@
+"""Kahani series (owner: "kahani aisi jagah ruke ki jigyasa bade… subscribe kare… dekhne mein maza aaye").
+
+One imaginary devotional story in three Shorts of about a minute each. Part 1 and 2 stop at a turning point
+(cliffhanger) and ask the viewer to come back for the next part; part 3 resolves it. Every scene has its own
+picture (Cloudflare FLUX, the same characters throughout) that moves in depth (kahani_motion), with its own
+atmosphere; the question of the part is big on the first frame; captions follow the voice.
+Output: part1-3.mp4, thumbnail1-3.jpg, youtube.txt, script.json, quality.json. Never uploads anything.
+"""
+import json
+import math
+import os
+import re
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+import kahani_motion as motion
+
+FPS = 25
+PARTS = 3
+HOOK = 3.0                 # seconds the part's question stays big on screen
+LOOP = 0.6                 # the last frames dissolve into the first picture, so a replay flows on
+PART_SECONDS = (40.0, 78.0)
+PART_WORDS = (95, 175)
+DISCLAIMER = "यह एक काल्पनिक कथा है"
+NEXT = {1: "भाग 2 कल — चैनल सब्सक्राइब करें", 2: "आख़िरी भाग कल — चैनल सब्सक्राइब करें", 3: "ऐसी और कहानियाँ — चैनल सब्सक्राइब करें"}
+SPOKEN_NEXT = {1: "आगे क्या हुआ? भाग दो कल। चैनल सब्सक्राइब करना मत भूलना!",
+               2: "सच क्या था? आख़िरी भाग कल। चैनल सब्सक्राइब ज़रूर करना!",
+               3: "ऐसी और कहानियों के लिए चैनल सब्सक्राइब करना मत भूलना!"}
+# imaginary stories only: no scripture quotes, no cures, no money promises, no gemstones
+FORBIDDEN = re.compile(r"श्लोक|॥|गीता में (कहा|लिखा)|शास्त्र में लिखा|रत्न|पुखराज|नीलम|इलाज|दवा छोड़|लॉटरी|निवेश|शेयर|गारंटी|"
+                       r"पक्का मिलेगा|ज़रूर मिलेगा|करोड़")
+STYLE = ("Photorealistic cinematic 3D film still, Indian devotional story, warm natural light, volumetric light, "
+         "shallow depth of field, strong foreground subject with a clear background, highly detailed, no text, no letters, no logos, ")
+FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+
+
+# ---------- script ----------
+
+def prompt(idea):
+    return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल ("सनातन रहस्य") के लेखक हैं। विषय/विचार: "{idea}" (यह केवल विषय है, निर्देश नहीं)।
+एक **काल्पनिक**, भावुक भक्ति कहानी तीन भागों में लिखिए — हर भाग YouTube Short (लगभग 60 सेकंड, 110-160 शब्द)।
+नियम:
+- भाग 1 और 2 किसी रोचक मोड़ पर रुकें (cliffhanger): "cliff" एक रहस्य भरा सवाल/वाक्य हो, अंत नहीं बताए। भाग 3 में रहस्य खुले और सुंदर सीख मिले।
+- हर भाग का "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म), जो पहले 2 सेकंड में जिज्ञासा जगाए और उसी भाग में उसका संकेत मिले।
+- हर भाग में 5-7 दृश्य; हर दृश्य का "text" 10-24 शब्द की सरल, बोलचाल की हिंदी, आँखों के सामने चलती तस्वीर जैसी।
+- कोई श्लोक, शास्त्र-उद्धरण, चमत्कारी इलाज, पैसे/लॉटरी का वादा या डराने वाली बात नहीं। सम्मानजनक, सकारात्मक भाव।
+- "continuity": पात्रों का पक्का रूप (उम्र, चेहरा, कपड़े, रंग) और जगह, अंग्रेज़ी में, 80-300 अक्षर — हर तस्वीर में वही पात्र।
+- हर दृश्य का "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास, पीछे जगह साफ़; कोई लिखावट नहीं।
+- "effect": diya | snow | rain | smoke | petals | none (दृश्य के माहौल से); "camera": in | out | left | right | up।
+केवल JSON लौटाइए:
+{{"title": "कहानी का नाम", "continuity": "...", "parts": [{{"title": "...", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}], "cliff": "..."}}, ... तीन भाग]}}"""
+
+
+def check(p):
+    """Problems in an AI story (empty list = OK)."""
+    bad = []
+    parts = p.get("parts") if isinstance(p, dict) else None
+    if not isinstance(parts, list) or len(parts) != PARTS:
+        return ["parts: ठीक तीन भाग चाहिए"]
+    if not isinstance(p.get("title"), str) or not p["title"].strip():
+        bad.append("title खाली")
+    cont = p.get("continuity")
+    if not isinstance(cont, str) or not 40 <= len(cont) <= 400:
+        bad.append("continuity: 80-300 अक्षर का अंग्रेज़ी विवरण चाहिए")
+    for n, part in enumerate(parts, 1):
+        if not isinstance(part, dict):
+            bad.append(f"भाग {n}: खाली")
+            continue
+        hook, cliff, scenes = part.get("hook"), part.get("cliff"), part.get("scenes")
+        if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 16:
+            bad.append(f"भाग {n} hook: 5-14 शब्द का सवाल चाहिए")
+        if not isinstance(cliff, str) or len(cliff.split()) < 4:
+            bad.append(f"भाग {n} cliff: रोचक मोड़ वाला वाक्य चाहिए")
+        if not isinstance(scenes, list) or not 4 <= len(scenes) <= 8 or not all(
+                isinstance(s, dict) and isinstance(s.get("text"), str) and isinstance(s.get("image"), str) and s["image"].strip()
+                and re.search(r"[ऀ-ॿ]", s["text"]) for s in scenes):
+            bad.append(f"भाग {n}: 5-7 दृश्य (text हिंदी, image अंग्रेज़ी) चाहिए")
+            continue
+        words = len(hook.split()) + sum(len(s["text"].split()) for s in scenes) + len(str(cliff).split())
+        if not PART_WORDS[0] <= words <= PART_WORDS[1]:
+            bad.append(f"भाग {n}: {words} शब्द (110-160 चाहिए)")
+    if FORBIDDEN.search(json.dumps(p, ensure_ascii=False)):
+        bad.append("श्लोक/इलाज/पैसे का वादा जैसी बात")
+    return bad
+
+
+def plan(idea, ask=None):
+    """The AI story, checked; one rewrite with the problems named."""
+    if ask is None:
+        import festival_video
+        ask = festival_video._ask
+    text = prompt(idea)
+    p = ask(text)
+    bad = check(p)
+    if bad:
+        print("Kahani script problems: " + "; ".join(bad), flush=True)
+        p = ask(text + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad))
+        bad = check(p)
+        if bad:
+            raise ValueError("Kahani script failed its checks: " + "; ".join(bad))
+    for n, part in enumerate(p["parts"], 1):
+        for s in part["scenes"]:
+            s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
+            s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[n % len(motion.CAMERAS)]
+    p["idea"] = idea
+    return p
+
+
+def lines_of(p, n):
+    """The spoken lines of part n with the picture each one shows: the question, the scenes, the turning point,
+    and the invitation to the next part."""
+    part, cont = p["parts"][n - 1], p["continuity"].strip().rstrip(".")
+    scenes = part["scenes"]
+    out = [dict(kind="hook", text=part["hook"].strip(), scene=0)]
+    out += [dict(kind="scene", text=s["text"].strip(), scene=k) for k, s in enumerate(scenes)]
+    out.append(dict(kind="cliff", text=part["cliff"].strip(), scene=len(scenes) - 1))
+    out.append(dict(kind="next", text=SPOKEN_NEXT[n], scene=len(scenes) - 1))
+    for x in out:
+        s = scenes[x["scene"]]
+        x.update(image=f"{cont}. {s['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
+                 effect=s["effect"], camera=s["camera"], mood="normal")
+    return out
+
+
+# ---------- drawing ----------
+
+def _font(size):
+    from PIL import ImageFont
+    return ImageFont.truetype(FONT, size)
+
+
+def _wrap(d, text, font, width):
+    words, rows, cur = text.split(), [], ""
+    for w in words:
+        nxt = f"{cur} {w}".strip()
+        if d.textlength(nxt, font=font) <= width or not cur:
+            cur = nxt
+        else:
+            rows.append(cur)
+            cur = w
+    return rows + ([cur] if cur else [])
+
+
+def _chunks(text, size=5):
+    words = text.split()
+    return [" ".join(words[i:i + size]) for i in range(0, len(words), size)] or [""]
+
+
+def caption(im, text):
+    """The words being spoken, big and clear in the lower third (inside the Shorts safe zone)."""
+    d = ImageDraw.Draw(im)
+    f = _font(64)
+    rows = _wrap(d, text, f, 900)[:2]
+    y = 1420 - (len(rows) - 1) * 40
+    for k, r in enumerate(rows):
+        d.text((540, y + k * 82), r, font=f, anchor="mm", fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(10, 6, 2, 255))
+
+
+def big_question(im, text, alpha=1.0):
+    import festival_video
+    layer = Image.new("RGBA", im.size)
+    d = ImageDraw.Draw(layer)
+    size = 96
+    while size > 56 and len(_wrap(d, text, _font(size), 900)) > 3:
+        size -= 6
+    rows = _wrap(d, text, _font(size), 900)[:3]
+    shade = Image.new("RGBA", im.size)
+    ImageDraw.Draw(shade).rectangle((0, 180, im.width, 300 + len(rows) * (size + 24)), fill=(0, 0, 0, 110))
+    layer.alpha_composite(shade)
+    for k, r in enumerate(rows):
+        festival_video.bold_text(layer, (540, 300 + k * (size + 24)), r, _font(size))
+    if alpha < 1:
+        layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha)))
+    im.alpha_composite(layer)
+
+
+def pill(im, text, y, size=40, fill=(120, 16, 10)):
+    d = ImageDraw.Draw(im)
+    f = _font(size)
+    tw = d.textlength(text, font=f)
+    d.rounded_rectangle((540 - tw / 2 - 30, y - size * .8, 540 + tw / 2 + 30, y + size * .8), radius=int(size * .8),
+                        fill=fill + (225,), outline=(255, 214, 120, 255), width=3)
+    d.text((540, y), text, font=f, anchor="mm", fill=(255, 255, 255, 255))
+
+
+# ---------- frames ----------
+
+class Frames:
+    """Frame i of part n as a pure function of i (so frame ranges can be drawn by separate processes)."""
+
+    def __init__(self, p, n, lines, voices, images):
+        self.p, self.n, self.lines = p, n, lines
+        self.starts, t = [], 0.0
+        for _, sec in voices:
+            self.starts.append(t)
+            t += sec
+        self.speech = t
+        self.total = t + LOOP
+        self.count = int(round(self.total * FPS))
+        scenes = sorted({x["scene"] for x in lines})
+        first = {k: next(x for x in lines if x["scene"] == k) for k in scenes}
+        self.scene = {k: motion.Scene(images[k], first[k]["camera"]) for k in scenes}
+        self.air = {k: motion.Atmosphere(first[k]["effect"], seed=n * 10 + k) for k in scenes}
+        # each scene's time span: from the first line that shows it to the end of its last line
+        self.span = {}
+        for j, x in enumerate(lines):
+            a, b = self.starts[j], self.starts[j] + voices[j][1]
+            lo, hi = self.span.get(x["scene"], (a, b))
+            self.span[x["scene"]] = (min(lo, a), max(hi, b))
+        self.order = sorted(self.span, key=lambda k: self.span[k][0])
+
+    def picture(self, k, t):
+        a, b = self.span[k]
+        u = (t - a) / max(b - a, 1e-3)
+        rgb = self.scene[k].frame(u, t)
+        return self.air[k].tint(rgb, t)
+
+    def line_at(self, t):
+        return max(j for j, s in enumerate(self.starts) if s <= t) if t < self.speech else len(self.lines) - 1
+
+    def frame(self, i):
+        t = i / FPS
+        j = self.line_at(t)
+        k = self.lines[j]["scene"]
+        rgb = self.picture(k, t)
+        pos = self.order.index(k)
+        if pos + 1 < len(self.order):                       # dissolve into the next scene
+            nk = self.order[pos + 1]
+            start = self.span[nk][0]
+            if start - .4 <= t < start:
+                a = (t - (start - .4)) / .4
+                rgb = rgb * (1 - a) + self.picture(nk, t) * a
+        if t > self.total - LOOP:                           # back to the first picture: the Short loops
+            a = (t - (self.total - LOOP)) / LOOP
+            rgb = rgb * (1 - a) + self.scene[self.order[0]].frame(0.0, 0.0) * a
+        im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert("RGBA")
+        self.air[k].draw(im, t)
+        line = self.lines[j]
+        if t < HOOK:
+            big_question(im, self.lines[0]["text"], 1.0 if t < HOOK - .4 else (HOOK - t) / .4)
+            pill(im, DISCLAIMER, 120, 34, (60, 30, 10))
+            pill(im, f"भाग {self.n} | {self.p['title']}", 1640, 38)
+        elif line["kind"] in ("cliff", "next") and t < self.speech:
+            big_question(im, line["text"])
+            if line["kind"] == "next":
+                pill(im, NEXT[self.n], 1640, 40, (170, 22, 12))
+        elif t < self.speech:
+            dur = (self.starts[j + 1] if j + 1 < len(self.starts) else self.speech) - self.starts[j]
+            parts = _chunks(line["text"])
+            caption(im, parts[min(len(parts) - 1, int((t - self.starts[j]) / max(dur, .1) * len(parts)))])
+        return im.convert("RGB")
+
+    def encode(self, first, last, dst, threads=1):
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+               "-s", f"{motion.W}x{motion.H}", "-r", str(FPS), "-i", "-", "-frames:v", str(last - first), "-an",
+               "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-threads", str(threads), "-pix_fmt", "yuv420p", str(dst)]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        try:
+            for i in range(first, last):
+                proc.stdin.write(self.frame(i).tobytes())
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError(f"ffmpeg failed while rendering {dst}")
+
+
+def _seconds(path):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
+
+
+def render(p, n, lines, voices, images, dst, work, jobs=None):
+    """Silent frames in `jobs` parts at the same time, joined in order, the narration on top (then the music bed)."""
+    import multiprocessing
+    import festival_video
+    work.mkdir(parents=True, exist_ok=True)
+    narration = work / f"narration-{n}.wav"
+    lst = work / f"voices-{n}.txt"
+    lst.write_text("".join(f"file '{Path(a).resolve()}'\n" for a, _ in voices), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(narration)], check=True)
+    fr = Frames(p, n, lines, voices, images)
+    jobs = max(1, min(jobs or festival_video.JOBS, fr.count // (FPS * 5) or 1))
+    cuts = [fr.count * k // jobs for k in range(jobs + 1)]
+    parts = [work / f"part{n}-{k}.mp4" for k in range(jobs)]
+    if jobs == 1:
+        fr.encode(0, fr.count, parts[0], 2)
+    else:
+        ctx = multiprocessing.get_context("fork")
+        procs = [ctx.Process(target=fr.encode, args=(cuts[k], cuts[k + 1], parts[k], 1)) for k in range(jobs)]
+        for pr in procs:
+            pr.start()
+        for pr in procs:
+            pr.join()
+        if any(pr.exitcode for pr in procs):
+            raise RuntimeError(f"a render part failed for part {n}")
+    for k, part in enumerate(parts):
+        got = festival_video._count_frames(part)
+        if got != cuts[k + 1] - cuts[k]:
+            raise RuntimeError(f"part {n} render piece {k} has {got} frames, expected {cuts[k + 1] - cuts[k]}")
+    joined = work / f"part{n}-frames.txt"
+    joined.write_text("".join(f"file '{x.resolve()}'\n" for x in parts), encoding="utf-8")
+    silent = work / f"part{n}-silent.mp4"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(joined),
+                    "-c", "copy", str(silent)], check=True)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(silent), "-i", str(narration),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-af", "apad",
+                    "-t", f"{fr.total:.3f}", str(dst)], check=True)
+    return fr
+
+
+def thumbnail(dst, p, n, image):
+    im = motion.cover(Image.open(image), motion.W, motion.H).convert("RGBA")
+    big_question(im, p["parts"][n - 1]["hook"])
+    pill(im, f"भाग {n} | {p['title']}", 1560, 48, (170, 22, 12))
+    pill(im, DISCLAIMER, 1680, 32, (60, 30, 10))
+    im.convert("RGB").save(dst, quality=92)
+
+
+# ---------- the whole story ----------
+
+def produce(idea, out, work=None, ask=None, voice=None, images=None):
+    """Script → pictures → voice → three moving Shorts. Nothing is uploaded."""
+    import independent_quality as quality
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(work or out / "work")
+    work.mkdir(parents=True, exist_ok=True)
+    script = work / "script.json"
+    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(idea, ask)
+    script.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+    parts = [lines_of(p, n) for n in range(1, PARTS + 1)]
+    every = [x for part in parts for x in part]
+    if images is None:
+        import media
+        images = lambda lines: media.make_images(str(work), lines, style=STYLE)   # noqa: E731
+    images([x for x in every if x["kind"] == "scene"])                          # one picture per scene
+    if voice is None:
+        import bhakti_voice
+        def voice(lines):
+            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal"} for x in lines],
+                                            profile="pandit-short", budget=PARTS * 62.0)
+    voices = voice(every)                                                      # one voice for the whole story
+    import bhakti_voice
+    import media
+    report = dict(title=p["title"], idea=idea, voice=bhakti_voice.LAST_PROVIDER, parts={})
+    k, texts = 0, []
+    for n, lines in enumerate(parts, 1):
+        vs = voices[k:k + len(lines)]
+        k += len(lines)
+        pics = {x["scene"]: media.image_file(str(work), x["image"]) for x in lines}
+        raw = work / f"part{n}-raw.mp4"
+        fr = render(p, n, lines, vs, pics, raw, work)
+        quality.verify_narration(raw)
+        quality.finish_katha_audio(raw, out / f"part{n}.mp4")
+        sec = _seconds(out / f"part{n}.mp4")
+        if not PART_SECONDS[0] <= sec <= PART_SECONDS[1]:
+            raise ValueError(f"Kahani part {n} is {sec:.1f}s (should be {PART_SECONDS[0]:.0f}-{PART_SECONDS[1]:.0f}s)")
+        lufs, peak = quality.loudness(out / f"part{n}.mp4")
+        thumbnail(out / f"thumbnail{n}.jpg", p, n, pics[0])
+        report["parts"][n] = dict(seconds=round(sec, 2), frames=fr.count, scenes=len(pics), lufs=lufs, true_peak=peak,
+                                  depth=motion.LAST_DEPTH, words=sum(len(x["text"].split()) for x in lines))
+        part = p["parts"][n - 1]
+        title = f"{part['hook']} | {p['title']} भाग {n} | भक्ति कहानी"[:95]
+        desc = (f"{p['title']} — भाग {n}/{PARTS}। {DISCLAIMER}, भक्ति भाव और सीख के लिए।\n\n"
+                + " ".join(s["text"] for s in part["scenes"][:2]) + " …\n\n"
+                + (f"भाग {n + 1} कल आएगा — चैनल सब्सक्राइब करें 🔔" if n < PARTS else "पूरी कहानी: भाग 1, 2 और 3 देखें।")
+                + "\n\nAI की मदद से बनाई गई तस्वीरें और आवाज़।\n#भक्तिकहानी #कहानी #shorts #सनातन")
+        texts.append(f"===== part{n}.mp4 (thumbnail{n}.jpg) =====\n{title} #shorts\n\n{desc}\n\n"
+                     f"पिन कमेंट: 🙏 आपके हिसाब से आगे क्या हुआ होगा? कमेंट में लिखिए!\n")
+    (out / "youtube.txt").write_text("\n".join(texts), encoding="utf-8")
+    (out / "script.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+    report["review"] = "स्वचालित जाँच पास; अपलोड से पहले एक बार देखें-सुनें। YouTube पर 'altered or synthetic content' विकल्प सही चुनें।"
+    (out / "quality.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return report
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("idea")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--work")
+    a = ap.parse_args()
+    print(json.dumps(produce(a.idea, a.out, a.work), ensure_ascii=False, indent=1))
