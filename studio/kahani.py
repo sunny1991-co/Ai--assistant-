@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import kahani_motion as motion
+import paurani
 
 FPS = 25
 PARTS = 3
@@ -54,10 +55,25 @@ def outline_prompt(idea):
 {{"title": "कहानी का नाम (2-5 शब्द)", "continuity": "...", "parts": [{{"summary": "भाग 1 में क्या होता है (1-2 वाक्य)", "turn": "भाग किस मोड़ पर रुकता है"}}, {{...}}, {{...}}]}}"""
 
 
-def part_prompt(idea, outline, n, before):
+def part_prompt(idea, outline, n, before, katha=None):
     so_far = "".join(f"\nभाग {k} का अंत: {c}" for k, c in before)
     end = "किसी रोचक मोड़ पर रुके; \"cliff\" रहस्य भरा वाक्य या सवाल हो, अंत न बताए।" if n < PARTS else \
         "रहस्य खुले और सुंदर सीख मिले; \"cliff\" भावुक, सुकून देने वाला आख़िरी वाक्य हो।"
+    if katha:
+        spec = paurani.CATALOG[katha]
+        beat = spec["beats"][n - 1]
+        return f"""आप एक लोकप्रिय हिंदी भक्ति चैनल के कथावाचक-लेखक हैं। कथा: "{spec['name']}" ({spec['source']} पर आधारित)।{so_far}
+अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द), सिनेमाई, रोमांचक, आँखों के सामने चलती कथा।
+इस भाग में **केवल ये घटनाएँ** हों: {beat}
+- "(मोड़: …)" वाली बात पर भाग रुके; "cliff" वही मोड़ रहस्य भरे वाक्य में हो।{" भाग 3 में cliff सीख वाला भावुक आख़िरी वाक्य हो।" if n == PARTS else ""}
+- ऊपर दी घटनाओं के अलावा कोई नया नाम, वरदान, संख्या, संवाद-उद्धरण, श्लोक या घटना न जोड़ें; वर्णन (रोशनी, आवाज़, भाव, युद्ध का रोमांच) जोड़ सकते हैं।
+- देवताओं का वर्णन पूरे सम्मान से; युद्ध रोमांचक पर खून-खराबे का वर्णन नहीं।
+- "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
+- ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
+- हर "image": अंग्रेज़ी में उसी पल का भव्य सिनेमाई दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), मुख्य पात्र सामने; देवता तेजस्वी और गरिमामय, असुर भयानक योद्धा; कोई खून नहीं, कोई लिखावट नहीं। 15-40 शब्द।
+- "effect": fire | lightning | dust | smoke | diya | petals | rain | none; "camera": in | out | left | right | up; "impact": प्रहार/टक्कर/प्रकट होने वाले दृश्य में true, वरना false।
+केवल JSON लौटाइए:
+{{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false}}}}], "cliff": "..."}}}}"""
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल के लेखक हैं। कहानी "{outline['title']}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)।
 ढाँचा: {json.dumps(outline['parts'], ensure_ascii=False)}{so_far}
 अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
@@ -161,22 +177,30 @@ def json_reply(text):
     raise ValueError("AI reply had no JSON")
 
 
-def plan(idea, ask=None):
-    """The story in small steps (each reply short enough for every writer): the outline, then each part."""
+def plan(idea, ask=None, katha=None):
+    """The story in small steps (each reply short enough for every writer): the outline, then each part.
+    katha: a देव-असुर कथा from paurani.CATALOG — its outline and events are fixed, the AI only tells them."""
     if ask is None:
         import festival_video
         ask = lambda t: festival_video._ask(t, parse=json_reply)   # noqa: E731
-    outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
+    if katha:
+        spec = paurani.CATALOG[katha]
+        outline = dict(title=spec["name"], continuity=spec["look"], parts=[{"summary": b} for b in spec["beats"]])
+    else:
+        outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
     parts, before = [], []
     for n in range(1, PARTS + 1):
-        part = _ask_checked(ask, part_prompt(idea, outline, n, before), lambda x, n=n: check_part(x, n), f"part {n}")
+        part = _ask_checked(ask, part_prompt(idea, outline, n, before, katha), lambda x, n=n: check_part(x, n), f"part {n}")
         for s in part["scenes"]:
             s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
             s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[n % len(motion.CAMERAS)]
         parts.append(part)
         before.append((n, part["cliff"]))
+        for s in part["scenes"]:
+            s["impact"] = bool(s.get("impact")) and bool(katha)
+    note = f"{paurani.CATALOG[katha]['source']} पर आधारित" if katha else DISCLAIMER
     return dict(title=outline["title"].strip(), continuity=outline["continuity"].strip(), outline=outline["parts"],
-                parts=parts, idea=idea)
+                parts=parts, idea=idea, katha=katha, note=note)
 
 
 def lines_of(p, n):
@@ -191,7 +215,7 @@ def lines_of(p, n):
     for x in out:
         s = scenes[x["scene"]]
         x.update(image=f"{cont}. {s['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
-                 effect=s["effect"], camera=s["camera"], mood="normal")
+                 effect=s["effect"], camera=s["camera"], impact=bool(s.get("impact")), mood="normal")
     return out
 
 
@@ -274,6 +298,7 @@ class Frames:
         first = {k: next(x for x in lines if x["scene"] == k) for k in scenes}
         self.scene = {k: motion.Scene(images[k], first[k]["camera"]) for k in scenes}
         self.air = {k: motion.Atmosphere(first[k]["effect"], seed=n * 10 + k) for k in scenes}
+        self.impact = {k: first[k].get("impact", False) for k in scenes}
         # each scene's time span: from the first line that shows it to the end of its last line
         self.span = {}
         for j, x in enumerate(lines):
@@ -296,6 +321,12 @@ class Frames:
         j = self.line_at(t)
         k = self.lines[j]["scene"]
         rgb = self.picture(k, t)
+        since = t - self.span[k][0]
+        if self.impact.get(k) and 0 <= since < .7:          # a strike: the camera jolts, a flash of light
+            amp = 16 * (1 - since / .7)
+            rgb = np.roll(rgb, (int(amp * math.sin(since * 47)), int(amp * math.cos(since * 39))), axis=(0, 1))
+            if since < .22:
+                rgb = rgb + (255 - rgb) * (.45 * (1 - since / .22))
         pos = self.order.index(k)
         if pos + 1 < len(self.order):                       # dissolve into the next scene
             nk = self.order[pos + 1]
@@ -311,7 +342,7 @@ class Frames:
         line = self.lines[j]
         if t < HOOK:
             big_question(im, self.lines[0]["text"], 1.0 if t < HOOK - .4 else (HOOK - t) / .4)
-            pill(im, DISCLAIMER, 120, 34, (60, 30, 10))
+            pill(im, self.p.get("note", DISCLAIMER), 120, 34, (60, 30, 10))
             pill(im, f"भाग {self.n} | {self.p['title']}", 1640, 38)
         elif line["kind"] in ("cliff", "next") and t < self.speech:
             big_question(im, line["text"])
@@ -385,13 +416,28 @@ def thumbnail(dst, p, n, image):
     im = motion.cover(Image.open(image), motion.W, motion.H).convert("RGBA")
     big_question(im, p["parts"][n - 1]["hook"])
     pill(im, f"भाग {n} | {p['title']}", 1560, 48, (170, 22, 12))
-    pill(im, DISCLAIMER, 1680, 32, (60, 30, 10))
+    pill(im, p.get("note", DISCLAIMER), 1680, 32, (60, 30, 10))
     im.convert("RGB").save(dst, quality=92)
 
 
 # ---------- the whole story ----------
 
-def produce(idea, out, work=None, ask=None, voice=None, images=None):
+def finish_epic_audio(src, dst):
+    """देव-असुर कथा: the original war-drum bed (music_bed.make_epic) under the voice, dipping while it speaks."""
+    import tempfile
+    import music_bed
+    with tempfile.TemporaryDirectory() as tmp:
+        bed = music_bed.make_epic(Path(tmp) / "bed.wav", _seconds(src) + 1)
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-i", str(bed),
+                        "-filter_complex", "[0:a]aformat=channel_layouts=stereo,asplit[v][sc];"
+                        "[1:a]aformat=channel_layouts=stereo,volume=0.5[b];"
+                        "[b][sc]sidechaincompress=threshold=0.03:ratio=3:attack=60:release=700[bd];"
+                        "[v][bd]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=9[a]",
+                        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+                        "-movflags", "+faststart", str(dst)], check=True)
+
+
+def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None):
     """Script → pictures → voice → three moving Shorts. Nothing is uploaded."""
     import independent_quality as quality
     out = Path(out)
@@ -399,19 +445,20 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None):
     work = Path(work or out / "work")
     work.mkdir(parents=True, exist_ok=True)
     script = work / "script.json"
-    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(idea, ask)
+    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(idea, ask, katha)
+    style = paurani.STYLE if p.get("katha") else STYLE
     script.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
     parts = [lines_of(p, n) for n in range(1, PARTS + 1)]
     every = [x for part in parts for x in part]
     if images is None:
         import media
-        images = lambda lines: media.make_images(str(work), lines, style=STYLE)   # noqa: E731
+        images = lambda lines: media.make_images(str(work), lines, style=style)   # noqa: E731
     images([x for x in every if x["kind"] == "scene"])                          # one picture per scene
     if voice is None:
         import bhakti_voice
         def voice(lines):
             return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal"} for x in lines],
-                                            profile="pandit-short", budget=PARTS * 62.0)
+                                            profile="pandit-short", budget=PARTS * 74.0)   # rests shrink only past ~74 s a part
     voices = voice(every)                                                      # one voice for the whole story
     import bhakti_voice
     import media
@@ -424,7 +471,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None):
         raw = work / f"part{n}-raw.mp4"
         fr = render(p, n, lines, vs, pics, raw, work)
         quality.verify_narration(raw)
-        quality.finish_katha_audio(raw, out / f"part{n}.mp4")
+        (finish_epic_audio if p.get("katha") else quality.finish_katha_audio)(raw, out / f"part{n}.mp4")
         sec = _seconds(out / f"part{n}.mp4")
         if not PART_SECONDS[0] <= sec <= PART_SECONDS[1]:
             raise ValueError(f"Kahani part {n} is {sec:.1f}s (should be {PART_SECONDS[0]:.0f}-{PART_SECONDS[1]:.0f}s)")
@@ -433,11 +480,14 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None):
         report["parts"][n] = dict(seconds=round(sec, 2), frames=fr.count, scenes=len(pics), lufs=lufs, true_peak=peak,
                                   depth=motion.LAST_DEPTH, words=sum(len(x["text"].split()) for x in lines))
         part = p["parts"][n - 1]
-        title = f"{part['hook']} | {p['title']} भाग {n} | भक्ति कहानी"[:95]
-        desc = (f"{p['title']} — भाग {n}/{PARTS}। {DISCLAIMER}, भक्ति भाव और सीख के लिए।\n\n"
+        title = f"{part['hook']} | {p['title']} भाग {n} | " + ("पौराणिक कथा" if p.get("katha") else "भक्ति कहानी")
+        title = title[:95]
+        note = p.get("note", DISCLAIMER)
+        desc = (f"{p['title']} — भाग {n}/{PARTS}। " + (f"{note}।" if p.get("katha") else f"{note}, भक्ति भाव और सीख के लिए।") + "\n\n"
                 + " ".join(s["text"] for s in part["scenes"][:2]) + " …\n\n"
                 + (f"भाग {n + 1} कल आएगा — चैनल सब्सक्राइब करें 🔔" if n < PARTS else "पूरी कहानी: भाग 1, 2 और 3 देखें।")
-                + "\n\nAI की मदद से बनाई गई तस्वीरें और आवाज़।\n#भक्तिकहानी #कहानी #shorts #सनातन")
+                + "\n\nAI की मदद से बनाई गई तस्वीरें और आवाज़।\n"
+                + ("#पौराणिककथा #देवअसुर #shorts #सनातन" if p.get("katha") else "#भक्तिकहानी #कहानी #shorts #सनातन"))
         texts.append(f"===== part{n}.mp4 (thumbnail{n}.jpg) =====\n{title} #shorts\n\n{desc}\n\n"
                      f"पिन कमेंट: 🙏 आपके हिसाब से आगे क्या हुआ होगा? कमेंट में लिखिए!\n")
     (out / "youtube.txt").write_text("\n".join(texts), encoding="utf-8")
@@ -450,8 +500,11 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None):
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("idea")
+    ap.add_argument("idea", nargs="?", default="")
+    ap.add_argument("--katha", choices=sorted(paurani.CATALOG), help="a देव-असुर कथा instead of an imaginary story")
     ap.add_argument("--out", required=True)
     ap.add_argument("--work")
     a = ap.parse_args()
-    print(json.dumps(produce(a.idea, a.out, a.work), ensure_ascii=False, indent=1))
+    if not a.katha and len(a.idea.strip()) < 3:
+        ap.error("give an idea or --katha")
+    print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha), ensure_ascii=False, indent=1))

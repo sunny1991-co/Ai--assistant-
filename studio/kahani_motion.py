@@ -171,7 +171,7 @@ def _bilinear(src, sx, sy):
 
 # ---------- atmosphere ----------
 
-EFFECTS = ("diya", "snow", "rain", "smoke", "petals", "none")
+EFFECTS = ("diya", "snow", "rain", "smoke", "petals", "fire", "lightning", "dust", "none")
 
 
 class Atmosphere:
@@ -181,7 +181,8 @@ class Atmosphere:
         rng = np.random.default_rng(seed)
         self.kind = kind if kind in EFFECTS else "none"
         self.w, self.h = w, h
-        n = {"snow": 90, "rain": 120, "diya": 40, "petals": 26, "smoke": 7}.get(self.kind, 0)
+        n = {"snow": 90, "rain": 120, "diya": 40, "petals": 26, "smoke": 7, "fire": 90, "lightning": 60, "dust": 70}.get(self.kind, 0)
+        self.seed = seed
         self.p = rng.uniform(0, 1, (n, 4)).astype(np.float32)
 
     def tint(self, rgb, t):
@@ -191,7 +192,19 @@ class Atmosphere:
             return np.clip(rgb * np.array([f * 1.03, f, f * .95], np.float32), 0, 255)
         if self.kind in ("snow", "rain"):
             return rgb * np.array([.96, .98, 1.04], np.float32)
+        if self.kind == "fire":
+            f = 1.0 + 0.05 * math.sin(t * 11.3) * math.sin(t * 4.1 + .7)
+            return np.clip(rgb * np.array([f * 1.06, f * .98, f * .88], np.float32), 0, 255)
+        if self.kind == "lightning":
+            a = self.flash(t)
+            cool = rgb * np.array([.9, .93, 1.05], np.float32)
+            return np.clip(cool + a * (255 - cool) * .55, 0, 255) if a > 0 else cool
         return rgb
+
+    def flash(self, t):
+        """Lightning: a double flash about every 3.7 s (strength 0..1)."""
+        k = (t + self.seed * .37) % 3.7
+        return max(0.0, 1 - abs(k - .10) / .08) + .6 * max(0.0, 1 - abs(k - .32) / .06)
 
     def draw(self, im, t):
         if self.kind == "none":
@@ -226,6 +239,22 @@ class Atmosphere:
                 a = int(120 + 120 * (.5 + .5 * math.sin(t * 3 + ph * 6)))
                 d.ellipse((px - r * 2.5, py - r * 2.5, px + r * 2.5, py + r * 2.5), fill=(255, 150, 40, a // 4))
                 d.ellipse((px - r, py - r, px + r, py + r), fill=(255, 214, 120, a))
+            elif self.kind == "fire":                  # embers rising fast from below
+                px = x * w + 40 * math.sin(t * 1.3 + ph * 6)
+                py = h - ((y * h + (160 + 220 * v) * t) % (h * .95))
+                r = 2 + 4 * v
+                a = int(140 + 110 * (.5 + .5 * math.sin(t * 6 + ph * 6)))
+                d.ellipse((px - r * 2.2, py - r * 2.2, px + r * 2.2, py + r * 2.2), fill=(255, 90, 20, a // 4))
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(255, 190, 80, a))
+            elif self.kind == "dust":
+                px = (x * w + (35 + 40 * v) * t + 30 * math.sin(t * .5 + ph * 6)) % w
+                py = (y * h + 15 * math.sin(t * .4 + ph * 6)) % h
+                r = 1.5 + 3 * v
+                d.ellipse((px - r, py - r, px + r, py + r), fill=(225, 195, 150, int(70 + 80 * v)))
+            elif self.kind == "lightning":                 # a storm: rain, and a bolt during each flash
+                px = (x * w + 160 * t) % w
+                py = (y * h + (1000 + 500 * v) * t) % h
+                d.line((px, py, px - 10, py + 38 + 20 * v), fill=(215, 225, 255, 100), width=2)
             elif self.kind == "petals":
                 px = (x * w + 50 * math.sin(t * .8 * (v + .5) + ph * 6)) % w
                 py = (y * h + (70 + 60 * v) * t) % h
@@ -237,5 +266,12 @@ class Atmosphere:
                 py = h * (.55 + .4 * y) - ((18 + 14 * v) * t) % (h * .5)
                 r = 120 + 140 * v
                 d.ellipse((px - r, py - r, px + r, py + r), fill=(235, 235, 240, 26))
+        if self.kind == "lightning" and self.flash(t) > .3:
+            rng = np.random.default_rng(int((t + self.seed * .37) // 3.7) + self.seed)
+            bx, by = rng.uniform(.15, .85) * w, 0.0
+            for _ in range(9):                            # a jagged bolt down the sky
+                nx, ny = bx + rng.uniform(-70, 70), by + rng.uniform(40, 95)
+                d.line((bx, by, nx, ny), fill=(235, 240, 255, 230), width=5)
+                bx, by = nx, ny
         im.alpha_composite(layer)
         return im

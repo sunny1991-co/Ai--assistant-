@@ -67,6 +67,43 @@ class KahaniTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             kahani.plan("x", lambda t: outline if "ढाँचा बनाइए" in t else story(words=3)["parts"][0])
 
+    def test_katha_keeps_the_catalog_events_and_source(self):
+        import paurani
+        good = story()
+        asked = []
+
+        def ask(text):
+            asked.append(text)
+            n = int(text.split("केवल **भाग ")[1][0])
+            part = json.loads(json.dumps(good["parts"][n - 1]))
+            part["scenes"][0]["impact"] = True
+            return part
+        p = kahani.plan("", ask, katha="narasimha")
+        self.assertEqual(len(asked), 3)                    # no outline is invented: it comes from the catalog
+        spec = paurani.CATALOG["narasimha"]
+        for n, text in enumerate(asked):
+            self.assertIn(spec["beats"][n], text)
+            self.assertIn("कोई नया नाम", text)
+        self.assertEqual(p["title"], spec["name"])
+        self.assertEqual(p["note"], f"{spec['source']} पर आधारित")
+        self.assertTrue(p["parts"][0]["scenes"][0]["impact"])
+        for key, spec in paurani.CATALOG.items():
+            self.assertEqual(len(spec["beats"]), kahani.PARTS, key)
+            for field in ("name", "source", "look"):
+                self.assertTrue(spec[field].strip(), key)
+
+    def test_war_effects_draw(self):
+        rgb = np.full((1920, 1080, 3), 100, np.float32)
+        for kind in ("fire", "lightning", "dust"):
+            air = motion.Atmosphere(kind, seed=1)
+            seen = []
+            for t in (0.1, 1.3):
+                im = Image.fromarray(np.clip(air.tint(rgb, t), 0, 255).astype(np.uint8)).convert("RGBA")
+                air.draw(im, t)
+                seen.append(np.asarray(im))
+            self.assertFalse(np.array_equal(seen[0], seen[1]), kind)
+        self.assertGreater(motion.Atmosphere("lightning", seed=0).flash(0.1), .9)
+
     def test_any_json_reply_is_read(self):
         self.assertEqual(kahani.json_reply('ठीक है:\n```json\n{"title": "क", "parts": [1, 2,],}\n```'), {"title": "क", "parts": [1, 2]})
         self.assertEqual(kahani.json_reply('{"a": 1} और {"title": "x", "continuity": "y"}')["title"], "x")

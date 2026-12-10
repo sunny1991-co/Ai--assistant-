@@ -308,7 +308,7 @@ const IndependentStudio = (() => {
   // that stop at a turning point, with moving, realistic scenes. The release holds part1-3.mp4 and thumbnails.
   function kahaniCard(){
     const card=el("div","","card"), info=el("div","","small");
-    card.append(el("h3","🎬 कहानी सीरीज़ (3 भाग)"),el("p","एक काल्पनिक भक्ति कहानी, तीन Short (लगभग 1 मिनट)। भाग 1 और 2 रोचक मोड़ पर रुकते हैं। दृश्य गहराई में चलते हैं। लगभग 30–45 मिनट लगते हैं।","muted small"));
+    card.append(el("h3","🎬 कहानी सीरीज़ (3 भाग)"),el("p","काल्पनिक भक्ति कहानी या देव-असुर कथा, तीन Short (लगभग 1 मिनट)। भाग 1 और 2 रोचक मोड़ पर रुकते हैं। दृश्य गहराई में चलते हैं। लगभग 30–45 मिनट लगते हैं।","muted small"));
     const idea=el("input");idea.placeholder="कहानी का विचार";idea.maxLength=120;
     const il=el("label","💡 कहानी का विचार","field");il.append(idea);
     const ideas=el("div","","row");
@@ -323,6 +323,19 @@ const IndependentStudio = (() => {
       }catch(e){problem(info,e);}finally{make.disabled=false;}
     });
     make.classList.add("primary");
+    // ⚔️ देव-असुर कथाएँ: fixed Puranic events (studio/paurani.py), told cinematically with war drums
+    const kathas=el("div","","row");
+    for(const [key,name] of [["mahishasura","माँ दुर्गा और महिषासुर"],["narasimha","नृसिंह अवतार"],["samudra-manthan","समुद्र मंथन"],["raktabija","माँ काली और रक्तबीज"],["kamsa","श्रीकृष्ण और कंस"]]){
+      const b=button("⚔️ "+name,async()=>{
+        if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+        b.disabled=true;
+        try{await request("/actions/workflows/kahani-series.yml/dispatches",{ref:"main",inputs:{idea:"",katha:key,test:false}});
+          info.textContent="अनुरोध स्वीकार हुआ: "+name+"। लगभग 30–45 मिनट में तीनों भाग तैयार होंगे; फिर ↻ दबाएँ।";
+        }catch(e){problem(info,e);}finally{b.disabled=false;}
+      });
+      kathas.append(b);
+    }
+    const kl=el("div","","field");kl.append(el("p","⚔️ देव-असुर कथाएँ (पुराण पर आधारित, युद्ध के सिनेमाई दृश्य और ढोल-नगाड़े)","small"),kathas);
     const check=async()=>{
       info.textContent="जाँच रहे हैं…";
       try{
@@ -343,7 +356,7 @@ const IndependentStudio = (() => {
         }
       }catch(e){problem(info,e);}
     };
-    card.append(il,ideas,make," ",button("↻ स्थिति",check),info);
+    card.append(il,ideas,make,kl," ",button("↻ स्थिति",check),info);
     return card;
   }
   function render(channel){

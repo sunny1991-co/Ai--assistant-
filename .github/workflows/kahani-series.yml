@@ -2,16 +2,23 @@ name: Kahani series
 # Owner: an imaginary bhakti story in three Shorts (about a minute each) that stop at a turning point, with
 # moving, realistic scenes (studio/kahani.py). Started from the app. Output is a GitHub release (download
 # package), never a YouTube upload.
-run-name: "sanatan · कहानी · ${{ inputs.idea || 'गरीब भक्त और भगवान' }}"
+run-name: "sanatan · कहानी · ${{ inputs.katha || inputs.idea || 'narasimha' }}"
 on:
   push:                      # TEMPORARY: first test run from this branch (removed before merge)
     branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py']
+    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py', 'studio/paurani.py']
   workflow_dispatch:
     inputs:
       idea:
-        description: "कहानी का विचार, जैसे: गरीब भक्त और भगवान"
-        required: true
+        description: "कहानी का विचार, जैसे: गरीब भक्त और भगवान (देव-असुर कथा चुनी हो तो खाली छोड़ें)"
+        required: false
+        default: ""
+      katha:
+        description: "देव-असुर कथा (पुराण पर आधारित; studio/paurani.py)"
+        type: choice
+        required: false
+        default: ""
+        options: ["", mahishasura, narasimha, samudra-manthan, raktabija, kamsa]
       test:
         description: "जाँच के लिए: रिलीज़ नहीं बनेगी, फ़ाइलें केवल Actions artifact में"
         type: boolean
@@ -19,7 +26,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: kahani-${{ inputs.idea || 'branch-test' }}
+  group: kahani-${{ inputs.katha || inputs.idea || 'branch-test' }}
   cancel-in-progress: false
 jobs:
   video:
@@ -56,7 +63,8 @@ jobs:
           fi
       - name: Make the three Shorts
         env:
-          IDEA: ${{ inputs.idea || 'गरीब भक्त और भगवान' }}
+          IDEA: ${{ inputs.idea }}
+          KATHA: ${{ github.event_name == 'push' && 'narasimha' || inputs.katha }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -67,7 +75,8 @@ jobs:
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
         run: |
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
-          python studio/kahani.py "$IDEA" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"
+          if [ -n "$KATHA" ]; then set -- --katha "$KATHA"; else set -- "$IDEA"; fi
+          python studio/kahani.py "$@" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"
       - name: Test output (no release)
         if: inputs.test
         uses: actions/upload-artifact@v4
