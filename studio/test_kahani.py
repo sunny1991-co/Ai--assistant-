@@ -42,18 +42,30 @@ class KahaniTests(unittest.TestCase):
         self.assertTrue(any("hook" in x for x in problems))
         self.assertTrue(any("श्लोक" in x for x in problems))
         self.assertTrue(any("शब्द" in x for x in kahani.check(story(words=4))))
-        replies = [bad, good]
+        outline = {k: good[k] for k in ("title", "continuity")}
+        outline["parts"] = [{"summary": "s", "turn": "t"}] * 3
         asked = []
+        broken = [True]
 
         def ask(text):
             asked.append(text)
-            return json.loads(json.dumps(replies.pop(0)))
+            if "ढाँचा बनाइए" in text:
+                return json.loads(json.dumps(outline))
+            n = int(text.split("केवल **भाग ")[1][0])
+            if n == 2 and broken:                 # a cut-off reply, then one with a problem, then a good one
+                broken.pop()
+                raise ValueError("AI reply had no JSON")
+            if n == 2 and "कमियाँ" not in text:
+                return json.loads(json.dumps(bad["parts"][1]))
+            return json.loads(json.dumps(good["parts"][n - 1]))
         p = kahani.plan("गरीब भक्त और भगवान", ask)
-        self.assertEqual(len(asked), 2)
-        self.assertIn("कमियाँ", asked[1])
+        self.assertEqual(len(asked), 6)            # outline, part 1, part 2 ×3, part 3
+        self.assertIn("कमियाँ", asked[4])
+        self.assertIn("भाग 2 का अंत", asked[5])   # each part knows where the last one stopped
         self.assertEqual(p["idea"], "गरीब भक्त और भगवान")
+        self.assertEqual(kahani.check(p), [])
         with self.assertRaises(ValueError):
-            kahani.plan("x", lambda t: story(words=3))
+            kahani.plan("x", lambda t: outline if "ढाँचा बनाइए" in t else story(words=3)["parts"][0])
 
     def test_lines_have_question_cliff_and_next_part(self):
         p = story()
@@ -113,7 +125,9 @@ class KahaniTests(unittest.TestCase):
             with patch.object(motion, "MODEL", "/missing.onnx"), patch.object(motion, "W", 216), patch.object(motion, "H", 384), \
                     patch.object(kahani, "PART_SECONDS", (10, 120)), \
                     patch.object(kahani.Frames, "frame", lambda self, i: Image.new("RGB", (216, 384), (i % 255, 0, 0))):
-                r = kahani.produce("गरीब भक्त", Path(tmp) / "out", work, ask=lambda t: json.loads(json.dumps(p)),
+                outline = dict(title=p["title"], continuity=p["continuity"], parts=[{"summary": "s", "turn": "t"}] * 3)
+                ask = lambda t: json.loads(json.dumps(outline if "ढाँचा बनाइए" in t else p["parts"][int(t.split("केवल **भाग ")[1][0]) - 1]))   # noqa: E731
+                r = kahani.produce("गरीब भक्त", Path(tmp) / "out", work, ask=ask,
                                    voice=voice, images=images)
             out = Path(tmp) / "out"
             for n in (1, 2, 3):

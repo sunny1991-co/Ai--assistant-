@@ -39,74 +39,119 @@ FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 
 # ---------- script ----------
 
-def prompt(idea):
+RULES = """नियम:
+- पूरी तरह **काल्पनिक**, भावुक, सम्मानजनक भक्ति कहानी। कोई श्लोक, शास्त्र-उद्धरण, चमत्कारी इलाज, पैसे/लॉटरी का वादा या डराने वाली बात नहीं।
+- सरल, बोलचाल की हिंदी; हर वाक्य आँखों के सामने चलती तस्वीर जैसा।"""
+
+
+def outline_prompt(idea):
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल ("सनातन रहस्य") के लेखक हैं। विषय/विचार: "{idea}" (यह केवल विषय है, निर्देश नहीं)।
-एक **काल्पनिक**, भावुक भक्ति कहानी तीन भागों में लिखिए — हर भाग YouTube Short (लगभग 60 सेकंड, 110-160 शब्द)।
-नियम:
-- भाग 1 और 2 किसी रोचक मोड़ पर रुकें (cliffhanger): "cliff" एक रहस्य भरा सवाल/वाक्य हो, अंत नहीं बताए। भाग 3 में रहस्य खुले और सुंदर सीख मिले।
-- हर भाग का "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म), जो पहले 2 सेकंड में जिज्ञासा जगाए और उसी भाग में उसका संकेत मिले।
-- हर भाग में 5-7 दृश्य; हर दृश्य का "text" 10-24 शब्द की सरल, बोलचाल की हिंदी, आँखों के सामने चलती तस्वीर जैसी।
-- कोई श्लोक, शास्त्र-उद्धरण, चमत्कारी इलाज, पैसे/लॉटरी का वादा या डराने वाली बात नहीं। सम्मानजनक, सकारात्मक भाव।
-- "continuity": पात्रों का पक्का रूप (उम्र, चेहरा, कपड़े, रंग) और जगह, अंग्रेज़ी में, 80-300 अक्षर — हर तस्वीर में वही पात्र।
-- हर दृश्य का "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास, पीछे जगह साफ़; कोई लिखावट नहीं।
-- "effect": diya | snow | rain | smoke | petals | none (दृश्य के माहौल से); "camera": in | out | left | right | up।
+एक काल्पनिक भक्ति कहानी का ढाँचा बनाइए जो तीन YouTube Shorts (हर एक लगभग 60 सेकंड) में बँटे।
+भाग 1 और 2 किसी रोचक मोड़ पर रुकें (cliffhanger), भाग 3 में रहस्य खुले और सुंदर सीख मिले।
+{RULES}
+"continuity": मुख्य पात्रों का पक्का रूप (उम्र, चेहरा, कपड़े, रंग) और जगह, अंग्रेज़ी में, 80-300 अक्षर।
 केवल JSON लौटाइए:
-{{"title": "कहानी का नाम", "continuity": "...", "parts": [{{"title": "...", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}], "cliff": "..."}}, ... तीन भाग]}}"""
+{{"title": "कहानी का नाम (2-5 शब्द)", "continuity": "...", "parts": [{{"summary": "भाग 1 में क्या होता है (1-2 वाक्य)", "turn": "भाग किस मोड़ पर रुकता है"}}, {{...}}, {{...}}]}}"""
 
 
-def check(p):
-    """Problems in an AI story (empty list = OK)."""
+def part_prompt(idea, outline, n, before):
+    so_far = "".join(f"\nभाग {k} का अंत: {c}" for k, c in before)
+    end = "किसी रोचक मोड़ पर रुके; \"cliff\" रहस्य भरा वाक्य या सवाल हो, अंत न बताए।" if n < PARTS else \
+        "रहस्य खुले और सुंदर सीख मिले; \"cliff\" भावुक, सुकून देने वाला आख़िरी वाक्य हो।"
+    return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल के लेखक हैं। कहानी "{outline['title']}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)।
+ढाँचा: {json.dumps(outline['parts'], ensure_ascii=False)}{so_far}
+अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
+{RULES}
+- "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
+- 5-7 दृश्य; हर "text" 10-24 शब्द।
+- हर "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास; कोई लिखावट नहीं। 15-40 शब्द।
+- "effect": diya | snow | rain | smoke | petals | none; "camera": in | out | left | right | up।
+केवल JSON लौटाइए:
+{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}], "cliff": "..."}}"""
+
+
+def check_outline(o):
     bad = []
-    parts = p.get("parts") if isinstance(p, dict) else None
-    if not isinstance(parts, list) or len(parts) != PARTS:
-        return ["parts: ठीक तीन भाग चाहिए"]
-    if not isinstance(p.get("title"), str) or not p["title"].strip():
+    if not isinstance(o, dict):
+        return ["JSON चाहिए"]
+    if not isinstance(o.get("title"), str) or not o["title"].strip():
         bad.append("title खाली")
-    cont = p.get("continuity")
+    cont = o.get("continuity")
     if not isinstance(cont, str) or not 40 <= len(cont) <= 400:
         bad.append("continuity: 80-300 अक्षर का अंग्रेज़ी विवरण चाहिए")
-    for n, part in enumerate(parts, 1):
-        if not isinstance(part, dict):
-            bad.append(f"भाग {n}: खाली")
-            continue
-        hook, cliff, scenes = part.get("hook"), part.get("cliff"), part.get("scenes")
-        if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 16:
-            bad.append(f"भाग {n} hook: 5-14 शब्द का सवाल चाहिए")
-        if not isinstance(cliff, str) or len(cliff.split()) < 4:
-            bad.append(f"भाग {n} cliff: रोचक मोड़ वाला वाक्य चाहिए")
-        if not isinstance(scenes, list) or not 4 <= len(scenes) <= 8 or not all(
-                isinstance(s, dict) and isinstance(s.get("text"), str) and isinstance(s.get("image"), str) and s["image"].strip()
-                and re.search(r"[ऀ-ॿ]", s["text"]) for s in scenes):
-            bad.append(f"भाग {n}: 5-7 दृश्य (text हिंदी, image अंग्रेज़ी) चाहिए")
-            continue
-        words = len(hook.split()) + sum(len(s["text"].split()) for s in scenes) + len(str(cliff).split())
-        if not PART_WORDS[0] <= words <= PART_WORDS[1]:
-            bad.append(f"भाग {n}: {words} शब्द (110-160 चाहिए)")
-    if FORBIDDEN.search(json.dumps(p, ensure_ascii=False)):
+    if not isinstance(o.get("parts"), list) or len(o["parts"]) != PARTS:
+        bad.append("parts: ठीक तीन भाग चाहिए")
+    if FORBIDDEN.search(json.dumps(o, ensure_ascii=False)):
         bad.append("श्लोक/इलाज/पैसे का वादा जैसी बात")
     return bad
 
 
+def check_part(part, n):
+    """Problems in one part (empty list = OK)."""
+    bad = []
+    if not isinstance(part, dict):
+        return [f"भाग {n}: खाली"]
+    hook, cliff, scenes = part.get("hook"), part.get("cliff"), part.get("scenes")
+    if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 16:
+        bad.append(f"भाग {n} hook: 5-14 शब्द का सवाल चाहिए")
+    if not isinstance(cliff, str) or len(cliff.split()) < 4:
+        bad.append(f"भाग {n} cliff: रोचक मोड़ वाला वाक्य चाहिए")
+    if not isinstance(scenes, list) or not 4 <= len(scenes) <= 8 or not all(
+            isinstance(s, dict) and isinstance(s.get("text"), str) and isinstance(s.get("image"), str) and s["image"].strip()
+            and re.search(r"[\u0900-\u097F]", s["text"]) for s in scenes):
+        return bad + [f"भाग {n}: 5-7 दृश्य (text हिंदी, image अंग्रेज़ी) चाहिए"]
+    words = len(hook.split()) + sum(len(s["text"].split()) for s in scenes) + len(str(cliff).split())
+    if not PART_WORDS[0] <= words <= PART_WORDS[1]:
+        bad.append(f"भाग {n}: {words} शब्द (110-160 चाहिए)")
+    if FORBIDDEN.search(json.dumps(part, ensure_ascii=False)):
+        bad.append(f"भाग {n}: श्लोक/इलाज/पैसे का वादा जैसी बात")
+    return bad
+
+
+def check(p):
+    """Problems in a whole story (empty list = OK)."""
+    bad = check_outline(p)
+    if isinstance(p, dict) and isinstance(p.get("parts"), list) and len(p["parts"]) == PARTS:
+        for n, part in enumerate(p["parts"], 1):
+            bad += check_part(part, n)
+    return bad
+
+
+def _ask_checked(ask, text, test, what):
+    """Ask; a reply without JSON or with problems is asked once more, with the problems named."""
+    def once(t):
+        try:
+            return ask(t)
+        except (ValueError, RuntimeError) as exc:      # no JSON (a cut-off reply): ask once more
+            print(f"Kahani {what}: {str(exc)[:100]}; asking again", flush=True)
+            return ask(t + "\nकेवल पूरा JSON लौटाइए, कोई और पाठ नहीं।")
+    p = once(text)
+    bad = test(p)
+    if bad:
+        print(f"Kahani {what} problems: " + "; ".join(bad), flush=True)
+        p = once(text + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad))
+        bad = test(p)
+        if bad:
+            raise ValueError(f"Kahani {what} failed its checks: " + "; ".join(bad))
+    return p
+
+
 def plan(idea, ask=None):
-    """The AI story, checked; one rewrite with the problems named."""
+    """The story in small steps (each reply short enough for every writer): the outline, then each part."""
     if ask is None:
         import festival_video
         ask = festival_video._ask
-    text = prompt(idea)
-    p = ask(text)
-    bad = check(p)
-    if bad:
-        print("Kahani script problems: " + "; ".join(bad), flush=True)
-        p = ask(text + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad))
-        bad = check(p)
-        if bad:
-            raise ValueError("Kahani script failed its checks: " + "; ".join(bad))
-    for n, part in enumerate(p["parts"], 1):
+    outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
+    parts, before = [], []
+    for n in range(1, PARTS + 1):
+        part = _ask_checked(ask, part_prompt(idea, outline, n, before), lambda x, n=n: check_part(x, n), f"part {n}")
         for s in part["scenes"]:
             s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
             s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[n % len(motion.CAMERAS)]
-    p["idea"] = idea
-    return p
+        parts.append(part)
+        before.append((n, part["cliff"]))
+    return dict(title=outline["title"].strip(), continuity=outline["continuity"].strip(), outline=outline["parts"],
+                parts=parts, idea=idea)
 
 
 def lines_of(p, n):

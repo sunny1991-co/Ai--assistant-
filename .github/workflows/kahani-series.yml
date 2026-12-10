@@ -6,7 +6,7 @@ run-name: "sanatan · कहानी · ${{ inputs.idea || 'गरीब भक
 on:
   push:                      # TEMPORARY: first test run from this branch (removed before merge)
     branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-series.yml']
+    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py']
   workflow_dispatch:
     inputs:
       idea:
