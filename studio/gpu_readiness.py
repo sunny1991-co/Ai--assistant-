@@ -1,7 +1,6 @@
 """Read-only GPU provider readiness report; never launches a compute job."""
 import os
 import subprocess
-import urllib.request
 from pathlib import Path
 
 def present(*names):
@@ -15,12 +14,24 @@ def command_status(args):
         return "CLI unavailable or timed out"
 
 def hf_status():
-    req = urllib.request.Request("https://huggingface.co/api/whoami-v2", headers={"Authorization": "Bearer " + os.environ["HF_TOKEN"]})
+    # Authentication and quota queries only; never submit a Space job.
     try:
-        with urllib.request.urlopen(req, timeout=20) as response:
-            return "Read-only authentication OK" if response.status == 200 else "Authentication unconfirmed"
+        from huggingface_hub import HfApi
+        from hf_zerogpu_benchmark import ensure_free_user, ensure_quota
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        info = api.whoami()
+        try:
+            ensure_free_user(info)
+        except RuntimeError:
+            return "Authentication OK; free account not verified"
+        quota = api.get_zero_gpu_quota()
+        try:
+            ensure_quota(quota)
+        except RuntimeError:
+            return "Authentication OK; insufficient verified free quota"
+        return "Authentication OK; free quota guard passed (no render)"
     except Exception:
-        return "Authentication unconfirmed"
+        return "Authentication or quota unconfirmed"
 
 def report(probe=False):
     modal = present("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET")
@@ -34,7 +45,7 @@ def report(probe=False):
         ("Google Colab", "Manual setup", "Not probed", "Interactive notebook only"),
         ("Paperspace", "Manual setup", "Not probed", "Notebook; availability applies"),
     ]
-    return "\n".join(["## GPU readiness (no GPU started)", "", "| Provider | Configuration | Connection | Mode |", "|---|---|---|---|"] + ["| " + " | ".join(row) + " |" for row in rows] + ["", "GPU render performance: NOT MEASURED. No video generated. No provider quota or paid compute verified."])
+    return "\n".join(["## GPU readiness (no GPU started)", "", "| Provider | Configuration | Connection | Mode |", "|---|---|---|---|"] + ["| " + " | ".join(row) + " |" for row in rows] + ["", "GPU render performance: NOT MEASURED. No video generated. No paid compute started. HF quota guard may be checked above; no live render measured."])
 
 if __name__ == "__main__":
     import argparse
