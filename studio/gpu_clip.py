@@ -26,10 +26,14 @@ try:
     from diffusers import AutoencoderKLWan, WanImageToVideoPipeline
     from diffusers.utils import export_to_video
     report["gpu"] = torch.cuda.get_device_name(0)
-    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    # a T4 (compute 7.5) only emulates bfloat16: half precision is its native speed
+    dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float16
     report["dtype"] = str(dtype)
     vae = AutoencoderKLWan.from_pretrained(MODEL, subfolder="vae", torch_dtype=torch.float32)
     pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, torch_dtype=dtype)
+    # 16 GB T4: keep the 5B transformer's weights in 8-bit on the GPU (computed in half precision), decode in tiles
+    pipe.transformer.enable_layerwise_casting(storage_dtype=torch.float8_e4m3fn, compute_dtype=dtype)
+    pipe.vae.enable_tiling()
     pipe.enable_model_cpu_offload()
     report["load_seconds"] = round(time.time() - t0)
     image = Image.open(io.BytesIO(base64.b64decode(IMAGE))).convert("RGB")
