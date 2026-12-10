@@ -598,7 +598,7 @@ def produce_daily(p, work, out, channel, topic):
                             art="owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         if lucky:
             thumb = out / "thumbnail-lucky.jpg"
-            rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=" · ".join(part["signs"]),
+            rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=", ".join(part["signs"]),
                                     head=tuple(part["headline"]))
         else:
             thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")

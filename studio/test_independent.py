@@ -125,6 +125,8 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(s["text"], next(x for x in one if x.get("sign") == s["sign"])["text"])
         self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
         self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
+        for text in [", ".join(best), *lucky[0]["head"], lucky[0]["title"], *lucky[-1]["rows"], lucky[-1]["title"]]:
+            self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
         self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
