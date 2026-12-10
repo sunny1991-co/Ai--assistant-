@@ -31,12 +31,18 @@ try:
     # a T4 (compute 7.5) only emulates bfloat16: half precision is its native speed
     dtype = torch.bfloat16 if torch.cuda.get_device_capability(0)[0] >= 8 else torch.float16
     report["dtype"] = str(dtype)
+    report["settings"] = {"width": WIDTH, "height": HEIGHT, "frames": FRAMES, "steps": STEPS}
     vae = AutoencoderKLWan.from_pretrained(MODEL, subfolder="vae", torch_dtype=torch.float32)
     pipe = WanImageToVideoPipeline.from_pretrained(MODEL, vae=vae, torch_dtype=dtype)
-    # 16 GB T4: keep the 5B transformer's weights in 8-bit on the GPU (computed in half precision), decode in tiles
-    pipe.transformer.enable_layerwise_casting(storage_dtype=torch.float8_e4m3fn, compute_dtype=dtype)
+    # A full model component on T4 exhausted VRAM. Move individual submodules instead.
+    # Keep existing FP16/BF16 precision and avoid combining layerwise casting hooks with CPU offload.
     pipe.vae.enable_tiling()
-    pipe.enable_model_cpu_offload()
+    if torch.cuda.get_device_properties(0).total_memory < 20 * 1024**3:
+        pipe.enable_sequential_cpu_offload()
+        report["offload"] = "sequential_cpu"
+    else:
+        pipe.enable_model_cpu_offload()
+        report["offload"] = "model_cpu"
     report["load_seconds"] = round(time.time() - t0)
     for name, b64, prompt in JOBS:
         t1 = time.time()
@@ -145,7 +151,7 @@ def run(jobs, slug, out, deadline, **size):
 
 def main(image, prompt, out):
     rep = run([("clip", Path(image).read_bytes(), prompt)], f"sanatan-clip-{os.environ.get('GITHUB_RUN_ID', '0')}",
-              out, time.monotonic() + 3900)
+              out, time.monotonic() + 3900, width=320, height=576, frames=25, steps=16)
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
