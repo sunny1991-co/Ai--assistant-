@@ -17,7 +17,8 @@ MODEL = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 NEGATIVE = ("blurry, distorted face, extra fingers, deformed hands, text, watermark, flicker, static frame, "
             "cartoon, low quality")
 KERNEL = r'''
-import base64, json, pathlib, subprocess, sys, time, traceback
+import base64, gc, json, os, pathlib, subprocess, sys, time, traceback
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")   # less fragmentation on a 16 GB T4
 out = pathlib.Path("/kaggle/working"); report = {"model": MODEL, "clips": {}}
 t0 = time.time()
 try:
@@ -40,14 +41,25 @@ try:
     report["load_seconds"] = round(time.time() - t0)
     for name, b64, prompt in JOBS:
         t1 = time.time()
-        try:
-            image = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
-            frames = pipe(image=image, prompt=prompt, negative_prompt=NEGATIVE, height=HEIGHT, width=WIDTH,
-                          num_frames=FRAMES, num_inference_steps=STEPS, guidance_scale=5.0).frames[0]
-            export_to_video(frames, str(out / (name + ".mp4")), fps=24)
-            report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
-        except Exception as exc:
-            report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:400]}
+        image = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+        tries = []
+        # out of memory: once more with fewer frames and a smaller picture (the clip only needs ~1.5 s)
+        for w, h, n in ((WIDTH, HEIGHT, FRAMES), (WIDTH * 3 // 4 // 32 * 32, HEIGHT * 3 // 4 // 32 * 32, 33)):
+            gc.collect(); torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
+            try:
+                frames = pipe(image=image.resize((w, h)), prompt=prompt, negative_prompt=NEGATIVE, height=h, width=w,
+                              num_frames=n, num_inference_steps=STEPS, guidance_scale=5.0).frames[0]
+                export_to_video(frames, str(out / (name + ".mp4")), fps=24)
+                report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1), "size": [w, h, n],
+                                         "peak_gb": round(torch.cuda.max_memory_allocated() / 2**30, 1), "tries": tries}
+                break
+            except Exception as exc:
+                tb = traceback.format_exc()
+                tries.append({"size": [w, h, n], "error": (type(exc).__name__ + ": " + str(exc))[:300],
+                              "where": " | ".join(l.strip() for l in tb.splitlines() if l.strip().startswith("File"))[-700:]})
+                report["clips"][name] = {"ok": False, "tries": tries}
+                if "out of memory" not in str(exc).lower():
+                    break
         (out / "report.json").write_text(json.dumps(report, indent=1))
     report["ok"] = any(c.get("ok") for c in report["clips"].values())
 except Exception as exc:
