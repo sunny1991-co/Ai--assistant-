@@ -6,6 +6,14 @@ on:
         description: Confirm personal free account without paid credits and one public sample render
         type: boolean
         default: false
+      scene:
+        description: Public scene to animate (one 3-second clip only)
+        type: choice
+        default: rashifal
+        options:
+          - rashifal
+          - ram-katha
+          - makeover
   pull_request:
     paths:
       - studio/hf_zerogpu_benchmark.py
@@ -27,7 +35,7 @@ jobs:
       - name: Test free account guard (no network)
         run: |
           PYTHONPATH=studio python - <<'PY'
-          from hf_zerogpu_benchmark import ensure_free_user, ensure_schema, ensure_quota, ENDPOINT
+          from hf_zerogpu_benchmark import ensure_free_user, ensure_schema, ensure_quota, scene_spec, ENDPOINT
           from types import SimpleNamespace
           ensure_free_user({"type":"user","isPro":False,"canPay":False})
           for info in ({}, {"type":"user","isPro":True}, {"type":"org","isPro":False}, {"type":"user","isPro":False,"canPay":True}, {"type":"user","isPro":False}):
@@ -56,6 +64,16 @@ jobs:
                   pass
               else:
                   raise AssertionError("Unexpected API schema accepted")
+          for scene in ('rashifal', 'ram-katha', 'makeover'):
+              image, prompt = scene_spec(scene)
+              assert image.is_file() and prompt
+          for invalid in ('../private', 'unknown'):
+              try:
+                  scene_spec(invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('Unexpected scene accepted')
           PY
       - name: Install benchmark dependencies
         if: github.event_name == 'workflow_dispatch' && inputs.free_account
@@ -68,7 +86,8 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_FREE_TEST_CONFIRMED: 'true'
-        run: python studio/hf_zerogpu_benchmark.py "$RUNNER_TEMP/hf-benchmark"
+          HF_SCENE: ${{ inputs.scene }}
+        run: python studio/hf_zerogpu_benchmark.py "$RUNNER_TEMP/hf-benchmark" --scene "$HF_SCENE"
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.free_account
         with:
