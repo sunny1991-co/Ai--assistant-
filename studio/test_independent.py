@@ -113,7 +113,18 @@ class StudioTests(unittest.TestCase):
         # owner: "ek m he karni hai, time 2.5 min" — one Short with all twelve signs and the birthday special
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
-        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4"])
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
+        # owner: a short "आज की 3 भाग्यशाली राशियाँ" Short beside the full one — only signs both rules call शुभ
+        lucky = edition["lucky"]
+        best = [x["file"] and x["signs"] for x in edition["parts"] if x.get("lucky")][0]
+        self.assertTrue(1 <= len(best) <= 3)
+        self.assertEqual(best, rashifal.lucky_signs(rashifal.writer_prompt("2026-12-06")[0]))
+        self.assertEqual([s["kind"] for s in lucky], ["hook"] + ["sign"] * len(best) + ["end"])
+        self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
+        for s in lucky[1:-1]:
+            self.assertEqual(s["text"], next(x for x in one if x.get("sign") == s["sign"])["text"])
+        self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
+        self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
         self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
@@ -669,6 +680,28 @@ class StudioTests(unittest.TestCase):
             independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
             with self.assertRaises(ValueError):
                 independent.quality.verify_narration(d/"silent.wav")
+
+    def test_lucky_signs_are_only_shubh_never_padded(self):
+        import rashifal
+        from datetime import date, timedelta
+        for k in range(40):
+            p = rashifal.writer_prompt((date(2026, 12, 1) + timedelta(k)).isoformat())[0]
+            best = rashifal.lucky_signs(p)
+            shubh = [s for s in rashifal.SIGNS if rashifal.balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+            self.assertLessEqual(len(best), 3)
+            self.assertEqual(len(best), min(3, len(shubh)))
+            self.assertTrue(set(best) <= set(shubh))
+        # a day with no शुभ sign: no lucky Short at all
+        out = dict(parts=[])
+        with patch.object(rashifal, "lucky_signs", return_value=[]):
+            rashifal.lucky_part(out, {}, {}, "", "")
+        self.assertEqual(out["parts"], [])
+        # the lucky Short stays under a minute
+        lines = [dict(kind=k) for k in ["hook", "sign", "sign", "sign", "end"]]
+        slots = rashifal.fit_slots(lines, [6.0, 14.0, 14.0, 14.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
+        self.assertLessEqual(sum(slots), rashifal.LUCKY_MAX + 1e-6)
+        with self.assertRaises(ValueError):
+            rashifal.fit_slots([dict(l) for l in lines], [6.0, 19.0, 19.0, 19.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
 
     def test_rashifal_pandit_voice_first_madhur_when_out_or_too_slow(self):
         import bhakti_voice

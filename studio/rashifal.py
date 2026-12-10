@@ -55,6 +55,8 @@ FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिले�
 # stays at most 179 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
 VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
+LUCKY_MAX = 58.0        # the lucky-signs Short stays under a minute (owner: short Shorts are watched to the end)
+LUCKY_ORDER = (11, 10, 1, 3, 6, 7)   # moon house from the sign: gain, work, self first
 MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
 BREATH = 0.3
 SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
@@ -461,10 +463,11 @@ def _against(day, previous):
             out.setdefault(sign, []).append(_reading(v))
     return out
 
-def fit_slots(lines, seconds, fps=30):
+def fit_slots(lines, seconds, fps=30, max_seconds=None):
     """Each part gets the time its voice needs plus a breath (never under its floor), in whole frames. If the whole
     would pass MAX_SECONDS, only the signs are shortened in proportion (the voice speeds up at most 8 %).
     Changes line["slot"] in place and returns the slots."""
+    MAX_SECONDS = max_seconds or globals()["MAX_SECONDS"]
     need = [max(FLOOR[l["kind"]], s + BREATH) for l, s in zip(lines, seconds)]
     signs = [i for i, l in enumerate(lines) if l["kind"] == "sign"]
     if sum(need) > MAX_SECONDS:            # too long: only the signs give time, in proportion
@@ -597,9 +600,44 @@ def _plan(p, d, theme, prompt, ranges, previous):
         out[key] = scenes
         out["parts"].append(dict(file=f"{key}.mp4", key=key, title=title[:95], short_title=title[:95], signs=list(part_signs),
                                  description=desc))
+    lucky_part(out, p, signs, head, basis)
     first = out["parts"][0]
     out.update(title=first["title"], short_title=first["title"], description=first["description"])
     return out
+
+def lucky_signs(p):
+    """The signs where both traditional rules are good today ("शुभ", the same rule as the close), best moon house
+    first, at most three. Never padded: on a day with fewer, the Short says the true number."""
+    best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+    best.sort(key=lambda s: LUCKY_ORDER.index(p["houses"][s]["moon_house"]))
+    return best[:3]
+
+def lucky_part(out, p, signs, head, basis):
+    """Owner: a short daily Short, "आज की 3 भाग्यशाली राशियाँ", that sends viewers to the full video.
+    No Short on a day without a "शुभ" sign."""
+    best = lucky_signs(p)
+    if not best:
+        return
+    n = len(best)
+    what = f"आज की {NUMBER[n - 1]} भाग्यशाली राशियाँ" if n > 1 else "आज की भाग्यशाली राशि"
+    shown = f"आज की {n} भाग्यशाली राशियाँ" if n > 1 else "आज की भाग्यशाली राशि"
+    question = "क्या आपकी राशि इनमें है?" if n > 1 else "क्या यह आपकी राशि है?"
+    line1 = headline(p, previous=False)[0]
+    scenes = [dict(kind="hook", title=shown, sub=f"{p['nakshatra']} नक्षत्र", head=[line1, f"{shown} — {question}"], bhav="उत्साह", slot=FLOOR["hook"],
+                   text=f"दोस्तों, {what} कौन-सी? चंद्रमा आज {p['moon_sign']} में है। {question}")]
+    scenes += [dict(signs[s]) for s in best]
+    scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
+                       rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
+                       text="बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। चैनल सब्सक्राइब करना मत भूलना!"))
+    for i, x in enumerate(scenes):
+        x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]))
+    title = f"{shown} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र"
+    desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']}: {s['sky']}। ख़ास: {s['khas']}। उपाय: {s['upay']}।"
+                                       for s in scenes if s["kind"] == "sign")
+            + "\n\nबाकी राशियों का पूरा हाल: आज की पूरी वीडियो देखें।\n\n" + basis)
+    out["lucky"] = scenes
+    out["parts"].append(dict(file="lucky.mp4", key="lucky", lucky=True, title=title[:95], short_title=title[:95], signs=best,
+                             description=desc, headline=[line1, f"{shown} — {question}"]))
 
 # ---------- cards (1080×1920, pravachan style) ----------
 def _font(n):
@@ -978,7 +1016,8 @@ def draw_cards(work, p, key):
     dest.mkdir(exist_ok=True)
     info = p["panchang"]
     for i, scene in enumerate(p[key]):
-        draw_card(scene, dest / (scene["image"][1:] + ".jpg"), info["label"], info["vaar"], seed=i + (0 if key == "short" else 50))
+        draw_card(scene, dest / (scene["image"][1:] + ".jpg"), info["label"], info["vaar"],
+                  seed=i + {"short": 0, "lucky": 80}.get(key, 50))
 
 COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
 

@@ -460,7 +460,7 @@ def fit_slot(audio, seconds, slot, work, i):
     run("-i", audio, "-af", f"atempo={tempo:.5f}", "-c:a", "pcm_s16le", dst)
     return str(dst), tempo
 
-def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday=True):
+def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday=True, max_seconds=None):
     """The owner's final checklist, measured on the finished MP4; any miss stops the run."""
     meta = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)]))
     video = next(s for s in meta["streams"] if s["codec_type"] == "video")
@@ -478,7 +478,7 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
         "सही राशियाँ क्रम से": signs == expected,
         "सभी भविष्यफल अलग": len({l["text"] for l in lines if l["kind"] == "sign"}) == len(expected),
         "तारीख और दिन": p["panchang"]["vaar"] == panchang.compute(p["panchang"]["date"])["vaar"],
-        "अधिकतम 179 सेकंड": duration <= rashifal.MAX_SECONDS + 0.1,
+        f"अधिकतम {round(max_seconds or rashifal.MAX_SECONDS)} सेकंड": duration <= (max_seconds or rashifal.MAX_SECONDS) + 0.1,
         "हर हिस्सा अपनी आवाज़ जितना": abs(duration - sum(l["slot"] for l in lines)) <= 0.1,
         "30 FPS": abs(fps - 30) < 0.01,
         "1080×1920": (video["width"], video["height"]) == (1080, 1920),
@@ -497,11 +497,15 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
     return dict(checks=checks, writer=p.get("writer"), duration_seconds=round(duration, 3), fps=fps, lufs=lufs, true_peak=peak,
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
+def part_max(p, key):
+    """Seconds a Rashifal Short may last: the lucky-signs Short under a minute, the full one 179 s."""
+    return rashifal.LUCKY_MAX if key == "lucky" else rashifal.MAX_SECONDS
+
 def rashifal_voices(work, p, keys, every):
     """Owner: "Pandit ji wali" — the pandit voice (Gemini Algenib) first. If it is out, or too slow for the two
     179 s Shorts, the whole video uses Microsoft Madhur at the Rashifal pace instead (one voice per video).
     Returns (voices, profile used)."""
-    common = dict(budget=rashifal.MAX_SECONDS * 1.05 * len(keys) - rashifal.BREATH * len(every),   # Microsoft rests shrink to fit
+    common = dict(budget=sum(part_max(p, k) for k in keys) * 1.05 - rashifal.BREATH * len(every),   # Microsoft rests shrink to fit
                   slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
     voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
     if not bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
@@ -510,7 +514,7 @@ def rashifal_voices(work, p, keys, every):
     for key in keys:
         n = len(p[key])
         try:
-            rashifal.fit_slots([dict(l) for l in p[key]], [sec for _, sec in voices[k:k + n]])
+            rashifal.fit_slots([dict(l) for l in p[key]], [sec for _, sec in voices[k:k + n]], max_seconds=part_max(p, key))
         except ValueError as exc:
             print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
             return bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common), "rashifal"
@@ -534,6 +538,7 @@ def produce_daily(p, work, out, channel, topic):
         by_key[key] = voices[k:k + len(p[key])]
         k += len(p[key])
     reports, moves, texts = {}, [], []
+    mains = [x for x in p["parts"] if not x.get("lucky")]
     for n, part in enumerate(p["parts"], 1):
         key = part["key"]
         lines, vs = p[key], by_key[key]
@@ -547,7 +552,8 @@ def produce_daily(p, work, out, channel, topic):
                 if bhakti_voice.LAST_PROVIDER != provider:
                     raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")
         print(f"{key} voice seconds: " + ", ".join(f"{l.get('sign') or l['kind']} {sec:.1f}" for l, (_, sec) in zip(lines, vs)), flush=True)
-        rashifal.fit_slots(lines, [sec for _, sec in vs])   # every part as long as its voice; at most 179 s
+        lucky = part.get("lucky", False)
+        rashifal.fit_slots(lines, [sec for _, sec in vs], max_seconds=part_max(p, key))   # every part as long as its voice
         images = [media.image_file(str(work), line["image"]) for line in lines]
         clips, report, part_moves, t0, chimes = [], [], [], 0.0, []
         for i, ((audio, seconds), line) in enumerate(zip(vs, lines)):
@@ -563,7 +569,9 @@ def produce_daily(p, work, out, channel, topic):
                 c1, c2 = rashifal.COLORS[line["sign"]]
                 index = rashifal.SIGNS.index(line["sign"])
                 move = rashifal_3d.MOVE_ORDER[index]                               # twelve different moves over both Shorts
-                moves.append(move); part_moves.append(move)
+                part_moves.append(move)
+                if not lucky:
+                    moves.append(move)
                 report[-1]["camera"] = move
                 rashifal_3d.sign_segment(rashifal_art.asset(line["sign"]), c1, c2, line["graha"], overlay, audio, line["slot"], clip,
                                          index=index, t0=t0, move=move)
@@ -585,13 +593,18 @@ def produce_daily(p, work, out, channel, topic):
         quality.verify_narration(raw)
         quality.finish_rashifal_audio(raw, out / part["file"], chimes_at=tuple(chimes))   # soft music bed, bells, ॐ at the close
         checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
-                                 birthday=n == len(p["parts"]))
+                                 birthday=not lucky and part is mains[-1], max_seconds=part_max(p, key))
         reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
                             art="owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
-        thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
-        rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
-                                badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(p["parts"]) > 1 else "सभी 12 राशियाँ",
-                                head=p.get("headline"))
+        if lucky:
+            thumb = out / "thumbnail-lucky.jpg"
+            rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=" · ".join(part["signs"]),
+                                    head=tuple(part["headline"]))
+        else:
+            thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
+            rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
+                                    badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(mains) > 1 else "सभी 12 राशियाँ",
+                                    head=p.get("headline"))
         texts.append(f"===== {part['file']} ({thumb.name}) =====\n" +
                      youtube_text(channel, dict(p, title=part["title"], short_title=part["short_title"], description=part["description"]),
                                   ["short"], True, False, topic))
