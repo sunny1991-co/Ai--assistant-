@@ -1,0 +1,58 @@
+name: HF ZeroGPU one-clip benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      free_account:
+        description: Confirm personal free account without paid credits and one public sample render
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - studio/hf_zerogpu_benchmark.py
+      - .github/workflows/hf-zerogpu-benchmark.yml
+permissions:
+  contents: read
+concurrency:
+  group: hf-one-clip-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test free account guard (no network)
+        run: |
+          PYTHONPATH=studio python - <<'PY'
+          from hf_zerogpu_benchmark import ensure_free_user
+          ensure_free_user({"type":"user","isPro":False})
+          for info in ({}, {"type":"user","isPro":True}, {"type":"org","isPro":False}):
+              try:
+                  ensure_free_user(info)
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError("Unsafe account accepted")
+          PY
+      - name: Install benchmark dependencies
+        if: github.event_name == 'workflow_dispatch' && inputs.free_account
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install gradio_client huggingface_hub
+      - name: Render exactly one public sample clip
+        if: github.event_name == 'workflow_dispatch' && inputs.free_account
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_FREE_TEST_CONFIRMED: 'true'
+        run: python studio/hf_zerogpu_benchmark.py "$RUNNER_TEMP/hf-benchmark"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.free_account
+        with:
+          name: hf-real-gpu-benchmark
+          path: ${{ runner.temp }}/hf-benchmark/
+          if-no-files-found: error
+          retention-days: 3
