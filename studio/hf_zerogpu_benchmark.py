@@ -9,6 +9,20 @@ from kaggle_mp4_import import inspect_video
 
 SPACE = "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
 ENDPOINT = "/generate_video"
+SCENES = {
+    "rashifal": ("assets/rashifal-cover.jpg", "Natural cinematic slow camera movement, stable geometry, realistic lighting, no text or distortion"),
+    "ram-katha": ("preview_art/ram-opening-0.jpg", "Cinematic devotional Indian epic, subtle natural movement of the visible subjects and environment, gentle camera push, preserve faces, clothes, composition and identity, no new people or text"),
+    "makeover": ("preview_art/makeover-0.jpg", "Slow smooth wide camera movement through the existing room, preserve all furniture, room geometry and perspective, realistic light, no object substitution or text"),
+}
+
+def scene_spec(scene):
+    if scene not in SCENES:
+        raise ValueError("Unknown public scene")
+    path, prompt = SCENES[scene]
+    image = Path(__file__).parent / path
+    if not image.is_file():
+        raise ValueError("Missing public scene image")
+    return image, prompt
 
 def ensure_free_user(info):
     if info.get("type") != "user" or info.get("isPro") is not False or info.get("canPay") is not False:
@@ -28,7 +42,10 @@ def ensure_schema(schema):
     if actual != expected:
         raise RuntimeError("Video API parameter order changed; no GPU request")
 
-def run_benchmark(image, output, token):
+def run_benchmark(image, output, token, scene="rashifal"):
+    expected_image, prompt = scene_spec(scene)
+    if image.resolve() != expected_image.resolve():
+        raise ValueError("Image must match public scene preset")
     from huggingface_hub import HfApi
     from gradio_client import Client, handle_file
     api = HfApi(token=token)
@@ -45,7 +62,7 @@ def run_benchmark(image, output, token):
     output.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     job = client.submit(handle_file(str(image)),
-                        "Natural cinematic slow camera movement, stable geometry, realistic lighting, no text or distortion",
+                        prompt,
                         4, "flicker, blur, distorted geometry, text", 3.0, 1.0, 1.0, 42, False,
                         api_name=ENDPOINT)
     try:
@@ -61,7 +78,7 @@ def run_benchmark(image, output, token):
         raise RuntimeError("No local video returned")
     dest = output / "sample.mp4"
     shutil.copyfile(video, dest)
-    report = {"provider": "HF ZeroGPU", "space": SPACE, "requested_seconds": 3,
+    report = {"provider": "HF ZeroGPU", "space": SPACE, "requested_seconds": 3, "scene": scene,
               "free_gpu_seconds_before": quota.remaining,
               "wall_seconds_including_queue": round(elapsed, 2),
               "visual_quality_reviewed": False, **inspect_video(dest)}
@@ -71,11 +88,13 @@ def run_benchmark(image, output, token):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("output", type=Path)
+    p.add_argument("--scene", choices=tuple(SCENES), default="rashifal")
     args = p.parse_args()
     if os.getenv("HF_FREE_TEST_CONFIRMED") != "true" or not os.getenv("HF_TOKEN"):
         raise SystemExit("Free-account confirmation and HF_TOKEN required; no GPU request")
     try:
-        run_benchmark(Path(__file__).parent / "assets/rashifal-cover.jpg", args.output, os.environ["HF_TOKEN"])
+        image, _ = scene_spec(args.scene)
+        run_benchmark(image, args.output, os.environ["HF_TOKEN"], args.scene)
     except RuntimeError as exc:
         # Only our fixed guard messages may be reported, not provider responses.
         allowed = ("Free personal account not verified; no GPU request",
