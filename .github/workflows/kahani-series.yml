@@ -2,8 +2,11 @@ name: Kahani series
 # Owner: an imaginary bhakti story in three Shorts (about a minute each) that stop at a turning point, with
 # moving, realistic scenes (studio/kahani.py). Started from the app. Output is a GitHub release (download
 # package), never a YouTube upload.
-run-name: "sanatan · कहानी · ${{ inputs.idea }}"
+run-name: "sanatan · कहानी · ${{ inputs.idea || 'गरीब भक्त और भगवान' }}"
 on:
+  push:                      # TEMPORARY: first test run from this branch (removed before merge)
+    branches: [claude/kahani-series]
+    paths: ['.github/workflows/kahani-series.yml']
   workflow_dispatch:
     inputs:
       idea:
@@ -16,7 +19,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: kahani-${{ inputs.idea }}
+  group: kahani-${{ inputs.idea || 'branch-test' }}
   cancel-in-progress: false
 jobs:
   video:
@@ -53,7 +56,7 @@ jobs:
           fi
       - name: Make the three Shorts
         env:
-          IDEA: ${{ inputs.idea }}
+          IDEA: ${{ inputs.idea || 'गरीब भक्त और भगवान' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
