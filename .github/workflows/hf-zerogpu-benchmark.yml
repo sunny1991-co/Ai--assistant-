@@ -27,7 +27,8 @@ jobs:
       - name: Test free account guard (no network)
         run: |
           PYTHONPATH=studio python - <<'PY'
-          from hf_zerogpu_benchmark import ensure_free_user, ensure_schema, ENDPOINT
+          from hf_zerogpu_benchmark import ensure_free_user, ensure_schema, ensure_quota, ENDPOINT
+          from types import SimpleNamespace
           ensure_free_user({"type":"user","isPro":False,"canPay":False})
           for info in ({}, {"type":"user","isPro":True}, {"type":"org","isPro":False}, {"type":"user","isPro":False,"canPay":True}, {"type":"user","isPro":False}):
               try:
@@ -36,6 +37,14 @@ jobs:
                   pass
               else:
                   raise AssertionError("Unsafe account accepted")
+          ensure_quota(SimpleNamespace(base=300, remaining=90, overquota_used=0))
+          for base, remaining, over in [(300,89,0),(0,100,0),(300,100,1)]:
+              try:
+                  ensure_quota(SimpleNamespace(base=base, remaining=remaining, overquota_used=over))
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError("Quota guard failed")
           names = ["input_image","prompt","steps","negative_prompt","duration_seconds","guidance_scale","guidance_scale_2","seed","randomize_seed"]
           def schema(names):
               return {"named_endpoints": {ENDPOINT: {"parameters": [{"parameter_name": n} for n in names]}}}
