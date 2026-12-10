@@ -71,6 +71,8 @@ def part_prompt(idea, outline, n, before, katha=None):
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
 - हर "image": अंग्रेज़ी में उसी पल का भव्य सिनेमाई दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), मुख्य पात्र सामने; देवता तेजस्वी और गरिमामय, असुर भयानक योद्धा; कोई खून नहीं, कोई लिखावट नहीं। 15-40 शब्द।
+- "image" में दृश्य में दिखने वाले हर पात्र का अंग्रेज़ी नाम ठीक इसी रूप में लिखें: {", ".join(spec["cast"])}; जो पात्र उस पल तक प्रकट नहीं हुआ, उसका नाम न लिखें।
+- वध/अंत का दृश्य सीधे न दिखाएँ: भगवान का विजयी, तेजस्वी रूप और झुका हुआ हारा असुर दिखाएँ।
 - "effect": fire | lightning | dust | smoke | diya | petals | rain | none; "camera": in | out | left | right | up; "impact": प्रहार/टक्कर/प्रकट होने वाले दृश्य में true, वरना false।
 केवल JSON लौटाइए:
 {{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false}}}}], "cliff": "..."}}}}"""
@@ -186,6 +188,7 @@ def plan(idea, ask=None, katha=None):
     if katha:
         spec = paurani.CATALOG[katha]
         outline = dict(title=spec["name"], continuity=spec["look"], parts=[{"summary": b} for b in spec["beats"]])
+        outline.update(cast=spec["cast"], setting=spec["setting"])
     else:
         outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
     parts, before = [], []
@@ -200,13 +203,22 @@ def plan(idea, ask=None, katha=None):
             s["impact"] = bool(s.get("impact")) and bool(katha)
     note = f"{paurani.CATALOG[katha]['source']} पर आधारित" if katha else DISCLAIMER
     return dict(title=outline["title"].strip(), continuity=outline["continuity"].strip(), outline=outline["parts"],
-                parts=parts, idea=idea, katha=katha, note=note)
+                parts=parts, idea=idea, katha=katha, note=note, cast=outline.get("cast"), setting=outline.get("setting"))
+
+
+def look_for(p, image):
+    """What the picture must keep the same: for a कथा only the characters named in this scene (so a deity never
+    appears before his moment and two characters' looks never blend), first, then the place."""
+    if not p.get("cast"):
+        return p["continuity"].strip().rstrip(".")
+    seen = [desc for name, desc in p["cast"].items() if name.lower() in image.lower()]
+    return ". ".join(seen + [p["setting"]]).rstrip(".")
 
 
 def lines_of(p, n):
     """The spoken lines of part n with the picture each one shows: the question, the scenes, the turning point,
     and the invitation to the next part."""
-    part, cont = p["parts"][n - 1], p["continuity"].strip().rstrip(".")
+    part = p["parts"][n - 1]
     scenes = part["scenes"]
     out = [dict(kind="hook", text=part["hook"].strip(), scene=0)]
     out += [dict(kind="scene", text=s["text"].strip(), scene=k) for k, s in enumerate(scenes)]
@@ -214,7 +226,7 @@ def lines_of(p, n):
     out.append(dict(kind="next", text=SPOKEN_NEXT[n], scene=len(scenes) - 1))
     for x in out:
         s = scenes[x["scene"]]
-        x.update(image=f"{cont}. {s['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
+        x.update(image=f"{look_for(p, s['image'])}. {s['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
                  effect=s["effect"], camera=s["camera"], impact=bool(s.get("impact")), mood="normal")
     return out
 
@@ -240,7 +252,10 @@ def _wrap(d, text, font, width):
 
 def _chunks(text, size=5):
     words = text.split()
-    return [" ".join(words[i:i + size]) for i in range(0, len(words), size)] or [""]
+    out = [" ".join(words[i:i + size]) for i in range(0, len(words), size)] or [""]
+    if len(out) > 1 and len(out[-1].split()) < 3:         # never a lone word on screen: join the short tail
+        out[-2:] = [out[-2] + " " + out[-1]]
+    return out
 
 
 def caption(im, text):

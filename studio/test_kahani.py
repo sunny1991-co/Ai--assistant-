@@ -87,6 +87,11 @@ class KahaniTests(unittest.TestCase):
         self.assertEqual(p["title"], spec["name"])
         self.assertEqual(p["note"], f"{spec['source']} पर आधारित")
         self.assertTrue(p["parts"][0]["scenes"][0]["impact"])
+        boy = kahani.look_for(p, "Prahlada prays alone in the palace hall")
+        self.assertIn("young boy", boy)
+        self.assertNotIn("lion", boy)                       # the avatar never appears before his moment
+        self.assertIn("lion", kahani.look_for(p, "Lord Narasimha appears from the pillar"))
+        self.assertEqual(kahani._chunks("एक दो तीन चार पाँच छह"), ["एक दो तीन चार पाँच छह"])
         for key, spec in paurani.CATALOG.items():
             self.assertEqual(len(spec["beats"]), kahani.PARTS, key)
             for field in ("name", "source", "look"):

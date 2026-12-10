@@ -70,8 +70,8 @@ jobs:
       - name: Make the three Shorts
         env:
           IDEA: ${{ inputs.idea }}
-          KATHA: ${{ inputs.katha }}
-          SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati' || inputs.samvad }}
+          KATHA: ${{ github.event_name == 'push' && 'narasimha' || inputs.katha }}
+          SAMVAD: ${{ inputs.samvad }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
