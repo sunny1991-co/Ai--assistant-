@@ -1,0 +1,29 @@
+name: Music GPU diagnosis
+on:
+  push:
+    branches: [music/ace-composer-prototype]
+    paths: [.github/workflows/music-gpu-diagnose.yml]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Which private Kaggle notebook to read (slug only, no username).
+      DIAG_SLUG: sahayak-music-cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'kaggle>=1.8.0' six
+      - name: Print a short, redacted error summary of the notebook log
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || vars.MUSIC_KAGGLE_USERNAME }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          python music_studio/kaggle_submit.py --logs "$DIAG_SLUG"

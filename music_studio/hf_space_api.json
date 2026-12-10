@@ -1,0 +1,345 @@
+[
+ {
+  "label": "models",
+  "parameter_name": "selected_model",
+  "component": "Dropdown",
+  "parameter_default": "acestep-v15-xl-turbo",
+  "parameter_has_default": true
+ },
+ {
+  "label": "",
+  "parameter_name": "generation_mode",
+  "component": "Radio",
+  "parameter_default": "custom",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Song Description",
+  "parameter_name": "simple_query_input",
+  "component": "Textbox",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "Vocal Language (optional)",
+  "parameter_name": "simple_vocal_language",
+  "component": "Dropdown",
+  "parameter_default": "unknown",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Prompt",
+  "parameter_name": "param_4",
+  "component": "Textbox",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "Lyrics",
+  "parameter_name": "param_5",
+  "component": "Textbox",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "BPM (optional)",
+  "parameter_name": "param_6",
+  "component": "Number",
+  "parameter_default": 0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Key Signature (optional)",
+  "parameter_name": "param_7",
+  "component": "Textbox",
+  "parameter_default": "",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Time Signature (optional)",
+  "parameter_name": "param_8",
+  "component": "Dropdown",
+  "parameter_default": "",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Vocal Language",
+  "parameter_name": "param_9",
+  "component": "Dropdown",
+  "parameter_default": "unknown",
+  "parameter_has_default": true
+ },
+ {
+  "label": "DiT Inference Steps",
+  "parameter_name": "param_10",
+  "component": "Slider",
+  "parameter_default": 8,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_156",
+  "parameter_name": "param_11",
+  "component": "Slider",
+  "parameter_default": 7.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Random Seed",
+  "parameter_name": "param_12",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Seed",
+  "parameter_name": "param_13",
+  "component": "Textbox",
+  "parameter_default": "-1",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Reference Audio (optional)",
+  "parameter_name": "param_14",
+  "component": "Audio",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "Audio Duration (seconds)",
+  "parameter_name": "param_15",
+  "component": "Number",
+  "parameter_default": -1,
+  "parameter_has_default": true
+ },
+ {
+  "label": "batch size",
+  "parameter_name": "param_16",
+  "component": "Number",
+  "parameter_default": 2,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Source Audio",
+  "parameter_name": "param_17",
+  "component": "Audio",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "Audio Codes",
+  "parameter_name": "param_18",
+  "component": "Textbox",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "Start (seconds)",
+  "parameter_name": "param_19",
+  "component": "Number",
+  "parameter_default": 0.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "End (seconds, -1 for end)",
+  "parameter_name": "param_20",
+  "component": "Number",
+  "parameter_default": -1,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_153",
+  "parameter_name": "param_21",
+  "component": "Textbox",
+  "parameter_default": "Fill the audio semantic mask based on the given conditions:",
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_138",
+  "parameter_name": "param_22",
+  "component": "Slider",
+  "parameter_default": 1.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_152",
+  "parameter_name": "param_23",
+  "component": "Dropdown",
+  "parameter_default": "text2music",
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_157",
+  "parameter_name": "param_24",
+  "component": "Checkbox",
+  "parameter_default": false,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_158",
+  "parameter_name": "param_25",
+  "component": "Slider",
+  "parameter_default": 0.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_159",
+  "parameter_name": "param_26",
+  "component": "Slider",
+  "parameter_default": 1.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Shift",
+  "parameter_name": "param_27",
+  "component": "Slider",
+  "parameter_default": 3.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Inference Method",
+  "parameter_name": "param_28",
+  "component": "Dropdown",
+  "parameter_default": "ode",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Custom Timesteps",
+  "parameter_name": "param_29",
+  "component": "Textbox",
+  "parameter_default": "",
+  "parameter_has_default": true
+ },
+ {
+  "label": "Audio Format",
+  "parameter_name": "param_30",
+  "component": "Dropdown",
+  "parameter_default": "mp3",
+  "parameter_has_default": true
+ },
+ {
+  "label": "LM Temperature",
+  "parameter_name": "param_31",
+  "component": "Slider",
+  "parameter_default": 0.85,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Thinking",
+  "parameter_name": "param_32",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "LM CFG Scale",
+  "parameter_name": "param_33",
+  "component": "Slider",
+  "parameter_default": 2.0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "LM Top-K",
+  "parameter_name": "param_34",
+  "component": "Slider",
+  "parameter_default": 0,
+  "parameter_has_default": true
+ },
+ {
+  "label": "LM Top-P",
+  "parameter_name": "param_35",
+  "component": "Slider",
+  "parameter_default": 0.9,
+  "parameter_has_default": true
+ },
+ {
+  "label": "LM Negative Prompt",
+  "parameter_name": "param_36",
+  "component": "Textbox",
+  "parameter_default": "NO USER INPUT",
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_160",
+  "parameter_name": "param_37",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_161",
+  "parameter_name": "param_38",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_162",
+  "parameter_name": "param_39",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_163",
+  "parameter_name": "param_41",
+  "component": "Checkbox",
+  "parameter_default": false,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_164",
+  "parameter_name": "param_42",
+  "component": "Checkbox",
+  "parameter_default": true,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Get Scores",
+  "parameter_name": "param_43",
+  "component": "Checkbox",
+  "parameter_default": false,
+  "parameter_has_default": true
+ },
+ {
+  "label": "Get LRC",
+  "parameter_name": "param_44",
+  "component": "Checkbox",
+  "parameter_default": false,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_166",
+  "parameter_name": "param_45",
+  "component": "Slider",
+  "parameter_default": 0.5,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_165",
+  "parameter_name": "param_46",
+  "component": "Number",
+  "parameter_default": 8,
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_154",
+  "parameter_name": "param_47",
+  "component": "Dropdown",
+  "parameter_default": null,
+  "parameter_has_default": false
+ },
+ {
+  "label": "parameter_155",
+  "parameter_name": "param_48",
+  "component": "Checkboxgroup",
+  "parameter_default": [],
+  "parameter_has_default": true
+ },
+ {
+  "label": "parameter_167",
+  "parameter_name": "param_49",
+  "component": "Checkbox",
+  "parameter_default": false,
+  "parameter_has_default": true
+ }
+]
