@@ -20,7 +20,9 @@ import kahani_motion as motion
 import paurani
 
 # Owner: fewer pictures, but faces and feelings must look real. Scenes 2 and 5 of each part reuse the picture before
-# them as a slow close-up on the face (so a part needs 4 pictures, a story 12, instead of 18).
+# them as a slow, gentle push towards the speaking character (so a part needs 4 pictures, a story 12, not 18).
+# Owner: "camera thoda piche se; ek vyakti ho to bhi bilkul aage se nahi; 3-4 log hon to sab dikhen".
+FRAME = ("Vertical composition, camera pulled back a few metres, medium-wide shot: the character from head to knees or head to toe with space around, never a tight face close-up; when several characters are present, a wider shot with every one of them fully in frame; essentials near the centre.")
 SHARED = {1: 0, 4: 3}
 BHAV = ("श्रद्धा", "गंभीरता", "उत्साह", "प्रेम", "अपनापन", "क्रोध", "डर", "करुणा", "आश्चर्य", "रहस्य")
 # owner: every character in a voice that suits them (bhakti_voice.EDGE presets); the narrator tells the rest
@@ -44,7 +46,7 @@ SPOKEN_NEXT = {1: "आगे क्या हुआ? भाग दो कल। 
 FORBIDDEN = re.compile(r"श्लोक|॥|गीता में (कहा|लिखा)|शास्त्र में लिखा|रत्न|पुखराज|नीलम|इलाज|दवा छोड़|लॉटरी|निवेश|शेयर|गारंटी|"
                        r"पक्का मिलेगा|ज़रूर मिलेगा|करोड़")
 FACES = ("realistic human faces with natural skin texture and expressive eyes, true-to-life emotion, "
-         "shot on 85mm cinema lens, film grain, ")
+         "shot on 35mm cinema lens, film grain, ")
 STYLE = ("Photorealistic cinematic film still, Indian devotional story, warm natural light, volumetric light, " + FACES +
          "shallow depth of field, strong foreground subject with a clear background, highly detailed, no text, no letters, no logos, ")
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
@@ -83,7 +85,7 @@ def part_prompt(idea, outline, n, before, katha=None):
 - देवताओं का वर्णन पूरे सम्मान से; युद्ध रोमांचक पर खून-खराबे का वर्णन नहीं।
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
-- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में उसका नाम इनमें से एक: {speakers}। वह केवल ऊपर दी घटनाओं वाली बात या अपना भाव (श्रद्धा, क्रोध, भरोसा) बोले, कोई नई जानकारी, वरदान या श्लोक नहीं। अगर उस पल कोई पात्र बोलने लायक न हो तो "speaker": "" और text में उसका भाव बताएँ।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल को थोड़ा पास से (पर पूरा पात्र दिखे) दिखाते हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में उसका नाम इनमें से एक: {speakers}। वह केवल ऊपर दी घटनाओं वाली बात या अपना भाव (श्रद्धा, क्रोध, भरोसा) बोले, कोई नई जानकारी, वरदान या श्लोक नहीं। अगर उस पल कोई पात्र बोलने लायक न हो तो "speaker": "" और text में उसका भाव बताएँ।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
 - "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य।
@@ -100,7 +102,7 @@ def part_prompt(idea, outline, n, before, katha=None):
 {RULES}
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द — छोटा भाग नहीं चलेगा)।
-- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में पात्र का नाम, "voice" में उसकी आवाज़: child (बच्चा) | woman (स्त्री) | old-woman (बूढ़ी माँ) | elder (बुज़ुर्ग पुरुष) | deep (गंभीर पुरुष) | narrator (साधारण पुरुष)।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल को थोड़ा पास से (पर पूरा पात्र दिखे) दिखाते हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में पात्र का नाम, "voice" में उसकी आवाज़: child (बच्चा) | woman (स्त्री) | old-woman (बूढ़ी माँ) | elder (बुज़ुर्ग पुरुष) | deep (गंभीर पुरुष) | narrator (साधारण पुरुष)।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
 - "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य।
@@ -269,7 +271,7 @@ def lines_of(p, n):
         k = x["scene"]
         s = scenes[k]
         pic = scenes[SHARED[k]] if k in SHARED and SHARED[k] < len(scenes) else s
-        x.update(image=f"{look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
+        x.update(image=f"{look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. {FRAME}",
                  effect=pic["effect"], camera="close" if pic is not s else s["camera"],
                  impact=bool(s.get("impact")) and pic is s, mood="normal",
                  who=s.get("voice", "narrator") if x["kind"] == "scene" and s.get("speaker") else "narrator",
@@ -399,7 +401,7 @@ class Frames:
             lo, hi = self.span.get(x["scene"], (a, b))
             self.span[x["scene"]] = (min(lo, a), max(hi, b))
         self.order = sorted(self.span, key=lambda k: self.span[k][0])
-        # light lip-sync: a character speaking in a face close-up moves the mouth with the voice's loudness
+        # light lip-sync: a character speaking (frontal face found) moves the mouth with the voice's loudness
         self.env = {j: loudness_envelope(voices[j][0]) for j, x in enumerate(lines)
                     if x.get("speaker") and self.scene[x["scene"]].mouth is not None}
 

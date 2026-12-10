@@ -84,7 +84,7 @@ def ease(u):
     return u * u * (3 - 2 * u)
 
 
-CLOSE = (1.45, 1.55)     # the face close-up's zoom, start to end
+CLOSE = (1.10, 1.18)     # the "closer" shot: a gentle push towards the character, never a tight face (owner)
 CAMERAS = ("in", "right", "out", "left", "up")   # the writer's choices; "close" (a face close-up) is set by code
 
 
@@ -114,7 +114,7 @@ class Scene:
                 mask = self.d > thr
             ys, xs = np.nonzero(mask)
             if len(xs):
-                hx, hy = float(np.median(xs)), float(np.percentile(ys, 12)) + 0.08 * self.ch
+                hx, hy = float(np.median(xs)), float(np.percentile(ys, 35))   # the upper body, whole figure kept
                 hw, hh = w / 2 / CLOSE[0], h / 2 / CLOSE[0]
                 self.fx = min(max(hx, hw), self.cw - hw) - (ox + w / 2)
                 self.fy = min(max(hy, hh), self.ch - hh) - (oy + h / 2)
@@ -125,9 +125,9 @@ class Scene:
         e, w, h = ease(u), self.w, self.h
         zoom, px, py = 1.0, 0.0, 0.0
         if self.camera == "in":
-            zoom = 1.0 + 0.10 * e
+            zoom = 1.0 + 0.07 * e
         elif self.camera == "out":
-            zoom = 1.10 - 0.10 * e
+            zoom = 1.07 - 0.07 * e
         elif self.camera in ("left", "right"):
             px = (1 if self.camera == "right" else -1) * (e - .5) * 90
             zoom = 1.04
@@ -207,7 +207,7 @@ def mouth_box(rgb):
         return None
     gray = cv2.cvtColor(cv2.resize(rgb, (rgb.shape[1] // 2, rgb.shape[0] // 2)), cv2.COLOR_RGB2GRAY)
     cascade = lambda name: cv2.CascadeClassifier(cv2.data.haarcascades + name)   # noqa: E731
-    faces = cascade("haarcascade_frontalface_default.xml").detectMultiScale(gray, 1.1, 6, minSize=(70, 70))
+    faces = cascade("haarcascade_frontalface_default.xml").detectMultiScale(gray, 1.1, 6, minSize=(36, 36))
     if len(faces) == 0:
         return None
     x, y, w, h = max(faces, key=lambda f: f[2] * f[3])

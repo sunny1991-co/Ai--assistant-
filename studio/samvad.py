@@ -1,6 +1,6 @@
 """Samvad (संवाद): two holy characters speaking to each other in one realistic, moving Short — each with their own
 voice (Microsoft Madhur deep for Mahadev, Swara for Mata Parvati, Madhur for the narrator), a name pill while
-they speak, film-style shots (close-ups, over the shoulder, wide) so no lip-sync is needed.
+they speak, film-style shots (medium shots from a little distance, over the shoulder, wide) so no lip-sync is needed.
 
 The events are fixed here, from a well-known prasang; the spoken words are a simple भाव-रूप (no shlok or
 chaupai is quoted), and the video says so. Nothing is uploaded."""
@@ -29,11 +29,11 @@ SAMVAD = {
                  scene=0),
             dict(kind="scene", who="woman", speaker="माँ पार्वती", speaker_color=(150, 20, 40),
                  text="हे नाथ, मेरे मन में एक प्रश्न है। कृपा करके मुझे श्रीराम की कथा सुनाइए।", scene=1,
-                 image="Close-up of Goddess Parvati with folded hands, looking up respectfully towards Lord Shiva, "
+                 image="Medium shot of Goddess Parvati with folded hands, looking up respectfully towards Lord Shiva, "
                        "seen over Shiva's shoulder, snowy peaks softly blurred behind", camera="left"),
             dict(kind="scene", who="deep", speaker="महादेव", speaker_color=(30, 60, 120),
                  text="देवी, तुम्हारा यह प्रश्न सुनकर मेरा मन प्रसन्न हो गया। आओ, बैठो, मैं तुम्हें श्रीराम की कथा सुनाता हूँ।",
-                 scene=2, image="Close-up of Lord Shiva, eyes gently open, a soft smile, one hand raised in blessing, "
+                 scene=2, image="Medium shot of Lord Shiva, eyes gently open, a soft smile, one hand raised in blessing, "
                                 "seen from the side, Kailash peaks and golden light behind", camera="in"),
             dict(kind="scene", who="woman", speaker="माँ पार्वती", speaker_color=(150, 20, 40),
                  text="प्रभु, मैं पूरे मन से सुनूँगी।", scene=3,
@@ -52,7 +52,7 @@ def plan(key):
     lines = []
     for x in spec["lines"]:
         y = dict(x)
-        y.update(image=f"{spec['look']}. {images[x['scene']]}. Vertical portrait composition, subject centred.",
+        y.update(image=f"{spec['look']}. {images[x['scene']]}. {kahani.FRAME}",
                  effect=spec["effect"], camera=next(z["camera"] for z in spec["lines"] if z["scene"] == x["scene"] and "camera" in z),
                  impact=False, mood="normal")
         lines.append(y)
