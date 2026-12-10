@@ -23,7 +23,7 @@ jobs:
         run: python studio/test_gpu_readiness.py
       - name: Install read-only CLI clients
         if: github.event_name != 'pull_request'
-        run: pip install modal kaggle
+        run: pip install modal kaggle huggingface_hub
       - name: Read-only provider checks (no compute jobs)
         if: github.event_name != 'pull_request'
         env:
