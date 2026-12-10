@@ -336,13 +336,23 @@ const IndependentStudio = (() => {
       kathas.append(b);
     }
     const kl=el("div","","field");kl.append(el("p","⚔️ देव-असुर कथाएँ (पुराण पर आधारित, युद्ध के सिनेमाई दृश्य और ढोल-नगाड़े)","small"),kathas);
+    // 🎞️ 10 minute episode (studio/episode.py, kahani-episode.yml): a 16:9 long video in five chapters + three Shorts
+    const episode=button("🎞️ 10 मिनट एपिसोड (+3 Shorts)",async()=>{
+      if(!token()){info.textContent="पहले GitHub token जोड़ें।";return;}
+      if(want().length<3){info.textContent="एपिसोड का विचार लिखें या ऊपर से चुनें।";return;}
+      episode.disabled=true;
+      try{await request("/actions/workflows/kahani-episode.yml/dispatches",{ref:"main",inputs:{idea:want(),katha:"",gpu:true}});
+        info.textContent="अनुरोध स्वीकार हुआ। लगभग 30–40 मिनट में 10 मिनट का एपिसोड और 3 Shorts तैयार होंगे; फिर ↻ दबाएँ।";
+      }catch(e){problem(info,e);}finally{episode.disabled=false;}
+    });
     const check=async()=>{
       info.textContent="जाँच रहे हैं…";
       try{
         const releases=await request("/releases?per_page=50");
-        const found=(Array.isArray(releases)?releases:[]).filter(r=>!r.draft&&String(r.name||"").startsWith("sanatan: कहानी ")).slice(0,3);
+        const found=(Array.isArray(releases)?releases:[]).filter(r=>!r.draft&&String(r.name||"").startsWith("sanatan: कहानी ")||String(r.name||"").startsWith("sanatan: एपिसोड ")).slice(0,3);
         const runs=await request("/actions/workflows/kahani-series.yml/runs?per_page=10");
-        const busy=(runs.workflow_runs||[]).filter(x=>x.status!=="completed").length;
+        const eps=await request("/actions/workflows/kahani-episode.yml/runs?per_page=10").catch(()=>({}));
+        const busy=[...(runs.workflow_runs||[]),...(eps.workflow_runs||[])].filter(x=>x.status!=="completed").length;
         info.replaceChildren(el("p",busy?"⏳ "+busy+" कहानी अभी बन रही है।":"","small"));
         if(!found.length){info.append(el("p","अभी कोई कहानी नहीं बनी।","small"));return;}
         for(const r of found){
@@ -356,7 +366,7 @@ const IndependentStudio = (() => {
         }
       }catch(e){problem(info,e);}
     };
-    card.append(il,ideas,make,kl," ",button("↻ स्थिति",check),info);
+    card.append(il,ideas,make,episode,kl," ",button("↻ स्थिति",check),info);
     return card;
   }
   function render(channel){

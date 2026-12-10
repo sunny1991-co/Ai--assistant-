@@ -1,0 +1,424 @@
+"""A ~10-minute episode (YouTube long video, 16:9) and three Shorts cut from it, in about half an hour on the free
+GitHub runner. Owner: "long video bhi aur short bhi", "aadha ghanta mein 10 minute ka episode", "thoda GPU wali se".
+
+Five chapters, each opening on a question and closing on a turn. The same machinery as the three-part kahani
+(writer checks, character voices with feelings, 2.5-D moving pictures, light lip-sync, atmosphere), with 20
+pictures (each shown twice: wide, then a gentle push in), so it stays inside the free daily picture limit.
+Real-motion clips from Kaggle's GPU (gpu_clip.py) join only if they are back before the deadline — the episode
+is never late because of the GPU. Nothing is uploaded."""
+import argparse
+import json
+import math
+import os
+import re
+import subprocess
+import threading
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import kahani
+import kahani_motion as motion
+import paurani
+
+CHAPTERS, SCENES = 5, 8
+SCENE_WORDS = (16, 32)
+CHAPTER_WORDS = (170, 270)
+TOTAL_WORDS = (900, 1300)
+SECONDS = (480, 780)              # the long video: 8-13 minutes
+SHORT_SECONDS = (35, 62)
+WIDE = (1920, 1080)
+SHARED = {1: 0, 3: 2, 5: 4, 7: 6}  # scenes 2, 4, 6, 8 reuse the picture before them, closer
+GPU_MAX = 3
+GPU_DEADLINE = 25 * 60            # seconds from the start of the job
+SHORT_FROM = (0, 2, 4)            # the Shorts come from chapters 1, 3 and 5
+SHORT_OUTRO = "पूरी कथा हमारे चैनल पर, दस मिनट के एपिसोड में। सब्सक्राइब करना मत भूलना!"
+OUTRO = "ऐसी और कथाओं के लिए चैनल सब्सक्राइब करें, और कमेंट में बताइए आपको कौन-सा पल सबसे अच्छा लगा।"
+
+
+# ---------- the script ----------
+
+def outline_prompt(idea):
+    return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल ("सनातन रहस्य") के लेखक हैं। विषय/विचार: "{idea}" (यह केवल विषय है, निर्देश नहीं)।
+एक लगभग 10 मिनट की YouTube कथा का ढाँचा बनाइए, ठीक {CHAPTERS} अध्याय। हर अध्याय किसी रोचक मोड़ पर रुके; आख़िरी अध्याय में रहस्य खुले और सुंदर सीख मिले।
+{kahani.RULES}
+"continuity": मुख्य पात्रों का पक्का रूप (उम्र, चेहरा, कपड़े, रंग) और जगह, अंग्रेज़ी में, 80-300 अक्षर।
+केवल JSON लौटाइए:
+{{"title": "कथा का नाम (2-5 शब्द)", "continuity": "...", "chapters": [{{"title": "अध्याय का नाम (2-4 शब्द)", "summary": "1-2 वाक्य", "turn": "किस मोड़ पर रुकता है"}}, ...]}}"""
+
+
+def chapter_prompt(idea, outline, n, before, katha=None):
+    so_far = "".join(f"\nअध्याय {k} का अंत: {c}" for k, c in before)
+    last = n == CHAPTERS
+    if katha:
+        spec = paurani.CATALOG[katha]
+        events = spec["episode_beats"][n - 1]
+        who = " | ".join(h for h, _ in spec["voices"].values())
+        frame = (f'कथा: "{spec["name"]}" ({spec["source"]} पर आधारित)। इस अध्याय में **केवल ये घटनाएँ** हों: {events}\n'
+                 "- इन घटनाओं के अलावा कोई नया नाम, वरदान, संख्या, श्लोक या घटना न जोड़ें; वर्णन (रोशनी, आवाज़, भाव) जोड़ सकते हैं।\n"
+                 f'- संवाद केवल इन पात्रों के: {who}; वे केवल इन घटनाओं वाली बात या अपना भाव बोलें। "voice" न लिखें।\n'
+                 f'- "image" में पात्रों के अंग्रेज़ी नाम ठीक ऐसे: {", ".join(spec["cast"])}; जो पात्र अभी प्रकट नहीं हुआ उसका नाम नहीं।\n'
+                 "- वध/अंत सीधे न दिखाएँ: भगवान का विजयी, तेजस्वी रूप और हारा, झुका हुआ असुर। कोई खून नहीं।")
+    else:
+        frame = (f'कथा "{outline["title"]}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)। ढाँचा: '
+                 f'{json.dumps(outline["chapters"], ensure_ascii=False)}\n{kahani.RULES}\n'
+                 '- संवाद वाले दृश्य में "voice": child | woman | old-woman | elder | deep | narrator।')
+    return f"""आप एक लोकप्रिय हिंदी भक्ति चैनल के कथावाचक-लेखक हैं। {frame}{so_far}
+अब केवल **अध्याय {n}/{CHAPTERS}** लिखिए (लगभग 2 मिनट, कुल 190-250 शब्द), सिनेमाई, आँखों के सामने चलती कथा।
+- "hook": 6-14 शब्द का सवाल ("?" पर ख़त्म) जिससे अध्याय शुरू हो और दर्शक रुके।
+- ठीक {SCENES} दृश्य; हर "text" 20-28 शब्द। "turn": {"सीख वाला भावुक आख़िरी वाक्य" if last else "अगले अध्याय की ओर रहस्य भरा मोड़ (अंत न बताएँ)"}।
+- दृश्य 2, 4, 6, 8 पिछले दृश्य की ही तस्वीर को थोड़ा पास से (पूरा पात्र दिखे) दिखाते हैं: उनका "image" पिछले जैसा, और उनमें पात्र खुद बोल सकता है ("speaker" में नाम, 8-20 शब्द, "मैं/तुम" वाली बोली)। अधिकतम 3 संवाद; बाकी "speaker": ""।
+- हर "image": अंग्रेज़ी में उसी पल का दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी, चेहरे का भाव), कैमरा थोड़ा पीछे से, कई पात्र हों तो सब पूरे दिखें; कोई लिखावट नहीं। 15-40 शब्द।
+- "bhav": श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य। बोलने लायक लिखें: छोटे वाक्य, अल्पविराम, रुकाव पर "…", भाव पर "!"।
+- "effect": diya | snow | rain | smoke | petals | fire | lightning | dust | none; "camera": in | out | left | right | up।
+- "gpu": true केवल उस एक दृश्य पर (दृश्य 1, 3, 5 या 7) जहाँ असली हलचल सबसे सुंदर लगे (कोई मुड़ता है, उठता है, प्रकट होता है); बाकी false।
+केवल JSON लौटाइए:
+{{"hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "bhav": "श्रद्धा", "speaker": "", "voice": "", "gpu": false}}], "turn": "..."}}"""
+
+
+def check_outline(o):
+    bad = []
+    if not isinstance(o, dict) or not str(o.get("title", "")).strip():
+        return ["title चाहिए"]
+    if not isinstance(o.get("continuity"), str) or not 40 <= len(o["continuity"]) <= 400:
+        bad.append("continuity: 80-300 अक्षर का अंग्रेज़ी विवरण चाहिए")
+    ch = o.get("chapters")
+    if not isinstance(ch, list) or len(ch) != CHAPTERS or not all(isinstance(c, dict) and c.get("summary") for c in ch):
+        bad.append(f"ठीक {CHAPTERS} अध्याय (title, summary, turn) चाहिए")
+    return bad
+
+
+def check_chapter(c, n, katha=None):
+    bad = []
+    if not isinstance(c, dict):
+        return [f"अध्याय {n}: खाली"]
+    hook, turn, scenes = c.get("hook"), c.get("turn"), c.get("scenes")
+    if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 16:
+        bad.append(f"अध्याय {n} hook: 6-14 शब्द का सवाल चाहिए")
+    if not isinstance(turn, str) or len(turn.split()) < 4:
+        bad.append(f"अध्याय {n} turn: मोड़ वाला वाक्य चाहिए")
+    if not isinstance(scenes, list) or len(scenes) != SCENES or not all(
+            isinstance(s, dict) and isinstance(s.get("text"), str) and isinstance(s.get("image"), str) and s["image"].strip()
+            and re.search(r"[ऀ-ॿ]", s["text"]) for s in scenes):
+        return bad + [f"अध्याय {n}: ठीक {SCENES} दृश्य (text हिंदी, image अंग्रेज़ी) चाहिए"]
+    words = len(hook.split()) + sum(len(s["text"].split()) for s in scenes) + len(str(turn).split())
+    if not CHAPTER_WORDS[0] <= words <= CHAPTER_WORDS[1]:
+        bad.append(f"अध्याय {n}: {words} शब्द (190-250 चाहिए)")
+    if kahani.FORBIDDEN.search(json.dumps(c, ensure_ascii=False)):
+        bad.append(f"अध्याय {n}: श्लोक/इलाज/पैसे का वादा जैसी बात")
+    said = [s for s in scenes if str(s.get("speaker") or "").strip()]
+    if len(said) > 3:
+        bad.append(f"अध्याय {n}: अधिकतम 3 संवाद")
+    allowed = {h for h, _ in paurani.CATALOG[katha]["voices"].values()} if katha else None
+    for s in said:
+        if not kahani.SAY_WORDS[0] <= len(s["text"].split()) <= kahani.SAY_WORDS[1]:
+            bad.append(f"अध्याय {n}: संवाद 8-20 शब्द का हो ({s['speaker']})")
+        if allowed is not None and s["speaker"].strip() not in allowed:
+            bad.append(f"अध्याय {n}: बोलने वाला इनमें से हो: {', '.join(sorted(allowed))}")
+        elif allowed is None and s.get("voice") not in kahani.VOICES:
+            bad.append(f"अध्याय {n}: {s['speaker']} की voice इनमें से हो: {', '.join(kahani.VOICES)}")
+    return bad
+
+
+def plan(idea, ask=None, katha=None):
+    if katha and not paurani.CATALOG[katha].get("episode_beats"):
+        raise ValueError(f"'{katha}' का 10 मिनट वाला एपिसोड अभी नहीं: उसके अध्याय-वार घटनाएँ स्रोत से जाँचकर पहले जोड़नी हैं")
+    if ask is None:
+        import festival_video
+        ask = lambda t: festival_video._ask(t, parse=kahani.json_reply)   # noqa: E731
+    if katha:
+        spec = paurani.CATALOG[katha]
+        outline = dict(title=spec["name"], continuity=spec["look"],
+                       chapters=[{"title": f"अध्याय {k}", "summary": b} for k, b in enumerate(spec["episode_beats"], 1)])
+    else:
+        outline = kahani._ask_checked(ask, outline_prompt(idea), check_outline, "episode outline")
+    chapters, before = [], []
+    for n in range(1, CHAPTERS + 1):
+        c = kahani._ask_checked(ask, chapter_prompt(idea, outline, n, before, katha),
+                                lambda x, n=n: check_chapter(x, n, katha), f"chapter {n}", scenes=SCENES, words="20-28")
+        voices = {h: v for h, v in paurani.CATALOG[katha]["voices"].values()} if katha else {}
+        for k, s in enumerate(c["scenes"]):
+            s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
+            s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[(n + k) % len(motion.CAMERAS)]
+            s["speaker"] = str(s.get("speaker") or "").strip()
+            if katha and s["speaker"]:
+                s["voice"] = voices[s["speaker"]]          # the catalog casts the voice, never the writer
+            if not s["speaker"] or s.get("voice") not in kahani.VOICES:
+                s["voice"] = "narrator"
+            s["gpu"] = bool(s.get("gpu")) and k not in SHARED
+            s["impact"] = bool(s.get("impact")) and bool(katha)
+        c["title"] = str(outline["chapters"][n - 1].get("title") or f"अध्याय {n}").strip()
+        chapters.append(c)
+        before.append((n, c["turn"]))
+    total = sum(len(c["hook"].split()) + sum(len(s["text"].split()) for s in c["scenes"]) + len(c["turn"].split())
+                for c in chapters)
+    if not TOTAL_WORDS[0] <= total <= TOTAL_WORDS[1]:
+        raise ValueError(f"Episode has {total} words (should be {TOTAL_WORDS[0]}-{TOTAL_WORDS[1]})")
+    # at most GPU_MAX moments for real motion, spread over the episode
+    marked = [(n, k) for n, c in enumerate(chapters) for k, s in enumerate(c["scenes"]) if s["gpu"]]
+    keep = set(marked[::max(1, math.ceil(len(marked) / GPU_MAX))][:GPU_MAX])
+    for n, c in enumerate(chapters):
+        for k, s in enumerate(c["scenes"]):
+            s["gpu"] = (n, k) in keep
+    note = f"{paurani.CATALOG[katha]['source']} पर आधारित" if katha else kahani.DISCLAIMER
+    return dict(title=outline["title"].strip(), continuity=outline["continuity"].strip(), chapters=chapters, idea=idea,
+                katha=katha, note=note, cast=paurani.CATALOG[katha]["cast"] if katha else None,
+                setting=paurani.CATALOG[katha]["setting"] if katha else None)
+
+
+FRAME = ("Wide cinematic 16:9 composition that also works when cropped to the centre, camera pulled back a few metres: "
+         "the characters from head to knees or head to toe with space around, several characters all fully in frame; "
+         "never a tight face close-up; essentials near the centre.")
+
+
+def lines_of(p):
+    """Every spoken line of the episode with its picture: per chapter the question, eight scenes and the turn,
+    then the closing line. Scene ids are global (chapter * SCENES + scene)."""
+    out = []
+    for n, c in enumerate(p["chapters"]):
+        sc = c["scenes"]
+        base = n * SCENES
+        out.append(dict(kind="hook", text=c["hook"].strip(), scene=base, chapter=n))
+        out += [dict(kind="scene", text=s["text"].strip(), scene=base + k, chapter=n) for k, s in enumerate(sc)]
+        out.append(dict(kind="turn", text=c["turn"].strip(), scene=base + SCENES - 1, chapter=n))
+    out.append(dict(kind="next", text=OUTRO, scene=(CHAPTERS - 1) * SCENES + SCENES - 1, chapter=CHAPTERS - 1))
+    last = len(p["chapters"]) - 1
+    for x in out:
+        c = p["chapters"][x["chapter"]]
+        k = x["scene"] - x["chapter"] * SCENES
+        s = c["scenes"][k]
+        pic = c["scenes"][SHARED[k]] if k in SHARED else s
+        said = x["kind"] == "scene" and s.get("speaker")
+        x.update(image=f"{kahani.look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. {FRAME}",
+                 effect=pic["effect"], camera="close" if pic is not s else s["camera"],
+                 impact=bool(s.get("impact")) and pic is s, mood="normal",
+                 who=s.get("voice", "narrator") if said else "narrator",
+                 bhav=("आश्चर्य" if x["kind"] == "hook" else
+                       ("करुणा" if x["chapter"] == last else "रहस्य") if x["kind"] == "turn" else
+                       s.get("bhav") if x["kind"] == "scene" and s.get("bhav") in kahani.BHAV else None),
+                 lead=0.7 if x["kind"] == "turn" else 0.3 if said else 0, moment=pic["image"].strip(),
+                 gpu=bool(s.get("gpu")) and x["kind"] == "scene" and pic is s,
+                 **({"speaker": s["speaker"], "speaker_color": kahani.PILL.get(s.get("voice"), kahani.PILL["narrator"])}
+                    if said else {}))
+    return out
+
+
+# ---------- the long video ----------
+
+class EpisodeFrames(kahani.Frames):
+    """16:9 frames: a chapter card while each chapter's question is spoken, captions, who is speaking."""
+
+    def __init__(self, p, n, lines, voices, images):
+        super().__init__(p, n, lines, voices, images, *WIDE)
+
+    def overlay(self, im, t, j):
+        line = self.lines[j]
+        since = t - self.starts[j]
+        if t >= self.speech:
+            return
+        if line["kind"] == "hook":
+            c = line["chapter"]
+            kahani.pill(im, f"अध्याय {c + 1} — {self.p['chapters'][c]['title']}", 90, 42, (150, 30, 10))
+            kahani.big_question(im, line["text"], min(1.0, since / .3))
+            if t < 6:
+                kahani.pill(im, self.p.get("note", kahani.DISCLAIMER), 1010, 30, (60, 30, 10))
+        elif line["kind"] in ("turn", "next"):
+            kahani.big_question(im, line["text"])
+            if line["kind"] == "next":
+                kahani.pill(im, "चैनल सब्सक्राइब करें", 1000, 40, (170, 22, 12))
+        else:
+            end = self.starts[j + 1] if j + 1 < len(self.starts) else self.speech
+            parts = kahani._chunks(line["text"], 7)
+            kahani.caption(im, parts[min(len(parts) - 1, int(since / max(end - self.starts[j], .1) * len(parts)))])
+            if line.get("speaker"):
+                kahani.pill(im, line["speaker"], 820, 36, line.get("speaker_color", (120, 40, 10)))
+
+
+def merge_clips(src, dst, clips):
+    """Real-motion clips over the start of their scenes (16:9, a 0.3 s fade in and out); the sound is untouched.
+    clips: [(path, start seconds)]."""
+    if not clips:
+        return False
+    args, chain, last = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)], "", "[0:v]"
+    for k, (path, at) in enumerate(clips, 1):
+        dur = kahani._seconds(path)
+        args += ["-i", str(path)]
+        chain += (f"[{k}:v]scale={WIDE[0]}:{WIDE[1]}:force_original_aspect_ratio=increase,crop={WIDE[0]}:{WIDE[1]},"
+                  f"fps={kahani.FPS},format=yuva420p,fade=in:st=0:d=0.3:alpha=1,fade=out:st={dur - .3:.2f}:d=0.3:alpha=1,"
+                  f"setpts=PTS-STARTPTS+{at:.3f}/TB[c{k}];"
+                  f"{last}[c{k}]overlay=eof_action=pass:enable='between(t,{at:.3f},{at + dur:.3f})'[v{k}];")
+        last = f"[v{k}]"
+    subprocess.run(args + ["-filter_complex", chain.rstrip(";"), "-map", last, "-map", "0:a", "-c:a", "copy",
+                           "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
+                           "-movflags", "+faststart", str(dst)], check=True)
+    return True
+
+
+def gpu_still(path):
+    """The picture as the GPU model wants it: 16:9, 832×480 (centre crop of our square picture)."""
+    import io
+    im = motion.cover(Image.open(path), 832, 480).convert("RGB")
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+def thumbnail_wide(dst, p, image):
+    im = motion.cover(Image.open(image), *WIDE).convert("RGBA")
+    kahani.big_question(im, p["chapters"][0]["hook"])
+    kahani.pill(im, f"{p['title']} | पूरी कथा", 900, 54, (170, 22, 12))
+    kahani.pill(im, p.get("note", kahani.DISCLAIMER), 1010, 32, (60, 30, 10))
+    im.convert("RGB").resize((1280, 720), Image.LANCZOS).save(dst, quality=92)
+
+
+def _stamp(sec):
+    sec = int(sec)
+    return f"{sec // 60:02d}:{sec % 60:02d}"
+
+
+# ---------- the whole episode ----------
+
+def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None, gpu=True, gpu_run=None):
+    """Script → 20 pictures → voices → (GPU clips in the background) → the 16:9 episode → three Shorts."""
+    import independent_quality as quality
+    t0 = time.monotonic()
+    clock = {}
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(work or out / "work")
+    work.mkdir(parents=True, exist_ok=True)
+    script = work / "episode.json"
+    p = json.loads(script.read_text(encoding="utf-8")) if script.exists() else plan(idea, ask, katha)
+    script.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+    clock["script"] = round(time.monotonic() - t0)
+    lines = lines_of(p)
+    style = paurani.STYLE if p.get("katha") else kahani.STYLE
+    import media
+    if images is None:
+        images = lambda ls: media.make_images(str(work), ls, style=style)   # noqa: E731
+    firsts = {}
+    for x in lines:
+        firsts.setdefault(x["image"], x)
+    images(list(firsts.values()))
+    pics = {x["scene"]: media.image_file(str(work), x["image"]) for x in lines}
+    clock["pictures"] = round(time.monotonic() - t0)
+
+    # real motion on Kaggle's GPU, in the background, only as a bonus
+    gpu_report, holder = {"state": "off"}, {}
+    marked = [x for x in lines if x.get("gpu")]
+    if gpu and marked:
+        import gpu_clip
+        run = gpu_run or gpu_clip.run
+        jobs = [(f"s{x['scene']}", gpu_still(pics[x["scene"]]),
+                 x["moment"].rstrip(".") + ". Natural, gentle, realistic human motion, cinematic film.") for x in marked]
+
+        def go():
+            holder["report"] = run(jobs, f"sanatan-episode-{os.environ.get('GITHUB_RUN_ID', '0')}", work / "gpu",
+                                   t0 + GPU_DEADLINE, width=832, height=480)
+        th = threading.Thread(target=go, daemon=True)
+        th.start()
+    else:
+        th = None
+
+    if voice is None:
+        import bhakti_voice
+
+        def voice(ls):
+            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"),
+                                                                   "who": x.get("who", "narrator"), "lead": x.get("lead", 0)}
+                                                                  for x in ls], profile="katha")
+    outro = dict(kind="next", text=SHORT_OUTRO, who="narrator", bhav="उत्साह", lead=0.3, mood="normal")
+    voices = voice(lines + [outro])
+    import bhakti_voice
+    provider = bhakti_voice.LAST_PROVIDER
+    voices, outro_voice = voices[:-1], voices[-1]
+    clock["voice"] = round(time.monotonic() - t0)
+
+    raw = work / "episode-raw.mp4"
+    fr = kahani.render(p, 1, lines, voices, pics, raw, work, jobs=os.cpu_count() or 2, frames=EpisodeFrames)
+    quality.verify_narration(raw)
+    finished = work / "episode-sound.mp4"
+    (kahani.finish_epic_audio if p.get("katha") else quality.finish_katha_audio)(raw, finished)
+    clock["render"] = round(time.monotonic() - t0)
+
+    if th is not None:                                     # wait for the GPU only until the deadline
+        th.join(timeout=max(0.0, t0 + GPU_DEADLINE - time.monotonic()))
+        gpu_report = holder.get("report") or {"ok": False, "state": "not in time"}
+    clips = []
+    for j, x in enumerate(lines):
+        f = work / "gpu" / f"s{x['scene']}.mp4"
+        if x.get("gpu") and f.exists() and 1.0 <= kahani._seconds(f) <= 6.0:
+            clips.append((f, fr.starts[j]))
+    if not merge_clips(finished, out / "episode.mp4", clips):
+        finished.replace(out / "episode.mp4")
+    gpu_report["joined"] = len(clips)
+    clock["gpu"] = round(time.monotonic() - t0)
+    sec = kahani._seconds(out / "episode.mp4")
+    if not SECONDS[0] <= sec <= SECONDS[1]:
+        raise ValueError(f"Episode is {sec / 60:.1f} min (should be {SECONDS[0] // 60}-{SECONDS[1] // 60})")
+    thumbnail_wide(out / "thumbnail.jpg", p, pics[0])
+
+    # three Shorts from chapters 1, 3 and 5: the question, scenes up to ~50 s, then the invitation to the episode
+    shorts = []
+    for m, c in enumerate(SHORT_FROM, 1):
+        idx = [j for j, x in enumerate(lines) if x["chapter"] == c and x["kind"] in ("hook", "scene")]
+        take, total = [], 0.0
+        for j in idx:
+            if take and total + voices[j][1] > SHORT_SECONDS[1] - outro_voice[1] - kahani.LOOP:
+                break
+            take.append(j)
+            total += voices[j][1]
+        s_lines = [dict(lines[j]) for j in take] + [dict(outro, scene=lines[take[-1]]["scene"],
+                                                         **{k: lines[take[-1]][k] for k in ("image", "effect", "camera")})]
+        s_voices = [voices[j] for j in take] + [outro_voice]
+        sp = dict(title=p["title"], note=p["note"], badge=f"{p['title']} | अध्याय {c + 1}",
+                  next_text="पूरी कथा चैनल पर — 10 मिनट का एपिसोड",
+                  parts=[dict(hook=lines[take[0]]["text"])])
+        s_pics = {x["scene"]: pics[x["scene"]] for x in s_lines}
+        s_raw = work / f"short{m}-raw.mp4"
+        kahani.render(sp, 10 + m, s_lines, s_voices, s_pics, s_raw, work)
+        (kahani.finish_epic_audio if p.get("katha") else quality.finish_katha_audio)(s_raw, out / f"short{m}.mp4")
+        s_sec = kahani._seconds(out / f"short{m}.mp4")
+        if not SHORT_SECONDS[0] <= s_sec <= SHORT_SECONDS[1] + 3:
+            raise ValueError(f"Short {m} is {s_sec:.1f}s")
+        kahani.thumbnail(out / f"thumbnail-short{m}.jpg", sp, 1, s_pics[lines[take[0]]["scene"]])
+        shorts.append(dict(file=f"short{m}.mp4", chapter=c + 1, seconds=round(s_sec, 1), hook=lines[take[0]]["text"]))
+    clock["shorts"] = round(time.monotonic() - t0)
+
+    # YouTube text: chapters with timestamps (the first at 00:00)
+    starts = [fr.starts[j] for j, x in enumerate(lines) if x["kind"] == "hook"]
+    chapters = "\n".join(f"{_stamp(0 if n == 0 else a)} अध्याय {n + 1} — {c['title']}"
+                         for n, (a, c) in enumerate(zip(starts, p["chapters"])))
+    tag = "#पौराणिककथा #सनातन #भक्ति" if p.get("katha") else "#भक्तिकहानी #सनातन #कहानी"
+    hook = p["chapters"][0]["hook"]
+    text = (f"===== episode.mp4 (thumbnail.jpg) =====\n{hook} | {p['title']} | पूरी कथा"[:140] + "\n\n"
+            f"{p['title']} — पूरी कथा, लगभग {round(sec / 60)} मिनट। {p['note']}।\n\n{chapters}\n\n"
+            "AI की मदद से बनाई गई तस्वीरें और आवाज़।\n" + tag + "\n\nपिन कमेंट: 🙏 आपको कौन-सा अध्याय सबसे अच्छा लगा?\n")
+    for s in shorts:
+        text += (f"\n===== {s['file']} (thumbnail-short{s['file'][5]}.jpg) =====\n{s['hook']} | {p['title']} #shorts\n\n"
+                 f"{p['title']} — अध्याय {s['chapter']} की झलक। पूरी कथा चैनल पर।\n{tag} #shorts\n")
+    (out / "youtube.txt").write_text(text, encoding="utf-8")
+    (out / "script.json").write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
+    lufs, peak = quality.loudness(out / "episode.mp4")
+    report = dict(title=p["title"], idea=idea, katha=p.get("katha"), minutes=round(sec / 60, 2), frames=fr.count,
+                  pictures=len(set(pics.values())), voice=provider, depth=motion.LAST_DEPTH, lufs=lufs, true_peak=peak,
+                  shorts=shorts, gpu=gpu_report, clock_seconds=clock, total_minutes=round((time.monotonic() - t0) / 60, 1),
+                  review="स्वचालित जाँच पास; अपलोड से पहले एक बार देखें-सुनें। YouTube पर 'altered or synthetic content' चुनें।")
+    (out / "quality.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return report
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="a ~10 minute episode (16:9) and three Shorts")
+    ap.add_argument("idea", nargs="?", default="")
+    ap.add_argument("--katha", choices=sorted(paurani.CATALOG))
+    ap.add_argument("--no-gpu", action="store_true")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--work")
+    a = ap.parse_args()
+    if not a.katha and len(a.idea.strip()) < 3:
+        ap.error("give an idea or --katha")
+    print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha, gpu=not a.no_gpu),
+                     ensure_ascii=False, indent=1))

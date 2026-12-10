@@ -1,0 +1,143 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+import episode
+import kahani
+import kahani_motion as motion
+import paurani
+from test_kahani import picture
+
+
+def chapter(n, words=24, speaker=True, gpu=2):
+    text = " ".join(["भक्त"] * words)
+    scenes = [{"text": text, "image": f"poor devotee moment {n}-{k // 2}", "effect": "diya", "camera": "in",
+               "bhav": "श्रद्धा", "speaker": "", "voice": "", "gpu": k == gpu} for k in range(episode.SCENES)]
+    if speaker:
+        scenes[1].update(text=" ".join(["मैं"] * 12), speaker="रोहन", voice="child")
+    return {"hook": "उस रात मंदिर के द्वार पर कौन खड़ा था?", "scenes": scenes, "turn": "और तभी दरवाज़ा अपने आप खुल गया…"}
+
+
+OUTLINE = {"title": "गरीब भक्त", "continuity": "A thin Indian boy devotee in a white kurta, small village temple on a hill, "
+           "warm oil lamps.", "chapters": [{"title": f"मोड़ {n}", "summary": "s", "turn": "t"} for n in range(1, 6)]}
+
+
+def ask(text):
+    if "ढाँचा बनाइए" in text:
+        return json.loads(json.dumps(OUTLINE))
+    n = int(text.split("केवल **अध्याय ")[1][0])
+    return chapter(n)
+
+
+class EpisodeTests(unittest.TestCase):
+    def test_chapter_checks(self):
+        self.assertEqual(episode.check_outline(OUTLINE), [])
+        self.assertEqual(episode.check_chapter(chapter(1), 1), [])
+        short = episode.check_chapter(chapter(1, words=8), 1)
+        self.assertTrue(any("शब्द" in x for x in short))
+        bad = chapter(2)
+        bad["hook"] = "कहानी शुरू"
+        for k in (3, 5, 7):
+            bad["scenes"][k].update(text=" ".join(["तुम"] * 12), speaker="माँ", voice="woman")
+        problems = episode.check_chapter(bad, 2)
+        self.assertTrue(any("hook" in x for x in problems))
+        self.assertTrue(any("अधिकतम 3" in x for x in problems))
+        self.assertTrue(any("8 दृश्य" in x for x in episode.check_chapter({**chapter(1), "scenes": chapter(1)["scenes"][:6]}, 1)))
+
+    def test_katha_episode_needs_checked_chapter_events(self):
+        key = next(k for k, v in paurani.CATALOG.items() if not v.get("episode_beats"))
+        with self.assertRaises(ValueError):
+            episode.plan("", ask, key)
+
+    def test_plan_lines_pictures_and_gpu_moments(self):
+        p = episode.plan("गरीब भक्त", ask)
+        self.assertEqual(len(p["chapters"]), 5)
+        lines = episode.lines_of(p)
+        self.assertEqual(len(lines), 5 * (episode.SCENES + 2) + 1)
+        self.assertEqual(len({x["image"] for x in lines}), 20)               # 20 pictures, each shown twice
+        close = [x for x in lines if x["kind"] == "scene" and (x["scene"] % episode.SCENES) in episode.SHARED]
+        self.assertTrue(all(x["camera"] == "close" for x in close))
+        said = [x for x in lines if x.get("speaker")]
+        self.assertEqual({x["who"] for x in said}, {"child"})
+        gpu = [x for x in lines if x["gpu"]]
+        self.assertEqual(len(gpu), episode.GPU_MAX)                          # five asked, three kept
+        self.assertTrue(all(x["camera"] != "close" and x["moment"] for x in gpu))
+        self.assertEqual([x["kind"] for x in lines[:2]], ["hook", "scene"])
+        self.assertEqual(lines[-1]["kind"], "next")
+
+    def test_produce_episode_shorts_and_gpu_bonus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+
+            def images(lines):
+                import media
+                for k, x in enumerate(lines):
+                    f = Path(media.image_file(str(work), x["image"]))
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    if not f.exists():
+                        picture(f, k % 5)
+
+            def voice(lines):
+                out = []
+                for k, x in enumerate(lines):
+                    f = work / f"v{k}.wav"
+                    sec = .6 + .06 * len(x["text"].split())
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                    f"sine=f=220:d={sec}", "-ar", "48000", str(f)], check=True)
+                    out.append((str(f), sec))
+                return out
+            submitted = []
+
+            def gpu_run(jobs, slug, out, deadline, **size):
+                submitted.extend(name for name, _, _ in jobs)
+                Path(out).mkdir(parents=True, exist_ok=True)
+                name = jobs[0][0]                                               # one clip came back, the rest did not
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=green:s=208x120:d=2",
+                                "-r", "25", str(Path(out) / f"{name}.mp4")], check=True)
+                return {"ok": True, "state": "done", "clips": {name: {"ok": True}}}
+            frame = lambda self, i: Image.new("RGB", (self.w, self.h), (i % 255, 0, 0))   # noqa: E731
+            with patch.object(motion, "MODEL", "/missing.onnx"), patch.object(motion, "W", 216), \
+                    patch.object(motion, "H", 384), patch.object(episode, "WIDE", (384, 216)), \
+                    patch.object(episode, "SECONDS", (30, 900)), patch.object(episode, "SHORT_SECONDS", (3, 20)), \
+                    patch.object(kahani.Frames, "frame", frame):
+                r = episode.produce("गरीब भक्त", Path(tmp) / "out", work, ask=ask, voice=voice, images=images,
+                                    gpu_run=gpu_run)
+            out = Path(tmp) / "out"
+            for f in ("episode.mp4", "thumbnail.jpg", "short1.mp4", "short3.mp4", "thumbnail-short2.jpg", "youtube.txt"):
+                self.assertTrue((out / f).exists(), f)
+            self.assertEqual(len(submitted), episode.GPU_MAX)
+            self.assertEqual(r["gpu"]["joined"], 1)
+            self.assertEqual(r["pictures"], 20)
+            self.assertEqual(len(r["shorts"]), 3)
+            self.assertTrue(all(s["seconds"] <= 23 for s in r["shorts"]))
+            self.assertIn("render", r["clock_seconds"])
+            w, h = (int(v) for v in subprocess.check_output(
+                ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0",
+                 str(out / "episode.mp4")], text=True).strip().split(","))
+            self.assertEqual((w, h), (384, 216))
+            green = subprocess.check_output(
+                ["ffmpeg", "-loglevel", "error", "-ss", "1", "-i", str(out / "episode.mp4"), "-frames:v", "1", "-f", "rawvideo",
+                 "-pix_fmt", "rgb24", "-"])
+            text = (out / "youtube.txt").read_text(encoding="utf-8")
+            self.assertIn("00:00 अध्याय 1 — मोड़ 1", text)
+            self.assertIn("अध्याय 5", text)
+            self.assertIn("short3.mp4", text)
+            self.assertEqual(len(green), 384 * 216 * 3)
+
+    def test_no_gpu_clip_leaves_the_episode_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(episode.merge_clips(Path(tmp) / "a.mp4", Path(tmp) / "b.mp4", []))
+
+    def test_on_screen_text_has_every_glyph(self):
+        import rashifal
+        for text in ["अध्याय 3 — मोड़", "चैनल सब्सक्राइब करें", "गरीब भक्त | पूरी कथा", episode.SHORT_OUTRO]:
+            self.assertEqual(rashifal.missing_glyphs(text), [], text)
+
+
+if __name__ == "__main__":
+    unittest.main()

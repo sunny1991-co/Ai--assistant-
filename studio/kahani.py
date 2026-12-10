@@ -173,7 +173,7 @@ def check(p):
     return bad
 
 
-def _ask_checked(ask, text, test, what, tries=3):
+def _ask_checked(ask, text, test, what, tries=3, scenes=6, words="18-24"):
     """Ask; a reply without JSON or with problems is asked again (up to `tries` answers), with the problems named.
     A part that is too short is sent back as it is, to be expanded (smaller models write short)."""
     def once(t):
@@ -190,7 +190,7 @@ def _ask_checked(ask, text, test, what, tries=3):
         print(f"Kahani {what} problems: " + "; ".join(bad), flush=True)
         fix = "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad)
         if isinstance(p, dict) and any("शब्द (" in b for b in bad) and p.get("scenes"):
-            fix += ("\nयह रहा पिछला उत्तर। कहानी वही रखिए, पर 6 दृश्य कीजिए और हर दृश्य का \"text\" 18-24 शब्द का कीजिए "
+            fix += (f"\nयह रहा पिछला उत्तर। कहानी वही रखिए, पर {scenes} दृश्य कीजिए और हर दृश्य का \"text\" {words} शब्द का कीजिए "
                     "(भाव, आवाज़, रोशनी, पात्र क्या महसूस कर रहा है — यह जोड़िए):\n" + json.dumps(p, ensure_ascii=False))
         p = once(text + fix)
     bad = test(p)
@@ -314,26 +314,29 @@ def _chunks(text, size=5):
 def caption(im, text):
     """The words being spoken, big and clear in the lower third (inside the Shorts safe zone)."""
     d = ImageDraw.Draw(im)
-    f = _font(64)
-    rows = _wrap(d, text, f, 900)[:2]
-    y = 1420 - (len(rows) - 1) * 40
+    wide = im.width > im.height                             # the 16:9 episode: lower, a little smaller
+    f = _font(56 if wide else 64)
+    rows = _wrap(d, text, f, 1500 if wide else 900)[:2]
+    y = (930 if wide else 1420) - (len(rows) - 1) * 40
     for k, r in enumerate(rows):
-        d.text((540, y + k * 82), r, font=f, anchor="mm", fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(10, 6, 2, 255))
+        d.text((im.width // 2, y + k * (72 if wide else 82)), r, font=f, anchor="mm", fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(10, 6, 2, 255))
 
 
 def big_question(im, text, alpha=1.0):
     import festival_video
     layer = Image.new("RGBA", im.size)
     d = ImageDraw.Draw(layer)
-    size = 96
-    while size > 56 and len(_wrap(d, text, _font(size), 900)) > 3:
+    wide = im.width > im.height
+    width, top = (1500, 150) if wide else (900, 300)
+    size = 88 if wide else 96
+    while size > 56 and len(_wrap(d, text, _font(size), width)) > (2 if wide else 3):
         size -= 6
-    rows = _wrap(d, text, _font(size), 900)[:3]
+    rows = _wrap(d, text, _font(size), width)[:3]
     shade = Image.new("RGBA", im.size)
-    ImageDraw.Draw(shade).rectangle((0, 180, im.width, 300 + len(rows) * (size + 24)), fill=(0, 0, 0, 110))
+    ImageDraw.Draw(shade).rectangle((0, top - 120, im.width, top + len(rows) * (size + 24)), fill=(0, 0, 0, 110))
     layer.alpha_composite(shade)
     for k, r in enumerate(rows):
-        festival_video.bold_text(layer, (540, 300 + k * (size + 24)), r, _font(size))
+        festival_video.bold_text(layer, (im.width // 2, top + k * (size + 24)), r, _font(size))
     if alpha < 1:
         layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha)))
     im.alpha_composite(layer)
@@ -342,10 +345,10 @@ def big_question(im, text, alpha=1.0):
 def pill(im, text, y, size=40, fill=(120, 16, 10)):
     d = ImageDraw.Draw(im)
     f = _font(size)
-    tw = d.textlength(text, font=f)
-    d.rounded_rectangle((540 - tw / 2 - 30, y - size * .8, 540 + tw / 2 + 30, y + size * .8), radius=int(size * .8),
+    tw, cx = d.textlength(text, font=f), im.width / 2
+    d.rounded_rectangle((cx - tw / 2 - 30, y - size * .8, cx + tw / 2 + 30, y + size * .8), radius=int(size * .8),
                         fill=fill + (225,), outline=(255, 214, 120, 255), width=3)
-    d.text((540, y), text, font=f, anchor="mm", fill=(255, 255, 255, 255))
+    d.text((cx, y), text, font=f, anchor="mm", fill=(255, 255, 255, 255))
 
 
 # ---------- frames ----------
@@ -380,8 +383,9 @@ def loudness_envelope(wav):
 class Frames:
     """Frame i of part n as a pure function of i (so frame ranges can be drawn by separate processes)."""
 
-    def __init__(self, p, n, lines, voices, images):
+    def __init__(self, p, n, lines, voices, images, w=None, h=None):
         self.p, self.n, self.lines = p, n, lines
+        self.w, self.h = w or motion.W, h or motion.H         # 1080×1920 Shorts; the episode is 1920×1080
         self.starts, t = [], 0.0
         for _, sec in voices:
             self.starts.append(t)
@@ -391,8 +395,8 @@ class Frames:
         self.count = int(round(self.total * FPS))
         scenes = sorted({x["scene"] for x in lines})
         first = {k: next(x for x in lines if x["scene"] == k) for k in scenes}
-        self.scene = {k: motion.Scene(images[k], first[k]["camera"]) for k in scenes}
-        self.air = {k: motion.Atmosphere(first[k]["effect"], seed=n * 10 + k) for k in scenes}
+        self.scene = {k: motion.Scene(images[k], first[k]["camera"], self.w, self.h) for k in scenes}
+        self.air = {k: motion.Atmosphere(first[k]["effect"], self.w, self.h, seed=n * 10 + k) for k in scenes}
         self.impact = {k: first[k].get("impact", False) for k in scenes}
         # each scene's time span: from the first line that shows it to the end of its last line
         self.span = {}
@@ -443,6 +447,11 @@ class Frames:
             rgb = rgb * (1 - a) + self.scene[self.order[0]].frame(0.0, 0.0) * a
         im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert("RGBA")
         self.air[k].draw(im, t)
+        self.overlay(im, t, j)
+        return im.convert("RGB")
+
+    def overlay(self, im, t, j):
+        """The words on screen (the Short's layout; the episode draws its own)."""
         line = self.lines[j]
         if t < HOOK:
             big_question(im, self.lines[0]["text"], 1.0 if t < HOOK - .4 else (HOOK - t) / .4)
@@ -458,11 +467,10 @@ class Frames:
             caption(im, parts[min(len(parts) - 1, int((t - self.starts[j]) / max(dur, .1) * len(parts)))])
             if line.get("speaker"):                         # samvad: who is speaking
                 pill(im, line["speaker"], 1250, 38, line.get("speaker_color", (120, 40, 10)))
-        return im.convert("RGB")
 
     def encode(self, first, last, dst, threads=1):
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{motion.W}x{motion.H}", "-r", str(FPS), "-i", "-", "-frames:v", str(last - first), "-an",
+               "-s", f"{self.w}x{self.h}", "-r", str(FPS), "-i", "-", "-frames:v", str(last - first), "-an",
                "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-threads", str(threads), "-pix_fmt", "yuv420p", str(dst)]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         try:
@@ -478,7 +486,7 @@ def _seconds(path):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
 
 
-def render(p, n, lines, voices, images, dst, work, jobs=None):
+def render(p, n, lines, voices, images, dst, work, jobs=None, frames=None):
     """Silent frames in `jobs` parts at the same time, joined in order, the narration on top (then the music bed)."""
     import multiprocessing
     import festival_video
@@ -488,7 +496,7 @@ def render(p, n, lines, voices, images, dst, work, jobs=None):
     lst.write_text("".join(f"file '{Path(a).resolve()}'\n" for a, _ in voices), encoding="utf-8")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(narration)], check=True)
-    fr = Frames(p, n, lines, voices, images)
+    fr = (frames or Frames)(p, n, lines, voices, images)
     jobs = max(1, min(jobs or festival_video.JOBS, fr.count // (FPS * 5) or 1))
     cuts = [fr.count * k // jobs for k in range(jobs + 1)]
     parts = [work / f"part{n}-{k}.mp4" for k in range(jobs)]
