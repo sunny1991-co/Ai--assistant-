@@ -22,10 +22,10 @@ SAMVAD = {
               "traditional gold jewellery, red bindi. Setting: snowy peaks of Mount Kailash, soft golden light"),
         effect="snow",
         lines=[
-            dict(kind="hook", who="man", text="कैलाश पर्वत पर, माँ पार्वती ने महादेव से कौन-सा प्रश्न पूछा?", scene=0,
+            dict(kind="hook", who="narrator", text="कैलाश पर्वत पर, माँ पार्वती ने महादेव से कौन-सा प्रश्न पूछा?", scene=0,
                  image="Wide shot: Lord Shiva sitting in meditation on a rock among snowy Kailash peaks, Goddess Parvati "
                        "approaching gently from the side", camera="in"),
-            dict(kind="scene", who="man", text="बर्फ़ से ढके कैलाश पर महादेव ध्यान में बैठे थे। तभी धीरे-धीरे माँ पार्वती उनके पास आईं।",
+            dict(kind="scene", who="narrator", text="बर्फ़ से ढके कैलाश पर महादेव ध्यान में बैठे थे। तभी धीरे-धीरे माँ पार्वती उनके पास आईं।",
                  scene=0),
             dict(kind="scene", who="woman", speaker="माँ पार्वती", speaker_color=(150, 20, 40),
                  text="हे नाथ, मेरे मन में एक प्रश्न है। कृपा करके मुझे श्रीराम की कथा सुनाइए।", scene=1,
@@ -39,7 +39,7 @@ SAMVAD = {
                  text="प्रभु, मैं पूरे मन से सुनूँगी।", scene=3,
                  image="Goddess Parvati sitting beside Lord Shiva on a rock, listening with devotion, seen from behind "
                        "her shoulder, Shiva speaking calmly, snow falling", camera="right"),
-            dict(kind="next", who="man", text="और फिर कैलाश पर गूँजने लगी, श्रीराम की पावन कथा। ऐसी और कथाओं के लिए चैनल सब्सक्राइब करें।",
+            dict(kind="next", who="narrator", text="और फिर कैलाश पर गूँजने लगी, श्रीराम की पावन कथा। ऐसी और कथाओं के लिए चैनल सब्सक्राइब करें।",
                  scene=4, image="Wide cinematic shot: Lord Shiva and Goddess Parvati seated together on Kailash, divine "
                                 "golden light around them, snowy peaks, a calm sky at dawn", camera="out"),
         ]),

@@ -23,6 +23,7 @@ CATALOG = {
               "Mahishasura": "Mahishasura: towering dark asura warrior king with curved buffalo horns, black iron armour, red eyes",
               "asura army": "an army of asura warriors in dark armour",
               "devas": "radiant devas (gods) in golden ornaments and silk"},
+        voices={"Goddess Durga": ("माँ दुर्गा", "divine"), "Mahishasura": ("महिषासुर", "asura")},   # who may speak (Hindi name, voice)
         beats=["महिषासुर को वरदान था कि उसे केवल एक स्त्री ही हरा सकती है। उसने छल और बल से देवताओं को हराकर स्वर्ग छीन लिया। "
                "तब देवताओं की रक्षा के लिए तेजस्वी देवी दुर्गा प्रकट हुईं। (मोड़: देवी ने महिषासुर की सेना को ललकारा)",
                "महिषासुर के सेनापतियों और सेना से देवी का भीषण युद्ध हुआ। युद्ध में देवी की साँसों से सैकड़ों-हज़ारों गण प्रकट होकर लड़ने लगे "
@@ -39,6 +40,7 @@ CATALOG = {
         cast={"Prahlada": "Prahlada: a calm, devoted young boy of about eight in a simple saffron dhoti, folded hands, peaceful face",
               "Hiranyakashipu": "Hiranyakashipu: a mighty, arrogant human-faced asura king with dark skin, black beard, golden armour, crown and heavy gold ornaments",
               "Lord Narasimha": "Lord Narasimha: the divine avatar with a majestic lion's head and flowing golden mane on a mighty four-armed human body, blazing golden aura, divine ornaments"},
+        voices={"Prahlada": ("प्रह्लाद", "child"), "Hiranyakashipu": ("हिरण्यकशिपु", "asura"), "Lord Narasimha": ("भगवान नृसिंह", "divine")},   # who may speak (Hindi name, voice)
         beats=["हिरण्यकशिपु ने ब्रह्मा जी से वरदान पाया और स्वयं को अजेय समझकर भगवान का विरोधी बन गया। पर उसका अपना पुत्र प्रह्लाद "
                "भगवान विष्णु का अटल भक्त था। (मोड़: पिता ने क्रोध में प्रह्लाद को अपने दरबार में बुलाया)",
                "हिरण्यकशिपु ने प्रह्लाद से पूछा — क्या तुम्हारा भगवान इस खंभे में भी है? प्रह्लाद अडिग रहे। क्रोधित हिरण्यकशिपु ने खंभे पर "
@@ -58,6 +60,7 @@ CATALOG = {
               "Lord Shiva": "Lord Shiva: serene ascetic god with matted hair, crescent moon, blue throat, rudraksha, trishul",
               "Mohini": "Mohini: a divinely beautiful form of Lord Vishnu in shimmering silk holding a golden pot of nectar",
               "Lord Vishnu": "Lord Vishnu: radiant four-armed blue god with crown, conch, chakra, mace and lotus"},
+        voices={"Lord Shiva": ("महादेव", "deep"), "Lord Vishnu": ("भगवान विष्णु", "divine"), "Mohini": ("मोहिनी", "woman")},   # who may speak (Hindi name, voice)
         beats=["अमृत पाने के लिए देव और असुर मिलकर समुद्र मंथन को तैयार हुए। मंदराचल पर्वत मथानी बना और वासुकि नाग रस्सी। "
                "(मोड़: मंथन शुरू होते ही विशाल पर्वत समुद्र में डूबने लगा)",
                "भगवान विष्णु ने कूर्म यानी विशाल कछुए का रूप लेकर पर्वत को अपनी पीठ पर थाम लिया और मंथन फिर चला। "
@@ -74,6 +77,7 @@ CATALOG = {
               "Goddess Kali": "Goddess Kali: fierce dark-blue divine form with wild flowing hair, glowing eyes and a blazing aura",
               "Raktabija": "Raktabija: a huge asura warrior general in dark bronze armour",
               "copies": "shadowy copies of the asura general rising from the ground"},
+        voices={"Goddess Durga": ("माँ दुर्गा", "divine"), "Goddess Kali": ("माँ काली", "divine"), "Raktabija": ("रक्तबीज", "asura")},   # who may speak (Hindi name, voice)
         beats=["असुर सेनापति रक्तबीज को वरदान था कि उसके रक्त की जो बूँद धरती पर गिरेगी, उससे एक नया रक्तबीज पैदा हो जाएगा। "
                "वह देवी से युद्ध करने आया। (मोड़: पहले ही प्रहार पर धरती से नए रक्तबीज उठने लगे)",
                "देवी जितने प्रहार करतीं, धरती पर गिरती बूँदों से उतने ही नए रक्तबीज खड़े हो जाते और रणभूमि उनसे भर गई। "
@@ -92,6 +96,7 @@ CATALOG = {
               "Chanura": "Chanura: a giant muscular wrestler",
               "Mushtika": "Mushtika: a giant muscular wrestler",
               "elephant": "a huge armoured war elephant at the arena gate"},
+        voices={"Krishna": ("श्रीकृष्ण", "deep"), "Balarama": ("बलराम", "elder"), "Kamsa": ("कंस", "asura")},   # who may speak (Hindi name, voice)
         beats=["कंस ने श्रीकृष्ण और बलराम को मथुरा के अखाड़े में बुलाया। अखाड़े के द्वार पर विशाल हाथी कुवलयापीड खड़ा था, "
                "जिसे श्रीकृष्ण ने मार गिराया। (मोड़: दोनों भाई अखाड़े में पहुँचे, जहाँ भयानक पहलवान खड़े थे)",
                "अखाड़े में श्रीकृष्ण का पहलवान चाणूर से और बलराम का मुष्टिक से मल्लयुद्ध हुआ, और दोनों पहलवान मारे गए। "

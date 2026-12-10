@@ -20,7 +20,17 @@ BACKOFF = (5, 10, 20)
 LAST_PROVIDER = None            # read by independent.py for quality.json
 RATE = "-6%"                    # owner: Madhur "katha-dheema" (-14%) was right, but "thoda fast bole"
 EDGE = {"man": ("hi-IN-MadhurNeural", "-3Hz"), "woman": ("hi-IN-SwaraNeural", "-2Hz"),
-        "deep": ("hi-IN-MadhurNeural", "-14Hz")}   # samvad: a deeper, grave voice (e.g. Mahadev) beside the narrator
+        # owner: "har kirdar ki voice alag, jaisi suit kare" — character voices for kahani, katha and samvad
+        "narrator": ("hi-IN-MadhurNeural", "-3Hz"),
+        "deep": ("hi-IN-MadhurNeural", "-14Hz"),        # Mahadev, Krishna: grave and calm
+        "child": ("hi-IN-SwaraNeural", "+12Hz"),        # Prahlada, a small boy or girl
+        "elder": ("hi-IN-MadhurNeural", "-8Hz"),        # an old devotee, a sadhu
+        "old-woman": ("hi-IN-SwaraNeural", "-8Hz"),     # an old mother
+        "asura": ("hi-IN-MadhurNeural", "-20Hz"),       # an asura king: heavy and harsh
+        "divine": ("hi-IN-MadhurNeural", "-18Hz")}      # a deity's voice, with a temple hall
+CHARACTER = {"narrator": 0, "deep": 0, "child": 6, "elder": -8, "old-woman": -8, "asura": -6, "divine": -10}   # rate %
+VOICE_FX = {"divine": "aecho=0.8:0.6:70|130:0.30|0.18,bass=g=3,loudnorm=I=-16:TP=-1.5",
+            "asura": "bass=g=5,acompressor=threshold=0.1:ratio=3,loudnorm=I=-16:TP=-1.5"}
 # Master prompt 5.0, module 17: the mood of each line. Microsoft's Hindi voices have no emotion styles, so only
 # the pace and pitch move a little: caution slower and lower, hope a touch brighter, God's name slow and soft.
 TONE = {"उत्साह": ("-3%", "-1Hz"), "अपनापन": (None, None), "गंभीरता": ("-9%", "-5Hz"),
@@ -48,7 +58,7 @@ PACE_RATE = {"rashifal": 17}     # percent faster than RATE for this profile (ev
 
 def speakers(lines, profile):
     """Katha: man and woman take turns scene by scene. Everything else: the man's voice.
-    A line may name its own voice ("who": man | woman | deep), as in a samvad between characters."""
+    A line may name its own voice ("who": any EDGE key), as in a samvad or a story's dialogue."""
     if any(x.get("who") in EDGE for x in lines):
         return [x.get("who") if x.get("who") in EDGE else "man" for x in lines]
     return ["woman" if profile == "katha" and i % 2 else "man" for i in range(len(lines))]
@@ -133,8 +143,9 @@ def edge_raw(text, who, mp3, tone=None, faster=0):
     """Microsoft audio (mp3) for one scene plus its word timings, saved next to it as JSON."""
     voice, pitch = EDGE[who]
     rate, tpitch = TONE.get(tone, (None, None))
-    rate = _faster(rate, faster)
-    pitch = tpitch or pitch
+    rate = _faster(rate, faster + CHARACTER.get(who, 0))
+    if who not in CHARACTER:              # a character keeps its own pitch; the feeling changes only the pace
+        pitch = tpitch or pitch
     tmp = Path(mp3).with_suffix(".part.mp3")
     for attempt, wait in enumerate((*BACKOFF, None), 1):
         try:
@@ -188,6 +199,12 @@ def _edge_all(folder, lines, who, pace, budget=None, slots=None):
             tmp = path.with_suffix(".part.wav")
             _cut(mp3, tmp, pause_points(say, words, mine), mine["tail"])
             tmp.replace(path)
+        if w in VOICE_FX:                     # a deity's hall, an asura's weight
+            fx = path.with_name(path.stem + f"-{w}.wav")
+            if not fx.exists():
+                subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-af", VOICE_FX[w],
+                                "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(fx)], check=True)
+            path = fx
         out.append((str(path), _seconds(path)))
     return out
 
@@ -195,7 +212,8 @@ def gemini_audio(text, who, key, style=None, voice=None):
     """Returns (bytes, is_wav, rate). Some replies are WAV files, others raw 16-bit PCM."""
     body = {"contents": [{"parts": [{"text": (style or STYLE) + spoken(text)}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or GEMINI[who]}}}}}
+                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice or GEMINI.get(who, GEMINI[
+                                     "woman" if EDGE.get(who, ("",))[0].startswith("hi-IN-Swara") else "man"])}}}}}
     req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
                                  json.dumps(body, ensure_ascii=False).encode(),
                                  {"Content-Type": "application/json", "x-goog-api-key": key})
@@ -278,7 +296,8 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
         profile = "pravachan"
     try:
         out = _edge_all(folder / "edge", lines, who, profile if profile in PAUSE else "pravachan", budget, slots)
-        LAST_PROVIDER = "microsoft-madhur" + ("+swara" if "woman" in who else "")
+        LAST_PROVIDER = "microsoft-madhur" + ("+swara" if any(EDGE[w][0].endswith("SwaraNeural") for w in who) else "") \
+            + ("+characters" if set(who) & set(CHARACTER) - {"narrator"} else "")
         return out
     except Exception as exc:
         print(f"Microsoft voice unavailable ({exc}); the whole video uses Gemini TTS", flush=True)

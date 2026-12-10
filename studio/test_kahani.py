@@ -103,7 +103,7 @@ class KahaniTests(unittest.TestCase):
         p, lines = samvad.plan("shiv-parvati")
         who = bhakti_voice.speakers([{"text": x["text"], "who": x["who"]} for x in lines], "katha")
         self.assertEqual(who, [x["who"] for x in lines])
-        self.assertEqual({"man", "woman", "deep"}, set(who))
+        self.assertEqual({"narrator", "woman", "deep"}, set(who))
         self.assertEqual({x.get("speaker") for x in lines if x["who"] == "deep"}, {"महादेव"})
         self.assertNotIn("॥", " ".join(x["text"] for x in lines))
         self.assertIn("भाव-रूप", p["note"])
@@ -136,6 +136,58 @@ class KahaniTests(unittest.TestCase):
                 self.assertLess(centre - half, 900)          # the head is in the upper half of the close-up
                 self.assertGreater(centre, 900)
                 self.assertEqual(sc.frame(0.5, 1.0).shape, (motion.H, motion.W, 3))
+
+    def test_characters_speak_in_their_own_voices(self):
+        import bhakti_voice
+        self.assertTrue(set(kahani.VOICES) <= set(bhakti_voice.EDGE))
+        self.assertEqual(bhakti_voice.EDGE["child"][0], "hi-IN-SwaraNeural")
+        self.assertIn("asura", bhakti_voice.VOICE_FX)
+        part = story()["parts"][0]
+        part["scenes"][1].update(text="पिताजी, मेरे प्रभु हर जगह हैं, इस खंभे में भी हैं।", speaker="प्रह्लाद", voice="asura")
+        self.assertEqual(kahani.check_part(part, 1, "narasimha"), [])
+        bad = json.loads(json.dumps(part))
+        bad["scenes"][4].update(text="मैं तुम्हें सौ वरदान दूँगा और सब जीत लूँगा, यही मेरा वचन है।", speaker="इंद्र")
+        self.assertTrue(any("बोलने वाला" in x for x in kahani.check_part(bad, 1, "narasimha")))
+        long = json.loads(json.dumps(part))
+        long["scenes"][1]["text"] = " ".join(["प्रभु"] * 30)
+        self.assertTrue(any("संवाद" in x for x in kahani.check_part(long, 1, "narasimha")))
+        free = json.loads(json.dumps(part))
+        free["scenes"][1]["voice"] = "robot"
+        self.assertTrue(any("voice" in x for x in kahani.check_part(free, 1)))
+
+        def ask(text):
+            return json.loads(json.dumps(part))
+        p = kahani.plan("", ask, katha="narasimha")
+        said = p["parts"][0]["scenes"][1]
+        self.assertEqual(said["voice"], "child")               # the catalog casts Prahlada, not the AI
+        lines = kahani.lines_of(p, 1)
+        self.assertEqual(lines[2]["who"], "child")
+        self.assertEqual(lines[2]["speaker"], "प्रह्लाद")
+        self.assertEqual({x["who"] for x in lines if not x.get("speaker")}, {"narrator"})
+
+    def test_light_lip_sync(self):
+        import wave
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = Path(tmp) / "a.wav"
+            sig = np.concatenate([np.zeros(12000), 0.5 * np.sin(np.arange(12000) * 0.3)])
+            with wave.open(str(wav), "wb") as f:
+                f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000)
+                f.writeframes((sig * 32767).astype(np.int16).tobytes())
+            env = kahani.loudness_envelope(wav)
+            self.assertLess(env[2:10].max(), 0.05)             # silence: closed
+            self.assertGreater(env[16:22].min(), 0.8)          # a loud voice: open
+            f = Path(tmp) / "p.png"
+            picture(f)
+            self.assertIsNone(motion.mouth_box(np.asarray(Image.open(f).convert("RGB"))))   # no face: no lip-sync
+            sc = motion.Scene(f, "close")
+            self.assertIsNone(sc.mouth)
+            self.assertTrue(np.array_equal(sc.frame(.5, 1, 0), sc.frame(.5, 1, 1)))
+            sc.mouth = (sc.cw / 2, sc.ch / 2, 60.0, 30.0)      # a mouth at the picture centre
+            a, b = sc.frame(.5, 1, 0), sc.frame(.5, 1, 1)
+            ys, xs = np.nonzero(np.abs(a - b).sum(axis=2) > 1)
+            self.assertTrue(len(xs))
+            self.assertLess(xs.max() - xs.min(), 400)          # only around the mouth
+            self.assertLess(ys.max() - ys.min(), 400)
 
     def test_war_effects_draw(self):
         rgb = np.full((1920, 1080, 3), 100, np.float32)

@@ -23,6 +23,11 @@ import paurani
 # them as a slow close-up on the face (so a part needs 4 pictures, a story 12, instead of 18).
 SHARED = {1: 0, 4: 3}
 BHAV = ("श्रद्धा", "गंभीरता", "उत्साह", "प्रेम", "अपनापन")
+# owner: every character in a voice that suits them (bhakti_voice.EDGE presets); the narrator tells the rest
+VOICES = ("narrator", "child", "woman", "old-woman", "elder", "deep", "asura", "divine")
+SAY_WORDS = (5, 22)
+PILL = {"child": (20, 110, 160), "woman": (150, 20, 40), "old-woman": (120, 50, 90), "elder": (90, 70, 30),
+        "deep": (30, 60, 120), "asura": (110, 10, 10), "divine": (170, 110, 0), "narrator": (60, 60, 60)}
 
 FPS = 25
 PARTS = 3
@@ -69,6 +74,7 @@ def part_prompt(idea, outline, n, before, katha=None):
     if katha:
         spec = paurani.CATALOG[katha]
         beat = spec["beats"][n - 1]
+        speakers = " | ".join(h for h, _ in spec["voices"].values())
         return f"""आप एक लोकप्रिय हिंदी भक्ति चैनल के कथावाचक-लेखक हैं। कथा: "{spec['name']}" ({spec['source']} पर आधारित)।{so_far}
 अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द), सिनेमाई, रोमांचक, आँखों के सामने चलती कथा।
 इस भाग में **केवल ये घटनाएँ** हों: {beat}
@@ -77,7 +83,8 @@ def part_prompt(idea, outline, n, before, katha=None):
 - देवताओं का वर्णन पूरे सम्मान से; युद्ध रोमांचक पर खून-खराबे का वर्णन नहीं।
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
-- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं: उनका "text" उसी पल में पात्र के मन का भाव (आँसू, डर, क्रोध, शांति, आश्चर्य) बताए, नई जगह या नई घटना नहीं; उनका "image" पिछले जैसा ही लिखें।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में उसका नाम इनमें से एक: {speakers}। वह केवल ऊपर दी घटनाओं वाली बात या अपना भाव (श्रद्धा, क्रोध, भरोसा) बोले, कोई नई जानकारी, वरदान या श्लोक नहीं। अगर उस पल कोई पात्र बोलने लायक न हो तो "speaker": "" और text में उसका भाव बताएँ।
+- बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
 - "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
 - हर "image": अंग्रेज़ी में उसी पल का भव्य सिनेमाई दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), मुख्य पात्र सामने; देवता तेजस्वी और गरिमामय, असुर भयानक योद्धा; कोई खून नहीं, कोई लिखावट नहीं। 15-40 शब्द।
@@ -85,20 +92,21 @@ def part_prompt(idea, outline, n, before, katha=None):
 - वध/अंत का दृश्य सीधे न दिखाएँ: भगवान का विजयी, तेजस्वी रूप और झुका हुआ हारा असुर दिखाएँ।
 - "effect": fire | lightning | dust | smoke | diya | petals | rain | none; "camera": in | out | left | right | up; "impact": प्रहार/टक्कर/प्रकट होने वाले दृश्य में true, वरना false।
 केवल JSON लौटाइए:
-{{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false, "bhav": "श्रद्धा"}}}}], "cliff": "..."}}}}"""
+{{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false, "bhav": "श्रद्धा", "speaker": ""}}}}], "cliff": "..."}}}}"""
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल के लेखक हैं। कहानी "{outline['title']}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)।
 ढाँचा: {json.dumps(outline['parts'], ensure_ascii=False)}{so_far}
 अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
 {RULES}
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द — छोटा भाग नहीं चलेगा)।
-- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं: उनका "text" उसी पल में पात्र के मन का भाव (आँसू, डर, क्रोध, शांति, आश्चर्य) बताए, नई जगह या नई घटना नहीं; उनका "image" पिछले जैसा ही लिखें।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में पात्र का नाम, "voice" में उसकी आवाज़: child (बच्चा) | woman (स्त्री) | old-woman (बूढ़ी माँ) | elder (बुज़ुर्ग पुरुष) | deep (गंभीर पुरुष) | narrator (साधारण पुरुष)।
+- बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
 - "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
 - हर "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास; कोई लिखावट नहीं। 15-40 शब्द।
 - "effect": diya | snow | rain | smoke | petals | none; "camera": in | out | left | right | up।
 केवल JSON लौटाइए:
-{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "bhav": "श्रद्धा"}}], "cliff": "..."}}"""
+{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "bhav": "श्रद्धा", "speaker": "", "voice": ""}}], "cliff": "..."}}"""
 
 
 def check_outline(o):
@@ -117,7 +125,7 @@ def check_outline(o):
     return bad
 
 
-def check_part(part, n):
+def check_part(part, n, katha=None):
     """Problems in one part (empty list = OK)."""
     bad = []
     if not isinstance(part, dict):
@@ -136,6 +144,19 @@ def check_part(part, n):
         bad.append(f"भाग {n}: {words} शब्द (110-160 चाहिए)")
     if FORBIDDEN.search(json.dumps(part, ensure_ascii=False)):
         bad.append(f"भाग {n}: श्लोक/इलाज/पैसे का वादा जैसी बात")
+    said = [s for s in scenes if str(s.get("speaker") or "").strip()]
+    if len(said) > 3:
+        bad.append(f"भाग {n}: अधिकतम 3 संवाद")
+    allowed = {h for h, _ in paurani.CATALOG[katha]["voices"].values()} if katha else None
+    for s in said:
+        if not SAY_WORDS[0] <= len(s["text"].split()) <= SAY_WORDS[1]:
+            bad.append(f"भाग {n}: संवाद 8-20 शब्द का हो ({s['speaker']})")
+        if allowed is not None and s["speaker"].strip() not in allowed:
+            bad.append(f"भाग {n}: बोलने वाला इनमें से हो: {', '.join(sorted(allowed))}")
+        elif allowed is None and s.get("voice") not in VOICES:
+            bad.append(f"भाग {n}: {s['speaker']} की voice इनमें से हो: {', '.join(VOICES)}")
+        if katha and re.search(r"[0-9०-९]", s["text"]):
+            bad.append(f"भाग {n}: संवाद में कोई संख्या नहीं")
     return bad
 
 
@@ -206,7 +227,7 @@ def plan(idea, ask=None, katha=None):
         outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
     parts, before = [], []
     for n in range(1, PARTS + 1):
-        part = _ask_checked(ask, part_prompt(idea, outline, n, before, katha), lambda x, n=n: check_part(x, n), f"part {n}")
+        part = _ask_checked(ask, part_prompt(idea, outline, n, before, katha), lambda x, n=n: check_part(x, n, katha), f"part {n}")
         for s in part["scenes"]:
             s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
             s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[n % len(motion.CAMERAS)]
@@ -214,6 +235,11 @@ def plan(idea, ask=None, katha=None):
         before.append((n, part["cliff"]))
         for s in part["scenes"]:
             s["impact"] = bool(s.get("impact")) and bool(katha)
+            s["speaker"] = str(s.get("speaker") or "").strip()
+            if katha and s["speaker"]:                  # the catalog casts the voice, never the AI
+                s["voice"] = {h: v for h, v in paurani.CATALOG[katha]["voices"].values()}[s["speaker"]]
+            if not s["speaker"] or s.get("voice") not in VOICES:
+                s["voice"] = "narrator" if not s["speaker"] else "narrator"
     note = f"{paurani.CATALOG[katha]['source']} पर आधारित" if katha else DISCLAIMER
     return dict(title=outline["title"].strip(), continuity=outline["continuity"].strip(), outline=outline["parts"],
                 parts=parts, idea=idea, katha=katha, note=note, cast=outline.get("cast"), setting=outline.get("setting"))
@@ -244,6 +270,9 @@ def lines_of(p, n):
         x.update(image=f"{look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
                  effect=pic["effect"], camera="close" if pic is not s else s["camera"],
                  impact=bool(s.get("impact")) and pic is s, mood="normal",
+                 who=s.get("voice", "narrator") if x["kind"] == "scene" and s.get("speaker") else "narrator",
+                 **({"speaker": s["speaker"], "speaker_color": PILL.get(s.get("voice"), PILL["narrator"])}
+                    if x["kind"] == "scene" and s.get("speaker") else {}),
                  bhav=s.get("bhav") if s.get("bhav") in BHAV else ("उत्साह" if x["kind"] == "hook" else
                                                                   "गंभीरता" if x["kind"] == "cliff" else None))
     return out
@@ -315,6 +344,33 @@ def pill(im, text, y, size=40, fill=(120, 16, 10)):
 
 # ---------- frames ----------
 
+ENV_STEP = 0.04   # seconds per mouth step
+
+
+def loudness_envelope(wav):
+    """0..1 per 40 ms of a line's voice (how far the mouth opens): RMS, scaled to the line's loud parts,
+    quiet bits closed, lightly smoothed so the jaw does not flutter."""
+    import wave
+    with wave.open(str(wav)) as f:
+        rate, n, width = f.getframerate(), f.getnframes(), f.getsampwidth()
+        raw = f.readframes(n)
+        chans = f.getnchannels()
+    if width != 2 or not n:
+        return np.zeros(0, np.float32)
+    a = np.frombuffer(raw, np.int16).astype(np.float32).reshape(-1, chans).mean(axis=1) / 32768
+    step = max(1, int(rate * ENV_STEP))
+    k = len(a) // step
+    if not k:
+        return np.zeros(0, np.float32)
+    rms = np.sqrt((a[:k * step].reshape(k, step) ** 2).mean(axis=1))
+    top = np.percentile(rms, 95)
+    if top < 1e-4:
+        return np.zeros(k, np.float32)
+    e = np.clip(rms / top, 0, 1)
+    e[e < 0.18] = 0
+    return np.convolve(e, np.ones(3) / 3, mode="same").astype(np.float32)
+
+
 class Frames:
     """Frame i of part n as a pure function of i (so frame ranges can be drawn by separate processes)."""
 
@@ -339,11 +395,20 @@ class Frames:
             lo, hi = self.span.get(x["scene"], (a, b))
             self.span[x["scene"]] = (min(lo, a), max(hi, b))
         self.order = sorted(self.span, key=lambda k: self.span[k][0])
+        # light lip-sync: a character speaking in a face close-up moves the mouth with the voice's loudness
+        self.env = {j: loudness_envelope(voices[j][0]) for j, x in enumerate(lines)
+                    if x.get("speaker") and self.scene[x["scene"]].mouth is not None}
 
-    def picture(self, k, t):
+    def mouth(self, j, t):
+        env = self.env.get(j)
+        if env is None or not len(env):
+            return 0.0
+        return float(env[min(len(env) - 1, max(0, int((t - self.starts[j]) / ENV_STEP)))])
+
+    def picture(self, k, t, mouth=0.0):
         a, b = self.span[k]
         u = (t - a) / max(b - a, 1e-3)
-        rgb = self.scene[k].frame(u, t)
+        rgb = self.scene[k].frame(u, t, mouth)
         return self.air[k].tint(rgb, t)
 
     def line_at(self, t):
@@ -353,7 +418,7 @@ class Frames:
         t = i / FPS
         j = self.line_at(t)
         k = self.lines[j]["scene"]
-        rgb = self.picture(k, t)
+        rgb = self.picture(k, t, self.mouth(j, t) if t < self.speech else 0.0)
         since = t - self.span[k][0]
         if self.impact.get(k) and 0 <= since < .7:          # a strike: the camera jolts, a flash of light
             amp = 16 * (1 - since / .7)
@@ -492,7 +557,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None)
     if voice is None:
         import bhakti_voice
         def voice(lines):
-            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav")} for x in lines],
+            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"), "who": x.get("who", "narrator")} for x in lines],
                                             profile="pandit-short", budget=PARTS * 74.0)   # rests shrink only past ~74 s a part
     voices = voice(every)                                                      # one voice for the whole story
     import bhakti_voice

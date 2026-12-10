@@ -104,6 +104,7 @@ class Scene:
         self.dd = self.d[int(oy):int(oy) + h, int(ox):int(ox) + w]
         self.ox, self.oy = ox, oy
         self.fx = self.fy = 0.0
+        self.mouth = mouth_box(self.src8) if camera == "close" else None   # (x, y, half width, height) in the picture
         if self.camera == "close" and LAST_DEPTH == "estimated":   # no subject known: the upper middle
             self.fy = -0.12 * h
         elif self.camera == "close":                # aim at the head of the nearest subject
@@ -118,7 +119,7 @@ class Scene:
                 self.fx = min(max(hx, hw), self.cw - hw) - (ox + w / 2)
                 self.fy = min(max(hy, hh), self.ch - hh) - (oy + h / 2)
 
-    def frame(self, u, t):
+    def frame(self, u, t, mouth=0.0):
         """Float32 RGB frame. The displacement is smooth, so it is worked out on a quarter-size grid and scaled up;
         OpenCV's remap then samples the picture (numpy does it when OpenCV is missing)."""
         e, w, h = ease(u), self.w, self.h
@@ -149,13 +150,40 @@ class Scene:
             import cv2
         except ImportError:
             cv2 = None
-        if cv2 is None or g["step"] == 1:
-            if g["step"] != 1:
-                return _bilinear(self.src, *(_up(a, w, h) for a in (sx, sy)))
-            return _bilinear(self.src, sx, sy)
-        mx = cv2.resize(sx.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
-        my = cv2.resize(sy.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR)
-        return cv2.remap(self.src8, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        if g["step"] != 1:
+            sx, sy = ((cv2.resize(a.astype(np.float32), (w, h), interpolation=cv2.INTER_LINEAR) if cv2 is not None
+                       else _up(a, w, h)) for a in (sx, sy))
+        dark = None
+        if mouth > 0.02 and self.mouth is not None:
+            sy, dark = self._speak(sx.astype(np.float32), sy.astype(np.float32), mouth)
+        if cv2 is None:
+            out = _bilinear(self.src, sx, sy)
+        else:
+            out = cv2.remap(self.src8, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR,
+                            borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        if dark is not None:
+            y0, y1, x0, x1, m = dark
+            out[y0:y1, x0:x1] *= (1 - m)[..., None]
+        return out
+
+    def _speak(self, sx, sy, amount):
+        """Light lip-sync: the jaw below the lips drops with the voice's loudness and the gap between the lips
+        darkens. Worked out in picture coordinates, so it follows every camera move."""
+        mx, my, mw, mh = self.mouth
+        drop = amount * 0.55 * mh                           # at most about 6% of the face height
+        # only output pixels whose picture position is near the mouth
+        near = (np.abs(sx - mx) < mw * 1.6) & (sy > my - mh) & (sy < my + 3.2 * mh)
+        ys, xs = np.nonzero(near)
+        if not len(xs):
+            return sy, None
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        px, py = sx[y0:y1, x0:x1], sy[y0:y1, x0:x1]
+        across = np.exp(-((px - mx) / (0.75 * mw)) ** 2)
+        below = np.clip((py - my) / (0.35 * mh), 0, 1) * np.clip(1 - (py - my) / (3.0 * mh), 0, 1)
+        sy = sy.copy()
+        sy[y0:y1, x0:x1] = py - drop * across * np.minimum(below * 1.6, 1.0)
+        gap = np.exp(-((px - mx) / (0.55 * mw)) ** 2 - ((py - my - drop * .45) / (max(drop, 1.0) * .55)) ** 2)
+        return sy, (y0, y1, x0, x1, (0.45 * amount * gap).astype(np.float32))
 
     def _grid(self):
         if not hasattr(self, "_g"):
@@ -167,6 +195,33 @@ class Scene:
                             dtype=np.float32) / 255.0
             self._g = dict(step=step, xx=xx, yy=yy, dd=dd, near=np.clip((dd - .62) / .3, 0, 1))
         return self._g
+
+
+def mouth_box(rgb):
+    """The lips of the largest frontal face, or None (a side view, a lion's face, a back view: then there is no
+    lip-sync and the scene stays as it is). OpenCV's bundled Haar detectors: the face, then two eyes in its upper
+    half (so it is really frontal) and the mouth in its lower part."""
+    try:
+        import cv2
+    except ImportError:
+        return None
+    gray = cv2.cvtColor(cv2.resize(rgb, (rgb.shape[1] // 2, rgb.shape[0] // 2)), cv2.COLOR_RGB2GRAY)
+    cascade = lambda name: cv2.CascadeClassifier(cv2.data.haarcascades + name)   # noqa: E731
+    faces = cascade("haarcascade_frontalface_default.xml").detectMultiScale(gray, 1.1, 6, minSize=(70, 70))
+    if len(faces) == 0:
+        return None
+    x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+    eyes = cascade("haarcascade_eye.xml").detectMultiScale(gray[y:y + h // 2, x:x + w], 1.1, 5, minSize=(w // 10, w // 10))
+    if len(eyes) < 2:
+        return None
+    top = y + int(h * .55)
+    lips = cascade("haarcascade_smile.xml").detectMultiScale(gray[top:y + h, x:x + w], 1.15, 12,
+                                                              minSize=(w // 5, h // 12))
+    if len(lips) == 0:
+        return None
+    lx, ly, lw, lh = max(lips, key=lambda f: f[2] * f[3])
+    cx, cy = 2 * (x + lx + lw / 2), 2 * (top + ly + lh / 2)
+    return (cx, cy, 2 * w * 0.22, 2 * h * 0.11)
 
 
 def _up(a, w, h):
