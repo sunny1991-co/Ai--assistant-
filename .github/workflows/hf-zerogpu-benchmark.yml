@@ -27,15 +27,26 @@ jobs:
       - name: Test free account guard (no network)
         run: |
           PYTHONPATH=studio python - <<'PY'
-          from hf_zerogpu_benchmark import ensure_free_user
-          ensure_free_user({"type":"user","isPro":False})
-          for info in ({}, {"type":"user","isPro":True}, {"type":"org","isPro":False}):
+          from hf_zerogpu_benchmark import ensure_free_user, ensure_schema, ENDPOINT
+          ensure_free_user({"type":"user","isPro":False,"canPay":False})
+          for info in ({}, {"type":"user","isPro":True}, {"type":"org","isPro":False}, {"type":"user","isPro":False,"canPay":True}, {"type":"user","isPro":False}):
               try:
                   ensure_free_user(info)
               except RuntimeError:
                   pass
               else:
                   raise AssertionError("Unsafe account accepted")
+          names = ["input_image","prompt","steps","negative_prompt","duration_seconds","guidance_scale","guidance_scale_2","seed","randomize_seed"]
+          def schema(names):
+              return {"named_endpoints": {ENDPOINT: {"parameters": [{"parameter_name": n} for n in names]}}}
+          ensure_schema(schema(names))
+          for bad in ({}, schema(names[::-1]), schema(names[:-1])):
+              try:
+                  ensure_schema(bad)
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError("Unexpected API schema accepted")
           PY
       - name: Install benchmark dependencies
         if: github.event_name == 'workflow_dispatch' && inputs.free_account
