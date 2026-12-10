@@ -179,3 +179,47 @@ def rashifal_bed(path, seconds, om_at=(), chimes_at=()):
                 chant[j:j + len(sig)] += .22 * sig[:n - j]
     soundfile.write(str(path), np.stack([bed, chant], 1).astype(np.float32), RATE)   # ch0 bed, ch1 ॐ + bell
     return path
+
+
+def make_epic(path, seconds, seed=21, bpm=92):
+    """Battle bed for the देव-असुर kathas (original, synthesized): deep war drums (a falling sine thump with a
+    skin noise), a low drone on Sa and Pa that swells, and a bell-like strike every four bars."""
+    import soundfile
+    rng = np.random.default_rng(seed)
+    total = int(RATE * (seconds + 2))
+    mix = np.zeros(total)
+    t = np.arange(total) / RATE
+    swell = np.clip(t / max(seconds, 1), 0, 1)
+    for f, a in ((SA / 4, .07), (SA * 3 / 8, .05), (SA / 2, .03)):         # Sa, Pa, Sa: the drone
+        ph = 2 * np.pi * f * t
+        mix += a * (.6 + .4 * swell) * (np.sin(ph) + .3 * np.sin(2 * ph) + .12 * np.sin(3 * ph))
+    beat = 60 / bpm
+    hit_t = np.arange(int(RATE * 1.2)) / RATE
+    def drum(f0, amp, decay):
+        f = f0 * (1 + 1.6 * np.exp(-hit_t * 28))
+        body = np.sin(2 * np.pi * np.cumsum(f) / RATE) * np.exp(-hit_t * decay)
+        skin = np.convolve(rng.normal(0, 1, len(hit_t)), np.ones(12) / 12, "same") * np.exp(-hit_t * 40)
+        return amp * (body + .35 * skin)
+    big, mid = drum(52, .55, 5.5), drum(88, .32, 9)
+    pattern = [(0, big), (1.5, mid), (2, big), (3, mid), (3.5, mid)]         # a dhol-nagada like gait
+    bar = 4 * beat
+    k = 0
+    while k * bar < seconds:
+        for at, snd in pattern:
+            i = int(RATE * (k * bar + at * beat))
+            if i < total:
+                n = min(len(snd), total - i)
+                mix[i:i + n] += snd[:n] * (.7 + .3 * swell[i])
+        if k % 4 == 3:
+            b = bell(2.5, 523.25) * .12
+            i = int(RATE * (k * bar + 3.5 * beat))
+            n = max(0, min(len(b), total - i))
+            mix[i:i + n] += b[:n]
+        k += 1
+    mix = mix[:int(RATE * seconds)]
+    fade = int(RATE * 1.5)
+    mix[:fade] *= np.linspace(0, 1, fade)
+    mix[-fade:] *= np.linspace(1, 0, fade)
+    mix /= max(1e-6, np.abs(mix).max()) / .8
+    soundfile.write(str(path), mix.astype(np.float32), RATE)
+    return path
