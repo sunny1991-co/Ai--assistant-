@@ -23,7 +23,7 @@ PARTS = 3
 HOOK = 3.0                 # seconds the part's question stays big on screen
 LOOP = 0.6                 # the last frames dissolve into the first picture, so a replay flows on
 PART_SECONDS = (40.0, 78.0)
-PART_WORDS = (95, 175)
+PART_WORDS = (90, 175)      # about 45-75 s of voice
 DISCLAIMER = "यह एक काल्पनिक कथा है"
 NEXT = {1: "भाग 2 कल — चैनल सब्सक्राइब करें", 2: "आख़िरी भाग कल — चैनल सब्सक्राइब करें", 3: "ऐसी और कहानियाँ — चैनल सब्सक्राइब करें"}
 SPOKEN_NEXT = {1: "आगे क्या हुआ? भाग दो कल। चैनल सब्सक्राइब करना मत भूलना!",
@@ -63,7 +63,7 @@ def part_prompt(idea, outline, n, before):
 अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
 {RULES}
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
-- 5-7 दृश्य; हर "text" 10-24 शब्द।
+- ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द — छोटा भाग नहीं चलेगा)।
 - हर "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास; कोई लिखावट नहीं। 15-40 शब्द।
 - "effect": diya | snow | rain | smoke | petals | none; "camera": in | out | left | right | up।
 केवल JSON लौटाइए:
@@ -117,8 +117,9 @@ def check(p):
     return bad
 
 
-def _ask_checked(ask, text, test, what):
-    """Ask; a reply without JSON or with problems is asked once more, with the problems named."""
+def _ask_checked(ask, text, test, what, tries=3):
+    """Ask; a reply without JSON or with problems is asked again (up to `tries` answers), with the problems named.
+    A part that is too short is sent back as it is, to be expanded (smaller models write short)."""
     def once(t):
         try:
             return ask(t)
@@ -126,13 +127,19 @@ def _ask_checked(ask, text, test, what):
             print(f"Kahani {what}: {str(exc)[:100]}; asking again", flush=True)
             return ask(t + "\nकेवल पूरा JSON लौटाइए, कोई और पाठ नहीं।")
     p = once(text)
+    for attempt in range(tries - 1):
+        bad = test(p)
+        if not bad:
+            return p
+        print(f"Kahani {what} problems: " + "; ".join(bad), flush=True)
+        fix = "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad)
+        if isinstance(p, dict) and any("शब्द (" in b for b in bad) and p.get("scenes"):
+            fix += ("\nयह रहा पिछला उत्तर। कहानी वही रखिए, पर 6 दृश्य कीजिए और हर दृश्य का \"text\" 18-24 शब्द का कीजिए "
+                    "(भाव, आवाज़, रोशनी, पात्र क्या महसूस कर रहा है — यह जोड़िए):\n" + json.dumps(p, ensure_ascii=False))
+        p = once(text + fix)
     bad = test(p)
     if bad:
-        print(f"Kahani {what} problems: " + "; ".join(bad), flush=True)
-        p = once(text + "\n\nपिछले उत्तर में ये कमियाँ थीं, इन्हें ठीक करके पूरा JSON फिर से दीजिए: " + "; ".join(bad))
-        bad = test(p)
-        if bad:
-            raise ValueError(f"Kahani {what} failed its checks: " + "; ".join(bad))
+        raise ValueError(f"Kahani {what} failed its checks: " + "; ".join(bad))
     return p
 
 
