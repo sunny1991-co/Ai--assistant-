@@ -1,4 +1,6 @@
 import unittest
+import sys
+from types import SimpleNamespace
 from unittest.mock import patch
 import gpu_readiness as gpu
 
@@ -23,6 +25,22 @@ class ReadinessTest(unittest.TestCase):
             gpu.report(True)
         self.assertEqual([c.args[0] for c in cli.call_args_list], [["modal","app","list"], ["kaggle","kernels","status","owner/notebook"]])
         hf.assert_called_once()
+
+    def test_hf_readonly_quota(self):
+        from unittest.mock import Mock
+        api = Mock()
+        api.whoami.return_value = {"type": "user", "isPro": False, "canPay": False}
+        api.get_zero_gpu_quota.return_value = SimpleNamespace(base=300, remaining=120, overquota_used=0)
+        factory = Mock(return_value=api)
+        with patch.dict(sys.modules, {"huggingface_hub": SimpleNamespace(HfApi=factory)}), patch.dict("os.environ", {"HF_TOKEN":"secret-test"}, clear=True):
+            self.assertIn("free quota guard passed", gpu.hf_status())
+            api.get_zero_gpu_quota.return_value.remaining = 10
+            self.assertIn("insufficient verified free quota", gpu.hf_status())
+            api.whoami.return_value["isPro"] = True
+            self.assertIn("free account not verified", gpu.hf_status())
+        self.assertEqual(api.get_zero_gpu_quota.call_count, 2)
+        api.assert_not_called()
+        self.assertEqual([c[0] for c in api.method_calls], ["whoami", "get_zero_gpu_quota", "whoami", "get_zero_gpu_quota", "whoami"])
 
 if __name__ == "__main__":
     unittest.main()
