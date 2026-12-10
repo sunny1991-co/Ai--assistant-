@@ -11,8 +11,16 @@ SPACE = "zerogpu-aoti/wan2-2-fp8da-aoti-faster"
 ENDPOINT = "/generate_video"
 
 def ensure_free_user(info):
-    if info.get("type") != "user" or info.get("isPro") is not False:
+    if info.get("type") != "user" or info.get("isPro") is not False or info.get("canPay") is not False:
         raise RuntimeError("Free personal account not verified; no GPU request")
+
+def ensure_schema(schema):
+    expected = ["input_image", "prompt", "steps", "negative_prompt", "duration_seconds",
+                "guidance_scale", "guidance_scale_2", "seed", "randomize_seed"]
+    endpoint = schema.get("named_endpoints", {}).get(ENDPOINT, {})
+    actual = [p.get("parameter_name") for p in endpoint.get("parameters", [])]
+    if actual != expected:
+        raise RuntimeError("Video API parameter order changed; no GPU request")
 
 def run_benchmark(image, output, token):
     from huggingface_hub import HfApi
@@ -23,11 +31,9 @@ def run_benchmark(image, output, token):
     if str(runtime.stage) != "RUNNING" or str(runtime.hardware) != "zero-a10g":
         # HF may expose a different name for ZeroGPU; stop rather than guess.
         raise RuntimeError("Expected running ZeroGPU hardware not verified; no GPU request")
-    client = Client(SPACE, token=token, verbose=False,
-                    headers={"X-HF-Authorization": "Bearer " + token})
+    client = Client(SPACE, token=token, verbose=False)
     schema = client.view_api(print_info=False, return_format="dict")
-    if ENDPOINT not in schema.get("named_endpoints", {}):
-        raise RuntimeError("Video API changed; no GPU request")
+    ensure_schema(schema)
     output.mkdir(parents=True, exist_ok=False)
     start = time.monotonic()
     job = client.submit(handle_file(str(image)),
