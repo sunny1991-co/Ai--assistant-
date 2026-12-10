@@ -44,7 +44,7 @@ jobs:
           PY
       - name: Install Kaggle CLI
         if: github.event_name == 'workflow_dispatch'
-        run: pip install kaggle
+        run: pip install 'kaggle==2.2.5'
       - name: Import and validate existing MP4
         if: github.event_name == 'workflow_dispatch'
         env:
