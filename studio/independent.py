@@ -497,6 +497,26 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
     return dict(checks=checks, writer=p.get("writer"), duration_seconds=round(duration, 3), fps=fps, lufs=lufs, true_peak=peak,
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
+def rashifal_voices(work, p, keys, every):
+    """Owner: "Pandit ji wali" — the pandit voice (Gemini Algenib) first. If it is out, or too slow for the two
+    179 s Shorts, the whole video uses Microsoft Madhur at the Rashifal pace instead (one voice per video).
+    Returns (voices, profile used)."""
+    common = dict(budget=rashifal.MAX_SECONDS * 1.05 * len(keys) - rashifal.BREATH * len(every),   # Microsoft rests shrink to fit
+                  slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
+    voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
+    if not bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
+        return voices, "rashifal"
+    k = 0
+    for key in keys:
+        n = len(p[key])
+        try:
+            rashifal.fit_slots([dict(l) for l in p[key]], [sec for _, sec in voices[k:k + n]])
+        except ValueError as exc:
+            print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
+            return bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common), "rashifal"
+        k += n
+    return voices, "pandit-rashifal"
+
 def produce_daily(p, work, out, channel, topic):
     """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (179 s): the panchang
     hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
@@ -507,10 +527,7 @@ def produce_daily(p, work, out, channel, topic):
     every = [line for key in keys for line in p[key]]
     for key in keys:
         rashifal.draw_cards(work, p, key)
-    voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal",
-                                      # rests shrink only as far as needed; up to 5 % more comes from fit_slot's gentle speed-up
-                                      budget=rashifal.MAX_SECONDS * 1.05 * len(keys) - rashifal.BREATH * len(every),
-                                      slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
+    voices, profile = rashifal_voices(work, p, keys, every)
     provider = bhakti_voice.LAST_PROVIDER
     by_key, k = {}, 0
     for key in keys:
@@ -525,7 +542,7 @@ def produce_daily(p, work, out, channel, topic):
                 # a birthday message too long for its part: only the wish is spoken
                 print(f"{key} line {i} is {vs[i][1]:.1f}s; speaking only the wish", flush=True)
                 lines[i] = dict(line, text=line["short_text"])
-                vs[i] = bhakti_voice.make_voices(str(work / "voice"), [lines[i]], profile="rashifal",
+                vs[i] = bhakti_voice.make_voices(str(work / "voice"), [lines[i]], profile=profile,
                                                  slots=[rashifal.VOICE_MAX[line["kind"]] - 0.4])[0]
                 if bhakti_voice.LAST_PROVIDER != provider:
                     raise RuntimeError("The birthday wish was re-voiced by a different provider; one voice per video")

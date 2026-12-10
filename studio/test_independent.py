@@ -670,6 +670,52 @@ class StudioTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 independent.quality.verify_narration(d/"silent.wav")
 
+    def test_rashifal_pandit_voice_first_madhur_when_out_or_too_slow(self):
+        import bhakti_voice
+        part = [dict(kind="hook", text="क")] + [dict(kind="sign", text="ख") for _ in range(6)] + [dict(kind="end", text="ग")]
+        p = {"p1": part, "p2": [dict(l) for l in part]}
+        every = p["p1"] + p["p2"]
+        seen = []
+
+        def fake(directory, lines, profile="pravachan", budget=None, slots=None):
+            seen.append(profile)
+            bhakti_voice.LAST_PROVIDER = "gemini-algenib-pandit" if profile == "pandit-rashifal" and pace["ok"] else "microsoft-madhur"
+            return [("x.wav", pace["sec"])] * len(lines)
+        with patch.object(bhakti_voice, "make_voices", fake):
+            pace = dict(ok=True, sec=12.0)                       # pandit voice fits: 8 lines of ~12 s per Short
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "pandit-rashifal")
+            self.assertEqual(seen, ["pandit-rashifal"])
+            seen.clear(); pace = dict(ok=True, sec=30.0)         # far too slow for 179 s: whole video goes to Madhur
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
+            self.assertEqual(seen, ["pandit-rashifal", "rashifal"])
+            seen.clear(); pace = dict(ok=False, sec=12.0)        # Gemini out: make_voices already fell back
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
+            self.assertEqual(seen, ["pandit-rashifal"])
+
+    def test_rashifal_pandit_profile_uses_its_own_style_and_rashifal_backup(self):
+        import bhakti_voice
+        styles, paces = [], []
+
+        def fake_gemini(text, who, dst, key, style=None, voice=None):
+            styles.append((voice, style))
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=1", str(dst)], check=True)
+
+        def broken(*a, **k):
+            raise RuntimeError("quota")
+
+        def fake_edge(folder, lines, who, pace, budget=None, slots=None):
+            paces.append(pace)
+            return [("x.wav", 1.0)] * len(lines)
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}):
+            with patch.object(bhakti_voice, "gemini_line", fake_gemini):
+                bhakti_voice.make_voices(tmp, [{"text": "मेष वालों, आज अच्छा दिन।"}], profile="pandit-rashifal")
+            self.assertEqual(bhakti_voice.LAST_PROVIDER, "gemini-algenib-pandit")
+            with patch.object(bhakti_voice, "gemini_line", broken), patch.object(bhakti_voice, "_edge_all", fake_edge):
+                bhakti_voice.make_voices(tmp + "/b", [{"text": "क"}], profile="pandit-rashifal")
+        self.assertEqual(styles, [("Algenib", bhakti_voice.RASHIFAL_PANDIT_STYLE)])
+        self.assertIn("brisk", bhakti_voice.RASHIFAL_PANDIT_STYLE)
+        self.assertEqual((paces, bhakti_voice.LAST_PROVIDER), (["rashifal"], "microsoft-madhur"))
+
 class KathaMusicTest(unittest.TestCase):
     def test_bhakti_bed_is_audible_between_sentences(self):
         import numpy as np
