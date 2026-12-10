@@ -1,0 +1,43 @@
+name: Kahani GPU clip test
+# Owner: "pahle chhoti clip banakar dikhana" — one story picture becomes a few seconds of real motion on Kaggle's
+# free GPU (Wan2.2 TI2V-5B, Apache-2.0). Measures the time per clip. Output: an Actions artifact, never YouTube.
+on:
+  push:                      # TEMPORARY test from this branch (removed before merge)
+    branches: [claude/kahani-series]
+    paths: ['.github/workflows/kahani-gpu-clip.yml', 'studio/gpu_clip.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kahani-gpu-clip
+  cancel-in-progress: false
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || vars.MUSIC_KAGGLE_USERNAME }}
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Kaggle CLI
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          python -m pip install -q 'kaggle>=1.8.0' six
+      - name: Make the clip on Kaggle GPU
+        run: |
+          python studio/gpu_clip.py studio/samples/rohan-prayer.jpg \
+            "A young Indian devotee in a white dhoti stands in a glowing temple, praying with folded hands. He slowly lifts his face with hopeful, tearful eyes, breathes deeply, then gently bows his head. Warm lamp light flickers, golden embers drift in the air, the camera slowly pulls back. Realistic cinematic film, natural human motion." \
+            gpu-clip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-clip-${{ github.run_id }}
+          path: gpu-clip/
+          retention-days: 5
+          if-no-files-found: warn
