@@ -109,6 +109,34 @@ class KahaniTests(unittest.TestCase):
         self.assertIn("भाव-रूप", p["note"])
         self.assertEqual(bhakti_voice.speakers([{"text": "a"}, {"text": "b"}], "katha"), ["man", "woman"])
 
+    def test_four_pictures_a_part_with_face_close_ups(self):
+        p = story()
+        for part in p["parts"]:
+            for k, sc in enumerate(part["scenes"]):
+                sc["image"] = f"devotee scene {k}"
+                sc["bhav"] = "श्रद्धा" if k else "गुस्सा"            # an unknown bhav is dropped
+        lines = kahani.lines_of(p, 1)
+        scenes = {x["scene"]: x for x in lines if x["kind"] == "scene"}
+        self.assertEqual(len({x["image"] for x in scenes.values()}), 4)
+        self.assertEqual(scenes[1]["image"], scenes[0]["image"])
+        self.assertEqual(scenes[4]["image"], scenes[3]["image"])
+        self.assertEqual([scenes[k]["camera"] for k in (1, 4)], ["close", "close"])
+        self.assertIsNone(scenes[0]["bhav"])
+        self.assertEqual(scenes[2]["bhav"], "श्रद्धा")
+        self.assertEqual(lines[0]["bhav"], "उत्साह")
+        with tempfile.TemporaryDirectory() as tmp:          # the close-up moves towards the subject's head
+            f = Path(tmp) / "a.png"
+            picture(f, seed=12)
+            near = np.zeros((round(motion.H * motion.MARGIN), round(motion.W * motion.MARGIN)), np.float32)
+            near[900:2000, 750:1100] = 1.0                  # the subject: right of centre, head at y≈900
+            with patch.object(motion, "depth", return_value=near), patch.object(motion, "LAST_DEPTH", "model"):
+                sc = motion.Scene(f, "close")
+                self.assertGreater(sc.fx, 0)
+                centre, half = sc.oy + motion.H / 2 + sc.fy, motion.H / 2 / motion.CLOSE[0]
+                self.assertLess(centre - half, 900)          # the head is in the upper half of the close-up
+                self.assertGreater(centre, 900)
+                self.assertEqual(sc.frame(0.5, 1.0).shape, (motion.H, motion.W, 3))
+
     def test_war_effects_draw(self):
         rgb = np.full((1920, 1080, 3), 100, np.float32)
         for kind in ("fire", "lightning", "dust"):

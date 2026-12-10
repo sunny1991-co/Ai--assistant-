@@ -19,6 +19,11 @@ from PIL import Image, ImageDraw
 import kahani_motion as motion
 import paurani
 
+# Owner: fewer pictures, but faces and feelings must look real. Scenes 2 and 5 of each part reuse the picture before
+# them as a slow close-up on the face (so a part needs 4 pictures, a story 12, instead of 18).
+SHARED = {1: 0, 4: 3}
+BHAV = ("श्रद्धा", "गंभीरता", "उत्साह", "प्रेम", "अपनापन")
+
 FPS = 25
 PARTS = 3
 HOOK = 3.0                 # seconds the part's question stays big on screen
@@ -33,7 +38,9 @@ SPOKEN_NEXT = {1: "आगे क्या हुआ? भाग दो कल। 
 # imaginary stories only: no scripture quotes, no cures, no money promises, no gemstones
 FORBIDDEN = re.compile(r"श्लोक|॥|गीता में (कहा|लिखा)|शास्त्र में लिखा|रत्न|पुखराज|नीलम|इलाज|दवा छोड़|लॉटरी|निवेश|शेयर|गारंटी|"
                        r"पक्का मिलेगा|ज़रूर मिलेगा|करोड़")
-STYLE = ("Photorealistic cinematic 3D film still, Indian devotional story, warm natural light, volumetric light, "
+FACES = ("realistic human faces with natural skin texture and expressive eyes, true-to-life emotion, "
+         "shot on 85mm cinema lens, film grain, ")
+STYLE = ("Photorealistic cinematic film still, Indian devotional story, warm natural light, volumetric light, " + FACES +
          "shallow depth of field, strong foreground subject with a clear background, highly detailed, no text, no letters, no logos, ")
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 
@@ -70,22 +77,28 @@ def part_prompt(idea, outline, n, before, katha=None):
 - देवताओं का वर्णन पूरे सम्मान से; युद्ध रोमांचक पर खून-खराबे का वर्णन नहीं।
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं: उनका "text" उसी पल में पात्र के मन का भाव (आँसू, डर, क्रोध, शांति, आश्चर्य) बताए, नई जगह या नई घटना नहीं; उनका "image" पिछले जैसा ही लिखें।
+- हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
+- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
 - हर "image": अंग्रेज़ी में उसी पल का भव्य सिनेमाई दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), मुख्य पात्र सामने; देवता तेजस्वी और गरिमामय, असुर भयानक योद्धा; कोई खून नहीं, कोई लिखावट नहीं। 15-40 शब्द।
 - "image" में दृश्य में दिखने वाले हर पात्र का अंग्रेज़ी नाम ठीक इसी रूप में लिखें: {", ".join(spec["cast"])}; जो पात्र उस पल तक प्रकट नहीं हुआ, उसका नाम न लिखें।
 - वध/अंत का दृश्य सीधे न दिखाएँ: भगवान का विजयी, तेजस्वी रूप और झुका हुआ हारा असुर दिखाएँ।
 - "effect": fire | lightning | dust | smoke | diya | petals | rain | none; "camera": in | out | left | right | up; "impact": प्रहार/टक्कर/प्रकट होने वाले दृश्य में true, वरना false।
 केवल JSON लौटाइए:
-{{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false}}}}], "cliff": "..."}}}}"""
+{{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false, "bhav": "श्रद्धा"}}}}], "cliff": "..."}}}}"""
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल के लेखक हैं। कहानी "{outline['title']}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)।
 ढाँचा: {json.dumps(outline['parts'], ensure_ascii=False)}{so_far}
 अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
 {RULES}
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
 - ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द — छोटा भाग नहीं चलेगा)।
+- दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल का चेहरे वाला क्लोज़-अप हैं: उनका "text" उसी पल में पात्र के मन का भाव (आँसू, डर, क्रोध, शांति, आश्चर्य) बताए, नई जगह या नई घटना नहीं; उनका "image" पिछले जैसा ही लिखें।
+- हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
+- "bhav": इस दृश्य को बोलने का भाव, इनमें से एक: श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन।
 - हर "image": अंग्रेज़ी में उसी पल का साफ़ दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), पात्र सामने और पास; कोई लिखावट नहीं। 15-40 शब्द।
 - "effect": diya | snow | rain | smoke | petals | none; "camera": in | out | left | right | up।
 केवल JSON लौटाइए:
-{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}], "cliff": "..."}}"""
+{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "bhav": "श्रद्धा"}}], "cliff": "..."}}"""
 
 
 def check_outline(o):
@@ -225,9 +238,14 @@ def lines_of(p, n):
     out.append(dict(kind="cliff", text=part["cliff"].strip(), scene=len(scenes) - 1))
     out.append(dict(kind="next", text=SPOKEN_NEXT[n], scene=len(scenes) - 1))
     for x in out:
-        s = scenes[x["scene"]]
-        x.update(image=f"{look_for(p, s['image'])}. {s['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
-                 effect=s["effect"], camera=s["camera"], impact=bool(s.get("impact")), mood="normal")
+        k = x["scene"]
+        s = scenes[k]
+        pic = scenes[SHARED[k]] if k in SHARED and SHARED[k] < len(scenes) else s
+        x.update(image=f"{look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. Vertical portrait composition, subject centred.",
+                 effect=pic["effect"], camera="close" if pic is not s else s["camera"],
+                 impact=bool(s.get("impact")) and pic is s, mood="normal",
+                 bhav=s.get("bhav") if s.get("bhav") in BHAV else ("उत्साह" if x["kind"] == "hook" else
+                                                                  "गंभीरता" if x["kind"] == "cliff" else None))
     return out
 
 
@@ -470,11 +488,11 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None)
     if images is None:
         import media
         images = lambda lines: media.make_images(str(work), lines, style=style)   # noqa: E731
-    images([x for x in every if x["kind"] == "scene"])                          # one picture per scene
+    images([x for x in every if x["kind"] == "scene"])          # scenes 2 and 5 reuse a picture: 4 per part
     if voice is None:
         import bhakti_voice
         def voice(lines):
-            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal"} for x in lines],
+            return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav")} for x in lines],
                                             profile="pandit-short", budget=PARTS * 74.0)   # rests shrink only past ~74 s a part
     voices = voice(every)                                                      # one voice for the whole story
     import bhakti_voice
@@ -484,7 +502,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None)
     for n, lines in enumerate(parts, 1):
         vs = voices[k:k + len(lines)]
         k += len(lines)
-        pics = {x["scene"]: media.image_file(str(work), x["image"]) for x in lines}
+        pics = {x["scene"]: media.image_file(str(work), x["image"]) for x in lines}   # shared files for paired scenes
         raw = work / f"part{n}-raw.mp4"
         fr = render(p, n, lines, vs, pics, raw, work)
         quality.verify_narration(raw)

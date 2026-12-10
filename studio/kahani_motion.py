@@ -84,7 +84,8 @@ def ease(u):
     return u * u * (3 - 2 * u)
 
 
-CAMERAS = ("in", "right", "out", "left", "up")
+CLOSE = (1.45, 1.55)     # the face close-up's zoom, start to end
+CAMERAS = ("in", "right", "out", "left", "up")   # the writer's choices; "close" (a face close-up) is set by code
 
 
 class Scene:
@@ -97,11 +98,25 @@ class Scene:
         self.src8 = np.ascontiguousarray(np.asarray(pic, dtype=np.uint8))
         self.src = self.src8.astype(np.float32)
         self.d = depth(pic)
-        self.camera = camera if camera in CAMERAS else "in"
+        self.camera = camera if camera in CAMERAS + ("close",) else "in"
         ox, oy = (self.cw - w) / 2, (self.ch - h) / 2
         # depth where each output pixel starts (the warp is small, so this is close enough)
         self.dd = self.d[int(oy):int(oy) + h, int(ox):int(ox) + w]
         self.ox, self.oy = ox, oy
+        self.fx = self.fy = 0.0
+        if self.camera == "close" and LAST_DEPTH == "estimated":   # no subject known: the upper middle
+            self.fy = -0.12 * h
+        elif self.camera == "close":                # aim at the head of the nearest subject
+            thr = np.percentile(self.d, 85)
+            mask = self.d >= thr
+            if mask.mean() > .3:                    # a flat background: only what is nearer than it
+                mask = self.d > thr
+            ys, xs = np.nonzero(mask)
+            if len(xs):
+                hx, hy = float(np.median(xs)), float(np.percentile(ys, 12)) + 0.08 * self.ch
+                hw, hh = w / 2 / CLOSE[0], h / 2 / CLOSE[0]
+                self.fx = min(max(hx, hw), self.cw - hw) - (ox + w / 2)
+                self.fy = min(max(hy, hh), self.ch - hh) - (oy + h / 2)
 
     def frame(self, u, t):
         """Float32 RGB frame. The displacement is smooth, so it is worked out on a quarter-size grid and scaled up;
@@ -115,6 +130,8 @@ class Scene:
         elif self.camera in ("left", "right"):
             px = (1 if self.camera == "right" else -1) * (e - .5) * 90
             zoom = 1.04
+        elif self.camera == "close":   # a slow push in on the face
+            zoom = CLOSE[0] + (CLOSE[1] - CLOSE[0]) * e
         else:  # up: the camera rises
             py = (e - .5) * 110
             zoom = 1.04
@@ -123,8 +140,8 @@ class Scene:
         cx, cy = w / 2, h / 2
         # near pixels grow and move more than far ones: the parallax that makes depth
         z = 1.0 + (zoom - 1.0) * (0.45 + 1.1 * dd)
-        sx = cx + (xx - cx) / z + self.ox - px * (0.25 + 1.2 * dd)
-        sy = cy + (yy - cy) / z + self.oy - py * (0.25 + 1.2 * dd)
+        sx = cx + self.fx + (xx - cx) / z + self.ox - px * (0.25 + 1.2 * dd)
+        sy = cy + self.fy + (yy - cy) / z + self.oy - py * (0.25 + 1.2 * dd)
         # the subject breathes (rises a little) and sways (more at the top than at the feet)
         sy -= near * 3.5 * math.sin(2 * math.pi * t / 3.4) * (1 - yy / h)
         sx -= near * 3.0 * math.sin(2 * math.pi * t / 4.6 + 1.0) * (1 - yy / h)

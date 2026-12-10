@@ -8,7 +8,8 @@ deities radiant and dignified, the asuras fearsome warriors, never blood or gore
 
 STYLE = ("Epic photorealistic cinematic mythological film still, IMAX quality, dramatic storm sky, volumetric god rays, "
          "dust and glowing embers in the air, divine golden light around the deity, strong foreground subject, "
-         "deep background, highly detailed, respectful, no blood, no gore, no text, no letters, no logos, ")
+         "deep background, highly detailed, realistic faces with natural skin texture and expressive eyes, true-to-life "
+         "emotion, shot on 85mm cinema lens, film grain, respectful, no blood, no gore, no text, no letters, no logos, ")
 
 CATALOG = {
     "mahishasura": dict(
