@@ -14,6 +14,12 @@ def ensure_free_user(info):
     if info.get("type") != "user" or info.get("isPro") is not False or info.get("canPay") is not False:
         raise RuntimeError("Free personal account not verified; no GPU request")
 
+def ensure_quota(quota):
+    # The provider's published duration formula for this fixed three-second
+    # four-step sample reserves less than 90 GPU seconds. Use a safety margin.
+    if quota.base <= 0 or quota.remaining < 90 or quota.overquota_used != 0:
+        raise RuntimeError("Insufficient verified free GPU quota; no GPU request")
+
 def ensure_schema(schema):
     expected = ["input_image", "prompt", "steps", "negative_prompt", "duration_seconds",
                 "guidance_scale", "guidance_scale_2", "seed", "randomize_seed"]
@@ -27,6 +33,8 @@ def run_benchmark(image, output, token):
     from gradio_client import Client, handle_file
     api = HfApi(token=token)
     ensure_free_user(api.whoami())
+    quota = api.get_zero_gpu_quota()
+    ensure_quota(quota)
     runtime = api.get_space_runtime(SPACE)
     if str(runtime.stage) != "RUNNING" or str(runtime.hardware) != "zero-a10g":
         # HF may expose a different name for ZeroGPU; stop rather than guess.
@@ -54,6 +62,7 @@ def run_benchmark(image, output, token):
     dest = output / "sample.mp4"
     shutil.copyfile(video, dest)
     report = {"provider": "HF ZeroGPU", "space": SPACE, "requested_seconds": 3,
+              "free_gpu_seconds_before": quota.remaining,
               "wall_seconds_including_queue": round(elapsed, 2),
               "visual_quality_reviewed": False, **inspect_video(dest)}
     (output / "benchmark.json").write_text(json.dumps(report, indent=2))
@@ -67,6 +76,14 @@ def main():
         raise SystemExit("Free-account confirmation and HF_TOKEN required; no GPU request")
     try:
         run_benchmark(Path(__file__).parent / "assets/rashifal-cover.jpg", args.output, os.environ["HF_TOKEN"])
+    except RuntimeError as exc:
+        # Only our fixed guard messages may be reported, not provider responses.
+        allowed = ("Free personal account not verified; no GPU request",
+                   "Insufficient verified free GPU quota; no GPU request",
+                   "Expected running ZeroGPU hardware not verified; no GPU request",
+                   "Video API parameter order changed; no GPU request",
+                   "ZeroGPU request did not complete; no retry", "No local video returned")
+        raise SystemExit(str(exc) if str(exc) in allowed else "Benchmark stopped: RuntimeError") from None
     except Exception as exc:
         raise SystemExit("Benchmark stopped: " + type(exc).__name__) from None
 
