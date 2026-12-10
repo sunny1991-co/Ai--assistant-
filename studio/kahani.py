@@ -343,15 +343,17 @@ class Frames:
         if t < HOOK:
             big_question(im, self.lines[0]["text"], 1.0 if t < HOOK - .4 else (HOOK - t) / .4)
             pill(im, self.p.get("note", DISCLAIMER), 120, 34, (60, 30, 10))
-            pill(im, f"भाग {self.n} | {self.p['title']}", 1640, 38)
+            pill(im, self.p.get("badge") or f"भाग {self.n} | {self.p['title']}", 1640, 38)
         elif line["kind"] in ("cliff", "next") and t < self.speech:
             big_question(im, line["text"])
             if line["kind"] == "next":
-                pill(im, NEXT[self.n], 1640, 40, (170, 22, 12))
+                pill(im, self.p.get("next_text") or NEXT[self.n], 1640, 40, (170, 22, 12))
         elif t < self.speech:
             dur = (self.starts[j + 1] if j + 1 < len(self.starts) else self.speech) - self.starts[j]
             parts = _chunks(line["text"])
             caption(im, parts[min(len(parts) - 1, int((t - self.starts[j]) / max(dur, .1) * len(parts)))])
+            if line.get("speaker"):                         # samvad: who is speaking
+                pill(im, line["speaker"], 1250, 38, line.get("speaker_color", (120, 40, 10)))
         return im.convert("RGB")
 
     def encode(self, first, last, dst, threads=1):
@@ -415,7 +417,7 @@ def render(p, n, lines, voices, images, dst, work, jobs=None):
 def thumbnail(dst, p, n, image):
     im = motion.cover(Image.open(image), motion.W, motion.H).convert("RGBA")
     big_question(im, p["parts"][n - 1]["hook"])
-    pill(im, f"भाग {n} | {p['title']}", 1560, 48, (170, 22, 12))
+    pill(im, p.get("badge") or f"भाग {n} | {p['title']}", 1560, 48, (170, 22, 12))
     pill(im, p.get("note", DISCLAIMER), 1680, 32, (60, 30, 10))
     im.convert("RGB").save(dst, quality=92)
 

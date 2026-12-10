@@ -92,6 +92,18 @@ class KahaniTests(unittest.TestCase):
             for field in ("name", "source", "look"):
                 self.assertTrue(spec[field].strip(), key)
 
+    def test_samvad_gives_each_character_their_own_voice(self):
+        import bhakti_voice
+        import samvad
+        p, lines = samvad.plan("shiv-parvati")
+        who = bhakti_voice.speakers([{"text": x["text"], "who": x["who"]} for x in lines], "katha")
+        self.assertEqual(who, [x["who"] for x in lines])
+        self.assertEqual({"man", "woman", "deep"}, set(who))
+        self.assertEqual({x.get("speaker") for x in lines if x["who"] == "deep"}, {"महादेव"})
+        self.assertNotIn("॥", " ".join(x["text"] for x in lines))
+        self.assertIn("भाव-रूप", p["note"])
+        self.assertEqual(bhakti_voice.speakers([{"text": "a"}, {"text": "b"}], "katha"), ["man", "woman"])
+
     def test_war_effects_draw(self):
         rgb = np.full((1920, 1080, 3), 100, np.float32)
         for kind in ("fire", "lightning", "dust"):

@@ -2,11 +2,11 @@ name: Kahani series
 # Owner: an imaginary bhakti story in three Shorts (about a minute each) that stop at a turning point, with
 # moving, realistic scenes (studio/kahani.py). Started from the app. Output is a GitHub release (download
 # package), never a YouTube upload.
-run-name: "sanatan · कहानी · ${{ inputs.katha || inputs.idea || 'narasimha' }}"
+run-name: "sanatan · कहानी · ${{ inputs.samvad || inputs.katha || inputs.idea || 'shiv-parvati' }}"
 on:
   push:                      # TEMPORARY: first test run from this branch (removed before merge)
     branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py', 'studio/paurani.py']
+    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py', 'studio/paurani.py', 'studio/samvad.py']
   workflow_dispatch:
     inputs:
       idea:
@@ -19,6 +19,12 @@ on:
         required: false
         default: ""
         options: ["", mahishasura, narasimha, samudra-manthan, raktabija, kamsa]
+      samvad:
+        description: "संवाद Short (दो पात्र, अलग आवाज़ें; studio/samvad.py)"
+        type: choice
+        required: false
+        default: ""
+        options: ["", shiv-parvati]
       test:
         description: "जाँच के लिए: रिलीज़ नहीं बनेगी, फ़ाइलें केवल Actions artifact में"
         type: boolean
@@ -26,7 +32,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: kahani-${{ inputs.katha || inputs.idea || 'branch-test' }}
+  group: kahani-${{ inputs.samvad || inputs.katha || inputs.idea || 'branch-test' }}
   cancel-in-progress: false
 jobs:
   video:
@@ -64,7 +70,8 @@ jobs:
       - name: Make the three Shorts
         env:
           IDEA: ${{ inputs.idea }}
-          KATHA: ${{ github.event_name == 'push' && 'narasimha' || inputs.katha }}
+          KATHA: ${{ inputs.katha }}
+          SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati' || inputs.samvad }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -75,6 +82,10 @@ jobs:
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
         run: |
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          if [ -n "$SAMVAD" ]; then
+            python studio/samvad.py "$SAMVAD" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"
+            exit 0
+          fi
           if [ -n "$KATHA" ]; then set -- --katha "$KATHA"; else set -- "$IDEA"; fi
           python studio/kahani.py "$@" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"
       - name: Test output (no release)
@@ -94,7 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT="$RUNNER_TEMP/kahani-output"
-          TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/script.json")
-          gh release create "sanatan-kahani-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/part*.mp4 "$OUT"/thumbnail*.jpg \
-            "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" \
+          TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/quality.json")
+          gh release create "sanatan-kahani-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg \
+            "$OUT/youtube.txt" "$OUT"/*.json \
             --title "sanatan: कहानी $TITLE" --notes "AI-generated draft. Review before uploading." --latest=false

@@ -19,7 +19,8 @@ import media
 BACKOFF = (5, 10, 20)
 LAST_PROVIDER = None            # read by independent.py for quality.json
 RATE = "-6%"                    # owner: Madhur "katha-dheema" (-14%) was right, but "thoda fast bole"
-EDGE = {"man": ("hi-IN-MadhurNeural", "-3Hz"), "woman": ("hi-IN-SwaraNeural", "-2Hz")}
+EDGE = {"man": ("hi-IN-MadhurNeural", "-3Hz"), "woman": ("hi-IN-SwaraNeural", "-2Hz"),
+        "deep": ("hi-IN-MadhurNeural", "-14Hz")}   # samvad: a deeper, grave voice (e.g. Mahadev) beside the narrator
 # Master prompt 5.0, module 17: the mood of each line. Microsoft's Hindi voices have no emotion styles, so only
 # the pace and pitch move a little: caution slower and lower, hope a touch brighter, God's name slow and soft.
 TONE = {"उत्साह": ("-3%", "-1Hz"), "अपनापन": (None, None), "गंभीरता": ("-9%", "-5Hz"),
@@ -46,7 +47,10 @@ PAUSE = {"katha": dict(sentence=1.0, comma=0.3, tail=1.0),
 PACE_RATE = {"rashifal": 17}     # percent faster than RATE for this profile (every tone moves with it)
 
 def speakers(lines, profile):
-    """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""
+    """Katha: man and woman take turns scene by scene. Everything else: the man's voice.
+    A line may name its own voice ("who": man | woman | deep), as in a samvad between characters."""
+    if any(x.get("who") in EDGE for x in lines):
+        return [x.get("who") if x.get("who") in EDGE else "man" for x in lines]
     return ["woman" if profile == "katha" and i % 2 else "man" for i in range(len(lines))]
 
 def spoken(text):
