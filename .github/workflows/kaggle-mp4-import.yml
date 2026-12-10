@@ -1,0 +1,64 @@
+name: Import saved Kaggle MP4
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact saved notebook version: owner/notebook/number'
+        required: true
+        type: string
+      share_artifact:
+        description: 'Allow MP4 upload to this public repository Actions artifacts'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - studio/kaggle_mp4_import.py
+      - .github/workflows/kaggle-mp4-import.yml
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Local fixture validation (not a GPU render)
+        run: |
+          ffmpeg -v error -f lavfi -i color=s=180x320:r=24:d=1 -c:v libx264 -pix_fmt yuv420p /tmp/fixture.mp4
+          PYTHONPATH=studio python - <<'PY'
+          from pathlib import Path
+          from kaggle_mp4_import import inspect_video, validate_ref
+          assert validate_ref("owner/notebook/1") == "owner/notebook/1"
+          try:
+              validate_ref("owner/notebook")
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("Unversioned ref accepted")
+          r = inspect_video(Path("/tmp/fixture.mp4"))
+          assert r["decode_ok"] and r["width"] == 180 and r["duration_seconds"] == 1
+          PY
+      - name: Install Kaggle CLI
+        if: github.event_name == 'workflow_dispatch'
+        run: pip install kaggle
+      - name: Import and validate existing MP4
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NOTEBOOK_VERSION: ${{ inputs.version }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python studio/kaggle_mp4_import.py "$NOTEBOOK_VERSION" "$RUNNER_TEMP/kaggle-mp4"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.share_artifact
+        with:
+          name: saved-kaggle-mp4
+          path: |
+            ${{ runner.temp }}/kaggle-mp4/**/*.mp4
+            ${{ runner.temp }}/kaggle-mp4/verification.json
+          if-no-files-found: error
+          retention-days: 1
