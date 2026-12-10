@@ -67,6 +67,12 @@ class KahaniTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             kahani.plan("x", lambda t: outline if "ढाँचा बनाइए" in t else story(words=3)["parts"][0])
 
+    def test_any_json_reply_is_read(self):
+        self.assertEqual(kahani.json_reply('ठीक है:\n```json\n{"title": "क", "parts": [1, 2,],}\n```'), {"title": "क", "parts": [1, 2]})
+        self.assertEqual(kahani.json_reply('{"a": 1} और {"title": "x", "continuity": "y"}')["title"], "x")
+        with self.assertRaises(ValueError):
+            kahani.json_reply("कोई JSON नहीं")
+
     def test_lines_have_question_cliff_and_next_part(self):
         p = story()
         lines = kahani.lines_of(p, 1)

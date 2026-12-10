@@ -136,11 +136,29 @@ def _ask_checked(ask, text, test, what):
     return p
 
 
+def json_reply(text):
+    """The biggest JSON object in an answer (any keys), even with extra text, code fences or trailing commas."""
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
+    text = re.sub(r"```(?:json)?", "", text)
+    dec, best = json.JSONDecoder(), None
+    for variant in (text, re.sub(r",\s*([}\]])", r"\1", text)):
+        for m in re.finditer(r"\{", variant):
+            try:
+                obj, end = dec.raw_decode(variant, m.start())
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict) and (best is None or end - m.start() > best[0]):
+                best = (end - m.start(), obj)
+        if best:
+            return best[1]
+    raise ValueError("AI reply had no JSON")
+
+
 def plan(idea, ask=None):
     """The story in small steps (each reply short enough for every writer): the outline, then each part."""
     if ask is None:
         import festival_video
-        ask = festival_video._ask
+        ask = lambda t: festival_video._ask(t, parse=json_reply)   # noqa: E731
     outline = _ask_checked(ask, outline_prompt(idea), check_outline, "outline")
     parts, before = [], []
     for n in range(1, PARTS + 1):
