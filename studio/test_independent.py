@@ -125,7 +125,7 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([s["kind"] for s in lucky], ["hook"] + ["sign"] * len(best) + ["end"])
         self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
         for s in lucky[1:-1]:
-            self.assertEqual(s["text"], next(x for x in one if x.get("sign") == s["sign"])["text"])
+            self.assertTrue(next(x for x in one if x.get("sign") == s["sign"])["text"].endswith(s["text"]))   # (+ a bridge)
         self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
         self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
         for text in [", ".join(best), *lucky[0]["head"], lucky[0]["title"], *lucky[-1]["rows"], lucky[-1]["title"]]:
@@ -351,6 +351,105 @@ class StudioTests(unittest.TestCase):
             art, new = rashifal_art.daily(t, "2026-12-15")
         self.assertEqual(new, 0)
         self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
+
+    def test_bridges_keep_people_listening_and_go_first_when_time_is_tight(self):
+        # owner: "log dhyan se sunen shuru se last tak" — two true bridges in the full Short, none in the lucky one
+        import bhakti_voice, panchang, rashifal
+        p = panchang.compute("2026-12-15")
+        best = rashifal.close_line(p)[1]
+        ex = rashifal.example()
+        with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+             patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+            out = rashifal.plan("2026-12-15")
+        signs = [x for x in out["short"] if x["kind"] == "sign"]
+        bridged = [i for i, x in enumerate(signs) if x.get("bridge")]
+        self.assertEqual(bridged, list(rashifal.BRIDGE_AT))
+        for i in bridged:
+            x = signs[i]
+            left = [s for s in rashifal.SIGNS[i:] if s in best]
+            if left:                                                     # the count is the real one
+                self.assertIn(rashifal.NUMBER[len(left) - 1], x["bridge"])
+            self.assertTrue(x["spoken"][0].startswith(x["bridge"]))
+            self.assertEqual(len(x["spoken"]), 4)                        # the cards still reveal with the voice
+            self.assertFalse(any(w in x["text"] for w in rashifal.FORBIDDEN))
+        self.assertFalse(any(x.get("bridge") for x in out["lucky"]))
+        self.assertNotEqual(rashifal.bridge(p, 4, best), rashifal.bridge(panchang.compute("2026-12-16"), 4, best))
+        self.assertEqual(rashifal.bridge(p, 3, best), "")
+        # time is tight: the Pandit voice keeps going without the bridges, before giving up on Pandit ji
+        every = [l for k in ("short",) for l in out[k]]
+        calls = []
+
+        def voices(folder, lines, profile, **kw):
+            calls.append((profile, sum(1 for l in lines if l.get("bridge"))))
+            bhakti_voice.LAST_PROVIDER = "gemini-algenib-pandit"
+            return [("v.wav", 1.0)] * len(lines)
+        fits = iter([ValueError("long"), None])
+
+        def fit(*a, **kw):
+            r = next(fits)
+            if r:
+                raise r
+        with patch.object(independent.bhakti_voice, "make_voices", side_effect=voices), \
+             patch.object(independent.rashifal, "fit_slots", side_effect=fit):
+            _, profile = independent.rashifal_voices(Path("/tmp"), out, ["short"], every)
+        self.assertEqual(profile, "pandit-rashifal")
+        self.assertEqual(calls, [("pandit-rashifal", 2), ("pandit-rashifal", 0)])
+        self.assertFalse(any(x.get("bridge") for x in out["short"]))
+        self.assertTrue(all(x["kind"] != "sign" or rashifal.say(x["spoken"][0]) in x["text"] for x in out["short"]))
+
+    def test_sign_chakra_changes_by_day(self):
+        import numpy as np
+        import rashifal_3d
+        old = dict(rashifal_3d.DAY)
+        try:
+            rashifal_3d.set_day("2026-12-15")
+            a = np.asarray(rashifal_3d.chakra(3, "#4a5f9a"), dtype=float)
+            rashifal_3d.set_day("2026-12-16")
+            b = np.asarray(rashifal_3d.chakra(3, "#4a5f9a"), dtype=float)
+        finally:
+            rashifal_3d.DAY.update(old)
+        self.assertGreater(np.abs(a - b).mean(), 2)
+
+    def test_kaggle_gets_small_pictures_and_says_why_it_refused(self):
+        # 13 Dec: Kaggle refused (400) a script carrying full-size sign pictures, and the log never said why
+        import io
+        import gpu_clip, gpu_pool
+        from PIL import Image
+        import numpy as np
+        rng = np.random.default_rng(1)
+        buf = io.BytesIO()
+        Image.fromarray(rng.integers(0, 255, (1024, 1024, 3), dtype=np.uint8)).save(buf, "JPEG", quality=95)
+        big = buf.getvalue()
+        self.assertGreater(len(big), 500_000)
+        src = gpu_clip.kernel_source([(f"rashi-{k:02d}", big, "p") for k in range(8)], width=576, height=576)
+        self.assertLess(len(src), gpu_clip.MAX_SOURCE + 5000)
+        self.assertIn("rashi-00", src)
+        self.assertEqual(Image.open(io.BytesIO(gpu_clip.small(big, 576, 576))).size, (576, 576))
+        verbose = ("---------------------Request----------------------\nPOST https://api.kaggle.com/x\n"
+                   "Authorization: Bearer SECRET\n\n{\"text\": \"...\"}\n--------------------------------------------------\n"
+                   "---------------------Response---------------------\n400\nContent-Type: application/json\n\n"
+                   "{\"code\": 400, \"message\": \"Kernel source too large\"}\n"
+                   "--------------------------------------------------\n400 Client Error: Bad Request for url: x\n")
+        said = gpu_clip.readable(verbose)
+        self.assertNotIn("SECRET", said)
+        self.assertNotIn("Content-Type", said)
+        self.assertIn("Kernel source too large", said)
+        # a provider that refused outright is not asked again in the same run; its reason reaches the report
+        log = []
+
+        def refused(jobs, out, deadline):
+            log.append(len(jobs))
+            return {"ok": False, "state": "push-failed", "error": "Kaggle push failed: too large"}
+        found = [gpu_pool.provider("kaggle", refused, 0, 1, 8)]
+        with TemporaryDirectory() as d:
+            r = gpu_pool.run([(f"s{k}", b"", "p") for k in range(3)], Path(d), __import__("time").monotonic() + 60, found=found)
+        self.assertEqual(log, [3])
+        self.assertIn("too large", r["kaggle"]["error"])
+        with patch.object(gpu_pool.hf_clip, "available", return_value=True), \
+             patch.object(gpu_pool.hf_clip, "capacity", return_value=0), \
+             patch.object(gpu_pool.gpu_clip, "credentials", return_value=None):
+            self.assertEqual(gpu_pool.providers(), [])
+        self.assertIn("used up", gpu_pool.SKIPPED["huggingface"])
 
     def test_gpu_clip_plays_in_the_sign_picture_and_never_blocks(self):
         # owner: "ab free GPU hai, uske hisaab se banao" — the sign's picture moves for real when a clip came in time

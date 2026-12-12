@@ -266,8 +266,13 @@ CHAKRA_AT = (540, 900)       # owner: the turning chakra reaches low, the text s
 CHAKRA_SPEED = 6.0          # degrees per second
 
 def chakra(index, color):
-    """A glowing mandala (rays, a petal ring, a circle of twelve dots) in the sign's colour, RGBA, CHAKRA px square."""
-    n_rays, n_petals = 12 + 4 * (index % 4), 8 + 2 * (index % 5)
+    """A glowing mandala (rays, a petal ring, a circle of twelve dots) in the sign's colour, RGBA, CHAKRA px square.
+    Once a day is set (set_day), its rays, petals and turning direction change by date too, and the day's glow
+    colour is mixed into the sign's own (owner: "background har din alag")."""
+    n = DAY["n"]
+    n_rays, n_petals = 12 + 4 * ((index + n) % 4), 8 + 2 * ((index + 3 * n) % 5)
+    if n:
+        color = "#%02x%02x%02x" % tuple(int(a * .7 + b * .3) for a, b in zip(_rgb(color), _rgb(look()["glow"])))
     yy, xx = np.mgrid[0:CHAKRA, 0:CHAKRA].astype(np.float32)
     x, y = (xx - CHAKRA / 2) / (CHAKRA / 2), (yy - CHAKRA / 2) / (CHAKRA / 2)
     r, th = np.sqrt(x * x + y * y), np.arctan2(y, x)
@@ -289,7 +294,7 @@ def chakra(index, color):
 
 def chakra_frame(img, t, index):
     small = img.resize((CHAKRA // 2, CHAKRA // 2), Image.BILINEAR) if img.width == CHAKRA else img
-    turned = small.rotate((1 if index % 2 == 0 else -1) * CHAKRA_SPEED * t, resample=Image.BILINEAR)
+    turned = small.rotate((1 if (index + DAY["n"]) % 2 == 0 else -1) * CHAKRA_SPEED * t, resample=Image.BILINEAR)
     return turned.resize((CHAKRA, CHAKRA), Image.BILINEAR)
 
 # Twelve different camera moves, one per sign (module 19): (zoom from, to, pan x from, to, pan y from, to, roll° from, to).

@@ -78,9 +78,33 @@ print(json.dumps({k: v for k, v in report.items() if k != "trace"}))
 '''
 
 
+MAX_SOURCE = 900_000    # bytes; Kaggle refused (400) a script carrying 2+ full-size pictures on 12 Dec
+
+
+def small(data, width, height):
+    """The picture at the clip's own size as a JPEG (the kernel resizes to it anyway), so the script stays small."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im.thumbnail((max(width, height), max(width, height)))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=85)
+        return buf.getvalue() if len(buf.getvalue()) < len(data) else data
+    except Exception:  # noqa: BLE001 — not a picture Pillow knows: send it as it is
+        return data
+
+
 def kernel_source(jobs, width=512, height=640, frames=49, steps=30):
-    """The private Kaggle script: settings first, then the fixed program above. jobs: [(name, image bytes, prompt)]."""
-    packed = [(n, base64.b64encode(b).decode(), pr) for n, b, pr in jobs]
+    """The private Kaggle script: settings first, then the fixed program above. jobs: [(name, image bytes, prompt)].
+    Pictures are shrunk to the clip size, and jobs that would make the script bigger than MAX_SOURCE are left out."""
+    packed, size = [], len(KERNEL) + 2000
+    for n, b, pr in jobs:
+        item = (n, base64.b64encode(small(b, width, height)).decode(), pr)
+        if packed and size + len(repr(item)) > MAX_SOURCE:
+            break
+        packed.append(item)
+        size += len(repr(item))
     head = (f"MODEL = {MODEL!r}\nNEGATIVE = {NEGATIVE!r}\nJOBS = {packed!r}\n"
             f"WIDTH, HEIGHT, FRAMES, STEPS = {width}, {height}, {frames}, {steps}\n")
     return head + KERNEL
@@ -114,12 +138,35 @@ def submit(jobs, slug, user, **size):
         "id": f"{user}/{slug}", "title": slug.replace("-", " ").title(), "code_file": "clip.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
         "dataset_sources": [], "competition_sources": [], "kernel_sources": []}))
+    # Verbose, so a refusal carries Kaggle's own reason (the plain CLI says only "400 Bad Request"). Verbose mode
+    # also prints each request with its token header: those blocks are never printed, only the responses.
     r = subprocess.run(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", "NvidiaTeslaT4",
-                        "--timeout", "3600"], capture_output=True, text=True)
-    print(hide((r.stdout or "") + (r.stderr or ""), user).strip(), flush=True)
-    if r.returncode:
-        raise RuntimeError("Kaggle push failed")
+                        "--timeout", "3600"], capture_output=True, text=True, env={**os.environ, "VERBOSE": "1"})
+    said = hide(readable((r.stdout or "") + (r.stderr or "")), user)
+    print(said, flush=True)
+    # (a successful reply also has an empty "error" field, so the word alone is not a failure)
+    if r.returncode or re.search(r"^[45]\d\d\b|bad request|kernel push error", said, re.I | re.M):
+        raise RuntimeError("Kaggle push failed: " + " ".join(said.split())[-300:])
     return f"{user}/{slug}"
+
+
+def readable(text):
+    """The CLI's verbose output without the request blocks (they hold the token header and the whole script)
+    and without the response headers: what remains is the status, Kaggle's reply and the CLI's own lines."""
+    kept, block = [], None
+    for line in text.splitlines():
+        m = re.match(r"^-{5,}(Request|Response)-{5,}$", line.strip())
+        if m:
+            block = m.group(1)
+            continue
+        if re.match(r"^-{20,}$", line.strip()):
+            block = None
+            continue
+        if block == "Request" or (block == "Response" and re.match(r"^[A-Za-z0-9-]+: ", line)):
+            continue
+        if line.strip():
+            kept.append(line.strip()[:400])
+    return "\n".join(kept)
 
 
 def fetch(handle, out, user):
@@ -140,7 +187,7 @@ def run(jobs, slug, out, deadline, **size):
     try:
         handle = submit(jobs, slug, user, **size)
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "state": "push-failed", "error": str(exc)[:200]}
+        return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
     seen, st = "", ""
     while time.monotonic() < deadline:
         time.sleep(45)

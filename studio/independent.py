@@ -510,17 +510,32 @@ def rashifal_voices(work, p, keys, every):
                   slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
     voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
     if not bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
+        # The backup voice is already squeezed to fit 179 s: the two bridges (only for the Pandit delivery) go.
+        if rashifal.drop_bridges(every):
+            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common)
         return voices, "rashifal"
-    k = 0
-    for key in keys:
-        n = len(p[key])
-        try:
+
+    def fits():
+        k = 0
+        for key in keys:
+            n = len(p[key])
             rashifal.fit_slots([dict(l) for l in p[key]], [sec for _, sec in voices[k:k + n]], max_seconds=part_max(p, key))
-        except ValueError as exc:
-            print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
-            return bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common), "rashifal"
-        k += n
-    return voices, "pandit-rashifal"
+            k += n
+    try:
+        fits()
+        return voices, "pandit-rashifal"
+    except ValueError as exc:
+        if rashifal.drop_bridges(every):            # time is tight: the bridges go first, never a reading
+            print(f"Pandit voice a little long ({exc}); the two bridges are left out", flush=True)
+            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
+            try:
+                if bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
+                    fits()
+                    return voices, "pandit-rashifal"
+            except ValueError as again:
+                exc = again
+        print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
+        return bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common), "rashifal"
 
 GPU_MINUTES = 18      # the free GPU clips have this long (they run while the voice is made); later ones are skipped
 
@@ -631,7 +646,10 @@ def produce_daily(p, work, out, channel, topic):
         checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
                                  birthday=not lucky and part is mains[-1], max_seconds=part_max(p, key))
         reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
-                            gpu={"clips": len(gpu_clips), "by": gpu_report.get("by", {}), "state": gpu_report.get("state")},
+                            gpu={"clips": len(gpu_clips), "by": gpu_report.get("by", {}), "state": gpu_report.get("state"),
+                                 "skipped": gpu_report.get("skipped", {}),
+                                 "why": {n: (gpu_report.get(n) or {}).get("error") for n in ("huggingface", "kaggle")
+                                         if (gpu_report.get(n) or {}).get("error")}},
                             art=f"new today: {new_art}/12" if new_art else
                                 "owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         if lucky:

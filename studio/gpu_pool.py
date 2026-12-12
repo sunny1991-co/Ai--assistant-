@@ -22,14 +22,24 @@ def provider(name, run, start, per_clip, limit):
     return {"name": name, "run": run, "start": start, "per_clip": per_clip, "limit": limit}
 
 
+SKIPPED = {}     # provider -> why it is not used in this run (shown in the log and in quality.json)
+
+
 def providers(size=(832, 480)):
     """size: the Kaggle clip's width and height (the Space follows the picture's own shape)."""
     found = []
-    if hf_clip.available():
+    SKIPPED.clear()
+    if not hf_clip.available():
+        SKIPPED["huggingface"] = "no HF_TOKEN"
+    else:
         cap = hf_clip.capacity()
         if cap:
             found.append(provider("huggingface", hf_clip.run, 30, 70, cap))
-    if gpu_clip.credentials():
+        else:
+            SKIPPED["huggingface"] = "today's free GPU minutes are used up (quota resets 24 h after first use)"
+    if not gpu_clip.credentials():
+        SKIPPED["kaggle"] = "no Kaggle credentials"
+    else:
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(
             jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=size[0], height=size[1]), 8 * 60, 210, 8))
     # Kaggle measured 12 Dec: T4, model load 326 s, one clip 200 s, ~10 min in all
@@ -53,7 +63,9 @@ def share(jobs, found, seconds):
 
 def run(jobs, out, deadline, found=None):
     found = providers() if found is None else found
-    report = {"providers": [p["name"] for p in found], "clips": {}, "by": {}}
+    report = {"providers": [p["name"] for p in found], "clips": {}, "by": {}, "skipped": dict(SKIPPED)}
+    for name, why in SKIPPED.items():
+        print(f"GPU {name}: not used — {why}", flush=True)
     if not found or not jobs:
         report["state"] = "no-credentials" if not found else "no-jobs"
         return report
@@ -78,14 +90,19 @@ def run(jobs, out, deadline, found=None):
             if c.get("ok"):
                 made.add(clip)
                 report["by"][clip] = name
+    broken = set()
     for name, r in list(results.items()):
         take(name, r)
         report[name] = {k: v for k, v in r.items() if k != "clips"}
+        if r.get("state") in ("push-failed", "no-credentials") or (r.get("error") and not r.get("clips")):
+            broken.add(name)          # refused outright: asking again in the same run only fails again
+        print(f"GPU {name}: {sum(1 for c in (r.get('clips') or {}).values() if c.get('ok'))} clips"
+              + (f" — {r.get('state')}: {r.get('error')}" if not r.get("ok") else ""), flush=True)
     # what one provider could not make goes to the fastest others, while time is left
     left = [j for j in jobs if j[0] not in made]
     for p in sorted(found, key=lambda p: p["start"] + p["per_clip"]):
         remaining = deadline - time.monotonic()
-        if not left or remaining < p["start"] + p["per_clip"]:
+        if not left or p["name"] in broken or remaining < p["start"] + p["per_clip"]:
             continue
         part = left[:max(0, p["limit"] - len(given[p["name"]]))]
         if not part:

@@ -303,6 +303,45 @@ TOMORROW = ("अपनी राशि कमेंट करना… और �
 # along the way and people wait for their own sign. These replace the plain opening words (no extra seconds).
 MARKS = ("{sign} वालों, ख़ुशख़बरी! {sky}।", "{sign} वालों, आप आज की ख़ास लिस्ट में! {sky}।", "अब {sign}, आज की ख़ास राशि! {sky}।")
 
+# Two short bridges in the middle of the full Short (before the 5th and the 9th sign), so people stay to the end.
+# Each is true for that day: how many ख़ास-लिस्ट signs are still to come, or the birthday message at the end.
+# The Pandit voice drops them first if the Short would pass 179 s (drop_bridges); the lucky Short has none.
+BRIDGE_AT = (4, 8)
+BRIDGE_LEFT = ("अभी {n} ख़ास {r} बाकी {h}…", "रुकिए, अभी {n} ख़ास {r} और आनी {h}…")
+BRIDGE_BIRTHDAY = ("आख़िर में जन्मदिन वालों के लिए भी संदेश है…", "और अंत में, जन्मदिन वालों के लिए ख़ास संदेश…")
+BRIDGE_STAY = ("अपनी राशि तक बने रहिए…", "आपकी राशि भी आने वाली है…")
+
+def bridge(p, i, best, birthday=True):
+    """The bridge spoken before sign number i+1 (0-based i in BRIDGE_AT), or "" — always true for the day."""
+    if i not in BRIDGE_AT:
+        return ""
+    left = [s for s in SIGNS[i:] if s in best]
+    way = turn(p, 2, i)
+    if left:
+        many = len(left) > 1
+        return BRIDGE_LEFT[way].format(n=NUMBER[len(left) - 1], r="राशियाँ" if many else "राशि", h="हैं" if many else "है")
+    if birthday and i == BRIDGE_AT[-1]:
+        return BRIDGE_BIRTHDAY[way]
+    return BRIDGE_STAY[way]
+
+def add_bridge(scene, text):
+    if text:
+        scene["plain_spoken"] = list(scene["spoken"])
+        scene["spoken"] = [f"{text} {scene['spoken'][0]}"] + scene["spoken"][1:]
+        scene["text"] = " ".join(scene["spoken"])
+        scene["bridge"] = text
+
+def drop_bridges(scenes):
+    """Back to the plain sign openings (no extra seconds). Returns how many were dropped."""
+    n = 0
+    for x in scenes:
+        if x.get("bridge"):
+            x["spoken"] = x.pop("plain_spoken")
+            x["text"] = say(" ".join(x["spoken"]))
+            x.pop("bridge")
+            n += 1
+    return n
+
 def say_as(scene):
     """How Pandit ji says this line (bhakti_voice.SAY_AS)."""
     if scene["kind"] != "sign":
@@ -638,6 +677,9 @@ def _plan(p, d, theme, prompt, ranges, previous):
         scenes = [dict(kind="hook", title=card[0], sub=f"भाग {n}: {span}" if many else card[1], head=list(day_head[:2]),
                        text=f"{hook} भाग {NUMBER[n - 1]}: {span}।" if many else hook, bhav="उत्साह", slot=FLOOR["hook"])]
         scenes += [dict(signs[s]) for s in part_signs]
+        if part_signs == SIGNS:                      # the full Short: two bridges keep people listening
+            for i in BRIDGE_AT:
+                add_bridge(scenes[1 + i], bridge(p, i, best, birthday=n == len(PARTS)))
         if n == len(PARTS):
             scenes.append(dict(kind="birthday", title=BIRTHDAY_OPEN, sub=BIRTHDAY_WISH, line=_end(birthday), theme=theme, bhav="प्रेम",
                                text=f"जन्मदिन की हार्दिक शुभकामनाएँ! {_end(birthday)}", short_text="जन्मदिन की हार्दिक शुभकामनाएँ!",
