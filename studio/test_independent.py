@@ -44,7 +44,7 @@ class StudioTests(unittest.TestCase):
         for p, (line1, question, ask) in zip(days, heads):
             self.assertFalse(rashifal.missing_glyphs(line1 + question))
             self.assertFalse([w for w in rashifal.FORBIDDEN if w in question], question)    # a question, never a promise
-            self.assertTrue(ask.endswith("?") and (question.endswith(ask) or ask == question.replace(" — ", ", ")))
+            self.assertTrue(ask.endswith("?") and question.split(" — ")[-1] in ask)   # the voice asks the screen's question
             if question.endswith(rashifal.HEAD_VAAR[p["vaar"]]):          # a weekday line always carries the nakshatra
                 self.assertTrue(question.startswith(f"{p['nakshatra']} नक्षत्र का {p['vaar']}"))
             self.assertEqual(line1, f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}, {p['vaar']}")
@@ -65,7 +65,8 @@ class StudioTests(unittest.TestCase):
             self.assertNotEqual(a[1], b[1])                   # changes every day
         self.assertGreaterEqual(len({h[1] for h in heads}), 12)
         self.assertTrue(any(" नक्षत्र का " in h[1] for h in heads))
-        curious = [h for h in heads if h[1].startswith(("आज सिर्फ़ ", "चंद्रमा आज ")) or h[1] in rashifal.HEAD_CURIOUS]
+        curious = [h for h in heads if h[1].startswith(("आज सिर्फ़ ", "चंद्रमा आज ")) or h[1] in rashifal.HEAD_CURIOUS
+                   or "को धैर्य से चलना है" in h[1]]
         self.assertGreaterEqual(len(curious), len(heads) // 2)              # owner: curiosity leads on most days                      # the weekday lines appear too
         lines = [rashifal.vaar_line(p)[0] for p in days]
         for a, b in zip(lines, lines[7:]):
@@ -78,9 +79,10 @@ class StudioTests(unittest.TestCase):
         self.enterContext(patch.object(rashifal, "turn", lambda *a, **k: 0))     # the original way of saying it
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है?")   # the day's own question
+        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? जवाब इसी वीडियो में। "
+                               "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ!")   # the day's question first
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
-        self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertIn("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
         self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
@@ -130,7 +132,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
-        self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertIn("आज रवि प्रदोष!", one[0]["text"]); self.assertIn("स्वाति नक्षत्र", one[0]["text"])
         mesh = one[1]
         self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
         self.assertEqual(mesh["spoken"][3], f"उपाय है {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
@@ -272,8 +274,20 @@ class StudioTests(unittest.TestCase):
         for p, text in zip(days, hooks):
             self.assertIn(p["nakshatra"] + " नक्षत्र", text)
             self.assertIn(rashifal.headline(p)[2], text)
-        firsts = [h.split(" आज")[0] + h.split("…")[-1].split(",")[0] for h in hooks]
-        self.assertTrue(all(a != b for a, b in zip(firsts, firsts[1:])))           # greeting / way change daily
+        for p, text in zip(days, hooks):                                           # curiosity first, never a greeting
+            self.assertTrue(text.startswith(rashifal.headline(p)[2]))
+            self.assertFalse(any(text.startswith(g) for g in rashifal.GREETINGS))
+            self.assertFalse(any(w in text for w in rashifal.FORBIDDEN))
+        keeps = [next(k for k in rashifal.KEEP if k in h) for h in hooks]
+        self.assertTrue(all(a != b for a, b in zip(keeps, keeps[1:])))
+        designs = []
+        for p in days:
+            rashifal_3d.set_day(p["date"])
+            designs.append(rashifal_3d.design())
+            frame = rashifal_3d.day_frame(1.0)
+            self.assertEqual(frame.size, (1080, 1920))
+        self.assertTrue(all(a != b for a, b in zip(designs, designs[1:])))
+        self.assertEqual(set(designs[:4]), set(rashifal_3d.DESIGNS))             # all four shapes over four days
         tails = [rashifal.close_tail(p) for p in days]
         self.assertTrue(all(a != b for a, b in zip(tails, tails[1:])))
         ways = [rashifal.turn(p, len(rashifal.SIGN_WAYS), 0) for p in days]

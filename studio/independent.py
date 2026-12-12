@@ -569,7 +569,7 @@ def produce_daily(p, work, out, channel, topic):
                 overlay = list(zip((layers[x] for x in ("base", "sky", "khas", "bache", "upay")), at))
                 c1, c2 = rashifal.COLORS[line["sign"]]
                 index = rashifal.SIGNS.index(line["sign"])
-                move = rashifal_3d.MOVE_ORDER[index]                               # twelve different moves over both Shorts
+                move = rashifal_3d.MOVE_ORDER[(index + rashifal_3d.DAY["n"]) % 12]   # twelve different moves, turned each day
                 part_moves.append(move)
                 if not lucky:
                     moves.append(move)

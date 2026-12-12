@@ -431,6 +431,7 @@ def set_day(day):
         DAY["n"] = n
         _SKY.clear()
         _WHEEL.clear()
+        _DESIGN.clear()
     return look()
 
 def look():
@@ -734,7 +735,7 @@ def wheel_segment(overlay, audio, seconds, dst, t0=0.0, grahas=(), index=0):
     frames = round(seconds * FPS30)
 
     def make(t):
-        im = wheel_frame(t, t0, grahas, index, orbiters)
+        im = day_frame(t, t0, grahas, index, orbiters)
         for r in texts:
             r.draw(im, t)
         return _flash(im.convert("RGB"), t, seconds)
@@ -752,3 +753,162 @@ def still_segment(image, audio, seconds, dst, index=0):
         parts.draw(im, t)
         return _flash(im.convert("RGB"), t, seconds)
     return _encode(frames, seconds, audio, dst, make)
+
+
+# Owner: "design bhi change karo, sirf colour hi nahi" — the opening, the close and the thumbnail take one of four
+# different scenes by date (yesterday always had another): the zodiac wheel, the big moon in today's rashi, the
+# twelve rashis with today's favoured ones glowing, and today's grahas in a row. All from the computed sky.
+DESIGNS = ("wheel", "moon", "grid", "planets")
+_DESIGN = {}
+MIDDLE = (470, 1180)    # the scene's own space: the text sits above and below it
+
+def design():
+    return DESIGNS[DAY["n"] % len(DESIGNS)] if DAY["n"] > 0 else "wheel"
+
+def _today():
+    if "p" not in _DESIGN:
+        from datetime import date
+        import panchang
+        _DESIGN["p"] = panchang.compute(date.fromordinal(DAY["n"]).isoformat())
+    return _DESIGN["p"]
+
+def _font(path, size):
+    from PIL import ImageFont
+    return ImageFont.truetype(path, size)
+
+def _backdrop(t, g, index):
+    """The day's sky colours, stars, smoke and slow rays (shared by every design)."""
+    w, sky = _wheel_layers(), _sky_layers()
+    im = w["bg"].copy()
+    sx, sy, sm = _sky(g)
+    im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
+    im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
+    rays = w["rays"].rotate((1 if index == 0 else -1) * 3 * t, resample=Image.BILINEAR).resize((1900, 1900), Image.BILINEAR)
+    im.alpha_composite(rays, (WHEEL_AT[0] - rays.width // 2, WHEEL_AT[1] - rays.height // 2))
+    return im
+
+def _finish(im, g):
+    sky = _sky_layers()
+    sky["parts"].draw(im, g)
+    sky["bokeh"](im, g)
+    return im
+
+def _moon_layers():
+    if "moon" in _DESIGN:
+        return _DESIGN["moon"]
+    import rashifal
+    p = _today()
+    glow = Image.new("RGBA", (W, H))                 # today's moon rashi in a golden disc beside the moon
+    rashifal._medallion(glow, SIGN_SYMBOLS[rashifal.SIGNS.index(p["moon_sign"])], 840, 1040, rad=100, size=130)
+    hr = 420
+    halo = Image.new("RGBA", (2 * hr, 2 * hr))
+    ImageDraw.Draw(halo).ellipse((hr * .3, hr * .3, hr * 1.7, hr * 1.7), fill=(220, 230, 255, 120))
+    import panchang
+    _DESIGN["moon"] = dict(symbol=glow, halo=halo.filter(ImageFilter.GaussianBlur(60)), planet=Planet("चंद्र", radius=200, seed=5),
+                           nak=panchang.NAKSHATRAS.index(p["nakshatra"]))
+    return _DESIGN["moon"]
+
+def moon_frame(t, g, index):
+    """The big moon, turning, before today's moon rashi; the 27 nakshatras round it, today's shining."""
+    L = _moon_layers()
+    im = _backdrop(t, g, index)
+    d = ImageDraw.Draw(im, "RGBA")
+    cx, cy, rx, ry = 500, 800, 430, 300
+    for k in range(27):
+        a = 2 * math.pi * (k / 27 + .012 * t) - math.pi / 2
+        x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        if k == L["nak"]:
+            r = 17 + 4 * math.sin(g * 3)
+            d.ellipse((x - r * 2, y - r * 2, x + r * 2, y + r * 2), fill=(255, 220, 120, 70))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 236, 170, 255))
+        else:
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(255, 225, 160, 200))
+    halo = L["halo"]
+    im.alpha_composite(halo, (cx - halo.width // 2, cy - halo.height // 2))
+    m = L["planet"]
+    im.alpha_composite(m.frame(t, MOON_SPIN), (cx - m.size // 2, int(cy - m.size // 2 + 10 * math.sin(2 * math.pi * t / 5))))
+    im.alpha_composite(L["symbol"], (0, int(6 * math.sin(g * 1.7))))
+    return _finish(im, g)
+
+GRID_AT = [(x, 530 + 185 * r) for r in range(4) for x in (210, 540, 870)]
+
+def _grid_layers():
+    if "grid" in _DESIGN:
+        return _DESIGN["grid"]
+    import rashifal
+    p = _today()
+    best = rashifal.close_line(p)[1]
+    medals = Image.new("RGBA", (W, H))
+    for k, (x, y) in enumerate(GRID_AT):
+        rashifal._medallion(medals, SIGN_SYMBOLS[k], x, y, rad=74, size=96)
+    glow = Image.new("RGBA", (W, H))
+    gd = ImageDraw.Draw(glow)
+    for s in best:
+        x, y = GRID_AT[rashifal.SIGNS.index(s)]
+        gd.ellipse((x - 112, y - 112, x + 112, y + 112), fill=(255, 190, 70, 230))
+    _DESIGN["grid"] = dict(medals=medals, glow=glow.filter(ImageFilter.GaussianBlur(26)), best=best)
+    return _DESIGN["grid"]
+
+def grid_frame(t, g, index):
+    """The twelve rashis; today's favoured ones glow — a "?" over them in the opening, their names at the close."""
+    import rashifal
+    L = _grid_layers()
+    im = _backdrop(t, g, index)
+    glow = L["glow"].copy()
+    glow.putalpha(glow.getchannel("A").point(lambda a: int(a * (.55 + .45 * math.sin(g * 2.6)))))
+    im.alpha_composite(glow)
+    im.alpha_composite(L["medals"])
+    d = ImageDraw.Draw(im, "RGBA")
+    for s in L["best"]:
+        x, y = GRID_AT[rashifal.SIGNS.index(s)]
+        if index == 0:
+            bob = 6 * math.sin(g * 3 + x / 90)
+            d.ellipse((x + 38, y - 92 + bob, x + 92, y - 38 + bob), fill=(150, 20, 10, 235), outline=(255, 215, 120, 255), width=3)
+            d.text((x + 65, y - 64 + bob), "?", font=_font(rashifal.FONT, 40), fill="#fff27a", anchor="mm")
+        else:
+            d.text((x, y + 96), s, font=_font(rashifal.FONT, 30), fill="#fff27a", anchor="mm", stroke_width=3, stroke_fill="#2a0a00")
+    return _finish(im, g)
+
+def _planet_layers():
+    if "planets" in _DESIGN:
+        return _DESIGN["planets"]
+    import panchang
+    p = _today()
+    row = []
+    for k, gname in enumerate(panchang.PLANETS):
+        x = 105 + k * 145
+        y = 700 + 230 * ((x - 540) / 435) ** 2
+        r = 88 if gname == "सूर्य" else 72 if gname == "चंद्र" else 56
+        row.append((gname, x, int(y), Planet(gname, radius=r, seed=21 + k), p["signs"][gname]))
+    halo = Image.new("RGBA", (300, 300))
+    ImageDraw.Draw(halo).ellipse((50, 50, 250, 250), fill=(225, 235, 255, 150))
+    _DESIGN["halo"] = halo.filter(ImageFilter.GaussianBlur(30))
+    _DESIGN["planets"] = row
+    return row
+
+def planets_frame(t, g, index):
+    """Today's seven grahas in an arc, each turning, with the rashi it stands in; the moon shines brightest."""
+    import rashifal
+    im = _backdrop(t, g, index)
+    d = ImageDraw.Draw(im, "RGBA")
+    d.arc((105 - 60, 520, 975 + 60, 1080), 200, 340, fill=(255, 205, 110, 120), width=3)
+    name, small = _font(rashifal.FONT, 30), _font(rashifal.FONT, 26)
+    for k, (gname, x, y, planet, sign) in enumerate(_planet_layers()):
+        y += int(8 * math.sin(2 * math.pi * t / 4 + k))
+        if gname == "चंद्र":
+            halo = _DESIGN["halo"].copy()
+            halo.putalpha(halo.getchannel("A").point(lambda a: int(a * (.7 + .3 * math.sin(g * 2.5)))))
+            im.alpha_composite(halo, (x - 150, y - 150))
+        im.alpha_composite(planet.frame(t, SPIN if gname == "सूर्य" else MOON_SPIN), (x - planet.size // 2, y - planet.size // 2))
+        d = ImageDraw.Draw(im, "RGBA")
+        d.text((x, y + planet.r + 28), gname, font=name, fill="#ffe3a3", anchor="mm", stroke_width=3, stroke_fill="#1a0800")
+        d.text((x, y + planet.r + 62), sign, font=small, fill="#fff27a" if gname == "चंद्र" else "white", anchor="mm",
+               stroke_width=3, stroke_fill="#1a0800")
+    return _finish(im, g)
+
+def day_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
+    """The opening / close scene in today's design (the wheel when no date is set)."""
+    kind = design()
+    if kind == "wheel":
+        return wheel_frame(t, t0, grahas, index, orbiters)
+    return {"moon": moon_frame, "grid": grid_frame, "planets": planets_frame}[kind](t, t0 + t, index)

@@ -219,12 +219,17 @@ def _head_options(p):
     for k in range(len(events)):
         event = events[(n + k) % len(events)]
         ask = HEAD_ASK[(n + k) % len(HEAD_ASK)]
-        out.append((f"{event} — {ask}", ask))
+        out.append((f"{event} — {ask}", event.replace(" + ", ", ") + "… " + ask))   # spoken in full: it opens the video
     plain = [(HEAD_FALLBACK[(n + k) % len(HEAD_FALLBACK)],) * 2 for k in range(len(HEAD_FALLBACK))]
     vaar = [vaar_line(p)]
     # curiosity (owner: "jigyasa badhe", "zyada din pehle"): all true — the count is the close's real list
-    curious = [(f"चंद्रमा आज {p['moon_sign']} में — आपकी राशि पर क्या असर?", "आपकी राशि पर क्या असर?")]
+    curious = [(f"चंद्रमा आज {p['moon_sign']} में — आपकी राशि पर क्या असर?", f"चंद्रमा आज {p['moon_sign']} में… आपकी राशि पर क्या असर?")]
     curious += [(q, q) for q in HEAD_CURIOUS]
+    calm = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[0] == "धैर्य रखें"]   # true: that sign's card says so
+    if len(calm) == 1:
+        curious.append(("आज एक राशि को धैर्य से चलना है — कौन-सी?", "आज एक राशि को धैर्य से चलना है, कौन-सी?"))
+    elif 1 < len(calm) <= 4:
+        curious.append((f"आज {len(calm)} राशियों को धैर्य से चलना है — क्या आपकी भी?", f"आज {len(calm)} राशियों को धैर्य से चलना है, क्या आपकी भी?"))
     curious = curious[n % len(curious):] + curious[:n % len(curious)]
     best = close_line(p)[1]
     if 1 <= len(best) <= 4:
@@ -258,17 +263,20 @@ def hook_line(p):
         card_sky = "चंद्र + " + " + ".join(p["with_moon"]) + f" — {p['moon_sign']} में"
     else:
         sky, card_sky = f"चंद्रमा {p['moon_sign']} राशि में", f"चंद्रमा {p['moon_sign']} राशि में"
-    nak, q, way = p["nakshatra"], headline(p)[2], turn(p, len(HOOK_WAYS))
-    greet = "दोस्तों," if way == 0 else GREETINGS[way]
-    text = HOOK_WAYS[way].format(g=greet, nak=nak, tithi=tithi, sky=sky, q=q)
+    # owner: "shuruaat mein hi curiosity lao jo log rukein" — the day's question comes first (the same one that is on
+    # screen), then a line to keep watching, then the greeting and the sky; the video answers the question.
+    nak, q = p["nakshatra"], headline(p)[2]
+    greet = GREETINGS[turn(p, len(GREETINGS))]
+    facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(g=greet, nak=nak, tithi=tithi, sky=sky)
     if p["parv"]:   # the parv is named first, whatever the way
-        text = f"{greet} आज {p['parv_name']}! " + text[len(greet):].lstrip().removeprefix("आज ")
+        facts = f"{greet} आज {p['parv_name']}! " + facts[len(greet):].lstrip().removeprefix("आज ")
+    text = f"{q} {KEEP[turn(p, len(KEEP))]} {facts}"
     return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
 
-HOOK_WAYS = ("{g} आज {nak} नक्षत्र, {tithi}… और {sky}! देखते हैं, {q}",
-             "{g} आज {tithi} है, {nak} नक्षत्र… और {sky}! तो चलिए जानते हैं, {q}",
-             "{g} आज {nak} नक्षत्र और {tithi} का संयोग… साथ में {sky}! अब जानते हैं, {q}",
-             "{g} आज आसमान में {sky}, {nak} नक्षत्र, {tithi}… आइए देखें, {q}")
+KEEP = ("जवाब इसी वीडियो में।", "रुकिए, सब बताएँगे।", "आखिर तक देखिए।")
+FACT_WAYS = ("{g} आज {nak} नक्षत्र, {tithi}… और {sky}!",
+             "{g} आज {tithi} है, {nak} नक्षत्र… और {sky}!",
+             "{g} आज आसमान में {sky}, {nak} नक्षत्र, {tithi}!")
 
 def close_line(p):
     """The close names the signs the moon favours most today (both rules good), then the invitation."""
@@ -644,9 +652,9 @@ def lucky_signs(p):
     best.sort(key=lambda s: LUCKY_ORDER.index(p["houses"][s]["moon_house"]))
     return best[:3]
 
-LUCKY_WAYS = ("{g} {what} कौन-सी? चंद्रमा आज {moon} में है। {q}",
-              "{g} चंद्रमा आज {moon} में… तो {what} कौन-सी? {q}",
-              "{g} आज चंद्रमा {moon} में है, और {what} ये हैं। {q}")
+LUCKY_WAYS = ("{what} कौन-सी? {q} चंद्रमा आज {moon} में है, देखिए!",
+              "आज सिर्फ़ {count} पर चंद्रमा की ख़ास कृपा… {q} चंद्रमा आज {moon} में है।",
+              "क्या आज आपकी किस्मत चमक सकती है? {what} — चंद्रमा आज {moon} में, देखिए!")
 LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। चैनल सब्सक्राइब करना मत भूलना!",
              "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और चैनल सब्सक्राइब कर लीजिए!",
              "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और सब्सक्राइब ज़रूर करें!")
@@ -663,8 +671,8 @@ def lucky_part(out, p, signs, head, basis):
     question = "क्या आपकी राशि इनमें है?" if n > 1 else "क्या यह आपकी राशि है?"
     line1 = headline(p, previous=False)[0]
     scenes = [dict(kind="hook", title=shown, sub=f"{p['nakshatra']} नक्षत्र", head=[line1, f"{shown} — {question}"], bhav="उत्साह", slot=FLOOR["hook"],
-                   text=LUCKY_WAYS[turn(p, len(LUCKY_WAYS))].format(g=GREETINGS[turn(p, len(GREETINGS))], what=what,
-                                                                     moon=p["moon_sign"], q=question))]
+                   text=LUCKY_WAYS[turn(p, len(LUCKY_WAYS))].format(what=what, moon=p["moon_sign"], q=question,
+                                                                     count=f"{NUMBER[n - 1]} राशियों" if n > 1 else "एक राशि"))]
     scenes += [dict(signs[s]) for s in best]
     scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
                        rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
@@ -976,7 +984,7 @@ def wheel_parts(scene, label, vaar):
 
 def wheel_still(scene, label, vaar, t=0.0):
     import rashifal_3d
-    im = rashifal_3d.wheel_frame(t, index=0 if scene["kind"] == "hook" else 1)
+    im = rashifal_3d.day_frame(t, index=0 if scene["kind"] == "hook" else 1)
     for l, _ in wheel_parts(scene, label, vaar):
         im.alpha_composite(l)
     return im.convert("RGB")
@@ -1077,7 +1085,7 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
     n = rashifal_3d.DAY["n"]
     st = THUMB_STYLES[n % len(THUMB_STYLES)]
     band, edge = st["band"] + (240,), (255, 215, 120, 255)
-    im = rashifal_3d.wheel_frame(2.0 + (n % 7) * 1.5)
+    im = rashifal_3d.day_frame(2.0 + (n % 7) * 1.5)
     d = ImageDraw.Draw(im, "RGBA")
     line1, question = head or (f"आज {label.rsplit(' ', 1)[0]}", "आज किसका दिन ख़ास?")
 
@@ -1112,8 +1120,8 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
         _text(d, (540, 190), "आज का राशिफल", 118, st["title"], 9)
         date_box(330)
         d = shade(1180, 1720)
-        pill(1260, line1)
-        ask(1340, 80)
+        pill(1250, line1)
+        ask(1370, 76)
         _text(d, (540, 1640), badge, 50, "#ffe9a8", 4)
     else:                                    # date on top, title and question together below
         date_box(110)
