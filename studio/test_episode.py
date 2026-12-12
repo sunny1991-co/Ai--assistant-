@@ -206,6 +206,32 @@ class EpisodeTests(unittest.TestCase):
                                           "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
             self.assertEqual(len(px), 384 * 216 * 3)
 
+    def test_clip_motion_is_smooth_and_never_stops(self):
+        """Owner: "movement beech mein ruk rahi hai". A 16 fps GPU clip has no repeated frames at 25 fps, the
+        hand-off from the clip to the moving picture has no jump, and a long scene never sits on one slow move."""
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            picture(tmp / "p.png")
+            clip = tmp / "s0.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc2=size=832x480:rate=16:duration=3", "-pix_fmt", "yuv420p", str(clip)], check=True)
+            lines = [dict(kind="scene", text="भक्त दीया जलाता रहा", scene=0, chapter=0, effect="none", camera="in",
+                          who="narrator")]
+            p = dict(title="t", chapters=[dict(title="t")])
+            fr = episode.EpisodeFrames(p, 1, lines, [(str(tmp / "v.wav"), 16.0)], {0: tmp / "p.png"}, clips={0: clip})
+            n = len(fr.clips[0])
+            self.assertGreaterEqual(n, int(3 * episode.SLOW * kahani.FPS) - 6)          # slowed: ~3.6 s
+            pic = lambda t: fr.picture(0, t).astype(np.float32)                         # noqa: E731
+            steps = [np.abs(pic((i + 1) / kahani.FPS) - pic(i / kahani.FPS)).mean() for i in range(n - 1)]
+            self.assertGreater(min(steps), 0.05)                                       # no repeated frame
+            done = n / kahani.FPS
+            self.assertLess(np.abs(pic(done) - pic(done - 1 / kahani.FPS)).mean(), 12)  # no jump at the hand-off
+            kinds = [w if w == "clip" else w.camera for _, _, w in fr.segments(0)]
+            self.assertEqual(kinds[:2], ["clip", "in"])
+            self.assertTrue(all(e - a <= episode.SHOT + 1e-6 for a, e, w in fr.segments(0) if w != "clip"))
+            self.assertGreaterEqual(len(set(kinds)), 3)                                 # different camera moves
+
     def test_no_gpu_clip_leaves_the_episode_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(episode.merge_clips(Path(tmp) / "a.mp4", Path(tmp) / "b.mp4", []))

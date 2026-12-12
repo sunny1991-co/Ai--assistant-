@@ -215,6 +215,37 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual({c[0] for c in calls}, {"Algenib", "Sadaltager"})
         self.assertTrue(all(c[1] == bhakti_voice.PANDIT_STYLE for c in calls))
 
+    def test_episode_gemini_voice_per_character_and_whole_fallback(self):
+        import os
+        import subprocess
+        import tempfile
+        import bhakti_voice
+        calls = []
+
+        def fake_gemini(text, who, dst, key, style=None, voice=None):
+            calls.append((who, voice))
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=1", str(dst)], check=True)
+
+        lines = [{"text": "एक गाँव था।", "who": "narrator"}, {"text": "माँ, दीया जलाऊँ?", "who": "child", "lead": 0.3}]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), \
+                patch.object(bhakti_voice, "gemini_line", fake_gemini):
+            out = bhakti_voice.make_voices(tmp, lines, profile="katha-gemini")
+        self.assertEqual(bhakti_voice.LAST_PROVIDER, "gemini-algenib+characters")
+        self.assertEqual(calls, [("narrator", "Algenib"), ("child", "Leda")])
+        self.assertGreater(out[1][1], out[0][1] + 0.2)                  # the breath before the child speaks
+
+        def broken(*a, **k):
+            raise RuntimeError("quota")
+        seen = {}
+
+        def fake_edge(folder, lines, who, pace, budget=None, slots=None):
+            seen["who"], seen["pace"] = who, pace
+            return [("x.wav", 1.0)] * len(lines)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}), \
+                patch.object(bhakti_voice, "gemini_line", broken), patch.object(bhakti_voice, "_edge_all", fake_edge):
+            bhakti_voice.make_voices(tmp, lines, profile="katha-gemini")
+        self.assertEqual((seen["who"], seen["pace"]), (["narrator", "child"], "katha"))   # all Microsoft, same cast
+
     def test_pandit_voice_falls_back_whole_video_to_microsoft(self):
         import os
         import tempfile

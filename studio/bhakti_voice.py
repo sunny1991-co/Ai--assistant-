@@ -50,6 +50,17 @@ PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced, elderly 
 # Owner picked from the samples: "C sada aur D mandir dono best" — the festival Short gets C (deep, dry, clear on
 # phone speakers over the bed), the long pravachan gets D with the mandir acoustics. Profile -> (Gemini voice, mandir)
 PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True)}
+# Owner: "Gemini ki awaaz" and "har kirdar ki apni awaaz" — Gemini's own voices per character (episodes). The
+# storyteller is the owner's chosen Algenib; the rest follow Google's voice notes (Leda youthful, Gacrux mature, ...).
+GEMINI_CAST = {"narrator": "Algenib", "man": "Orus", "woman": "Sulafat", "deep": "Charon", "child": "Leda",
+               "elder": "Gacrux", "old-woman": "Vindemiatrix", "asura": "Alnilam", "divine": "Schedar"}
+CAST_STYLE = {"narrator": STYLE,
+              "child": "Say this Hindi line as a small Indian child in a story, innocent and natural, not cartoonish:\n\n",
+              "elder": "Say this Hindi line as an old Indian villager in a story, slow, tired but warm:\n\n",
+              "old-woman": "Say this Hindi line as an old Indian mother in a story, soft and loving:\n\n",
+              "divine": "Say this Hindi line as a calm, compassionate divine voice, slow and serene:\n\n",
+              "asura": "Say this Hindi line as a proud, harsh king in an old story, heavy and slow:\n\n"}
+CAST_DEFAULT = "Say this Hindi line as a character in an Indian story, natural and heartfelt, never theatrical:\n\n"
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
 # Owner: "bas 1 sec ka thahrav ho, lage koi human pravachan de raha hai" — 1 s after every sentence.
@@ -281,6 +292,33 @@ def _all(folder, lines, who, provider, make):
         out.append((str(path), _seconds(path)))
     return out
 
+def _gemini_cast(folder, lines, who, key):
+    """Every line in Gemini, each character with its own voice and a short direction; the same breath before a
+    line and the same hall/weight effects as the Microsoft path. One failed line fails the whole set (one voice
+    family per video)."""
+    out = []
+    for (path, _), line, w in zip(_all(folder, lines, ["narrator" if x == "man" else x for x in who],
+                                      f"gemini-cast-v1-{GEMINI_MODEL}",
+                                      lambda t, x, d: gemini_line(t, x, d, key, style=CAST_STYLE.get(x, CAST_DEFAULT),
+                                                                  voice=GEMINI_CAST.get(x, "Algenib"))),
+                                  lines, who):
+        path = Path(path)
+        if line.get("lead"):
+            led = path.with_name(path.stem + f"-lead{line['lead']}.wav")
+            if not led.exists():
+                subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-af",
+                                f"adelay={int(line['lead'] * 1000)}:all=1", "-ar", "24000", "-ac", "1",
+                                "-c:a", "pcm_s16le", str(led)], check=True)
+            path = led
+        if w in VOICE_FX:
+            fx = path.with_name(path.stem + f"-{w}.wav")
+            if not fx.exists():
+                subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(path), "-af", VOICE_FX[w],
+                                "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(fx)], check=True)
+            path = fx
+        out.append((str(path), _seconds(path)))
+    return out
+
 def _with_hall(path):
     """The line with the mandir acoustics (cached next to the dry line)."""
     hall = Path(path).with_name(Path(path).stem + "-mandir.wav")
@@ -309,6 +347,15 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
             except Exception as exc:
                 print(f"Pandit voice (Gemini {voice}) unavailable ({exc}); the whole video uses Microsoft Madhur", flush=True)
         profile = "pravachan"
+    if profile == "katha-gemini":
+        if key:
+            try:
+                out = _gemini_cast(folder / "gemini-cast", lines, who, key)
+                LAST_PROVIDER = "gemini-algenib+characters" if set(who) - {"narrator", "man"} else "gemini-algenib"
+                return out
+            except Exception as exc:
+                print(f"Gemini character voices unavailable ({exc}); the whole video uses Microsoft Madhur", flush=True)
+        profile = "katha"
     try:
         out = _edge_all(folder / "edge", lines, who, profile if profile in PAUSE else "pravachan", budget, slots)
         LAST_PROVIDER = "microsoft-madhur" + ("+swara" if any(EDGE[w][0].endswith("SwaraNeural") for w in who) else "") \

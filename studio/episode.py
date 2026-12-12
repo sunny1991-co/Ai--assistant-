@@ -248,16 +248,71 @@ class EpisodeFrames(kahani.Frames):
 
     def __init__(self, p, n, lines, voices, images, clips=None):
         super().__init__(p, n, lines, voices, images, *WIDE)
-        self.clips = {k: clip_frames(f, self.w, self.h) for k, f in (clips or {}).items() if k in self.span}
+        self.images = images
+        self.cw, self.ch = round(self.w * motion.MARGIN), round(self.h * motion.MARGIN)
+        self.clips, self.after = {}, {}
+        for k, f in (clips or {}).items():
+            if k not in self.span:
+                continue
+            full = clip_frames(f, self.cw, self.ch)
+            if not len(full):
+                continue
+            x0, y0 = (self.cw - self.w) // 2, (self.ch - self.h) // 2
+            self.clips[k] = full[:, y0:y0 + self.h, x0:x0 + self.w]          # framed like a still at its start
+            last = Path(f).with_suffix(f".last{os.getpid()}.png")
+            Image.fromarray(full[-1]).save(last)
+            # after the clip the camera keeps moving from its last frame ("in" starts exactly at that framing)
+            self.after[k] = motion.Scene(last, "in", self.w, self.h)
+        self.shots, self._seg = {}, {}
+
+    def shot(self, path, camera):
+        key = (str(path), camera)
+        if key not in self.shots:
+            self.shots[key] = motion.Scene(path, camera, self.w, self.h)
+        return self.shots[key]
+
+    def segments(self, k):
+        """[(start, end, what)] for scene k: what is "clip" or a motion.Scene. A real-motion clip (when a GPU made
+        one) plays first, then the camera keeps moving from its last frame; the rest of a long scene is cut into
+        shots of at most SHOT seconds with different camera moves, so the picture never sits still (owner:
+        "movement beech mein ruk rahi hai")."""
+        if k in self._seg:
+            return self._seg[k]
+        a, b = self.span[k]
+        seg, cams = [], [c for c in motion.CAMERAS if c != self.scene[k].camera]
+        frames = self.clips.get(k)
+        if frames is not None:
+            done = min(b, a + len(frames) / kahani.FPS)
+            seg.append((a, done, "clip"))
+            if b > done:
+                seg.append((done, min(b, done + SHOT), self.after[k]))
+            a = min(b, done + SHOT)
+        else:
+            cams.insert(0, None)                     # the writer's own camera first
+        if b - a > 0.05:
+            n = max(1, math.ceil((b - a) / SHOT))
+            for m in range(n):
+                cam = cams[m % len(cams)]
+                scene = self.scene[k] if cam is None else self.shot(self.images[k], cam)
+                seg.append((a + m * (b - a) / n, a + (m + 1) * (b - a) / n, scene))
+        self._seg[k] = seg
+        return seg
 
     def picture(self, k, t, mouth=0.0):
-        """A real-motion clip (when the GPU made one) plays at the start of its scene, then the moving picture."""
-        frames = self.clips.get(k)
-        if frames is not None and len(frames):
-            i = int((t - self.span[k][0]) * kahani.FPS)
-            if 0 <= i < len(frames):
-                return self.air[k].tint(frames[i].astype(np.float32), t)
-        return super().picture(k, t, mouth)
+        seg = self.segments(k)
+        m = next((m for m, (_, end, _) in enumerate(seg) if t < end), len(seg) - 1)
+        start, end, what = seg[m]
+        if what == "clip":
+            frames = self.clips[k]
+            return self.air[k].tint(frames[min(len(frames) - 1, max(0, round((t - start) * kahani.FPS)))]
+                                    .astype(np.float32), t)
+        rgb = what.frame(steady((t - start) / max(end - start, 1e-3)), t, mouth)
+        if m and t - start < CUT:                     # a soft cut from the previous shot (or the clip's last frame)
+            prev = seg[m - 1][2]
+            before = (self.clips[k][-1].astype(np.float32) if prev == "clip" else prev.frame(1.0, t, mouth))
+            w = min(1.0, (t - start + 1 / kahani.FPS) / CUT)   # never a repeat of the clip's last frame
+            rgb = before * (1 - w) + rgb * w
+        return self.air[k].tint(rgb, t)
 
     def overlay(self, im, t, j):
         line = self.lines[j]
@@ -266,8 +321,8 @@ class EpisodeFrames(kahani.Frames):
             return
         if line["kind"] == "hook":
             c = line["chapter"]
-            kahani.pill(im, f"अध्याय {c + 1} — {self.p['chapters'][c]['title']}", 90, 42, (150, 30, 10))
             kahani.big_question(im, line["text"], min(1.0, since / .3))
+            kahani.pill(im, f"अध्याय {c + 1} — {self.p['chapters'][c]['title']}", 46, 30, (150, 30, 10))
             if t < 6:
                 kahani.pill(im, self.p.get("note", kahani.DISCLAIMER), 1010, 30, (60, 30, 10))
         elif line["kind"] in ("turn", "next"):
@@ -282,10 +337,24 @@ class EpisodeFrames(kahani.Frames):
                 kahani.pill(im, line["speaker"], 820, 36, line.get("speaker_color", (120, 40, 10)))
 
 
+SLOW = 1.25            # a GPU clip plays at 0.8x speed: 3 s of motion fill ~3.75 s
+SMOOTH = f"setpts={SLOW}*PTS,minterpolate=fps={kahani.FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+SHOT = 5.5             # longest single camera move on one picture (seconds)
+CUT = 0.4              # soft cut between two shots of one picture
+
+
+def steady(u):
+    """The camera's ease-in-out made every shot slow to a stop and start again ("ruk rahi hai"): this undoes the
+    easing, so a shot moves at one steady speed from its first frame to its last."""
+    u = min(1.0, max(0.0, u))
+    return 0.5 - math.sin(math.asin(1 - 2 * u) / 3)
+
+
 def clip_frames(path, w, h):
-    """A clip's frames as uint8 RGB at the video's size and frame rate (cropped to fill, like the pictures)."""
+    """A clip's frames as uint8 RGB at the video's size, slowed a little and brought to the video's frame rate
+    with motion interpolation (repeating frames made it stutter), cropped to fill like the pictures."""
     raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-vf",
-                          f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={kahani.FPS}",
+                          f"{SMOOTH},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}",
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
 
@@ -297,10 +366,10 @@ def merge_clips(src, dst, clips):
         return False
     args, chain, last = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src)], "", "[0:v]"
     for k, (path, at) in enumerate(clips, 1):
-        dur = kahani._seconds(path)
+        dur = kahani._seconds(path) * SLOW
         args += ["-i", str(path)]
-        chain += (f"[{k}:v]scale={WIDE[0]}:{WIDE[1]}:force_original_aspect_ratio=increase,crop={WIDE[0]}:{WIDE[1]},"
-                  f"fps={kahani.FPS},format=yuva420p,fade=in:st=0:d=0.3:alpha=1,fade=out:st={dur - .3:.2f}:d=0.3:alpha=1,"
+        chain += (f"[{k}:v]{SMOOTH},scale={WIDE[0]}:{WIDE[1]}:force_original_aspect_ratio=increase,crop={WIDE[0]}:{WIDE[1]},"
+                  f"format=yuva420p,fade=in:st=0:d=0.3:alpha=1,fade=out:st={dur - .3:.2f}:d=0.3:alpha=1,"
                   f"setpts=PTS-STARTPTS+{at:.3f}/TB[c{k}];"
                   f"{last}[c{k}]overlay=eof_action=pass:enable='between(t,{at:.3f},{at + dur:.3f})'[v{k}];")
         last = f"[v{k}]"
@@ -383,7 +452,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
         def voice(ls):
             return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"),
                                                                    "who": x.get("who", "narrator"), "lead": x.get("lead", 0)}
-                                                                  for x in ls], profile="katha")
+                                                                  for x in ls], profile="katha-gemini")
     outro = dict(kind="next", text=SHORT_OUTRO, who="narrator", bhav="उत्साह", lead=0.3, mood="normal")
     voices = voice(lines + [outro])
     import bhakti_voice
@@ -555,7 +624,7 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_
         import bhakti_voice
         voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), [   # noqa: E731
             {"text": ln["text"], "mood": "normal", "bhav": ln.get("bhav"), "who": ln.get("who", "narrator"),
-             "lead": ln.get("lead", 0)} for ln in ls], profile="katha")
+             "lead": ln.get("lead", 0)} for ln in ls], profile="katha-gemini")
     voices = voice(lines)
     th.join(timeout=max(0.0, t0 + SAMPLE_GPU_SECONDS - time.monotonic()))
     gpu = holder.get("report") or {"ok": False, "state": "not in time"}
