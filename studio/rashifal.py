@@ -291,7 +291,24 @@ def close_line(p):
     return f"{lead} {close_tail(p)}", best
 
 def close_tail(p):
+    """The close's last line. When tomorrow has a real parv, it is a short teaser for tomorrow instead (same length:
+    the Short has no spare seconds)."""
+    nxt = panchang.compute(date.fromisoformat(p["date"]) + timedelta(days=1))
+    if nxt["parv"]:
+        return TOMORROW[turn(p, len(TOMORROW))].format(parv=nxt["parv_name"])
     return CLOSE_TAILS[turn(p, len(CLOSE_TAILS))]
+
+TOMORROW = ("अपनी राशि कमेंट करना… और कल {parv} है, ज़रूर सुनना!", "कमेंट में राशि लिखना, कल {parv} है — कल फिर मिलेंगे!")
+# A sign on today's "ख़ास लिस्ट" (the close's signs) is marked as it is read, so the opening's question is answered
+# along the way and people wait for their own sign. These replace the plain opening words (no extra seconds).
+MARKS = ("{sign} वालों, ख़ुशख़बरी! {sky}।", "{sign} वालों, आप आज की ख़ास लिस्ट में! {sky}।", "अब {sign}, आज की ख़ास राशि! {sky}।")
+
+def say_as(scene):
+    """How Pandit ji says this line (bhakti_voice.SAY_AS)."""
+    if scene["kind"] != "sign":
+        return {"hook": "hook", "birthday": "bless", "end": "close"}[scene["kind"]]
+    label = scene["balance"]
+    return "good" if label == "शुभ" else "care" if label in ("धैर्य रखें", "सावधानी + साथ") or label.startswith("मन संभालें") else "warm"
 
 # Spoken spellings only (the screen keeps the normal word): the Microsoft voice reads these with an extra vowel
 # ("मे-ह-नत") and sounds machine-like; the half letter gives the natural "मेह्नत" (owner: "human ki tarah").
@@ -597,6 +614,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
         khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
         # owner: casual, like talking to a friend — "मेष वालों, … बस … से बचना। उपाय है …" (one flowing sentence: "उपाय?" sounded abrupt) (a comma, not "!", keeps it in 179 s)
         parts = SIGN_WAYS[turn(d, len(SIGN_WAYS), SIGNS.index(sign))](sign, sky_short(sign, h), khas, bache, upay[sign])
+        if sign in best:
+            parts[0] = MARKS[turn(d, len(MARKS), SIGNS.index(sign))].format(sign=sign, sky=sky_short(sign, h))
         signs[sign] = dict(kind="sign", sign=sign, sky=sky, strip=items, balance=label, khas=khas, bache=bache, upay=upay[sign],
                            bhav=tone(label), nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], spoken=parts, text=" ".join(parts), slot=FLOOR["sign"])
@@ -628,7 +647,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
                                 + ([f"{other} — भाग {2 if n == 1 else 1} में"] if many else []) + ["अपनी राशि कमेंट करें", p["jaykara"] + "!"],
                            text=f"{lead} {other}, भाग {NUMBER[1 if n == 1 else 0]} में। {tail}" if many else close, slot=FLOOR["end"]))
         for i, x in enumerate(scenes):
-            x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]))
+            x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
             if x.get("short_text"):
                 x["short_text"] = say(x["short_text"])
         title = (f"आज का राशिफल {p['label']} भाग {n} ({span}) | {p['nakshatra']} नक्षत्र" if many else
@@ -678,7 +697,7 @@ def lucky_part(out, p, signs, head, basis):
                        rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
                        text=LUCKY_END[turn(p, len(LUCKY_END))]))
     for i, x in enumerate(scenes):
-        x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]))
+        x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
     title = f"{shown} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र"
     desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']}: {s['sky']}। ख़ास: {s['khas']}। उपाय: {s['upay']}।"
                                        for s in scenes if s["kind"] == "sign")

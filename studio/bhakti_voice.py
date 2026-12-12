@@ -44,6 +44,25 @@ RASHIFAL_PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced 
                          "talking to family, with only short natural pauses; clear pronunciation of rashi, graha and nakshatra "
                          "names; gently rising on questions; never slow, never theatrical, never like an announcer.\n\n")
 PANDIT_STYLES = {"pandit-rashifal": RASHIFAL_PANDIT_STYLE}
+# Owner: "bolne ka style logon ko attract kare, log shuru se last tak sunen" — the same Pandit ji, but each line gets
+# its own delivery (a line's "say_as"), so the Short moves: a curious start, good news with a smile, care where
+# patience is needed, a blessing at the end. Only for the Pandit voice; the Microsoft backup keeps TONE.
+SAY_AS = {
+    "hook": "Begin with a lively, curious lift, as if sharing a little secret with family; lean in on the question, "
+            "then flow quickly into the day's sky.",
+    "good": "A smile in the voice: happy, encouraging news for this rashi; say the upay at the end clearly and a "
+            "touch slower so it is remembered.",
+    "care": "Caring, gentle and reassuring, like a loving elder giving advice; never grave, never fearful; say the "
+            "upay at the end clearly and a touch slower.",
+    "warm": "Warm and conversational, as if speaking to one listener; say the upay at the end clearly and a touch slower.",
+    "bless": "Joyful and affectionate, giving a heartfelt birthday blessing.",
+    "close": "Warm and a little slower, like giving a blessing, then a friendly, smiling invitation.",
+}
+
+def line_style(style, line):
+    """The profile's style with this line's delivery added (unchanged when the line has none)."""
+    how = SAY_AS.get(line.get("say_as"))
+    return style if not how else style.rstrip() + " For this line: " + how + "\n\n"
 PANDIT_BACKUP = {"pandit-rashifal": "rashifal"}   # Microsoft pace when the pandit voice is out (default: pravachan)
 TAIL = 0.5                      # seconds of silence after each scene (Gemini backup)
 # Owner: "voice thik hai, bas thahrav ki kami hai" — rests at sentence ends and commas, words keep their pace.
@@ -241,14 +260,15 @@ def mandir(src, dst):
                     "-ar", "48000", "-ac", "1", str(dst)], check=True)
     return dst
 
-def _all(folder, lines, who, provider, make):
+def _all(folder, lines, who, provider, make, whole=False):
+    """whole: make() gets the whole line (for its say_as), not only its text."""
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = []
     for line, w in zip(lines, who):
-        path = Path(media.voice_file(str(folder), {"mood": "normal", **line}, f"{provider}-{w}-{RATE}"))
+        path = Path(media.voice_file(str(folder), {"mood": "normal", **line}, f"{provider}-{w}-{RATE}-{line.get('say_as', '')}"))
         if not path.exists():
             tmp = path.with_suffix(".part.wav")
-            make(line["text"], w, tmp)
+            make(line if whole else line["text"], w, tmp)
             tmp.replace(path)
         out.append((str(path), _seconds(path)))
     return out
@@ -274,8 +294,9 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
         name = "pandit" if style is PANDIT_STYLE else profile
         if key:
             try:
-                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-{name}-v1-{GEMINI_MODEL}",
-                           lambda t, w, d: gemini_line(t, w, d, key, style=style, voice=voice))
+                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-{name}-v2-{GEMINI_MODEL}",
+                           lambda l, w, d: gemini_line(l["text"], w, d, key, style=line_style(style, l), voice=voice),
+                           whole=True)
                 if hall:
                     out = [_with_hall(a) for a, _ in out]
                 LAST_PROVIDER = f"gemini-{voice.lower()}-pandit" + ("+mandir" if hall else "")

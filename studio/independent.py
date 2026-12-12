@@ -528,6 +528,7 @@ def produce_daily(p, work, out, channel, topic):
     close. Every part is as long as its voice; one voice for both Shorts."""
     info = p["panchang"]
     rashifal_3d.set_day(info["date"])        # this day's colours and sky (owner: "background har baar alag")
+    art, new_art = rashifal_art.daily(work, info["date"])   # owner: "per day new tasveer bane"
     keys = [x["key"] for x in p["parts"]]
     every = [line for key in keys for line in p[key]]
     for key in keys:
@@ -574,7 +575,7 @@ def produce_daily(p, work, out, channel, topic):
                 if not lucky:
                     moves.append(move)
                 report[-1]["camera"] = move
-                rashifal_3d.sign_segment(rashifal_art.asset(line["sign"]), c1, c2, line["graha"], overlay, audio, line["slot"], clip,
+                rashifal_3d.sign_segment(art[line["sign"]], c1, c2, line["graha"], overlay, audio, line["slot"], clip,
                                          index=index, t0=t0, move=move)
             elif line["kind"] == "birthday":
                 layers = dict(rashifal.birthday_parts(line, info["label"], info["vaar"]))
@@ -596,7 +597,8 @@ def produce_daily(p, work, out, channel, topic):
         checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
                                  birthday=not lucky and part is mains[-1], max_seconds=part_max(p, key))
         reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
-                            art="owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
+                            art=f"new today: {new_art}/12" if new_art else
+                                "owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         if lucky:
             thumb = out / "thumbnail-lucky.jpg"
             rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=", ".join(part["signs"]),

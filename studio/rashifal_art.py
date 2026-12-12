@@ -34,6 +34,37 @@ def asset(sign):
     path = ASSETS / f"{SIGNS.index(sign) + 1:02d}.jpg"
     return path if path.exists() else None
 
+# Owner: "per day new tasveer bane" — every day a new picture for each sign: the same recognisable subject, in a
+# different setting and light each day (a sign never gets yesterday's setting). Made with the free Cloudflare
+# pictures; if they are out or fail, that sign uses the owner-approved picture, so the video is never held up.
+SETTINGS = ("at golden sunrise above snowy Himalayan peaks", "beside a still lotus pond with floating diyas at dusk",
+            "in the courtyard of an ancient carved stone temple lit by lamps", "inside a swirling violet and blue cosmic nebula",
+            "above a calm ocean under a huge full moon", "in a field of glowing marigold flowers in warm evening light",
+            "among soft clouds at dawn with a large glowing mandala halo behind", "on a riverbank ghat at twilight with "
+            "hundreds of tiny lamps reflected in the water")
+
+def daily_prompt(sign, day):
+    from datetime import date
+    n = date.fromisoformat(day).toordinal() if isinstance(day, str) else day.toordinal()
+    return SUBJECT[sign] + ", " + SETTINGS[(n + 3 * SIGNS.index(sign)) % len(SETTINGS)]
+
+def daily(work, day, log=print, signs=SIGNS):
+    """{sign: picture path} for this day, and how many are new. New pictures are cached in work/art."""
+    folder = Path(work) / "art"
+    lines = [{"image": daily_prompt(s, day), "sign": s} for s in signs]
+    try:
+        media.make_images(str(folder), lines, log, style=STYLE)
+    except Exception as exc:          # the limit, a network error: keep whatever was made, the rest use the approved art
+        log(f"New sign pictures stopped ({exc}); the rest use the approved pictures")
+    out, new = {}, 0
+    for l in lines:
+        f = Path(media.image_file(str(folder), l["image"]))
+        if f.exists() and f.stat().st_size > 10_000:
+            out[l["sign"]], new = f, new + 1
+        else:
+            out[l["sign"]] = asset(l["sign"])
+    return out, new
+
 def candidates(out):
     out = Path(out)
     lines = [{"image": VARIANT[v] + SUBJECT[s], "sign": s, "v": v} for s in SIGNS for v in range(2)]

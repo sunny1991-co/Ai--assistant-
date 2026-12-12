@@ -253,8 +253,10 @@ def _art_parts(path, c1, c2):
     art.putalpha(mask.filter(ImageFilter.GaussianBlur(90)))
     yy, xx = np.mgrid[0:H, 0:W]
     r = np.sqrt(((xx - W / 2) / 800) ** 2 + ((yy - 700) / 1100) ** 2).clip(0, 1)[..., None]
-    deep = _rgb(c1) * .55 + _rgb("#04061a") * .45          # each sign's own deep colour, not one navy for all
-    glow = Image.fromarray((_rgb(c2) * .6 * (1 - r) ** 2 + deep * (1 - (1 - r) ** 2)).astype(np.uint8))
+    lk = look()                                            # the day's light round each sign (changes daily)
+    deep = _rgb(c1) * .4 + _rgb(lk["centre"]) * .2 + _rgb("#04061a") * .4   # each sign's own deep colour, not one navy
+    light = _rgb(c2) * .65 + _rgb(lk["glow"]) * .35
+    glow = Image.fromarray((light * .6 * (1 - r) ** 2 + deep * (1 - (1 - r) ** 2)).clip(0, 255).astype(np.uint8))
     return glow.convert("RGBA"), art, ((W - 1180) // 2, 90)
 
 # Each sign's own turning chakra behind its artwork (owner: "background different, ghumta hua sa lage"):

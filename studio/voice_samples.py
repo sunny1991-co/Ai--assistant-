@@ -103,5 +103,49 @@ def main(out):
         raise SystemExit("कोई भी आवाज़ नहीं बन सकी")
 
 
+def rashifal_sample(out, day):
+    """Owner: "bolne ka style logon ko attract kare" + "per day new tasveer" — only a ~20 s sample, never a video:
+    the day's opening, one sign from today's ख़ास लिस्ट and the close, in the Pandit voice with each line's own
+    delivery, plus that day's new pictures for the listed signs (at most three Cloudflare pictures)."""
+    import shutil
+    import panchang
+    import rashifal
+    import rashifal_art
+    out = Path(out)
+    work = out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    p = panchang.compute(day)
+    hook = rashifal.hook_line(p)[0]
+    close, best = rashifal.close_line(p)
+    sign = best[0]
+    h = p["houses"][sign]
+    ex = rashifal.example()["rashi"][sign]               # stand-in reading (the video's comes from the writer)
+    from datetime import date
+    upay = rashifal.upay_for(sign, date.fromisoformat(day))
+    parts = rashifal.SIGN_WAYS[0](sign, rashifal.sky_short(sign, h), ex["khas"], ex["bache"], upay)
+    parts[0] = rashifal.MARKS[rashifal.turn(p, len(rashifal.MARKS), rashifal.SIGNS.index(sign))].format(
+        sign=sign, sky=rashifal.sky_short(sign, h))
+    label = rashifal.balance(h, p["moon_sign"])[0]
+    lines = [dict(kind="hook", text=rashifal.say(hook)), dict(kind="sign", balance=label, text=rashifal.say(" ".join(parts))),
+             dict(kind="end", text=rashifal.say(close))]
+    for l in lines:
+        l.update(mood="normal", say_as=rashifal.say_as(l))
+    voices = bhakti_voice.make_voices(str(work / "voice"), lines, profile="pandit-rashifal")
+    wav = _join([v for v, _ in voices], work / "rashifal.wav", gap=0.35)
+    _mp3(wav, out / "rashifal-sample.mp3")
+    art, new = rashifal_art.daily(work, day, signs=best[:3])
+    for k, s in enumerate(best[:3], 1):
+        if art.get(s):
+            shutil.copy(art[s], out / f"rashifal-art-{k}.jpg")
+    notes = [f"राशिफल नमूना ({day}) — आवाज़: {bhakti_voice.LAST_PROVIDER}", ""] + \
+            [f"{l['say_as']}: {l['text']}" for l in lines] + \
+            ["", f"नई तस्वीरें: {new} ({', '.join(best[:3])})", "राशि की पंक्ति का 'ख़ास/बचें' उदाहरण से लिया है; वीडियो में रोज़ का लिखा आएगा।"]
+    (out / "samples.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
+    print("\n".join(notes))
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "voice-samples")
+    if len(sys.argv) > 3 and sys.argv[2] == "--rashifal":
+        rashifal_sample(sys.argv[1], sys.argv[3])
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else "voice-samples")

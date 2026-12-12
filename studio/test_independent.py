@@ -314,6 +314,41 @@ class StudioTests(unittest.TestCase):
         self.assertTrue(all(a != b for a, b in zip(styles, styles[1:])))
         rashifal_3d.set_day(0)
 
+    def test_pandit_delivery_markers_teaser_and_daily_pictures(self):
+        # owner: "bolne ka style logon ko attract kare" and "per day new tasveer bane"
+        import tempfile
+        import bhakti_voice, panchang, rashifal, rashifal_art
+        base = bhakti_voice.RASHIFAL_PANDIT_STYLE
+        kinds = [dict(kind="hook"), dict(kind="sign", balance="शुभ"), dict(kind="sign", balance="धैर्य रखें"),
+                 dict(kind="sign", balance="मिला-जुला"), dict(kind="birthday"), dict(kind="end")]
+        styles = [bhakti_voice.line_style(base, dict(k, say_as=rashifal.say_as(k))) for k in kinds]
+        self.assertEqual(len(set(styles)), len(styles))                           # each part said its own way
+        self.assertTrue(all(st.startswith(base.rstrip()) for st in styles))       # the same Pandit ji
+        self.assertEqual(bhakti_voice.line_style(base, {}), base)
+        p = panchang.compute("2026-12-15")
+        best = rashifal.close_line(p)[1]
+        ex = rashifal.example()
+        with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+             patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+            out = rashifal.plan("2026-12-15")
+        for x in out["short"]:
+            self.assertIn(x["say_as"], bhakti_voice.SAY_AS)
+            self.assertFalse(any(w in x["text"] for w in rashifal.FORBIDDEN))
+            if x["kind"] == "sign":                                               # the list is marked as it is read
+                marked = any(m.split("{sign}")[1].split("{sky}")[0].strip() in x["text"] for m in rashifal.MARKS)
+                self.assertEqual(marked, x["sign"] in best, x["sign"])
+        nxt = [d for d in range(1, 28) if panchang.compute(f"2026-12-{d + 1:02d}")["parv"]]
+        teaser = rashifal.close_tail(panchang.compute(f"2026-12-{nxt[0]:02d}"))
+        self.assertIn(panchang.compute(f"2026-12-{nxt[0] + 1:02d}")["parv_name"], teaser)   # tomorrow's real parv
+        quiet = [d for d in range(1, 28) if not panchang.compute(f"2026-12-{d + 1:02d}")["parv"]]
+        self.assertIn(rashifal.close_tail(panchang.compute(f"2026-12-{quiet[0]:02d}")), rashifal.CLOSE_TAILS)
+        # a new picture prompt every day; when Cloudflare is out the approved pictures are used, nothing stops
+        self.assertNotEqual(rashifal_art.daily_prompt("मेष", "2026-12-15"), rashifal_art.daily_prompt("मेष", "2026-12-16"))
+        with tempfile.TemporaryDirectory() as t, patch.object(rashifal_art.media, "make_images", side_effect=RuntimeError("limit")):
+            art, new = rashifal_art.daily(t, "2026-12-15")
+        self.assertEqual(new, 0)
+        self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
+
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames
         import rashifal
