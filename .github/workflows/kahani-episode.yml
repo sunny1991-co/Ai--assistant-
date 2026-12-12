@@ -42,6 +42,7 @@ jobs:
       KAHANI_DEPTH_MODEL: ${{ github.workspace }}/.kahani-model/depth-anything-v2-small.onnx
       KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
       KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}                  # free ZeroGPU only (hf_clip.py checks the account is free)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,7 +56,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
           pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy \
-            "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six
+            "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six gradio_client huggingface_hub
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Depth model cache
         uses: actions/cache@v4

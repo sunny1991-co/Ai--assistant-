@@ -84,6 +84,7 @@ def ease(u):
     return u * u * (3 - 2 * u)
 
 
+STRENGTH = 1.0           # camera movement; the episode and its samples move more (owner: "camera movement")
 CLOSE = (1.10, 1.18)     # the "closer" shot: a gentle push towards the character, never a tight face (owner)
 CAMERAS = ("in", "right", "out", "left", "up")   # the writer's choices; "close" (a face close-up) is set by code
 
@@ -125,17 +126,17 @@ class Scene:
         e, w, h = ease(u), self.w, self.h
         zoom, px, py = 1.0, 0.0, 0.0
         if self.camera == "in":
-            zoom = 1.0 + 0.07 * e
+            zoom = 1.0 + 0.07 * STRENGTH * e
         elif self.camera == "out":
-            zoom = 1.07 - 0.07 * e
+            zoom = 1.0 + 0.07 * STRENGTH * (1 - e)
         elif self.camera in ("left", "right"):
-            px = (1 if self.camera == "right" else -1) * (e - .5) * 90
-            zoom = 1.04
+            px = (1 if self.camera == "right" else -1) * (e - .5) * 90 * STRENGTH
+            zoom = 1.0 + 0.04 * STRENGTH
         elif self.camera == "close":   # a slow push in on the face
             zoom = CLOSE[0] + (CLOSE[1] - CLOSE[0]) * e
         else:  # up: the camera rises
-            py = (e - .5) * 110
-            zoom = 1.04
+            py = (e - .5) * 110 * STRENGTH
+            zoom = 1.0 + 0.04 * STRENGTH
         g = self._grid()
         xx, yy, dd, near = g["xx"], g["yy"], g["dd"], g["near"]
         cx, cy = w / 2, h / 2

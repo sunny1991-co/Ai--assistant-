@@ -227,18 +227,17 @@ def lines_of(p):
         s = c["scenes"][k]
         pic = c["scenes"][SHARED[k]] if k in SHARED else s
         said = x["kind"] == "scene" and s.get("speaker")
-        if said:          # one storyteller voice: "माधव बोले… मेरे पास…" (no pitch-changed character voices)
-            verb = "बोलीं" if s.get("voice") in ("woman", "old-woman") else "बोले"
-            x["text"] = f"{s['speaker']} {verb}… {x['text']}"
         x.update(image=f"{kahani.look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. {FRAME}",
                  effect=pic["effect"], camera="close" if pic is not s else s["camera"],
                  impact=bool(s.get("impact")) and pic is s, mood="normal",
-                 who="narrator",
+                 who=s.get("voice", "narrator") if said else "narrator",
                  bhav=("आश्चर्य" if x["kind"] == "hook" else
                        ("करुणा" if x["chapter"] == last else "रहस्य") if x["kind"] == "turn" else
                        s.get("bhav") if x["kind"] == "scene" and s.get("bhav") in kahani.BHAV else None),
                  lead=0.7 if x["kind"] == "turn" else 0.3 if said else 0, moment=pic["image"].strip(),
-                 gpu=bool(s.get("gpu")) and x["kind"] == "scene" and pic is s)
+                 gpu=bool(s.get("gpu")) and x["kind"] == "scene" and pic is s,
+                 **({"speaker": s["speaker"], "speaker_color": kahani.PILL.get(s.get("voice"), kahani.PILL["narrator"])}
+                    if said else {}))
     return out
 
 
@@ -247,8 +246,18 @@ def lines_of(p):
 class EpisodeFrames(kahani.Frames):
     """16:9 frames: a chapter card while each chapter's question is spoken, captions, who is speaking."""
 
-    def __init__(self, p, n, lines, voices, images):
+    def __init__(self, p, n, lines, voices, images, clips=None):
         super().__init__(p, n, lines, voices, images, *WIDE)
+        self.clips = {k: clip_frames(f, self.w, self.h) for k, f in (clips or {}).items() if k in self.span}
+
+    def picture(self, k, t, mouth=0.0):
+        """A real-motion clip (when the GPU made one) plays at the start of its scene, then the moving picture."""
+        frames = self.clips.get(k)
+        if frames is not None and len(frames):
+            i = int((t - self.span[k][0]) * kahani.FPS)
+            if 0 <= i < len(frames):
+                return self.air[k].tint(frames[i].astype(np.float32), t)
+        return super().picture(k, t, mouth)
 
     def overlay(self, im, t, j):
         line = self.lines[j]
@@ -271,6 +280,14 @@ class EpisodeFrames(kahani.Frames):
             kahani.caption(im, parts[min(len(parts) - 1, int(since / max(end - self.starts[j], .1) * len(parts)))])
             if line.get("speaker"):
                 kahani.pill(im, line["speaker"], 820, 36, line.get("speaker_color", (120, 40, 10)))
+
+
+def clip_frames(path, w, h):
+    """A clip's frames as uint8 RGB at the video's size and frame rate (cropped to fill, like the pictures)."""
+    raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-vf",
+                          f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={kahani.FPS}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
 
 
 def merge_clips(src, dst, clips):
@@ -331,7 +348,8 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
     script.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
     clock["script"] = round(time.monotonic() - t0)
     lines = lines_of(p)
-    style = kahani.PAINTING                         # owner: painting style for every episode
+    style = kahani.STYLE        # owner: "Rohan jaisi image" (the painting test was rejected)
+    motion.STRENGTH = CAMERA_STRENGTH
     import media
     if images is None:
         images = lambda ls: media.make_images(str(work), ls, style=style)   # noqa: E731
@@ -346,8 +364,8 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
     gpu_report, holder = {"state": "off"}, {}
     marked = [x for x in lines if x.get("gpu")]
     if gpu and marked:
-        import gpu_clip
-        run = gpu_run or gpu_clip.run
+        import gpu_pool
+        run = gpu_run or (lambda jobs, slug, out, deadline, **size: gpu_pool.run(jobs, out, deadline))
         jobs = [(f"s{x['scene']}", gpu_still(pics[x["scene"]]),
                  x["moment"].rstrip(".") + ". Natural, gentle, realistic human motion, cinematic film.") for x in marked]
 
@@ -365,7 +383,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
         def voice(ls):
             return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"),
                                                                    "who": x.get("who", "narrator"), "lead": x.get("lead", 0)}
-                                                                  for x in ls], profile="pandit-short")
+                                                                  for x in ls], profile="katha")
     outro = dict(kind="next", text=SHORT_OUTRO, who="narrator", bhav="उत्साह", lead=0.3, mood="normal")
     voices = voice(lines + [outro])
     import bhakti_voice
@@ -451,6 +469,8 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
 # Owner: "jab maine bataya tha bas 15 sec ke banao to kyu limit waste ki" — a sample makes only what 15 seconds
 # need (2 pictures, 3 short lines), never a full video to cut from.
 SAMPLE_SECONDS = 15.0
+SAMPLE_GPU_SECONDS = 7 * 60     # the sample waits at most this long for real-motion clips
+CAMERA_STRENGTH = 1.8           # owner: "camera movement" — clearly moving, still smooth
 
 
 def sample_prompt(idea):
@@ -459,10 +479,11 @@ def sample_prompt(idea):
 {kahani.RULES}
 - "hook": 6-12 शब्द का सवाल ("?" पर ख़त्म)।
 - ठीक 2 दृश्य, हर "text" 10-14 शब्द, बोलने लायक (छोटे वाक्य, अल्पविराम, रुकाव पर "…")।
-- दृश्य 1 की "image": जगह का बड़ा दृश्य (गाँव/मंदिर/मौसम), पात्र दूर से पूरा। दृश्य 2 की "image": कोई अलग पल या वस्तु। अंग्रेज़ी में, 15-40 शब्द, कोई लिखावट नहीं, "close-up"/"portrait" नहीं।
+- दृश्य 1: कथावाचक बताता है ("speaker": "")। दृश्य 2: मुख्य पात्र खुद बोलता है ("speaker" में उसका नाम, "मैं/तुम" वाली बोली, "voice": child | woman | old-woman | elder | deep)।
+- "image" अंग्रेज़ी में, 15-40 शब्द, असली फ़िल्म जैसा पल: पात्र कौन है, क्या कर रहा है, कहाँ, रोशनी; कैमरा थोड़ा पीछे से, पात्र पूरा दिखे; दृश्य 2 में बोलता हुआ पात्र सामने की ओर। कोई लिखावट नहीं।
 - "effect": diya | snow | rain | smoke | petals | dust | none; "camera": in | out | left | right | up।
 केवल JSON लौटाइए:
-{{"title": "कथा का नाम (2-5 शब्द)", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}, {{...}}]}}"""
+{{"title": "कथा का नाम (2-5 शब्द)", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "speaker": ""}}, {{"text": "...", "image": "...", "effect": "none", "camera": "left", "speaker": "माधव", "voice": "elder"}}]}}"""
 
 
 def check_sample(x):
@@ -489,8 +510,9 @@ def cut_sample(src, dst, seconds=SAMPLE_SECONDS):
                     "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)], check=True)
 
 
-def produce_sample(idea, out, work=None, ask=None, voice=None, images=None):
-    """A 15 s, 16:9 painting-style sample of an episode's opening: 2 pictures, 3 lines, one storyteller voice."""
+def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_run=None):
+    """A 15 s, 16:9 sample of an episode's opening in the Rohan look: 2 pictures, 3 lines (the second scene spoken
+    by the character in their own voice), real-motion clips from the free GPUs when they come back in time."""
     import independent_quality as quality
     import media
     out = Path(out)
@@ -511,21 +533,39 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None):
         s = sc[ln["scene"]]
         ln.update(image=f"{s['image'].strip().rstrip('.')}. {FRAME}", effect=effect(s), camera=camera(s, ln["scene"]),
                   impact=False, mood="normal", who="narrator", lead=0)
+    who, voice_of = str(sc[1].get("speaker") or "").strip(), sc[1].get("voice")
+    if who and voice_of in kahani.VOICES and voice_of != "narrator":
+        lines[2].update(who=voice_of, speaker=who, lead=0.3,
+                        speaker_color=kahani.PILL.get(voice_of, kahani.PILL["narrator"]))
+    motion.STRENGTH = CAMERA_STRENGTH
     if images is None:
-        images = lambda ls: media.make_images(str(work), ls, style=kahani.PAINTING)   # noqa: E731
+        images = lambda ls: media.make_images(str(work), ls, style=kahani.STYLE)   # noqa: E731
     images([lines[0], lines[2]])                                                   # 2 pictures only
     pics = {ln["scene"]: media.image_file(str(work), ln["image"]) for ln in lines}
+    t0, holder = time.monotonic(), {}
+    jobs = [(f"s{k}", gpu_still(pics[k]), sc[k]["image"].strip().rstrip(".") +
+             ". Natural, gentle, realistic human motion, slow cinematic camera move, real film.") for k in (0, 1)]
+
+    def go():
+        import gpu_pool
+        holder["report"] = (gpu_run or gpu_pool.run)(jobs, work / "gpu", t0 + SAMPLE_GPU_SECONDS)
+    th = threading.Thread(target=go, daemon=True)
+    th.start()
     if voice is None:
         import bhakti_voice
         voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), [   # noqa: E731
-            {"text": ln["text"], "mood": "normal", "bhav": ln.get("bhav"), "who": "narrator", "lead": 0} for ln in ls],
-            profile="pandit-short")
+            {"text": ln["text"], "mood": "normal", "bhav": ln.get("bhav"), "who": ln.get("who", "narrator"),
+             "lead": ln.get("lead", 0)} for ln in ls], profile="katha")
     voices = voice(lines)
+    th.join(timeout=max(0.0, t0 + SAMPLE_GPU_SECONDS - time.monotonic()))
+    gpu = holder.get("report") or {"ok": False, "state": "not in time"}
+    clips = {k: work / "gpu" / f"s{k}.mp4" for k in (0, 1) if (work / "gpu" / f"s{k}.mp4").exists()}
     import bhakti_voice
     title = x["title"].strip()
     p = dict(title=title, note=kahani.DISCLAIMER, chapters=[dict(title=title)])
     raw = work / "sample-raw.mp4"
-    kahani.render(p, 1, lines, voices, pics, raw, work, frames=EpisodeFrames)
+    kahani.render(p, 1, lines, voices, pics, raw, work,
+                  frames=lambda *a: EpisodeFrames(*a, clips=clips))
     finished = work / "sample-sound.mp4"
     quality.finish_katha_audio(raw, finished)
     cut_sample(finished, out / "sample.mp4")
@@ -535,7 +575,8 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None):
     thumbnail_wide(out / "thumbnail.jpg", dict(p, chapters=[dict(hook=x["hook"])]), pics[0])
     (out / "youtube.txt").write_text(f"नमूना (15 सेकंड): {title}\n{x['hook']}\n", encoding="utf-8")
     report = dict(title=title, sample=True, seconds=round(sec, 1), pictures=len(set(pics.values())),
-                  voice=bhakti_voice.LAST_PROVIDER, style="painting")
+                  voice=bhakti_voice.LAST_PROVIDER, style="photo-real (Rohan)", gpu_clips=sorted(f"s{k}" for k in clips),
+                  gpu={k: v for k, v in gpu.items() if k != "clips"})
     (out / "quality.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     return report
 

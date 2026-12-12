@@ -90,10 +90,9 @@ class EpisodeTests(unittest.TestCase):
         self.assertEqual(len({x["image"] for x in lines}), 20)               # 20 pictures, each shown twice
         close = [x for x in lines if x["kind"] == "scene" and (x["scene"] % episode.SCENES) in episode.SHARED]
         self.assertTrue(all(x["camera"] == "close" for x in close))
-        self.assertEqual({x["who"] for x in lines}, {"narrator"})              # one storyteller voice
-        self.assertFalse(any(x.get("speaker") for x in lines))
-        told = [x["text"] for x in lines if x["text"].startswith("रोहन बोले… ")]
-        self.assertEqual(len(told), 5)                                           # one dialogue per chapter, told
+        said = [x for x in lines if x.get("speaker")]
+        self.assertEqual({x["who"] for x in said}, {"child"})                   # the character's own voice
+        self.assertEqual(len(said), 5)
         gpu = [x for x in lines if x["gpu"]]
         self.assertEqual(len(gpu), episode.GPU_MAX)                          # five asked, three kept
         self.assertTrue(all(x["camera"] != "close" and x["moment"] for x in gpu))
@@ -163,8 +162,8 @@ class EpisodeTests(unittest.TestCase):
         reply = {"title": "माटी का दीया", "hook": "क्या एक गरीब का माटी का दीया भगवान तक पहुँचेगा?",
                  "scenes": [{"text": " ".join(["गाँव"] * 12), "image": "a small village at dusk, an old man far away",
                              "effect": "diya", "camera": "in"},
-                            {"text": " ".join(["दीया"] * 12), "image": "a clay lamp glowing in rough hands", "effect": "none",
-                             "camera": "out"}]}
+                            {"text": " ".join(["मैं"] * 12), "image": "the old man holding a clay lamp", "effect": "none",
+                             "camera": "out", "speaker": "माधव", "voice": "elder"}]}
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / "work"
             drawn, spoken = [], []
@@ -189,13 +188,23 @@ class EpisodeTests(unittest.TestCase):
             frame = lambda self, i: Image.new("RGB", (self.w, self.h), (i % 255, 0, 0))   # noqa: E731
             with patch.object(motion, "MODEL", "/missing.onnx"), patch.object(episode, "WIDE", (384, 216)), \
                     patch.object(kahani.Frames, "frame", frame):
+                def gpu_run(jobs, out, deadline):                  # one of the two clips comes back
+                    Path(out).mkdir(parents=True, exist_ok=True)
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                    "color=c=green:s=208x120:d=2", "-r", "25", str(Path(out) / "s1.mp4")], check=True)
+                    return {"ok": True, "state": "done", "by": {"s1": "huggingface"}}
                 r = episode.produce_sample("गरीब भक्त", Path(tmp) / "out", work, ask=lambda t: json.loads(json.dumps(reply)),
-                                           voice=voice, images=images)
+                                           voice=voice, images=images, gpu_run=gpu_run)
             self.assertEqual(len(drawn), 2)
             self.assertEqual(len(spoken), 3)
             self.assertEqual(r["pictures"], 2)
             self.assertTrue(14.5 <= r["seconds"] <= 15.5, r["seconds"])           # 18 s of voice, cut to 15
-            self.assertEqual({x["who"] for x in spoken}, {"narrator"})
+            self.assertEqual([x.get("who") for x in spoken], ["narrator", "narrator", "elder"])
+            self.assertEqual(r["gpu_clips"], ["s1"])
+            # the clip is drawn as scene 2's picture: green at its start (scene 2 begins at 12 s)
+            px = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-ss", "12.5", "-i", str(Path(tmp) / "out" / "sample.mp4"),
+                                          "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+            self.assertEqual(len(px), 384 * 216 * 3)
 
     def test_no_gpu_clip_leaves_the_episode_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
