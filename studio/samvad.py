@@ -45,6 +45,40 @@ SAMVAD = {
         ]),
 }
 
+# Owner: "free wala setup jo sabhi logo ko pasand aaye" — free AI pictures look most beautiful as devotional
+# paintings (photo-real holy faces look artificial), and one warm storyteller voice sounds more natural than
+# pitch-changed character voices. The characters' words are told by the storyteller ("महादेव बोले — …").
+PAINTING = ("Classical Indian devotional oil painting in the style of Raja Ravi Varma, rich glowing colours, soft "
+            "golden divine light, fine brush texture, graceful idealised faces, dignified and modest: every figure "
+            "fully and properly clothed, each body clearly its own; full figures seen from a little distance, never "
+            "a tight close-up; no text, no letters, no watermark")
+SAMVAD["shiv-parvati-chitra"] = dict(
+    title="शिव-पार्वती संवाद",
+    note="भाव-रूप, श्रीरामचरितमानस (बालकाण्ड) के प्रसंग से प्रेरित",
+    style=PAINTING, voice_profile="pandit-short",
+    look=("Lord Shiva: serene Indian ascetic god with a soft blue complexion, long matted hair tied high with a "
+          "crescent moon, rudraksha beads, a calm cobra at his neck, a saffron shawl draped over both shoulders and "
+          "a tiger-skin cloth, trishul beside him. Goddess Parvati: graceful goddess in a red silk saree with gold "
+          "border covering her shoulders, gold jewellery, red bindi. Setting: snowy Mount Kailash at golden dawn"),
+    effect="snow",
+    lines=[
+        dict(kind="hook", who="narrator", text="कैलाश पर माँ पार्वती ने महादेव से क्या माँगा?", scene=0,
+             image="Wide view: Lord Shiva meditating on a rock among snowy Kailash peaks at dawn, Goddess Parvati "
+                   "walking gently towards him from a distance", camera="in"),
+        dict(kind="scene", who="narrator", scene=1, camera="left",
+             text="बर्फ़ीले कैलाश पर महादेव ध्यान में थे। माँ पार्वती ने हाथ जोड़े, और बोलीं… नाथ, मुझे श्रीराम की कथा सुनाइए।",
+             image="Goddess Parvati standing with folded hands, full figure, looking respectfully towards Lord Shiva "
+                   "who sits a few steps away on a rock, snowy peaks behind"),
+        dict(kind="scene", who="narrator", scene=2, camera="in",
+             text="महादेव धीरे से मुस्कुराए… और बोले, देवी, आओ बैठो। आज मैं तुम्हें राम-कथा सुनाता हूँ।",
+             image="Lord Shiva seated on a rock, eyes gently open, a soft smile, right hand raised in blessing, full "
+                   "figure, golden light behind the Kailash peaks"),
+        dict(kind="next", who="narrator", scene=3, camera="out",
+             text="और कैलाश पर गूँजने लगी, श्रीराम की पावन कथा।",
+             image="Lord Shiva and Goddess Parvati seated side by side on Kailash, both full figures, a divine golden "
+                   "glow around them, snow falling softly, calm dawn sky"),
+    ])
+
 
 def plan(key):
     spec = SAMVAD[key]
@@ -72,21 +106,23 @@ def produce(key, out, work=None, voice=None, images=None):
     p, lines = plan(key)
     import media
     if images is None:
-        images = lambda ls: media.make_images(str(work), ls, style=paurani.STYLE)   # noqa: E731
+        style = SAMVAD[key].get("style", paurani.STYLE)
+        images = lambda ls: media.make_images(str(work), ls, style=style)   # noqa: E731
     firsts = {}
     for x in lines:
         firsts.setdefault(x["scene"], x)
     images(list(firsts.values()))
     if voice is None:
         import bhakti_voice
-        voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), ls, profile="katha")   # noqa: E731
+        profile = SAMVAD[key].get("voice_profile", "katha")
+        voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), ls, profile=profile)   # noqa: E731
     voices = voice([{"text": x["text"], "mood": "normal", "who": x["who"]} for x in lines])
     pics = {k: media.image_file(str(work), x["image"]) for k, x in firsts.items()}
     raw = work / "samvad-raw.mp4"
     fr = kahani.render(p, 1, lines, voices, pics, raw, work)
     quality.verify_narration(raw)
     quality.finish_katha_audio(raw, out / "samvad.mp4")
-    kahani.thumbnail(out / "thumbnail.jpg", p, 1, pics[2])
+    kahani.thumbnail(out / "thumbnail.jpg", p, 1, pics[min(2, max(pics))])
     sec = kahani._seconds(out / "samvad.mp4")
     import bhakti_voice
     report = dict(title=p["title"], seconds=round(sec, 2), frames=fr.count, voice=bhakti_voice.LAST_PROVIDER,

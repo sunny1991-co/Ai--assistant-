@@ -2,7 +2,7 @@ name: Kahani series
 # Owner: an imaginary bhakti story in three Shorts (about a minute each) that stop at a turning point, with
 # moving, realistic scenes (studio/kahani.py). Started from the app. Output is a GitHub release (download
 # package), never a YouTube upload.
-run-name: "sanatan · कहानी · ${{ inputs.samvad || inputs.katha || inputs.idea || 'shiv-parvati' }}"
+run-name: "sanatan · कहानी · ${{ inputs.samvad || inputs.katha || inputs.idea || 'shiv-parvati-chitra' }}"
 on:
   push:                      # TEMPORARY: first test run from this branch (removed before merge)
     branches: [claude/kahani-series]
@@ -24,7 +24,7 @@ on:
         type: choice
         required: false
         default: ""
-        options: ["", shiv-parvati]
+        options: ["", shiv-parvati, shiv-parvati-chitra]
       test:
         description: "जाँच के लिए: रिलीज़ नहीं बनेगी, फ़ाइलें केवल Actions artifact में"
         type: boolean
@@ -73,7 +73,7 @@ jobs:
         env:
           IDEA: ${{ inputs.idea }}
           KATHA: ${{ inputs.katha }}
-          SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati' || inputs.samvad }}
+          SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati-chitra' || inputs.samvad }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
