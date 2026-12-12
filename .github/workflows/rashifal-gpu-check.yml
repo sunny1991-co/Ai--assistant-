@@ -1,0 +1,59 @@
+name: Rashifal GPU check
+run-name: "sanatan · Rashifal GPU (Kaggle) जाँच"
+# One small Kaggle-only check for the Rashifal sign clips: two of the approved sign pictures, no new pictures,
+# no Gemini, no Hugging Face (its free minutes stay for the daily Rashifal). Reports Kaggle's own reply.
+on:
+  workflow_dispatch:
+  push:                     # the first check runs on this push (branch only; removed before any merge)
+    branches: [claude/rashifal-lucky-short]
+    paths: ['.github/workflows/rashifal-gpu-check.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - name: Two sign clips on Kaggle
+        env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python - <<'EOF'
+          import json, os, time
+          from pathlib import Path
+          import gpu_clip, rashifal_art
+          out = Path(os.environ["RUNNER_TEMP"]) / "gpu-check"
+          jobs = rashifal_art.clip_jobs({s: rashifal_art.asset(s) for s in ("मेष", "सिंह")}, ["मेष", "सिंह"])
+          print("pictures:", [len(j[1]) for j in jobs], "script bytes:", len(gpu_clip.kernel_source(jobs, width=576, height=576)))
+          rep = gpu_clip.run(jobs, f"sanatan-rashi-check-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 35 * 60,
+                             width=576, height=576)
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
+          print(json.dumps(rep, indent=1, ensure_ascii=False))
+          EOF
+      - name: Publish (download package)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT="$RUNNER_TEMP/gpu-check"
+          shopt -s nullglob
+          files=("$OUT"/*.mp4 "$OUT"/report.json)
+          [ ${#files[@]} -gt 0 ] || exit 0
+          gh release create "sanatan-gpu-check-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${files[@]}" \
+            --title "sanatan: Rashifal GPU जाँच" --notes "Kaggle sign clips check" --latest=false
