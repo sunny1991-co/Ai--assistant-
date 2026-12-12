@@ -1,0 +1,37 @@
+name: GPU provider readiness
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
+  pull_request:
+    paths:
+      - studio/gpu_readiness.py
+      - studio/test_gpu_readiness.py
+      - .github/workflows/gpu-readiness.yml
+permissions:
+  contents: read
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test report without credentials or network
+        run: python studio/test_gpu_readiness.py
+      - name: Install read-only CLI clients
+        if: github.event_name != 'pull_request'
+        run: pip install modal kaggle huggingface_hub
+      - name: Read-only provider checks (no compute jobs)
+        if: github.event_name != 'pull_request'
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_KERNEL: ${{ vars.KAGGLE_KERNEL }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python studio/gpu_readiness.py --probe
