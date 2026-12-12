@@ -934,8 +934,8 @@ def _head_rows(d, question, size, width, low):
     if " — " in question:
         head, ask = question.split(" — ", 1)
         size = max(low + 8, size - 8) if len(question) > 60 else size     # long lines: a little smaller, then wrap
-        while size > low and d.textlength(head, font=_font(size)) > width:
-            size -= 4
+        while size > low and max(d.textlength(head, font=_font(size)), d.textlength(ask, font=_font(size))) > width:
+            size -= 4                                     # two rows at most: they never reach the scene below
         return [head] + _wrap(d, ask, size, width), size
     return _fit(d, question, size, width, 2, low)
 

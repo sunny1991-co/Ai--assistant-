@@ -287,7 +287,14 @@ class StudioTests(unittest.TestCase):
             frame = rashifal_3d.day_frame(1.0)
             self.assertEqual(frame.size, (1080, 1920))
         self.assertTrue(all(a != b for a, b in zip(designs, designs[1:])))
-        self.assertEqual(set(designs[:4]), set(rashifal_3d.DESIGNS))             # all four shapes over four days
+        rashifal_3d.set_day(days[-1]["date"])
+        start = rashifal_3d.DAY["n"]
+        week = []
+        for n in range(start, start + len(rashifal_3d.DESIGNS)):                 # every shape once in six days
+            rashifal_3d.set_day(n)
+            week.append(rashifal_3d.design())
+            self.assertEqual(rashifal_3d.day_frame(0.5).size, (1080, 1920))
+        self.assertEqual(sorted(week), sorted(rashifal_3d.DESIGNS))
         tails = [rashifal.close_tail(p) for p in days]
         self.assertTrue(all(a != b for a, b in zip(tails, tails[1:])))
         ways = [rashifal.turn(p, len(rashifal.SIGN_WAYS), 0) for p in days]

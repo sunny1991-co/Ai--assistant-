@@ -435,7 +435,8 @@ def set_day(day):
     return look()
 
 def look():
-    return LOOKS[DAY["n"] % len(LOOKS)]
+    n = DAY["n"]
+    return LOOKS[(n + n // len(LOOKS)) % len(LOOKS)]     # colours and designs do not always pair the same way
 
 # The graha (owner: "animated grah, ghumte hue lage"): one full turn in about 8 s, a gentle float, and a small
 # moon circling it, passing behind and in front.
@@ -758,7 +759,7 @@ def still_segment(image, audio, seconds, dst, index=0):
 # Owner: "design bhi change karo, sirf colour hi nahi" — the opening, the close and the thumbnail take one of four
 # different scenes by date (yesterday always had another): the zodiac wheel, the big moon in today's rashi, the
 # twelve rashis with today's favoured ones glowing, and today's grahas in a row. All from the computed sky.
-DESIGNS = ("wheel", "moon", "grid", "planets")
+DESIGNS = ("wheel", "moon", "grid", "planets", "kundli", "mandala")
 _DESIGN = {}
 MIDDLE = (470, 1180)    # the scene's own space: the text sits above and below it
 
@@ -863,8 +864,9 @@ def grid_frame(t, g, index):
         x, y = GRID_AT[rashifal.SIGNS.index(s)]
         if index == 0:
             bob = 6 * math.sin(g * 3 + x / 90)
-            d.ellipse((x + 38, y - 92 + bob, x + 92, y - 38 + bob), fill=(150, 20, 10, 235), outline=(255, 215, 120, 255), width=3)
-            d.text((x + 65, y - 64 + bob), "?", font=_font(rashifal.FONT, 40), fill="#fff27a", anchor="mm")
+            d.ellipse((x + 30, y - 104 + bob, x + 104, y - 30 + bob), fill=(170, 20, 10, 240), outline=(255, 215, 120, 255), width=4)
+            d.text((x + 67, y - 70 + bob), "?", font=_font(rashifal.FONT, 56), fill="#fff27a", anchor="mm",
+                   stroke_width=2, stroke_fill="#5a0a00")
         else:
             d.text((x, y + 96), s, font=_font(rashifal.FONT, 30), fill="#fff27a", anchor="mm", stroke_width=3, stroke_fill="#2a0a00")
     return _finish(im, g)
@@ -876,9 +878,10 @@ def _planet_layers():
     p = _today()
     row = []
     for k, gname in enumerate(panchang.PLANETS):
-        x = 105 + k * 145
-        y = 700 + 230 * ((x - 540) / 435) ** 2
-        r = 88 if gname == "सूर्य" else 72 if gname == "चंद्र" else 56
+        a = math.radians(205 + k * 130 / 6)                  # on the arc drawn behind them
+        x = int(ARC[0] + ARC[2] * math.cos(a))
+        y = int(ARC[1] + ARC[3] * math.sin(a))
+        r = 74 if gname == "सूर्य" else 66 if gname == "चंद्र" else 54
         row.append((gname, x, int(y), Planet(gname, radius=r, seed=21 + k), p["signs"][gname]))
     halo = Image.new("RGBA", (300, 300))
     ImageDraw.Draw(halo).ellipse((50, 50, 250, 250), fill=(225, 235, 255, 150))
@@ -886,12 +889,16 @@ def _planet_layers():
     _DESIGN["planets"] = row
     return row
 
+ARC = (540, 1080, 430, 420)    # centre and radii of the grahas' arc
+
 def planets_frame(t, g, index):
     """Today's seven grahas in an arc, each turning, with the rashi it stands in; the moon shines brightest."""
     import rashifal
     im = _backdrop(t, g, index)
     d = ImageDraw.Draw(im, "RGBA")
-    d.arc((105 - 60, 520, 975 + 60, 1080), 200, 340, fill=(255, 205, 110, 120), width=3)
+    cx, cy, rx, ry = ARC
+    for k, (w, a) in enumerate(((10, 40), (3, 170))):
+        d.arc((cx - rx, cy - ry, cx + rx, cy + ry), 195, 345, fill=(255, 205, 110, a), width=w)
     name, small = _font(rashifal.FONT, 30), _font(rashifal.FONT, 26)
     for k, (gname, x, y, planet, sign) in enumerate(_planet_layers()):
         y += int(8 * math.sin(2 * math.pi * t / 4 + k))
@@ -906,9 +913,151 @@ def planets_frame(t, g, index):
                stroke_width=3, stroke_fill="#1a0800")
     return _finish(im, g)
 
+KUNDLI_AT, KUNDLI_S = (540, 830), 680
+# North-Indian chart: where each house's centre lies, as a share of the square (house 1 at the top centre)
+HOUSE_AT = ((.5, .27), (.25, .1), (.1, .25), (.27, .5), (.1, .75), (.25, .9), (.5, .73), (.75, .9), (.9, .75), (.73, .5),
+            (.9, .25), (.75, .1))
+SHORT = {"सूर्य": "सू", "चंद्र": "चं", "मंगल": "मं", "बुध": "बु", "गुरु": "गु", "शुक्र": "शु", "शनि": "श"}
+
+def _kundli_layers():
+    if "kundli" in _DESIGN:
+        return _DESIGN["kundli"]
+    import rashifal, panchang
+    p = _today()
+    S, (cx, cy) = KUNDLI_S, KUNDLI_AT
+    x0, y0 = cx - S // 2, cy - S // 2
+    pt = lambda fx, fy: (x0 + fx * S, y0 + fy * S)
+    lines = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(lines)
+    d.rectangle((x0 - 14, y0 - 14, x0 + S + 14, y0 + S + 14), fill=(20, 6, 30, 150))
+    for col, w in (((255, 190, 80, 90), 14), ((255, 220, 140, 255), 5)):
+        d.rectangle((x0, y0, x0 + S, y0 + S), outline=col, width=w)
+        d.line(pt(0, 0) + pt(1, 1), fill=col, width=w)
+        d.line(pt(1, 0) + pt(0, 1), fill=col, width=w)
+        d.polygon(pt(.5, 0) + pt(1, .5) + pt(.5, 1) + pt(0, .5), outline=col, width=w)
+    lines = lines.filter(ImageFilter.GaussianBlur(.6))
+    first = rashifal.SIGNS.index(p["moon_sign"])           # चंद्र कुंडली: the moon's rashi is the first house
+    signs = [(first + h) % 12 for h in range(12)]
+    homes = {}
+    for gname in panchang.PLANETS:
+        homes.setdefault((rashifal.SIGNS.index(p["signs"][gname]) - first) % 12, []).append(gname)
+    nums = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(nums)
+    for h, (fx, fy) in enumerate(HOUSE_AT):
+        x, y = pt(fx, fy)
+        d.text((x, y + (34 if h in (0, 3, 6, 9) else 0) - (0 if h in (0, 3, 6, 9) else 26)), str(signs[h] + 1),
+               font=_font(rashifal.FONT, 34), fill=(255, 226, 160, 210), anchor="mm")
+    hg = Image.new("RGBA", (260, 260))
+    ImageDraw.Draw(hg).ellipse((40, 40, 220, 220), fill=(255, 200, 90, 170))
+    _DESIGN["kundli"] = dict(lines=lines, nums=nums, homes=homes, pt=pt, glow=hg.filter(ImageFilter.GaussianBlur(35)))
+    return _DESIGN["kundli"]
+
+def kundli_frame(t, g, index):
+    """Today's चंद्र कुंडली: the moon's rashi as the first house, each graha in the house of the rashi it stands in
+    (computed), the grahas appearing one by one, the moon's house glowing."""
+    import rashifal
+    L = _kundli_layers()
+    im = _backdrop(t, g, index)
+    glow = L["glow"].copy()
+    glow.putalpha(glow.getchannel("A").point(lambda a: int(a * (.6 + .4 * math.sin(g * 2.2)))))
+    x, y = L["pt"](*HOUSE_AT[0])
+    im.alpha_composite(glow, (int(x) - 130, int(y) - 130))
+    im.alpha_composite(L["lines"])
+    im.alpha_composite(L["nums"])
+    d = ImageDraw.Draw(im, "RGBA")
+    d.text((KUNDLI_AT[0], KUNDLI_AT[1] - KUNDLI_S // 2 - 40), "आज की चंद्र कुंडली", font=_font(rashifal.FONT, 32),
+           fill="#ffe3a3", anchor="mm", stroke_width=3, stroke_fill="#1a0800")
+    font = _font(rashifal.FONT, 46)
+    k = 0
+    for h, names in sorted(L["homes"].items()):
+        hx, hy = L["pt"](*HOUSE_AT[h])
+        for j, gname in enumerate(names):
+            show = min(1.0, max(0.0, (t - .25 * k) / .4)) if index == 0 else 1.0
+            k += 1
+            if show <= 0:
+                continue
+            yy = hy + (j - (len(names) - 1) / 2) * 44 - (12 if h in (0, 3, 6, 9) else -8)
+            col = (255, 242, 122) if gname == "चंद्र" else (255, 255, 255)
+            d.text((hx, yy + 10 * (1 - show)), SHORT[gname], font=font, fill=col + (int(255 * show),), anchor="mm",
+                   stroke_width=3, stroke_fill=(30, 8, 0, int(255 * show)))
+    return _finish(im, g)
+
+def _mandala_layers():
+    if "mandala" in _DESIGN:
+        return _DESIGN["mandala"]
+    import rashifal
+    p = _today()
+    def ring(size, petals, r0, r1, width, col):
+        s = 2
+        im = Image.new("RGBA", (size * s, size * s))
+        d = ImageDraw.Draw(im)
+        c = size * s / 2
+        for i in range(petals):
+            a = 2 * math.pi * i / petals
+            pts = []
+            for k in range(25):            # a pointed petal from r0 out to r1
+                u = k / 24
+                pts.append((u, math.sin(math.pi * u) * math.pi / petals * .9))
+            outline = [(c + s * (r0 + (r1 - r0) * u) * math.cos(a + sp), c + s * (r0 + (r1 - r0) * u) * math.sin(a + sp)) for u, sp in pts]
+            outline += [(c + s * (r0 + (r1 - r0) * u) * math.cos(a - sp), c + s * (r0 + (r1 - r0) * u) * math.sin(a - sp)) for u, sp in reversed(pts)]
+            d.polygon(outline, fill=col[:3] + (40,), outline=col, width=width * s)
+        for rr in (r0, r1 + 12):
+            d.ellipse((c - rr * s, c - rr * s, c + rr * s, c + rr * s), outline=col, width=2 * s)
+        return im.resize((size, size), Image.LANCZOS)
+    outer = ring(900, 24, 250, 420, 3, (255, 210, 120, 220))
+    inner = ring(900, 12, 140, 250, 3, (255, 180, 90, 240))
+    dots = Image.new("RGBA", (900, 900))
+    d = ImageDraw.Draw(dots)
+    for i in range(48):
+        a = 2 * math.pi * i / 48
+        x, y = 450 + 438 * math.cos(a), 450 + 438 * math.sin(a)
+        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 226, 150, 220))
+    centre = Image.new("RGBA", (W, H))
+    rashifal._medallion(centre, SIGN_SYMBOLS[rashifal.SIGNS.index(p["moon_sign"])], 540, 830, rad=120, size=150)
+    glow = outer.filter(ImageFilter.GaussianBlur(14))
+    _DESIGN["mandala"] = dict(outer=outer, inner=inner, dots=dots, centre=centre, glow=glow)
+    return _DESIGN["mandala"]
+
+def mandala_frame(t, g, index):
+    """A golden lotus mandala turning (two rings, opposite ways) round today's moon rashi."""
+    L = _mandala_layers()
+    im = _backdrop(t, g, index)
+    at = (540 - 450, 830 - 450)
+    glow = L["glow"].copy()                         # nearly round: it pulses instead of turning (faster)
+    glow.putalpha(glow.getchannel("A").point(lambda a: int(a * (.6 + .4 * math.sin(g * 1.8)))))
+    im.alpha_composite(glow, at)
+    im.alpha_composite(L["dots"].rotate(-2 * t, resample=Image.BILINEAR), at)
+    im.alpha_composite(L["outer"].rotate(4 * t, resample=Image.BILINEAR), at)
+    im.alpha_composite(L["inner"].rotate(-7 * t, resample=Image.BILINEAR), at)
+    im.alpha_composite(L["centre"], (0, int(5 * math.sin(g * 1.6))))
+    return _finish(im, g)
+
+def _frame_layer():
+    """A thin double gold border with corner diamonds and a soft vignette over every design (a finished look)."""
+    if "frame" in _WHEEL:
+        return _WHEEL["frame"]
+    yy, xx = np.mgrid[0:H, 0:W]
+    r = np.sqrt(((xx - W / 2) / (W * .62)) ** 2 + ((yy - H / 2) / (H * .62)) ** 2)
+    a = (np.clip(r - .72, 0, 1) / .5) ** 1.5 * 170
+    vig = np.zeros((H, W, 4), np.uint8)
+    vig[..., 3] = a.clip(0, 255).astype(np.uint8)
+    im = Image.fromarray(vig, "RGBA")
+    d = ImageDraw.Draw(im)
+    gold = (255, 210, 120, 230)
+    for m, w in ((22, 4), (34, 2)):
+        d.rectangle((m, m, W - m, H - m), outline=gold, width=w)
+    for cx, cy in ((28, 28), (W - 28, 28), (28, H - 28), (W - 28, H - 28)):
+        d.polygon(((cx, cy - 16), (cx + 16, cy), (cx, cy + 16), (cx - 16, cy)), fill=(255, 226, 150, 255))
+    _WHEEL["frame"] = im
+    return im
+
 def day_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
-    """The opening / close scene in today's design (the wheel when no date is set)."""
+    """The opening / close scene in today's design (the wheel when no date is set), in the gold frame."""
     kind = design()
     if kind == "wheel":
-        return wheel_frame(t, t0, grahas, index, orbiters)
-    return {"moon": moon_frame, "grid": grid_frame, "planets": planets_frame}[kind](t, t0 + t, index)
+        im = wheel_frame(t, t0, grahas, index, orbiters)
+    else:
+        im = {"moon": moon_frame, "grid": grid_frame, "planets": planets_frame, "kundli": kundli_frame,
+              "mandala": mandala_frame}[kind](t, t0 + t, index)
+    im.alpha_composite(_frame_layer())
+    return im
