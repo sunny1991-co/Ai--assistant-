@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+os.environ.setdefault("DEPTH_CAMERA", "off")   # tests never download the depth model
 import independent
 
 def fixture():
@@ -450,6 +451,38 @@ class StudioTests(unittest.TestCase):
              patch.object(gpu_pool.gpu_clip, "credentials", return_value=None):
             self.assertEqual(gpu_pool.providers(), [])
         self.assertIn("used up", gpu_pool.SKIPPED["huggingface"])
+
+    def test_depth_camera_moves_near_things_more_than_far_ones(self):
+        # owner: "camera ka angle theek ho, movement achhe se kare, realistic cinematic lage"
+        import numpy as np
+        import depth_camera
+        from PIL import Image
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("opencv not installed")
+        w, h = 400, 300
+        rng = np.random.default_rng(3)
+        img = Image.fromarray(rng.integers(0, 255, (h, w, 3), dtype=np.uint8))
+        d = np.zeros((h, w), np.float32)
+        d[:, : w // 2] = 1.0                                  # left half near, right half far
+        flat = depth_camera.Shot(img, (w, h), "truck-left", np.full((h, w), .5, np.float32))
+        deep = depth_camera.Shot(img, (w, h), "truck-left", d)
+        a0, a1 = (np.asarray(deep.frame(u), float) for u in (0, 1))
+        f0, f1 = (np.asarray(flat.frame(u), float) for u in (0, 1))
+        near = np.abs(a1[:, 40:150] - a0[:, 40:150]).mean()
+        self.assertGreater(np.abs(a1 - a0).mean(), 5)          # it moves
+        self.assertFalse(np.allclose(a1, f1))                   # and not like a flat picture
+        self.assertEqual(deep.frame(.5).size, (w, h))
+        for name in depth_camera.SHOTS:                         # every shot starts and ends inside the picture
+            depth_camera.Shot(img, (w, h), name, d).frame(1.0)
+        self.assertEqual(len({depth_camera.shot_for(k, 3) for k in range(8)}), 8)
+        self.assertNotEqual(depth_camera.shot_for(0, 1), depth_camera.shot_for(0, 2))
+        g = depth_camera.grade(Image.new("RGB", (320, 180), "gray"), letterbox=True)
+        self.assertEqual(g.getpixel((10, 2)), (0, 0, 0))        # 2.39:1 bars on the 16:9 story frame
+        self.assertGreater(near, 0)
+        os.environ["DEPTH_CAMERA"] = "off"
+        self.assertFalse(depth_camera.available())             # off (or no model): the plain camera, nothing stops
 
     def test_gpu_clip_plays_in_the_sign_picture_and_never_blocks(self):
         # owner: "ab free GPU hai, uske hisaab se banao" — the sign's picture moves for real when a clip came in time

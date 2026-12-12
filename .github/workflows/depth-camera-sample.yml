@@ -1,0 +1,44 @@
+name: Depth camera sample
+run-name: "sanatan · depth camera नमूना (15 सेकंड)"
+# Owner: "depth wale camera se shuru karo" — a 15-second check only: one Rashifal sign scene (8 s) and one
+# story-style shot (7 s). No voice, no AI writing, at most one new picture.
+on:
+  workflow_dispatch:
+  push:                     # the first check runs on this push (branch only; removed before any merge)
+    branches: [claude/rashifal-lucky-short]
+    paths: ['.github/workflows/depth-camera-sample.yml']
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          pip install -q pillow numpy pyswisseph fonttools onnxruntime opencv-python-headless
+      - name: Make the sample
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+        run: |
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/depth_sample.py "$RUNNER_TEMP/depth"
+      - name: Publish (download package)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          D="$RUNNER_TEMP/depth"
+          shopt -s nullglob
+          gh release create "sanatan-depth-sample-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$D"/*.mp4 "$D"/*.jpg "$D/notes.json" \
+            --title "sanatan: depth camera नमूना" --notes "15 सेकंड: राशि दृश्य + कहानी दृश्य" --latest=false

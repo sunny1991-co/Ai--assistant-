@@ -485,6 +485,37 @@ class ClipArt:
         im.putalpha(self.mask)
         return im
 
+class DepthArt:
+    """The sign's still picture seen through a real-looking camera (depth_camera): near parts slide against far
+    ones while the shot moves. Used when no GPU clip came; same feathered circle as the still. None if the depth
+    model is not available (then the still picture moves with the plain camera, as before)."""
+
+    @classmethod
+    def make(cls, path, seconds, index):
+        try:
+            import depth_camera
+            if not depth_camera.available():
+                return None
+            return cls(path, seconds, depth_camera.shot_for(index, DAY["n"]))
+        except Exception as exc:  # noqa: BLE001 — never stops the video
+            print(f"Depth camera not used ({type(exc).__name__})", flush=True)
+            return None
+
+    def __init__(self, path, seconds, shot):
+        import depth_camera
+        from PIL import ImageOps
+        img = ImageOps.fit(Image.open(path).convert("RGB"), (1180, 1180), Image.LANCZOS)
+        self.shot = depth_camera.Shot(img, (1180, 1180), shot, depth_camera.depth(img))
+        self.seconds = max(seconds, 1e-6)
+        mask = Image.new("L", (1180, 1180), 0)
+        ImageDraw.Draw(mask).ellipse((40, 40, 1140, 1140), fill=255)
+        self.mask = mask.filter(ImageFilter.GaussianBlur(90))
+
+    def art(self, t):
+        im = self.shot.frame(t / self.seconds).convert("RGBA")
+        im.putalpha(self.mask)
+        return im
+
 def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None, clip=None):
     """One sign: artwork with its own camera move, the shared sky (stars, smoke, particles, near bokeh) flowing on the
     video clock t0 + t, the ruling graha turning in 3D in the upper right, and text revealed with the voice.
@@ -495,6 +526,8 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
     except Exception as exc:  # noqa: BLE001 — a broken clip never stops the video: the still picture is used
         print(f"GPU clip not used ({type(exc).__name__}); the picture moves with the camera only", flush=True)
         moving = None
+    if moving is None and art_rgba is not None:          # no GPU clip: the depth camera gives the still real 3D motion
+        moving = DepthArt.make(art, seconds, index)
     wheel = chakra(index, c2).resize((CHAKRA // 2, CHAKRA // 2), Image.LANCZOS)
     sky = _sky_layers()
     planet = Planet(graha, radius=PLANET_R[1] if LOOK[graha].get("ring") else PLANET_R[0], seed=index)
