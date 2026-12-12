@@ -40,8 +40,9 @@ jobs:
       OMP_NUM_THREADS: "1"
       PYTHONPATH: studio
       KAHANI_DEPTH_MODEL: ${{ github.workspace }}/.kahani-model/depth-anything-v2-small.onnx
-      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
-      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}                # older Kaggle key, if that is the one saved
       HF_TOKEN: ${{ secrets.HF_TOKEN }}                  # free ZeroGPU only (hf_clip.py checks the account is free)
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}        # free Starter credits only (modal_clip.py caps clips a run)
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}

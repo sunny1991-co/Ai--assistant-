@@ -91,7 +91,9 @@ def hide(text, user):
 
 
 def credentials():
-    user, token = os.environ.get("KAGGLE_USERNAME", ""), os.environ.get("KAGGLE_API_TOKEN")
+    # either Kaggle's API token or its older username + key pair (whichever the owner saved)
+    user = os.environ.get("KAGGLE_USERNAME", "")
+    token = os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")
     if not token or not re.fullmatch(r"[A-Za-z0-9_-]+", user):
         return None
     if os.environ.get("GITHUB_ACTIONS") == "true":

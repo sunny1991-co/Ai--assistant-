@@ -16,8 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 80
     env:
-      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
-      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}                # older Kaggle key, if that is the one saved
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,6 +26,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Which Kaggle secrets are saved (names only, never values)
+        env:
+          A: ${{ secrets.MUSIC_KAGGLE_USERNAME }}
+          B: ${{ secrets.KAGGLE_USERNAME }}
+          C: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+          D: ${{ secrets.KAGGLE_API_TOKEN }}
+          E: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          for n in A:MUSIC_KAGGLE_USERNAME B:KAGGLE_USERNAME C:MUSIC_KAGGLE_TOKEN D:KAGGLE_API_TOKEN E:KAGGLE_KEY; do
+            v="${n%%:*}"; [[ -n "${!v}" ]] && echo "${n#*:}: saved" || echo "${n#*:}: missing"
+          done
       - name: Kaggle CLI
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
