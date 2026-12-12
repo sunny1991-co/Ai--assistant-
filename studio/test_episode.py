@@ -44,9 +44,12 @@ class EpisodeTests(unittest.TestCase):
         bad["hook"] = "कहानी शुरू"
         for k in (3, 5, 7):
             bad["scenes"][k].update(text=" ".join(["तुम"] * 12), speaker="माँ", voice="woman")
+        bad["scenes"][1]["text"] = " ".join(["मैं"] * 40)                 # too long for a character
         problems = episode.check_chapter(bad, 2)
         self.assertTrue(any("hook" in x for x in problems))
-        self.assertTrue(any("अधिकतम 3" in x for x in problems))
+        self.assertFalse(any("संवाद" in x for x in problems))             # dialogue is tidied, never a failure
+        episode.tidy_dialogue(bad["scenes"])
+        self.assertEqual([s["speaker"] for s in bad["scenes"] if s["speaker"]], ["माँ", "माँ", "माँ"])
         self.assertTrue(any("8 दृश्य" in x for x in episode.check_chapter({**chapter(1), "scenes": chapter(1)["scenes"][:6]}, 1)))
 
     def test_katha_episode_needs_checked_chapter_events(self):

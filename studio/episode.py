@@ -25,6 +25,7 @@ import paurani
 
 CHAPTERS, SCENES = 5, 8
 SCENE_WORDS = (16, 32)
+SAY_WORDS = (5, 30)               # a character's line; outside this the narrator says it
 CHAPTER_WORDS = (170, 270)
 TOTAL_WORDS = (900, 1300)
 SECONDS = (480, 780)              # the long video: 8-13 minutes
@@ -108,18 +109,27 @@ def check_chapter(c, n, katha=None):
         bad.append(f"अध्याय {n}: {words} शब्द (190-250 चाहिए)")
     if kahani.FORBIDDEN.search(json.dumps(c, ensure_ascii=False)):
         bad.append(f"अध्याय {n}: श्लोक/इलाज/पैसे का वादा जैसी बात")
-    said = [s for s in scenes if str(s.get("speaker") or "").strip()]
-    if len(said) > 3:
-        bad.append(f"अध्याय {n}: अधिकतम 3 संवाद")
-    allowed = {h for h, _ in paurani.CATALOG[katha]["voices"].values()} if katha else None
-    for s in said:
-        if not kahani.SAY_WORDS[0] <= len(s["text"].split()) <= kahani.SAY_WORDS[1]:
-            bad.append(f"अध्याय {n}: संवाद 8-20 शब्द का हो ({s['speaker']})")
-        if allowed is not None and s["speaker"].strip() not in allowed:
-            bad.append(f"अध्याय {n}: बोलने वाला इनमें से हो: {', '.join(sorted(allowed))}")
-        elif allowed is None and s.get("voice") not in kahani.VOICES:
-            bad.append(f"अध्याय {n}: {s['speaker']} की voice इनमें से हो: {', '.join(kahani.VOICES)}")
+    # a dialogue that is too long, too short, past the third, or without a known voice is not a reason to fail:
+    # plan() lets the narrator say it instead (tidy_dialogue). Only an unknown character in a katha is refused.
+    if katha:
+        allowed = {h for h, _ in paurani.CATALOG[katha]["voices"].values()}
+        for s in scenes:
+            who = str(s.get("speaker") or "").strip()
+            if who and who not in allowed:
+                bad.append(f"अध्याय {n}: बोलने वाला इनमें से हो: {', '.join(sorted(allowed))}")
     return bad
+
+
+def tidy_dialogue(scenes):
+    """At most 3 character lines of a fitting length; any other line is told by the narrator."""
+    kept = 0
+    for s in scenes:
+        who = str(s.get("speaker") or "").strip()
+        n = len(str(s.get("text", "")).split())
+        if who and kept < 3 and SAY_WORDS[0] <= n <= SAY_WORDS[1]:
+            kept += 1
+        else:
+            s["speaker"] = ""
 
 
 def plan(idea, ask=None, katha=None):
@@ -139,6 +149,7 @@ def plan(idea, ask=None, katha=None):
         c = kahani._ask_checked(ask, chapter_prompt(idea, outline, n, before, katha),
                                 lambda x, n=n: check_chapter(x, n, katha), f"chapter {n}", scenes=SCENES, words="20-28")
         voices = {h: v for h, v in paurani.CATALOG[katha]["voices"].values()} if katha else {}
+        tidy_dialogue(c["scenes"])
         for k, s in enumerate(c["scenes"]):
             s["effect"] = s.get("effect") if s.get("effect") in motion.EFFECTS else "none"
             s["camera"] = s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[(n + k) % len(motion.CAMERAS)]
@@ -146,7 +157,7 @@ def plan(idea, ask=None, katha=None):
             if katha and s["speaker"]:
                 s["voice"] = voices[s["speaker"]]          # the catalog casts the voice, never the writer
             if not s["speaker"] or s.get("voice") not in kahani.VOICES:
-                s["voice"] = "narrator"
+                s["voice"], s["speaker"] = "narrator", ""
             s["gpu"] = bool(s.get("gpu")) and k not in SHARED
             s["impact"] = bool(s.get("impact")) and bool(katha)
         c["title"] = str(outline["chapters"][n - 1].get("title") or f"अध्याय {n}").strip()
