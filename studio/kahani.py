@@ -49,6 +49,11 @@ FACES = ("realistic human faces with natural skin texture and expressive eyes, t
          "shot on 35mm cinema lens, film grain, ")
 STYLE = ("Photorealistic cinematic film still, Indian devotional story, warm natural light, volumetric light, " + FACES +
          "shallow depth of field, strong foreground subject with a clear background, highly detailed, no text, no letters, no logos, ")
+# Owner chose a free setup people like: devotional paintings (free photo-real holy faces look artificial).
+PAINTING = ("Classical Indian devotional oil painting in the style of Raja Ravi Varma, rich glowing colours, soft "
+            "golden divine light, fine brush texture, graceful idealised faces, dignified and modest: every figure "
+            "fully and properly clothed, each body clearly its own; full figures seen from a little distance, never "
+            "a tight close-up; no text, no letters, no watermark")
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 
 

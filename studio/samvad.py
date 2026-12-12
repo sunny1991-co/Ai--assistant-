@@ -48,10 +48,7 @@ SAMVAD = {
 # Owner: "free wala setup jo sabhi logo ko pasand aaye" — free AI pictures look most beautiful as devotional
 # paintings (photo-real holy faces look artificial), and one warm storyteller voice sounds more natural than
 # pitch-changed character voices. The characters' words are told by the storyteller ("महादेव बोले — …").
-PAINTING = ("Classical Indian devotional oil painting in the style of Raja Ravi Varma, rich glowing colours, soft "
-            "golden divine light, fine brush texture, graceful idealised faces, dignified and modest: every figure "
-            "fully and properly clothed, each body clearly its own; full figures seen from a little distance, never "
-            "a tight close-up; no text, no letters, no watermark")
+PAINTING = kahani.PAINTING
 SAMVAD["shiv-parvati-chitra"] = dict(
     title="शिव-पार्वती संवाद",
     note="भाव-रूप, श्रीरामचरितमानस (बालकाण्ड) के प्रसंग से प्रेरित",

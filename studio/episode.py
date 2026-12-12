@@ -71,7 +71,8 @@ def chapter_prompt(idea, outline, n, before, katha=None):
 - "hook": 6-14 शब्द का सवाल ("?" पर ख़त्म) जिससे अध्याय शुरू हो और दर्शक रुके।
 - ठीक {SCENES} दृश्य; हर "text" 20-28 शब्द। "turn": {"सीख वाला भावुक आख़िरी वाक्य" if last else "अगले अध्याय की ओर रहस्य भरा मोड़ (अंत न बताएँ)"}।
 - दृश्य 2, 4, 6, 8 पिछले दृश्य की ही तस्वीर को थोड़ा पास से (पूरा पात्र दिखे) दिखाते हैं: उनका "image" पिछले जैसा, और उनमें पात्र खुद बोल सकता है ("speaker" में नाम, 8-20 शब्द, "मैं/तुम" वाली बोली)। अधिकतम 3 संवाद; बाकी "speaker": ""।
-- हर "image": अंग्रेज़ी में उसी पल का दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी, चेहरे का भाव), कैमरा थोड़ा पीछे से, कई पात्र हों तो सब पूरे दिखें; कोई लिखावट नहीं। 15-40 शब्द।
+- हर "image": अंग्रेज़ी में उसी पल का दृश्य (कौन, क्या कर रहा है, कहाँ, रोशनी), कैमरा पीछे से, पात्र सिर से पाँव तक पूरे; कोई लिखावट नहीं। 15-40 शब्द।
+- तस्वीरों में विविधता: दृश्य 1, 3, 5, 7 की चार तस्वीरों में से कम से कम 2 में कोई चेहरा पास से न हो — जगह (गाँव, मंदिर, नदी, आकाश), मौसम, भीड़, या कोई वस्तु (हाथों में दीया, थाली, घंटी)। कोई दो तस्वीरें एक जैसी न हों; "close-up" या "portrait" न लिखें।
 - "bhav": श्रद्धा | गंभीरता | उत्साह | प्रेम | अपनापन | क्रोध | डर | करुणा | आश्चर्य | रहस्य। बोलने लायक लिखें: छोटे वाक्य, अल्पविराम, रुकाव पर "…", भाव पर "!"।
 - "effect": diya | snow | rain | smoke | petals | fire | lightning | dust | none; "camera": in | out | left | right | up।
 - "gpu": true केवल उस एक दृश्य पर (दृश्य 1, 3, 5 या 7) जहाँ असली हलचल सबसे सुंदर लगे (कोई मुड़ता है, उठता है, प्रकट होता है); बाकी false।
@@ -120,6 +121,19 @@ def check_chapter(c, n, katha=None):
     return bad
 
 
+CLOSE_WORDS = re.compile(r"close-?up|portrait|\bface\b", re.I)
+
+
+def variety_problem(c, n):
+    """Most of a chapter's pictures being face close-ups made the first episode monotonous."""
+    pics = [s.get("image", "") for k, s in enumerate(c.get("scenes", [])) if k not in SHARED]
+    close = sum(bool(CLOSE_WORDS.search(x)) for x in pics)
+    if close >= 3:
+        return (f"अध्याय {n}: {close} तस्वीरें चेहरे की पास वाली हैं; कम से कम 2 तस्वीरें जगह, मौसम, भीड़ या वस्तु की "
+                "हों, और पात्र दूर से पूरे दिखें ('close-up'/'portrait' न लिखें)")
+    return None
+
+
 def tidy_dialogue(scenes):
     """At most 3 character lines of a fitting length; any other line is told by the narrator."""
     kept = 0
@@ -148,6 +162,17 @@ def plan(idea, ask=None, katha=None):
     for n in range(1, CHAPTERS + 1):
         c = kahani._ask_checked(ask, chapter_prompt(idea, outline, n, before, katha),
                                 lambda x, n=n: check_chapter(x, n, katha), f"chapter {n}", scenes=SCENES, words="20-28")
+        why = variety_problem(c, n)
+        if why:                                          # one more try for varied pictures; never a failure on its own
+            print(f"Episode chapter {n}: {why}; asking once for varied pictures", flush=True)
+            try:
+                again = kahani._ask_checked(ask, chapter_prompt(idea, outline, n, before, katha) + "\n\nध्यान दें: " + why,
+                                            lambda x, n=n: check_chapter(x, n, katha), f"chapter {n} (pictures)",
+                                            tries=1, scenes=SCENES, words="20-28")
+                if not variety_problem(again, n):
+                    c = again
+            except (ValueError, RuntimeError) as exc:
+                print(f"Episode chapter {n}: keeping the first version ({str(exc)[:80]})", flush=True)
         voices = {h: v for h, v in paurani.CATALOG[katha]["voices"].values()} if katha else {}
         tidy_dialogue(c["scenes"])
         for k, s in enumerate(c["scenes"]):
@@ -179,9 +204,9 @@ def plan(idea, ask=None, katha=None):
                 setting=paurani.CATALOG[katha]["setting"] if katha else None)
 
 
-FRAME = ("Wide cinematic 16:9 composition that also works when cropped to the centre, camera pulled back a few metres: "
-         "the characters from head to knees or head to toe with space around, several characters all fully in frame; "
-         "never a tight face close-up; essentials near the centre.")
+FRAME = ("Wide 16:9 composition that also works when cropped to the centre, seen from a distance: full figures from "
+         "head to toe with space and scenery around, several characters all fully in frame; never a face close-up; "
+         "essentials in the middle band.")
 
 
 def lines_of(p):
@@ -202,17 +227,18 @@ def lines_of(p):
         s = c["scenes"][k]
         pic = c["scenes"][SHARED[k]] if k in SHARED else s
         said = x["kind"] == "scene" and s.get("speaker")
+        if said:          # one storyteller voice: "माधव बोले… मेरे पास…" (no pitch-changed character voices)
+            verb = "बोलीं" if s.get("voice") in ("woman", "old-woman") else "बोले"
+            x["text"] = f"{s['speaker']} {verb}… {x['text']}"
         x.update(image=f"{kahani.look_for(p, pic['image'])}. {pic['image'].strip().rstrip('.')}. {FRAME}",
                  effect=pic["effect"], camera="close" if pic is not s else s["camera"],
                  impact=bool(s.get("impact")) and pic is s, mood="normal",
-                 who=s.get("voice", "narrator") if said else "narrator",
+                 who="narrator",
                  bhav=("आश्चर्य" if x["kind"] == "hook" else
                        ("करुणा" if x["chapter"] == last else "रहस्य") if x["kind"] == "turn" else
                        s.get("bhav") if x["kind"] == "scene" and s.get("bhav") in kahani.BHAV else None),
                  lead=0.7 if x["kind"] == "turn" else 0.3 if said else 0, moment=pic["image"].strip(),
-                 gpu=bool(s.get("gpu")) and x["kind"] == "scene" and pic is s,
-                 **({"speaker": s["speaker"], "speaker_color": kahani.PILL.get(s.get("voice"), kahani.PILL["narrator"])}
-                    if said else {}))
+                 gpu=bool(s.get("gpu")) and x["kind"] == "scene" and pic is s)
     return out
 
 
@@ -305,7 +331,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
     script.write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
     clock["script"] = round(time.monotonic() - t0)
     lines = lines_of(p)
-    style = paurani.STYLE if p.get("katha") else kahani.STYLE
+    style = kahani.PAINTING                         # owner: painting style for every episode
     import media
     if images is None:
         images = lambda ls: media.make_images(str(work), ls, style=style)   # noqa: E731
@@ -339,7 +365,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
         def voice(ls):
             return bhakti_voice.make_voices(str(work / "voice"), [{"text": x["text"], "mood": "normal", "bhav": x.get("bhav"),
                                                                    "who": x.get("who", "narrator"), "lead": x.get("lead", 0)}
-                                                                  for x in ls], profile="katha")
+                                                                  for x in ls], profile="pandit-short")
     outro = dict(kind="next", text=SHORT_OUTRO, who="narrator", bhav="उत्साह", lead=0.3, mood="normal")
     voices = voice(lines + [outro])
     import bhakti_voice

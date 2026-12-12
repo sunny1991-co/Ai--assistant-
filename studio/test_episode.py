@@ -52,6 +52,31 @@ class EpisodeTests(unittest.TestCase):
         self.assertEqual([s["speaker"] for s in bad["scenes"] if s["speaker"]], ["माँ", "माँ", "माँ"])
         self.assertTrue(any("8 दृश्य" in x for x in episode.check_chapter({**chapter(1), "scenes": chapter(1)["scenes"][:6]}, 1)))
 
+    def test_painting_style_and_varied_pictures(self):
+        import samvad
+        self.assertIs(samvad.PAINTING, kahani.PAINTING)
+        self.assertIn("painting", kahani.PAINTING)
+        c = chapter(1)
+        for k in (0, 2, 4):
+            c["scenes"][k]["image"] = "close-up portrait of the old devotee's face"
+        self.assertIn("3 तस्वीरें", episode.variety_problem(c, 1))
+        self.assertIsNone(episode.variety_problem(chapter(1), 1))
+        asked = []
+
+        def ask_close(text):
+            asked.append(text)
+            if "ढाँचा बनाइए" in text:
+                return json.loads(json.dumps(OUTLINE))
+            n = int(text.split("केवल **अध्याय ")[1][0])
+            got = chapter(n)
+            if "ध्यान दें" not in text:                     # first answer: all close-ups; the retry is varied
+                for k in (0, 2, 4, 6):
+                    got["scenes"][k]["image"] = f"close-up face {n}-{k}"
+            return got
+        p = episode.plan("गरीब भक्त", ask_close)
+        self.assertTrue(all(episode.variety_problem(c, 1) is None for c in p["chapters"]))
+        self.assertEqual(sum("ध्यान दें" in x for x in asked), 5)
+
     def test_katha_episode_needs_checked_chapter_events(self):
         key = next(k for k, v in paurani.CATALOG.items() if not v.get("episode_beats"))
         with self.assertRaises(ValueError):
@@ -65,8 +90,10 @@ class EpisodeTests(unittest.TestCase):
         self.assertEqual(len({x["image"] for x in lines}), 20)               # 20 pictures, each shown twice
         close = [x for x in lines if x["kind"] == "scene" and (x["scene"] % episode.SCENES) in episode.SHARED]
         self.assertTrue(all(x["camera"] == "close" for x in close))
-        said = [x for x in lines if x.get("speaker")]
-        self.assertEqual({x["who"] for x in said}, {"child"})
+        self.assertEqual({x["who"] for x in lines}, {"narrator"})              # one storyteller voice
+        self.assertFalse(any(x.get("speaker") for x in lines))
+        told = [x["text"] for x in lines if x["text"].startswith("रोहन बोले… ")]
+        self.assertEqual(len(told), 5)                                           # one dialogue per chapter, told
         gpu = [x for x in lines if x["gpu"]]
         self.assertEqual(len(gpu), episode.GPU_MAX)                          # five asked, three kept
         self.assertTrue(all(x["camera"] != "close" and x["moment"] for x in gpu))
