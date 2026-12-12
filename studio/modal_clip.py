@@ -20,9 +20,13 @@ TIMEOUT = 30 * 60      # the Modal function itself never runs longer than this
 
 def available():
     # a token copied on a phone often carries a space or a new line: Modal then calls it "malformed"
-    for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
-        if os.environ.get(k):
-            os.environ[k] = os.environ[k].strip()
+    # and on a phone the whole "modal token set --token-id ak-… --token-secret as-…" line gets copied: keep the
+    # one word that starts with the right prefix
+    for k, want in (("MODAL_TOKEN_ID", "ak-"), ("MODAL_TOKEN_SECRET", "as-")):
+        v = os.environ.get(k, "")
+        if v:
+            words = v.split()
+            os.environ[k] = next((w for w in words if w.startswith(want)), v.strip())
     return bool(os.environ.get("MODAL_TOKEN_ID") and os.environ.get("MODAL_TOKEN_SECRET"))
 
 
