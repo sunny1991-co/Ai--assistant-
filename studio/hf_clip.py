@@ -18,6 +18,16 @@ def available():
     return bool(os.environ.get("HF_TOKEN"))
 
 
+def capacity():
+    """How many clips today's free GPU seconds still cover (about 90 GPU seconds each); 0 when unknown."""
+    try:
+        from huggingface_hub import HfApi
+        quota = HfApi(token=os.environ["HF_TOKEN"]).get_zero_gpu_quota()
+        return 0 if quota.overquota_used else max(0, int(quota.remaining // 90))
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def run(jobs, out, deadline):
     """jobs: [(name, image bytes, prompt)] -> <out>/<name>.mp4 for each clip made before `deadline`
     (time.monotonic()). Stops at the first guard that fails."""
