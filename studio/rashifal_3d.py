@@ -408,8 +408,33 @@ def _sky(t):
 _SKY = {}
 def _sky_layers():
     if not _SKY:
-        _SKY.update(stars=_stars(0).filter(ImageFilter.GaussianBlur(.7)), smoke=_smoke(0), parts=Particles(0), bokeh=_bokeh(0))
+        k = DAY["n"] % 97                     # the stars, smoke and gold dust lie differently each day
+        _SKY.update(stars=_stars(k).filter(ImageFilter.GaussianBlur(.7)), smoke=_smoke(k), parts=Particles(k), bokeh=_bokeh(k))
     return _SKY
+
+# Owner: "background aur thumbnail har baar alag bane" — the day's look: the wheel's sky colours, the glow and the
+# wheel's starting turn change with the date (yesterday always had another), the sky's stars and smoke too.
+# Look 0 is the original violet and saffron.
+LOOKS = (dict(centre="#5a2296", edge="#0a0624", glow="#ff8a2a", rays=(255, 196, 110)),
+         dict(centre="#0f5a78", edge="#04101f", glow="#ffb347", rays=(255, 214, 140)),
+         dict(centre="#7a1f3d", edge="#14040c", glow="#ffcf5a", rays=(255, 200, 120)),
+         dict(centre="#1f6b4a", edge="#03140d", glow="#ffd27a", rays=(240, 220, 150)),
+         dict(centre="#8a3b0a", edge="#1a0702", glow="#ffe08a", rays=(255, 226, 160)),
+         dict(centre="#2b3a8c", edge="#05071c", glow="#ff9f5a", rays=(255, 190, 130)))
+DAY = {"n": 0}
+
+def set_day(day):
+    """Use this date's look (a date, 'YYYY-MM-DD' or a day number) for everything drawn after it."""
+    from datetime import date
+    n = date.fromisoformat(day).toordinal() if isinstance(day, str) else day.toordinal() if hasattr(day, "toordinal") else int(day)
+    if n != DAY["n"]:
+        DAY["n"] = n
+        _SKY.clear()
+        _WHEEL.clear()
+    return look()
+
+def look():
+    return LOOKS[DAY["n"] % len(LOOKS)]
 
 # The graha (owner: "animated grah, ghumte hue lage"): one full turn in about 8 s, a gentle float, and a small
 # moon circling it, passing behind and in front.
@@ -597,8 +622,9 @@ def _wheel_layers():
     yy, xx = np.mgrid[0:H, 0:W]
     r = np.sqrt(((xx - WHEEL_AT[0]) / 1000) ** 2 + ((yy - WHEEL_AT[1]) / 1250) ** 2).clip(0, 1)[..., None]
     k = (1 - r) ** 1.6
-    bg = _rgb("#5a2296") * k + _rgb("#0a0624") * (1 - k)          # brighter violet at the centre (owner: "aakarshit")
-    bg = bg + _rgb("#ff8a2a") * (np.clip(1 - r * 2.2, 0, 1) ** 2) * .35   # warm saffron glow round the sun
+    lk = look()
+    bg = _rgb(lk["centre"]) * k + _rgb(lk["edge"]) * (1 - k)          # brighter at the centre (owner: "aakarshit")
+    bg = bg + _rgb(lk["glow"]) * (np.clip(1 - r * 2.2, 0, 1) ** 2) * .35   # warm glow round the sun
     _WHEEL["bg"] = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
     s, R = 2, WHEEL_R
     size = 2 * (R + 30)
@@ -646,7 +672,7 @@ def _wheel_layers():
     rays = Image.new("RGBA", (n // 2, n // 2))
     rd = ImageDraw.Draw(rays)
     for i in range(24):
-        rd.pieslice((0, 0, n // 2, n // 2), i * 15, i * 15 + 6, fill=(255, 196, 110, 46))
+        rd.pieslice((0, 0, n // 2, n // 2), i * 15, i * 15 + 6, fill=look()["rays"] + (46,))
     _WHEEL["rays"] = rays.filter(ImageFilter.GaussianBlur(6)).resize((n // 3, n // 3), Image.LANCZOS)   # turned small, then enlarged
     return _WHEEL
 
@@ -677,7 +703,8 @@ def wheel_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
     rg = w["ring_glow"].copy()
     rg.putalpha(rg.getchannel("A").point(lambda a: int(a * pulse)))
     im.alpha_composite(rg, at)
-    im.alpha_composite(ring.rotate(turn * 7 * t, resample=Image.BICUBIC), at)
+    start = (DAY["n"] % 12) * 30                                   # a different rashi at the top each day
+    im.alpha_composite(ring.rotate(turn * 7 * t + start, resample=Image.BICUBIC), at)
     im.alpha_composite(w["ticks"].rotate(-turn * 14 * t, resample=Image.BICUBIC), at)
     halo = w["halo"].copy()
     halo.putalpha(halo.getchannel("A").point(lambda a: int(a * (.8 + .2 * math.sin(g * 2.3)))))

@@ -69,6 +69,19 @@ BIRTHDAY_LINES = ("नया साल नई उम्मीदें लेक
 BIRTHDAY_OPEN = "आज आपका जन्मदिन है?"
 BIRTHDAY_WISH = "जन्मदिन की हार्दिक शुभकामनाएँ।"
 CLOSE_TAIL = "अपनी राशि कमेंट में बताना, कल फिर मिलते हैं!"
+# Owner: "har baar alag tarike se bataen" — the same true facts, said a different way each day (by the date, so
+# two days running never sound the same). Variant 0 is the original wording.
+CLOSE_TAILS = (CLOSE_TAIL, "आपकी राशि कौन-सी है? कमेंट में ज़रूर लिखना, कल फिर मिलेंगे!",
+               "नीचे कमेंट में अपनी राशि लिखिए, कल फिर आइएगा!", "अपनी राशि कमेंट करना मत भूलना, कल फिर बात करेंगे!")
+GREETINGS = ("दोस्तों,", "नमस्कार दोस्तों!", "प्रणाम दोस्तों!", "राम-राम दोस्तों!")
+
+def turn(day, n, k=0):
+    """Which of n ways to say something today (k shifts it, e.g. per sign); yesterday always had another one."""
+    if isinstance(day, dict):
+        day = day["date"]
+    if isinstance(day, str):
+        day = date.fromisoformat(day)
+    return (day.toordinal() + k) % n
 
 FOOTER = ("सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है", "परंपरा पर आधारित, मनोरंजन हेतु — पंचांग: दिल्ली सूर्योदय, लाहिड़ी")
 
@@ -108,9 +121,15 @@ def sky_short(sign, h):
         return f"{lord} अपनी राशि में, चंद्र {ORD[mh - 1]}"
     return f"चंद्र {ORD[mh - 1]}, {lord} {ORD[lh - 1]}"
 
-def bache_spoken(bache):
+def bache_spoken(bache, verb="बचना"):
     """Casual (owner): "…से बचना", as a friend would say it."""
-    return f"{bache} बचना" if bache.endswith(" से") else f"{bache} से बचना"
+    return f"{bache} {verb}" if bache.endswith(" से") else f"{bache} से {verb}"
+
+# The four spoken parts of a sign (graha → ख़ास → बचें → उपाय), four ways; the screen cards stay the same.
+SIGN_WAYS = (lambda sign, sky, khas, bache, upay: [f"{sign} वालों, {sky}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय है {upay}।"],
+             lambda sign, sky, khas, bache, upay: [f"{sign} राशि, {sky}।", f"{khas},", f"ध्यान रहे, {bache_spoken(bache, 'बचें')}।", f"उपाय — {upay}।"],
+             lambda sign, sky, khas, bache, upay: [f"अब {sign}… {sky}।", f"{khas},", f"लेकिन {bache_spoken(bache)}।", f"आज का उपाय, {upay}।"],
+             lambda sign, sky, khas, bache, upay: [f"{sign} वाले दोस्तों, {sky}।", f"{khas},", f"हाँ, {bache_spoken(bache)}।", f"और उपाय है {upay}।"])
 
 def balance(h, moon_sign):
     """(label, moon favourable, lord supportive) by the two traditional rules above."""
@@ -239,20 +258,32 @@ def hook_line(p):
         card_sky = "चंद्र + " + " + ".join(p["with_moon"]) + f" — {p['moon_sign']} में"
     else:
         sky, card_sky = f"चंद्रमा {p['moon_sign']} राशि में", f"चंद्रमा {p['moon_sign']} राशि में"
-    lead = f"दोस्तों, आज {p['parv_name']}! " if p["parv"] else "दोस्तों, आज "
-    text = f"{lead}{p['nakshatra']} नक्षत्र, {tithi}… और {sky}! देखते हैं, {headline(p)[2]}"
-    return text, (f"{p['nakshatra']} नक्षत्र", f"{tithi} | {card_sky}")
+    nak, q, way = p["nakshatra"], headline(p)[2], turn(p, len(HOOK_WAYS))
+    greet = "दोस्तों," if way == 0 else GREETINGS[way]
+    text = HOOK_WAYS[way].format(g=greet, nak=nak, tithi=tithi, sky=sky, q=q)
+    if p["parv"]:   # the parv is named first, whatever the way
+        text = f"{greet} आज {p['parv_name']}! " + text[len(greet):].lstrip().removeprefix("आज ")
+    return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
+
+HOOK_WAYS = ("{g} आज {nak} नक्षत्र, {tithi}… और {sky}! देखते हैं, {q}",
+             "{g} आज {tithi} है, {nak} नक्षत्र… और {sky}! तो चलिए जानते हैं, {q}",
+             "{g} आज {nak} नक्षत्र और {tithi} का संयोग… साथ में {sky}! अब जानते हैं, {q}",
+             "{g} आज आसमान में {sky}, {nak} नक्षत्र, {tithi}… आइए देखें, {q}")
 
 def close_line(p):
     """The close names the signs the moon favours most today (both rules good), then the invitation."""
     best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
     if not best:
         best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[1]]
+    way = turn(p, 2)
     if len(best) > 4:
-        lead = f"तो आज {len(best)} राशियों पर चंद्रमा मेहरबान है!"
+        lead = (f"तो आज {len(best)} राशियों पर चंद्रमा मेहरबान है!", f"यानी आज कुल {len(best)} राशियों पर चंद्रमा मेहरबान है!")[way]
     else:
-        lead = f"तो आज चंद्रमा मेहरबान है — {_join(best)} पर!"
-    return f"{lead} {CLOSE_TAIL}", best
+        lead = (f"तो आज चंद्रमा मेहरबान है — {_join(best)} पर!", f"यानी आज चंद्रमा की ख़ास कृपा — {_join(best)} पर!")[way]
+    return f"{lead} {close_tail(p)}", best
+
+def close_tail(p):
+    return CLOSE_TAILS[turn(p, len(CLOSE_TAILS))]
 
 # Spoken spellings only (the screen keeps the normal word): the Microsoft voice reads these with an extra vowel
 # ("मे-ह-नत") and sounds machine-like; the half letter gives the natural "मेह्नत" (owner: "human ki tarah").
@@ -557,11 +588,12 @@ def _plan(p, d, theme, prompt, ranges, previous):
         items, label = strip(h, p["moon_sign"])
         khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
         # owner: casual, like talking to a friend — "मेष वालों, … बस … से बचना। उपाय है …" (one flowing sentence: "उपाय?" sounded abrupt) (a comma, not "!", keeps it in 179 s)
-        parts = [f"{sign} वालों, {sky_short(sign, h)}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय है {upay[sign]}।"]
+        parts = SIGN_WAYS[turn(d, len(SIGN_WAYS), SIGNS.index(sign))](sign, sky_short(sign, h), khas, bache, upay[sign])
         signs[sign] = dict(kind="sign", sign=sign, sky=sky, strip=items, balance=label, khas=khas, bache=bache, upay=upay[sign],
                            bhav=tone(label), nak=p["nakshatra"], letters=panchang.NAME_LETTERS[sign], dates=ranges[sign],
                            graha=panchang.LORD[SIGNS.index(sign)], spoken=parts, text=" ".join(parts), slot=FLOOR["sign"])
-    lead, tail = close.split(CLOSE_TAIL)[0].strip(), CLOSE_TAIL
+    tail = close_tail(p)
+    lead = close.split(tail)[0].strip()
     basis = ("संतुलन का आधार: चंद्र गोचर (1, 3, 6, 7, 10, 11वाँ भाव शुभ) और राशि-स्वामी की स्थिति (6, 8, 12वाँ भाव कमज़ोर)। "
              "उपाय परंपरा में प्रचलित, सरल और स्वैच्छिक हैं।")
     head = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
@@ -612,6 +644,13 @@ def lucky_signs(p):
     best.sort(key=lambda s: LUCKY_ORDER.index(p["houses"][s]["moon_house"]))
     return best[:3]
 
+LUCKY_WAYS = ("{g} {what} कौन-सी? चंद्रमा आज {moon} में है। {q}",
+              "{g} चंद्रमा आज {moon} में… तो {what} कौन-सी? {q}",
+              "{g} आज चंद्रमा {moon} में है, और {what} ये हैं। {q}")
+LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। चैनल सब्सक्राइब करना मत भूलना!",
+             "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और चैनल सब्सक्राइब कर लीजिए!",
+             "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और सब्सक्राइब ज़रूर करें!")
+
 def lucky_part(out, p, signs, head, basis):
     """Owner: a short daily Short, "आज की 3 भाग्यशाली राशियाँ", that sends viewers to the full video.
     No Short on a day without a "शुभ" sign."""
@@ -624,11 +663,12 @@ def lucky_part(out, p, signs, head, basis):
     question = "क्या आपकी राशि इनमें है?" if n > 1 else "क्या यह आपकी राशि है?"
     line1 = headline(p, previous=False)[0]
     scenes = [dict(kind="hook", title=shown, sub=f"{p['nakshatra']} नक्षत्र", head=[line1, f"{shown} — {question}"], bhav="उत्साह", slot=FLOOR["hook"],
-                   text=f"दोस्तों, {what} कौन-सी? चंद्रमा आज {p['moon_sign']} में है। {question}")]
+                   text=LUCKY_WAYS[turn(p, len(LUCKY_WAYS))].format(g=GREETINGS[turn(p, len(GREETINGS))], what=what,
+                                                                     moon=p["moon_sign"], q=question))]
     scenes += [dict(signs[s]) for s in best]
     scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
                        rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
-                       text="बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। चैनल सब्सक्राइब करना मत भूलना!"))
+                       text=LUCKY_END[turn(p, len(LUCKY_END))]))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]))
     title = f"{shown} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र"
@@ -1021,25 +1061,67 @@ def draw_cards(work, p, key):
 
 COVER = Path(__file__).with_name("assets") / "rashifal-cover.jpg"   # the owner's cover picture, used as it is
 
-def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ", head=None):
-    """Thumbnail (owner: less deity imagery): the glowing zodiac wheel and sun, a small ॐ, big title, date and badge."""
+# Thumbnail colours and layout change with the date too (owner: "thumbnail har baar alag"); style 0 is the original.
+THUMB_STYLES = (dict(band=(150, 20, 10), title="#ffe08a", ask="#fff27a", layout="ask-top"),
+                dict(band=(20, 70, 120), title="#fff27a", ask="#ffe9a8", layout="title-top"),
+                dict(band=(110, 20, 80), title="#ffd27a", ask="#ffffff", layout="ask-bottom"),
+                dict(band=(25, 90, 50), title="#ffe9a8", ask="#fff27a", layout="title-top"),
+                dict(band=(140, 60, 0), title="#fff3c4", ask="#fff27a", layout="ask-bottom"))
+
+def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ", head=None, day=None):
+    """Thumbnail (owner: less deity imagery): the glowing zodiac wheel and sun, a small ॐ, big title, date and badge.
+    With the date, the wheel's colours and turn, the band colours and where the question sits change each day."""
     import rashifal_3d
-    im = rashifal_3d.wheel_frame(2.0)
+    if day is not None:
+        rashifal_3d.set_day(day)
+    n = rashifal_3d.DAY["n"]
+    st = THUMB_STYLES[n % len(THUMB_STYLES)]
+    band, edge = st["band"] + (240,), (255, 215, 120, 255)
+    im = rashifal_3d.wheel_frame(2.0 + (n % 7) * 1.5)
     d = ImageDraw.Draw(im, "RGBA")
     line1, question = head or (f"आज {label.rsplit(' ', 1)[0]}", "आज किसका दिन ख़ास?")
-    d.rounded_rectangle((230, 50, 850, 150), 50, fill=(150, 20, 10, 240), outline=(255, 215, 120, 255), width=6)
-    _text(d, (540, 100), line1, 60 if len(line1) < 18 else 48, "#ffe9a8", 3)
-    rows, size = _head_rows(d, question, 84, 1000, 52)       # the day's question, big and bright (owner: "aakarshit")
-    for k, l in enumerate(rows):
-        _text(d, (540, 225 + k * (size + 14) + (0 if len(rows) > 1 else 30)), l, size, "#fff27a", 8)
-    shade = Image.new("RGBA", im.size)
-    ImageDraw.Draw(shade).rectangle((0, 1200, 1080, 1700), fill=(4, 4, 24, 120))
-    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(40)))
-    d = ImageDraw.Draw(im, "RGBA")
-    _text(d, (540, 1320), "आज का राशिफल", 124, "#ffe08a", 9)
-    d.rounded_rectangle((130, 1430, 950, 1550), 36, fill=(110, 14, 20, 235), outline=(255, 205, 110, 255), width=5)
-    _text(d, (540, 1490), f"{label} — {vaar}", 54, "#ffe3a3", 2)
-    _text(d, (540, 1610), badge, 50, "#ffe9a8", 4)
+
+    def shade(top, bottom, alpha=120):
+        sh = Image.new("RGBA", im.size)
+        ImageDraw.Draw(sh).rectangle((0, top, 1080, bottom), fill=(4, 4, 24, alpha))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(40)))
+        return ImageDraw.Draw(im, "RGBA")
+
+    def ask(top, size=84):
+        rows, sz = _head_rows(d, question, size, 1000, 52)       # the day's question, big and bright (owner: "aakarshit")
+        for k, l in enumerate(rows):
+            _text(d, (540, top + k * (sz + 14) + (0 if len(rows) > 1 else 30)), l, sz, st["ask"], 8)
+
+    def pill(y, text):
+        d.rounded_rectangle((230, y - 50, 850, y + 50), 50, fill=band, outline=edge, width=6)
+        _text(d, (540, y), text, 60 if len(text) < 18 else 48, "#ffe9a8", 3)
+
+    def date_box(y):
+        d.rounded_rectangle((130, y - 60, 950, y + 60), 36, fill=band, outline=(255, 205, 110, 255), width=5)
+        _text(d, (540, y), f"{label} — {vaar}", 54, "#ffe3a3", 2)
+
+    if st["layout"] == "ask-top":            # the original: question on top, title and date below
+        pill(100, line1)
+        ask(225)
+        d = shade(1200, 1700)
+        _text(d, (540, 1320), "आज का राशिफल", 124, st["title"], 9)
+        date_box(1490)
+        _text(d, (540, 1610), badge, 50, "#ffe9a8", 4)
+    elif st["layout"] == "title-top":        # title and date on top, the question big below the wheel
+        d = shade(80, 420, 110)
+        _text(d, (540, 190), "आज का राशिफल", 118, st["title"], 9)
+        date_box(330)
+        d = shade(1180, 1720)
+        pill(1260, line1)
+        ask(1340, 80)
+        _text(d, (540, 1640), badge, 50, "#ffe9a8", 4)
+    else:                                    # date on top, title and question together below
+        date_box(110)
+        _text(d, (540, 235), badge, 50, "#ffe9a8", 4)
+        d = shade(1150, 1720)
+        _text(d, (540, 1215), "आज का राशिफल", 110, st["title"], 9)
+        pill(1330, line1)
+        ask(1450, 76)
     im = im.convert("RGB")
     im.save(path, quality=93)
     return path

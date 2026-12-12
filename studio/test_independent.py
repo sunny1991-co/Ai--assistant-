@@ -75,6 +75,7 @@ class StudioTests(unittest.TestCase):
     def test_hook_sky_and_close_from_the_panchang(self):
         # owner: the opening names the nakshatra, tithi and grahas; each sign starts with its real sky (no AI)
         import panchang, rashifal
+        self.enterContext(patch.object(rashifal, "turn", lambda *a, **k: 0))     # the original way of saying it
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
         self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है?")   # the day's own question
@@ -246,7 +247,8 @@ class StudioTests(unittest.TestCase):
         import rashifal
         ex = rashifal.example()
         with patch.object(rashifal, "_ask", side_effect=AssertionError("no AI call")), \
-             patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")):
+             patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")), \
+             patch.object(rashifal, "turn", lambda *a, **k: 0):                    # the original way of saying it
             out = rashifal.plan(ex["date"])
         self.assertEqual(out["writer"], "hand-written")
         signs = [s for s in out["short"] if s["kind"] == "sign"]
@@ -259,6 +261,37 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(signs[2]["bache"], "सहकर्मियों से बहस")                # the screen keeps the normal word
         self.assertEqual(rashifal.say("मेहनत, मेहरबान, सेहत, बहसबाज़"), "मेह्नत, मेह्रबान, सेह्त, बहसबाज़")
         self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेह्रबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
+
+    def test_each_day_is_said_and_drawn_differently(self):
+        # owner: "har baar alag tarike se bataen, thumbnail aur background bhi alag" — never the same as yesterday,
+        # and every way still says the same true facts
+        import numpy as np
+        import panchang, rashifal, rashifal_3d
+        days = [panchang.compute(f"2026-12-{d:02d}") for d in range(10, 15)]
+        hooks = [rashifal.hook_line(p)[0] for p in days]
+        for p, text in zip(days, hooks):
+            self.assertIn(p["nakshatra"] + " नक्षत्र", text)
+            self.assertIn(rashifal.headline(p)[2], text)
+        firsts = [h.split(" आज")[0] + h.split("…")[-1].split(",")[0] for h in hooks]
+        self.assertTrue(all(a != b for a, b in zip(firsts, firsts[1:])))           # greeting / way change daily
+        tails = [rashifal.close_tail(p) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(tails, tails[1:])))
+        ways = [rashifal.turn(p, len(rashifal.SIGN_WAYS), 0) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(ways, ways[1:])))
+        for way in rashifal.SIGN_WAYS:                                             # all four parts, the facts kept
+            parts = way("मेष", "चंद्र आठवें", "नई सोच काम आ सकती है", "जल्दबाज़ी", "गुड़-चना")
+            self.assertEqual(len(parts), 4)
+            self.assertIn("मेष", parts[0]); self.assertIn("जल्दबाज़ी से", parts[2]); self.assertIn("गुड़-चना", parts[3])
+        looks = [rashifal_3d.set_day(p["date"]) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(looks, looks[1:])))
+        rashifal_3d.set_day("2026-12-10")
+        one = np.asarray(rashifal_3d.wheel_frame(0.0).convert("RGB"), dtype=float)
+        rashifal_3d.set_day("2026-12-11")
+        two = np.asarray(rashifal_3d.wheel_frame(0.0).convert("RGB"), dtype=float)
+        self.assertGreater(np.abs(one - two).mean(), 8)                            # a visibly different background
+        styles = [rashifal.THUMB_STYLES[rashifal_3d.set_day(p["date"]) and rashifal_3d.DAY["n"] % len(rashifal.THUMB_STYLES)]["band"] for p in days]
+        self.assertTrue(all(a != b for a, b in zip(styles, styles[1:])))
+        rashifal_3d.set_day(0)
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames

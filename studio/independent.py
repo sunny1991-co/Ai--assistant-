@@ -527,6 +527,7 @@ def produce_daily(p, work, out, channel, topic):
     sky, the turning graha; graha → ख़ास → बचें → उपाय revealed with the voice), the birthday special (part 2) and the
     close. Every part is as long as its voice; one voice for both Shorts."""
     info = p["panchang"]
+    rashifal_3d.set_day(info["date"])        # this day's colours and sky (owner: "background har baar alag")
     keys = [x["key"] for x in p["parts"]]
     every = [line for key in keys for line in p[key]]
     for key in keys:
@@ -599,12 +600,12 @@ def produce_daily(p, work, out, channel, topic):
         if lucky:
             thumb = out / "thumbnail-lucky.jpg"
             rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=", ".join(part["signs"]),
-                                    head=tuple(part["headline"]))
+                                    head=tuple(part["headline"]), day=info["date"])
         else:
             thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
             rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
                                     badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(mains) > 1 else "सभी 12 राशियाँ",
-                                    head=p.get("headline"))
+                                    head=p.get("headline"), day=info["date"])
         texts.append(f"===== {part['file']} ({thumb.name}) =====\n" +
                      youtube_text(channel, dict(p, title=part["title"], short_title=part["short_title"], description=part["description"]),
                                   ["short"], True, False, topic))
