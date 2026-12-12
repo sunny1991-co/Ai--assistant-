@@ -65,6 +65,28 @@ def daily(work, day, log=print, signs=SIGNS):
             out[l["sign"]] = asset(l["sign"])
     return out, new
 
+# Real motion for each sign's picture on the free GPU (owner: "ab free GPU hai, uske hisaab se banao")
+MOTION = {
+    "मेष": "the golden ram slowly raises its head and breathes, its horns catching the light",
+    "वृषभ": "the golden bull slowly turns its head and breathes calmly, dust of light rising around its hooves",
+    "मिथुन": "the two divine figures slowly turn toward each other and smile, robes moving softly",
+    "कर्क": "the golden crab slowly lifts its claws, moonlight shimmering over its shell",
+    "सिंह": "the majestic lion slowly lifts its head, its glowing mane moving in the wind",
+    "कन्या": "the maiden gently lifts the sheaf of wheat, her golden robes moving softly in the breeze",
+    "तुला": "the golden scales gently sway and settle into perfect balance, light glinting on them",
+    "वृश्चिक": "the golden scorpion slowly raises its tail, light shimmering along its body",
+    "धनु": "the divine archer slowly draws the glowing bow, the string tightening, the arrow glowing",
+    "मकर": "the golden makara slowly turns its head and its tail moves gracefully like in water",
+    "कुंभ": "the stream of glowing water keeps pouring from the golden kalash, ripples of light spreading",
+    "मीन": "the two golden fish slowly swim around each other in a circle, light ripples behind them",
+}
+CAMERA = "Divine light rays shimmer and golden particles drift, very slow gentle camera push in. Natural smooth motion, stable shapes."
+
+def clip_jobs(art, order):
+    """[(name, picture bytes, prompt)] for the free GPU pool, most important signs first."""
+    return [(f"rashi-{SIGNS.index(s) + 1:02d}", Path(art[s]).read_bytes(), MOTION[s] + ". " + CAMERA)
+            for s in order if art.get(s)]
+
 def candidates(out):
     out = Path(out)
     lines = [{"image": VARIANT[v] + SUBJECT[s], "sign": s, "v": v} for s in SIGNS for v in range(2)]

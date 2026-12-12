@@ -138,7 +138,7 @@ def rashifal_sample(out, day):
         if art.get(s):
             shutil.copy(art[s], out / f"rashifal-art-{k}.jpg")
     notes = [f"राशिफल नमूना ({day}) — आवाज़: {bhakti_voice.LAST_PROVIDER}", ""] + \
-            [f"{l['say_as']}: {l['text']}" for l in lines] + \
+            [f"{l['say_as']} ({sec:.1f} s): {l['text']}" for l, (_, sec) in zip(lines, voices)] + \
             ["", f"नई तस्वीरें: {new} ({', '.join(best[:3])})", "राशि की पंक्ति का 'ख़ास/बचें' उदाहरण से लिया है; वीडियो में रोज़ का लिखा आएगा।"]
     (out / "samples.txt").write_text("\n".join(notes) + "\n", encoding="utf-8")
     print("\n".join(notes))

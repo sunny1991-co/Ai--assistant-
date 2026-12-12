@@ -81,6 +81,13 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
           pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
           python -c "from PIL import features; assert features.check('raqm')"
+      - name: Free GPU clients (Rashifal sign clips)
+        if: env.CHANNEL == 'sanatan'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          pip install -q gradio_client 'kaggle>=1.8.0' six
       - name: Makeover neural voice dependency
         if: env.CHANNEL == 'makeover'
         run: pip install "edge-tts>=7.2,<8"
@@ -124,6 +131,10 @@ jobs:
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
           CF_API_TOKEN_MAKEOVER: ${{ secrets.CF_API_TOKEN_MAKEOVER }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}                       # free ZeroGPU only (hf_clip.py checks the account is free)
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
           RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
         run: |

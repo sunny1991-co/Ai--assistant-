@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 
 import media
 import writer
@@ -521,6 +522,36 @@ def rashifal_voices(work, p, keys, every):
         k += n
     return voices, "pandit-rashifal"
 
+GPU_MINUTES = 18      # the free GPU clips have this long (they run while the voice is made); later ones are skipped
+
+def rashifal_clips(work, art, info):
+    """Owner: "ab free GPU hai, uske hisaab se banao" (Rashifal first). Starts the free GPU pool (Hugging Face
+    ZeroGPU first, Kaggle for more while time allows) on the day's sign pictures in the background, today's
+    ख़ास-लिस्ट signs first. Returns a thread-like handle; clips() gives {sign: clip path} of those made in time."""
+    import threading
+    import gpu_pool
+    best = rashifal.close_line(rashifal.panchang.compute(info["date"]))[1]
+    order = best + [s for s in rashifal.SIGNS if s not in best]
+    folder = Path(work) / "gpu"
+    state = {"report": {"state": "not-started"}}
+
+    def go():
+        try:
+            state["report"] = gpu_pool.run(rashifal_art.clip_jobs(art, order), folder, time.monotonic() + GPU_MINUTES * 60,
+                                           found=gpu_pool.providers(size=(576, 576)))   # square, like the sign pictures
+        except Exception as exc:  # noqa: BLE001 — the video never waits on or breaks because of the GPU
+            state["report"] = {"state": "error", "error": type(exc).__name__}
+    th = threading.Thread(target=go, daemon=True)
+    th.start()
+
+    def clips():
+        th.join(timeout=GPU_MINUTES * 60 + 30)
+        made = {s: folder / f"rashi-{rashifal.SIGNS.index(s) + 1:02d}.mp4" for s in rashifal.SIGNS}
+        made = {s: f for s, f in made.items() if f.exists() and f.stat().st_size > 10_000}
+        print(f"GPU clips: {len(made)} of 12 ({state['report'].get('by', {})})", flush=True)
+        return made, state["report"]
+    return clips
+
 def produce_daily(p, work, out, channel, topic):
     """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (179 s): the panchang
     hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
@@ -529,12 +560,14 @@ def produce_daily(p, work, out, channel, topic):
     info = p["panchang"]
     rashifal_3d.set_day(info["date"])        # this day's colours and sky (owner: "background har baar alag")
     art, new_art = rashifal_art.daily(work, info["date"])   # owner: "per day new tasveer bane"
+    gpu = rashifal_clips(work, art, info)                 # real motion on the free GPU, while the voice is made
     keys = [x["key"] for x in p["parts"]]
     every = [line for key in keys for line in p[key]]
     for key in keys:
         rashifal.draw_cards(work, p, key)
     voices, profile = rashifal_voices(work, p, keys, every)
     provider = bhakti_voice.LAST_PROVIDER
+    gpu_clips, gpu_report = gpu()
     by_key, k = {}, 0
     for key in keys:
         by_key[key] = voices[k:k + len(p[key])]
@@ -576,7 +609,8 @@ def produce_daily(p, work, out, channel, topic):
                     moves.append(move)
                 report[-1]["camera"] = move
                 rashifal_3d.sign_segment(art[line["sign"]], c1, c2, line["graha"], overlay, audio, line["slot"], clip,
-                                         index=index, t0=t0, move=move)
+                                         index=index, t0=t0, move=move, clip=gpu_clips.get(line["sign"]))
+                report[-1]["gpu_clip"] = line["sign"] in gpu_clips
             elif line["kind"] == "birthday":
                 layers = dict(rashifal.birthday_parts(line, info["label"], info["vaar"]))
                 overlay = [(layers["title"], 0.0), (layers["wish"], .25 * spoken), (layers["message"], .5 * spoken)]
@@ -597,6 +631,7 @@ def produce_daily(p, work, out, channel, topic):
         checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
                                  birthday=not lucky and part is mains[-1], max_seconds=part_max(p, key))
         reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
+                            gpu={"clips": len(gpu_clips), "by": gpu_report.get("by", {}), "state": gpu_report.get("state")},
                             art=f"new today: {new_art}/12" if new_art else
                                 "owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         if lucky:

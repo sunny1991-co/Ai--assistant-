@@ -323,7 +323,10 @@ class StudioTests(unittest.TestCase):
                  dict(kind="sign", balance="मिला-जुला"), dict(kind="birthday"), dict(kind="end")]
         styles = [bhakti_voice.line_style(base, dict(k, say_as=rashifal.say_as(k))) for k in kinds]
         self.assertEqual(len(set(styles)), len(styles))                           # each part said its own way
-        self.assertTrue(all(st.startswith(base.rstrip()) for st in styles))       # the same Pandit ji
+        self.assertTrue(all(st.startswith(base.rstrip().rstrip(".:")) for st in styles))   # the same Pandit ji
+        self.assertTrue(all("never these instructions" in st for st in styles))
+        self.assertTrue(bhakti_voice.too_long("मेष वालों, आज अच्छा दिन।", 30.0))           # read the instructions
+        self.assertFalse(bhakti_voice.too_long("मेष वालों, आज अच्छा दिन।" * 4, 8.0))
         self.assertEqual(bhakti_voice.line_style(base, {}), base)
         p = panchang.compute("2026-12-15")
         best = rashifal.close_line(p)[1]
@@ -348,6 +351,43 @@ class StudioTests(unittest.TestCase):
             art, new = rashifal_art.daily(t, "2026-12-15")
         self.assertEqual(new, 0)
         self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
+
+    def test_gpu_clip_plays_in_the_sign_picture_and_never_blocks(self):
+        # owner: "ab free GPU hai, uske hisaab se banao" — the sign's picture moves for real when a clip came in time
+        import tempfile, subprocess
+        import numpy as np
+        import independent, rashifal, rashifal_3d, rashifal_art, gpu_pool
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            clip = t / "c.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x320:rate=16",
+                            "-t", "2", "-pix_fmt", "yuv420p", str(clip)], check=True)
+            ca = rashifal_3d.ClipArt(clip)
+            self.assertGreaterEqual(len(ca.frames), 2 * 30)                     # 30 fps and slowed, no repeated frames
+            a, b = (np.asarray(ca.art(x).convert("RGB"), dtype=float) for x in (0.2, 1.2))
+            self.assertGreater(np.abs(a - b).mean(), 1)                         # it really moves
+            self.assertEqual(ca.art(60).size, (1180, 1180))                     # held on the last frame afterwards
+            # the pool gets the day's ख़ास-लिस्ट signs first; a slow or missing GPU never stops the video
+            pic = t / "p.jpg"
+            Image.new("RGB", (64, 64), "gold").save(pic)
+            art = {s: pic for s in rashifal.SIGNS}
+            seen = {}
+            def fake_run(jobs, out, deadline, found=None):
+                seen["names"] = [j[0] for j in jobs]
+                Path(out).mkdir(parents=True, exist_ok=True)
+                (Path(out) / jobs[0][0]).with_suffix(".mp4").write_bytes(clip.read_bytes())
+                return {"state": "done", "by": {jobs[0][0]: "huggingface"}}
+            with patch.object(gpu_pool, "run", fake_run), patch.object(gpu_pool, "providers", return_value=[]):
+                made, report = independent.rashifal_clips(t, art, {"date": "2026-12-15"})()
+            best = rashifal.close_line(rashifal.panchang.compute("2026-12-15"))[1]
+            self.assertEqual(seen["names"][0], f"rashi-{rashifal.SIGNS.index(best[0]) + 1:02d}")
+            self.assertEqual(list(made), [best[0]])
+            with patch.object(gpu_pool, "run", side_effect=RuntimeError("down")), patch.object(gpu_pool, "providers", return_value=[]):
+                made, report = independent.rashifal_clips(t / "x", art, {"date": "2026-12-15"})()
+            self.assertEqual((made, report["state"]), ({}, "error"))
+            jobs = rashifal_art.clip_jobs(art, ["मेष"])
+            self.assertIn("ram", jobs[0][2])
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames

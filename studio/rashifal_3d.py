@@ -456,11 +456,40 @@ def moon_position(planet, pc, t, index=0):
     y = pc[1] + .38 * planet.r * math.sin(a) - .18 * planet.r * math.cos(a)
     return int(round(x)), int(round(y)), math.sin(a) > 0
 
-def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None):
+class ClipArt:
+    """A real-motion GPU clip of the sign's picture, playing where the still picture sat (same feathered circle):
+    motion-interpolated to 30 fps and slowed a little, then held on its last frame while the camera keeps moving."""
+    SIZE, SLOW = 720, 1.25
+
+    def __init__(self, path):
+        n = self.SIZE
+        raw = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-vf",
+                              f"setpts={self.SLOW}*PTS,minterpolate=fps={FPS30}:mi_mode=mci,"
+                              f"crop='min(iw,ih)':'min(iw,ih)',scale={n}:{n}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                             capture_output=True, check=True).stdout
+        self.frames = np.frombuffer(raw, np.uint8).reshape(-1, n, n, 3)
+        if not len(self.frames):
+            raise ValueError("empty clip")
+        mask = Image.new("L", (1180, 1180), 0)
+        ImageDraw.Draw(mask).ellipse((40, 40, 1140, 1140), fill=255)
+        self.mask = mask.filter(ImageFilter.GaussianBlur(90))
+
+    def art(self, t):
+        k = min(len(self.frames) - 1, int(round(t * FPS30)))
+        im = Image.fromarray(self.frames[k]).resize((1180, 1180), Image.BILINEAR).convert("RGBA")
+        im.putalpha(self.mask)
+        return im
+
+def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None, clip=None):
     """One sign: artwork with its own camera move, the shared sky (stars, smoke, particles, near bokeh) flowing on the
     video clock t0 + t, the ruling graha turning in 3D in the upper right, and text revealed with the voice.
     overlay: an RGBA image, or [(layer, start seconds)]. Exactly seconds × 30 frames."""
     glow, art_rgba, art_at = _art_parts(art, c1, c2) if art else (background(c1, c2, graha, index).convert("RGBA"), None, None)
+    try:
+        moving = ClipArt(clip) if clip and art_rgba is not None else None
+    except Exception as exc:  # noqa: BLE001 — a broken clip never stops the video: the still picture is used
+        print(f"GPU clip not used ({type(exc).__name__}); the picture moves with the camera only", flush=True)
+        moving = None
     wheel = chakra(index, c2).resize((CHAKRA // 2, CHAKRA // 2), Image.LANCZOS)
     sky = _sky_layers()
     planet = Planet(graha, radius=PLANET_R[1] if LOOK[graha].get("ring") else PLANET_R[0], seed=index)
@@ -481,7 +510,7 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
         at = (CHAKRA_AT[0] - CHAKRA // 2, CHAKRA_AT[1] - CHAKRA // 2)
         layer.alpha_composite(turning, at)
         if art_rgba is not None:
-            layer.alpha_composite(art_rgba, art_at)
+            layer.alpha_composite(moving.art(t) if moving else art_rgba, art_at)
             faint = turning.copy()
             faint.putalpha(turning.getchannel("A").point(lambda v: int(v * .32)))
             layer.alpha_composite(faint, at)        # a soft glow of the chakra over the artwork too
