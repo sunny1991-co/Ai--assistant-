@@ -27,6 +27,11 @@ on:
         description: "केवल 15 सेकंड का नमूना (2 तस्वीरें) — पूरा एपिसोड नहीं"
         type: boolean
         default: false
+      seconds:
+        description: "नमूने की लंबाई (सेकंड)"
+        type: choice
+        default: "15"
+        options: ["15", "10"]
 permissions:
   contents: write
 concurrency:
@@ -80,6 +85,7 @@ jobs:
           KATHA: ${{ inputs.katha }}
           GPU: ${{ github.event_name == 'push' || inputs.gpu }}
           SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
+          SAMPLE_SECONDS: ${{ inputs.seconds || '10' }}      # a push test makes a 10 s sample
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -93,7 +99,7 @@ jobs:
           set -- "$IDEA"
           [ -n "$KATHA" ] && set -- --katha "$KATHA"
           [ "$GPU" = "true" ] || set -- "$@" --no-gpu
-          [ "$SAMPLE" = "true" ] && set -- "$@" --sample
+          [ "$SAMPLE" = "true" ] && set -- "$@" --sample --seconds "$SAMPLE_SECONDS"
           python studio/episode.py "$@" --out "$RUNNER_TEMP/episode-output" --work "$RUNNER_TEMP/episode-work"
       - name: Publish download package (not YouTube)
         env:

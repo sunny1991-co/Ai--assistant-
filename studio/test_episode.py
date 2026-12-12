@@ -206,6 +206,19 @@ class EpisodeTests(unittest.TestCase):
                                           "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
             self.assertEqual(len(px), 384 * 216 * 3)
 
+    def test_ten_second_sample_asks_for_fewer_words(self):
+        x = {"title": "दीया", "hook": "क्या भगवान सुनेंगे?",
+             "scenes": [{"text": " ".join(["गाँव"] * 7), "image": "a village"}, {"text": " ".join(["मैं"] * 8), "image": "a man"}]}
+        self.assertIn("10 सेकंड", episode.sample_prompt("भक्त", 10))
+        self.assertEqual(episode.check_sample(x, 10), [])
+        self.assertTrue(episode.check_sample(x, 15))                 # too short for 15 s
+        with tempfile.TemporaryDirectory() as tmp:
+            src, dst = Path(tmp) / "a.mp4", Path(tmp) / "b.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "color=s=64x36:d=14", "-f", "lavfi",
+                            "-i", "sine=d=14", "-shortest", str(src)], check=True)
+            episode.cut_sample(src, dst, 10)
+            self.assertAlmostEqual(kahani._seconds(dst), 10, delta=0.2)
+
     def test_clip_motion_is_smooth_and_never_stops(self):
         """Owner: "movement beech mein ruk rahi hai". A 16 fps GPU clip has no repeated frames at 25 fps, the
         hand-off from the clip to the moving picture has no jump, and a long scene never sits on one slow move."""

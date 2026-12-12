@@ -8,7 +8,7 @@ provider could not make are moved to another one while there is time. Never rais
 Providers (each only when its credentials exist):
   huggingface  ZeroGPU Space, 5 free GPU minutes a day, fast start, ~1 min a clip
   modal        free monthly credits, L4 GPU, a few minutes to start, at most modal_clip.MAX_CLIPS a run
-  kaggle       free weekly GPU hours, slow start (queue + model load), ~4 min a clip
+  kaggle       free weekly GPU hours, slow start (~8 min: queue + model load), ~3.5 min a clip
 Cloudflare's free Workers AI makes the pictures and writes the script (see kahani.py); it has no video model."""
 import threading
 import time
@@ -33,7 +33,8 @@ def providers():
         found.append(provider("modal", modal_clip.run, 6 * 60, 100, modal_clip.MAX_CLIPS))
     if gpu_clip.credentials():
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(
-            jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=832, height=480), 15 * 60, 240, 8))
+            jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=832, height=480), 8 * 60, 210, 8))
+    # Kaggle measured 12 Dec: T4, model load 326 s, one clip 200 s, ~10 min in all
     return found
 
 

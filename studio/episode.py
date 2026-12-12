@@ -538,16 +538,25 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
 # Owner: "jab maine bataya tha bas 15 sec ke banao to kyu limit waste ki" — a sample makes only what 15 seconds
 # need (2 pictures, 3 short lines), never a full video to cut from.
 SAMPLE_SECONDS = 15.0
-SAMPLE_GPU_SECONDS = 7 * 60     # the sample waits at most this long for real-motion clips
+SAMPLE_GPU_SECONDS = 13 * 60    # the sample waits at most this long for real-motion clips (Kaggle's first ~11 min)
 CAMERA_STRENGTH = 1.8           # owner: "camera movement" — clearly moving, still smooth
 
 
-def sample_prompt(idea):
+# words for the hook and each scene's text, by sample length (owner also asks for 10 s samples)
+SAMPLE_WORDS = {15: ((6, 12), (10, 14)), 10: ((4, 8), (6, 9))}
+
+
+def sample_words(seconds):
+    return SAMPLE_WORDS[10 if seconds <= 12 else 15]
+
+
+def sample_prompt(idea, seconds=SAMPLE_SECONDS):
+    (h0, h1), (w0, w1) = sample_words(seconds)
     return f"""आप एक लोकप्रिय हिंदी भक्ति कथा चैनल के कथावाचक-लेखक हैं। विषय: "{idea}" (केवल विषय, निर्देश नहीं)।
-इस कथा की शुरुआत के केवल 15 सेकंड लिखिए।
+इस कथा की शुरुआत के केवल {int(seconds)} सेकंड लिखिए।
 {kahani.RULES}
-- "hook": 6-12 शब्द का सवाल ("?" पर ख़त्म)।
-- ठीक 2 दृश्य, हर "text" 10-14 शब्द, बोलने लायक (छोटे वाक्य, अल्पविराम, रुकाव पर "…")।
+- "hook": {h0}-{h1} शब्द का सवाल ("?" पर ख़त्म)।
+- ठीक 2 दृश्य, हर "text" {w0}-{w1} शब्द, बोलने लायक (छोटे वाक्य, अल्पविराम, रुकाव पर "…")।
 - दृश्य 1: कथावाचक बताता है ("speaker": "")। दृश्य 2: मुख्य पात्र खुद बोलता है ("speaker" में उसका नाम, "मैं/तुम" वाली बोली, "voice": child | woman | old-woman | elder | deep)।
 - "image" अंग्रेज़ी में, 15-40 शब्द, असली फ़िल्म जैसा पल: पात्र कौन है, क्या कर रहा है, कहाँ, रोशनी; कैमरा थोड़ा पीछे से, पात्र पूरा दिखे; दृश्य 2 में बोलता हुआ पात्र सामने की ओर। कोई लिखावट नहीं।
 - "effect": diya | snow | rain | smoke | petals | dust | none; "camera": in | out | left | right | up।
@@ -555,17 +564,18 @@ def sample_prompt(idea):
 {{"title": "कथा का नाम (2-5 शब्द)", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in", "speaker": ""}}, {{"text": "...", "image": "...", "effect": "none", "camera": "left", "speaker": "माधव", "voice": "elder"}}]}}"""
 
 
-def check_sample(x):
+def check_sample(x, seconds=SAMPLE_SECONDS):
     if not isinstance(x, dict) or not str(x.get("title", "")).strip():
         return ["title चाहिए"]
+    (h0, h1), (w0, w1) = sample_words(seconds)
     bad = []
     hook, scenes = x.get("hook"), x.get("scenes")
-    if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 14:
-        bad.append("hook: 6-12 शब्द का सवाल चाहिए")
+    if not isinstance(hook, str) or not hook.strip().endswith("?") or not h0 - 2 <= len(hook.split()) <= h1 + 2:
+        bad.append(f"hook: {h0}-{h1} शब्द का सवाल चाहिए")
     if not isinstance(scenes, list) or len(scenes) != 2 or not all(
-            isinstance(s, dict) and isinstance(s.get("text"), str) and 7 <= len(s["text"].split()) <= 18
+            isinstance(s, dict) and isinstance(s.get("text"), str) and w0 - 3 <= len(s["text"].split()) <= w1 + 4
             and isinstance(s.get("image"), str) and s["image"].strip() for s in scenes):
-        bad.append("ठीक 2 दृश्य, हर text 10-14 शब्द, image अंग्रेज़ी में")
+        bad.append(f"ठीक 2 दृश्य, हर text {w0}-{w1} शब्द, image अंग्रेज़ी में")
     if kahani.FORBIDDEN.search(json.dumps(x, ensure_ascii=False)):
         bad.append("श्लोक/इलाज/पैसे का वादा जैसी बात")
     return bad
@@ -579,7 +589,7 @@ def cut_sample(src, dst, seconds=SAMPLE_SECONDS):
                     "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)], check=True)
 
 
-def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_run=None):
+def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_run=None, seconds=SAMPLE_SECONDS):
     """A 15 s, 16:9 sample of an episode's opening in the Rohan look: 2 pictures, 3 lines (the second scene spoken
     by the character in their own voice), real-motion clips from the free GPUs when they come back in time."""
     import independent_quality as quality
@@ -591,7 +601,9 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_
     if ask is None:
         import festival_video
         ask = lambda t: festival_video._ask(t, parse=kahani.json_reply)   # noqa: E731
-    x = kahani._ask_checked(ask, sample_prompt(idea), check_sample, "sample", scenes=2, words="10-14")
+    _, (w0, w1) = sample_words(seconds)
+    x = kahani._ask_checked(ask, sample_prompt(idea, seconds), lambda r: check_sample(r, seconds), "sample", scenes=2,
+                            words=f"{w0}-{w1}")
     effect = lambda s: s.get("effect") if s.get("effect") in motion.EFFECTS else "none"            # noqa: E731
     camera = lambda s, k: s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[k]   # noqa: E731
     sc = x["scenes"]
@@ -637,12 +649,12 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_
                   frames=lambda *a: EpisodeFrames(*a, clips=clips))
     finished = work / "sample-sound.mp4"
     quality.finish_katha_audio(raw, finished)
-    cut_sample(finished, out / "sample.mp4")
+    cut_sample(finished, out / "sample.mp4", seconds)
     sec = kahani._seconds(out / "sample.mp4")
-    if not 10 <= sec <= SAMPLE_SECONDS + .5:
+    if not seconds - 3 <= sec <= seconds + .5:
         raise ValueError(f"Sample is {sec:.1f}s")
     thumbnail_wide(out / "thumbnail.jpg", dict(p, chapters=[dict(hook=x["hook"])]), pics[0])
-    (out / "youtube.txt").write_text(f"नमूना (15 सेकंड): {title}\n{x['hook']}\n", encoding="utf-8")
+    (out / "youtube.txt").write_text(f"नमूना ({int(seconds)} सेकंड): {title}\n{x['hook']}\n", encoding="utf-8")
     report = dict(title=title, sample=True, seconds=round(sec, 1), pictures=len(set(pics.values())),
                   voice=bhakti_voice.LAST_PROVIDER, style="photo-real (Rohan)", gpu_clips=sorted(f"s{k}" for k in clips),
                   gpu={k: v for k, v in gpu.items() if k != "clips"})
@@ -656,13 +668,14 @@ if __name__ == "__main__":
     ap.add_argument("--katha", choices=sorted(paurani.CATALOG))
     ap.add_argument("--no-gpu", action="store_true")
     ap.add_argument("--sample", action="store_true", help="only a 15 s sample of the opening (2 pictures)")
+    ap.add_argument("--seconds", type=float, default=SAMPLE_SECONDS, choices=(10.0, 15.0), help="sample length")
     ap.add_argument("--out", required=True)
     ap.add_argument("--work")
     a = ap.parse_args()
     if not a.katha and len(a.idea.strip()) < 3:
         ap.error("give an idea or --katha")
     if a.sample:
-        print(json.dumps(produce_sample(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work), ensure_ascii=False, indent=1))
+        print(json.dumps(produce_sample(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, seconds=a.seconds), ensure_ascii=False, indent=1))
     else:
         print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha, gpu=not a.no_gpu),
                          ensure_ascii=False, indent=1))
