@@ -7,15 +7,14 @@ provider could not make are moved to another one while there is time. Never rais
 
 Providers (each only when its credentials exist):
   huggingface  ZeroGPU Space, 5 free GPU minutes a day, fast start, ~1 min a clip
-  modal        free monthly credits, L4 GPU, a few minutes to start, at most modal_clip.MAX_CLIPS a run
   kaggle       free weekly GPU hours, slow start (~8 min: queue + model load), ~3.5 min a clip
+Modal was removed 12 Dec: its free tier refuses GPUs until a card is added (owner: "abhi card nahi").
 Cloudflare's free Workers AI makes the pictures and writes the script (see kahani.py); it has no video model."""
 import threading
 import time
 
 import gpu_clip
 import hf_clip
-import modal_clip
 
 
 def provider(name, run, start, per_clip, limit):
@@ -29,8 +28,6 @@ def providers():
         cap = hf_clip.capacity()
         if cap:
             found.append(provider("huggingface", hf_clip.run, 30, 70, cap))
-    if modal_clip.available():
-        found.append(provider("modal", modal_clip.run, 6 * 60, 100, modal_clip.MAX_CLIPS))
     if gpu_clip.credentials():
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(
             jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=832, height=480), 8 * 60, 210, 8))

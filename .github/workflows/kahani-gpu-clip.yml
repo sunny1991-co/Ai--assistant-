@@ -6,12 +6,6 @@ on:
     branches: [claude/kahani-series]
     paths: ['.github/workflows/kahani-gpu-clip.yml', 'studio/gpu_clip.py']
   workflow_dispatch:
-    inputs:
-      provider:
-        description: "कौन सा मुफ़्त GPU जाँचना है"
-        type: choice
-        default: kaggle
-        options: [kaggle, modal]
 permissions:
   contents: read
 concurrency:
@@ -25,9 +19,6 @@ jobs:
       KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
       KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}                # older Kaggle key, if that is the one saved
-      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-      PROVIDER: ${{ inputs.provider || 'kaggle' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,11 +40,10 @@ jobs:
       - name: Kaggle CLI
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          python -m pip install -q 'kaggle>=1.8.0' six modal
-      - name: Make the clip on the chosen free GPU
+          python -m pip install -q 'kaggle>=1.8.0' six
+      - name: Make the clip on Kaggle's free GPU
         run: |
-          [ "$PROVIDER" = modal ] && script=studio/modal_clip.py || script=studio/gpu_clip.py
-          python "$script" studio/samples/rohan-prayer.jpg \
+          python studio/gpu_clip.py studio/samples/rohan-prayer.jpg \
             "A young Indian devotee in a white dhoti stands in a glowing temple, praying with folded hands. He slowly lifts his face with hopeful, tearful eyes, breathes deeply, then gently bows his head. Warm lamp light flickers, golden embers drift in the air, the camera slowly pulls back. Realistic cinematic film, natural human motion." \
             gpu-clip
       - uses: actions/upload-artifact@v4
