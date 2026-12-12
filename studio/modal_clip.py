@@ -14,7 +14,7 @@ from pathlib import Path
 import gpu_clip
 
 MAX_CLIPS = 4          # per run, to stay well inside the free monthly credits
-GPU = "L4"
+GPU = os.environ.get("MODAL_GPU", "T4")   # L4 needs a card on file (Modal, 12 Dec); T4 is tried without one
 TIMEOUT = 30 * 60      # the Modal function itself never runs longer than this
 
 
