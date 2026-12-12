@@ -447,15 +447,112 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
     return report
 
 
+# ---------- a 15 second sample ----------
+# Owner: "jab maine bataya tha bas 15 sec ke banao to kyu limit waste ki" — a sample makes only what 15 seconds
+# need (2 pictures, 3 short lines), never a full video to cut from.
+SAMPLE_SECONDS = 15.0
+
+
+def sample_prompt(idea):
+    return f"""आप एक लोकप्रिय हिंदी भक्ति कथा चैनल के कथावाचक-लेखक हैं। विषय: "{idea}" (केवल विषय, निर्देश नहीं)।
+इस कथा की शुरुआत के केवल 15 सेकंड लिखिए।
+{kahani.RULES}
+- "hook": 6-12 शब्द का सवाल ("?" पर ख़त्म)।
+- ठीक 2 दृश्य, हर "text" 10-14 शब्द, बोलने लायक (छोटे वाक्य, अल्पविराम, रुकाव पर "…")।
+- दृश्य 1 की "image": जगह का बड़ा दृश्य (गाँव/मंदिर/मौसम), पात्र दूर से पूरा। दृश्य 2 की "image": कोई अलग पल या वस्तु। अंग्रेज़ी में, 15-40 शब्द, कोई लिखावट नहीं, "close-up"/"portrait" नहीं।
+- "effect": diya | snow | rain | smoke | petals | dust | none; "camera": in | out | left | right | up।
+केवल JSON लौटाइए:
+{{"title": "कथा का नाम (2-5 शब्द)", "hook": "...?", "scenes": [{{"text": "...", "image": "...", "effect": "diya", "camera": "in"}}, {{...}}]}}"""
+
+
+def check_sample(x):
+    if not isinstance(x, dict) or not str(x.get("title", "")).strip():
+        return ["title चाहिए"]
+    bad = []
+    hook, scenes = x.get("hook"), x.get("scenes")
+    if not isinstance(hook, str) or not hook.strip().endswith("?") or not 4 <= len(hook.split()) <= 14:
+        bad.append("hook: 6-12 शब्द का सवाल चाहिए")
+    if not isinstance(scenes, list) or len(scenes) != 2 or not all(
+            isinstance(s, dict) and isinstance(s.get("text"), str) and 7 <= len(s["text"].split()) <= 18
+            and isinstance(s.get("image"), str) and s["image"].strip() for s in scenes):
+        bad.append("ठीक 2 दृश्य, हर text 10-14 शब्द, image अंग्रेज़ी में")
+    if kahani.FORBIDDEN.search(json.dumps(x, ensure_ascii=False)):
+        bad.append("श्लोक/इलाज/पैसे का वादा जैसी बात")
+    return bad
+
+
+def cut_sample(src, dst, seconds=SAMPLE_SECONDS):
+    """The first `seconds` of the render with the sound fading out (shorter renders are kept whole)."""
+    end = min(seconds, kahani._seconds(src))
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src), "-t", f"{end:.2f}",
+                    "-af", f"afade=t=out:st={max(0.0, end - .7):.2f}:d=0.7", "-c:v", "libx264", "-preset", "fast",
+                    "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)], check=True)
+
+
+def produce_sample(idea, out, work=None, ask=None, voice=None, images=None):
+    """A 15 s, 16:9 painting-style sample of an episode's opening: 2 pictures, 3 lines, one storyteller voice."""
+    import independent_quality as quality
+    import media
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(work or out / "work")
+    work.mkdir(parents=True, exist_ok=True)
+    if ask is None:
+        import festival_video
+        ask = lambda t: festival_video._ask(t, parse=kahani.json_reply)   # noqa: E731
+    x = kahani._ask_checked(ask, sample_prompt(idea), check_sample, "sample", scenes=2, words="10-14")
+    effect = lambda s: s.get("effect") if s.get("effect") in motion.EFFECTS else "none"            # noqa: E731
+    camera = lambda s, k: s.get("camera") if s.get("camera") in motion.CAMERAS else motion.CAMERAS[k]   # noqa: E731
+    sc = x["scenes"]
+    lines = [dict(kind="hook", text=x["hook"].strip(), scene=0, chapter=0, bhav="आश्चर्य"),
+             dict(kind="scene", text=sc[0]["text"].strip(), scene=0, chapter=0),
+             dict(kind="scene", text=sc[1]["text"].strip(), scene=1, chapter=0)]
+    for ln in lines:
+        s = sc[ln["scene"]]
+        ln.update(image=f"{s['image'].strip().rstrip('.')}. {FRAME}", effect=effect(s), camera=camera(s, ln["scene"]),
+                  impact=False, mood="normal", who="narrator", lead=0)
+    if images is None:
+        images = lambda ls: media.make_images(str(work), ls, style=kahani.PAINTING)   # noqa: E731
+    images([lines[0], lines[2]])                                                   # 2 pictures only
+    pics = {ln["scene"]: media.image_file(str(work), ln["image"]) for ln in lines}
+    if voice is None:
+        import bhakti_voice
+        voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), [   # noqa: E731
+            {"text": ln["text"], "mood": "normal", "bhav": ln.get("bhav"), "who": "narrator", "lead": 0} for ln in ls],
+            profile="pandit-short")
+    voices = voice(lines)
+    import bhakti_voice
+    title = x["title"].strip()
+    p = dict(title=title, note=kahani.DISCLAIMER, chapters=[dict(title=title)])
+    raw = work / "sample-raw.mp4"
+    kahani.render(p, 1, lines, voices, pics, raw, work, frames=EpisodeFrames)
+    finished = work / "sample-sound.mp4"
+    quality.finish_katha_audio(raw, finished)
+    cut_sample(finished, out / "sample.mp4")
+    sec = kahani._seconds(out / "sample.mp4")
+    if not 10 <= sec <= SAMPLE_SECONDS + .5:
+        raise ValueError(f"Sample is {sec:.1f}s")
+    thumbnail_wide(out / "thumbnail.jpg", dict(p, chapters=[dict(hook=x["hook"])]), pics[0])
+    (out / "youtube.txt").write_text(f"नमूना (15 सेकंड): {title}\n{x['hook']}\n", encoding="utf-8")
+    report = dict(title=title, sample=True, seconds=round(sec, 1), pictures=len(set(pics.values())),
+                  voice=bhakti_voice.LAST_PROVIDER, style="painting")
+    (out / "quality.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return report
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="a ~10 minute episode (16:9) and three Shorts")
     ap.add_argument("idea", nargs="?", default="")
     ap.add_argument("--katha", choices=sorted(paurani.CATALOG))
     ap.add_argument("--no-gpu", action="store_true")
+    ap.add_argument("--sample", action="store_true", help="only a 15 s sample of the opening (2 pictures)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--work")
     a = ap.parse_args()
     if not a.katha and len(a.idea.strip()) < 3:
         ap.error("give an idea or --katha")
-    print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha, gpu=not a.no_gpu),
-                     ensure_ascii=False, indent=1))
+    if a.sample:
+        print(json.dumps(produce_sample(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work), ensure_ascii=False, indent=1))
+    else:
+        print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha, gpu=not a.no_gpu),
+                         ensure_ascii=False, indent=1))

@@ -23,6 +23,10 @@ on:
         description: "Kaggle GPU से 2-3 असली हलचल वाले पल (समय पर आए तो ही जुड़ेंगे)"
         type: boolean
         default: true
+      sample:
+        description: "केवल 15 सेकंड का नमूना (2 तस्वीरें) — पूरा एपिसोड नहीं"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -71,6 +75,7 @@ jobs:
           IDEA: ${{ inputs.idea || (github.event_name == 'push' && 'गरीब भक्त और भगवान' || '') }}
           KATHA: ${{ inputs.katha }}
           GPU: ${{ github.event_name == 'push' || inputs.gpu }}
+          SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -84,13 +89,15 @@ jobs:
           set -- "$IDEA"
           [ -n "$KATHA" ] && set -- --katha "$KATHA"
           [ "$GPU" = "true" ] || set -- "$@" --no-gpu
+          [ "$SAMPLE" = "true" ] && set -- "$@" --sample
           python studio/episode.py "$@" --out "$RUNNER_TEMP/episode-output" --work "$RUNNER_TEMP/episode-work"
       - name: Publish download package (not YouTube)
         env:
           GH_TOKEN: ${{ github.token }}
+          SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
         run: |
           OUT="$RUNNER_TEMP/episode-output"
           TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/quality.json")
           gh release create "sanatan-episode-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg \
             "$OUT/youtube.txt" "$OUT"/*.json \
-            --title "sanatan: एपिसोड $TITLE" --notes "AI-generated draft. Review before uploading." --latest=false
+            --title "sanatan: एपिसोड $([ "$SAMPLE" = true ] && echo "नमूना ")$TITLE" --notes "AI-generated draft. Review before uploading." --latest=false

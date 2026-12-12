@@ -94,13 +94,15 @@ def plan(key):
     return p, lines
 
 
-def produce(key, out, work=None, voice=None, images=None):
+def produce(key, out, work=None, voice=None, images=None, sample=False):
     import independent_quality as quality
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     work = Path(work or out / "work")
     work.mkdir(parents=True, exist_ok=True)
     p, lines = plan(key)
+    if sample:          # owner: a sample is only 15 s — the first two lines, two pictures, nothing more
+        lines = lines[:2]
     import media
     if images is None:
         style = SAMVAD[key].get("style", paurani.STYLE)
@@ -118,7 +120,12 @@ def produce(key, out, work=None, voice=None, images=None):
     raw = work / "samvad-raw.mp4"
     fr = kahani.render(p, 1, lines, voices, pics, raw, work)
     quality.verify_narration(raw)
-    quality.finish_katha_audio(raw, out / "samvad.mp4")
+    if sample:
+        import episode
+        quality.finish_katha_audio(raw, work / "samvad-sound.mp4")
+        episode.cut_sample(work / "samvad-sound.mp4", out / "samvad.mp4")
+    else:
+        quality.finish_katha_audio(raw, out / "samvad.mp4")
     kahani.thumbnail(out / "thumbnail.jpg", p, 1, pics[min(2, max(pics))])
     sec = kahani._seconds(out / "samvad.mp4")
     import bhakti_voice
@@ -137,5 +144,6 @@ if __name__ == "__main__":
     ap.add_argument("key", choices=sorted(SAMVAD))
     ap.add_argument("--out", required=True)
     ap.add_argument("--work")
+    ap.add_argument("--sample", action="store_true", help="only a 15 s sample (two pictures)")
     a = ap.parse_args()
-    print(json.dumps(produce(a.key, a.out, a.work), ensure_ascii=False, indent=1))
+    print(json.dumps(produce(a.key, a.out, a.work, sample=a.sample), ensure_ascii=False, indent=1))

@@ -159,6 +159,44 @@ class EpisodeTests(unittest.TestCase):
             self.assertIn("short3.mp4", text)
             self.assertEqual(len(green), 384 * 216 * 3)
 
+    def test_sample_is_only_fifteen_seconds_and_two_pictures(self):
+        reply = {"title": "माटी का दीया", "hook": "क्या एक गरीब का माटी का दीया भगवान तक पहुँचेगा?",
+                 "scenes": [{"text": " ".join(["गाँव"] * 12), "image": "a small village at dusk, an old man far away",
+                             "effect": "diya", "camera": "in"},
+                            {"text": " ".join(["दीया"] * 12), "image": "a clay lamp glowing in rough hands", "effect": "none",
+                             "camera": "out"}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+            drawn, spoken = [], []
+
+            def images(lines):
+                import media
+                drawn.extend(lines)
+                for k, x in enumerate(lines):
+                    f = Path(media.image_file(str(work), x["image"]))
+                    f.parent.mkdir(parents=True, exist_ok=True)
+                    picture(f, k)
+
+            def voice(lines):
+                spoken.extend(lines)
+                out = []
+                for k, x in enumerate(lines):
+                    f = work / f"v{k}.wav"
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=6",
+                                    "-ar", "48000", str(f)], check=True)
+                    out.append((str(f), 6.0))
+                return out
+            frame = lambda self, i: Image.new("RGB", (self.w, self.h), (i % 255, 0, 0))   # noqa: E731
+            with patch.object(motion, "MODEL", "/missing.onnx"), patch.object(episode, "WIDE", (384, 216)), \
+                    patch.object(kahani.Frames, "frame", frame):
+                r = episode.produce_sample("गरीब भक्त", Path(tmp) / "out", work, ask=lambda t: json.loads(json.dumps(reply)),
+                                           voice=voice, images=images)
+            self.assertEqual(len(drawn), 2)
+            self.assertEqual(len(spoken), 3)
+            self.assertEqual(r["pictures"], 2)
+            self.assertTrue(14.5 <= r["seconds"] <= 15.5, r["seconds"])           # 18 s of voice, cut to 15
+            self.assertEqual({x["who"] for x in spoken}, {"narrator"})
+
     def test_no_gpu_clip_leaves_the_episode_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(episode.merge_clips(Path(tmp) / "a.mp4", Path(tmp) / "b.mp4", []))
