@@ -68,7 +68,11 @@ def run(jobs, out, deadline, width=832, height=480):
             call = make.spawn(program(jobs, width, height))
             files = call.get(timeout=max(60, deadline - time.monotonic()))
     except Exception as exc:  # noqa: BLE001 — the token is never in the message we keep
-        return dict(report, ok=False, state="failed", error=type(exc).__name__)
+        msg = str(exc)
+        for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):          # never echo a token back
+            if os.environ.get(k):
+                msg = msg.replace(os.environ[k], "<token>")
+        return dict(report, ok=False, state="failed", error=f"{type(exc).__name__}: {msg[:300]}")
     for fname, data in (files or {}).items():
         (out / fname).write_bytes(data)
     for name, _, _ in jobs:
@@ -77,3 +81,18 @@ def run(jobs, out, deadline, width=832, height=480):
     report["ok"] = any(c["ok"] for c in report["clips"].values())
     report["state"] = "done"
     return report
+
+
+def main(image, prompt, out):
+    """One test clip on Modal (GitHub Actions: kahani-gpu-clip.yml with provider=modal)."""
+    import json
+    rep = run([("clip", Path(image).read_bytes(), prompt)], out, time.monotonic() + TIMEOUT, width=832, height=480)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "modal-report.json").write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+    if not (Path(out) / "clip.mp4").exists():
+        raise SystemExit(f"No clip ({rep.get('state')}: {rep.get('error', '')})")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], sys.argv[3])
