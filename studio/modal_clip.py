@@ -19,7 +19,21 @@ TIMEOUT = 30 * 60      # the Modal function itself never runs longer than this
 
 
 def available():
+    # a token copied on a phone often carries a space or a new line: Modal then calls it "malformed"
+    for k in ("MODAL_TOKEN_ID", "MODAL_TOKEN_SECRET"):
+        if os.environ.get(k):
+            os.environ[k] = os.environ[k].strip()
     return bool(os.environ.get("MODAL_TOKEN_ID") and os.environ.get("MODAL_TOKEN_SECRET"))
+
+
+def token_shape():
+    """What is wrong with the saved token, without ever showing it: prefix, length, spaces inside."""
+    out = {}
+    for k, want in (("MODAL_TOKEN_ID", "ak-"), ("MODAL_TOKEN_SECRET", "as-")):
+        v = os.environ.get(k, "").strip()
+        out[k] = {"starts_ok": v.startswith(want), "length": len(v), "space_inside": any(c.isspace() for c in v),
+                  "looks_like_command": "modal" in v or "--" in v}
+    return out
 
 
 def program(jobs, width, height):
@@ -86,6 +100,8 @@ def run(jobs, out, deadline, width=832, height=480):
 def main(image, prompt, out):
     """One test clip on Modal (GitHub Actions: kahani-gpu-clip.yml with provider=modal)."""
     import json
+    available()
+    print("token check (no values):", json.dumps(token_shape()))
     rep = run([("clip", Path(image).read_bytes(), prompt)], out, time.monotonic() + TIMEOUT, width=832, height=480)
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "modal-report.json").write_text(json.dumps(rep, indent=1))
