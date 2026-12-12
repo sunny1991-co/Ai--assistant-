@@ -49,6 +49,8 @@ jobs:
           python-version: '3.12'
       - name: Dependencies
         run: |
+          # a broken third-party apt source on some runner images must not stop the build
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
           pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy \
@@ -70,8 +72,8 @@ jobs:
       - name: Make the three Shorts
         env:
           IDEA: ${{ inputs.idea }}
-          KATHA: ${{ github.event_name == 'push' && 'narasimha' || inputs.katha }}
-          SAMVAD: ${{ inputs.samvad }}
+          KATHA: ${{ inputs.katha }}
+          SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati' || inputs.samvad }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
