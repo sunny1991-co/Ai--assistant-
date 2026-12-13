@@ -46,6 +46,24 @@ try{
   console.log("Matching review:",await page.locator("#status").textContent());
   assert.equal(await page.locator("#make").isEnabled(),true);
   assert.equal(await page.locator("#pairs .pair").count(),4);
+  // Hold the engine module request so cancellation during startup is deterministic.
+  let releaseEngine,engineRequested;
+  const engineGate=new Promise(resolve=>{releaseEngine=resolve;});
+  const requested=new Promise(resolve=>{engineRequested=resolve;});
+  const enginePattern="**/vendor/ffmpeg/esm/index.js";
+  await page.route(enginePattern,async route=>{engineRequested();await engineGate;await route.continue();});
+  try{
+    await page.locator("#make").click();
+    await Promise.race([requested,new Promise((_,reject)=>setTimeout(()=>reject(Error("Engine request not observed")),15000))]);
+    await page.locator("#cancel").click();
+    assert.match(await page.locator("#status").textContent(),/निर्माण रोका गया/);
+  }finally{releaseEngine();}
+  await page.waitForFunction(()=>!document.querySelector("#make").disabled,{},{timeout:30000});
+  assert.equal(await page.locator("#download").isHidden(),true);
+  assert.equal(await page.locator("#preview").isHidden(),true);
+  assert.equal(await page.locator("#download").getAttribute("href"),null);
+  await page.unroute(enginePattern);
+  console.log("Cancelled engine startup leaves no download; retry enabled");
   await page.locator("#music").setInputFiles(dir+"music.m4a");
   await page.locator("#make").click();
   await page.waitForFunction(()=>!document.querySelector("#download").hidden||document.querySelector("#status").textContent.startsWith("वीडियो नहीं बनी"),{},{timeout:12*60*1000});

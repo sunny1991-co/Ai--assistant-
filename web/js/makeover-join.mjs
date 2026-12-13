@@ -1,13 +1,13 @@
 import {compareFrames,normalizationArgs,concatArgs,validOutputDuration,makeoverTopics,makeoverPrompts} from "./makeover-join-core.mjs";
 const $=id=>document.getElementById(id), MAX_BYTES=100*1024*1024, SAMPLE_W=96,SAMPLE_H=96;
-let expectedDuration=0;
+let expectedDuration=0,exporting=false,exportCancelled=false;
 let clips=[],checked=false,warnings=false,busy=false,engine=null,outputUrl=null;
 const pairs=$("pairs"),status=$("status");
 function clearOutput(){if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$("preview").pause();$("preview").removeAttribute("src");$("preview").load();$("preview").hidden=true;$("download").hidden=true;$("download").removeAttribute("href");$("progress").value=0;}
 function invalidate(){expectedDuration=0;checked=false;warnings=false;$("override").checked=false;$("overrideLabel").hidden=true;pairs.replaceChildren();clearOutput();}
 function controls(){
   $("files").disabled=busy;$("ratio").disabled=busy;$("music").disabled=busy;$("override").disabled=busy;
-  $("check").disabled=busy||clips.length!==5;$("make").disabled=busy||!checked||(warnings&&!$("override").checked);$("cancel").hidden=!engine||!busy;
+  $("check").disabled=busy||clips.length!==5;$("make").disabled=busy||!checked||(warnings&&!$("override").checked);$("cancel").hidden=!exporting||exportCancelled;
   for(const b of $("list").querySelectorAll("button"))b.disabled=busy;
 }
 function render(){
@@ -130,16 +130,17 @@ $("check").onclick=async()=>{
     status.textContent=info.reduce((s,x)=>s+x.d,0).toFixed(2)+" सेकंड • "+(warnings?"कट स्वयं जाँचें।":"चारों कट का प्रारंभिक परीक्षण पूरा।");
   }catch(e){status.textContent=e.message;}finally{busy=false;controls();}
 };
-$("cancel").onclick=()=>{if(engine){engine.terminate();engine=null;}status.textContent="निर्माण रोका गया।";};
+$("cancel").onclick=()=>{if(!exporting||exportCancelled)return;exportCancelled=true;if(engine){engine.terminate();engine=null;}status.textContent="निर्माण रोका गया।";controls();};
 $("make").onclick=async()=>{
   if(busy||!checked||(warnings&&!$("override").checked)||clips.length!==5)return;
-  clearOutput();busy=true;controls();$("progress").value=0;
+  clearOutput();busy=true;exporting=true;exportCancelled=false;controls();$("progress").value=0;
   let ff;
+  const ensureActive=()=>{if(exportCancelled)throw Error("निर्माण रोका गया।");};
   try{
     const music=$("music").files[0];
     if(music&&music.size>20*1024*1024)throw Error("संगीत फ़ाइल 20 MB से छोटी रखें।");
     status.textContent="मुफ्त MP4 इंजन लोड हो रहा है…";
-    const {FFmpeg}=await import("../vendor/ffmpeg/esm/index.js");
+    const {FFmpeg}=await import("../vendor/ffmpeg/esm/index.js");ensureActive();
     ff=new FFmpeg();engine=ff;controls();
     await ff.load({coreURL:new URL("../vendor/ffmpeg/core/ffmpeg-core.js",import.meta.url).href,wasmURL:new URL("../vendor/ffmpeg/core/ffmpeg-core.wasm",import.meta.url).href});
     const run=async(args)=>{if(engine!==ff)throw Error("निर्माण रोका गया।");if(await ff.exec(args)!==0)throw Error("MP4 conversion विफल; क्लिप या फोन की मेमोरी जाँचें।");};
@@ -152,16 +153,16 @@ $("make").onclick=async()=>{
     await ff.writeFile("parts.txt",new TextEncoder().encode(names.map(n=>"file '"+n+"'").join("\n")+"\n"));
     if(music)await ff.writeFile("music",new Uint8Array(await music.arrayBuffer()));
     status.textContent="सभी क्लिप जोड़ रहे हैं…";await run(concatArgs(!!music));
-    const result=await ff.readFile("final.mp4");
+    const result=await ff.readFile("final.mp4");ensureActive();
     if(typeof result==="string"||result.length<1000)throw Error("खाली या अमान्य MP4");
     outputUrl=URL.createObjectURL(new Blob([result],{type:"video/mp4"}));
-    const v=$("preview");await event(v,"loadedmetadata",()=>{v.src=outputUrl;v.load();});
+    const v=$("preview");await event(v,"loadedmetadata",()=>{v.src=outputUrl;v.load();});ensureActive();
     if(v.videoWidth!==w||v.videoHeight!==h)throw Error("आउटपुट की तकनीकी जाँच विफल");
     if(!validOutputDuration(v.duration,expectedDuration))throw Error("MP4 की अवधि गलत है: अपेक्षित "+expectedDuration.toFixed(2)+" सेकंड, मिली "+v.duration.toFixed(2)+" सेकंड। अधूरी वीडियो डाउनलोड नहीं होगी।");
     v.hidden=false;$("download").href=outputUrl;$("download").hidden=false;$("progress").value=1;
     status.textContent="MP4 तैयार • "+v.duration.toFixed(2)+" सेकंड • "+w+"×"+h+"। पहले पूरी वीडियो देखें, फिर डाउनलोड करें।";
-  }catch(e){clearOutput();status.textContent=engine===null&&ff?"निर्माण रोका गया।":("वीडियो नहीं बनी: "+(e.message||String(e)));}
-  finally{if(ff&&engine===ff)ff.terminate();engine=null;busy=false;controls();}
+  }catch(e){clearOutput();status.textContent=exportCancelled?"निर्माण रोका गया।":("वीडियो नहीं बनी: "+(e.message||String(e)));}
+  finally{if(ff&&engine===ff)ff.terminate();engine=null;busy=false;exporting=false;controls();}
 };
 render();
 
