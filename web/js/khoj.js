@@ -109,6 +109,7 @@ const Khoj = (() => {
   async function body() {
     const box = $("#kbody"); if (!box) return;
     box.innerHTML = `
+      <div class="card"><h3>🗓️ आज की Khoji Short</h3><p class="muted small">हर शाम 7 बजे तक नया विषय और स्क्रिप्ट यहाँ आती है। पढ़ें, चाहें तो बदलें, फिर ✅ मंज़ूर दबाएँ — Short लगभग 20–30 मिनट में बनेगी।</p><div id="kdaily" class="small">⏳…</div></div>
       <div class="card"><h3>🔎 खोजी — आज का विषय खोजें</h3>
         <label class="field">कैटेगरी<select id="kcategory"><option value="all">सभी खोज / नई तकनीक</option><option value="gold">सोना, खनिज और भूविज्ञान</option><option value="science">विज्ञान</option><option value="farming">खेती</option><option value="business">बिजनेस और उत्पादन</option><option value="transport">परिवहन</option><option value="nature">प्रकृति और रहस्य</option><option value="cyber">साइबर जागरूकता</option><option value="history">इतिहास</option></select></label>
         <label class="field">अपना विषय खोजें<input id="ksearch" maxlength="160" placeholder="जैसे भारत में सोने के भंडार"></label>
@@ -146,7 +147,7 @@ const Khoj = (() => {
       } catch (e) { toast("❌ " + e.message, 5000); }
       finally{b.disabled=false;}
     };
-    runs(); topics();
+    runs(); topics(); daily();
     $("#kkeys").replaceWith(ChannelKeys.card("_KHOJ", "🔍 खोज की दुनिया"));
   }
 
@@ -217,6 +218,51 @@ const Khoj = (() => {
         <div class="kout row" style="margin-top:6px" data-o="${esc(d)}"></div></div>`).join("");
       $$("[data-a]", el).forEach(b => b.onclick = () => act(b.dataset.a, b.dataset.s));
     } catch (e) { el.textContent = e.status === 404 ? "Abhi koi vishay nahi." : "❌ " + e.message; }
+  }
+
+  // Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad". khoj-daily.yml writes the evening's topic
+  // into studio/topics/daily.json (state "waiting"); ✅ makes only the Short, ✖ drops it.
+  async function daily() {
+    const el = $("#kdaily"); if (!el) return;
+    let f;
+    try { f = await gh("GET", "/contents/studio/topics/daily.json?ref=main"); }
+    catch (e) { el.innerHTML = e.status === 404 ? '<span class="muted">पहला विषय आज शाम आएगा।</span>' : "❌ " + esc(e.message); return; }
+    let items = []; try { items = JSON.parse(b64dec(f.content)); } catch (e) { /* broken file: show nothing */ }
+    const NAME = { waiting: "⏳ मंज़ूरी बाकी", approved: "🎬 बन रही है", made: "✅ बन गई", rejected: "✖ छोड़ा" };
+    const recent = items.slice(-5).reverse();
+    if (!recent.length) { el.innerHTML = '<span class="muted">पहला विषय आज शाम आएगा।</span>'; return; }
+    el.innerHTML = recent.map(x => `<div class="list-item" style="display:block"><b>${esc(x.topic || x.slug)}</b>
+      <p class="muted small">${esc(x.date || "")} · ${esc(x.category || "")} · ${NAME[x.state] || esc(x.state || "")}</p>
+      <div class="row"><button class="btn" data-d="read" data-s="${esc(x.slug)}">📖 Script</button>
+      ${x.state === "waiting" ? `<button class="btn" data-d="edit" data-s="${esc(x.slug)}">✏️ बदलो</button>
+        <button class="btn primary" data-d="ok" data-s="${esc(x.slug)}">✅ मंज़ूर — Short बनाओ</button>
+        <button class="btn" data-d="no" data-s="${esc(x.slug)}">✖ नामंज़ूर</button>` : ""}
+      ${x.state === "made" ? `<button class="btn" data-d="get" data-s="${esc(x.slug)}">⬇️ Download</button>` : ""}</div>
+      <div class="kout row" style="margin-top:6px" data-o="${esc(x.slug)}"></div></div>`).join("");
+    $$("[data-d]", el).forEach(b => b.onclick = async () => {
+      const slug = b.dataset.s, a = b.dataset.d;
+      if (a === "read" || a === "edit" || a === "get") { act(a, slug); return; }
+      b.disabled = true;
+      try {
+        if (a === "ok") await gh("POST", "/actions/workflows/khoj-video.yml/dispatches", { ref: "main", inputs: { slug, which: "short" } });
+        await setDaily(slug, a === "ok" ? "approved" : "rejected");
+        toast(a === "ok" ? "🎬 Short बन रही है…" : "✖ यह विषय छोड़ दिया"); daily(); setTimeout(runs, 4000);
+      } catch (e) { b.disabled = false; toast("❌ " + e.message, 5000); }
+    });
+  }
+
+  async function setDaily(slug, state) {
+    for (let i = 0; i < 3; i++) {
+      const f = await gh("GET", "/contents/studio/topics/daily.json?ref=main");
+      const items = JSON.parse(b64dec(f.content));
+      items.forEach(x => { if (x.slug === slug) x.state = state; });
+      try {
+        await gh("PUT", "/contents/studio/topics/daily.json", { message: "Khoj daily: " + slug + " " + state + " (Sahayak)",
+          content: b64enc(JSON.stringify(items, null, 1) + "\n"), sha: f.sha, branch: "main" });
+        return;
+      } catch (e) { if (e.status !== 409) throw e; }      // changed meanwhile: read again
+    }
+    throw new Error("सूची अभी बदल रही है, थोड़ी देर बाद फिर दबाएँ");
   }
 
   async function getScript(slug) {

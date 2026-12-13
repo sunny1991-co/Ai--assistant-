@@ -2,6 +2,8 @@
 
   python studio/khoj.py script "पुराने फोन से सोना कैसे निकलता है"   → studio/topics/<slug>/script.md (for review)
   python studio/khoj.py make <slug> [short|long|both]                → studio/topics/<slug>/out/: short.mp4, long.mp4, thumbnail.jpg, youtube.txt
+  python studio/khoj.py daily [YYYY-MM-DD]                            → tonight's topic + script, waiting for approval
+  python studio/khoj.py mark <slug> made|rejected                      → studio/topics/daily.json
 """
 import os, sys, time
 
@@ -47,6 +49,29 @@ def cmd_script(topic):
     return slug
 
 
+VOICE = {"provider": None}      # "sarvam" or "madhur": one voice for every video of this run
+
+
+def voices(lines, language, sarvam=None, madhur=None):
+    """Khoji's own Sarvam voice; when Sarvam has no credit (owner, 13 Dec), the free Microsoft Madhur voice for
+    the Hindi video and no English video. Never two voices in one video."""
+    sarvam = sarvam or media.make_voices
+    madhur = madhur or media.madhur_voices
+    if VOICE["provider"] != "madhur":
+        try:
+            vf = sarvam(os.path.join(CACHE, "voice"), lines, log=log, language=language)
+            VOICE["provider"] = "sarvam"
+            return vf
+        except RuntimeError as e:
+            if language != "hi-IN" or VOICE["provider"] == "sarvam":
+                raise
+            log(f"Sarvam voice not available ({e}); Microsoft Madhur voice for the whole video")
+    VOICE["provider"] = "madhur"
+    if language != "hi-IN":
+        raise RuntimeError("English needs Sarvam")
+    return madhur(os.path.join(CACHE, "voice"), lines, log=log)
+
+
 def cmd_make(slug, which="both"):
     import render  # needs numpy + pillow; only loaded for videos
     d = os.path.join(TOPICS, slug)
@@ -65,6 +90,9 @@ def cmd_make(slug, which="both"):
         media.make_images(d, lines, log)
         imgs = [media.image_file(d, line["image"]) for line in lines]
         for language in ("hi-IN", "en-IN"):
+            if language == "en-IN" and VOICE["provider"] == "madhur":
+                log(f"{fmt} en-IN: skipped (English needs Sarvam, which has no credit now)")
+                continue
             narration = lines
             sources = s["sources"] if fmt == "long" else []
             title = s["title"]
@@ -76,7 +104,13 @@ def cmd_make(slug, which="both"):
                 title = media.english(title)
                 filename = f"{fmt}-en.mp4"
             log(f"{fmt} {language}: voice")
-            vf = media.make_voices(os.path.join(CACHE, "voice"), narration, log=log, language=language)
+            try:
+                vf = voices(narration, language)
+            except RuntimeError as e:
+                if language == "en-IN":
+                    log(f"{fmt} en-IN: skipped ({e})")
+                    continue
+                raise
             dst = os.path.join(out, filename)
             total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language)
             log(f"{fmt} {language}: done {total:.0f} s → {dst}")
@@ -97,7 +131,109 @@ def cmd_make(slug, which="both"):
     return out
 
 
+# ---- Owner (13 Dec): "Roz ka Khoji Short banao, script meri manzoori ke baad" -------------------------------
+# Every evening (19:00 IST) a fresh topic is chosen and its script written; it waits in the app until the owner
+# approves it (then only the Short is made) or rejects it. studio/topics/daily.json is the list the app reads.
+DAILY = os.path.join(TOPICS, "daily.json")
+CATEGORIES = (   # one a day, in turn (the same fields as the app's 🔎 Khoji search)
+    ("रोज़मर्रा के रहस्य", "an everyday thing in India people see daily but never knew why it is so"),
+    ("विज्ञान", "surprising everyday science"),
+    ("खेती", "farming in India: how something reaches our plate"),
+    ("चीज़ें कैसे बनती हैं", "how a common product is made in India"),
+    ("परिवहन", "trains, roads, ships or planes: a clever thing behind them"),
+    ("प्रकृति", "nature and geography of India: a real natural wonder"),
+    ("इतिहास", "a true, well documented fact from Indian history"),
+    ("साइबर जागरूकता", "a common online fraud in India and the simple way to stay safe"),
+)
+TOPIC_RULES = """Pick ONE topic for a 45-second Hindi YouTube Short of the curiosity channel "खोज की दुनिया".
+Category: {category}.
+Rules: a real, checkable fact with reliable public sources (no rumours, no health or money advice, no religion
+or politics, nothing about a living private person); a "क्यों" or "कैसे" question a common Indian family is
+curious about; simple Hindi; at most 80 characters; ends with "?".
+Not one of these (already made): {used}.
+Answer only JSON: {{"topic": "..."}}"""
+
+
+def ist_today():
+    from datetime import datetime, timedelta, timezone
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()
+
+
+def daily_list():
+    import json
+    return json.load(open(DAILY, encoding="utf-8")) if os.path.exists(DAILY) else []
+
+
+def save_daily(items):
+    import json
+    os.makedirs(TOPICS, exist_ok=True)
+    open(DAILY, "w", encoding="utf-8").write(json.dumps(items, ensure_ascii=False, indent=1) + "\n")
+
+
+def used_topics():
+    """The question of every topic already made (first line of its script.md)."""
+    out = []
+    for d in sorted(os.listdir(TOPICS)) if os.path.isdir(TOPICS) else []:
+        f = os.path.join(TOPICS, d, "script.md")
+        if os.path.exists(f):
+            first = open(f, encoding="utf-8").readline().lstrip("# ").strip()
+            out.append(first or d)
+    return out + [x.get("topic", "") for x in daily_list()]
+
+
+def pick_topic(day, ask=None):
+    """A fresh curiosity question for this day's category (Gemini, no web search: one small request)."""
+    import json, re
+    from datetime import date
+    category = CATEGORIES[date.fromisoformat(day).toordinal() % len(CATEGORIES)]
+    used = used_topics()
+    norm = lambda t: re.sub(r"[\s?？।!,.]+", "", t)
+    ask = ask or (lambda prompt: writer.gemini_plain(prompt, os.environ["GEMINI_API_KEY"])[0])
+    for _ in range(3):
+        text = ask(TOPIC_RULES.format(category=f"{category[0]} ({category[1]})", used="; ".join(used[-60:]) or "none"))
+        try:
+            topic = str(json.loads(re.sub(r"```(?:json)?", "", text).strip()).get("topic", "")).strip()
+        except (ValueError, AttributeError):
+            continue
+        ok = (topic.endswith("?") and len(topic) <= 100 and any("\u0900" <= c <= "\u097f" for c in topic)
+              and norm(topic) not in {norm(u) for u in used})
+        if ok:
+            return topic, category[0]
+        used.append(topic)
+    raise RuntimeError("No fresh daily topic from the writer; tomorrow's run tries again")
+
+
+def cmd_daily(day=None, ask=None, script=None):
+    """Tonight's topic and script, waiting for the owner's approval. Skips a day that already has one."""
+    day = day or ist_today()
+    items = daily_list()
+    if any(x.get("date") == day for x in items):
+        log(f"daily {day}: already written")
+        return None
+    topic, category = pick_topic(day, ask)
+    log(f"daily {day}: {category} — {topic}")
+    slug = (script or cmd_script)(topic)
+    items.append({"date": day, "slug": slug, "topic": topic, "category": category, "state": "waiting"})
+    save_daily(items[-60:])
+    summary(f"## 🗓️ आज की Khoji Short ({day})\n\n**{topic}**\n\nऐप → 🎬 Khoj Studio में स्क्रिप्ट पढ़ें और ✅ मंज़ूर दबाएँ।")
+    return slug
+
+
+def cmd_mark(slug, state):
+    items = daily_list()
+    for x in items:
+        if x.get("slug") == slug:
+            x["state"] = state
+    save_daily(items)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["daily"]:
+        cmd_daily(sys.argv[2] if len(sys.argv) > 2 else None)
+        sys.exit(0)
+    if sys.argv[1:2] == ["mark"]:
+        cmd_mark(sys.argv[2], sys.argv[3])
+        sys.exit(0)
     if len(sys.argv) < 3 or sys.argv[1] not in ("script", "make"):
         print(__doc__); sys.exit(1)
     try:

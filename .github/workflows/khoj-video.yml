@@ -31,7 +31,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
-          pip install -q numpy pillow
+          pip install -q numpy pillow "edge-tts>=7.2,<8"    # Microsoft Madhur: Khoji's voice while Sarvam has no credit
           python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
       - name: Voice cache
         uses: actions/cache@v4
@@ -81,3 +81,16 @@ jobs:
             cat "$OUT/youtube.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Mark the daily Short as made
+        env:
+          SLUG: ${{ inputs.slug }}
+        run: |
+          grep -q "\"slug\": \"$SLUG\"" studio/topics/daily.json 2>/dev/null || exit 0
+          git config user.name "khoj-studio"
+          git config user.email "khoj-studio@users.noreply.github.com"
+          git pull --rebase --autostash -q || true
+          python studio/khoj.py mark "$SLUG" made
+          git add studio/topics/daily.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Khoj daily: $SLUG made"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done

@@ -110,6 +110,11 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
                                "pace": {"filmy": 0.97, "shayari": 0.91}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
                     open(f, "wb").write(base64.b64decode(d["audios"][0]))
                     break
+                except urllib.error.HTTPError as e:
+                    if e.code in (400, 401, 402, 403):     # credit / limit / key: asking again does not help
+                        raise RuntimeError(f"SARVAM_UNAVAILABLE: HTTP {e.code}") from e
+                    log(f"voice {n} error: {e}")
+                    time.sleep(3 * (tr + 1))
                 except Exception as e:
                     log(f"voice {n} error: {e}")
                     time.sleep(3 * (tr + 1))
@@ -119,4 +124,46 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
         out.append((f, w.getnframes() / w.getframerate()))
         w.close()
     log(f"voice: {len(lines)} lines ready")
+    return out
+
+
+# Owner (13 Dec): Sarvam's credit is used up, so Khoji's voice falls back to the free Microsoft Madhur voice
+# (Hindi only); Sarvam comes back by itself once it has credit again. One voice for the whole video.
+MADHUR = "hi-IN-MadhurNeural"
+MADHUR_RATE = {"sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
+
+
+def madhur_voices(cache_dir, lines, log=print, synth=None):
+    """[(wav path, seconds)] with the free Microsoft Madhur voice (edge-tts), pace from each line's mood."""
+    import asyncio, subprocess
+
+    async def edge(text, rate, path):
+        import edge_tts
+        await asyncio.wait_for(edge_tts.Communicate(text, MADHUR, rate=rate).save(str(path)), timeout=90)
+    synth = synth or (lambda text, rate, path: asyncio.run(edge(text, rate, path)))
+    cache_dir = os.path.join(cache_dir, "madhur")
+    os.makedirs(cache_dir, exist_ok=True)
+    out = []
+    for n, l in enumerate(lines, 1):
+        rate = MADHUR_RATE.get(l.get("mood"), "+2%")
+        f = voice_file(cache_dir, l, MADHUR + rate)
+        if not os.path.exists(f):
+            mp3 = f + ".mp3"
+            for tr in range(4):
+                try:
+                    synth(spoken(l), rate, mp3)
+                    break
+                except Exception as e:  # noqa: BLE001 — a dropped connection: try again
+                    log(f"Madhur voice {n} error: {type(e).__name__}")
+                    if tr == 3:
+                        raise RuntimeError(f"Madhur voice failed 4 times for line {n}") from e
+                    time.sleep(5 * (tr + 1))
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-af", "apad=pad_dur=0.3",
+                            "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", f + ".tmp.wav"], check=True)
+            os.replace(f + ".tmp.wav", f)
+            os.remove(mp3)
+        w = wave.open(f)
+        out.append((f, w.getnframes() / w.getframerate()))
+        w.close()
+    log(f"voice (Microsoft Madhur): {len(lines)} lines ready")
     return out
