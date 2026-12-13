@@ -508,19 +508,29 @@ def rashifal_voices(work, p, keys, every):
     Returns (voices, profile used)."""
     common = dict(budget=sum(part_max(p, k) for k in keys) * 1.05 - rashifal.BREATH * len(every),   # Microsoft rests shrink to fit
                   slots=[rashifal.VOICE_MAX[l["kind"]] - 0.4 for l in every])
-    voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
-    if not bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
-        # The backup voice is already squeezed to fit 179 s: the two bridges (only for the Pandit delivery) go.
-        if rashifal.drop_bridges(every):
-            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common)
-        return voices, "rashifal"
-
     def fits():
         k = 0
         for key in keys:
             n = len(p[key])
             rashifal.fit_slots([dict(l) for l in p[key]], [sec for _, sec in voices[k:k + n]], max_seconds=part_max(p, key))
             k += n
+
+    def madhur(made=None):
+        """The backup voice: rests already squeezed for 179 s. On a long day the same Madhur voice goes a little
+        quicker; a reading is never cut."""
+        nonlocal voices
+        voices = made or bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common)
+        try:
+            fits()
+        except ValueError as exc:
+            print(f"Madhur voice too long at the usual pace ({exc}); made again a little faster", flush=True)
+            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal-fast", **common)
+        return voices, "rashifal"
+
+    voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
+    if not bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
+        # The two bridges are only for the Pandit delivery.
+        return madhur(None if rashifal.drop_bridges(every) else voices)
     try:
         fits()
         return voices, "pandit-rashifal"
@@ -535,7 +545,7 @@ def rashifal_voices(work, p, keys, every):
             except ValueError as again:
                 exc = again
         print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
-        return bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common), "rashifal"
+        return madhur()
 
 GPU_MINUTES = 18      # the free GPU clips have this long (they run while the voice is made); later ones are skipped
 

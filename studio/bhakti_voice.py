@@ -76,8 +76,10 @@ TAIL = 0.5                      # seconds of silence after each scene (Gemini ba
 PAUSE = {"katha": dict(sentence=1.0, comma=0.3, tail=1.0),
          "pravachan": dict(sentence=1.0, comma=0.3, tail=1.0),
          # owner: all twelve signs in one 2.5 min Short — short rests and a slightly quicker Madhur
-         "rashifal": dict(sentence=0.45, comma=0.2, tail=1.0)}
-PACE_RATE = {"rashifal": 17}     # percent faster than RATE for this profile (every tone moves with it)
+         "rashifal": dict(sentence=0.45, comma=0.2, tail=1.0),
+         # only when the day's twelve readings are too long for 179 s at the usual Rashifal pace
+         "rashifal-fast": dict(sentence=0.45, comma=0.2, tail=1.0)}
+PACE_RATE = {"rashifal": 17, "rashifal-fast": 25}     # percent faster than RATE for this profile (every tone moves with it)
 
 def speakers(lines, profile):
     """Katha: man and woman take turns scene by scene. Everything else: the man's voice."""
