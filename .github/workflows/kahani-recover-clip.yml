@@ -1,0 +1,55 @@
+name: Recover existing Kahani GPU clip
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/kahani-series]
+    paths: ['.github/workflows/kahani-recover-clip.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kahani-recover-existing-clip
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install read-only retrieval tools
+        run: |
+          python -m pip install -q 'kaggle>=1.8.0' six
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Retrieve the previously submitted public sample only
+        env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$KAGGLE_USERNAME" =~ ^[A-Za-z0-9_-]+$ || -z "$KAGGLE_API_TOKEN" ]]; then
+            echo 'Missing existing Kaggle username secret or token; no GPU job started.'
+            exit 1
+          fi
+          echo "::add-mask::$KAGGLE_USERNAME"
+          handle="$KAGGLE_USERNAME/sanatan-clip-48614165110"
+          raw="$(kaggle kernels status "$handle" 2>/dev/null)" || { echo 'Status query failed; no GPU job started.'; exit 1; }
+          if [[ "${raw,,}" != *'kernelworkerstatus.complete'* ]]; then
+            echo 'Existing notebook is not confirmed complete; no GPU job started.'
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/recovered"
+          kaggle kernels output "$handle/1" -p "$RUNNER_TEMP/recovered" --file-pattern '^clip[.]mp4$' -q >/dev/null 2>&1 || { echo 'Exact version retrieval failed.'; exit 1; }
+          video="$RUNNER_TEMP/recovered/clip.mp4"
+          test -f "$video" && test ! -L "$video" || { echo 'No clip MP4 returned.'; exit 1; }
+          ffmpeg -v error -xerror -i "$video" -map 0:v:0 -f null -
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,codec_name,nb_frames:format=duration -of json "$video"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: recovered-kahani-public-sample-48614165110
+          path: ${{ runner.temp }}/recovered/clip.mp4
+          if-no-files-found: error
+          retention-days: 3

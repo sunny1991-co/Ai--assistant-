@@ -229,8 +229,9 @@ def _gemini(text, key, sleep):
     return None
 
 
-def _ask(text, sleep=None):
-    """Gemini first (waiting out a short overload), then Cloudflare, then Sarvam (the channel's existing writers)."""
+def _ask(text, sleep=None, parse=None):
+    """Gemini first (waiting out a short overload), then Cloudflare, then Sarvam (the channel's existing writers).
+    parse: turns the raw answer into a dict (default: the festival script, which has "short"/"long")."""
     import time
     import writer
     key = os.environ.get("GEMINI_API_KEY")
@@ -242,7 +243,7 @@ def _ask(text, sleep=None):
             print(f"Cloudflare unavailable ({str(exc)[:80]})", flush=True)
     if raw is None:
         raw, _ = writer.sarvam(text, os.environ["SARVAM_API_KEY"])
-    p = writer._json_from(raw)
+    p = (parse or writer._json_from)(raw)
     if not isinstance(p, dict):
         raise ValueError("AI reply had no JSON")
     return p

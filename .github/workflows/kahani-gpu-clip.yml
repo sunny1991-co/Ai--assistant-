@@ -1,0 +1,52 @@
+name: Kahani GPU clip test
+# Owner: "pahle chhoti clip banakar dikhana" — one story picture becomes a few seconds of real motion on Kaggle's
+# free GPU (Wan2.2 TI2V-5B, Apache-2.0). Measures the time per clip. Output: an Actions artifact, never YouTube.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kahani-gpu-clip
+  cancel-in-progress: false
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret only: a Variable shows in the log
+      KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}                # older Kaggle key, if that is the one saved
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Which Kaggle secrets are saved (names only, never values)
+        env:
+          A: ${{ secrets.MUSIC_KAGGLE_USERNAME }}
+          B: ${{ secrets.KAGGLE_USERNAME }}
+          C: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+          D: ${{ secrets.KAGGLE_API_TOKEN }}
+          E: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          for n in A:MUSIC_KAGGLE_USERNAME B:KAGGLE_USERNAME C:MUSIC_KAGGLE_TOKEN D:KAGGLE_API_TOKEN E:KAGGLE_KEY; do
+            v="${n%%:*}"; [[ -n "${!v}" ]] && echo "${n#*:}: saved" || echo "${n#*:}: missing"
+          done
+      - name: Kaggle CLI
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          python -m pip install -q 'kaggle>=1.8.0' six
+      - name: Make the clip on Kaggle's free GPU
+        run: |
+          python studio/gpu_clip.py studio/samples/rohan-prayer.jpg \
+            "A young Indian devotee in a white dhoti stands in a glowing temple, praying with folded hands. He slowly lifts his face with hopeful, tearful eyes, breathes deeply, then gently bows his head. Warm lamp light flickers, golden embers drift in the air, the camera slowly pulls back. Realistic cinematic film, natural human motion." \
+            gpu-clip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpu-clip-${{ github.run_id }}
+          path: gpu-clip/
+          retention-days: 5
+          if-no-files-found: warn
