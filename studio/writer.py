@@ -306,7 +306,8 @@ def review(s, gk, sk):
             r = _json_from(text)
             if not _ok_script(r):
                 raise RuntimeError("जाँच का जवाब अधूरा था")
-            remaining = opening_issues(r)
+            # the checked lines as the video reads them (a line without words is dropped, not a crash)
+            remaining = opening_issues({"short": _norm_lines(r.get("short")), "long": _norm_lines(r.get("long"))})
             if remaining:
                 prompt += "\nRewrite these opening lines before returning the full script: " + ", ".join(remaining)
                 if name == providers[-1] and not repair_attempted:

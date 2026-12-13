@@ -1378,6 +1378,15 @@ class KhojiDailyTest(unittest.TestCase):
         self.assertEqual(khoj.voices([{"text": "x"}], "en-IN", ok, madhur), [("s.wav", 1.0)])   # with credit: Sarvam
         khoj.VOICE["provider"] = None
 
+    def test_review_reply_with_a_line_without_words(self):
+        import writer
+        line = lambda t: {"text": t, "image": "x", "mood": "normal"}
+        draft = {"slug": "a", "topic": "t", "short": [line(f"शॉर्ट {i}") for i in range(6)],
+                 "long": [line(f"लंबी {i}") for i in range(40)], "sources": []}
+        reply = dict(draft, short=[{"image": "only a picture"}] + draft["short"], notes=[])
+        with patch.object(writer, "gemini", return_value=(json.dumps(reply, ensure_ascii=False), [], "Gemini")):
+            self.assertEqual(len(writer.review(dict(draft), "k", None)["short"]), 6)   # 13 Dec: crashed with 'text'
+
     def test_madhur_voice_file(self):
         import media
         import shutil as sh
