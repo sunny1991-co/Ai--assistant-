@@ -36,7 +36,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
-          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
+          pip install pillow "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2" \
+            opencv-python-headless onnxruntime 'kaggle>=1.8.0' six
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Which date
         id: pick
@@ -73,6 +74,10 @@ jobs:
       - name: Make the Short and the long video
         if: steps.pick.outputs.go == 'true'
         env:
+          # the four festival pictures get real-motion clips on Kaggle (Hugging Face is kept for the story videos)
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
@@ -83,6 +88,7 @@ jobs:
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
           ARGS: ${{ steps.pick.outputs.args }}
         run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
           python studio/festival_video.py $ARGS --out "$RUNNER_TEMP/festival-output"
       - name: Test output (no release)

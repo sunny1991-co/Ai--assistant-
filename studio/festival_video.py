@@ -1,7 +1,7 @@
 """Festival / vrat videos: one Short (9:16, about 1 minute) and one long video (16:9, 5-8 min)
-for a calendar event from festivals.py, on that festival's own moving background
-(festival_scene.py), with the channel's narrator (bhakti_voice) and the synthesized
-music bed (no copyrighted music).
+for a calendar event from festivals.py, on that festival's own moving background (festival_scene.py) and four
+real pictures (with Kaggle real-motion clips in the long video when they are back in time), with the channel's
+narrator (bhakti_voice) and the synthesized music bed (no copyrighted music).
 
 The script is written by the AI ONLY from facts the panchang produced (name, date, tithi,
 deity, kind). Guard rails, checked on the reply (one rewrite, then stop):
@@ -505,13 +505,188 @@ def _seconds(path):
 
 JOBS = int(os.environ.get("FESTIVAL_RENDER_JOBS", "2"))   # owner: "1 thik hai" — render in parts at the same time
 
+# Owner: "tyohar videos me Kaggle clips bhi jodo". Four real pictures per festival, from fixed prompts (never written
+# by the AI): the festival's place, then four shots. No deity faces (respect, and AI faces of gods look wrong), no
+# text. The long 16:9 video gets Kaggle's real-motion clip at the start of each picture's span; the Short (9:16)
+# moves the stills with the depth camera. If Cloudflare or Kaggle fail, the video keeps the festival background.
+PLACES = {
+    "shiv": "a Himalayan Shiva temple with a stone shivling, bel leaves, rudraksha and a brass lamp",
+    "vishnu": "a South Indian Vishnu temple with a tall carved gopuram, tulsi plants and oil lamps",
+    "krishna": "a Vrindavan Krishna temple courtyard with peacock feathers, flutes and flower swings",
+    "ram": "a Shri Ram temple in Ayodhya with saffron flags on its spires, on the bank of the Sarayu",
+    "hanuman": "a Hanuman temple with saffron sindoor-coloured walls, a mace emblem and saffron flags",
+    "devi": "a Devi temple decorated with red chunri cloth, red hibiscus garlands and a sacred flame",
+    "ganesh": "a Ganesh pandal decorated with marigolds, modak sweets on brass plates and banana leaves",
+    "lakshmi": "a home shrine for Lakshmi puja with a lotus rangoli, gold coins, kalash and rows of diyas",
+    "saraswati": "a Saraswati puja shrine with white lotus flowers, a veena, books and yellow cloth",
+    "diwali": "an Indian town street and home at night lit with rows of clay diyas, rangoli and lanterns",
+    "holi": "an Indian village square with heaps of bright gulal colour powder, flowers and brass bowls",
+    "chandra": "a riverside temple under a bright full moon with devotees offering water to the moon",
+    "surya": "a riverbank at sunrise with devotees offering water to the rising sun, sugarcane and fruit baskets",
+    "pitru": "a quiet riverside ghat with a simple tarpan offering of water, sesame, kusha grass and a lamp",
+    "ganga": "the ghats of Varanasi on the Ganga with floating diyas, bells and an evening aarti glow",
+    "guru": "a peaceful ashram courtyard with a banyan tree, a teacher's seat with flowers and devotees",
+    "jagannath": "the grand Puri Rath Yatra chariot with red and yellow canopies and huge wooden wheels",
+    "rakhi": "a decorated home with rakhi threads, a puja thali with roli, rice and sweets",
+    "buddha": "a serene Buddhist stupa with prayer flags, lotus ponds and butter lamps",
+    "mahavir": "a white marble Jain temple with intricate carvings, offerings of rice and flowers",
+    "prakash": "a gurdwara lit with lamps and lights at night, its golden dome reflected in the sarovar",
+    "grahan": "a calm riverside ghat under a darkened sky during an eclipse, devotees chanting with beads",
+}
+SHOTS = (
+    "the outside of {place} at golden dawn, wide view, devotees walking in, marigold garlands",
+    "a brass puja thali with a lit diya, flowers and kumkum held in a devotee's hands, {place} softly blurred behind",
+    "devotees in traditional clothes praying with folded hands, seen from behind, facing {place}, many lamps glowing",
+    "{place}, decorated with marigold garlands, flower rangoli and rows of glowing diyas, quiet and sacred",
+)
+PICTURE_STYLE = ("Photorealistic cinematic film still, Indian festival, warm natural light, volumetric light, shot on "
+                 "35mm cinema lens, film grain, camera pulled back, highly detailed, respectful, no deity faces, "
+                 "no text, no letters, no logos, ")
+MOTION = ". Gentle natural motion: flickering diya flames, swaying flowers and cloth, slow cinematic camera move, real film."
+FESTIVAL_GPU_MINUTES = 45      # Kaggle: ~10 min start + ~3.5 min a clip; clips back later are left out
+SLOW = 1.25                    # a clip plays at 0.8x speed
+FADE = 0.4                     # crossfade from the clip's last frame into the camera move on the still
+
+
+def picture_prompts(theme):
+    place = PLACES.get(theme, PLACES["vishnu"])
+    return [s.format(place=place) for s in SHOTS]
+
+
+def pictures(theme, work, make=None):
+    """Four festival pictures (Cloudflare FLUX). Returns their paths, or [] if they cannot be made today."""
+    import media
+    lines = [{"image": p} for p in picture_prompts(theme)]
+    try:
+        (make or (lambda ls: media.make_images(str(work), ls, style=PICTURE_STYLE)))(lines)
+        paths = [media.image_file(str(work), x["image"]) for x in lines]
+        if all(Path(p).exists() for p in paths):
+            return paths
+        print("Festival pictures: not all were made; the festival background is used", flush=True)
+    except Exception as exc:  # noqa: BLE001 — the video never fails because of the pictures
+        print(f"Festival pictures not made ({exc}); the festival background is used", flush=True)
+    return []
+
+
+def wide_still(path):
+    """The picture as Kaggle's model wants it: 16:9, 832x480 (centre crop)."""
+    import io
+    im = Image.open(path).convert("RGB")
+    k = max(832 / im.width, 480 / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x, y = (im.width - 832) // 2, (im.height - 480) // 2
+    buf = io.BytesIO()
+    im.crop((x, y, x + 832, y + 480)).save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+def start_clips(paths, theme, work, run=None, minutes=None):
+    """Kaggle only (owner: Hugging Face is kept for the story videos), in the background. Returns wait() which
+    gives ({picture index: clip path}, report) once the clips are back or the time is up."""
+    import threading
+    import time
+    folder = Path(work) / "gpu"
+    holder = {}
+    deadline = time.monotonic() + (FESTIVAL_GPU_MINUTES if minutes is None else minutes) * 60
+    prompts = picture_prompts(theme)
+
+    def go():
+        try:
+            import gpu_pool
+            jobs = [(f"parv-{k + 1}", wide_still(p), prompts[k] + MOTION) for k, p in enumerate(paths)]
+            holder["report"] = (run or (lambda j, o, d: gpu_pool.run(
+                j, o, d, found=gpu_pool.providers(size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
+        except Exception as exc:  # noqa: BLE001 — never breaks the video
+            holder["report"] = {"ok": False, "state": "error", "error": type(exc).__name__}
+    th = threading.Thread(target=go, daemon=True)
+    if paths:
+        th.start()
+
+    def wait():
+        if paths:
+            th.join(timeout=max(0.0, deadline - time.monotonic()))
+        report = holder.get("report") or {"ok": False, "state": "not in time" if paths else "no pictures"}
+        made = {k: folder / f"parv-{k + 1}.mp4" for k in range(len(paths))}
+        made = {k: f for k, f in made.items() if f.exists() and f.stat().st_size > 2_000}   # an empty file is no clip
+        return made, {k: v for k, v in report.items() if k != "clips"}
+    return wait
+
+
+class _PlainMove:
+    """Slow zoom and drift when the depth camera (OpenCV) is not there."""
+
+    def __init__(self, img, size, k):
+        w, h = size
+        im = img.convert("RGB")
+        c = max(w / im.width, h / im.height) * 1.12
+        self.big = im.resize((round(im.width * c), round(im.height * c)), Image.LANCZOS)
+        self.w, self.h, self.k = w, h, k
+
+    def frame(self, u):
+        z = 1.0 + .06 * (u if self.k % 2 == 0 else 1 - u)          # push in, or pull back
+        cw, ch = self.big.width / 1.12 / z, self.big.height / 1.12 / z   # the window that fills w x h
+        drift = (u - .5) * (self.big.width - cw) * .6 * (1 if self.k % 2 else -1)
+        cx, cy = (self.big.width - cw) / 2 + drift, (self.big.height - ch) / 2
+        return self.big.crop((round(cx), round(cy), round(cx + cw), round(cy + ch))).resize((self.w, self.h), Image.BILINEAR)
+
+
+def _moves(paths, size, day):
+    """One camera move per picture: the depth camera when it is there, else a plain zoom."""
+    out = []
+    try:
+        import depth_camera
+        live = depth_camera.available()
+    except Exception:  # noqa: BLE001
+        live = False
+    for k, p in enumerate(paths):
+        img = Image.open(p).convert("RGB")
+        if live:
+            out.append(depth_camera.Shot(img, size, depth_camera.shot_for(k, day), depth_camera.depth(img)))
+        else:
+            out.append(_PlainMove(img, size, k))
+    return out
+
+
+class _Clip:
+    """A clip's frames, read on first use in each render process (so frame(i) stays a function of i alone)."""
+
+    def __init__(self, path):
+        self.path, self.frames, self.fps = str(path), None, 24.0
+
+    def load(self):
+        if self.frames is None:
+            import cv2
+            cap = cv2.VideoCapture(self.path)
+            self.fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
+            frames = []
+            while True:
+                ok, fr = cap.read()
+                if not ok:
+                    break
+                frames.append(fr[:, :, ::-1].copy())
+            cap.release()
+            self.frames = frames
+        return self.frames
+
+    def seconds(self):
+        return len(self.load()) / self.fps * SLOW
+
+    def at(self, s, size):
+        fr = self.load()
+        im = Image.fromarray(fr[min(len(fr) - 1, int(s / SLOW * self.fps))])
+        w, h = size
+        k = max(w / im.width, h / im.height)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.BILINEAR)
+        x, y = (im.width - w) // 2, (im.height - h) // 2
+        return im.crop((x, y, x + w, y + h))
+
 
 class _Frames:
     """Frame i of a video, as a pure function of i: the background, the hook card, the line's text and the closing
     card all depend only on the time i / FPS. So any range of frames can be drawn by any process, and the parts,
     joined in frame order, are the same video as one pass (owner: "dono ek jaisi ho, kabhi aage piche na ho")."""
 
-    def __init__(self, lines, voices, f, theme, wide, ask, size):
+    def __init__(self, lines, voices, f, theme, wide, ask, size, pictures=(), clips=None):
         import rashifal_3d
         self.w, self.h = size
         self.lines, self.f, self.wide = lines, f, wide
@@ -528,6 +703,32 @@ class _Frames:
         self.hook = rashifal_3d.Reveal(self.hook_full, 0.0)
         self.end = end_card(self.w, self.h, f)
         self.layers = {}
+        # the narration between the opening and closing cards, shared out equally among the pictures
+        self.pics = _moves(pictures, size, int(f["date"].replace("-", ""))) if pictures else []
+        self.span = (self.total - END - HOOK) / len(self.pics) if self.pics else 0.0
+        self.clips = {k: _Clip(c) for k, c in (clips or {}).items() if wide and k < len(self.pics)}
+
+    def picture(self, t, i):
+        """The picture (or its real-motion clip) behind the text at time t, or None (festival background)."""
+        if not self.pics or not HOOK <= t < self.total - END:
+            return None
+        k = min(len(self.pics) - 1, int((t - HOOK) / self.span))
+        s = t - HOOK - k * self.span                                  # seconds into this picture's span
+        size, clip = (self.w, self.h), self.clips.get(k)
+        cd = min(clip.seconds(), self.span * .6) if clip else 0.0     # the clip never takes the whole span
+        if s < cd:
+            im = clip.at(s, size)
+        else:
+            u = (s - cd) / max(self.span - cd, 1e-6)
+            im = self.pics[k].frame(min(1.0, u))
+            if clip and s < cd + FADE:                                # no jump from the clip to the still
+                im = Image.blend(clip.at(cd - 1e-3, size), im, (s - cd) / FADE)
+        try:
+            import depth_camera
+            im = depth_camera.grade(im, .8, seed=i, letterbox=False)
+        except Exception:  # noqa: BLE001 — the plain picture is fine
+            pass
+        return im
 
     def line_at(self, t):
         return max(j for j, s in enumerate(self.starts) if s <= t) if t < self.speech_end else None
@@ -538,6 +739,12 @@ class _Frames:
         title = (self.lines[k].get("chapter") if self.wide and k is not None else None) or self.f["name"]
         caption = self.lines[k].get("caption", "") if k is not None else ""
         im = self.bg.make(t).convert("RGBA")
+        pic = self.picture(t, i)
+        if pic is not None:                            # in from and back out to the festival background
+            a = min(1.0, (t - HOOK) / .6, (self.total - END - t) / .6)
+            pic = pic.convert("RGBA")
+            im = pic if a >= 1 else Image.blend(im, pic, max(0.0, a))
+            self.bg.parts.draw(im, t)                  # the festival's petals / sparkles stay in front
         if t < HOOK - .4:                              # opening: the bold card with the shubh rashis
             self.hook.draw(im, t)
         elif t < HOOK:                                 # ...fading out into the narration's titles
@@ -574,7 +781,7 @@ def _count_frames(path):
     return int(out.decode().strip().split(",")[0])
 
 
-def render(lines, voices, f, theme, dst, wide, work, ask=None, jobs=None, size=None):
+def render(lines, voices, f, theme, dst, wide, work, ask=None, jobs=None, size=None, pictures=(), clips=None):
     """Background + per-line text over the whole narration. The frames are drawn in `jobs` parts at the same time
     (consecutive frame ranges), joined in order without re-encoding, and the one narration track goes on top."""
     import multiprocessing
@@ -586,7 +793,7 @@ def render(lines, voices, f, theme, dst, wide, work, ask=None, jobs=None, size=N
     lst.write_text("".join(f"file '{Path(a).resolve()}'\n" for a, _ in voices), encoding="utf-8")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", str(narration)], check=True)
-    fr = _Frames(lines, voices, f, theme, wide, ask, (w, h))
+    fr = _Frames(lines, voices, f, theme, wide, ask, (w, h), pictures, clips)
     jobs = max(1, min(jobs or JOBS, fr.count // (FPS * 5) or 1))          # parts of at least 5 s
     cuts = [fr.count * k // jobs for k in range(jobs + 1)]
     parts = [work / f"{tag}-part{k}.mp4" for k in range(jobs)]
@@ -617,8 +824,10 @@ def render(lines, voices, f, theme, dst, wide, work, ask=None, jobs=None, size=N
     return dst
 
 
-def produce(events, out, ask=None, voice=None):
-    """Make the Short and the long video for the events of one date."""
+def produce(events, out, ask=None, voice=None, make_pictures=None, gpu_run=None, gpu_minutes=None):
+    """Make the Short and the long video for the events of one date. The four pictures are made first and sent to
+    Kaggle; the script, the voices and the Short are made while Kaggle works; the long video takes the clips that
+    are back by then."""
     import independent_quality as quality
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -640,13 +849,19 @@ def produce(events, out, ask=None, voice=None):
             profile = "pandit-long" if folder.endswith("long") else "pandit-short"
             # "mood" is part of every voice cache key (media.voice_file), also on the Microsoft / Kokoro fallbacks
             return bhakti_voice.make_voices(folder, [{"text": x["text"], "mood": "normal"} for x in lines], profile=profile)
-    report = {"facts": f}
+    pics = pictures(theme, work, make_pictures)
+    clips_wait = start_clips(pics, theme, work, gpu_run, gpu_minutes)
+    report = {"facts": f, "pictures": len(pics)}
     rashi = f"गोचर अनुसार विशेष शुभ राशियाँ: {', '.join(f['shubh_rashi'])} (सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है)"
     for key, wide in (("short", False), ("long", True)):
         lines = p[key]
         voices = voice(str(work / f"voice-{key}"), lines)
         raw = work / f"{key}-raw.mp4"
-        render(lines, voices, f, theme, raw, wide, work, p.get("hook"))
+        clips = None
+        if wide:                                   # only the 16:9 video: a 16:9 clip cropped to 9:16 is too small
+            clips, report["gpu"] = clips_wait()
+            report["clips"] = sorted(f"parv-{k + 1}" for k in clips)
+        render(lines, voices, f, theme, raw, wide, work, p.get("hook"), pictures=pics, clips=clips)
         quality.verify_narration(raw)
         quality.finish_rashifal_audio(raw, out / f"{key}.mp4")
         dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
