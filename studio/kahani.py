@@ -322,7 +322,7 @@ def caption(im, text):
     wide = im.width > im.height                             # the 16:9 episode: lower, a little smaller
     f = _font(56 if wide else 64)
     rows = _wrap(d, text, f, 1500 if wide else 900)[:2]
-    y = (930 if wide else 1420) - (len(rows) - 1) * 40
+    y = (1004 if wide else 1420) - (len(rows) - 1) * (36 if wide else 40)   # 16:9: on the lower film bar, like subtitles
     for k, r in enumerate(rows):
         d.text((im.width // 2, y + k * (72 if wide else 82)), r, font=f, anchor="mm", fill=(255, 255, 255, 255), stroke_width=7, stroke_fill=(10, 6, 2, 255))
 
@@ -386,6 +386,7 @@ def loudness_envelope(wav):
 
 
 class Frames:
+    GRADE = None        # dict(letterbox=...) for a cinematic finish (depth_camera.grade); the plain kahani Shorts: none
     """Frame i of part n as a pure function of i (so frame ranges can be drawn by separate processes)."""
 
     def __init__(self, p, n, lines, voices, images, w=None, h=None):
@@ -452,6 +453,9 @@ class Frames:
             rgb = rgb * (1 - a) + self.scene[self.order[0]].frame(0.0, 0.0) * a
         im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8)).convert("RGBA")
         self.air[k].draw(im, t)
+        if self.GRADE is not None:          # film colour, vignette, grain (and bars): the words stay crisp on top
+            import depth_camera
+            im = depth_camera.grade(im, seed=i, **self.GRADE).convert("RGBA")
         self.overlay(im, t, j)
         return im.convert("RGB")
 

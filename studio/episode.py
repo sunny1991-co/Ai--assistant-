@@ -245,6 +245,7 @@ def lines_of(p):
 
 class EpisodeFrames(kahani.Frames):
     """16:9 frames: a chapter card while each chapter's question is spoken, captions, who is speaking."""
+    GRADE = dict(letterbox=True)     # owner: "realistic cinematic lage" — film colour and 2.39:1 bars
 
     def __init__(self, p, n, lines, voices, images, clips=None):
         super().__init__(p, n, lines, voices, images, *WIDE)
@@ -279,7 +280,7 @@ class EpisodeFrames(kahani.Frames):
         if k in self._seg:
             return self._seg[k]
         a, b = self.span[k]
-        seg, cams = [], [c for c in motion.CAMERAS if c != self.scene[k].camera]
+        seg, cams = [], [c for c in motion.CAMERAS + motion.EXTRA if c != self.scene[k].camera]
         frames = self.clips.get(k)
         if frames is not None:
             done = min(b, a + len(frames) / kahani.FPS)
@@ -335,6 +336,11 @@ class EpisodeFrames(kahani.Frames):
             kahani.caption(im, parts[min(len(parts) - 1, int(since / max(end - self.starts[j], .1) * len(parts)))])
             if line.get("speaker"):
                 kahani.pill(im, line["speaker"], 820, 36, line.get("speaker_color", (120, 40, 10)))
+
+
+class ShortFrames(kahani.Frames):
+    """The episode's Shorts: the same film colour, no bars (their words need the room)."""
+    GRADE = dict(letterbox=False)
 
 
 SLOW = 1.25            # a GPU clip plays at 0.8x speed: 3 s of motion fill ~3.75 s
@@ -502,7 +508,7 @@ def produce(idea, out, work=None, ask=None, voice=None, images=None, katha=None,
                   parts=[dict(hook=lines[take[0]]["text"])])
         s_pics = {x["scene"]: pics[x["scene"]] for x in s_lines}
         s_raw = work / f"short{m}-raw.mp4"
-        kahani.render(sp, 10 + m, s_lines, s_voices, s_pics, s_raw, work)
+        kahani.render(sp, 10 + m, s_lines, s_voices, s_pics, s_raw, work, frames=ShortFrames)
         (kahani.finish_epic_audio if p.get("katha") else quality.finish_katha_audio)(s_raw, out / f"short{m}.mp4")
         s_sec = kahani._seconds(out / f"short{m}.mp4")
         if not SHORT_SECONDS[0] <= s_sec <= SHORT_SECONDS[1] + 3:

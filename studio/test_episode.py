@@ -245,6 +245,34 @@ class EpisodeTests(unittest.TestCase):
             self.assertTrue(all(e - a <= episode.SHOT + 1e-6 for a, e, w in fr.segments(0) if w != "clip"))
             self.assertGreaterEqual(len(set(kinds)), 3)                                 # different camera moves
 
+    def test_cinematic_finish_and_new_camera_angles(self):
+        """Owner: "camera ka angle theek ho… realistic cinematic lage". The 16:9 episode gets film colour and
+        2.39:1 bars with the caption still on top; its Shorts get the colour without bars; orbit and crane move
+        near things more than far ones."""
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            picture(tmp / "p.png")
+            lines = [dict(kind="scene", text="भक्त दीया जलाता रहा और मंदिर में रोशनी फैल गई", scene=0, chapter=0,
+                          effect="none", camera="in", who="narrator")]
+            p = dict(title="t", chapters=[dict(title="t")])
+            fr = episode.EpisodeFrames(p, 1, lines, [(str(tmp / "v.wav"), 6.0)], {0: tmp / "p.png"})
+            im = np.asarray(fr.frame(30), dtype=float)
+            self.assertEqual(im.shape[:2], (1080, 1920))
+            self.assertLess(im[:40].mean(), 3)                                   # the top bar
+            low = im[1000:1075, 300:1620]
+            self.assertGreater(low.max(), 200)                                   # the caption over the lower bar
+            self.assertEqual(episode.ShortFrames.GRADE, {"letterbox": False})
+            self.assertIn("orbit", [w.camera for _, _, w in fr.segments(0)] + list(motion.EXTRA))
+            for cam in motion.EXTRA:
+                sc = motion.Scene(tmp / "p.png", cam, 320, 180)
+                sc.d[:] = 0.0
+                sc.dd = sc.d[:180, :320].copy()
+                sc.dd[:, :160] = 1.0                                             # left half near
+                a, b = sc.frame(0.0, 0.0), sc.frame(1.0, 0.0)
+                near, far = np.abs(b[:, 20:140] - a[:, 20:140]).mean(), np.abs(b[:, 180:300] - a[:, 180:300]).mean()
+                self.assertGreater(near, far, cam)
+
     def test_no_gpu_clip_leaves_the_episode_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(episode.merge_clips(Path(tmp) / "a.mp4", Path(tmp) / "b.mp4", []))

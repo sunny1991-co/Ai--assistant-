@@ -87,6 +87,7 @@ def ease(u):
 STRENGTH = 1.0           # camera movement; the episode and its samples move more (owner: "camera movement")
 CLOSE = (1.10, 1.18)     # the "closer" shot: a gentle push towards the character, never a tight face (owner)
 CAMERAS = ("in", "right", "out", "left", "up")   # the writer's choices; "close" (a face close-up) is set by code
+EXTRA = ("orbit", "crane")   # code-only shots for long scenes (owner: "camera ka angle bhi theek ho")
 
 
 class Scene:
@@ -99,7 +100,7 @@ class Scene:
         self.src8 = np.ascontiguousarray(np.asarray(pic, dtype=np.uint8))
         self.src = self.src8.astype(np.float32)
         self.d = depth(pic)
-        self.camera = camera if camera in CAMERAS + ("close",) else "in"
+        self.camera = camera if camera in CAMERAS + EXTRA + ("close",) else "in"
         ox, oy = (self.cw - w) / 2, (self.ch - h) / 2
         # depth where each output pixel starts (the warp is small, so this is close enough)
         self.dd = self.d[int(oy):int(oy) + h, int(ox):int(ox) + w]
@@ -134,6 +135,12 @@ class Scene:
             zoom = 1.0 + 0.04 * STRENGTH
         elif self.camera == "close":   # a slow push in on the face
             zoom = CLOSE[0] + (CLOSE[1] - CLOSE[0]) * e
+        elif self.camera == "orbit":   # the camera circles a little: it looks one way while near things slide the other
+            px = (e - .5) * 80 * STRENGTH
+            zoom = 1.0 + 0.05 * STRENGTH * (0.5 + 0.5 * e)
+        elif self.camera == "crane":   # the camera lowers: near things rise more than far ones
+            py = -(e - .5) * 100 * STRENGTH
+            zoom = 1.0 + 0.05 * STRENGTH
         else:  # up: the camera rises
             py = (e - .5) * 110 * STRENGTH
             zoom = 1.0 + 0.04 * STRENGTH
@@ -142,7 +149,10 @@ class Scene:
         cx, cy = w / 2, h / 2
         # near pixels grow and move more than far ones: the parallax that makes depth
         z = 1.0 + (zoom - 1.0) * (0.45 + 1.1 * dd)
-        sx = cx + self.fx + (xx - cx) / z + self.ox - px * (0.25 + 1.2 * dd)
+        if self.camera == "orbit":     # far things drift with the look, near things against it
+            sx = cx + self.fx + (xx - cx) / z + self.ox + px * (0.35 - 1.1 * dd)
+        else:
+            sx = cx + self.fx + (xx - cx) / z + self.ox - px * (0.25 + 1.2 * dd)
         sy = cy + self.fy + (yy - cy) / z + self.oy - py * (0.25 + 1.2 * dd)
         # the subject breathes (rises a little) and sways (more at the top than at the feet)
         sy -= near * 3.5 * math.sin(2 * math.pi * t / 3.4) * (1 - yy / h)
