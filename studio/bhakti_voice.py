@@ -49,7 +49,41 @@ PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced, elderly 
                 "heartfelt and devotional, never theatrical, never like an announcer.\n\n")
 # Owner picked from the samples: "C sada aur D mandir dono best" — the festival Short gets C (deep, dry, clear on
 # phone speakers over the bed), the long pravachan gets D with the mandir acoustics. Profile -> (Gemini voice, mandir)
-PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True)}
+PANDIT = {"pandit-short": ("Algenib", False), "pandit-long": ("Sadaltager", True),
+          # owner on the daily Rashifal: "Pandit ji wali" — the same C voice (dry), told to keep a brisk, friendly pace
+          # because twelve signs must fit two 179 s Shorts
+          "pandit-rashifal": ("Algenib", False)}
+RASHIFAL_PANDIT_STYLE = ("Read the following Hindi text aloud as an experienced North-Indian pandit ji giving the daily "
+                         "rashifal to his regular listeners: deep, warm, trustworthy voice; brisk, lively, friendly pace like "
+                         "talking to family, with only short natural pauses; clear pronunciation of rashi, graha and nakshatra "
+                         "names; gently rising on questions; never slow, never theatrical, never like an announcer.\n\n")
+PANDIT_STYLES = {"pandit-rashifal": RASHIFAL_PANDIT_STYLE}
+# Owner: "bolne ka style logon ko attract kare, log shuru se last tak sunen" — the same Pandit ji, but each line gets
+# its own delivery (a line's "say_as"), so the Short moves: a curious start, good news with a smile, care where
+# patience is needed, a blessing at the end. Only for the Pandit voice; the Microsoft backup keeps TONE.
+SAY_AS = {
+    "hook": "curious and lively, as if sharing a little secret; lean in on the question",
+    "good": "happy, with a smile in the voice; the upay clear and a touch slower",
+    "care": "caring, gentle and reassuring, never grave; the upay clear and a touch slower",
+    "warm": "warm and conversational; the upay clear and a touch slower",
+    "bless": "joyful and affectionate, a heartfelt blessing",
+    "close": "warm and a little slower, a blessing, then a smiling invitation",
+}
+
+def line_style(style, line):
+    """The profile's style with this line's delivery added (unchanged when the line has none)."""
+    how = SAY_AS.get(line.get("say_as"))
+    if not how:
+        return style
+    # the delivery goes inside the instruction, and the model is told to speak only the Hindi text
+    return (style.rstrip().rstrip(".:") + f". Mood for this line: {how}. Speak only the Hindi text below, "
+            "never these instructions.\n\n")
+
+def too_long(text, seconds):
+    """A line far longer than its words need (the model read instructions or drifted): about 5+ Hindi
+    characters a second is the slowest real speech."""
+    return seconds > max(6.0, len(text) / 5.0)
+PANDIT_BACKUP = {"pandit-rashifal": "rashifal"}   # Microsoft pace when the pandit voice is out (default: pravachan)
 # Owner: "Gemini ki awaaz" and "har kirdar ki apni awaaz" — Gemini's own voices per character (episodes). The
 # storyteller is the owner's chosen Algenib; the rest follow Google's voice notes (Leda youthful, Gacrux mature, ...).
 GEMINI_CAST = {"narrator": "Algenib", "man": "Orus", "woman": "Sulafat", "deep": "Charon", "child": "Leda",
@@ -280,14 +314,15 @@ def mandir(src, dst):
                     "-ar", "48000", "-ac", "1", str(dst)], check=True)
     return dst
 
-def _all(folder, lines, who, provider, make):
+def _all(folder, lines, who, provider, make, whole=False):
+    """whole: make() gets the whole line (for its say_as), not only its text."""
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = []
     for line, w in zip(lines, who):
-        path = Path(media.voice_file(str(folder), {"mood": "normal", **line}, f"{provider}-{w}-{RATE}"))
+        path = Path(media.voice_file(str(folder), {"mood": "normal", **line}, f"{provider}-{w}-{RATE}-{line.get('say_as', '')}"))
         if not path.exists():
             tmp = path.with_suffix(".part.wav")
-            make(line["text"], w, tmp)
+            make(line if whole else line["text"], w, tmp)
             tmp.replace(path)
         out.append((str(path), _seconds(path)))
     return out
@@ -326,6 +361,13 @@ def _with_hall(path):
         mandir(path, hall)
     return str(hall), _seconds(hall)
 
+def _pandit_line(line, who, dst, key, style, voice):
+    """One Pandit line with its own delivery; if it comes out far too long, once more with the plain style."""
+    gemini_line(line["text"], who, dst, key, style=line_style(style, line), voice=voice)
+    if line.get("say_as") and too_long(line["text"], _seconds(dst)):
+        print(f"Pandit line too long ({_seconds(dst):.0f}s); made again with the plain style", flush=True)
+        gemini_line(line["text"], who, dst, key, style=style, voice=voice)
+
 def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.
     budget: seconds the whole narration should fit in (Shorts); only the Microsoft rests shrink for it."""
@@ -336,17 +378,19 @@ def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     key = os.environ.get("GEMINI_API_KEY")
     if profile in PANDIT:
         voice, hall = PANDIT[profile]
+        style = PANDIT_STYLES.get(profile, PANDIT_STYLE)
+        name = "pandit" if style is PANDIT_STYLE else profile
         if key:
             try:
-                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-pandit-v1-{GEMINI_MODEL}",
-                           lambda t, w, d: gemini_line(t, w, d, key, style=PANDIT_STYLE, voice=voice))
+                out = _all(folder / "gemini-pandit", lines, who, f"gemini-{voice}-{name}-v3-{GEMINI_MODEL}",
+                           lambda l, w, d: _pandit_line(l, w, d, key, style, voice), whole=True)
                 if hall:
                     out = [_with_hall(a) for a, _ in out]
                 LAST_PROVIDER = f"gemini-{voice.lower()}-pandit" + ("+mandir" if hall else "")
                 return out
             except Exception as exc:
                 print(f"Pandit voice (Gemini {voice}) unavailable ({exc}); the whole video uses Microsoft Madhur", flush=True)
-        profile = "pravachan"
+        profile = PANDIT_BACKUP.get(profile, "pravachan")
     if profile == "katha-gemini":
         if key:
             try:

@@ -34,6 +34,59 @@ def asset(sign):
     path = ASSETS / f"{SIGNS.index(sign) + 1:02d}.jpg"
     return path if path.exists() else None
 
+# Owner: "per day new tasveer bane" — every day a new picture for each sign: the same recognisable subject, in a
+# different setting and light each day (a sign never gets yesterday's setting). Made with the free Cloudflare
+# pictures; if they are out or fail, that sign uses the owner-approved picture, so the video is never held up.
+SETTINGS = ("at golden sunrise above snowy Himalayan peaks", "beside a still lotus pond with floating diyas at dusk",
+            "in the courtyard of an ancient carved stone temple lit by lamps", "inside a swirling violet and blue cosmic nebula",
+            "above a calm ocean under a huge full moon", "in a field of glowing marigold flowers in warm evening light",
+            "among soft clouds at dawn with a large glowing mandala halo behind", "on a riverbank ghat at twilight with "
+            "hundreds of tiny lamps reflected in the water")
+
+def daily_prompt(sign, day):
+    from datetime import date
+    n = date.fromisoformat(day).toordinal() if isinstance(day, str) else day.toordinal()
+    return SUBJECT[sign] + ", " + SETTINGS[(n + 3 * SIGNS.index(sign)) % len(SETTINGS)]
+
+def daily(work, day, log=print, signs=SIGNS):
+    """{sign: picture path} for this day, and how many are new. New pictures are cached in work/art."""
+    folder = Path(work) / "art"
+    lines = [{"image": daily_prompt(s, day), "sign": s} for s in signs]
+    try:
+        media.make_images(str(folder), lines, log, style=STYLE)
+    except Exception as exc:          # the limit, a network error: keep whatever was made, the rest use the approved art
+        log(f"New sign pictures stopped ({exc}); the rest use the approved pictures")
+    out, new = {}, 0
+    for l in lines:
+        f = Path(media.image_file(str(folder), l["image"]))
+        if f.exists() and f.stat().st_size > 10_000:
+            out[l["sign"]], new = f, new + 1
+        else:
+            out[l["sign"]] = asset(l["sign"])
+    return out, new
+
+# Real motion for each sign's picture on the free GPU (owner: "ab free GPU hai, uske hisaab se banao")
+MOTION = {
+    "मेष": "the golden ram slowly raises its head and breathes, its horns catching the light",
+    "वृषभ": "the golden bull slowly turns its head and breathes calmly, dust of light rising around its hooves",
+    "मिथुन": "the two divine figures slowly turn toward each other and smile, robes moving softly",
+    "कर्क": "the golden crab slowly lifts its claws, moonlight shimmering over its shell",
+    "सिंह": "the majestic lion slowly lifts its head, its glowing mane moving in the wind",
+    "कन्या": "the maiden gently lifts the sheaf of wheat, her golden robes moving softly in the breeze",
+    "तुला": "the golden scales gently sway and settle into perfect balance, light glinting on them",
+    "वृश्चिक": "the golden scorpion slowly raises its tail, light shimmering along its body",
+    "धनु": "the divine archer slowly draws the glowing bow, the string tightening, the arrow glowing",
+    "मकर": "the golden makara slowly turns its head and its tail moves gracefully like in water",
+    "कुंभ": "the stream of glowing water keeps pouring from the golden kalash, ripples of light spreading",
+    "मीन": "the two golden fish slowly swim around each other in a circle, light ripples behind them",
+}
+CAMERA = "Divine light rays shimmer and golden particles drift, very slow gentle camera push in. Natural smooth motion, stable shapes."
+
+def clip_jobs(art, order):
+    """[(name, picture bytes, prompt)] for the free GPU pool, most important signs first."""
+    return [(f"rashi-{SIGNS.index(s) + 1:02d}", Path(art[s]).read_bytes(), MOTION[s] + ". " + CAMERA)
+            for s in order if art.get(s)]
+
 def candidates(out):
     out = Path(out)
     lines = [{"image": VARIANT[v] + SUBJECT[s], "sign": s, "v": v} for s in SIGNS for v in range(2)]

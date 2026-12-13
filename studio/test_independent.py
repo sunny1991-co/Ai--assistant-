@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+os.environ.setdefault("DEPTH_CAMERA", "off")   # tests never download the depth model
 import independent
 
 def fixture():
@@ -44,7 +45,7 @@ class StudioTests(unittest.TestCase):
         for p, (line1, question, ask) in zip(days, heads):
             self.assertFalse(rashifal.missing_glyphs(line1 + question))
             self.assertFalse([w for w in rashifal.FORBIDDEN if w in question], question)    # a question, never a promise
-            self.assertTrue(ask.endswith("?") and (question.endswith(ask) or ask == question.replace(" — ", ", ")))
+            self.assertTrue(ask.endswith("?") and question.split(" — ")[-1] in ask)   # the voice asks the screen's question
             if question.endswith(rashifal.HEAD_VAAR[p["vaar"]]):          # a weekday line always carries the nakshatra
                 self.assertTrue(question.startswith(f"{p['nakshatra']} नक्षत्र का {p['vaar']}"))
             self.assertEqual(line1, f"आज {p['parv_name']}" if p["parv"] else f"आज {p['spoken_date']}, {p['vaar']}")
@@ -65,7 +66,8 @@ class StudioTests(unittest.TestCase):
             self.assertNotEqual(a[1], b[1])                   # changes every day
         self.assertGreaterEqual(len({h[1] for h in heads}), 12)
         self.assertTrue(any(" नक्षत्र का " in h[1] for h in heads))
-        curious = [h for h in heads if h[1].startswith(("आज सिर्फ़ ", "चंद्रमा आज ")) or h[1] in rashifal.HEAD_CURIOUS]
+        curious = [h for h in heads if h[1].startswith(("आज सिर्फ़ ", "चंद्रमा आज ")) or h[1] in rashifal.HEAD_CURIOUS
+                   or "को धैर्य से चलना है" in h[1]]
         self.assertGreaterEqual(len(curious), len(heads) // 2)              # owner: curiosity leads on most days                      # the weekday lines appear too
         lines = [rashifal.vaar_line(p)[0] for p in days]
         for a, b in zip(lines, lines[7:]):
@@ -75,11 +77,13 @@ class StudioTests(unittest.TestCase):
     def test_hook_sky_and_close_from_the_panchang(self):
         # owner: the opening names the nakshatra, tithi and grahas; each sign starts with its real sky (no AI)
         import panchang, rashifal
+        self.enterContext(patch.object(rashifal, "turn", lambda *a, **k: 0))     # the original way of saying it
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ! देखते हैं, आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है?")   # the day's own question
+        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? जवाब इसी वीडियो में। "
+                               "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ!")   # the day's question first
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
-        self.assertTrue(rashifal.hook_line(panchang.compute("2026-12-06"))[0].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertIn("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
         self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
@@ -113,10 +117,23 @@ class StudioTests(unittest.TestCase):
         # owner: "ek m he karni hai, time 2.5 min" — one Short with all twelve signs and the birthday special
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
-        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4"])
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
+        # owner: a short "आज की 3 भाग्यशाली राशियाँ" Short beside the full one — only signs both rules call शुभ
+        lucky = edition["lucky"]
+        best = [x["file"] and x["signs"] for x in edition["parts"] if x.get("lucky")][0]
+        self.assertTrue(1 <= len(best) <= 3)
+        self.assertEqual(best, rashifal.lucky_signs(rashifal.writer_prompt("2026-12-06")[0]))
+        self.assertEqual([s["kind"] for s in lucky], ["hook"] + ["sign"] * len(best) + ["end"])
+        self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
+        for s in lucky[1:-1]:
+            self.assertTrue(next(x for x in one if x.get("sign") == s["sign"])["text"].endswith(s["text"]))   # (+ a bridge)
+        self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
+        self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
+        for text in [", ".join(best), *lucky[0]["head"], lucky[0]["title"], *lucky[-1]["rows"], lucky[-1]["title"]]:
+            self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
-        self.assertTrue(one[0]["text"].startswith("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र"))
+        self.assertIn("आज रवि प्रदोष!", one[0]["text"]); self.assertIn("स्वाति नक्षत्र", one[0]["text"])
         mesh = one[1]
         self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
         self.assertEqual(mesh["spoken"][3], f"उपाय है {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
@@ -233,7 +250,8 @@ class StudioTests(unittest.TestCase):
         import rashifal
         ex = rashifal.example()
         with patch.object(rashifal, "_ask", side_effect=AssertionError("no AI call")), \
-             patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")):
+             patch.object(rashifal, "_repair", side_effect=AssertionError("no AI call")), \
+             patch.object(rashifal, "turn", lambda *a, **k: 0):                    # the original way of saying it
             out = rashifal.plan(ex["date"])
         self.assertEqual(out["writer"], "hand-written")
         signs = [s for s in out["short"] if s["kind"] == "sign"]
@@ -246,6 +264,262 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(signs[2]["bache"], "सहकर्मियों से बहस")                # the screen keeps the normal word
         self.assertEqual(rashifal.say("मेहनत, मेहरबान, सेहत, बहसबाज़"), "मेह्नत, मेह्रबान, सेह्त, बहसबाज़")
         self.assertEqual(out["short"][-1]["text"], "तो आज चंद्रमा मेह्रबान है — कन्या, मकर और कुंभ पर! " + rashifal.CLOSE_TAIL)
+
+    def test_each_day_is_said_and_drawn_differently(self):
+        # owner: "har baar alag tarike se bataen, thumbnail aur background bhi alag" — never the same as yesterday,
+        # and every way still says the same true facts
+        import numpy as np
+        import panchang, rashifal, rashifal_3d
+        days = [panchang.compute(f"2026-12-{d:02d}") for d in range(10, 15)]
+        hooks = [rashifal.hook_line(p)[0] for p in days]
+        for p, text in zip(days, hooks):
+            self.assertIn(p["nakshatra"] + " नक्षत्र", text)
+            self.assertIn(rashifal.headline(p)[2], text)
+        for p, text in zip(days, hooks):                                           # curiosity first, never a greeting
+            self.assertTrue(text.startswith(rashifal.headline(p)[2]))
+            self.assertFalse(any(text.startswith(g) for g in rashifal.GREETINGS))
+            self.assertFalse(any(w in text for w in rashifal.FORBIDDEN))
+        keeps = [next(k for k in rashifal.KEEP if k in h) for h in hooks]
+        self.assertTrue(all(a != b for a, b in zip(keeps, keeps[1:])))
+        designs = []
+        for p in days:
+            rashifal_3d.set_day(p["date"])
+            designs.append(rashifal_3d.design())
+            frame = rashifal_3d.day_frame(1.0)
+            self.assertEqual(frame.size, (1080, 1920))
+        self.assertTrue(all(a != b for a, b in zip(designs, designs[1:])))
+        rashifal_3d.set_day(days[-1]["date"])
+        start = rashifal_3d.DAY["n"]
+        week = []
+        for n in range(start, start + len(rashifal_3d.DESIGNS)):                 # every shape once in six days
+            rashifal_3d.set_day(n)
+            week.append(rashifal_3d.design())
+            self.assertEqual(rashifal_3d.day_frame(0.5).size, (1080, 1920))
+        self.assertEqual(sorted(week), sorted(rashifal_3d.DESIGNS))
+        tails = [rashifal.close_tail(p) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(tails, tails[1:])))
+        ways = [rashifal.turn(p, len(rashifal.SIGN_WAYS), 0) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(ways, ways[1:])))
+        for way in rashifal.SIGN_WAYS:                                             # all four parts, the facts kept
+            parts = way("मेष", "चंद्र आठवें", "नई सोच काम आ सकती है", "जल्दबाज़ी", "गुड़-चना")
+            self.assertEqual(len(parts), 4)
+            self.assertIn("मेष", parts[0]); self.assertIn("जल्दबाज़ी से", parts[2]); self.assertIn("गुड़-चना", parts[3])
+        looks = [rashifal_3d.set_day(p["date"]) for p in days]
+        self.assertTrue(all(a != b for a, b in zip(looks, looks[1:])))
+        rashifal_3d.set_day("2026-12-10")
+        one = np.asarray(rashifal_3d.wheel_frame(0.0).convert("RGB"), dtype=float)
+        rashifal_3d.set_day("2026-12-11")
+        two = np.asarray(rashifal_3d.wheel_frame(0.0).convert("RGB"), dtype=float)
+        self.assertGreater(np.abs(one - two).mean(), 8)                            # a visibly different background
+        styles = [rashifal.THUMB_STYLES[rashifal_3d.set_day(p["date"]) and rashifal_3d.DAY["n"] % len(rashifal.THUMB_STYLES)]["band"] for p in days]
+        self.assertTrue(all(a != b for a, b in zip(styles, styles[1:])))
+        rashifal_3d.set_day(0)
+
+    def test_pandit_delivery_markers_teaser_and_daily_pictures(self):
+        # owner: "bolne ka style logon ko attract kare" and "per day new tasveer bane"
+        import tempfile
+        import bhakti_voice, panchang, rashifal, rashifal_art
+        base = bhakti_voice.RASHIFAL_PANDIT_STYLE
+        kinds = [dict(kind="hook"), dict(kind="sign", balance="शुभ"), dict(kind="sign", balance="धैर्य रखें"),
+                 dict(kind="sign", balance="मिला-जुला"), dict(kind="birthday"), dict(kind="end")]
+        styles = [bhakti_voice.line_style(base, dict(k, say_as=rashifal.say_as(k))) for k in kinds]
+        self.assertEqual(len(set(styles)), len(styles))                           # each part said its own way
+        self.assertTrue(all(st.startswith(base.rstrip().rstrip(".:")) for st in styles))   # the same Pandit ji
+        self.assertTrue(all("never these instructions" in st for st in styles))
+        self.assertTrue(bhakti_voice.too_long("मेष वालों, आज अच्छा दिन।", 30.0))           # read the instructions
+        self.assertFalse(bhakti_voice.too_long("मेष वालों, आज अच्छा दिन।" * 4, 8.0))
+        self.assertEqual(bhakti_voice.line_style(base, {}), base)
+        p = panchang.compute("2026-12-15")
+        best = rashifal.close_line(p)[1]
+        ex = rashifal.example()
+        with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+             patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+            out = rashifal.plan("2026-12-15")
+        for x in out["short"]:
+            self.assertIn(x["say_as"], bhakti_voice.SAY_AS)
+            self.assertFalse(any(w in x["text"] for w in rashifal.FORBIDDEN))
+            if x["kind"] == "sign":                                               # the list is marked as it is read
+                marked = any(m.split("{sign}")[1].split("{sky}")[0].strip() in x["text"] for m in rashifal.MARKS)
+                self.assertEqual(marked, x["sign"] in best, x["sign"])
+        nxt = [d for d in range(1, 28) if panchang.compute(f"2026-12-{d + 1:02d}")["parv"]]
+        teaser = rashifal.close_tail(panchang.compute(f"2026-12-{nxt[0]:02d}"))
+        self.assertIn(panchang.compute(f"2026-12-{nxt[0] + 1:02d}")["parv_name"], teaser)   # tomorrow's real parv
+        quiet = [d for d in range(1, 28) if not panchang.compute(f"2026-12-{d + 1:02d}")["parv"]]
+        self.assertIn(rashifal.close_tail(panchang.compute(f"2026-12-{quiet[0]:02d}")), rashifal.CLOSE_TAILS)
+        # a new picture prompt every day; when Cloudflare is out the approved pictures are used, nothing stops
+        self.assertNotEqual(rashifal_art.daily_prompt("मेष", "2026-12-15"), rashifal_art.daily_prompt("मेष", "2026-12-16"))
+        with tempfile.TemporaryDirectory() as t, patch.object(rashifal_art.media, "make_images", side_effect=RuntimeError("limit")):
+            art, new = rashifal_art.daily(t, "2026-12-15")
+        self.assertEqual(new, 0)
+        self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
+
+    def test_bridges_keep_people_listening_and_go_first_when_time_is_tight(self):
+        # owner: "log dhyan se sunen shuru se last tak" — two true bridges in the full Short, none in the lucky one
+        import bhakti_voice, panchang, rashifal
+        p = panchang.compute("2026-12-15")
+        best = rashifal.close_line(p)[1]
+        ex = rashifal.example()
+        with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+             patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+            out = rashifal.plan("2026-12-15")
+        signs = [x for x in out["short"] if x["kind"] == "sign"]
+        bridged = [i for i, x in enumerate(signs) if x.get("bridge")]
+        self.assertEqual(bridged, list(rashifal.BRIDGE_AT))
+        for i in bridged:
+            x = signs[i]
+            left = [s for s in rashifal.SIGNS[i:] if s in best]
+            if left:                                                     # the count is the real one
+                self.assertIn(rashifal.NUMBER[len(left) - 1], x["bridge"])
+            self.assertTrue(x["spoken"][0].startswith(x["bridge"]))
+            self.assertEqual(len(x["spoken"]), 4)                        # the cards still reveal with the voice
+            self.assertFalse(any(w in x["text"] for w in rashifal.FORBIDDEN))
+        self.assertFalse(any(x.get("bridge") for x in out["lucky"]))
+        self.assertNotEqual(rashifal.bridge(p, 4, best), rashifal.bridge(panchang.compute("2026-12-16"), 4, best))
+        self.assertEqual(rashifal.bridge(p, 3, best), "")
+        # time is tight: the Pandit voice keeps going without the bridges, before giving up on Pandit ji
+        every = [l for k in ("short",) for l in out[k]]
+        calls = []
+
+        def voices(folder, lines, profile, **kw):
+            calls.append((profile, sum(1 for l in lines if l.get("bridge"))))
+            bhakti_voice.LAST_PROVIDER = "gemini-algenib-pandit"
+            return [("v.wav", 1.0)] * len(lines)
+        fits = iter([ValueError("long"), None])
+
+        def fit(*a, **kw):
+            r = next(fits)
+            if r:
+                raise r
+        with patch.object(independent.bhakti_voice, "make_voices", side_effect=voices), \
+             patch.object(independent.rashifal, "fit_slots", side_effect=fit):
+            _, profile = independent.rashifal_voices(Path("/tmp"), out, ["short"], every)
+        self.assertEqual(profile, "pandit-rashifal")
+        self.assertEqual(calls, [("pandit-rashifal", 2), ("pandit-rashifal", 0)])
+        self.assertFalse(any(x.get("bridge") for x in out["short"]))
+        self.assertTrue(all(x["kind"] != "sign" or rashifal.say(x["spoken"][0]) in x["text"] for x in out["short"]))
+
+    def test_sign_chakra_changes_by_day(self):
+        import numpy as np
+        import rashifal_3d
+        old = dict(rashifal_3d.DAY)
+        try:
+            rashifal_3d.set_day("2026-12-15")
+            a = np.asarray(rashifal_3d.chakra(3, "#4a5f9a"), dtype=float)
+            rashifal_3d.set_day("2026-12-16")
+            b = np.asarray(rashifal_3d.chakra(3, "#4a5f9a"), dtype=float)
+        finally:
+            rashifal_3d.DAY.update(old)
+        self.assertGreater(np.abs(a - b).mean(), 2)
+
+    def test_kaggle_gets_small_pictures_and_says_why_it_refused(self):
+        # 13 Dec: Kaggle refused (400) a script carrying full-size sign pictures, and the log never said why
+        import io
+        import gpu_clip, gpu_pool
+        from PIL import Image
+        import numpy as np
+        rng = np.random.default_rng(1)
+        buf = io.BytesIO()
+        Image.fromarray(rng.integers(0, 255, (1024, 1024, 3), dtype=np.uint8)).save(buf, "JPEG", quality=95)
+        big = buf.getvalue()
+        self.assertGreater(len(big), 500_000)
+        src = gpu_clip.kernel_source([(f"rashi-{k:02d}", big, "p") for k in range(8)], width=576, height=576)
+        self.assertLess(len(src), gpu_clip.MAX_SOURCE + 5000)
+        self.assertIn("rashi-00", src)
+        self.assertEqual(Image.open(io.BytesIO(gpu_clip.small(big, 576, 576))).size, (576, 576))
+        verbose = ("---------------------Request----------------------\nPOST https://api.kaggle.com/x\n"
+                   "Authorization: Bearer SECRET\n\n{\"text\": \"...\"}\n--------------------------------------------------\n"
+                   "---------------------Response---------------------\n400\nContent-Type: application/json\n\n"
+                   "{\"code\": 400, \"message\": \"Kernel source too large\"}\n"
+                   "--------------------------------------------------\n400 Client Error: Bad Request for url: x\n")
+        said = gpu_clip.readable(verbose)
+        self.assertNotIn("SECRET", said)
+        self.assertNotIn("Content-Type", said)
+        self.assertIn("Kernel source too large", said)
+        # a provider that refused outright is not asked again in the same run; its reason reaches the report
+        log = []
+
+        def refused(jobs, out, deadline):
+            log.append(len(jobs))
+            return {"ok": False, "state": "push-failed", "error": "Kaggle push failed: too large"}
+        found = [gpu_pool.provider("kaggle", refused, 0, 1, 8)]
+        with TemporaryDirectory() as d:
+            r = gpu_pool.run([(f"s{k}", b"", "p") for k in range(3)], Path(d), __import__("time").monotonic() + 60, found=found)
+        self.assertEqual(log, [3])
+        self.assertIn("too large", r["kaggle"]["error"])
+        with patch.object(gpu_pool.hf_clip, "available", return_value=True), \
+             patch.object(gpu_pool.hf_clip, "capacity", return_value=0), \
+             patch.object(gpu_pool.gpu_clip, "credentials", return_value=None):
+            self.assertEqual(gpu_pool.providers(), [])
+        self.assertIn("used up", gpu_pool.SKIPPED["huggingface"])
+
+    def test_depth_camera_moves_near_things_more_than_far_ones(self):
+        # owner: "camera ka angle theek ho, movement achhe se kare, realistic cinematic lage"
+        import numpy as np
+        import depth_camera
+        from PIL import Image
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("opencv not installed")
+        w, h = 400, 300
+        rng = np.random.default_rng(3)
+        img = Image.fromarray(rng.integers(0, 255, (h, w, 3), dtype=np.uint8))
+        d = np.zeros((h, w), np.float32)
+        d[:, : w // 2] = 1.0                                  # left half near, right half far
+        flat = depth_camera.Shot(img, (w, h), "truck-left", np.full((h, w), .5, np.float32))
+        deep = depth_camera.Shot(img, (w, h), "truck-left", d)
+        a0, a1 = (np.asarray(deep.frame(u), float) for u in (0, 1))
+        f0, f1 = (np.asarray(flat.frame(u), float) for u in (0, 1))
+        near = np.abs(a1[:, 40:150] - a0[:, 40:150]).mean()
+        self.assertGreater(np.abs(a1 - a0).mean(), 5)          # it moves
+        self.assertFalse(np.allclose(a1, f1))                   # and not like a flat picture
+        self.assertEqual(deep.frame(.5).size, (w, h))
+        for name in depth_camera.SHOTS:                         # every shot starts and ends inside the picture
+            depth_camera.Shot(img, (w, h), name, d).frame(1.0)
+        self.assertEqual(len({depth_camera.shot_for(k, 3) for k in range(8)}), 8)
+        self.assertNotEqual(depth_camera.shot_for(0, 1), depth_camera.shot_for(0, 2))
+        g = depth_camera.grade(Image.new("RGB", (320, 180), "gray"), letterbox=True)
+        self.assertEqual(g.getpixel((10, 2)), (0, 0, 0))        # 2.39:1 bars on the 16:9 story frame
+        self.assertGreater(near, 0)
+        os.environ["DEPTH_CAMERA"] = "off"
+        self.assertFalse(depth_camera.available())             # off (or no model): the plain camera, nothing stops
+
+    def test_gpu_clip_plays_in_the_sign_picture_and_never_blocks(self):
+        # owner: "ab free GPU hai, uske hisaab se banao" — the sign's picture moves for real when a clip came in time
+        import tempfile, subprocess
+        import numpy as np
+        import independent, rashifal, rashifal_3d, rashifal_art, gpu_pool
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            clip = t / "c.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=320x320:rate=16",
+                            "-t", "2", "-pix_fmt", "yuv420p", str(clip)], check=True)
+            ca = rashifal_3d.ClipArt(clip)
+            self.assertGreaterEqual(len(ca.frames), 2 * 30)                     # 30 fps and slowed, no repeated frames
+            a, b = (np.asarray(ca.art(x).convert("RGB"), dtype=float) for x in (0.2, 1.2))
+            self.assertGreater(np.abs(a - b).mean(), 1)                         # it really moves
+            self.assertEqual(ca.art(60).size, (1180, 1180))                     # held on the last frame afterwards
+            # the pool gets the day's ख़ास-लिस्ट signs first; a slow or missing GPU never stops the video
+            pic = t / "p.jpg"
+            Image.new("RGB", (64, 64), "gold").save(pic)
+            art = {s: pic for s in rashifal.SIGNS}
+            seen = {}
+            def fake_run(jobs, out, deadline, found=None):
+                seen["names"] = [j[0] for j in jobs]
+                Path(out).mkdir(parents=True, exist_ok=True)
+                (Path(out) / jobs[0][0]).with_suffix(".mp4").write_bytes(clip.read_bytes())
+                return {"state": "done", "by": {jobs[0][0]: "huggingface"}}
+            with patch.object(gpu_pool, "run", fake_run), patch.object(gpu_pool, "providers", return_value=[]):
+                made, report = independent.rashifal_clips(t, art, {"date": "2026-12-15"})()
+            best = rashifal.close_line(rashifal.panchang.compute("2026-12-15"))[1]
+            self.assertEqual(seen["names"][0], f"rashi-{rashifal.SIGNS.index(best[0]) + 1:02d}")
+            self.assertEqual(list(made), [best[0]])
+            with patch.object(gpu_pool, "run", side_effect=RuntimeError("down")), patch.object(gpu_pool, "providers", return_value=[]):
+                made, report = independent.rashifal_clips(t / "x", art, {"date": "2026-12-15"})()
+            self.assertEqual((made, report["state"]), ({}, "error"))
+            jobs = rashifal_art.clip_jobs(art, ["मेष"])
+            self.assertIn("ram", jobs[0][2])
 
     def test_slots_follow_the_voice(self):
         # every part is as long as its voice plus a breath, never under its floor, at most MAX_SECONDS in whole frames
@@ -669,6 +943,74 @@ class StudioTests(unittest.TestCase):
             independent.run("-f","lavfi","-i","anullsrc=r=24000:cl=mono","-t","2",d/"silent.wav")
             with self.assertRaises(ValueError):
                 independent.quality.verify_narration(d/"silent.wav")
+
+    def test_lucky_signs_are_only_shubh_never_padded(self):
+        import rashifal
+        from datetime import date, timedelta
+        for k in range(40):
+            p = rashifal.writer_prompt((date(2026, 12, 1) + timedelta(k)).isoformat())[0]
+            best = rashifal.lucky_signs(p)
+            shubh = [s for s in rashifal.SIGNS if rashifal.balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+            self.assertLessEqual(len(best), 3)
+            self.assertEqual(len(best), min(3, len(shubh)))
+            self.assertTrue(set(best) <= set(shubh))
+        # a day with no शुभ sign: no lucky Short at all
+        out = dict(parts=[])
+        with patch.object(rashifal, "lucky_signs", return_value=[]):
+            rashifal.lucky_part(out, {}, {}, "", "")
+        self.assertEqual(out["parts"], [])
+        # the lucky Short stays under a minute
+        lines = [dict(kind=k) for k in ["hook", "sign", "sign", "sign", "end"]]
+        slots = rashifal.fit_slots(lines, [6.0, 14.0, 14.0, 14.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
+        self.assertLessEqual(sum(slots), rashifal.LUCKY_MAX + 1e-6)
+        with self.assertRaises(ValueError):
+            rashifal.fit_slots([dict(l) for l in lines], [6.0, 19.0, 19.0, 19.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
+
+    def test_rashifal_pandit_voice_first_madhur_when_out_or_too_slow(self):
+        import bhakti_voice
+        part = [dict(kind="hook", text="क")] + [dict(kind="sign", text="ख") for _ in range(6)] + [dict(kind="end", text="ग")]
+        p = {"p1": part, "p2": [dict(l) for l in part]}
+        every = p["p1"] + p["p2"]
+        seen = []
+
+        def fake(directory, lines, profile="pravachan", budget=None, slots=None):
+            seen.append(profile)
+            bhakti_voice.LAST_PROVIDER = "gemini-algenib-pandit" if profile == "pandit-rashifal" and pace["ok"] else "microsoft-madhur"
+            return [("x.wav", pace["sec"])] * len(lines)
+        with patch.object(bhakti_voice, "make_voices", fake):
+            pace = dict(ok=True, sec=12.0)                       # pandit voice fits: 8 lines of ~12 s per Short
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "pandit-rashifal")
+            self.assertEqual(seen, ["pandit-rashifal"])
+            seen.clear(); pace = dict(ok=True, sec=30.0)         # far too slow for 179 s: whole video goes to Madhur
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
+            self.assertEqual(seen, ["pandit-rashifal", "rashifal"])
+            seen.clear(); pace = dict(ok=False, sec=12.0)        # Gemini out: make_voices already fell back
+            self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
+            self.assertEqual(seen, ["pandit-rashifal"])
+
+    def test_rashifal_pandit_profile_uses_its_own_style_and_rashifal_backup(self):
+        import bhakti_voice
+        styles, paces = [], []
+
+        def fake_gemini(text, who, dst, key, style=None, voice=None):
+            styles.append((voice, style))
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=200:d=1", str(dst)], check=True)
+
+        def broken(*a, **k):
+            raise RuntimeError("quota")
+
+        def fake_edge(folder, lines, who, pace, budget=None, slots=None):
+            paces.append(pace)
+            return [("x.wav", 1.0)] * len(lines)
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, {"GEMINI_API_KEY": "test"}):
+            with patch.object(bhakti_voice, "gemini_line", fake_gemini):
+                bhakti_voice.make_voices(tmp, [{"text": "मेष वालों, आज अच्छा दिन।"}], profile="pandit-rashifal")
+            self.assertEqual(bhakti_voice.LAST_PROVIDER, "gemini-algenib-pandit")
+            with patch.object(bhakti_voice, "gemini_line", broken), patch.object(bhakti_voice, "_edge_all", fake_edge):
+                bhakti_voice.make_voices(tmp + "/b", [{"text": "क"}], profile="pandit-rashifal")
+        self.assertEqual(styles, [("Algenib", bhakti_voice.RASHIFAL_PANDIT_STYLE)])
+        self.assertIn("brisk", bhakti_voice.RASHIFAL_PANDIT_STYLE)
+        self.assertEqual((paces, bhakti_voice.LAST_PROVIDER), (["rashifal"], "microsoft-madhur"))
 
 class KathaMusicTest(unittest.TestCase):
     def test_bhakti_bed_is_audible_between_sentences(self):

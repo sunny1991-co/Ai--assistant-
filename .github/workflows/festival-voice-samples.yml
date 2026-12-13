@@ -5,6 +5,11 @@ name: Festival voice samples
 run-name: "sanatan · आवाज़ नमूने"
 on:
   workflow_dispatch:
+    inputs:
+      rashifal_day:
+        description: "राशिफल नमूना: तारीख़ (YYYY-MM-DD); ख़ाली = पर्व आवाज़ नमूने"
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -22,20 +27,31 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
-          pip install "edge-tts>=7.2,<8"
+          sudo apt-get install -y -qq fonts-noto-core
+          pip install "edge-tts>=7.2,<8" pillow pyswisseph numpy fonttools
       - name: Make the samples
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          RASHIFAL_DAY: ${{ inputs.rashifal_day }}
         run: |
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
-          python studio/voice_samples.py "$RUNNER_TEMP/voice-samples"
+          if [ -n "$RASHIFAL_DAY" ]; then
+            python studio/voice_samples.py "$RUNNER_TEMP/voice-samples" --rashifal "$RASHIFAL_DAY"
+          else
+            python studio/voice_samples.py "$RUNNER_TEMP/voice-samples"
+          fi
       - name: Publish (download package)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT="$RUNNER_TEMP/voice-samples"
-          gh release create "sanatan-voice-samples-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp3 "$OUT/samples.txt" \
+          shopt -s nullglob
+          gh release create "sanatan-voice-samples-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp3 "$OUT"/*.jpg "$OUT/samples.txt" \
             --title "sanatan: आवाज़ नमूने (पंडित जी शैली)" --notes-file "$OUT/samples.txt" --latest=false
