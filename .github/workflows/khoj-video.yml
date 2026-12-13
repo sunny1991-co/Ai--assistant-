@@ -32,6 +32,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
           pip install -q numpy pillow "edge-tts>=7.2,<8"    # Microsoft Madhur: Khoji's voice while Sarvam has no credit
+          # the realistic look: depth camera (Depth Anything V2 Small, ONNX) and Kaggle real-motion clips
+          pip install -q "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six
           python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
       - name: Voice cache
         uses: actions/cache@v4
@@ -39,14 +41,24 @@ jobs:
           path: studio/.cache/voice
           key: khoj-voice-${{ inputs.slug }}-${{ github.run_id }}
           restore-keys: khoj-voice-${{ inputs.slug }}-
+      - name: Depth camera model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/sanatan-depth
+          key: khoj-depth-anything-v2-small-v1
       - name: Make the videos
         env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           SLUG: ${{ inputs.slug }}
           WHICH: ${{ inputs.which }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ || secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
-        run: python studio/khoj.py make "$SLUG" "$WHICH"
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          python studio/khoj.py make "$SLUG" "$WHICH"
       - name: Keep the pictures (also when the daily picture limit stopped the run)
         if: always()
         env:

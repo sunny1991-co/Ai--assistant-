@@ -49,6 +49,51 @@ def cmd_script(topic):
     return slug
 
 
+CLIP_PICTURES = 3        # Kaggle real motion for the Short's first three pictures (the hook first)
+CLIP_MINUTES = 35        # the Short never waits longer for Kaggle; clips not back by then are left out
+CLIP_MOTION = ". Realistic natural motion, slow cinematic camera move, stable shapes, real film."
+
+
+def start_clips(d, lines, imgs, run=None, minutes=None):
+    """Kaggle only (Hugging Face is kept for the story videos), in the background while the voice is made.
+    Returns wait() -> {picture path: clip path} of the clips back in time."""
+    import threading
+    order = list(dict.fromkeys(p for p in imgs if os.path.exists(p)))[:CLIP_PICTURES]
+    prompt = {}
+    for line, p in zip(lines, imgs):
+        prompt.setdefault(p, line["image"])
+    folder = os.path.join(d, "gpu")
+    deadline = time.monotonic() + (CLIP_MINUTES if minutes is None else minutes) * 60
+    state = {}
+
+    def go():
+        try:
+            import io
+            from PIL import Image, ImageOps
+            import gpu_pool
+            jobs = []
+            for k, p in enumerate(order):
+                buf = io.BytesIO()
+                ImageOps.fit(Image.open(p).convert("RGB"), (832, 480), Image.LANCZOS).save(buf, "JPEG", quality=90)
+                jobs.append((f"khoji-{k + 1}", buf.getvalue(), prompt[p] + CLIP_MOTION))
+            state["report"] = (run or (lambda j, o, dl: gpu_pool.run(j, o, dl, found=gpu_pool.providers(
+                size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
+        except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
+            state["report"] = {"state": "error", "error": type(exc).__name__}
+    th = threading.Thread(target=go, daemon=True)
+    if order:
+        th.start()
+
+    def wait():
+        if order:
+            th.join(timeout=max(0.0, deadline - time.monotonic()))
+        made = {p: os.path.join(folder, f"khoji-{k + 1}.mp4") for k, p in enumerate(order)}
+        made = {p: c for p, c in made.items() if os.path.exists(c) and os.path.getsize(c) > 2_000}
+        log(f"Kaggle clips: {len(made)} of {len(order)} ({state.get('report', {}).get('state', 'not in time')})")
+        return made
+    return wait
+
+
 VOICE = {"provider": None}      # "sarvam" or "madhur": one voice for every video of this run
 
 
@@ -87,8 +132,10 @@ def cmd_make(slug, which="both"):
     for fmt in fmts:
         lines = s[fmt]
         log(f"{fmt}: {len(lines)} lines → pictures")
-        media.make_images(d, lines, log)
+        media.make_images(d, lines, log, style=media.REAL_STYLE)
         imgs = [media.image_file(d, line["image"]) for line in lines]
+        clips_wait = start_clips(d, lines, imgs) if fmt == "short" else (lambda: {})
+        clips = None
         for language in ("hi-IN", "en-IN"):
             if language == "en-IN" and VOICE["provider"] == "madhur":
                 log(f"{fmt} en-IN: skipped (English needs Sarvam, which has no credit now)")
@@ -112,7 +159,10 @@ def cmd_make(slug, which="both"):
                     continue
                 raise
             dst = os.path.join(out, filename)
-            total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language)
+            if clips is None:
+                clips = clips_wait()
+            total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language,
+                                     clips=clips)
             log(f"{fmt} {language}: done {total:.0f} s → {dst}")
     # Use a picture from a format rendered in this run.
     src = s[fmts[-1]]

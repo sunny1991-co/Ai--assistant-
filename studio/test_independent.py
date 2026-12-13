@@ -1387,6 +1387,31 @@ class KhojiDailyTest(unittest.TestCase):
         with patch.object(writer, "gemini", return_value=(json.dumps(reply, ensure_ascii=False), [], "Gemini")):
             self.assertEqual(len(writer.review(dict(draft), "k", None)["short"]), 6)   # 13 Dec: crashed with 'text'
 
+    def test_kaggle_clips_for_the_first_pictures_only(self):
+        from PIL import Image
+        import khoj
+        with TemporaryDirectory() as d:
+            imgs = []
+            for k in range(4):
+                imgs.append(os.path.join(d, f"{k}.jpg"))
+                Image.new("RGB", (1024, 1024), (50 * k, 80, 90)).save(imgs[-1])
+            lines = [{"image": f"scene {k}"} for k in range(5)]
+            seen = []
+
+            def run(jobs, out, deadline):
+                seen.extend((n, len(b) > 1000, pr) for n, b, pr in jobs)
+                os.makedirs(out, exist_ok=True)
+                Path(out, "khoji-2.mp4").write_bytes(b"x" * 5000)
+                return {"state": "done"}
+            clips = khoj.start_clips(d, lines, imgs + [imgs[0]], run=run, minutes=1)()
+            self.assertEqual([n for n, _, _ in seen], ["khoji-1", "khoji-2", "khoji-3"])   # three, hook first
+            self.assertTrue(all(ok for _, ok, _ in seen))
+            self.assertIn("Realistic natural motion", seen[0][2])
+            self.assertEqual(clips, {imgs[1]: os.path.join(d, "gpu", "khoji-2.mp4")})
+            gone = khoj.start_clips(d, lines, imgs, run=lambda *a: (_ for _ in ()).throw(RuntimeError("Kaggle down")),
+                                    minutes=1)()
+            self.assertEqual(set(gone), {imgs[1]})          # only files already there; the Short goes on
+
     def test_madhur_voice_file(self):
         import media
         import shutil as sh

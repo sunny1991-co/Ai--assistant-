@@ -3,6 +3,10 @@ from functools import lru_cache
 import base64, hashlib, json, os, time, urllib.request, urllib.error, wave
 
 STYLE = "3D animated movie still, cinematic lighting, volumetric light, highly detailed, rich colors, no text, no letters, no words, no logos, "
+# Owner (13 Dec): "thodi realistic lage, cinematic" — Khoji's pictures as real film stills (Khoji stays the mascot)
+REAL_STYLE = ("Photorealistic cinematic film still, real place in India, natural light with soft volumetric light, "
+              "shot on 35mm lens, shallow depth of field, realistic textures, true-to-life colours, no cartoon, "
+              "no text, no letters, no words, no logos, ")
 # voice speed and pitch per mood, so a sad line is slower and a warning is quicker
 PACE = {"normal": 0.94, "happy": 1.0, "laugh": 1.02, "sad": 0.84, "angry": 1.06, "wow": 0.96, "shy": 0.9}
 
