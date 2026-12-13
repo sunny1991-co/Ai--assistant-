@@ -580,21 +580,38 @@ def wide_still(path):
     return buf.getvalue()
 
 
-def start_clips(paths, theme, work, run=None, minutes=None):
+def clip_jobs(paths, theme):
+    """[(name, 832x480 picture bytes, prompt)] for Kaggle, one per festival picture."""
+    prompts = picture_prompts(theme)
+    return [(f"parv-{k + 1}", wide_still(p), prompts[k] + MOTION) for k, p in enumerate(paths)]
+
+
+def prepare(events, where, day):
+    """Owner: "pehle bhejo, baad mein jodo" — a day before the video is made, its four pictures are made and sent
+    to Kaggle (no waiting). The video reuses the pictures and collects the clips (gpu_prep)."""
+    import gpu_prep
+    theme = facts(events)["theme"]
+    pics = pictures(theme, where)                  # where/img
+    return gpu_prep.send("parv", day, clip_jobs(pics, theme), (832, 480), where)
+
+
+def start_clips(paths, theme, work, run=None, minutes=None, day=None, collect=None):
     """Kaggle only (owner: Hugging Face is kept for the story videos), in the background. Returns wait() which
-    gives ({picture index: clip path}, report) once the clips are back or the time is up."""
+    gives ({picture index: clip path}, report) once the clips are back or the time is up. The job sent a day early
+    (gpu_prep) is collected when it is there for these pictures; otherwise the job is sent now."""
     import threading
     import time
     folder = Path(work) / "gpu"
     holder = {}
     deadline = time.monotonic() + (FESTIVAL_GPU_MINUTES if minutes is None else minutes) * 60
-    prompts = picture_prompts(theme)
 
     def go():
         try:
             import gpu_pool
-            jobs = [(f"parv-{k + 1}", wide_still(p), prompts[k] + MOTION) for k, p in enumerate(paths)]
-            holder["report"] = (run or (lambda j, o, d: gpu_pool.run(
+            import gpu_prep
+            jobs = clip_jobs(paths, theme)
+            early = (collect or gpu_prep.collect)("parv", day, jobs, folder, deadline) if day else None
+            holder["report"] = early if early is not None else (run or (lambda j, o, d: gpu_pool.run(
                 j, o, d, found=gpu_pool.providers(size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
         except Exception as exc:  # noqa: BLE001 — never breaks the video
             holder["report"] = {"ok": False, "state": "error", "error": type(exc).__name__}
@@ -849,8 +866,10 @@ def produce(events, out, ask=None, voice=None, make_pictures=None, gpu_run=None,
             profile = "pandit-long" if folder.endswith("long") else "pandit-short"
             # "mood" is part of every voice cache key (media.voice_file), also on the Microsoft / Kokoro fallbacks
             return bhakti_voice.make_voices(folder, [{"text": x["text"], "mood": "normal"} for x in lines], profile=profile)
+    import gpu_prep
+    gpu_prep.reuse("parv", f["date"], "img", work / "img")          # the pictures made a day early, if any
     pics = pictures(theme, work, make_pictures)
-    clips_wait = start_clips(pics, theme, work, gpu_run, gpu_minutes)
+    clips_wait = start_clips(pics, theme, work, gpu_run, gpu_minutes, day=f["date"])
     report = {"facts": f, "pictures": len(pics)}
     rashi = f"गोचर अनुसार विशेष शुभ राशियाँ: {', '.join(f['shubh_rashi'])} (सटीक राशि जन्म-कुंडली के चंद्रमा से देखी जाती है)"
     for key, wide in (("short", False), ("long", True)):

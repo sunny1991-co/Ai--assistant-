@@ -71,6 +71,13 @@ jobs:
             echo "::notice::$DAY की वीडियो पहले से बनी है (ऐप से)।"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           echo "go=true" >> "$GITHUB_OUTPUT"
+      - name: Pictures and Kaggle clips sent a day early
+        # owner: "pehle bhejo, baad mein jodo" — yesterday's run made this date's pictures and sent them to Kaggle
+        if: steps.pick.outputs.go == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/gpu-prep
+          key: gpu-prep-parv-${{ steps.pick.outputs.day }}
       - name: Make the Short and the long video
         if: steps.pick.outputs.go == 'true'
         env:
@@ -87,10 +94,34 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
           ARGS: ${{ steps.pick.outputs.args }}
+          GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
           python studio/festival_video.py $ARGS --out "$RUNNER_TEMP/festival-output"
+      - name: Next festival - make its pictures and send them to Kaggle now
+        # the festival made tomorrow (3 days ahead today): its clips are ready long before that video is made
+        id: early
+        if: always() && github.event_name == 'schedule'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          rm -rf "$RUNNER_TEMP/gpu-prep"; mkdir -p "$RUNNER_TEMP/gpu-prep"   # only the next date is kept
+          python studio/gpu_prep.py parv --today "$(TZ=Asia/Kolkata date +%F)" --root "$RUNNER_TEMP/gpu-prep" || true
+      - name: Keep the early pictures for tomorrow's video
+        if: always() && steps.early.outputs.sent == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/gpu-prep
+          key: gpu-prep-parv-${{ steps.early.outputs.day }}
       - name: Test output (no release)
         if: steps.pick.outputs.go == 'true' && inputs.test
         uses: actions/upload-artifact@v4

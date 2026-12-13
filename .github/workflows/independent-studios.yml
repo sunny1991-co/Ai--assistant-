@@ -112,6 +112,17 @@ jobs:
             ${{ runner.temp }}/independent-cache/*/voice
           key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.cachekey.outputs.key }}-
+      - name: Rashifal date
+        id: rday
+        if: startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        run: echo "day=${TOPIC#दैनिक राशिफल }" >> "$GITHUB_OUTPUT"
+      - name: Pictures and Kaggle clips sent a day early
+        # owner: "pehle bhejo, baad mein jodo" — yesterday's run made this date's sign pictures and sent them to Kaggle
+        if: steps.rday.outputs.day != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/gpu-prep
+          key: gpu-prep-rashifal-${{ steps.rday.outputs.day }}
       - name: Yesterday's Rashifal (so today's readings never repeat it)
         if: startsWith(env.TOPIC, 'दैनिक राशिफल ')
         env:
@@ -145,6 +156,7 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
           RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
+          GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep
         run: |
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
           python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
@@ -171,3 +183,60 @@ jobs:
           TOPIC_ID=$(printf '%s' "$TOPIC" | sha256sum | cut -c1-16)
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
           gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
+  early:
+    # Owner: "pehle bhejo, baad mein jodo". Every scheduled run also gets the Rashifal of the day after tomorrow
+    # started: its 12 sign pictures are made and sent to Kaggle now, so tomorrow's video only collects the clips.
+    # Runs whether or not today's video was made; a date already sent is skipped.
+    needs: [already, video]
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: studio
+    steps:
+      - name: Which date
+        id: day
+        run: echo "day=$(TZ=Asia/Kolkata date -d '+2 day' +%F)" >> "$GITHUB_OUTPUT"
+      - name: Already sent?
+        id: have
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/gpu-prep
+          key: gpu-prep-rashifal-${{ steps.day.outputs.day }}
+          lookup-only: true
+      - uses: actions/checkout@v4
+        if: steps.have.outputs.cache-hit != 'true'
+      - uses: actions/setup-python@v5
+        if: steps.have.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        if: steps.have.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core libraqm0
+          pip install -q pillow numpy soundfile pyswisseph fonttools 'kaggle>=1.8.0' six
+      - name: Make the pictures and send them to Kaggle
+        id: send
+        if: steps.have.outputs.cache-hit != 'true'
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          python studio/gpu_prep.py rashifal "$DAY" --root "$RUNNER_TEMP/gpu-prep"
+          # kept only when Kaggle took the job (else the next scheduled run tries again)
+          grep -q '"state": "sent"' "$RUNNER_TEMP/gpu-prep/rashifal-$DAY/prep.json" && echo "sent=true" >> "$GITHUB_OUTPUT" || true
+      - name: Keep the pictures for tomorrow's video
+        if: steps.send.outputs.sent == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/gpu-prep
+          key: gpu-prep-rashifal-${{ steps.day.outputs.day }}
