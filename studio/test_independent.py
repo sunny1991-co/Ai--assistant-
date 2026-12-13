@@ -976,7 +976,8 @@ class StudioTests(unittest.TestCase):
         def fake(directory, lines, profile="pravachan", budget=None, slots=None):
             seen.append(profile)
             bhakti_voice.LAST_PROVIDER = "gemini-algenib-pandit" if profile == "pandit-rashifal" and pace["ok"] else "microsoft-madhur"
-            return [("x.wav", pace["sec"])] * len(lines)
+            sec = pace["sec"] if profile == "pandit-rashifal" else pace.get(profile, 12.0)
+            return [("x.wav", sec)] * len(lines)
         with patch.object(bhakti_voice, "make_voices", fake):
             pace = dict(ok=True, sec=12.0)                       # pandit voice fits: 8 lines of ~12 s per Short
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "pandit-rashifal")
@@ -987,6 +988,13 @@ class StudioTests(unittest.TestCase):
             seen.clear(); pace = dict(ok=False, sec=12.0)        # Gemini out: make_voices already fell back
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
             self.assertEqual(seen, ["pandit-rashifal"])
+            # a long day (14 Dec: 188 s at Madhur's usual pace): the same Madhur voice a little faster, readings kept
+            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 12.0}
+            voices, profile = independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
+            self.assertEqual((profile, seen), ("rashifal", ["pandit-rashifal", "rashifal-fast"]))
+            self.assertEqual({s for _, s in voices}, {12.0})
+            self.assertEqual(bhakti_voice.PAUSE["rashifal-fast"], bhakti_voice.PAUSE["rashifal"])
+            self.assertGreater(bhakti_voice.PACE_RATE["rashifal-fast"], bhakti_voice.PACE_RATE["rashifal"])
 
     def test_rashifal_pandit_profile_uses_its_own_style_and_rashifal_backup(self):
         import bhakti_voice
