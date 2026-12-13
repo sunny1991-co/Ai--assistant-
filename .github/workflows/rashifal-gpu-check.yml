@@ -4,9 +4,6 @@ run-name: "sanatan · Rashifal GPU (Kaggle) जाँच"
 # no Gemini, no Hugging Face (its free minutes stay for the daily Rashifal). Reports Kaggle's own reply.
 on:
   workflow_dispatch:
-  push:                     # the first check runs on this push (branch only; removed before any merge)
-    branches: [claude/rashifal-lucky-short]
-    paths: ['.github/workflows/rashifal-gpu-check.yml']
 permissions:
   contents: write
 jobs:

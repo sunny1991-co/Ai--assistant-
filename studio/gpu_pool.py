@@ -25,11 +25,14 @@ def provider(name, run, start, per_clip, limit):
 SKIPPED = {}     # provider -> why it is not used in this run (shown in the log and in quality.json)
 
 
-def providers(size=(832, 480)):
-    """size: the Kaggle clip's width and height (the Space follows the picture's own shape)."""
+def providers(size=(832, 480), only=None):
+    """size: the Kaggle clip's width and height (the Space follows the picture's own shape).
+    only: the providers this video may use (owner: Rashifal on Kaggle, Hugging Face kept for the stories)."""
     found = []
     SKIPPED.clear()
-    if not hf_clip.available():
+    if only and "huggingface" not in only:
+        SKIPPED["huggingface"] = "kept for the story videos"
+    elif not hf_clip.available():
         SKIPPED["huggingface"] = "no HF_TOKEN"
     else:
         cap = hf_clip.capacity()
@@ -37,7 +40,9 @@ def providers(size=(832, 480)):
             found.append(provider("huggingface", hf_clip.run, 30, 70, cap))
         else:
             SKIPPED["huggingface"] = "today's free GPU minutes are used up (quota resets 24 h after first use)"
-    if not gpu_clip.credentials():
+    if only and "kaggle" not in only:
+        SKIPPED["kaggle"] = "not used for this video"
+    elif not gpu_clip.credentials():
         SKIPPED["kaggle"] = "no Kaggle credentials"
     else:
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(

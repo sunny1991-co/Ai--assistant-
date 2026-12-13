@@ -4,7 +4,7 @@ import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 os.environ.setdefault("DEPTH_CAMERA", "off")   # tests never download the depth model
 import independent
 
@@ -451,6 +451,14 @@ class StudioTests(unittest.TestCase):
              patch.object(gpu_pool.gpu_clip, "credentials", return_value=None):
             self.assertEqual(gpu_pool.providers(), [])
         self.assertIn("used up", gpu_pool.SKIPPED["huggingface"])
+        # owner: Rashifal on Kaggle only, Hugging Face's free minutes kept for the story videos
+        capacity = MagicMock(return_value=5)
+        with patch.object(gpu_pool.hf_clip, "available", return_value=True), \
+             patch.object(gpu_pool.hf_clip, "capacity", capacity), \
+             patch.object(gpu_pool.gpu_clip, "credentials", return_value=("u", "k")):
+            self.assertEqual([p["name"] for p in gpu_pool.providers(size=(576, 576), only=("kaggle",))], ["kaggle"])
+        capacity.assert_not_called()                     # HF's quota is not even asked
+        self.assertIn("story", gpu_pool.SKIPPED["huggingface"])
 
     def test_depth_camera_moves_near_things_more_than_far_ones(self):
         # owner: "camera ka angle theek ho, movement achhe se kare, realistic cinematic lage"

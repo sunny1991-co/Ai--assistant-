@@ -4,9 +4,6 @@ run-name: "sanatan · depth camera नमूना (15 सेकंड)"
 # story-style shot (7 s). No voice, no AI writing, at most one new picture.
 on:
   workflow_dispatch:
-  push:                     # the first check runs on this push (branch only; removed before any merge)
-    branches: [claude/rashifal-lucky-short]
-    paths: ['.github/workflows/depth-camera-sample.yml']
 permissions:
   contents: write
 jobs:

@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths: ['studio/daily-edition-request.txt']
   schedule:
-    - cron: '17 0 * * *'
+    # Owner: next day's Rashifal in the app by 18:00 IST, with 20:00 IST as the last check (no morning run).
+    # A later run skips the date once it is made.
+    - cron: '31 10 * * *'       # 16:01 IST — makes tomorrow's Rashifal
+    - cron: '31 11 * * *'       # 17:01 IST — backup if GitHub delayed or dropped the first
+    - cron: '31 14 * * *'       # 20:01 IST — last check
   workflow_call:
     inputs:
       category: {type: string, required: false}
@@ -37,7 +41,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   already:
-    # The morning run skips a date whose Rashifal was already made in advance from the app's calendar.
+    # A scheduled run skips a date whose Rashifal is already made (by an earlier run or from the app's calendar).
     if: inputs.topic == ''
     runs-on: ubuntu-latest
     outputs:
@@ -47,7 +51,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NAME="sanatan: दैनिक राशिफल $(TZ=Asia/Kolkata date +%F)"
+          DAY=$(TZ=Asia/Kolkata date +%F)
+          [ "$GITHUB_EVENT_NAME" = schedule ] && DAY=$(TZ=Asia/Kolkata date -d '+1 day' +%F)   # the next day, made the evening before
+          NAME="sanatan: दैनिक राशिफल $DAY"
           if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq '.[] | select(.draft | not) | .name' | grep -Fxq "$NAME"; then
             echo "::notice::$NAME पहले से बना है (app से), इसलिए आज दोबारा नहीं बनाया।"
             echo "made=true" >> "$GITHUB_OUTPUT"
@@ -70,7 +76,9 @@ jobs:
       - name: Choose daily edition in Indian time
         if: inputs.topic == ''
         run: |
-          echo "TOPIC=दैनिक राशिफल $(TZ=Asia/Kolkata date +%F)" >> "$GITHUB_ENV"
+          DAY=$(TZ=Asia/Kolkata date +%F)
+          [ "$GITHUB_EVENT_NAME" = schedule ] && DAY=$(TZ=Asia/Kolkata date -d '+1 day' +%F)   # the next day, made the evening before
+          echo "TOPIC=दैनिक राशिफल $DAY" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

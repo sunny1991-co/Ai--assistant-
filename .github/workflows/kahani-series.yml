@@ -4,9 +4,6 @@ name: Kahani series
 # package), never a YouTube upload.
 run-name: "sanatan · कहानी · ${{ inputs.samvad || inputs.katha || inputs.idea || 'shiv-parvati-chitra' }}"
 on:
-  push:                      # TEMPORARY: first test run from this branch (removed before merge)
-    branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-series.yml', 'studio/kahani*.py', 'studio/paurani.py', 'studio/samvad.py']
   workflow_dispatch:
     inputs:
       idea:

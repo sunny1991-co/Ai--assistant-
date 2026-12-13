@@ -595,7 +595,7 @@ def cut_sample(src, dst, seconds=SAMPLE_SECONDS):
                     "-crf", "20", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dst)], check=True)
 
 
-def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_run=None, seconds=SAMPLE_SECONDS):
+def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_run=None, seconds=SAMPLE_SECONDS, gpu=True):
     """A 15 s, 16:9 sample of an episode's opening in the Rohan look: 2 pictures, 3 lines (the second scene spoken
     by the character in their own voice), real-motion clips from the free GPUs when they come back in time."""
     import independent_quality as quality
@@ -630,22 +630,24 @@ def produce_sample(idea, out, work=None, ask=None, voice=None, images=None, gpu_
     images([lines[0], lines[2]])                                                   # 2 pictures only
     pics = {ln["scene"]: media.image_file(str(work), ln["image"]) for ln in lines}
     t0, holder = time.monotonic(), {}
-    jobs = [(f"s{k}", gpu_still(pics[k]), sc[k]["image"].strip().rstrip(".") +
-             ". Natural, gentle, realistic human motion, slow cinematic camera move, real film.") for k in (0, 1)]
 
     def go():
         import gpu_pool
+        jobs = [(f"s{k}", gpu_still(pics[k]), sc[k]["image"].strip().rstrip(".") +
+                 ". Natural, gentle, realistic human motion, slow cinematic camera move, real film.") for k in (0, 1)]
         holder["report"] = (gpu_run or gpu_pool.run)(jobs, work / "gpu", t0 + SAMPLE_GPU_SECONDS)
     th = threading.Thread(target=go, daemon=True)
-    th.start()
+    if gpu:                       # "GPU band" means no GPU at all: the free minutes stay for later
+        th.start()
     if voice is None:
         import bhakti_voice
         voice = lambda ls: bhakti_voice.make_voices(str(work / "voice"), [   # noqa: E731
             {"text": ln["text"], "mood": "normal", "bhav": ln.get("bhav"), "who": ln.get("who", "narrator"),
              "lead": ln.get("lead", 0)} for ln in ls], profile="katha-gemini")
     voices = voice(lines)
-    th.join(timeout=max(0.0, t0 + SAMPLE_GPU_SECONDS - time.monotonic()))
-    gpu = holder.get("report") or {"ok": False, "state": "not in time"}
+    if gpu:
+        th.join(timeout=max(0.0, t0 + SAMPLE_GPU_SECONDS - time.monotonic()))
+    gpu = holder.get("report") or {"ok": False, "state": "not in time" if gpu else "off"}
     clips = {k: work / "gpu" / f"s{k}.mp4" for k in (0, 1) if (work / "gpu" / f"s{k}.mp4").exists()}
     import bhakti_voice
     title = x["title"].strip()
@@ -681,7 +683,8 @@ if __name__ == "__main__":
     if not a.katha and len(a.idea.strip()) < 3:
         ap.error("give an idea or --katha")
     if a.sample:
-        print(json.dumps(produce_sample(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, seconds=a.seconds), ensure_ascii=False, indent=1))
+        print(json.dumps(produce_sample(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, seconds=a.seconds,
+                                         gpu=not a.no_gpu), ensure_ascii=False, indent=1))
     else:
         print(json.dumps(produce(a.idea or paurani.CATALOG[a.katha]["name"], a.out, a.work, katha=a.katha, gpu=not a.no_gpu),
                          ensure_ascii=False, indent=1))

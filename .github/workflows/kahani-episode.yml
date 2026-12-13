@@ -4,9 +4,6 @@ name: Kahani episode
 # few real-motion moments only if it is back before minute 25. Output is a GitHub release, never a YouTube upload.
 run-name: "sanatan · एपिसोड · ${{ inputs.katha || inputs.idea || 'गरीब भक्त और भगवान' }}"
 on:
-  push:                      # TEMPORARY: first test run from this branch (removed before merge)
-    branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-episode.yml', 'studio/episode.py']
   workflow_dispatch:
     inputs:
       idea:

@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -195,11 +196,19 @@ class EpisodeTests(unittest.TestCase):
                     return {"ok": True, "state": "done", "by": {"s1": "huggingface"}}
                 r = episode.produce_sample("गरीब भक्त", Path(tmp) / "out", work, ask=lambda t: json.loads(json.dumps(reply)),
                                            voice=voice, images=images, gpu_run=gpu_run)
-            self.assertEqual(len(drawn), 2)
-            self.assertEqual(len(spoken), 3)
+                made = (len(drawn), len(spoken), [x.get("who") for x in spoken])
+
+                def no_gpu(*a):                                     # "GPU band": the free minutes are never touched
+                    raise AssertionError("GPU used although it was off")
+                shutil.rmtree(work / "gpu")                        # same pictures, no clips left over
+                off = episode.produce_sample("गरीब भक्त", Path(tmp) / "off", work,
+                                             ask=lambda t: json.loads(json.dumps(reply)), voice=voice, images=images,
+                                             gpu_run=no_gpu, gpu=False)
+                self.assertEqual((off["gpu_clips"], off["gpu"]["state"]), ([], "off"))
+            self.assertEqual(made[:2], (2, 3))
+            self.assertEqual(made[2], ["narrator", "narrator", "elder"])
             self.assertEqual(r["pictures"], 2)
             self.assertTrue(14.5 <= r["seconds"] <= 15.5, r["seconds"])           # 18 s of voice, cut to 15
-            self.assertEqual([x.get("who") for x in spoken], ["narrator", "narrator", "elder"])
             self.assertEqual(r["gpu_clips"], ["s1"])
             # the clip is drawn as scene 2's picture: green at its start (scene 2 begins at 12 s)
             px = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-ss", "12.5", "-i", str(Path(tmp) / "out" / "sample.mp4"),

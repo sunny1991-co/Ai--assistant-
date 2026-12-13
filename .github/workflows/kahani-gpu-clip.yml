@@ -2,9 +2,6 @@ name: Kahani GPU clip test
 # Owner: "pahle chhoti clip banakar dikhana" — one story picture becomes a few seconds of real motion on Kaggle's
 # free GPU (Wan2.2 TI2V-5B, Apache-2.0). Measures the time per clip. Output: an Actions artifact, never YouTube.
 on:
-  push:                      # TEMPORARY test from this branch (removed before merge)
-    branches: [claude/kahani-series]
-    paths: ['.github/workflows/kahani-gpu-clip.yml', 'studio/gpu_clip.py']
   workflow_dispatch:
 permissions:
   contents: read

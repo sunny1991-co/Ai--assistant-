@@ -547,12 +547,14 @@ def rashifal_voices(work, p, keys, every):
         print(f"Pandit voice too slow for the Short ({exc}); the whole video uses Microsoft Madhur", flush=True)
         return madhur()
 
-GPU_MINUTES = 18      # the free GPU clips have this long (they run while the voice is made); later ones are skipped
+# Owner: Rashifal on Kaggle only (Hugging Face stays for the story videos). Started at 16:00 IST for the next day,
+# Kaggle's queue gets this long; the clips back by then join, the others keep the depth camera.
+GPU_MINUTES = 45
 
 def rashifal_clips(work, art, info):
-    """Owner: "ab free GPU hai, uske hisaab se banao" (Rashifal first). Starts the free GPU pool (Hugging Face
-    ZeroGPU first, Kaggle for more while time allows) on the day's sign pictures in the background, today's
-    ख़ास-लिस्ट signs first. Returns a thread-like handle; clips() gives {sign: clip path} of those made in time."""
+    """Owner: "ab free GPU hai, uske hisaab se banao", then "Rashifal ke liye Kaggle, HF story ke liye". Starts
+    Kaggle's free GPU on the day's sign pictures in the background, today's ख़ास-लिस्ट signs first.
+    Returns a thread-like handle; clips() gives {sign: clip path} of those made in time."""
     import threading
     import gpu_pool
     best = rashifal.close_line(rashifal.panchang.compute(info["date"]))[1]
@@ -563,7 +565,7 @@ def rashifal_clips(work, art, info):
     def go():
         try:
             state["report"] = gpu_pool.run(rashifal_art.clip_jobs(art, order), folder, time.monotonic() + GPU_MINUTES * 60,
-                                           found=gpu_pool.providers(size=(576, 576)))   # square, like the sign pictures
+                                           found=gpu_pool.providers(size=(576, 576), only=("kaggle",)))   # square, like the sign pictures
         except Exception as exc:  # noqa: BLE001 — the video never waits on or breaks because of the GPU
             state["report"] = {"state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)
