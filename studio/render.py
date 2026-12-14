@@ -220,6 +220,76 @@ def bgimg(path):
         _bgc[key] = ImageEnhance.Brightness(im.crop(((s - W) // 2, (s - H) // 2, (s - W) // 2 + W, (s - H) // 2 + H))).enhance(.42)
     return _bgc[key]
 
+# ---- Owner (13 Dec): "thodi realistic lage, cinematic, thoda Kaggle se" ----
+# The picture panel gets the depth camera (real parallax, depth_camera.py) and a light film finish; a picture with
+# a Kaggle real-motion clip plays the clip first (0.8x speed) and crossfades into the camera move on the still.
+SLOW, FADE = 1.25, 0.4
+_shots, _clips = {}, {}
+
+
+class _Clip:
+    """A clip read frame by frame (opened in each render process, so frame(f) stays a pure function of f)."""
+
+    def __init__(self, path):
+        import cv2
+        self.cv2, self.cap = cv2, cv2.VideoCapture(path)
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 24.0
+        self.n = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        self.last, self.img = -1, None
+
+    def seconds(self):
+        return self.n / self.fps if self.n else 0.0
+
+    def at(self, s, size):
+        k = max(0, min(self.n - 1, int(s * self.fps)))
+        if k != self.last:
+            if k != self.last + 1:
+                self.cap.set(self.cv2.CAP_PROP_POS_FRAMES, k)
+            ok, bgr = self.cap.read()
+            if ok:
+                self.img = Image.fromarray(bgr[:, :, ::-1])
+            self.last = k
+        return ImageOps.fit(self.img, size, Image.BILINEAR) if self.img is not None else None
+
+
+def move(path, ri, q):
+    """The still with a depth-camera shot (a different one per picture), else the plain zoom-and-drift panel."""
+    dm = G.get("depth", {}).get(path)
+    if dm is None:
+        return panel(path, q)
+    import depth_camera
+    key = (path, ri, G["L"]["PW"])
+    if key not in _shots:
+        if len(_shots) > 6:
+            _shots.pop(next(iter(_shots)))
+        _shots[key] = depth_camera.Shot(big(path), (G["L"]["PW"], G["L"]["PH"]), depth_camera.shot_for(ri), dm)
+    return _shots[key].frame(q)
+
+
+def scene(path, ri, T, run):
+    """What the panel shows at time T for this run of lines on one picture."""
+    span = max(1.0, run[2] - run[1])
+    t = T - run[1]
+    clip = G.get("clips", {}).get(path)
+    if clip:
+        if clip not in _clips:
+            _clips[clip] = _Clip(clip)
+        c = _clips[clip]
+        cd = min(c.seconds() * SLOW, span * .6)
+        size = (G["L"]["PW"], G["L"]["PH"])
+        if t < cd:
+            im = c.at(t / SLOW, size)
+            if im is not None:
+                return im
+        rest = move(path, ri, (t - cd) / max(1.0, span - cd))
+        if t < cd + FADE:
+            last = c.at(cd / SLOW, size)
+            if last is not None:
+                return Image.blend(last, rest, ease((t - cd) / FADE))
+        return rest
+    return move(path, ri, t / span)
+
+
 def panel(path, q):
     L = G["L"]; PW, PH = L["PW"], L["PH"]
     im = big(path); z = 1.05 + 0.17 * ease(q)
@@ -256,6 +326,15 @@ def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
             runs_.append([p, sg["a"], sg["b"]])
         segrun.append(len(runs_) - 1)
     G["runs"], G["segrun"] = runs_, segrun
+    G["depth"] = {}
+    try:
+        import depth_camera
+        if depth_camera.available():                   # depth once here, so the render processes never load the model
+            for p in dict.fromkeys(r[0] for r in runs_):
+                G["depth"][p] = depth_camera.depth(big(p))
+    except Exception as exc:  # noqa: BLE001 — no depth camera: the plain panel move, as before
+        print(f"depth camera off ({type(exc).__name__})", flush=True)
+        G["depth"] = {}
     PW, PH = L["PW"], L["PH"]
     pm = Image.new("L", (PW, PH), 0); ImageDraw.Draw(pm).rounded_rectangle((0, 0, PW - 1, PH - 1), 28, fill=255); G["pmask"] = pm
     sh = Image.new("RGBA", (PW + 80, PH + 80), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((40, 44, PW + 40, PH + 44), 28, fill=(0, 0, 0, 160))
@@ -498,12 +577,15 @@ def frame(f):
         px = int(px_for("L") + (1 - ease(tl / .9)) * (400 if G["fmt"] == "long" else 0))
     else:
         px = px_for(sg["side"])
-    pimg = panel(path, (T - run[1]) / max(1.0, run[2] - run[1]))
+    pimg = scene(path, ri, T, run)
     # crossfade from the previous picture
     if sg["i"] > 0 and tl < .45:
         if ri > 0 and run[1] == sg["a"]:
             pr = G["runs"][ri - 1]
-            pimg = Image.blend(panel(pr[0], (T - pr[1]) / max(1.0, pr[2] - pr[1])), pimg, ease(tl / .45))
+            pimg = Image.blend(scene(pr[0], ri - 1, T, pr), pimg, ease(tl / .45))
+    if G.get("depth"):                                  # the realistic look: film colour, contrast, grain
+        import depth_camera
+        pimg = depth_camera.grade(pimg, .8, seed=f)
     if l["mood"] == "sad":
         pimg = ImageEnhance.Color(pimg).enhance(.55)
     shake = int(4 * math.sin(T * 55) * G["env"][f]) if l["mood"] == "angry" and sg["s"] <= T <= sg["e"] else 0
@@ -636,11 +718,15 @@ def _chunk(args):
     p.stdin.close(); p.wait()
     return out
 
-def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None, language="hi-IN"):
+def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None, language="hi-IN",
+           clips=None):
+    """clips: {picture path: Kaggle clip path} for the pictures that got real motion."""
     segs, end = timeline(lines, [d for _, d in voice_files], LAYOUTS[fmt]["MOVE_EVERY"], fmt == "short")
     total = end + 2.3 + (4.5 if sources else 0)
     voice, mix = build_audio(segs, total, voice_files)
     prepare(fmt, segs, total, voice, img_paths, cache_dir, list(sources), title)
+    G["clips"] = dict(clips or {})
+    _shots.clear(); _clips.clear()
     G["english"] = language == "en-IN"
     tmp = tempfile.mkdtemp(prefix="khoj_")
     wav = os.path.join(tmp, "a.wav")

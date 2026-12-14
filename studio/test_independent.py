@@ -1420,5 +1420,105 @@ class EarlyGpuJobTest(unittest.TestCase):
         self.assertTrue(rep["early"])
         self.assertEqual(made, {})
 
+class KhojiDailyTest(unittest.TestCase):
+    """Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad"."""
+
+    def test_daily_topic_waits_for_approval_and_never_repeats(self):
+        import khoj
+        with TemporaryDirectory() as d:
+            with patch.object(khoj, "TOPICS", d), patch.object(khoj, "DAILY", os.path.join(d, "daily.json")):
+                os.makedirs(os.path.join(d, "old"))
+                Path(d, "old", "script.md").write_text("# रेल की पटरी पर पत्थर क्यों?\n", encoding="utf-8")
+                answers = iter(['{"topic": "रेल की पटरी पर पत्थर क्यों?"}', 'not json',
+                                '{"topic": "दूध उबलकर बाहर क्यों गिरता है?"}'])
+                asked = []
+
+                def ask(prompt):
+                    asked.append(prompt)
+                    return next(answers)
+                made = []
+                slug = khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: made.append(t) or "doodh-ubal")
+                self.assertEqual(slug, "doodh-ubal")
+                self.assertEqual(made, ["दूध उबलकर बाहर क्यों गिरता है?"])          # the repeat was refused
+                self.assertIn("रेल की पटरी पर पत्थर क्यों?", asked[0])                 # told what is already made
+                item = khoj.daily_list()[0]
+                self.assertEqual((item["date"], item["state"]), ("2026-12-14", "waiting"))
+                self.assertIsNone(khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: self.fail("twice")))
+                khoj.cmd_mark("doodh-ubal", "made")
+                self.assertEqual(khoj.daily_list()[0]["state"], "made")
+                # the category changes every day
+                cats = {khoj.CATEGORIES[__import__("datetime").date(2026, 12, n).toordinal() % 8][0] for n in range(14, 22)}
+                self.assertEqual(len(cats), 8)
+
+    def test_madhur_when_sarvam_has_no_credit_and_no_english(self):
+        import khoj
+        calls = []
+
+        def sarvam(cache, lines, log=None, language="hi-IN"):
+            calls.append(("sarvam", language))
+            raise RuntimeError("SARVAM_UNAVAILABLE: HTTP 403")
+
+        def madhur(cache, lines, log=None):
+            calls.append(("madhur", "hi-IN"))
+            return [("a.wav", 2.0)]
+        khoj.VOICE["provider"] = None
+        self.assertEqual(khoj.voices([{"text": "x"}], "hi-IN", sarvam, madhur), [("a.wav", 2.0)])
+        with self.assertRaises(RuntimeError):
+            khoj.voices([{"text": "x"}], "en-IN", sarvam, madhur)                # English needs Sarvam
+        self.assertEqual(calls, [("sarvam", "hi-IN"), ("madhur", "hi-IN")])      # Sarvam not asked again
+        khoj.VOICE["provider"] = None
+        ok = lambda cache, lines, log=None, language="hi-IN": [("s.wav", 1.0)]
+        self.assertEqual(khoj.voices([{"text": "x"}], "en-IN", ok, madhur), [("s.wav", 1.0)])   # with credit: Sarvam
+        khoj.VOICE["provider"] = None
+
+    def test_review_reply_with_a_line_without_words(self):
+        import writer
+        line = lambda t: {"text": t, "image": "x", "mood": "normal"}
+        draft = {"slug": "a", "topic": "t", "short": [line(f"शॉर्ट {i}") for i in range(6)],
+                 "long": [line(f"लंबी {i}") for i in range(40)], "sources": []}
+        reply = dict(draft, short=[{"image": "only a picture"}] + draft["short"], notes=[])
+        with patch.object(writer, "gemini", return_value=(json.dumps(reply, ensure_ascii=False), [], "Gemini")):
+            self.assertEqual(len(writer.review(dict(draft), "k", None)["short"]), 6)   # 13 Dec: crashed with 'text'
+
+    def test_kaggle_clips_for_the_first_pictures_only(self):
+        from PIL import Image
+        import khoj
+        with TemporaryDirectory() as d:
+            imgs = []
+            for k in range(4):
+                imgs.append(os.path.join(d, f"{k}.jpg"))
+                Image.new("RGB", (1024, 1024), (50 * k, 80, 90)).save(imgs[-1])
+            lines = [{"image": f"scene {k}"} for k in range(5)]
+            seen = []
+
+            def run(jobs, out, deadline):
+                seen.extend((n, len(b) > 1000, pr) for n, b, pr in jobs)
+                os.makedirs(out, exist_ok=True)
+                Path(out, "khoji-2.mp4").write_bytes(b"x" * 5000)
+                return {"state": "done"}
+            clips = khoj.start_clips(d, lines, imgs + [imgs[0]], run=run, minutes=1)()
+            self.assertEqual([n for n, _, _ in seen], ["khoji-1", "khoji-2", "khoji-3"])   # three, hook first
+            self.assertTrue(all(ok for _, ok, _ in seen))
+            self.assertIn("Realistic natural motion", seen[0][2])
+            self.assertEqual(clips, {imgs[1]: os.path.join(d, "gpu", "khoji-2.mp4")})
+            gone = khoj.start_clips(d, lines, imgs, run=lambda *a: (_ for _ in ()).throw(RuntimeError("Kaggle down")),
+                                    minutes=1)()
+            self.assertEqual(set(gone), {imgs[1]})          # only files already there; the Short goes on
+
+    def test_madhur_voice_file(self):
+        import media
+        import shutil as sh
+        if not sh.which("ffmpeg"):
+            self.skipTest("ffmpeg")
+
+        def synth(text, rate, path):
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=1.2", path], check=True)
+        with TemporaryDirectory() as d:
+            out = media.madhur_voices(d, [{"text": "नमस्ते", "mood": "happy"}], log=lambda *a: None, synth=synth)
+            self.assertGreater(out[0][1], 1.2)
+            again = media.madhur_voices(d, [{"text": "नमस्ते", "mood": "happy"}], log=lambda *a: None,
+                                        synth=lambda *a: self.fail("cached"))
+            self.assertEqual(out, again)
+
 if __name__=="__main__":
     unittest.main()
