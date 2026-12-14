@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
 os.environ.setdefault("DEPTH_CAMERA", "off")   # tests never download the depth model
 import independent
+import bhakti_voice
 
 def fixture():
     def scenes(n, words):
@@ -1222,8 +1223,8 @@ class MakeoverEditTest(unittest.TestCase):
             if "flux-2-dev" in req.full_url:
                 raise ms.urllib.error.HTTPError(req.full_url,403,"no",{},io.BytesIO(b'{"code":5018}'))
             return Reply(json.dumps({"result":{"image":base64.b64encode(buf.getvalue()).decode()}}).encode())
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ,{"CF_ACCOUNT_ID":"a","CF_API_TOKEN":"t"}), \
-             mock.patch.object(ms.urllib.request,"urlopen",fake):
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{"CF_ACCOUNT_ID":"a","CF_API_TOKEN":"t"}), \
+             patch.object(ms.urllib.request,"urlopen",fake):
             src=Path(d)/"after.jpg"; Image.new("RGB",(32,32)).save(src)
             self.assertEqual(ms.edit_from_after(src,Path(d)/"before.jpg",log=lambda *_:None),"black-forest-labs/flux-2-klein-4b")
             self.assertEqual(Image.open(Path(d)/"before.jpg").size,(8,8))
@@ -1246,7 +1247,7 @@ class MakeoverChainTest(unittest.TestCase):
                        {"text":"ग","image":"x","change":"lay light oak wooden flooring"},{"text":"घ","image":"x","change":"add a new double bed"},
                        {"text":"ङ","image":"x","change":"add plants and soft lamps"}]}
         self.assertTrue(ms.valid_chain(plan,"short"))
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(ms,"flux",fake_flux), mock.patch.object(ms,"edit",fake_edit):
+        with tempfile.TemporaryDirectory() as d, patch.object(ms,"flux",fake_flux), patch.object(ms,"edit",fake_edit):
             lines=ms.build_chain(d,plan,"short",plan["short"],"",log=lambda *_:None)
             self.assertEqual(len(calls),4)
             for (src,_),line in zip(calls[1:],lines[1:-1]):
@@ -1271,7 +1272,7 @@ class ClipMakeoverTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             cm.planned_steps("garage")
         reply='{"title":"नया कमरा","lines":[{"text":"वाह"}]}'
-        with mock.patch.dict(os.environ,{"GEMINI_API_KEY":"x"}), mock.patch.object(cm.writer,"gemini_with_images",return_value=reply) as ask, TemporaryDirectory() as d:
+        with patch.dict(os.environ,{"GEMINI_API_KEY":"x"}), patch.object(cm.writer,"gemini_with_images",return_value=reply) as ask, TemporaryDirectory() as d:
             f=Path(d)/"a.jpg"; f.write_bytes(b"x")
             cm.ask_gemini("बेडरूम",[f],[8.0],steps)
             self.assertIn("Step 2: "+steps[1],ask.call_args[0][0])
@@ -1300,7 +1301,7 @@ class ClipMakeoverTest(unittest.TestCase):
                     out.append((str(w),sec))
                 return out
             script={"title":"पुराना कमरा, नया रूप","description":"देखिए।","lines":[{"text":"यह कमरा देखिए"},{"text":"दीवारें बदल गईं"},{"text":"वाह, नया कमरा"}]}
-            with mock.patch.object(cm.makeover_voice,"make_voices",voices):
+            with patch.object(cm.makeover_voice,"make_voices",voices):
                 report=cm.make(clips,"पुराने कमरे का नया रूप",d/"out",d/"work",script=script)
             self.assertEqual((report["width"],report["height"]),(1920,1080))
             expected=independent.HUM_SECONDS+4+5.4+4+cm.makeover_stages.REVEAL_SECONDS
@@ -1519,6 +1520,39 @@ class KhojiDailyTest(unittest.TestCase):
             again = media.madhur_voices(d, [{"text": "नमस्ते", "mood": "happy"}], log=lambda *a: None,
                                         synth=lambda *a: self.fail("cached"))
             self.assertEqual(out, again)
+
+class PanditWaitTest(unittest.TestCase):
+    """Owner: "Pandit ji wali voice" — a cron started early or late must not turn the video into Madhur."""
+
+    def test_waits_only_while_there_is_time(self):
+        import datetime as dt
+        ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+        out = lambda: False
+        with self.assertRaises(independent.PanditLater):            # 08:04 IST the day before (15 Dec case)
+            independent.pandit_wait("2026-12-15", dt.datetime(2026, 12, 14, 8, 4, tzinfo=ist), out)
+        independent.pandit_wait("2026-12-15", dt.datetime(2026, 12, 14, 20, 31, tzinfo=ist), out)   # last chance: Madhur
+        independent.pandit_wait("2026-12-15", dt.datetime(2026, 12, 15, 9, 0, tzinfo=ist), out)     # the day itself
+        independent.pandit_wait("2026-12-15", dt.datetime(2026, 12, 14, 8, 4, tzinfo=ist), lambda: True)
+
+    def test_probe_waits_only_on_a_refusal(self):
+        import urllib.error
+        def refuse(code):
+            def audio(*a):
+                raise urllib.error.HTTPError("u", code, "x", {}, None)
+            return audio
+        self.assertFalse(bhakti_voice.pandit_ready("k", refuse(429)))
+        self.assertTrue(bhakti_voice.pandit_ready("k", refuse(500)))
+        self.assertTrue(bhakti_voice.pandit_ready("k", lambda *a: (b"", True, "24000")))
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertTrue(bhakti_voice.pandit_ready())
+
+    def test_no_picture_is_made_when_waiting(self):
+        p = {"panchang": {"date": "2099-01-02"}}
+        with patch.object(bhakti_voice, "pandit_ready", return_value=False), \
+             patch.object(independent.rashifal_art, "daily", side_effect=AssertionError("picture made")):
+            with self.assertRaises(independent.PanditLater):
+                independent.produce_daily(p, Path("/nonexistent"), Path("/nonexistent"), "sanatan", "x")
+
 
 if __name__=="__main__":
     unittest.main()

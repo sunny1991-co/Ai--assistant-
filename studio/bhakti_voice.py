@@ -285,7 +285,21 @@ def gemini_audio(text, who, key, style=None, voice=None):
     rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
     return data, data[:4] == b"RIFF", rate.group(1) if rate else "24000"
 
-RATE_LIMIT_WAIT = 65            # Gemini TTS counts requests per minute: after a 429, wait the minute out
+def pandit_ready(key=None, audio=None):
+    """One tiny request: can the Gemini pandit voice (Algenib) speak right now? False only when Gemini refuses
+    (429 daily limit / 403); no key or any other error is not a reason to wait."""
+    key = key or os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return True
+    try:
+        (audio or gemini_audio)("ॐ नमः शिवाय", "narrator", key, RASHIFAL_PANDIT_STYLE, "Algenib")
+        return True
+    except urllib.error.HTTPError as exc:
+        return exc.code not in (403, 429)
+    except Exception:
+        return True
+
+RATE_LIMIT_WAIT = 65           # Gemini TTS counts requests per minute: after a 429, wait the minute out
 
 def gemini_line(text, who, dst, key, style=None, voice=None):
     for attempt, wait in enumerate((*BACKOFF, None), 1):
