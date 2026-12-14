@@ -85,6 +85,7 @@ def demand(category, key=None, get=_get, api_queries=2):
         for yt in (True, False):
             for i, q in enumerate(suggest(seed, yt, get)):
                 add(q, 10 - min(9, i), "YT" if yt else "G")
+    print(f"YouTube Data API: {'on' if key else 'off (no YOUTUBE_API_KEY secret, search suggestions only)'}", flush=True)
     if key:
         ranked = sorted(score, key=score.get, reverse=True)[:api_queries] or seeds[:api_queries]
         videos = [t for q in ranked for t in popular(q, key, get)]
