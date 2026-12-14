@@ -231,6 +231,22 @@ const IndependentStudio = (() => {
     let json=null;try{json=text?JSON.parse(text):null;}catch(e){/* not JSON */}
     return {status,json};
   }
+  // Owner: "us video ko delete bhi kr sku". A deleted Rashifal leaves a marker tag deleted-rashifal-<DAY>,
+  // so the scheduled run never makes that day again (independent-studios.yml `already`).
+  const RASHIFAL_NAME="sanatan: दैनिक राशिफल ";
+  async function removeRelease(release){
+    const ok=(r,extra=[])=>{if(!(r.status>=200&&r.status<300)&&r.status!==404&&!extra.includes(r.status))throw new Error("GitHub "+r.status+(r.json&&r.json.message?": "+r.json.message:""));};
+    const name=String(release.name||"");
+    if(name.startsWith(RASHIFAL_NAME)){
+      const day=name.slice(RASHIFAL_NAME.length).trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(day)){
+        const head=await gh("GET",API+"/git/ref/heads/main");ok(head);
+        ok(await gh("POST",API+"/git/refs",{ref:"refs/tags/deleted-rashifal-"+day,sha:head.json.object.sha}),[422]);   // 422: marker already there
+      }
+    }
+    ok(await gh("DELETE",API+"/releases/"+release.id));
+    if(release.tag_name) ok(await gh("DELETE",API+"/git/refs/tags/"+encodeURIComponent(release.tag_name)),[422]);
+  }
   function base64(buffer){
     const bytes=new Uint8Array(buffer);let s="";
     for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
@@ -490,6 +506,14 @@ const IndependentStudio = (() => {
             }));
             row.append(button("Share link",async()=>{try{if(navigator.share)await navigator.share({title:a.name,url});else if(navigator.clipboard)await navigator.clipboard.writeText(url);else openLink(url);}catch(e){toast("Share नहीं हुआ");}}));card.append(row);
           }
+          const del=button("🗑 हटाएँ",async()=>{
+            if(!token()){toast("Settings में GitHub token डालें");return;}
+            if(!confirm("“"+(release.name||release.tag_name)+"” हमेशा के लिए हट जाएगी। पक्का?"))return;
+            del.disabled=true;
+            try{await removeRelease(release);toast("✅ हटा दी");update();}
+            catch(e){del.disabled=false;toast("❌ "+e.message,5000);}
+          });
+          card.append(del);
           gallery.append(card);
         }
       }catch(e){gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"),el("p",e.message,"small"));}
