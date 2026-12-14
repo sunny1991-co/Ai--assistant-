@@ -1327,6 +1327,99 @@ class WriterTimeoutTest(unittest.TestCase):
             text,_,used=writer.gemini("x","k")
         self.assertEqual(text,"ठीक"); self.assertEqual(calls,["gemini-busy","gemini-ok"]); self.assertIn("gemini-ok",used)
 
+class EarlyGpuJobTest(unittest.TestCase):
+    """Owner: "pehle bhejo, baad mein jodo" — Kaggle gets the job a day early, the video collects the clips."""
+
+    def test_send_then_collect_only_matching_pictures(self):
+        import time
+        import gpu_prep
+        jobs = [("rashi-01", b"pic-one", "p"), ("rashi-02", b"pic-two", "p")]
+        pushed = []
+        with TemporaryDirectory() as d:
+            root = Path(d) / "prep"
+            note = gpu_prep.send("rashifal", "2026-12-16", jobs, (576, 576), gpu_prep.folder("rashifal", "2026-12-16", root),
+                                 user="u", push=lambda j, s, u, **k: pushed.append((s, len(j), k)))
+            self.assertEqual(note["state"], "sent")
+            self.assertEqual(pushed, [("sanatan-rashifal-2026-12-16", 2, {"width": 576, "height": 576})])
+
+            def fetch(handle, out, user):
+                out.mkdir(parents=True, exist_ok=True)
+                for n in ("rashi-01", "rashi-02"):
+                    (out / f"{n}.mp4").write_bytes(b"x" * 5000)
+                return {"gpu": "Tesla T4"}
+            statuses = iter(["queued", "running", "complete"])
+            out = Path(d) / "gpu"
+            today = [("rashi-01", b"pic-one", "p"), ("rashi-02", b"a different picture", "p")]
+            rep = gpu_prep.collect("rashifal", "2026-12-16", today, out, time.monotonic() + 60, root=root, user="u",
+                                   status=lambda h: next(statuses), fetch=fetch, sleep=lambda s: None)
+            self.assertEqual(rep["state"], "done")
+            self.assertTrue(rep["early"])
+            self.assertEqual(rep["by"], {"rashi-01": "kaggle"})
+            self.assertFalse((out / "rashi-02.mp4").exists())     # made from another picture: would jump
+
+            # still in Kaggle's queue when the time is up: no new job, no clips, the video goes on
+            rep = gpu_prep.collect("rashifal", "2026-12-16", today, Path(d) / "gpu2", time.monotonic() - 1, root=root,
+                                   user="u", status=lambda h: "queued", fetch=fetch, sleep=lambda s: None)
+            self.assertEqual((rep["state"], rep["by"]), ("not in time", {}))
+
+            # nothing sent early (another date, Kaggle never heard of it, or the push failed): the caller sends itself
+            self.assertIsNone(gpu_prep.collect("rashifal", "2026-12-17", today, out, time.monotonic() + 9, root=root, user="u"))
+            self.assertIsNone(gpu_prep.collect("rashifal", "2026-12-16", today, out, time.monotonic() + 9, root=root,
+                                               user="u", status=lambda h: ""))
+            gpu_prep.send("parv", "2026-12-17", jobs, (832, 480), gpu_prep.folder("parv", "2026-12-17", root), user="u",
+                          push=lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Kaggle push failed: 400")))
+            self.assertIsNone(gpu_prep.collect("parv", "2026-12-17", jobs, out, time.monotonic() + 9, root=root, user="u"))
+
+    def test_festival_clips_take_the_early_job(self):
+        from PIL import Image
+        import festival_video
+        with TemporaryDirectory() as d:
+            paths = []
+            for k in range(4):
+                paths.append(Path(d) / f"{k}.jpg")
+                Image.new("RGB", (1024, 1024), (40 * k, 90, 60)).save(paths[-1])
+
+            def collect(kind, day, jobs, folder, deadline):
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "parv-3.mp4").write_bytes(b"x" * 5000)
+                return {"state": "done", "early": True, "by": {"parv-3": "kaggle"}, "clips": {}}
+            wait = festival_video.start_clips(paths, "ram", Path(d), run=lambda *a: self.fail("sent again"), minutes=1,
+                                              day="2026-12-17", collect=collect)
+            made, rep = wait()
+        self.assertEqual(list(made), [2])
+        self.assertTrue(rep["early"])
+
+    def test_pictures_made_early_are_reused(self):
+        import gpu_prep
+        with TemporaryDirectory() as d:
+            root = Path(d) / "prep"
+            src = gpu_prep.folder("rashifal", "2026-12-16", root) / "art" / "img"
+            src.mkdir(parents=True)
+            (src / "abc.jpg").write_bytes(b"early")
+            dest = Path(d) / "work" / "art" / "img"
+            dest.mkdir(parents=True)
+            (dest / "own.jpg").write_bytes(b"own")
+            self.assertEqual(gpu_prep.reuse("rashifal", "2026-12-16", "art/img", dest, root), 1)
+            self.assertEqual((dest / "abc.jpg").read_bytes(), b"early")
+            self.assertEqual(gpu_prep.reuse("rashifal", "2026-12-18", "art/img", dest, root), 0)
+
+    def test_rashifal_clips_take_the_early_job(self):
+        import gpu_prep
+        seen = []
+        early = {"state": "done", "early": True, "by": {}, "clips": {}}
+        with TemporaryDirectory() as d, \
+                patch.object(gpu_prep, "collect", side_effect=lambda *a, **k: seen.append(a[:2]) or early), \
+                patch("gpu_pool.run", side_effect=AssertionError("no new Kaggle job when the early one is there")):
+            art = {}
+            for s in independent.rashifal.SIGNS:
+                art[s] = Path(d) / f"{len(art)}.jpg"
+                art[s].write_bytes(b"x")
+            clips = independent.rashifal_clips(Path(d), art, {"date": "2026-12-16"})
+            made, rep = clips()
+        self.assertEqual(seen, [("rashifal", "2026-12-16")])
+        self.assertTrue(rep["early"])
+        self.assertEqual(made, {})
+
 class KhojiDailyTest(unittest.TestCase):
     """Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad"."""
 

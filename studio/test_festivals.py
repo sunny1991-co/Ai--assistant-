@@ -334,6 +334,66 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(out[1].shape, out[2].shape)
             self.assertLess(np.abs(out[1] - out[2]).mean(axis=(1, 2)).max(), 6)   # every frame matches its twin
 
+    def test_festival_pictures_and_kaggle_clips(self):
+        """Owner: "tyohar videos me Kaggle clips bhi jodo" — four respectful pictures from fixed prompts; the long
+        video plays Kaggle's clip first in each picture's span, then the camera moves on the still; the Short has
+        the stills only; with no pictures the video is the festival background exactly as before."""
+        import subprocess
+        import tempfile
+        import numpy as np
+        from PIL import Image
+        for theme in festival_scene.THEMES:
+            prompts = festival_video.picture_prompts(theme)
+            self.assertEqual(len(prompts), 4)
+            self.assertTrue(all(festival_video.PLACES[theme] in x for x in prompts))
+        self.assertIn("no deity faces", festival_video.PICTURE_STYLE)
+        self.assertIn("no text", festival_video.PICTURE_STYLE)
+        e = next(x for x in festivals.year_events(2026) if x["name"] == "विवाह पंचमी")
+        f = festival_video.facts([e])
+        voices = [("v.wav", 4.0)] * 3
+        lines = [{"text": "क", "caption": f"पंक्ति {i}", "chapter": "अध्याय"} for i in range(3)]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"DEPTH_CAMERA": "off"}):
+            tmp = Path(tmp)
+            colours = [(200, 30, 30), (30, 200, 30), (30, 30, 200), (200, 200, 30)]
+
+            def make(ls):                                       # stands in for Cloudflare
+                import media
+                for c, x in zip(colours, ls):
+                    q = Path(media.image_file(str(tmp / "work"), x["image"]))
+                    q.parent.mkdir(parents=True, exist_ok=True)
+                    Image.new("RGB", (64, 64), c).save(q)
+            pics = festival_video.pictures(f["theme"], tmp / "work", make)
+            self.assertEqual(len(pics), 4)
+            self.assertEqual(festival_video.pictures(f["theme"], tmp / "none", lambda ls: 1 / 0), [])   # Cloudflare out
+            # Kaggle: one clip of four comes back; Hugging Face is never asked
+            asked = []
+
+            def run(jobs, out, deadline):
+                asked.append([j[0] for j in jobs])
+                Path(out).mkdir(parents=True, exist_ok=True)
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=208x120:d=2",
+                                "-r", "24", "-pix_fmt", "yuv420p", str(Path(out) / "parv-2.mp4")], check=True)
+                return {"ok": True, "state": "done", "by": {"parv-2": "kaggle"}, "clips": {}}
+            clips, report = festival_video.start_clips(pics, f["theme"], tmp / "work", run, minutes=1)()
+            self.assertEqual((asked, sorted(clips), report["state"]), ([["parv-1", "parv-2", "parv-3", "parv-4"]], [1], "done"))
+            self.assertNotIn("clips", report)
+            size = (160, 90)
+            plain = festival_video._Frames(lines, voices, f, f["theme"], True, None, size)
+            withp = festival_video._Frames(lines, voices, f, f["theme"], True, None, size, pics, clips)
+            short = festival_video._Frames(lines, voices, f, f["theme"], False, None, (90, 160), pics, clips)
+            self.assertEqual(short.clips, {})                    # 9:16: the stills only
+            self.assertEqual(withp.picture(1.0, 30), None)       # the opening card stays on the festival background
+            mid = lambda fr, k, s=0.3: np.asarray(fr.picture(festival_video.HOOK + k * fr.span + s, 0)).mean(axis=(0, 1))   # noqa: E731
+            self.assertGreater(mid(withp, 0)[0], mid(withp, 0)[2] + 60)     # span 1: the red picture
+            self.assertGreater(mid(withp, 1).min(), 200)                    # span 2 starts with the white clip
+            self.assertGreater(mid(withp, 1, withp.span * .9)[1], 120)      # ...then the green still
+            # no pictures: exactly the old frames
+            old = festival_video._Frames(lines, voices, f, f["theme"], True, None, size)
+            for i in (0, 120, 250):
+                self.assertEqual(np.asarray(plain.frame(i)).tobytes(), np.asarray(old.frame(i)).tobytes())
+            # the text stays on top of the picture
+            self.assertEqual(withp.frame(150).size, size)
+
     def test_one_rewrite_then_stop(self):
         f = festival_video.facts([festivals.year_events(2027)[0]])
         bad = good_script()

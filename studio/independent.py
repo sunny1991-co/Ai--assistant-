@@ -551,21 +551,30 @@ def rashifal_voices(work, p, keys, every):
 # Kaggle's queue gets this long; the clips back by then join, the others keep the depth camera.
 GPU_MINUTES = 45
 
+def rashifal_order(day):
+    """Sign order for the GPU: today's ख़ास-लिस्ट signs first (they are named in the close)."""
+    best = rashifal.close_line(rashifal.panchang.compute(day))[1]
+    return best + [s for s in rashifal.SIGNS if s not in best]
+
 def rashifal_clips(work, art, info):
     """Owner: "ab free GPU hai, uske hisaab se banao", then "Rashifal ke liye Kaggle, HF story ke liye". Starts
     Kaggle's free GPU on the day's sign pictures in the background, today's ख़ास-लिस्ट signs first.
     Returns a thread-like handle; clips() gives {sign: clip path} of those made in time."""
     import threading
     import gpu_pool
-    best = rashifal.close_line(rashifal.panchang.compute(info["date"]))[1]
-    order = best + [s for s in rashifal.SIGNS if s not in best]
+    import gpu_prep
+    order = rashifal_order(info["date"])
     folder = Path(work) / "gpu"
     state = {"report": {"state": "not-started"}}
 
     def go():
         try:
-            state["report"] = gpu_pool.run(rashifal_art.clip_jobs(art, order), folder, time.monotonic() + GPU_MINUTES * 60,
-                                           found=gpu_pool.providers(size=(576, 576), only=("kaggle",)))   # square, like the sign pictures
+            jobs = rashifal_art.clip_jobs(art, order)
+            deadline = time.monotonic() + GPU_MINUTES * 60
+            # owner: "pehle bhejo, baad mein jodo" — the job sent a day early, when there is one for these pictures
+            early = gpu_prep.collect("rashifal", info["date"], jobs, folder, deadline)
+            state["report"] = early if early is not None else gpu_pool.run(
+                jobs, folder, deadline, found=gpu_pool.providers(size=(576, 576), only=("kaggle",)))   # square, like the sign pictures
         except Exception as exc:  # noqa: BLE001 — the video never waits on or breaks because of the GPU
             state["report"] = {"state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)
@@ -586,6 +595,8 @@ def produce_daily(p, work, out, channel, topic):
     close. Every part is as long as its voice; one voice for both Shorts."""
     info = p["panchang"]
     rashifal_3d.set_day(info["date"])        # this day's colours and sky (owner: "background har baar alag")
+    import gpu_prep
+    gpu_prep.reuse("rashifal", info["date"], "art/img", Path(work) / "art" / "img")   # the pictures made a day early
     art, new_art = rashifal_art.daily(work, info["date"])   # owner: "per day new tasveer bane"
     gpu = rashifal_clips(work, art, info)                 # real motion on the free GPU, while the voice is made
     keys = [x["key"] for x in p["parts"]]
