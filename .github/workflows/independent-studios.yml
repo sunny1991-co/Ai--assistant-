@@ -57,6 +57,9 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" --jq '.[] | select(.draft | not) | .name' | grep -Fxq "$NAME"; then
             echo "::notice::$NAME पहले से बना है (app से), इसलिए आज दोबारा नहीं बनाया।"
             echo "made=true" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/deleted-rashifal-$DAY" >/dev/null 2>&1; then
+            echo "::notice::$NAME ऐप से हटाया गया, इसलिए दोबारा नहीं बनाया।"
+            echo "made=true" >> "$GITHUB_OUTPUT"
           else
             echo "made=false" >> "$GITHUB_OUTPUT"
           fi
