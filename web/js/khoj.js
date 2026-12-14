@@ -1,4 +1,4 @@
-// 🎬 Khoj Studio: "खोज की दुनिया" videos with Khoji. The heavy work (AI script, pictures, voice, video)
+// 🎬 Khoj Studio: "सच समझो" videos with Khoji. The heavy work (AI script, pictures, voice, video)
 // runs on GitHub Actions in this repo (studio/); this screen starts it, shows the script, and gives the downloads.
 // Uses the owner's own GitHub token (kept only on this device).
 "use strict";
@@ -109,7 +109,7 @@ const Khoj = (() => {
   async function body() {
     const box = $("#kbody"); if (!box) return;
     box.innerHTML = `
-      <div class="card"><h3>🗓️ आज की Khoji Short</h3><p class="muted small">हर शाम 7 बजे तक नया विषय और स्क्रिप्ट यहाँ आती है। पढ़ें, चाहें तो बदलें, फिर ✅ मंज़ूर दबाएँ — Short लगभग 20–30 मिनट में बनेगी।</p><div id="kdaily" class="small">⏳…</div></div>
+      <div class="card"><h3>🗓️ आज की सच समझो वीडियो</h3><p class="muted small">हर शाम लोग YouTube पर जो सबसे ज़्यादा खोज रहे हैं, उसमें से चैनल के लायक विषय चुनकर वीडियो अपने आप बनती है (रोज़ Short, सोमवार और गुरुवार को लंबी भी)। पसंद न आए तो 🗑 से हटा दें।</p><div id="kdaily" class="small">⏳…</div></div>
       <div class="card"><h3>🔎 खोजी — आज का विषय खोजें</h3>
         <label class="field">कैटेगरी<select id="kcategory"><option value="all">सभी खोज / नई तकनीक</option><option value="gold">सोना, खनिज और भूविज्ञान</option><option value="science">विज्ञान</option><option value="farming">खेती</option><option value="business">बिजनेस और उत्पादन</option><option value="transport">परिवहन</option><option value="nature">प्रकृति और रहस्य</option><option value="cyber">साइबर जागरूकता</option><option value="history">इतिहास</option></select></label>
         <label class="field">अपना विषय खोजें<input id="ksearch" maxlength="160" placeholder="जैसे भारत में सोने के भंडार"></label>
@@ -148,7 +148,7 @@ const Khoj = (() => {
       finally{b.disabled=false;}
     };
     runs(); topics(); daily();
-    $("#kkeys").replaceWith(ChannelKeys.card("_KHOJ", "🔍 खोज की दुनिया"));
+    $("#kkeys").replaceWith(ChannelKeys.card("_KHOJ", "🔍 सच समझो"));
   }
 
   async function runs() {
@@ -220,7 +220,7 @@ const Khoj = (() => {
     } catch (e) { el.textContent = e.status === 404 ? "Abhi koi vishay nahi." : "❌ " + e.message; }
   }
 
-  // Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad". khoj-daily.yml writes the evening's topic
+  // Owner (14 Dec): fully automatic from what viewers search most; 🗑 deletes a video. khoj-daily.yml writes the evening's topic
   // into studio/topics/daily.json (state "waiting"); ✅ makes only the Short, ✖ drops it.
   async function daily() {
     const el = $("#kdaily"); if (!el) return;
@@ -228,22 +228,31 @@ const Khoj = (() => {
     try { f = await gh("GET", "/contents/studio/topics/daily.json?ref=main"); }
     catch (e) { el.innerHTML = e.status === 404 ? '<span class="muted">पहला विषय आज शाम आएगा।</span>' : "❌ " + esc(e.message); return; }
     let items = []; try { items = JSON.parse(b64dec(f.content)); } catch (e) { /* broken file: show nothing */ }
-    const NAME = { waiting: "⏳ मंज़ूरी बाकी", approved: "🎬 बन रही है", made: "✅ बन गई", rejected: "✖ छोड़ा" };
-    const recent = items.slice(-5).reverse();
+    const NAME = { waiting: "⏳ मंज़ूरी बाकी", approved: "🎬 बन रही है", made: "✅ बन गई", rejected: "✖ छोड़ा",
+      failed: "✖ स्क्रिप्ट जाँच में फेल", deleted: "🗑 हटाई" };
+    const recent = items.slice(-7).reverse();
     if (!recent.length) { el.innerHTML = '<span class="muted">पहला विषय आज शाम आएगा।</span>'; return; }
     el.innerHTML = recent.map(x => `<div class="list-item" style="display:block"><b>${esc(x.topic || x.slug)}</b>
-      <p class="muted small">${esc(x.date || "")} · ${esc(x.category || "")} · ${NAME[x.state] || esc(x.state || "")}</p>
-      <div class="row"><button class="btn" data-d="read" data-s="${esc(x.slug)}">📖 Script</button>
+      <p class="muted small">${esc(x.date || "")} · ${esc(x.category || "")} · ${x.which === "both" ? "Short + लंबी · " : ""}${NAME[x.state] || esc(x.state || "")}</p>
+      ${x.demand ? `<p class="muted small">🔎 लोग खोज रहे हैं: ${esc(x.demand)}</p>` : ""}
+      ${x.why ? `<p class="muted small">${esc(x.why)}</p>` : ""}
+      <div class="row">${x.slug && x.state !== "deleted" ? `<button class="btn" data-d="read" data-s="${esc(x.slug)}">📖 Script</button>` : ""}
       ${x.state === "waiting" ? `<button class="btn" data-d="edit" data-s="${esc(x.slug)}">✏️ बदलो</button>
         <button class="btn primary" data-d="ok" data-s="${esc(x.slug)}">✅ मंज़ूर — Short बनाओ</button>
         <button class="btn" data-d="no" data-s="${esc(x.slug)}">✖ नामंज़ूर</button>` : ""}
-      ${x.state === "made" ? `<button class="btn" data-d="get" data-s="${esc(x.slug)}">⬇️ Download</button>` : ""}</div>
+      ${x.state === "made" ? `<button class="btn" data-d="get" data-s="${esc(x.slug)}">⬇️ Download</button>` : ""}
+      ${x.slug && (x.state === "made" || x.state === "approved") ? `<button class="btn" data-d="del" data-s="${esc(x.slug)}">🗑 हटाएँ</button>` : ""}</div>
       <div class="kout row" style="margin-top:6px" data-o="${esc(x.slug)}"></div></div>`).join("");
     $$("[data-d]", el).forEach(b => b.onclick = async () => {
       const slug = b.dataset.s, a = b.dataset.d;
       if (a === "read" || a === "edit" || a === "get") { act(a, slug); return; }
+      if (a === "del" && !confirm("यह वीडियो हमेशा के लिए हट जाएगी और यह विषय दोबारा नहीं बनेगा। पक्का?")) return;
       b.disabled = true;
       try {
+        if (a === "del") {
+          await removeVideo(slug); await setDaily(slug, "deleted");
+          toast("✅ हटा दी"); daily(); return;
+        }
         if (a === "ok") await gh("POST", "/actions/workflows/khoj-video.yml/dispatches", { ref: "main", inputs: { slug, which: "short" } });
         await setDaily(slug, a === "ok" ? "approved" : "rejected");
         toast(a === "ok" ? "🎬 Short बन रही है…" : "✖ यह विषय छोड़ दिया"); daily(); setTimeout(runs, 4000);
@@ -385,6 +394,13 @@ const Khoj = (() => {
         } catch (e) { out.textContent = e.status === 404 ? "Abhi video nahi bani — pehle 🎬 Video banao." : "❌ " + e.message; }
       }
     } catch (e) { toast("❌ " + e.message, 5000); }
+  }
+
+  // Owner: "usme delete karne ka option bhi ho": the video's release and tag go; the script stays in the repo
+  // (so the topic is never made again).
+  async function removeVideo(slug) {
+    try { const rel = await gh("GET", "/releases/tags/khoj-" + encodeURIComponent(slug)); await gh("DELETE", "/releases/" + rel.id); } catch (e) { if (e.status !== 404) throw e; }
+    try { await gh("DELETE", "/git/refs/tags/khoj-" + encodeURIComponent(slug)); } catch (e) { if (e.status !== 404 && e.status !== 422) throw e; }
   }
 
   // Delete a topic folder in ONE commit (git trees API: sha null = delete), plus its release and tag.

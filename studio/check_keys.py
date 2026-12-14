@@ -48,7 +48,7 @@ def main():
         flash = [m["name"].split("/")[-1] for m in j.get("models", []) if "flash" in m.get("name", "")]
         rows.append(("Gemini key (स्क्रिप्ट)", "✅" if c == 200 else "❌", f"सही ({len(flash)} flash मॉडल)" if c == 200 else ("गलत key" if c in (400, 401, 403) else f"HTTP {c}")))
     ok = all(r[1] != "❌" for r in rows)
-    names = {"COMMON": "साझा (common)", "SANATAN": "सनातन रहस्य", "MAKEOVER": "नया रूप", "KHOJ": "खोज की दुनिया"}
+    names = {"COMMON": "साझा (common)", "SANATAN": "सनातन रहस्य", "MAKEOVER": "नया रूप", "KHOJ": "सच समझो"}
     channel = os.environ.get("CHANNEL_KEYS", "COMMON")
     md = f"## 🔑 चाबी जाँच — {names.get(channel, channel)}\n\nजिस चैनल की अपनी चाबी नहीं है, वहाँ साझा चाबी जाँची गई।\n\n| चाबी | हाल | बात |\n|---|---|---|\n" + "".join(f"| {a} | {b} | {c} |\n" for a, b, c in rows)
     md += "\n" + ("✅ सब चाबियाँ ठीक हैं।" if ok else "❌ जो चाबी ग़लत है उसे Sahayak → Khoj Studio → 🔑 Chaabiyan में दोबारा रखें।") + "\n"

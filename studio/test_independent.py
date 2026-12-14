@@ -1422,9 +1422,9 @@ class EarlyGpuJobTest(unittest.TestCase):
         self.assertEqual(made, {})
 
 class KhojiDailyTest(unittest.TestCase):
-    """Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad"."""
+    """Owner: "Roz ka Khoji Short banao"; 14 Dec: "Sach Samjho", fully automatic from what viewers search most."""
 
-    def test_daily_topic_waits_for_approval_and_never_repeats(self):
+    def test_daily_topic_is_made_at_once_and_never_repeats(self):
         import khoj
         with TemporaryDirectory() as d:
             with patch.object(khoj, "TOPICS", d), patch.object(khoj, "DAILY", os.path.join(d, "daily.json")):
@@ -1438,13 +1438,15 @@ class KhojiDailyTest(unittest.TestCase):
                     asked.append(prompt)
                     return next(answers)
                 made = []
-                slug = khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: made.append(t) or "doodh-ubal")
-                self.assertEqual(slug, "doodh-ubal")
+                want = [{"q": "doodh kyon ubalta hai", "score": 30, "where": "YT"}]
+                got = khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: made.append(t) or "doodh-ubal", want=want)
+                self.assertEqual(got, ("doodh-ubal", "both"))                          # 14 Dec is a Monday: long too
+                self.assertIn("doodh kyon ubalta hai", asked[0])                       # told what people search
                 self.assertEqual(made, ["दूध उबलकर बाहर क्यों गिरता है?"])          # the repeat was refused
                 self.assertIn("रेल की पटरी पर पत्थर क्यों?", asked[0])                 # told what is already made
                 item = khoj.daily_list()[0]
-                self.assertEqual((item["date"], item["state"]), ("2026-12-14", "waiting"))
-                self.assertIsNone(khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: self.fail("twice")))
+                self.assertEqual((item["date"], item["state"], item["which"]), ("2026-12-14", "approved", "both"))
+                self.assertIsNone(khoj.cmd_daily("2026-12-14", ask=ask, script=lambda t: self.fail("twice"), want=[]))
                 khoj.cmd_mark("doodh-ubal", "made")
                 self.assertEqual(khoj.daily_list()[0]["state"], "made")
                 # the category changes every day
@@ -1552,6 +1554,51 @@ class PanditWaitTest(unittest.TestCase):
              patch.object(independent.rashifal_art, "daily", side_effect=AssertionError("picture made")):
             with self.assertRaises(independent.PanditLater):
                 independent.produce_daily(p, Path("/nonexistent"), Path("/nonexistent"), "sanatan", "x")
+
+
+class SachSamjhoTest(unittest.TestCase):
+    """Owner: "automatic youtube watch kare, phir jo sabse jyada search ... uski automatic short or long video"."""
+
+    def test_demand_from_suggestions_and_popular_videos(self):
+        import json as j
+        import yt_topics
+
+        def get(url):
+            if "suggestqueries" in url:
+                return j.dumps(["q", ["चीनी कैसे बनती है", "ice cream kaise banti hai"]])
+            if "/search?" in url:
+                return j.dumps({"items": [{"id": {"videoId": "a"}}, {"id": {"videoId": "b"}}]})
+            return j.dumps({"items": [
+                {"snippet": {"title": "Factory में पेंसिल कैसे बनती है", "publishedAt": "2026-12-10T00:00:00Z"}, "statistics": {"viewCount": "900000"}},
+                {"snippet": {"title": "small", "publishedAt": "2026-12-10T00:00:00Z"}, "statistics": {"viewCount": "10"}}]})
+        top = yt_topics.demand("चीज़ें कैसे बनती हैं", key="k", get=get)
+        self.assertEqual(top[0]["q"], "Factory में पेंसिल कैसे बनती है")                    # most watched first
+        self.assertIn("चीनी कैसे बनती है", [x["q"] for x in top])
+        self.assertEqual(yt_topics.demand("चीज़ें कैसे बनती हैं", key="", get=lambda u: 1 / 0), [])  # offline: nothing
+
+    def test_long_video_twice_a_week(self):
+        import khoj
+        days = {f"2026-12-{n}": khoj.which_for(f"2026-12-{n}") for n in range(14, 21)}
+        self.assertEqual([d for d, w in days.items() if w == "both"], ["2026-12-14", "2026-12-17"])
+
+    def test_failed_script_makes_no_video_and_a_deleted_topic_is_never_reused(self):
+        import khoj
+        with TemporaryDirectory() as d:
+            with patch.object(khoj, "TOPICS", d), patch.object(khoj, "DAILY", os.path.join(d, "daily.json")):
+                ask = lambda p: '{"topic": "बादल क्यों गरजते हैं?", "demand": "badal kyon garajte"}'
+                def bad(t):
+                    raise RuntimeError("review failed")
+                self.assertIsNone(khoj.cmd_daily("2026-12-15", ask=ask, script=bad, want=[]))
+                self.assertEqual(khoj.daily_list()[0]["state"], "failed")
+                khoj.save_daily([dict(khoj.daily_list()[0], state="deleted", slug="badal")])
+                with self.assertRaises(RuntimeError):                                   # never offered again
+                    khoj.pick_topic("2026-12-16", ask=ask, want=[])
+
+    def test_channel_name_and_hopeful_ending(self):
+        import khoj, writer
+        self.assertIn("सच समझो", khoj.TOPIC_RULES)
+        self.assertIn("hopeful", writer.RULES)
+        self.assertIn("curious", writer.RULES)
 
 
 if __name__=="__main__":

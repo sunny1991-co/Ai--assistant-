@@ -1,13 +1,21 @@
-name: "Khoj daily: aaj ka vishay"
-# Owner: "Roz ka Khoji Short banao, script meri manzoori ke baad". Every evening a fresh topic (category in turn)
-# and its script are written and saved; the app shows it under 🎬 Khoj Studio → "आज की Khoji Short". Only after
-# the owner presses ✅ मंज़ूर does khoj-video.yml make the Short. Nothing is published before that.
+name: "Sach Samjho daily: aaj ka vishay"
+# Owner (14 Dec): "automatic youtube watch kare, phir jo sabse jyada search karne wali video hai jo humare channel
+# sach samjo pr sahi bethe uski automatic short or long video bane". Every evening: what Indian viewers search and
+# watch most (studio/yt_topics.py: search suggestions + YouTube Data API with the YOUTUBE_API_KEY secret) → Gemini
+# picks the topic that fits the channel → script (writer checks) → khoj-video.yml makes the Short at once (on
+# Monday and Thursday the long video too). The app shows it under "आज की सच समझो वीडियो", with 🗑 to delete.
 on:
   schedule:
-    - cron: '41 12 * * *'        # 18:11 IST, so the script is in the app by 19:00 IST
+    - cron: '41 12 * * *'        # 18:11 IST (Rashifal's Kaggle work starts 16:01 IST)
   workflow_dispatch:
+    inputs:
+      make:
+        description: "वीडियो भी बनाएँ (false = सिर्फ़ विषय और स्क्रिप्ट, जाँच के लिए)"
+        type: boolean
+        default: true
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: khoj-repo-write
   cancel-in-progress: false
@@ -21,7 +29,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Choose the topic and write the script
+        id: daily
         env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ || secrets.GEMINI_API_KEY }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
         run: python studio/khoj.py daily
@@ -34,3 +44,10 @@ jobs:
           git commit -qm "Khoj daily topic: $(TZ=Asia/Kolkata date +%F)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
           exit 1
+      - name: Make the video now (no approval step, owner's choice)
+        if: steps.daily.outputs.daily_slug != '' && (github.event_name == 'schedule' || inputs.make)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ steps.daily.outputs.daily_slug }}
+          WHICH: ${{ steps.daily.outputs.which }}
+        run: gh workflow run khoj-video.yml --ref "$GITHUB_REF_NAME" -f slug="$SLUG" -f which="$WHICH"
