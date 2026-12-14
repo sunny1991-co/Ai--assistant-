@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: '41 12 * * *'        # 18:11 IST, so the script is in the app by 19:00 IST
   workflow_dispatch:
-  push:                          # temporary, for the first tests on the branch (removed before merge)
-    branches: [claude/khoji-daily-short]
-    paths: ['.github/workflows/khoj-daily.yml']
 permissions:
   contents: write
 concurrency:
