@@ -139,6 +139,7 @@ jobs:
               && echo "RASHIFAL_PREVIOUS=$RUNNER_TEMP/rashifal-previous.json" >> "$GITHUB_ENV" || true
           fi
       - name: Create Hindi videos
+        id: make
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
@@ -179,6 +180,7 @@ jobs:
             ${{ runner.temp }}/independent-cache/*/voice
           key: ${{ steps.cachekey.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish download package (not YouTube)
+        if: steps.make.outputs.deferred != 'true'      # pandit voice out with time left: a later run publishes it
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

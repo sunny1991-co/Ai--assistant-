@@ -588,12 +588,30 @@ def rashifal_clips(work, art, info):
         return made, state["report"]
     return clips
 
+class PanditLater(RuntimeError):
+    """The pandit voice is out for now and there is still time: no video yet, a later run makes it."""
+
+PANDIT_LAST_CHANCE = 20   # IST hour on the day before: from then on the video is made now, Madhur if it must
+
+def pandit_wait(day, now=None, ready=None):
+    """Owner: "Pandit ji wali voice". GitHub sometimes starts the evening cron hours late (15 Dec: 08:04 IST),
+    before Gemini's free voice limit resets (13:30 IST); the video then came out in Madhur with a day still left.
+    Until 20:00 IST the day before, a refused pandit voice means wait for the next run, not Madhur."""
+    import datetime as dt
+    ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+    now = now or dt.datetime.now(ist)
+    last = dt.datetime.combine(dt.date.fromisoformat(day) - dt.timedelta(days=1), dt.time(PANDIT_LAST_CHANCE), ist)
+    if now >= last or (ready or bhakti_voice.pandit_ready)():
+        return
+    raise PanditLater(f"पंडित जी की आवाज़ अभी उपलब्ध नहीं (Gemini की दैनिक सीमा); {day} का राशिफल बाद वाला रन बनाएगा")
+
 def produce_daily(p, work, out, channel, topic):
     """Daily Rashifal (owner's master prompts) as two Shorts, six signs each, 30 fps, each at most rashifal.MAX_SECONDS (179 s): the panchang
     hook over the owner's cover, six sign scenes (artwork on its own turning chakra, its own camera move, the flowing
     sky, the turning graha; graha → ख़ास → बचें → उपाय revealed with the voice), the birthday special (part 2) and the
     close. Every part is as long as its voice; one voice for both Shorts."""
     info = p["panchang"]
+    pandit_wait(info["date"])                 # before any picture: a later run makes it with the pandit voice
     rashifal_3d.set_day(info["date"])        # this day's colours and sky (owner: "background har baar alag")
     import gpu_prep
     gpu_prep.reuse("rashifal", info["date"], "art/img", Path(work) / "art" / "img")   # the pictures made a day early
@@ -846,4 +864,10 @@ if __name__ == "__main__":
     spec = json.loads(a.series_spec.read_text(encoding="utf-8")) if a.series_spec else None
     if spec and (a.channel != "sanatan" or a.which != "long" or spec["topic"] != a.topic.strip()):
         parser.error("Series requires matching Sanatan long episode")
-    produce(a.channel, a.topic.strip(), a.out, a.which, a.cache_root, spec)
+    try:
+        produce(a.channel, a.topic.strip(), a.out, a.which, a.cache_root, spec)
+    except PanditLater as later:
+        print(f"::notice::{later}", flush=True)
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write("deferred=true\n")
