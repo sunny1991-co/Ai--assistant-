@@ -7,7 +7,7 @@ For farming, show the crop, place and stage of work. Specify season or local con
 For food, craft and machines, show the visible change and what causes it. For history and heritage, anchor the story in a documented object, place or period; clearly identify an uncertain interpretation. For science and other discoveries, start with an observation, then show how the explanation is supported.
 Speak to one curious friend in everyday Hindi. Give them something specific to notice, then answer in the next beat. Vary the openings and let a surprising detail earn the joke or verse. For example, replace 'अब हम वर्गीकरण की प्रक्रिया समझेंगे' with 'देखो, ये छोटे आलू अलग क्यों रखे जा रहे हैं?' only when that action is actually shown. Invent no interviews or quotes. Never read camera instructions aloud. Keep technical words when needed and explain them on first use. For a visual puzzle, give the viewer a fair turn: frame the whole clue in the opening image, direct attention to a specific feature without naming the answer, then show the same feature closely as Khoji reveals it. Keep opening badges and tags from giving away the answer. Leave like and subscribe invitations to the rendered closing card."""
 
-RULES = EDITORIAL_GUIDE + "\n\n" + """You write scripts for a Hindi YouTube channel "खोज की दुनिया". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
+RULES = EDITORIAL_GUIDE + "\n\n" + """You write scripts for a Hindi YouTube channel "सच समझो". The narrator is a friendly 3D cartoon explorer boy called खोजी (Khoji).
 Topic: {topic}
 
 Choose how to tell this particular discovery: a prediction and reveal, a comparison, or a journey following an object. Choose the one the evidence fits. Let Khoji talk to one viewer: invite a specific observation, leave a beat to look, then answer in everyday Hindi. Vary sentence openings. Design each picture to reveal the exact clue being discussed; keep the important detail centrally framed. For the long, build three distinct questions that follow naturally from each answer.
@@ -17,8 +17,8 @@ Write TWO scripts on this topic:
 
 Hard rules:
 1. Simple spoken Hindi in Devanagari, like talking to a friend. Each line is 1-2 short sentences (max ~22 words).
-2. Open the Short on one visible clue and a specific question in one breath. Line two starts answering it; deliver the answer before the last line. Open the long on a different observation from the same discovery. Within the first three lines show what the viewer will understand. Skip greetings and channel introductions. Give both openings a concrete close-up image and plain delivery.
-3. The Short ends on a specific follow-up question actually explored in the long. The long follows evidence step by step: what we see, why it happens, and how we know. End with the answer and a question viewers can discuss.
+2. Open the Short on one visible clue and a specific question in one breath that makes the viewer curious. Each next line gives one real clue or step that builds the curiosity; the full result comes in the last two lines. Open the long on a different observation from the same discovery. Within the first three lines show what the viewer will understand. Skip greetings and channel introductions. Give both openings a concrete close-up image and plain delivery.
+3. The Short ends on the result, said clearly and strongly, followed by one warm, hopeful line: what this fact means for the viewer or for India (true to the sources, no false promise, no advice). The long follows evidence step by step: what we see, why it happens, and how we know, and ends the same way: the clear result, then a hopeful closing line.
 4. Write numbers in Hindi words in "text" (e.g. "चौंतीस किलो"), so the voice reads them well. "badge" may use digits.
 5. Cover factual discoveries across farming, business, markets, food, machines, history, crafts, nature and everyday life. NO company or brand names or company history, NO specific government, party or politics, NO specific living person. No medical or money advice.
 6. Every number or surprising fact must be true and supported by at least TWO independent reliable sources (official bodies, universities, encyclopedias, science magazines). If you are not sure, leave the fact out.
@@ -241,7 +241,7 @@ def _norm_lines(lines):
     return out
 
 
-REVIEW = EDITORIAL_GUIDE + "\n\n" + """You are a strict fact-checker and script editor for the Hindi family discovery channel "खोज की दुनिया" (narrator: खोजी).
+REVIEW = EDITORIAL_GUIDE + "\n\n" + """You are a strict fact-checker and script editor for the Hindi family discovery channel "सच समझो" (narrator: खोजी).
 Below is a DRAFT script as JSON. Check it line by line, fix what is wrong, and return the corrected script.
 
 Check:
@@ -249,11 +249,11 @@ Check:
 2. Every source: keep only real, reliable pages that actually support the script (official bodies, universities, journals, encyclopedias). Replace or remove dead or doubtful links. At least 3 sources.
 3. "mood" must fit the line: laugh only on a real joke, angry only on a warning, sad only on a sad fact, wow on an amazing fact; happy for a playful invitation or affectionate payoff; otherwise normal. Never more than 3 lines in a row with angry or sad; a warning is at most 3 lines.
 4. "style" filmy / shayari: keep them (short: 1 filmy + 1 shayari on separate lines, long: 2 filmy + 2 shayari), original (no copied film lines, no actor or film names), shayari as "line one / line two" with rhyme. Read the lines aloud: replace generic boasts, forced rhymes and tongue-twisters with a visible detail and a clear payoff. Keep the em dash before a filmy reveal and the slash between the two verses.
-5. Check that both openings start with visible evidence or a topic-specific question. The Short answers its own question and points to a different question covered by the long. Remove greetings, unsupported teasers and repetition. Check that each title and the thumbnail phrase match what viewers actually see.
+5. Check that both openings start with visible evidence or a topic-specific question that creates curiosity. The Short builds clue by clue and gives its full answer in the last two lines, ending on a true, hopeful line (owner: "suru mein curiosity, last mein result ek dum hope bana ke"). Remove greetings, unsupported teasers and repetition. Check that each title and the thumbnail phrase match what viewers actually see.
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
 6. Keep the length: preserve the chosen Short length (5-7 or 8-11 lines), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
-Check that Khoji's invitation names something actually visible, the next shot answers it, and the long explores distinct follow-up questions. Replace generic host patter with a specific action or observation suited to this topic.
+Check that Khoji's invitation names something actually visible, the following shots build towards the answer, and the long explores distinct follow-up questions. Replace generic host patter with a specific action or observation suited to this topic.
 Perform an editorial pass on the finished pair. Compare the meanings of consecutive lines:
 merge paraphrases that explain the same step twice, even if they use different words. In the Short,
 show the most revealing visible event within the first two shots, then explain how it happened.

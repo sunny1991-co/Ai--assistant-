@@ -50,19 +50,20 @@ def cmd_script(topic):
 
 
 CLIP_PICTURES = 3        # Kaggle real motion for the Short's first three pictures (the hook first)
+LONG_CLIP_PICTURES = 4   # the long video (owner: "kaggle se cinematic or realistic"): its first four pictures
 CLIP_MINUTES = 35        # the Short never waits longer for Kaggle; clips not back by then are left out
 CLIP_MOTION = ". Realistic natural motion, slow cinematic camera move, stable shapes, real film."
 
 
-def start_clips(d, lines, imgs, run=None, minutes=None):
+def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, part="short"):
     """Kaggle only (Hugging Face is kept for the story videos), in the background while the voice is made.
     Returns wait() -> {picture path: clip path} of the clips back in time."""
     import threading
-    order = list(dict.fromkeys(p for p in imgs if os.path.exists(p)))[:CLIP_PICTURES]
+    order = list(dict.fromkeys(p for p in imgs if os.path.exists(p)))[:pictures]
     prompt = {}
     for line, p in zip(lines, imgs):
         prompt.setdefault(p, line["image"])
-    folder = os.path.join(d, "gpu")
+    folder = os.path.join(d, "gpu") if part == "short" else os.path.join(d, "gpu", part)   # own clips per video
     deadline = time.monotonic() + (CLIP_MINUTES if minutes is None else minutes) * 60
     state = {}
 
@@ -75,7 +76,7 @@ def start_clips(d, lines, imgs, run=None, minutes=None):
             for k, p in enumerate(order):
                 buf = io.BytesIO()
                 ImageOps.fit(Image.open(p).convert("RGB"), (832, 480), Image.LANCZOS).save(buf, "JPEG", quality=90)
-                jobs.append((f"khoji-{k + 1}", buf.getvalue(), prompt[p] + CLIP_MOTION))
+                jobs.append((f"khoji-{part}-{k + 1}" if part != "short" else f"khoji-{k + 1}", buf.getvalue(), prompt[p] + CLIP_MOTION))
             state["report"] = (run or (lambda j, o, dl: gpu_pool.run(j, o, dl, found=gpu_pool.providers(
                 size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
         except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
@@ -87,7 +88,8 @@ def start_clips(d, lines, imgs, run=None, minutes=None):
     def wait():
         if order:
             th.join(timeout=max(0.0, deadline - time.monotonic()))
-        made = {p: os.path.join(folder, f"khoji-{k + 1}.mp4") for k, p in enumerate(order)}
+        name = (lambda k: f"khoji-{part}-{k}") if part != "short" else (lambda k: f"khoji-{k}")
+        made = {p: os.path.join(folder, name(k + 1) + ".mp4") for k, p in enumerate(order)}
         made = {p: c for p, c in made.items() if os.path.exists(c) and os.path.getsize(c) > 2_000}
         log(f"Kaggle clips: {len(made)} of {len(order)} ({state.get('report', {}).get('state', 'not in time')})")
         return made
@@ -134,7 +136,7 @@ def cmd_make(slug, which="both"):
         log(f"{fmt}: {len(lines)} lines → pictures")
         media.make_images(d, lines, log, style=media.REAL_STYLE)
         imgs = [media.image_file(d, line["image"]) for line in lines]
-        clips_wait = start_clips(d, lines, imgs) if fmt == "short" else (lambda: {})
+        clips_wait = start_clips(d, lines, imgs, pictures=CLIP_PICTURES if fmt == "short" else LONG_CLIP_PICTURES, part=fmt)
         clips = None
         for language in ("hi-IN", "en-IN"):
             if language == "en-IN" and VOICE["provider"] == "madhur":
@@ -172,7 +174,7 @@ def cmd_make(slug, which="both"):
     render.thumbnail(media.image_file(d, pick["image"]), s.get("thumbnail_text") or s["title"] or s["topic"], os.path.join(out, "thumbnail.jpg"), CACHE)
     srcs = "\n".join(f"• {x['name']} {x['url']}".strip() for x in s["sources"])
     short_title = s.get("short_title") or s["title"] or s["topic"]
-    yt = (f"शीर्षक: {s['title']}\n\nविवरण:\n{s['description']}\n\nजानकारी के स्रोत:\n{srcs}\n\n#खोजकीदुनिया #KhojKiDuniya\n\n"
+    yt = (f"शीर्षक: {s['title']}\n\nविवरण:\n{s['description']}\n\nजानकारी के स्रोत:\n{srcs}\n\n#सचसमझो #SachSamjho\n\n"
           f"टैग: {', '.join(s['tags'])}\n\nShort का शीर्षक: {short_title[:80]} #Shorts\n")
     if which == "both":
         yt += "\nअपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।\n"
@@ -195,13 +197,19 @@ CATEGORIES = (   # one a day, in turn (the same fields as the app's 🔎 Khoji s
     ("इतिहास", "a true, well documented fact from Indian history"),
     ("साइबर जागरूकता", "a common online fraud in India and the simple way to stay safe"),
 )
-TOPIC_RULES = """Pick ONE topic for a 45-second Hindi YouTube Short of the curiosity channel "खोज की दुनिया".
+TOPIC_RULES = """Pick ONE topic for a 45-second Hindi YouTube Short of the curiosity channel "सच समझो".
 Category: {category}.
-Rules: a real, checkable fact with reliable public sources (no rumours, no health or money advice, no religion
-or politics, nothing about a living private person); a "क्यों" or "कैसे" question a common Indian family is
+What Indian viewers search and watch most right now (search phrases and popular video titles, best first;
+only a signal of demand, never copy them):
+{demand}
+Pick the topic that the most people want AND fits the channel. If none of them fits, pick a fresh one from
+the category.
+Rules: a real, checkable fact with reliable public sources (no rumours, no news, no health or money advice, no
+religion or politics, nothing about a living person); a "क्यों" or "कैसे" question a common Indian family is
 curious about; simple Hindi; at most 80 characters; ends with "?".
 Not one of these (already made): {used}.
-Answer only JSON: {{"topic": "..."}}"""
+Answer only JSON: {{"topic": "...", "demand": "the search phrase or title above it answers, or \"\""}}"""
+LONG_DAYS = (0, 3)   # owner: "hafte mein 2 long" — Monday and Thursday (IST) also get the long video
 
 
 def ist_today():
@@ -231,42 +239,71 @@ def used_topics():
     return out + [x.get("topic", "") for x in daily_list()]
 
 
-def pick_topic(day, ask=None):
-    """A fresh curiosity question for this day's category (Gemini, no web search: one small request)."""
+def pick_topic(day, ask=None, want=None):
+    """The topic for this day: what viewers search most (yt_topics), filtered for the channel by Gemini."""
     import json, re
     from datetime import date
     category = CATEGORIES[date.fromisoformat(day).toordinal() % len(CATEGORIES)]
     used = used_topics()
     norm = lambda t: re.sub(r"[\s?？।!,.]+", "", t)
     ask = ask or (lambda prompt: writer.gemini_plain(prompt, os.environ["GEMINI_API_KEY"])[0])
+    if want is None:
+        import yt_topics
+        want = yt_topics.demand(category[0])
+    log(f"demand ({category[0]}): {len(want)} searches/titles" + (f", top: {want[0]['q']}" if want else ""))
+    listed = "\n".join(f"- {x['q']} ({x['where']}, {x['score']})" for x in want[:25]) or "- (none today)"
     for _ in range(3):
-        text = ask(TOPIC_RULES.format(category=f"{category[0]} ({category[1]})", used="; ".join(used[-60:]) or "none"))
+        text = ask(TOPIC_RULES.format(category=f"{category[0]} ({category[1]})", demand=listed,
+                                      used="; ".join(used[-60:]) or "none"))
         try:
-            topic = str(json.loads(re.sub(r"```(?:json)?", "", text).strip()).get("topic", "")).strip()
+            reply = json.loads(re.sub(r"```(?:json)?", "", text).strip())
+            topic = str(reply.get("topic", "")).strip()
+            served = str(reply.get("demand", "") or "").strip()[:120]
         except (ValueError, AttributeError):
             continue
         ok = (topic.endswith("?") and len(topic) <= 100 and any("\u0900" <= c <= "\u097f" for c in topic)
               and norm(topic) not in {norm(u) for u in used})
         if ok:
-            return topic, category[0]
+            return topic, category[0], served
         used.append(topic)
     raise RuntimeError("No fresh daily topic from the writer; tomorrow's run tries again")
 
 
-def cmd_daily(day=None, ask=None, script=None):
-    """Tonight's topic and script, waiting for the owner's approval. Skips a day that already has one."""
+def which_for(day):
+    from datetime import date
+    return "both" if date.fromisoformat(day).weekday() in LONG_DAYS else "short"
+
+
+def cmd_daily(day=None, ask=None, script=None, want=None):
+    """Owner (14 Dec): "poora automatic". Tonight's topic and script; the workflow then makes the video at once
+    (the Short daily, the long one too on LONG_DAYS). A script that fails the writer's checks makes no video.
+    Skips a day that already has one. Returns (slug, which) or None."""
     day = day or ist_today()
     items = daily_list()
     if any(x.get("date") == day for x in items):
         log(f"daily {day}: already written")
         return None
-    topic, category = pick_topic(day, ask)
-    log(f"daily {day}: {category} — {topic}")
-    slug = (script or cmd_script)(topic)
-    items.append({"date": day, "slug": slug, "topic": topic, "category": category, "state": "waiting"})
+    topic, category, served = pick_topic(day, ask, want)
+    log(f"daily {day}: {category} — {topic}" + (f" (search: {served})" if served else ""))
+    which = which_for(day)
+    try:
+        slug = (script or cmd_script)(topic)
+    except Exception as e:                 # the writer's fact/review checks failed: no video today
+        items.append({"date": day, "slug": "", "topic": topic, "category": category, "demand": served,
+                      "state": "failed", "why": str(e)[:200]})
+        save_daily(items[-60:])
+        summary(f"## ✖ आज की सच समझो Short ({day})\n\n**{topic}**\n\nस्क्रिप्ट जाँच में फेल: {e}")
+        return None
+    items.append({"date": day, "slug": slug, "topic": topic, "category": category, "demand": served,
+                  "which": which, "state": "approved"})
     save_daily(items[-60:])
-    summary(f"## 🗓️ आज की Khoji Short ({day})\n\n**{topic}**\n\nऐप → 🎬 Khoj Studio में स्क्रिप्ट पढ़ें और ✅ मंज़ूर दबाएँ।")
-    return slug
+    summary(f"## 🗓️ आज की सच समझो वीडियो ({day})\n\n**{topic}**\n\n"
+            + (f"लोग खोज रहे हैं: {served}\n\n" if served else "")
+            + ("Short + लंबी वीडियो" if which == "both" else "Short") + " अपने आप बन रही है।")
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        open(out, "a").write(f"daily_slug={slug}\nwhich={which}\n")
+    return slug, which
 
 
 def cmd_mark(slug, state):

@@ -619,11 +619,11 @@ def frame(f):
         d = ImageDraw.Draw(fr, "RGBA")
     # channel name
     if G["fmt"] == "short":
-        n = 40; t = "Khoj Ki Duniya" if G.get("english") else "खोज की दुनिया"; w = tw(d, t, n)
+        n = 40; t = "Sach Samjho" if G.get("english") else "सच समझो"; w = tw(d, t, n)
         d.rounded_rectangle(((W - w) / 2 - 26, 60, (W + w) / 2 + 26, 60 + n * 1.7), 30, fill=(20, 20, 30, 200)); tdraw(d, (W - w) / 2, 64, t, n, (255, 215, 120, 255))
         d.rectangle((0, 0, int(W * T / G["total"]), 8), fill=(255, 200, 80, 220))
     else:
-        n = 18; t = "Khoj Ki Duniya" if G.get("english") else "खोज की दुनिया"; w = tw(d, t, n)
+        n = 18; t = "Sach Samjho" if G.get("english") else "सच समझो"; w = tw(d, t, n)
         d.rounded_rectangle((W - w - 34, 6, W - 12, 34), 10, fill=(20, 20, 30, 160)); tdraw(d, W - w - 23, 6, t, n, (255, 215, 120, 230))
     st = l.get("style", ""); zf = style_amount(T, sg)
     if zf > 0:
@@ -767,5 +767,5 @@ def thumbnail(img_path, title, out, cache_dir):
     y = (H - len(lines) * n * 1.35) / 2
     for s in lines:
         tdraw(d, 50, y, s, n, (255, 214, 60), stroke=6); y += n * 1.35
-    tdraw(d, 50, 28, "खोज की दुनिया", 34, (255, 255, 255), stroke=4)
+    tdraw(d, 50, 28, "सच समझो", 34, (255, 255, 255), stroke=4)
     fr.convert("RGB").save(out, quality=92)
