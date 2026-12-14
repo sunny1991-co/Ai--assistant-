@@ -120,7 +120,6 @@ def voices(lines, language, sarvam=None, madhur=None):
 
 
 def cmd_make(slug, which="both"):
-    import render  # needs numpy + pillow; only loaded for videos
     d = os.path.join(TOPICS, slug)
     sp = os.path.join(d, "script.md")
     if not os.path.exists(sp):
@@ -131,41 +130,94 @@ def cmd_make(slug, which="both"):
     for fmt in fmts:
         if not s[fmt]:
             raise SystemExit(f"script.md has no {fmt.upper()} lines")
+    made_fmts, failed = [], {}
     for fmt in fmts:
-        lines = s[fmt]
-        log(f"{fmt}: {len(lines)} lines → pictures")
-        media.make_images(d, lines, log, style=media.REAL_STYLE)
-        imgs = [media.image_file(d, line["image"]) for line in lines]
-        clips_wait = start_clips(d, lines, imgs, pictures=CLIP_PICTURES if fmt == "short" else LONG_CLIP_PICTURES, part=fmt)
-        clips = None
-        for language in ("hi-IN", "en-IN"):
-            if language == "en-IN" and VOICE["provider"] == "madhur":
-                log(f"{fmt} en-IN: skipped (English needs Sarvam, which has no credit now)")
-                continue
-            narration = lines
-            sources = s["sources"] if fmt == "long" else []
-            title = s["title"]
-            filename = f"{fmt}.mp4"
+        try:
+            make_format(fmt, s, d, out)
+            made_fmts.append(fmt)
+        except Exception as e:   # noqa: BLE001 — owner (14 Dec): a failed long video must not cost the Short
+            failed[fmt] = f"{type(e).__name__}: {e}"
+            log(f"{fmt}: failed ({failed[fmt]})")
+    if not made_fmts:
+        raise RuntimeError("; ".join(f"{k}: {v}" for k, v in failed.items()))
+    finish(s, d, out, made_fmts, which)
+    if failed:
+        log("not made: " + ", ".join(failed))
+        raise PartlyMade(failed)
+    return out
+
+
+class PartlyMade(RuntimeError):
+    """Some formats were made and are ready to publish, another failed."""
+
+
+SHORT_MAX = 55            # owner (14 Dec): the Short 45–55 s
+SHORT_FASTER = (10, 20)   # the Madhur voice a little quicker, at most twice
+
+
+def short_seconds(lines, vf):
+    import render
+    end = render.timeline(lines, [sec for _, sec in vf], render.LAYOUTS["short"]["MOVE_EVERY"], True)[1]
+    return end + 2.3
+
+
+def fit_short(lines, vf, language, again=None):
+    """Over 55 s with Madhur: the same voice one step faster (+10 %, then +20 %), never more."""
+    if VOICE["provider"] != "madhur" or language != "hi-IN":
+        return vf
+    again = again or (lambda k: media.madhur_voices(os.path.join(CACHE, "voice"), lines, log=log, faster=k))
+    for k in SHORT_FASTER:
+        sec = short_seconds(lines, vf)
+        if sec <= SHORT_MAX:
+            break
+        log(f"short: {sec:.0f} s is over {SHORT_MAX} s; Madhur {k}% faster")
+        vf = again(k)
+    log(f"short: about {short_seconds(lines, vf):.0f} s")
+    return vf
+
+
+def make_format(fmt, s, d, out):
+    import render
+    lines = s[fmt]
+    log(f"{fmt}: {len(lines)} lines → pictures")
+    media.make_images(d, lines, log, style=media.REAL_STYLE)
+    imgs = [media.image_file(d, line["image"]) for line in lines]
+    clips_wait = start_clips(d, lines, imgs, pictures=CLIP_PICTURES if fmt == "short" else LONG_CLIP_PICTURES, part=fmt)
+    clips = None
+    for language in ("hi-IN", "en-IN"):
+        if language == "en-IN" and VOICE["provider"] == "madhur":
+            log(f"{fmt} en-IN: skipped (English needs Sarvam, which has no credit now)")
+            continue
+        narration = lines
+        sources = s["sources"] if fmt == "long" else []
+        title = s["title"]
+        filename = f"{fmt}.mp4"
+        if language == "en-IN":
+            narration = [dict(line, **{k: media.english(line[k]) for k in ("text", "tag", "badge")
+                                      if line.get(k)}) for line in lines]
+            sources = [dict(source, name=media.english(source.get("name", ""))) for source in sources]
+            title = media.english(title)
+            filename = f"{fmt}-en.mp4"
+        log(f"{fmt} {language}: voice")
+        try:
+            vf = voices(narration, language)
+        except RuntimeError as e:
             if language == "en-IN":
-                narration = [dict(line, **{k: media.english(line[k]) for k in ("text", "tag", "badge")
-                                          if line.get(k)}) for line in lines]
-                sources = [dict(source, name=media.english(source.get("name", ""))) for source in sources]
-                title = media.english(title)
-                filename = f"{fmt}-en.mp4"
-            log(f"{fmt} {language}: voice")
-            try:
-                vf = voices(narration, language)
-            except RuntimeError as e:
-                if language == "en-IN":
-                    log(f"{fmt} en-IN: skipped ({e})")
-                    continue
-                raise
-            dst = os.path.join(out, filename)
-            if clips is None:
-                clips = clips_wait()
-            total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language,
-                                     clips=clips)
-            log(f"{fmt} {language}: done {total:.0f} s → {dst}")
+                log(f"{fmt} en-IN: skipped ({e})")
+                continue
+            raise
+        if fmt == "short":
+            vf = fit_short(narration, vf, language)
+        dst = os.path.join(out, filename)
+        if clips is None:
+            clips = clips_wait()
+        total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language,
+                                 clips=clips)
+        log(f"{fmt} {language}: done {total:.0f} s → {dst}")
+
+
+def finish(s, d, out, fmts, which):
+    import render
     # Use a picture from a format rendered in this run.
     src = s[fmts[-1]]
     scene = str(s.get("thumbnail_scene", "")).strip()
@@ -176,11 +228,10 @@ def cmd_make(slug, which="both"):
     short_title = s.get("short_title") or s["title"] or s["topic"]
     yt = (f"शीर्षक: {s['title']}\n\nविवरण:\n{s['description']}\n\nजानकारी के स्रोत:\n{srcs}\n\n#सचसमझो #SachSamjho\n\n"
           f"टैग: {', '.join(s['tags'])}\n\nShort का शीर्षक: {short_title[:80]} #Shorts\n")
-    if which == "both":
+    if len(fmts) == 2:
         yt += "\nअपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।\n"
     open(os.path.join(out, "youtube.txt"), "w", encoding="utf-8").write(yt)
     log("all done:", out)
-    return out
 
 
 # ---- Owner (13 Dec): "Roz ka Khoji Short banao, script meri manzoori ke baad" -------------------------------
@@ -328,6 +379,9 @@ if __name__ == "__main__":
             cmd_script(" ".join(sys.argv[2:]))
         else:
             cmd_make(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "both")
+    except PartlyMade as e:
+        summary(f"## ⚠ आधा बना\n\nजो बना वह प्रकाशित होगा; नहीं बना: {e}")
+        print("PARTLY MADE:", e); sys.exit(3)
     except RuntimeError as e:
         summary(f"## ❌ रुक गया\n\n{e}")
         print("ERROR:", e); sys.exit(2)

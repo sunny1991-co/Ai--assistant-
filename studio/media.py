@@ -137,8 +137,12 @@ MADHUR = "hi-IN-MadhurNeural"
 MADHUR_RATE = {"sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
 
 
-def madhur_voices(cache_dir, lines, log=print, synth=None):
-    """[(wav path, seconds)] with the free Microsoft Madhur voice (edge-tts), pace from each line's mood."""
+MADHUR_WAITS = (10, 20, 40, 60, 90)   # Microsoft drops the connection now and then (14 Dec): 6 tries, ~3.5 min
+
+
+def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0):
+    """[(wav path, seconds)] with the free Microsoft Madhur voice (edge-tts), pace from each line's mood.
+    faster: extra percent on every line's rate (the Short's 55 s guard)."""
     import asyncio, subprocess
 
     async def edge(text, rate, path):
@@ -150,18 +154,20 @@ def madhur_voices(cache_dir, lines, log=print, synth=None):
     out = []
     for n, l in enumerate(lines, 1):
         rate = MADHUR_RATE.get(l.get("mood"), "+2%")
+        if faster:
+            rate = f"{int(rate.rstrip('%')) + faster:+d}%"
         f = voice_file(cache_dir, l, MADHUR + rate)
         if not os.path.exists(f):
             mp3 = f + ".mp3"
-            for tr in range(4):
+            for tr in range(len(MADHUR_WAITS) + 1):
                 try:
                     synth(spoken(l), rate, mp3)
                     break
                 except Exception as e:  # noqa: BLE001 — a dropped connection: try again
                     log(f"Madhur voice {n} error: {type(e).__name__}")
-                    if tr == 3:
-                        raise RuntimeError(f"Madhur voice failed 4 times for line {n}") from e
-                    time.sleep(5 * (tr + 1))
+                    if tr == len(MADHUR_WAITS):
+                        raise RuntimeError(f"Madhur voice failed {tr + 1} times for line {n}") from e
+                    time.sleep(MADHUR_WAITS[tr])
             subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", mp3, "-af", "apad=pad_dur=0.3",
                             "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", f + ".tmp.wav"], check=True)
             os.replace(f + ".tmp.wav", f)

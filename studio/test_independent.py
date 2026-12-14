@@ -1601,5 +1601,75 @@ class SachSamjhoTest(unittest.TestCase):
         self.assertIn("curious", writer.RULES)
 
 
+class SachSamjhoFixesTest(unittest.TestCase):
+    """Owner (14 Dec): "Haan, teeno sudhaar aur Short 45–55 sec karo"."""
+
+    def test_short_is_kept_when_the_long_video_fails(self):
+        import khoj
+        with TemporaryDirectory() as d:
+            topic = Path(d, "t"); topic.mkdir()
+            (topic / "script.md").write_text("x", encoding="utf-8")
+            s = {"short": [{"image": "a"}], "long": [{"image": "b"}], "sources": [], "title": "t", "topic": "t",
+                 "description": "", "tags": []}
+            made = []
+            def fake(fmt, *_):
+                if fmt == "long":
+                    raise RuntimeError("Madhur voice failed 6 times for line 12")
+                made.append(fmt)
+            with patch.object(khoj, "TOPICS", d), patch.object(khoj.scriptmd, "parse", return_value=s), \
+                 patch.object(khoj, "make_format", side_effect=fake), patch.object(khoj, "finish") as fin:
+                with self.assertRaises(khoj.PartlyMade):
+                    khoj.cmd_make("t", "both")
+            self.assertEqual(made, ["short"])
+            self.assertEqual(fin.call_args[0][3], ["short"])            # youtube.txt + thumbnail from the Short
+
+    def test_madhur_tries_six_times(self):
+        import media
+        calls = []
+        def flaky(n):
+            def synth(text, rate, path):
+                calls.append(rate)
+                if len(calls) <= n:
+                    raise ConnectionError("closed")
+                Path(path).write_bytes(b"")
+            return synth
+        with TemporaryDirectory() as d, patch.object(media.time, "sleep"), \
+             patch("subprocess.run", side_effect=lambda cmd, check: Path(cmd[-1]).write_bytes(_wav_bytes(1.0))):
+            out = media.madhur_voices(d, [{"text": "नमस्ते", "mood": "normal"}], log=lambda *a: None, synth=flaky(5))
+            self.assertEqual(len(calls), 6)
+            self.assertAlmostEqual(out[0][1], 1.0, places=1)
+            calls.clear()
+            with self.assertRaises(RuntimeError):
+                media.madhur_voices(d, [{"text": "दूसरा", "mood": "normal"}], log=lambda *a: None, synth=flaky(6))
+            self.assertEqual(media.madhur_voices.__defaults__[-1], 0)
+
+    def test_short_voice_made_faster_when_over_55_seconds(self):
+        import khoj
+        lines = [{"text": "x"}] * 7
+        long_voice = [("a.wav", 9.0)] * 7
+        asked = []
+        def again(k):
+            asked.append(k)
+            return [("b.wav", 6.4)] * 7
+        with patch.dict(khoj.VOICE, {"provider": "madhur"}), patch.object(khoj, "short_seconds",
+                side_effect=lambda l, vf: sum(x for _, x in vf) + 2.3):
+            vf = khoj.fit_short(lines, long_voice, "hi-IN", again)
+        self.assertEqual(asked, [10])
+        self.assertLessEqual(sum(x for _, x in vf) + 2.3, khoj.SHORT_MAX)
+
+    def test_writer_asks_for_a_45_to_55_second_short(self):
+        import writer
+        self.assertIn("45-55 seconds", writer.RULES)
+
+
+def _wav_bytes(seconds):
+    import io, wave as w
+    buf = io.BytesIO()
+    with w.open(buf, "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000)
+        f.writeframes(b"\0\0" * int(24000 * seconds))
+    return buf.getvalue()
+
+
 if __name__=="__main__":
     unittest.main()

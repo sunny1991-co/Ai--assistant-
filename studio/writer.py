@@ -12,7 +12,7 @@ Topic: {topic}
 
 Choose how to tell this particular discovery: a prediction and reveal, a comparison, or a journey following an object. Choose the one the evidence fits. Let Khoji talk to one viewer: invite a specific observation, leave a beat to look, then answer in everyday Hindi. Vary sentence openings. Design each picture to reveal the exact clue being discussed; keep the important detail centrally framed. For the long, build three distinct questions that follow naturally from each answer.
 Write TWO scripts on this topic:
-- "short": choose the duration to suit the answer. For one visible clue aim for 25-35 seconds (5-7 lines, about 50-65 spoken Hindi words). For a process needing multiple steps aim for 45-55 seconds (8-11 lines, about 85-105 words).
+- "short": always 45-55 seconds (owner): 6-8 lines, about 65-85 spoken Hindi words in total. Keep only the steps the answer needs.
 - "long": the full story of 6-7 minutes: 60 to 70 lines, about 1050-1250 Hindi words in total. Slow, clear, lots of interesting information, step by step.
 
 Hard rules:
@@ -251,7 +251,7 @@ Check:
 4. "style" filmy / shayari: keep them (short: 1 filmy + 1 shayari on separate lines, long: 2 filmy + 2 shayari), original (no copied film lines, no actor or film names), shayari as "line one / line two" with rhyme. Read the lines aloud: replace generic boasts, forced rhymes and tongue-twisters with a visible detail and a clear payoff. Keep the em dash before a filmy reveal and the slash between the two verses.
 5. Check that both openings start with visible evidence or a topic-specific question that creates curiosity. The Short builds clue by clue and gives its full answer in the last two lines, ending on a true, hopeful line (owner: "suru mein curiosity, last mein result ek dum hope bana ke"). Remove greetings, unsupported teasers and repetition. Check that each title and the thumbnail phrase match what viewers actually see.
    Numbers in words in "text". No company/brand history, no specific government or living person. No "हा हा" written.
-6. Keep the length: preserve the chosen Short length (5-7 or 8-11 lines), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
+6. Keep the length: keep the Short at 45-55 seconds (6-8 lines, about 65-85 words; shorten it if it is longer), long 55-70 lines. Keep each line's "image" unless you changed what the line is about (then write a new English image prompt, no text/logos, never Khoji).
 
 Check that Khoji's invitation names something actually visible, the following shots build towards the answer, and the long explores distinct follow-up questions. Replace generic host patter with a specific action or observation suited to this topic.
 Perform an editorial pass on the finished pair. Compare the meanings of consecutive lines:
