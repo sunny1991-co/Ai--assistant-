@@ -500,8 +500,8 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
 def part_max(p, key):
-    """Seconds a Rashifal part may last: the lucky-signs Short 50 s, the full one (now a 16:9 long video) 179 s."""
-    return rashifal.LUCKY_MAX if key == "lucky" else rashifal.MAX_SECONDS
+    """Seconds a Rashifal part may last: the lucky-signs Short 50 s, the full one (now a 16:9 long video) 240 s."""
+    return rashifal.LUCKY_MAX if key == "lucky" else rashifal.LONG_MAX
 
 def rashifal_voices(work, p, keys, every):
     """Owner: "Pandit ji wali" — the pandit voice (Gemini Algenib) first. If it is out, or too slow for the two
