@@ -134,6 +134,41 @@ def kernel_source(caption, lyrics, duration, language="hi"):
     return head + KERNEL
 
 
+def ask_writer(key, sleep=time.sleep):
+    """A prompt → reply function that does not give up when Gemini is busy (15 Dec: one 503 stopped a song):
+    Gemini again after a pause, its second model, then Sarvam and Cloudflare Workers AI if their keys are there.
+    Every reply still has to pass check_lyrics."""
+    import writer
+
+    def ask(prompt):
+        errors = []
+        if key:
+            for wait in (0, 20, 60):
+                if wait:
+                    sleep(wait)
+                codes = []
+                for model in writer.PLAIN_MODELS:
+                    try:
+                        return writer.gemini_plain(prompt, key, models=(model,))[0]
+                    except Exception as exc:  # noqa: BLE001 — busy (503), limit (429), anything: try the next
+                        codes.append(getattr(exc, "code", None))
+                        errors.append(f"Gemini {model}: {codes[-1] or type(exc).__name__}")
+                if set(codes) & {400, 401, 403}:
+                    break               # a bad key or request: waiting does not help
+        if os.environ.get("SARVAM_API_KEY"):
+            try:
+                return writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])[0]
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"Sarvam: {getattr(exc, 'code', type(exc).__name__)}")
+        if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
+            try:
+                return writer.cloudflare(prompt, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])[0]
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"Cloudflare: {type(exc).__name__}")
+        raise RuntimeError("बोल लिखने वाली कोई सेवा नहीं चली: " + "; ".join(errors))
+    return ask
+
+
 TAGS = re.compile(r"^\[(Intro|Verse(?: \d)?|Pre-Chorus|Chorus|Bridge|Interlude|Outro)\]$")
 
 
@@ -160,7 +195,7 @@ def write_lyrics(deity, kind, key, ask=None, theme=""):
     """New Hindi lyrics from Gemini, checked; one more try with the problems named. For an ordinary song (kind
     "song") `theme` is what it is about (owner: "M kuch nahi likhunga, gemini se likhao pura song")."""
     import writer
-    ask = ask or (lambda prompt: writer.gemini_plain(prompt, key)[0])
+    ask = ask or ask_writer(key)
     word = KINDS[kind]
     if kind == "song":
         about = theme.strip() or "ज़िंदगी, उम्मीद और परिवार का प्यार"
@@ -262,7 +297,7 @@ def polish_lyrics(text, kind, key, title="", ask=None):
     word = KINDS[kind]
     last = []
     if key:
-        ask = ask or (lambda prompt: writer.gemini_plain(prompt, key)[0])
+        ask = ask or ask_writer(key)
         prompt = f"""ये बोल स्वामी (चैनल मालिक) ने खुद लिखे हैं। इन्हें एक हिंदी {word} के रूप में गाने लायक़ बनाइए (देवनागरी)।
 नियम:
 - भाव, कहानी और ज़्यादातर शब्द वही रहें; सिर्फ़ तुक, लय और मात्रा सुधारें। रोमन में लिखे शब्द देवनागरी में लिखें।
@@ -449,8 +484,8 @@ def main(argv=None):
     if args.kind != "song" and not 1 <= len(deity) <= 60:
         raise SystemExit("भजन/आरती के लिए देवता का नाम 1–60 अक्षर में लिखिए।")
     key = os.environ.get("GEMINI_API_KEY")
-    if not key and not own:
-        raise SystemExit("Gemini key नहीं मिली (GitHub Secret GEMINI_API_KEY)।")
+    if not own and not (key or os.environ.get("SARVAM_API_KEY") or os.environ.get("CF_API_TOKEN")):
+        raise SystemExit("बोल लिखने की कोई key नहीं मिली (Gemini, Sarvam या Cloudflare)।")
     out, work = Path(args.out), Path(args.out).parent / "music-work"
     out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
     if own:

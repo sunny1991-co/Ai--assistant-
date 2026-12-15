@@ -203,6 +203,33 @@ class OwnLyricsTest(unittest.TestCase):
         self.assertIn("माँ का प्यार", asked[0]); self.assertIn("कॉपीराइट", asked[0])
 
 
+    def test_a_busy_gemini_does_not_stop_the_song(self):
+        import writer
+        calls, waits = [], []
+        def gemini(prompt, key, models):
+            calls.append(models[0])
+            if len(calls) < 5:
+                raise writer.ApiError("busy", 503)
+            return '{"title": "t", "lyrics": "x"}', models[0]
+        with patch.object(writer, "gemini_plain", gemini):
+            self.assertIn('"title"', music_studio.ask_writer("k", sleep=waits.append)("p"))
+        self.assertEqual(waits, [20, 60]); self.assertEqual(len(calls), 5)
+
+    def test_then_sarvam_then_cloudflare(self):
+        import writer
+        busy = lambda *a, **k: (_ for _ in ()).throw(writer.ApiError("busy", 503))
+        env = {"SARVAM_API_KEY": "s", "CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "c"}
+        with patch.object(writer, "gemini_plain", busy), patch.dict("os.environ", env), \
+                patch.object(writer, "sarvam", side_effect=writer.ApiError("no credit", 402)), \
+                patch.object(writer, "cloudflare", return_value=("from cloudflare", "m")):
+            self.assertEqual(music_studio.ask_writer("k", sleep=lambda s: None)("p"), "from cloudflare")
+        with patch.object(writer, "gemini_plain", side_effect=writer.ApiError("bad key", 400)), \
+                patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "कोई सेवा"):
+            waits = []
+            music_studio.ask_writer("k", sleep=waits.append)("p")
+        self.assertEqual(waits, [])                                    # a bad key is not waited on
+
+
 class CameraTest(unittest.TestCase):
     """Owner: "realistic screen, kuch photo ke saath camera ka focus" — depth camera moves with focus pulls."""
 
