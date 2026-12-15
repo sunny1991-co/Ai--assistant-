@@ -19,6 +19,9 @@ on:
       - 'studio/test_independent.py'
       - 'studio/festival*.py'
       - 'studio/test_festivals.py'
+      - 'studio/kahani_topic.py'
+      - 'studio/test_kahani_topic.py'
+      - '.github/workflows/kahani-auto.yml'
       - 'studio/final_check.py'
       - 'studio/test_final_check.py'
       - 'studio/gpu_budget.py'
@@ -49,6 +52,7 @@ jobs:
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
       - run: python studio/test_festivals.py
+      - run: cd studio && python test_kahani_topic.py
       - run: cd studio && python test_final_check.py && python test_music_studio.py
       - run: |
           node --check web/js/independent-studio.js
