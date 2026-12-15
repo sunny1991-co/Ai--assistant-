@@ -578,7 +578,7 @@ def rashifal_clips(work, art, info):
             # owner: "pehle bhejo, baad mein jodo" — the job sent a day early, when there is one for these pictures
             early = gpu_prep.collect("rashifal", info["date"], jobs, folder, deadline)
             state["report"] = early if early is not None else gpu_pool.run(
-                jobs, folder, deadline, found=gpu_pool.providers(size=(576, 576), only=("kaggle",)))   # square, like the sign pictures
+                jobs, folder, deadline, found=gpu_pool.providers(size=(576, 576), only=("kaggle", "modal")))   # square, like the sign pictures
         except Exception as exc:  # noqa: BLE001 — the video never waits on or breaks because of the GPU
             state["report"] = {"state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)

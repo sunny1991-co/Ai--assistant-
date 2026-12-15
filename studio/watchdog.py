@@ -18,12 +18,13 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import gpu_budget
 import limits
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UTC = dt.timezone.utc
 STATUS = Path(__file__).resolve().parent / "status" / "limits.json"
-WATCHED = ("independent-studios.yml", "khoj-video.yml", "festival-videos.yml", "kahani-episode.yml",
+WATCHED = ("independent-studios.yml", "khoj-video.yml", "festival-videos.yml", "kahani-episode.yml", "modal-gpu-test.yml",
            "kahani-series.yml", "daily-katha.yml")
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 MAX_RASHIFAL_RUNS = 4
@@ -132,8 +133,9 @@ def start_missing(get, now):
     return done
 
 
-def collect(get, now, hours=30, most=15):
-    """The newest free-limit note of each service from the video runs of the last `hours`."""
+def collect(get, now, hours=30, most=15, spends=None):
+    """The newest free-limit note of each service from the video runs of the last `hours`. Paid GPU costs
+    ("modal=spent ₹12.30 410s") are added to `spends` as (run id, rupees, "time#n")."""
     since = now - dt.timedelta(hours=hours)
     found = []
     for wf in WATCHED:
@@ -146,8 +148,13 @@ def collect(get, now, hours=30, most=15):
     for run in found[:most]:
         for job in get("GET", f"/actions/runs/{run['id']}/jobs?per_page=20").get("jobs", []):
             at = job.get("completed_at") or job.get("started_at") or run["updated_at"]
-            for a in get("GET", f"/check-runs/{job['id']}/annotations?per_page=50"):
+            for k, a in enumerate(get("GET", f"/check-runs/{job['id']}/annotations?per_page=50")):
                 note = limits.parse(a.get("message")) if a.get("title") == limits.TITLE else None
+                if note and note[1] == "spent" and spends is not None:
+                    try:
+                        spends.append((run["id"], float(note[2].split()[0].lstrip("₹")), f"{at}#{job['id']}-{k}"))
+                    except (ValueError, IndexError):
+                        pass
                 if note and (note[0] not in latest or at > latest[note[0]]["at"]):
                     latest[note[0]] = {"state": note[1], "detail": note[2], "at": at, "run": run["id"],
                                        "video": run.get("display_title") or run.get("name") or ""}
@@ -179,8 +186,14 @@ def main(get=api, now=None):
     except urllib.error.HTTPError as exc:
         print(f"watchdog: could not start runs ({exc.code})", flush=True)
         started = []
-    services = collect(get, now)
+    spends = []
+    services = collect(get, now, spends=spends)
     changed = write(now, services, started)
+    ledger = gpu_budget.add_spends(gpu_budget._read(gpu_budget.LEDGER), spends, now)
+    if ledger != gpu_budget._read(gpu_budget.LEDGER):
+        gpu_budget.LEDGER.parent.mkdir(parents=True, exist_ok=True)
+        gpu_budget.LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"watchdog: paid GPU this month ₹{ledger['spent_inr']:.2f}", flush=True)
     states = ", ".join(f"{k}={v['state']}" for k, v in services.items()) or "none yet"
     print(f"watchdog: {len(started)} started, limits {states}, file {'changed' if changed else 'same'}", flush=True)
 

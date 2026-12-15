@@ -98,7 +98,7 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          pip install -q gradio_client 'kaggle>=1.8.0' six
+          pip install -q gradio_client 'kaggle>=1.8.0' six modal
       - name: Makeover neural voice dependency
         if: env.CHANNEL == 'makeover'
         run: pip install "edge-tts>=7.2,<8"
@@ -158,6 +158,10 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}            # paid GPU: only with the owner's monthly approval (gpu_budget.py)
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_GPU_USD_PER_HOUR: ${{ vars.MODAL_GPU_USD_PER_HOUR }}
+          INR_PER_USD: ${{ vars.INR_PER_USD }}
           INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
           RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
           GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep

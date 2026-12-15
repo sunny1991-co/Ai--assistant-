@@ -88,7 +88,7 @@ def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, 
                 ImageOps.fit(Image.open(p).convert("RGB"), (832, 480), Image.LANCZOS).save(buf, "JPEG", quality=90)
                 jobs.append((f"khoji-{part}-{k + 1}" if part != "short" else f"khoji-{k + 1}", buf.getvalue(), prompt[p] + CLIP_MOTION))
             state["report"] = (run or (lambda j, o, dl: gpu_pool.run(j, o, dl, found=gpu_pool.providers(
-                size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
+                size=(832, 480), only=("kaggle", "modal") if part == "short" else ("kaggle",)))))(jobs, folder, deadline)
         except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
             state["report"] = {"state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)

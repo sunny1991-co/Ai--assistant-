@@ -1,0 +1,45 @@
+name: Modal paid GPU test
+# One time after the Modal token and price are added: builds the image and puts the model in the Modal volume
+# without a GPU (cheap), then makes ONE clip on the GPU and reports its time and cost. The cost counts against
+# the month's ₹750 (studio/gpu_budget.py), so it runs only after "इजाज़त दें" in the app.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: modal-gpu-test
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      MODAL_GPU_USD_PER_HOUR: ${{ vars.MODAL_GPU_USD_PER_HOUR }}
+      INR_PER_USD: ${{ vars.INR_PER_USD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q modal pillow numpy
+      - name: Check (never prints values)
+        run: |
+          [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ] || { echo "::error::GitHub Secrets MODAL_TOKEN_ID / MODAL_TOKEN_SECRET missing"; exit 1; }
+          [ -n "$MODAL_GPU_USD_PER_HOUR" ] && [ -n "$INR_PER_USD" ] || { echo "::error::GitHub Variables MODAL_GPU_USD_PER_HOUR / INR_PER_USD missing"; exit 1; }
+          cd studio && python -c "import gpu_budget; print('budget:', gpu_budget.allowance())"
+      - name: Warm-up without a GPU (image + model)
+        run: cd studio && python modal_clip.py --warm
+      - name: One paid clip
+        run: |
+          cd studio
+          python -c "from PIL import Image; Image.new('RGB', (832, 480), (120, 90, 60)).save('/tmp/test.jpg')"
+          python modal_clip.py /tmp/test.jpg "slow cinematic camera push in, warm light, gentle movement" /tmp/modal-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modal-test
+          path: /tmp/modal-out
+          if-no-files-found: ignore
+          retention-days: 3
