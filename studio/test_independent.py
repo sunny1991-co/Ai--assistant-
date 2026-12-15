@@ -1004,6 +1004,15 @@ class StudioTests(unittest.TestCase):
             self.assertEqual({s for _, s in voices}, {12.0})
             self.assertEqual(bhakti_voice.PAUSE["rashifal-fast"], bhakti_voice.PAUSE["rashifal"])
             self.assertGreater(bhakti_voice.PACE_RATE["rashifal-fast"], bhakti_voice.PACE_RATE["rashifal"])
+            # 15 Dec: 185 s even at the fast pace → one more step, still the same Madhur voice
+            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 30.0, "rashifal-faster": 12.0}
+            voices, profile = independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
+            self.assertEqual(seen, ["pandit-rashifal", "rashifal-fast", "rashifal-faster"])
+            self.assertEqual({s for _, s in voices}, {12.0})
+            self.assertGreater(bhakti_voice.PACE_RATE["rashifal-faster"], bhakti_voice.PACE_RATE["rashifal-fast"])
+            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 30.0, "rashifal-faster": 30.0}
+            with self.assertRaises(ValueError):                   # never cut a reading
+                independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
 
     def test_rashifal_pandit_profile_uses_its_own_style_and_rashifal_backup(self):
         import bhakti_voice
