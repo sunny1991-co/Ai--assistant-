@@ -176,8 +176,9 @@ jobs:
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
           # 15 Dec: three runs in a row lost the runner while rendering ("lost communication", "shutdown signal").
           # The render takes every core (OpenCV, onnxruntime, ffmpeg): at a lower priority the runner's own agent
-          # always gets the CPU it needs to keep talking to GitHub.
-          nice -n 10 python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
+          # always gets the CPU it needs to keep talking to GitHub. It still died, so the guard logs memory and disk
+          # every minute and stops the render itself before the runner is lost (then the log says why).
+          bash studio/render_guard.sh python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
       - name: Keep the AI replies (so a failed run never has to ask again)
         if: always()
         uses: actions/upload-artifact@v4
