@@ -78,4 +78,6 @@ jobs:
             ${{ runner.temp }}/katha-cache/*/voice
           key: katha-remake-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish as a separate release (<tag>-naya)
-        run: python studio/daily_katha.py remake-publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
+        run: |
+          python3 studio/final_check.py "$RUNNER_TEMP/katha-output"   # master workflow QC
+          python studio/daily_katha.py remake-publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"

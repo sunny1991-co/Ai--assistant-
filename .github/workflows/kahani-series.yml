@@ -110,6 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT="$RUNNER_TEMP/kahani-output"
+          python3 studio/final_check.py "$OUT"      # master workflow QC: a black, cracked or silent video is never published
           TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/quality.json")
           gh release create "sanatan-kahani-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg \
             "$OUT/youtube.txt" "$OUT"/*.json \

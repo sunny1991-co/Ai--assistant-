@@ -73,4 +73,6 @@ jobs:
           key: katha-v1-${{ steps.next.outputs.tag }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Publish completed episode package
         if: steps.next.outputs.has_work == 'true'
-        run: python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
+        run: |
+          python3 studio/final_check.py "$RUNNER_TEMP/katha-output"   # master workflow QC
+          python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
