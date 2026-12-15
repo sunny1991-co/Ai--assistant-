@@ -86,8 +86,29 @@ const FreeAarti = (() => {
     }
   }
 
+  // Music Studio (master workflow step 3): ACE-Step 1.5 on Kaggle's free GPU via the music-studio workflow.
+  async function studio(deity, kind, style) {
+    const token = S.get("ghToken", "");
+    if (!token) throw new Error("Pehle upar GitHub token save karein.");
+    const url = "https://api.github.com/repos/sunny1991-co/Ai--assistant-/actions/workflows/music-studio.yml/dispatches";
+    const headers = {Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+                     Authorization: "Bearer " + token, "Content-Type": "application/json"};
+    const body = JSON.stringify({ref: "main", inputs: {deity, kind, style}});
+    let status;
+    try { status = (await fetch(url, {method: "POST", headers, body})).status; }
+    catch (e) { if (!IS_APP) throw e; status = (await nativeCall("http", "POST", url, JSON.stringify(headers), body)).status; }
+    if (status !== 204) throw new Error("GitHub ne mana kiya (" + status + "). Token mein Actions: Read and write chahiye.");
+  }
+
   function mount(root) {
-    root.innerHTML = `<h3>🪔 Muft aarti video</h3>
+    root.innerHTML = `<h3>🎵 Music Studio — naya bhajan / aarti (free GPU)</h3>
+      <p class="small">Naye Hindi bol likhe jayenge. Phir ACE-Step 1.5 Kaggle ke free GPU par gaana gaayega. Aapko MP3 + MP4 Release page par milega (YouTube par nahi). Isme 30–60 minute lagte hain.</p>
+      <label class="field">Devta<input data-mdeity maxlength="60" placeholder="जैसे: शिव, हनुमान, दुर्गा"></label>
+      <label class="field">Kya banana hai<select data-mkind><option value="bhajan">भजन</option><option value="aarti">आरती</option></select></label>
+      <label class="field">Sangeet ki shaili (zaroori nahi)<input data-mstyle maxlength="200" placeholder="jaise: soft flute, female voice"></label>
+      <button class="btn primary" data-mgo>🎵 Kaggle par gaana banao</button>
+      <p class="small" role="status" data-mstatus></p><hr>
+      <h3>🪔 Muft aarti video</h3>
       <p class="small">ACE Music mein ACE-Step v1.5 XL chunein. Idea mein devta ka naam, Hindi aarti, harmonium aur manjira likhein. MP3 download karke yahan chunein.</p>
       <button class="btn" data-ace>ACE Music kholo</button>
       <label class="field">Aarti recording<input type="file" accept="audio/*,.mp3" data-song></label>
@@ -96,6 +117,16 @@ const FreeAarti = (() => {
       <p class="small" role="status" data-status></p><button class="btn" data-play hidden>Video dekho</button>`;
     const find = key => root.querySelector("[data-" + key + "]");
     const status = find("status"), play = find("play"), button = find("make");
+    const go = find("mgo"), said = find("mstatus");
+    go.onclick = async () => {
+      const deity = find("mdeity").value.trim();
+      if (!deity) { said.textContent = "Devta ka naam likhein."; return; }
+      go.disabled = true; said.textContent = "⏳ Bhej rahe hain…";
+      try { await studio(deity, find("mkind").value, find("mstyle").value.trim());
+            said.textContent = "✅ Shuru ho gaya. 30–60 minute mein Release page par 'sanatan: भजन/आरती " + deity + "' aayega."; }
+      catch (e) { said.textContent = "❌ " + e.message; }
+      finally { go.disabled = false; }
+    };
     find("ace").onclick = () => openLink("https://acemusic.ai/ace-step/");
     button.onclick = async () => {
       const file = find("song").files[0], photos = Array.from(find("photos").files);

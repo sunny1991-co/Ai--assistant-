@@ -1,0 +1,74 @@
+name: Music Studio (ACE-Step)
+run-name: "sanatan · ${{ inputs.kind }} · ${{ inputs.deity }}"
+# Master workflow step 3: original Hindi lyrics (Gemini) → song sung by ACE-Step 1.5 on Kaggle's free T4 →
+# MP3 + 1920×1080 MP4 → final check → release page (never YouTube). No paid GPU.
+on:
+  workflow_dispatch:
+    inputs:
+      deity:
+        description: Devta ka naam (jaise शिव, हनुमान, दुर्गा)
+        required: true
+        type: string
+      kind:
+        description: Bhajan ya aarti
+        type: choice
+        options: [bhajan, aarti]
+        default: bhajan
+      style:
+        description: "Sangeet ki shaili (khaali chhodein to default), jaise: soft flute, female voice"
+        required: false
+        type: string
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: music-studio          # one song at a time: Kaggle gives the account only two GPU sessions
+  cancel-in-progress: false
+jobs:
+  song:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow 'kaggle>=1.8.0' six
+      - name: Lyrics, song on Kaggle, MP3 and MP4
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ || secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          DEITY: ${{ inputs.deity }}
+          KIND: ${{ inputs.kind }}
+          STYLE: ${{ inputs.style }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          cd studio && python music_studio.py "$DEITY" --kind "$KIND" --style "$STYLE" --out "$RUNNER_TEMP/music-out"
+      - name: Kaggle report (also when the song failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: music-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/music-out/report.json
+          if-no-files-found: ignore
+      - name: Publish download package (not YouTube)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEITY: ${{ inputs.deity }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          OUT="$RUNNER_TEMP/music-out"
+          python3 studio/final_check.py "$OUT"      # master workflow QC: a black, cracked or silent video is never published
+          WORD=$([ "$KIND" = aarti ] && echo "आरती" || echo "भजन")
+          gh release create "sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT/song.mp3" "$OUT/long.mp4" \
+            "$OUT/thumbnail.jpg" "$OUT/bol.txt" "$OUT/youtube.txt" "$OUT/music.json" "$OUT/final-check.json" \
+            --title "sanatan: $WORD $DEITY $(TZ=Asia/Kolkata date +%F)" \
+            --notes "AI से बना मौलिक $WORD (ACE-Step 1.5, Kaggle free GPU)। अपलोड से पहले एक बार सुनें।" --latest=false
