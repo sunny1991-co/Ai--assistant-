@@ -55,11 +55,21 @@ CLIP_MINUTES = 35        # the Short never waits longer for Kaggle; clips not ba
 CLIP_MOTION = ". Realistic natural motion, slow cinematic camera move, stable shapes, real film."
 
 
+def clip_order(lines, imgs):
+    """Owner: "khai khai pr kegal k gpu" — real motion where it matters: the opening picture (the hook), the
+    pictures of the key facts (lines with a badge), the closing picture (the result), then the rest in order."""
+    have = [p for p in imgs if os.path.exists(p)]
+    if not have:
+        return []
+    key = [p for line, p in zip(lines, imgs) if line.get("badge") and os.path.exists(p)]
+    return list(dict.fromkeys([have[0], *key, have[-1], *have]))
+
+
 def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, part="short"):
     """Kaggle only (Hugging Face is kept for the story videos), in the background while the voice is made.
     Returns wait() -> {picture path: clip path} of the clips back in time."""
     import threading
-    order = list(dict.fromkeys(p for p in imgs if os.path.exists(p)))[:pictures]
+    order = clip_order(lines, imgs)[:pictures]
     prompt = {}
     for line, p in zip(lines, imgs):
         prompt.setdefault(p, line["image"])
@@ -157,7 +167,7 @@ SHORT_FASTER = (10, 20)   # the Madhur voice a little quicker, at most twice
 
 def short_seconds(lines, vf):
     import render
-    end = render.timeline(lines, [sec for _, sec in vf], render.LAYOUTS["short"]["MOVE_EVERY"], True)[1]
+    end = render.timeline(lines, [sec for _, sec in vf], render.layout("short")["MOVE_EVERY"], True)[1]
     return end + 2.3
 
 

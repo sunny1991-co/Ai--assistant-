@@ -137,6 +137,7 @@ MADHUR = "hi-IN-MadhurNeural"
 MADHUR_RATE = {"sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
 
 
+MADHUR_QUICKER = 10   # owner (15 Dec): "thodi tej bolo madhur voice m" — every line 10 % quicker
 MADHUR_WAITS = (10, 20, 40, 60, 90)   # Microsoft drops the connection now and then (14 Dec): 6 tries, ~3.5 min
 
 
@@ -153,9 +154,7 @@ def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0):
     os.makedirs(cache_dir, exist_ok=True)
     out = []
     for n, l in enumerate(lines, 1):
-        rate = MADHUR_RATE.get(l.get("mood"), "+2%")
-        if faster:
-            rate = f"{int(rate.rstrip('%')) + faster:+d}%"
+        rate = f"{int(MADHUR_RATE.get(l.get('mood'), '+2%').rstrip('%')) + MADHUR_QUICKER + faster:+d}%"
         f = voice_file(cache_dir, l, MADHUR + rate)
         if not os.path.exists(f):
             mp3 = f + ".mp3"

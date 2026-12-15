@@ -84,6 +84,18 @@ LAYOUTS = {
     # Short: wide scene above Khoji, with captions below the character.
     "short": dict(W=1080, H=1920, PW=1024, PH=576, PY=280, K=1.09, SUB=50, SUBW=1000, BADGE=58, TAG=36, MOVE_EVERY=4),
 }
+# Owner (15 Dec): "Khoji hta do aur screen badi kar do" — no cartoon; the picture fills the screen.
+KHOJI = False
+BIG = {
+    "long": dict(W=1280, H=720, PW=1280, PH=720, PY=0, K=0.72, SUB=34, SUBW=1180, BADGE=44, TAG=26, MOVE_EVERY=5),
+    "short": dict(W=1080, H=1920, PW=1080, PH=1440, PY=190, K=1.09, SUB=54, SUBW=1020, BADGE=62, TAG=38, MOVE_EVERY=4),
+}
+
+
+def layout(fmt):
+    return LAYOUTS[fmt] if KHOJI else BIG[fmt]
+
+
 PRE = {"run": 1.35, "jump": 1.05, "walk": 1.9, "magic": 1.15, "pop": 1.25, "": 0.3}
 SWITCH = ("jump", "walk", "magic", "pop")
 
@@ -94,10 +106,10 @@ def timeline(lines, durs, every, quick=False):
     segs, t, side, since, cyc = [], 0.0, "L", 0, 0
     last = len(lines) - 1
     for i, (l, du) in enumerate(zip(lines, durs)):
-        mv = "" if i == 0 else l.get("move", "")
+        mv = "" if i == 0 or not KHOJI else l.get("move", "")
         if mv == "exit":
             mv = ""
-        elif mv == "" and i > 0 and since >= every and i < last:
+        elif KHOJI and mv == "" and i > 0 and since >= every and i < last:
             mv = "pop" if l["mood"] == "angry" else "magic" if l["mood"] == "wow" else (("jump", "magic") if quick else ("jump", "walk", "jump", "magic"))[cyc % (2 if quick else 4)]
             cyc += 1
         frm = side
@@ -302,7 +314,7 @@ def panel(path, q):
 
 # ---------------- prepare (shared by workers) ----------------
 def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
-    L = dict(LAYOUTS[fmt]); W, H = L["W"], L["H"]
+    L = dict(layout(fmt)); W, H = L["W"], L["H"]
     parts, piv, SZ0 = rig.load(cache_dir)
     K = L["K"]; SZ = int(SZ0 * K)
     G.update(fmt=fmt, L=L, segs=segs, total=total, sources=sources, title=title, img=img_paths, SZ=SZ,
@@ -336,7 +348,8 @@ def prepare(fmt, segs, total, voice, img_paths, cache_dir, sources, title):
         print(f"depth camera off ({type(exc).__name__})", flush=True)
         G["depth"] = {}
     PW, PH = L["PW"], L["PH"]
-    pm = Image.new("L", (PW, PH), 0); ImageDraw.Draw(pm).rounded_rectangle((0, 0, PW - 1, PH - 1), 28, fill=255); G["pmask"] = pm
+    radius = 0 if (PW, PH) == (L["W"], L["H"]) or (not KHOJI and PW == L["W"]) else 28   # full width: square edges
+    pm = Image.new("L", (PW, PH), 0); ImageDraw.Draw(pm).rounded_rectangle((0, 0, PW - 1, PH - 1), radius, fill=255); G["pmask"] = pm
     sh = Image.new("RGBA", (PW + 80, PH + 80), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((40, 44, PW + 40, PH + 44), 28, fill=(0, 0, 0, 160))
     G["pshadow"] = sh.filter(ImageFilter.GaussianBlur(14))
     fs = Image.new("RGBA", (SZ, 60), (0, 0, 0, 0)); ImageDraw.Draw(fs).ellipse((SZ * .2, 20, SZ * .8, 42), fill=(0, 0, 0, 110)); G["fshadow"] = fs.filter(ImageFilter.GaussianBlur(5))
@@ -358,7 +371,7 @@ def seg_at(T):
 
 def px_for(side):
     L = G["L"]
-    if G["fmt"] == "short":
+    if G["fmt"] == "short" or not KHOJI:
         return (L["W"] - L["PW"]) // 2
     m = 40
     return L["W"] - L["PW"] - m if side == "L" else m
@@ -592,7 +605,8 @@ def frame(f):
     fr.alpha_composite(G["pshadow"], (px - 30, PY - 30))
     fr.paste(pimg, (px + shake, PY), G["pmask"])
     d = ImageDraw.Draw(fr, "RGBA")
-    d.rounded_rectangle((px + shake, PY, px + shake + PW - 1, PY + PH - 1), 28, outline=(255, 215, 120, 110), width=3)
+    if KHOJI:
+        d.rounded_rectangle((px + shake, PY, px + shake + PW - 1, PY + PH - 1), 28, outline=(255, 215, 120, 110), width=3)
     for x0, y0, sz, sp, ph in G["dust"]:
         Xd = (x0 * W + math.sin(T * sp + ph) * 25) % W; Yd = (y0 * H - T * sp * 20) % H; al = int(50 + 40 * math.sin(T * 2 + ph))
         d.ellipse((Xd - sz, Yd - sz, Xd + sz, Yd + sz), fill=(255, 230, 170, max(0, al)))
@@ -629,7 +643,7 @@ def frame(f):
     if zf > 0:
         fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int((110 if st == "filmy" else 70) * zf))))
     # Khoji
-    if reveal < 1.0:
+    if KHOJI and reveal < 1.0:
         draw_khoji(fr, T, f, sg)
     d = ImageDraw.Draw(fr, "RGBA")
     if st == "filmy" and zf > 0:
@@ -669,7 +683,10 @@ def frame(f):
         while len(lines) > (2 if G["fmt"] == "long" else 3) and n > 20:
             n -= 2; lines = wrap(d, caption, n, L["SUBW"] - 40)
         lh = int(n * 1.45)
-        if G["fmt"] == "long":
+        if not KHOJI:                                   # on the big picture: bottom of the picture
+            cx = W / 2
+            y0 = (H - lh * len(lines) - 46) if G["fmt"] == "long" else PY + PH + 34
+        elif G["fmt"] == "long":
             cx = px + PW / 2; y0 = PY + PH + 14 + (0 if len(lines) > 1 else 22)
         else:
             cx = W / 2; y0 = G["GROUND"] + 28
@@ -721,7 +738,7 @@ def _chunk(args):
 def render(fmt, lines, voice_files, img_paths, out, cache_dir, sources=(), title="", log=print, workers=None, language="hi-IN",
            clips=None):
     """clips: {picture path: Kaggle clip path} for the pictures that got real motion."""
-    segs, end = timeline(lines, [d for _, d in voice_files], LAYOUTS[fmt]["MOVE_EVERY"], fmt == "short")
+    segs, end = timeline(lines, [d for _, d in voice_files], layout(fmt)["MOVE_EVERY"], fmt == "short")
     total = end + 2.3 + (4.5 if sources else 0)
     voice, mix = build_audio(segs, total, voice_files)
     prepare(fmt, segs, total, voice, img_paths, cache_dir, list(sources), title)
