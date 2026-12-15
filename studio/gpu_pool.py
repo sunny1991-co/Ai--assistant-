@@ -7,7 +7,7 @@ provider could not make are moved to another one while there is time. Never rais
 
 Providers (each only when its credentials exist):
   huggingface  ZeroGPU Space, 5 free GPU minutes a day, fast start, ~1 min a clip
-  kaggle       free weekly GPU hours, slow start (~8 min: queue + model load), ~3.5 min a clip
+  kaggle       free weekly GPU hours, slow start (~8 min: queue + model load), ~7 min a light clip (see below)
 Modal was removed 12 Dec: its free tier refuses GPUs until a card is added (owner: "abhi card nahi").
 Cloudflare's free Workers AI makes the pictures and writes the script (see kahani.py); it has no video model."""
 import threading
@@ -15,6 +15,7 @@ import time
 
 import gpu_clip
 import hf_clip
+import limits
 
 
 def provider(name, run, start, per_clip, limit):
@@ -40,15 +41,35 @@ def providers(size=(832, 480), only=None):
             found.append(provider("huggingface", hf_clip.run, 30, 70, cap))
         else:
             SKIPPED["huggingface"] = "today's free GPU minutes are used up (quota resets 24 h after first use)"
+            limits.note("huggingface", "used-up", "free GPU minutes used up")
     if only and "kaggle" not in only:
         SKIPPED["kaggle"] = "not used for this video"
     elif not gpu_clip.credentials():
         SKIPPED["kaggle"] = "no Kaggle credentials"
     else:
+        w, h = kaggle_size(size)
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(
-            jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=size[0], height=size[1]), 8 * 60, 210, 8))
-    # Kaggle measured 12 Dec: T4, model load 326 s, one clip 200 s, ~10 min in all
+            jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=w, height=h,
+            frames=KAGGLE_FRAMES, steps=KAGGLE_STEPS), 8 * 60, kaggle_seconds(w, h), 8))
     return found
+
+
+# Kaggle measured 12 Dec on the free T4: model load 326 s, one clip of 320x576, 25 frames, 16 steps = 200 s.
+# Until 15 Dec the videos asked for 832x480, 49 frames, 30 steps: ~8x the work, ~25 min a clip, so no clip was ever
+# back in time. Now: the tested 16 steps, 41 frames, and at most 640 px on the long side (upscaled in the render).
+KAGGLE_FRAMES, KAGGLE_STEPS, KAGGLE_LONG_SIDE = 41, 16, 640
+
+
+def kaggle_size(size):
+    """The clip size Kaggle makes: the video's shape, at most KAGGLE_LONG_SIDE, both sides a multiple of 32."""
+    w, h = size
+    scale = min(1.0, KAGGLE_LONG_SIDE / max(w, h))
+    return max(32, int(w * scale) // 32 * 32), max(32, int(h * scale) // 32 * 32)
+
+
+def kaggle_seconds(w, h, frames=KAGGLE_FRAMES, steps=KAGGLE_STEPS):
+    """Estimated seconds for one clip, scaled from the measured 200 s (work grows with pixels x frames x steps)."""
+    return round(200 * (w * h * frames * steps) / (320 * 576 * 25 * 16))
 
 
 def share(jobs, found, seconds):

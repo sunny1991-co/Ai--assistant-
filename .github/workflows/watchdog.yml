@@ -1,0 +1,37 @@
+name: Watchdog (skipped runs + free limits)
+# Every hour: start a Rashifal / Sach Samjho / festival run that GitHub skipped, and write today's free-limit
+# notes to studio/status/limits.json for the app. Hourly, so one dropped schedule here is caught the next hour.
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  checks: read
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start skipped runs, collect free limits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python studio/watchdog.py
+      - name: Save the status for the app
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "sahayak-watchdog"
+          git config user.email "sahayak-watchdog@users.noreply.github.com"
+          git add studio/status
+          git diff --cached --quiet && exit 0
+          git commit -qm "Free limits: $(TZ=Asia/Kolkata date '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

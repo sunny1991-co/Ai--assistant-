@@ -13,6 +13,8 @@ import sys
 import time
 from pathlib import Path
 
+import limits
+
 MODEL = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 NEGATIVE = ("blurry, distorted face, extra fingers, deformed hands, text, watermark, flicker, static frame, "
             "cartoon, low quality")
@@ -130,7 +132,7 @@ def status(handle):
     return (r.stdout or "").strip().lower() if r.returncode == 0 else ""
 
 
-def submit(jobs, slug, user, **size):
+def submit(jobs, slug, user, timeout=3600, **size):
     folder = Path(f"kaggle-{slug}")
     folder.mkdir(exist_ok=True)
     (folder / "clip.py").write_text(kernel_source(jobs, **size), encoding="utf-8")
@@ -141,7 +143,7 @@ def submit(jobs, slug, user, **size):
     # Verbose, so a refusal carries Kaggle's own reason (the plain CLI says only "400 Bad Request"). Verbose mode
     # also prints each request with its token header: those blocks are never printed, only the responses.
     r = subprocess.run(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", "NvidiaTeslaT4",
-                        "--timeout", "3600"], capture_output=True, text=True, env={**os.environ, "VERBOSE": "1"})
+                        "--timeout", str(int(timeout))], capture_output=True, text=True, env={**os.environ, "VERBOSE": "1"})
     said = hide(readable((r.stdout or "") + (r.stderr or "")), user)
     print(said, flush=True)
     # (a successful reply also has an empty "error" field, so the word alone is not a failure)
@@ -184,9 +186,15 @@ def run(jobs, slug, out, deadline, **size):
     if not user:
         return {"ok": False, "state": "no-credentials"}
     started = time.monotonic()
+    # The notebook stops itself when we stop waiting (Kaggle's own run-time limit), so a late job never keeps one of
+    # the account's 2 GPU sessions busy for the next video (15 Dec: every later push waited behind old jobs).
+    limit = min(3600, max(600, int(deadline - started) + 120))
     try:
-        handle = submit(jobs, slug, user, **size)
+        handle = submit(jobs, slug, user, timeout=limit, **size)
     except Exception as exc:  # noqa: BLE001
+        busy = re.search(r"session count|maximum batch", str(exc), re.I)
+        limits.note("kaggle", "failed", "both free GPU sessions are busy (old notebooks running)" if busy
+                    else "push refused")
         return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
     seen, st = "", ""
     while time.monotonic() < deadline:
@@ -200,13 +208,18 @@ def run(jobs, slug, out, deadline, **size):
     state = ("done" if "complete" in st else "failed" if re.search(r"error|failed|cancel", st)
              else "queued" if "queued" in st else "running")
     if state != "done":
-        return {"ok": False, "state": state, "wait_minutes": round((time.monotonic() - started) / 60, 1)}
+        waited = round((time.monotonic() - started) / 60, 1)
+        limits.note("kaggle", "late" if state in ("queued", "running") else "failed",
+                    f"{len(jobs)} clips, {state} after {waited:.0f} min")
+        return {"ok": False, "state": state, "wait_minutes": waited}
     try:
         rep = fetch(handle, out, user)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "state": "fetch-failed", "error": str(exc)[:200]}
     rep.pop("trace", None)
     rep.update(state=state, wait_minutes=round((time.monotonic() - started) / 60, 1))
+    made = sum(1 for c in (rep.get("clips") or {}).values() if c.get("ok"))
+    limits.note("kaggle", "ok", f"{made} of {len(jobs)} clips in {rep['wait_minutes']:.0f} min")
     return rep
 
 

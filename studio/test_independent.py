@@ -1350,7 +1350,7 @@ class EarlyGpuJobTest(unittest.TestCase):
             note = gpu_prep.send("rashifal", "2026-12-16", jobs, (576, 576), gpu_prep.folder("rashifal", "2026-12-16", root),
                                  user="u", push=lambda j, s, u, **k: pushed.append((s, len(j), k)))
             self.assertEqual(note["state"], "sent")
-            self.assertEqual(pushed, [("sanatan-rashifal-2026-12-16", 2, {"width": 576, "height": 576})])
+            self.assertEqual(pushed, [("sanatan-rashifal-2026-12-16", 2, {"timeout": 3600, "width": 576, "height": 576, "frames": 41, "steps": 16})])
 
             def fetch(handle, out, user):
                 out.mkdir(parents=True, exist_ok=True)
@@ -1694,6 +1694,165 @@ def _wav_bytes(seconds):
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000)
         f.writeframes(b"\0\0" * int(24000 * seconds))
     return buf.getvalue()
+
+
+class FreeLimitsWatchdogTest(unittest.TestCase):
+    """Owner (15 Dec): free limits in the app, skipped runs started by themselves, Kaggle clips that arrive in time."""
+
+    def setUp(self):
+        import limits
+        limits._seen.clear()
+
+    def notes(self, fn):
+        import io, contextlib
+        buf = io.StringIO()
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), contextlib.redirect_stdout(buf):
+            fn()
+        return [l for l in buf.getvalue().splitlines() if l.startswith("::notice title=free-limit::")]
+
+    def test_note_once_and_parse(self):
+        import limits, io, contextlib
+        got = self.notes(lambda: [limits.note("gemini", "used-up", "Gemini said 429") for _ in range(3)])
+        self.assertEqual(got, ["::notice title=free-limit::gemini=used-up Gemini said 429"])
+        self.assertEqual(limits.parse("gemini=used-up Gemini said 429"), ("gemini", "used-up", "Gemini said 429"))
+        self.assertIsNone(limits.parse("weather=ok"))
+        buf = io.StringIO()
+        with patch.dict(os.environ, {"GITHUB_ACTIONS": ""}), contextlib.redirect_stdout(buf):
+            limits.note("kaggle", "ok")
+        self.assertEqual(buf.getvalue(), "")              # tests and local runs stay quiet
+
+    def test_cloudflare_limit_is_noted(self):
+        import media, urllib.error, io
+        err = urllib.error.HTTPError("u", 429, "limit", {}, io.BytesIO(b"daily neurons used"))
+        with TemporaryDirectory() as d, patch.dict(os.environ, {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "t"}), \
+                patch.object(media, "_post", side_effect=err):
+            got = self.notes(lambda: self.assertRaises(RuntimeError, media.make_images, d, [{"image": "a temple"}], lambda *_: None))
+        self.assertEqual(got, ["::notice title=free-limit::cloudflare=used-up 0 of 1 pictures made"])
+
+    def test_pandit_probe_notes_gemini(self):
+        import urllib.error, io
+        def refuse(*_):
+            raise urllib.error.HTTPError("u", 429, "quota", {}, io.BytesIO(b""))
+        got = self.notes(lambda: self.assertFalse(bhakti_voice.pandit_ready("k", refuse)))
+        self.assertEqual(got, ["::notice title=free-limit::gemini=used-up Gemini said 429"])
+
+    def test_kaggle_clip_is_light_enough_to_arrive(self):
+        import gpu_pool, gpu_clip
+        self.assertEqual(gpu_pool.kaggle_size((832, 480)), (640, 352))
+        self.assertEqual(gpu_pool.kaggle_size((576, 576)), (576, 576))
+        for w, h in (gpu_pool.kaggle_size((832, 480)), gpu_pool.kaggle_size((480, 832))):
+            self.assertEqual((w % 32, h % 32), (0, 0))
+        # the old request (832x480, 49 frames, 30 steps) was ~8x the measured 200 s clip; the new one ~2x
+        self.assertGreater(gpu_pool.kaggle_seconds(832, 480, 49, 30), 1500)
+        self.assertLess(gpu_pool.kaggle_seconds(640, 352), 450)
+        with patch.object(gpu_clip, "credentials", return_value="u"), patch.object(gpu_pool.hf_clip, "available", return_value=False), \
+                patch.object(gpu_clip, "run", return_value={}) as run:
+            (kaggle,) = gpu_pool.providers(size=(832, 480), only=("kaggle",))
+            kaggle["run"]([("a", b"x", "p")], "out", 0)
+        self.assertEqual(run.call_args.kwargs, {"width": 640, "height": 352, "frames": 41, "steps": 16})
+        self.assertEqual(kaggle["per_clip"], gpu_pool.kaggle_seconds(640, 352))
+        # 35 minutes for a Short: about 4 clips fit, not 8
+        self.assertLessEqual(len(gpu_pool.share([(str(i), b"", "") for i in range(8)], [kaggle], 35 * 60)["kaggle"]), 4)
+
+    def test_kaggle_notebook_stops_when_we_stop_waiting(self):
+        import gpu_clip, time as t
+        with patch.object(gpu_clip, "credentials", return_value="u"), \
+                patch.object(gpu_clip, "submit", side_effect=RuntimeError("Kaggle push failed: Maximum batch GPU session count of 2 reached")) as sub:
+            got = self.notes(lambda: gpu_clip.run([("a", b"x", "p")], "s", "o", t.monotonic() + 1800, width=64, height=64))
+        self.assertTrue(1800 <= sub.call_args.kwargs["timeout"] <= 1925)
+        self.assertEqual(got, ["::notice title=free-limit::kaggle=failed both free GPU sessions are busy (old notebooks running)"])
+
+    def test_early_job_fits_the_hour(self):
+        import gpu_prep
+        sent = {}
+        def push(jobs, slug, user, **kw):
+            sent.update(kw, n=len(jobs))
+        with TemporaryDirectory() as d:
+            note = gpu_prep.send("rashifal", "2026-12-17", [(str(i), b"x", "p") for i in range(12)], (576, 576), d, user="u", push=push)
+        self.assertEqual(note["state"], "sent")
+        self.assertEqual((sent["timeout"], sent["frames"], sent["steps"]), (3600, 41, 16))
+        self.assertLess(sent["n"], 12)
+        self.assertEqual(note["clips_sent"], sent["n"])
+
+    def ist(self, day, hm):
+        import datetime as dt, watchdog
+        return dt.datetime.fromisoformat(f"{day}T{hm}:00").replace(tzinfo=watchdog.IST)
+
+    def test_rashifal_watch_hours(self):
+        import watchdog, datetime as dt
+        self.assertEqual(watchdog.rashifal_day(self.ist("2026-12-15", "18:00")), dt.date(2026, 12, 16))
+        self.assertEqual(watchdog.rashifal_day(self.ist("2026-12-16", "06:00")), dt.date(2026, 12, 16))
+        self.assertIsNone(watchdog.rashifal_day(self.ist("2026-12-15", "12:00")))
+
+    def test_rashifal_action(self):
+        import watchdog, datetime as dt
+        d = dt.date(2026, 12, 16)
+        evening, late = self.ist("2026-12-15", "18:00"), self.ist("2026-12-15", "21:00")
+        old = {"status": "completed", "updated_at": "2026-12-15T11:00:00Z"}
+        self.assertTrue(watchdog.rashifal_action(evening, d, False, []))                    # GitHub skipped it
+        self.assertIsNone(watchdog.rashifal_action(evening, d, True, []))                   # already made
+        self.assertIsNone(watchdog.rashifal_action(evening, d, False, [{"status": "in_progress"}]))
+        self.assertIsNone(watchdog.rashifal_action(evening, d, False, [old]))               # deferred: next cron
+        self.assertTrue(watchdog.rashifal_action(late, d, False, [old]))                    # still missing at 21:00
+        self.assertIsNone(watchdog.rashifal_action(late, d, False, [old] * watchdog.MAX_RASHIFAL_RUNS))
+
+    def test_daily_action(self):
+        import watchdog
+        self.assertIsNone(watchdog.daily_action(self.ist("2026-12-15", "18:00"), watchdog.KHOJ_FROM, [], "x"))
+        self.assertTrue(watchdog.daily_action(self.ist("2026-12-15", "19:30"), watchdog.KHOJ_FROM, [], "x"))
+        self.assertIsNone(watchdog.daily_action(self.ist("2026-12-15", "19:30"), watchdog.KHOJ_FROM, [{"id": 1}], "x"))
+
+    def test_start_missing_dispatches_what_github_skipped(self):
+        import watchdog, urllib.error, io
+        posts = []
+        def get(method, path, body=None):
+            if method == "POST":
+                posts.append((path, body)); return {}
+            if path.startswith("/git/refs/tags/"):
+                raise urllib.error.HTTPError(path, 404, "nf", {}, io.BytesIO(b""))
+            if "khoj-daily" in path:
+                return {"workflow_runs": [{"id": 9, "status": "completed"}]}
+            return [] if path.startswith("/releases") else {"workflow_runs": []}
+        done = watchdog.start_missing(get, self.ist("2026-12-15", "20:00"))
+        self.assertEqual(posts, [
+            ("/actions/workflows/independent-studios.yml/dispatches",
+             {"ref": "main", "inputs": {"channel": "sanatan", "topic": "दैनिक राशिफल 2026-12-16", "which": "short"}}),
+            ("/actions/workflows/festival-videos.yml/dispatches", {"ref": "main", "inputs": {"date": "2026-12-17"}})])
+        self.assertEqual([x["did"] for x in done], ["राशिफल 2026-12-16", "पर्व 2026-12-17"])
+
+    def test_collect_keeps_the_newest_note(self):
+        import watchdog
+        def get(method, path, body=None):
+            if "/workflows/independent-studios.yml/" in path:
+                return {"workflow_runs": [{"id": 1, "created_at": "2026-12-15T10:31:00Z", "updated_at": "x", "display_title": "राशिफल"}]}
+            if "/workflows/khoj-video.yml/" in path:
+                return {"workflow_runs": [{"id": 2, "created_at": "2026-12-15T12:41:00Z", "updated_at": "x", "display_title": "सच समझो"}]}
+            if "/workflows/" in path:
+                return {"workflow_runs": []}
+            if path.startswith("/actions/runs/1/"):
+                return {"jobs": [{"id": 11, "completed_at": "2026-12-15T11:00:00Z"}]}
+            if path.startswith("/actions/runs/2/"):
+                return {"jobs": [{"id": 22, "completed_at": "2026-12-15T13:00:00Z"}]}
+            if path.startswith("/check-runs/11/"):
+                return [{"title": "free-limit", "message": "gemini=ok Pandit voice made"},
+                        {"title": "free-limit", "message": "kaggle=late 3 clips, running after 45 min"}, {"title": "other", "message": "x"}]
+            return [{"title": "free-limit", "message": "kaggle=ok 2 of 3 clips in 30 min"}]
+        got = watchdog.collect(get, self.ist("2026-12-15", "19:00"))
+        self.assertEqual({k: v["state"] for k, v in got.items()}, {"gemini": "ok", "kaggle": "ok"})
+        self.assertEqual(got["kaggle"]["run"], 2)
+
+    def test_status_file_written_only_on_change(self):
+        import watchdog
+        now = self.ist("2026-12-15", "19:00")
+        with TemporaryDirectory() as d:
+            f = Path(d) / "status" / "limits.json"
+            self.assertTrue(watchdog.write(now, {"gemini": {"state": "ok"}}, [], f))
+            self.assertFalse(watchdog.write(self.ist("2026-12-15", "20:00"), {"gemini": {"state": "ok"}}, [], f))
+            self.assertTrue(watchdog.write(now, {"gemini": {"state": "ok"}}, [{"at": "2026-12-15T20:00+05:30", "did": "x", "why": "y"}], f))
+            self.assertEqual(len(json.loads(f.read_text())["watchdog"]), 1)
+            # yesterday's log does not carry over
+            self.assertTrue(watchdog.write(self.ist("2026-12-16", "09:00"), {"gemini": {"state": "ok"}}, [], f))
+            self.assertEqual(json.loads(f.read_text())["watchdog"], [])
 
 
 if __name__=="__main__":

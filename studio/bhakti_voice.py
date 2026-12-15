@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 import wave
 
+import limits
 import media
 
 BACKOFF = (5, 10, 20)
@@ -294,8 +295,11 @@ def pandit_ready(key=None, audio=None):
         return True
     try:
         (audio or gemini_audio)("ॐ नमः शिवाय", "narrator", key, RASHIFAL_PANDIT_STYLE, "Algenib")
+        limits.note("gemini", "ok", "Pandit voice available")
         return True
     except urllib.error.HTTPError as exc:
+        if exc.code in (403, 429):
+            limits.note("gemini", "used-up", f"Gemini said {exc.code}")
         return exc.code not in (403, 429)
     except Exception:
         return True
@@ -311,11 +315,14 @@ def gemini_line(text, who, dst, key, style=None, voice=None):
             code = getattr(exc, "code", None)
             why = f"{type(exc).__name__}{f' {code}' if code else ''}"
             if wait is None:
+                if code in (403, 429):
+                    limits.note("gemini", "used-up", f"Gemini said {code}")
                 raise RuntimeError(f"Gemini voice failed: {why}") from exc
             if code == 429:
                 wait = max(wait, RATE_LIMIT_WAIT)
             print(f"Gemini voice attempt {attempt} failed ({why}); retry in {wait}s", flush=True)
             time.sleep(wait)
+    limits.note("gemini", "ok", "Pandit voice made")
     raw = Path(dst).with_suffix(".tmp.wav" if is_wav else ".tmp.pcm")
     raw.write_bytes(data)
     _wav(raw, dst, None if is_wav else ["-f", "s16le", "-ar", rate, "-ac", "1"], trim=0.09)   # 3.8 TTS clicks at the start
