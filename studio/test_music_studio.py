@@ -89,7 +89,7 @@ class MusicStudioTest(unittest.TestCase):
                 f = Path(media.image_file(folder, l["image"])); f.parent.mkdir(parents=True, exist_ok=True)
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
                                 f"testsrc2=size=1344x768:rate=1:duration=1", "-frames:v", "1", str(f)], check=True)
-        with patch.object(media, "make_images", fake_images):
+        with patch.object(media, "make_images", fake_images), patch.dict("os.environ", {"DEPTH_CAMERA": "off"}):
             music_studio.video(d / "work", out, "शिव", out / "song.mp3", sound["seconds"])
         report = final_check.check(out / "long.mp4")
         self.assertTrue(report["ok"], report)
@@ -164,10 +164,8 @@ class OwnLyricsTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "12–40"):
             music_studio.polish_lyrics("बस एक पंक्ति", "song", None)
 
-    def test_a_song_needs_lyrics_but_no_deity(self):
+    def test_a_song_needs_no_deity(self):
         d = Path(tempfile.mkdtemp())
-        with self.assertRaisesRegex(SystemExit, "बोल"):
-            music_studio.main(["--kind", "song", "--out", str(d / "o")])
         (d / "bol.txt").write_text(OWN, encoding="utf-8")
         with patch.dict("os.environ", {}, clear=False), \
                 patch("gpu_clip.run", return_value={"ok": False, "state": "no-credentials"}) as run, \
@@ -195,6 +193,46 @@ class OwnLyricsTest(unittest.TestCase):
         self.assertEqual((d / "mere-bol.txt").read_text(encoding="utf-8"), tricky + "\n")
         self.assertFalse((d / "HACKED").exists() or (d / "HACKED2").exists())
         self.assertIn("--lyrics-file", (d / "args.txt").read_text())
+
+
+    def test_gemini_writes_a_whole_song_on_a_theme(self):
+        asked = []
+        good = json.dumps({"title": "माँ", "lyrics": GOOD}, ensure_ascii=False)
+        title, lyrics = music_studio.write_lyrics("", "song", "k", ask=lambda p: asked.append(p) or good, theme="माँ का प्यार")
+        self.assertEqual((title, lyrics), ("माँ", GOOD))
+        self.assertIn("माँ का प्यार", asked[0]); self.assertIn("कॉपीराइट", asked[0])
+
+
+class CameraTest(unittest.TestCase):
+    """Owner: "realistic screen, kuch photo ke saath camera ka focus" — depth camera moves with focus pulls."""
+
+    def test_focus_pull_and_dissolves_make_a_full_length_video(self):
+        try:
+            import cv2  # noqa: F401
+            import numpy as np
+        except ImportError:
+            self.skipTest("opencv not installed")
+        import depth_camera
+        from PIL import Image
+        d = Path(tempfile.mkdtemp())
+        pics = []
+        for i, colour in enumerate(("red", "green", "blue")):
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            f"testsrc2=size=640x360:rate=1:duration=1,drawbox=c={colour}:t=40", "-frames:v", "1",
+                            str(d / f"{i}.png")], check=True)
+            pics.append(str(d / f"{i}.png"))
+        ramp = lambda img: np.tile(np.linspace(0, 1, img.size[1], dtype=np.float32)[:, None], (1, img.size[0]))
+        with patch.object(depth_camera, "depth", ramp):
+            music_studio.camera(pics, d / "v.mp4", 6, size=(320, 180), fps=12)
+            shot = depth_camera.FocusShot(Image.open(pics[0]), (320, 180), "dolly-in", ramp(Image.open(pics[0])))
+            near, far = np.asarray(shot.frame(0.0), float), np.asarray(shot.frame(1.0), float)
+        out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,nb_frames",
+                                       "-of", "csv=p=0", str(d / "v.mp4")], text=True).strip().split(",")
+        self.assertEqual(out[:2], ["320", "180"])
+        self.assertGreaterEqual(int(out[2]), 6 * 12)                 # at least the song's length
+        sharp = lambda a, rows: np.abs(np.diff(a[rows], axis=1)).mean()
+        top, bottom = slice(10, 50), slice(130, 170)                 # top = far, bottom = near
+        self.assertGreater(sharp(near, bottom) / sharp(near, top), sharp(far, bottom) / sharp(far, top))   # focus moved
 
 
 if __name__ == "__main__":

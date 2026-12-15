@@ -145,17 +145,17 @@ const FreeAarti = (() => {
       <div class="card" id="mform"></div><div id="mkeys"></div><div class="card" id="msongs"></div></div>`;
     const root = $("#mform");
     root.innerHTML = `<h3>✍️ Apne bol likhein → pura gaana</h3>
-      <p class="small">Aapke likhe bol Gemini tuk-lay mein sudhaarega, phir ACE-Step 1.5 Kaggle ke free GPU par pura gaana gaayega.
+      <p class="small">Bol aap likhein ya Gemini se likhwaayein; Gemini tuk-lay sudhaarega, phir ACE-Step 1.5 Kaggle ke free GPU par pura gaana gaayega.
         MP3 + MP4 neeche <b>Mere gaane</b> mein aayenge (YouTube par nahi). 30–60 minute lagte hain.</p>
       <label class="field">Kya banana hai<select data-mkind><option value="bhajan">भजन</option><option value="aarti">आरती</option><option value="song">गाना</option></select></label>
-      <label class="field">Gaane ka naam (zaroori nahi)<input data-mtitle maxlength="80" placeholder="jaise: भोले तेरे दर पर"></label>
+      <label class="field">Gaane ka naam / vishay (zaroori nahi)<input data-mtitle maxlength="80" placeholder="jaise: माँ का प्यार, भोले तेरे दर पर"></label>
       <label class="field" data-mdeityf>Devta<input data-mdeity maxlength="60" placeholder="जैसे: शिव, हनुमान, दुर्गा"></label>
       <label class="field">Apne bol (har antara ke beech khaali line; mukhda dobara likhne ki zarurat nahi)
         <textarea data-mlyrics rows="12" maxlength="4000" placeholder="मुखड़ा…&#10;&#10;पहला अंतरा…&#10;&#10;दूसरा अंतरा…"></textarea></label>
       <p class="muted small" data-mcount>0 / 4000</p>
       <label class="field">Sangeet ki shaili (zaroori nahi)<input data-mstyle maxlength="200" placeholder="jaise: soft flute, female voice"></label>
       <label class="small"><input type="checkbox" data-mmine> Ye bol maine (ya hamare parivaar ne) khud likhe hain — kisi film ya doosre gaane se copy nahi</label>
-      <p class="muted small">Bol khaali chhodenge to bhajan/aarti ke naye bol Gemini khud likhega.</p>
+      <p class="muted small">Bol khaali chhodenge to Gemini pura gaana khud likhega (gaane ke liye upar vishay likh dein). Video mein asli camera jaisi chaal aur focus hoga.</p>
       <button class="btn primary" data-mgo>🎵 Pura gaana banao</button>
       <p class="small" role="status" data-mstatus></p>`;
     const find = key => root.querySelector("[data-" + key + "]");
@@ -166,7 +166,6 @@ const FreeAarti = (() => {
     go.onclick = async () => {
       const inputs = {kind: kind.value, title: find("mtitle").value.trim(), deity: kind.value === "song" ? "" : find("mdeity").value.trim(),
                       style: find("mstyle").value.trim(), lyrics: lyrics.value.trim()};
-      if (inputs.kind === "song" && !inputs.lyrics) { said.textContent = "Gaane ke liye apne bol likhein."; return; }
       if (inputs.kind !== "song" && !inputs.deity) { said.textContent = "Devta ka naam likhein."; return; }
       if (inputs.lyrics && !find("mmine").checked) { said.textContent = "Tick karein ki bol aapke apne likhe hain."; return; }
       go.disabled = true; said.textContent = "⏳ Bhej rahe hain…";
