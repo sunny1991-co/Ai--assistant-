@@ -23,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
         run: cd studio && python kahani_topic.py
       - name: Episode + 3 Shorts shuru karo
         env:

@@ -77,15 +77,15 @@ jobs:
           SAMVAD: ${{ github.event_name == 'push' && 'shiv-parvati-chitra' || inputs.samvad }}
           SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
-          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          SARVAM_API_KEY_KAHANI: ${{ secrets.SARVAM_API_KEY_KAHANI }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_ACCOUNT_ID_KAHANI: ${{ secrets.CF_ACCOUNT_ID_KAHANI }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          CF_API_TOKEN_KAHANI: ${{ secrets.CF_API_TOKEN_KAHANI }}
         run: |
-          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          CHANNEL_KEYS=KAHANI; source studio/channel_keys.sh
           if [ -n "$SAMVAD" ]; then
             if [ "$SAMPLE" = "true" ]; then set -- --sample; else set --; fi
             python studio/samvad.py "$SAMVAD" "$@" --out "$RUNNER_TEMP/kahani-output" --work "$RUNNER_TEMP/kahani-work"

@@ -46,9 +46,9 @@ jobs:
       KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}                # older Kaggle key, if that is the one saved
       # the channel's own free GPU account (a family member on this channel), tried before the common one
-      KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
-      KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
-      HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
+      KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KAHANI }}
+      KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KAHANI }}
+      HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_KAHANI }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}                  # free ZeroGPU only (hf_clip.py checks the account is free)
     steps:
       - uses: actions/checkout@v4
@@ -86,15 +86,15 @@ jobs:
           SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
           SAMPLE_SECONDS: ${{ inputs.seconds || '10' }}      # a push test makes a 10 s sample
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
-          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          SARVAM_API_KEY_KAHANI: ${{ secrets.SARVAM_API_KEY_KAHANI }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_ACCOUNT_ID_KAHANI: ${{ secrets.CF_ACCOUNT_ID_KAHANI }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          CF_API_TOKEN_KAHANI: ${{ secrets.CF_API_TOKEN_KAHANI }}
         run: |
-          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          CHANNEL_KEYS=KAHANI; source studio/channel_keys.sh
           set -- "$IDEA"
           [ -n "$KATHA" ] && set -- --katha "$KATHA"
           [ "$GPU" = "true" ] || set -- "$@" --no-gpu
