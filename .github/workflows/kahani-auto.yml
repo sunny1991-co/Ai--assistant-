@@ -1,0 +1,35 @@
+name: Kahani auto (Google se vishay)
+# Owner (15 Dec): kahani automatic — first a Google search for a story people are looking for now, then the
+# ~10 minute episode + three Shorts (kahani-episode.yml, free GPU). Mon/Wed/Fri ~06:00 IST (00:23 UTC), after the
+# Cloudflare picture limit resets (05:30 IST) and well before the Rashifal (16:00 IST).
+on:
+  schedule:
+    - cron: "23 0 * * 1,3,5"     # 05:53 IST (not on :00/:30, when GitHub delays schedules most)
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write          # to start kahani-episode.yml
+jobs:
+  topic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Google se aaj ki kahani ka vishay
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+        run: cd studio && python kahani_topic.py
+      - name: Episode + 3 Shorts shuru karo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IDEA: ${{ steps.pick.outputs.idea }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/kahani-episode.yml/dispatches" \
+            -f ref=main -f "inputs[idea]=$IDEA" -f "inputs[gpu]=true" -f "inputs[sample]=false"
+          echo "::notice title=kahani::आज की कहानी: $IDEA — एपिसोड + 3 Shorts बन रहे हैं"
