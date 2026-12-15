@@ -174,7 +174,10 @@ jobs:
           GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep
         run: |
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
-          python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
+          # 15 Dec: three runs in a row lost the runner while rendering ("lost communication", "shutdown signal").
+          # The render takes every core (OpenCV, onnxruntime, ffmpeg): at a lower priority the runner's own agent
+          # always gets the CPU it needs to keep talking to GitHub.
+          nice -n 10 python studio/independent.py "$CHANNEL" "$TOPIC" "$RUNNER_TEMP/independent-output" --which "$WHICH" --cache-root "$RUNNER_TEMP/independent-cache"
       - name: Keep the AI replies (so a failed run never has to ask again)
         if: always()
         uses: actions/upload-artifact@v4
