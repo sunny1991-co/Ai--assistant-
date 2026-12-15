@@ -150,9 +150,32 @@ class Shot:
             mx = self.cx + ((ox - lx) / (s * g)) - px * dd * 2 / s
             my = self.cy + ((oy - ly) / (s * g)) - py * dd * 2 / s
             bx, by = mx, my
-        out = cv2.remap(self.src, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR,
-                        borderMode=cv2.BORDER_REFLECT)
+        self._maps = (mx.astype(np.float32), my.astype(np.float32))
+        out = cv2.remap(self.src, self._maps[0], self._maps[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         return Image.fromarray(out)
+
+
+class FocusShot(Shot):
+    """A shot with a camera focus pull (owner, 15 Dec: "realistic screen, photo ke saath camera ka focus"): the plane
+    in focus moves from one depth to another over the shot (near → far or far → near, from the depth map), and
+    whatever is away from it is softly out of focus, as with a real lens. Needs a real depth map."""
+
+    def __init__(self, img, size, shot="dolly-in", depth_map=None, focus=(0.85, 0.35), blur=0.012):
+        super().__init__(img, size, shot, depth_map)
+        k = max(3, int(min(self.src.shape[:2]) * blur) | 1)
+        self.soft = self.cv2.GaussianBlur(self.src, (k, k), 0)
+        self.pull = focus
+
+    def frame(self, u):
+        cv2 = self.cv2
+        sharp = np.asarray(super().frame(u), dtype=np.float32)
+        mx, my = self._maps
+        soft = cv2.remap(self.soft, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+        d = cv2.remap(self.d, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        a, b = self.pull
+        plane = a + (b - a) * _ease(u)
+        amount = np.clip((np.abs(d - plane) - 0.08) * 2.2, 0, 1)[..., None]   # a depth of field, not a blur filter
+        return Image.fromarray((sharp * (1 - amount) + soft * amount).astype(np.uint8))
 
 
 def shot_for(index, day=0):

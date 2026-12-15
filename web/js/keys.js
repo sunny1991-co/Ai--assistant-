@@ -9,7 +9,7 @@ const ChannelKeys = (() => {
     ["SARVAM_API_KEY", "Sarvam API key (awaaz / backup script)", ""],
     ["GEMINI_API_KEY", "Gemini key (script)", ""],
   ];
-  // Free GPU accounts: only on a channel's card (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Naya Roop). The channel
+  // Free GPU accounts: only on a channel's card (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Music Studio). The channel
   // tries its own account first, then the common one; the common Kaggle account may be saved as MUSIC_KAGGLE_*.
   const GPU_KEYS = [
     ["KAGGLE_USERNAME", "Kaggle username (free GPU)", "", ["MUSIC_KAGGLE_USERNAME"]],
@@ -33,7 +33,7 @@ const ChannelKeys = (() => {
     return j;
   }
 
-  // suffix: "" (shared), "_SANATAN", "_MAKEOVER" or "_KHOJ"; label: e.g. "🏡 नया रूप"
+  // suffix: "" (shared), "_SANATAN", "_MAKEOVER", "_KHOJ" or "_MUSIC"; label: e.g. "🏡 नया रूप"
   function card(suffix, label) {
     const box = document.createElement("div");
     box.className = "card";

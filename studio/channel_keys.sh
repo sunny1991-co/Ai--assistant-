@@ -5,12 +5,12 @@ for k in GEMINI_API_KEY SARVAM_API_KEY CF_ACCOUNT_ID CF_API_TOKEN; do
   own="${k}_${CHANNEL_KEYS}"
   if [ -n "${!own:-}" ]; then export "$k=${!own}"; src=channel; else src=common; fi
   echo "$k: ${src} key"
-  unset "${k}_SANATAN" "${k}_MAKEOVER" "${k}_KHOJ"
+  unset "${k}_SANATAN" "${k}_MAKEOVER" "${k}_KHOJ" "${k}_MUSIC"
 done
 # Free GPU accounts (Kaggle, Hugging Face): the channel's own account is kept as <KEY>_CHANNEL and tried first;
 # the common one stays as it is, for when the channel's account is used up (gpu_clip.accounts, hf_clip.tokens).
 for k in KAGGLE_USERNAME KAGGLE_API_TOKEN HF_TOKEN; do
   own="${k}_${CHANNEL_KEYS}"
   if [ -n "${!own:-}" ]; then export "${k}_CHANNEL=${!own}"; echo "$k: channel account first"; fi
-  unset "${k}_SANATAN" "${k}_MAKEOVER" "${k}_KHOJ"
+  unset "${k}_SANATAN" "${k}_MAKEOVER" "${k}_KHOJ" "${k}_MUSIC"
 done

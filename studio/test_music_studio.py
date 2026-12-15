@@ -89,7 +89,7 @@ class MusicStudioTest(unittest.TestCase):
                 f = Path(media.image_file(folder, l["image"])); f.parent.mkdir(parents=True, exist_ok=True)
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
                                 f"testsrc2=size=1344x768:rate=1:duration=1", "-frames:v", "1", str(f)], check=True)
-        with patch.object(media, "make_images", fake_images):
+        with patch.object(media, "make_images", fake_images), patch.dict("os.environ", {"DEPTH_CAMERA": "off"}):
             music_studio.video(d / "work", out, "शिव", out / "song.mp3", sound["seconds"])
         report = final_check.check(out / "long.mp4")
         self.assertTrue(report["ok"], report)
@@ -102,6 +102,164 @@ class MusicStudioTest(unittest.TestCase):
                         str(d / "s.mp3")], check=True)
         with self.assertRaisesRegex(RuntimeError, "छोटा"):
             music_studio.finish(d / "s.mp3", d / "o.mp3")
+
+
+OWN = """भोले तेरे दर पर आया हूँ
+दिल में आस लगाया हूँ
+सुन ले मेरी विनती स्वामी
+मैं तो तेरा जाया हूँ
+
+डमरू वाले जटा धारी
+तेरी महिमा सबसे न्यारी
+गंगा बहती तेरी जटा से
+पावन धरती सारी
+
+नंदी संग कैलाश बिराजे
+भक्तों के सब काज सँवारे
+"""
+
+
+class OwnLyricsTest(unittest.TestCase):
+    """Owner: "bs main bhajan aur song likhun aur pura song automatic bane"."""
+
+    def test_tagger_keeps_every_word_and_makes_a_singable_song(self):
+        lyrics = music_studio.tag_lyrics(OWN)
+        self.assertEqual(music_studio.check_lyrics(lyrics), [])
+        sung = [l for l in lyrics.splitlines() if not l.startswith("[")]
+        for line in OWN.strip().splitlines():
+            if line.strip():
+                self.assertIn(line.strip(), sung)
+        self.assertGreaterEqual(lyrics.count("[Chorus]"), 2)
+        self.assertTrue(lyrics.startswith("[Chorus]\nभोले तेरे दर पर आया हूँ"))     # the first stanza is the mukhda
+
+    def test_a_repeated_stanza_is_the_mukhda_and_notes_are_dropped(self):
+        text = "[मेरा नोट]\nपहला अंतरा एक\nपहला अंतरा दो\n\nमुखड़ा एक\nमुखड़ा दो\n\nमुखड़ा एक\nमुखड़ा दो"
+        lyrics = music_studio.tag_lyrics(text)
+        self.assertTrue(lyrics.startswith("[Chorus]\nमुखड़ा एक"))
+        self.assertNotIn("नोट", lyrics)
+
+    def test_gemini_polishes_and_the_title_is_the_owners(self):
+        good = json.dumps({"title": "x", "lyrics": GOOD}, ensure_ascii=False)
+        mine = GOOD.replace("[Chorus]", "").replace("[Verse 1]", "").replace("[Verse 2]", "")
+        title, lyrics, how = music_studio.polish_lyrics(mine, "bhajan", "k", title="मेरा भजन", ask=lambda p: good)
+        self.assertEqual((title, lyrics, how), ("मेरा भजन", GOOD, "gemini"))
+
+    def test_without_gemini_or_when_it_fails_the_owners_words_stay(self):
+        def broken(prompt):
+            raise TimeoutError
+        for key, ask in ((None, None), ("k", broken)):
+            title, lyrics, how = music_studio.polish_lyrics(OWN, "song", key, ask=ask)
+            self.assertEqual(how, "tagger")
+            self.assertEqual(lyrics, music_studio.tag_lyrics(OWN))
+            self.assertEqual(title, "भोले तेरे दर पर आया हूँ")
+
+    def test_a_reply_that_drops_the_owners_words_is_not_used(self):
+        other = json.dumps({"title": "x", "lyrics": GOOD}, ensure_ascii=False)       # a fine song, but not the owner's
+        asked = []
+        title, lyrics, how = music_studio.polish_lyrics(OWN, "bhajan", "k", ask=lambda p: asked.append(p) or other)
+        self.assertEqual(how, "tagger"); self.assertEqual(len(asked), 2)
+        self.assertIn("शब्द बदल गए", asked[1])
+
+    def test_too_few_lines_is_explained(self):
+        with self.assertRaisesRegex(RuntimeError, "12–40"):
+            music_studio.polish_lyrics("बस एक पंक्ति", "song", None)
+
+    def test_a_song_needs_no_deity(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "bol.txt").write_text(OWN, encoding="utf-8")
+        with patch.dict("os.environ", {}, clear=False), \
+                patch("gpu_clip.run", return_value={"ok": False, "state": "no-credentials"}) as run, \
+                self.assertRaisesRegex(SystemExit, "Kaggle"):
+            import os; os.environ.pop("GEMINI_API_KEY", None)
+            music_studio.main(["--kind", "song", "--lyrics-file", str(d / "bol.txt"), "--out", str(d / "o")])
+        self.assertIn("Hindi melodic song", run.call_args.kwargs["source"])
+        self.assertIn("डमरू वाले जटा धारी", (d / "o" / "bol.txt").read_text(encoding="utf-8"))
+        self.assertEqual((d / "o" / "mere-bol.txt").read_text(encoding="utf-8").strip(), OWN.strip())
+        with self.assertRaisesRegex(SystemExit, "देवता"):
+            music_studio.main(["--kind", "bhajan", "--lyrics-file", str(d / "bol.txt"), "--out", str(d / "o")])
+
+    def test_workflow_takes_lyrics_only_through_a_file(self):
+        import yaml
+        wf = yaml.safe_load((Path(__file__).parent.parent / ".github/workflows/music-studio.yml").read_text())
+        step = next(s for s in wf["jobs"]["song"]["steps"] if s.get("id") == "make")
+        self.assertNotIn("${{", step["run"])                       # inputs never pasted into the script
+        self.assertEqual(step["env"]["LYRICS"], "${{ inputs.lyrics }}")
+        d = Path(tempfile.mkdtemp())
+        tricky = 'पंक्ति $(touch HACKED) `touch HACKED2` "उद्धरण" \'एक\' $HOME\nदूसरी पंक्ति'
+        script = step["run"].replace("cd studio && python music_studio.py", "printf '%s\\n' \"$@\" > args.txt; true")
+        subprocess.run(["bash", "-e", "-c", script], cwd=d, check=True,
+                       env={"PATH": "/usr/bin:/bin", "RUNNER_TEMP": str(d), "LYRICS": tricky, "KIND": "song",
+                            "DEITY": "", "TITLE": "t", "STYLE": ""})
+        self.assertEqual((d / "mere-bol.txt").read_text(encoding="utf-8"), tricky + "\n")
+        self.assertFalse((d / "HACKED").exists() or (d / "HACKED2").exists())
+        self.assertIn("--lyrics-file", (d / "args.txt").read_text())
+
+
+    def test_gemini_writes_a_whole_song_on_a_theme(self):
+        asked = []
+        good = json.dumps({"title": "माँ", "lyrics": GOOD}, ensure_ascii=False)
+        title, lyrics = music_studio.write_lyrics("", "song", "k", ask=lambda p: asked.append(p) or good, theme="माँ का प्यार")
+        self.assertEqual((title, lyrics), ("माँ", GOOD))
+        self.assertIn("माँ का प्यार", asked[0]); self.assertIn("कॉपीराइट", asked[0])
+
+
+    def test_a_busy_gemini_does_not_stop_the_song(self):
+        import writer
+        calls, waits = [], []
+        def gemini(prompt, key, models):
+            calls.append(models[0])
+            if len(calls) < 5:
+                raise writer.ApiError("busy", 503)
+            return '{"title": "t", "lyrics": "x"}', models[0]
+        with patch.object(writer, "gemini_plain", gemini):
+            self.assertIn('"title"', music_studio.ask_writer("k", sleep=waits.append)("p"))
+        self.assertEqual(waits, [20, 60]); self.assertEqual(len(calls), 5)
+
+    def test_then_sarvam_then_cloudflare(self):
+        import writer
+        busy = lambda *a, **k: (_ for _ in ()).throw(writer.ApiError("busy", 503))
+        env = {"SARVAM_API_KEY": "s", "CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "c"}
+        with patch.object(writer, "gemini_plain", busy), patch.dict("os.environ", env), \
+                patch.object(writer, "sarvam", side_effect=writer.ApiError("no credit", 402)), \
+                patch.object(writer, "cloudflare", return_value=("from cloudflare", "m")):
+            self.assertEqual(music_studio.ask_writer("k", sleep=lambda s: None)("p"), "from cloudflare")
+        with patch.object(writer, "gemini_plain", side_effect=writer.ApiError("bad key", 400)), \
+                patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "कोई सेवा"):
+            waits = []
+            music_studio.ask_writer("k", sleep=waits.append)("p")
+        self.assertEqual(waits, [])                                    # a bad key is not waited on
+
+
+class CameraTest(unittest.TestCase):
+    """Owner: "realistic screen, kuch photo ke saath camera ka focus" — depth camera moves with focus pulls."""
+
+    def test_focus_pull_and_dissolves_make_a_full_length_video(self):
+        try:
+            import cv2  # noqa: F401
+            import numpy as np
+        except ImportError:
+            self.skipTest("opencv not installed")
+        import depth_camera
+        from PIL import Image
+        d = Path(tempfile.mkdtemp())
+        pics = []
+        for i, colour in enumerate(("red", "green", "blue")):
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            f"testsrc2=size=640x360:rate=1:duration=1,drawbox=c={colour}:t=40", "-frames:v", "1",
+                            str(d / f"{i}.png")], check=True)
+            pics.append(str(d / f"{i}.png"))
+        ramp = lambda img: np.tile(np.linspace(0, 1, img.size[1], dtype=np.float32)[:, None], (1, img.size[0]))
+        with patch.object(depth_camera, "depth", ramp):
+            music_studio.camera(pics, d / "v.mp4", 6, size=(320, 180), fps=12)
+            shot = depth_camera.FocusShot(Image.open(pics[0]), (320, 180), "dolly-in", ramp(Image.open(pics[0])))
+            near, far = np.asarray(shot.frame(0.0), float), np.asarray(shot.frame(1.0), float)
+        out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "stream=width,height,nb_frames",
+                                       "-of", "csv=p=0", str(d / "v.mp4")], text=True).strip().split(",")
+        self.assertEqual(out[:2], ["320", "180"])
+        self.assertGreaterEqual(int(out[2]), 6 * 12)                 # at least the song's length
+        sharp = lambda a, rows: np.abs(np.diff(a[rows], axis=1)).mean()
+        top, bottom = slice(10, 50), slice(130, 170)                 # top = far, bottom = near
+        self.assertGreater(sharp(near, bottom) / sharp(near, top), sharp(far, bottom) / sharp(far, top))   # focus moved
 
 
 if __name__ == "__main__":

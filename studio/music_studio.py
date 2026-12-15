@@ -10,7 +10,12 @@
 4. Video: devotional pictures (Cloudflare, like the aarti studio) with a slow zoom, 1920×1080 long.mp4 + thumbnail.
    final_check.py checks it before it is published.
 
+Owner (15 Dec): "bs main bhajan aur song likhun aur pura song automatic bane". With --lyrics-file the owner's own
+lyrics are used instead of step 1: Gemini improves rhyme and metre and adds the section tags (owner chose "Gemini
+sudhaar bhi kare"); without Gemini a plain tagger keeps every word. Kinds: bhajan, aarti, or an ordinary song.
+
     python3 studio/music_studio.py DEITY [--kind bhajan|aarti] [--style "..."] --out DIR
+    python3 studio/music_studio.py [DEITY] --lyrics-file bol.txt [--title "..."] [--kind bhajan|aarti|song] --out DIR
 """
 import argparse
 import json
@@ -27,11 +32,13 @@ DIT = "acestep-v15-turbo"          # 8 steps; README: the fastest, "Very High" q
 LM = "acestep-5Hz-lm-0.6B"         # the smallest planner: fits a 16 GB T4 next to the DiT
 SECONDS = (120, 240)               # a full song, not a jingle; ACE-Step takes 10-600 s
 WAIT_MINUTES = 55                  # install (~10 min) + model download + a song; Kaggle stops itself after this
-KINDS = {"bhajan": "भजन", "aarti": "आरती"}
+KINDS = {"bhajan": "भजन", "aarti": "आरती", "song": "गाना"}
 STYLES = {"bhajan": "Indian devotional bhajan, warm male lead vocal in Hindi, harmonium, tabla, flute, manjira, "
                     "gentle congregation chorus, peaceful and uplifting, temple ambience",
           "aarti": "Indian temple aarti, devotional Hindi vocals with a congregation, harmonium, dholak, manjira, "
-                   "conch and temple bells, rising joyful refrain, traditional and reverent"}
+                   "conch and temple bells, rising joyful refrain, traditional and reverent",
+          "song": "Hindi melodic song, warm expressive lead vocal in Hindi, acoustic guitar, piano, soft strings, "
+                  "gentle drums, emotional and catchy chorus, modern Indian production"}
 
 KERNEL = r'''
 import inspect, json, os, pathlib, shutil, subprocess, sys, time, traceback
@@ -127,6 +134,41 @@ def kernel_source(caption, lyrics, duration, language="hi"):
     return head + KERNEL
 
 
+def ask_writer(key, sleep=time.sleep):
+    """A prompt → reply function that does not give up when Gemini is busy (15 Dec: one 503 stopped a song):
+    Gemini again after a pause, its second model, then Sarvam and Cloudflare Workers AI if their keys are there.
+    Every reply still has to pass check_lyrics."""
+    import writer
+
+    def ask(prompt):
+        errors = []
+        if key:
+            for wait in (0, 20, 60):
+                if wait:
+                    sleep(wait)
+                codes = []
+                for model in writer.PLAIN_MODELS:
+                    try:
+                        return writer.gemini_plain(prompt, key, models=(model,))[0]
+                    except Exception as exc:  # noqa: BLE001 — busy (503), limit (429), anything: try the next
+                        codes.append(getattr(exc, "code", None))
+                        errors.append(f"Gemini {model}: {codes[-1] or type(exc).__name__}")
+                if set(codes) & {400, 401, 403}:
+                    break               # a bad key or request: waiting does not help
+        if os.environ.get("SARVAM_API_KEY"):
+            try:
+                return writer.sarvam(prompt, os.environ["SARVAM_API_KEY"])[0]
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"Sarvam: {getattr(exc, 'code', type(exc).__name__)}")
+        if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
+            try:
+                return writer.cloudflare(prompt, os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"])[0]
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"Cloudflare: {type(exc).__name__}")
+        raise RuntimeError("बोल लिखने वाली कोई सेवा नहीं चली: " + "; ".join(errors))
+    return ask
+
+
 TAGS = re.compile(r"^\[(Intro|Verse(?: \d)?|Pre-Chorus|Chorus|Bridge|Interlude|Outro)\]$")
 
 
@@ -149,11 +191,24 @@ def check_lyrics(text):
     return problems
 
 
-def write_lyrics(deity, kind, key, ask=None):
-    """New Hindi lyrics from Gemini, checked; one more try with the problems named."""
+def write_lyrics(deity, kind, key, ask=None, theme=""):
+    """New Hindi lyrics from Gemini, checked; one more try with the problems named. For an ordinary song (kind
+    "song") `theme` is what it is about (owner: "M kuch nahi likhunga, gemini se likhao pura song")."""
     import writer
-    ask = ask or (lambda prompt: writer.gemini_plain(prompt, key)[0])
+    ask = ask or ask_writer(key)
     word = KINDS[kind]
+    if kind == "song":
+        about = theme.strip() or "ज़िंदगी, उम्मीद और परिवार का प्यार"
+        deity = about
+        prompt = f"""इस विषय पर एक बिल्कुल नया, मौलिक हिंदी गाना लिखिए (देवनागरी): {about}।
+नियम:
+- किसी फ़िल्मी या प्रकाशित गीत की पंक्तियाँ न लें, न थोड़ा बदलकर (कॉपीराइट)।
+- सरल, दिल को छूने वाली, गाने लायक़ भाषा; हर पंक्ति 5–9 शब्द; तुकबंदी; सकारात्मक भाव।
+- संरचना ACE-Step के टैग में, हर टैग अपनी पंक्ति पर: [Intro], [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Chorus], [Outro]।
+- [Intro] और [Outro] में 1–2 पंक्तियाँ; हर [Verse] 4 पंक्तियाँ; [Chorus] (मुखड़ा) 4 पंक्तियाँ, हर बार वही।
+- किसी असली व्यक्ति, ब्रांड या राजनीति का नाम नहीं।
+केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}"""
+        return _ask_lyrics(ask, prompt, about)
     prompt = f"""{deity} के लिए एक बिल्कुल नई, मौलिक हिंदी {word} लिखिए (देवनागरी)।
 नियम:
 - किसी प्रसिद्ध या प्रकाशित {word} की पंक्तियाँ न लें, न थोड़ा बदलकर (कॉपीराइट)। "ॐ जय जगदीश हरे" जैसी ज्ञात पंक्तियाँ नहीं।
@@ -162,6 +217,10 @@ def write_lyrics(deity, kind, key, ask=None):
 - [Intro] और [Outro] में 1–2 पंक्तियाँ; हर [Verse] 4 पंक्तियाँ; [Chorus] (मुखड़ा) 4 पंक्तियाँ, हर बार वही।
 - {deity} के बारे में केवल परंपरा में प्रचलित, सर्वमान्य बातें; कोई चमत्कार का दावा या वादा नहीं।
 केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}"""
+    return _ask_lyrics(ask, prompt, f"{deity} {word}")
+
+
+def _ask_lyrics(ask, prompt, fallback_title):
     last = []
     for _ in range(2):
         raw = ask(prompt + ("\nपिछली बार की समस्याएँ: " + "; ".join(last) if last else ""))
@@ -169,8 +228,107 @@ def write_lyrics(deity, kind, key, ask=None):
         lyrics = data.get("lyrics", "").replace("\\n", "\n").strip()
         last = check_lyrics(lyrics)
         if not last:
-            return data.get("title", "").strip() or f"{deity} {word}", lyrics
+            return data.get("title", "").strip() or fallback_title, lyrics
     raise RuntimeError("बोल ठीक नहीं बने: " + "; ".join(last))
+
+
+def stanzas(text):
+    """The owner's lyrics as stanzas: blank lines split them; a stanza without blank lines is cut into fours.
+    Any tags or notes the owner wrote in brackets are dropped (the tagger sets its own)."""
+    blocks, cur = [], []
+    for line in text.replace("\r", "").splitlines():
+        line = line.strip()
+        if line.startswith("[") or line.startswith("("):
+            line = ""
+        if line:
+            cur.append(line)
+        elif cur:
+            blocks.append(cur); cur = []
+    if cur:
+        blocks.append(cur)
+    if len(blocks) == 1 and len(blocks[0]) > 6:
+        blocks = [blocks[0][i:i + 4] for i in range(0, len(blocks[0]), 4)]
+    return blocks
+
+
+def tag_lyrics(text):
+    """Every word of the owner's lyrics, with ACE-Step tags: the stanza that repeats most (else the first) is the
+    mukhda ([Chorus]), sung after every antara ([Verse n]) and at least twice."""
+    blocks = stanzas(text)
+    if not blocks:
+        raise RuntimeError("बोल खाली हैं")
+    seen = {}
+    for b in blocks:
+        seen[tuple(b)] = seen.get(tuple(b), 0) + 1
+    chorus = max(seen, key=lambda k: (seen[k], -blocks.index(list(k))))
+    verses = [b for b in blocks if tuple(b) != chorus]
+    out = ["[Chorus]", *chorus]
+    for n, v in enumerate(verses, 1):
+        out += [f"[Verse {min(n, 9)}]", *v, "[Chorus]", *chorus]
+    if not verses:
+        out += ["[Chorus]", *chorus]
+    return "\n".join(out)
+
+
+def words(text):
+    return {w for w in re.findall(r"[\wऀ-ॿ]+", text.lower()) if not w.isdigit()} - {"verse", "chorus", "intro",
+                                                                                      "outro", "bridge", "pre"}
+
+
+def kept_share(own, lyrics):
+    """How much of the owner's lyrics is still there: the share of their lines whose words are at least half found
+    in one sung line (rhyme and metre may change a word or two; a different song keeps almost none)."""
+    mine = [words(l) for l in own.splitlines() if words(l)]
+    sung = [words(l) for l in lyrics.splitlines() if l.strip() and not l.strip().startswith("[")]
+    if not mine:
+        return 1.0
+    return sum(1 for m in mine if any(len(m & s) >= len(m) / 2 for s in sung)) / len(mine)
+
+
+def polish_lyrics(text, kind, key, title="", ask=None):
+    """The owner's lyrics made singable: Gemini improves rhyme and metre and adds tags, keeping their meaning
+    (checked: most of the owner's words stay). Returns (title, lyrics, how); without Gemini the tagger keeps every word."""
+    import writer
+    text = text.strip()
+    if not text:
+        raise RuntimeError("बोल खाली हैं")
+    if len(text) > 4000:
+        raise RuntimeError("बोल 4000 अक्षर से लंबे हैं")
+    word = KINDS[kind]
+    last = []
+    if key:
+        ask = ask or ask_writer(key)
+        prompt = f"""ये बोल स्वामी (चैनल मालिक) ने खुद लिखे हैं। इन्हें एक हिंदी {word} के रूप में गाने लायक़ बनाइए (देवनागरी)।
+नियम:
+- भाव, कहानी और ज़्यादातर शब्द वही रहें; सिर्फ़ तुक, लय और मात्रा सुधारें। रोमन में लिखे शब्द देवनागरी में लिखें।
+- कोई प्रसिद्ध या प्रकाशित गीत/भजन की पंक्ति न जोड़ें (कॉपीराइट)।
+- संरचना ACE-Step के टैग में, हर टैग अपनी पंक्ति पर: [Intro], [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Outro] जैसे।
+- [Chorus] (मुखड़ा) कम से कम दो बार, हर बार वही; कुल 12–40 गाई जाने वाली पंक्तियाँ।
+- बोल में कोई टिप्पणी या अंग्रेज़ी नोट नहीं।
+केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}
+
+स्वामी के बोल:
+{text}"""
+        for _ in range(2):
+            try:
+                raw = ask(prompt + ("\nपिछली बार की समस्याएँ: " + "; ".join(last) if last else ""))
+                data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+            except Exception as exc:  # noqa: BLE001 — Gemini busy or a broken reply: the tagger below
+                last = [f"Gemini: {type(exc).__name__}"]
+                break
+            lyrics = str(data.get("lyrics", "")).replace("\\n", "\n").strip()
+            last = check_lyrics(lyrics)
+            # (lyrics typed in Roman letters come back in Devanagari, so this check is for Devanagari lyrics only)
+            if re.search(r"[ऀ-ॿ]", text) and not re.search(r"[A-Za-z]{3}", text) and kept_share(text, lyrics) < 0.5:
+                last.append("स्वामी के बोल के ज़्यादातर शब्द बदल गए; भाव और शब्द वही रखें")
+            if not last:
+                return title.strip() or str(data.get("title", "")).strip() or word, lyrics, "gemini"
+    lyrics = tag_lyrics(text)
+    problems = check_lyrics(lyrics)
+    if problems:
+        raise RuntimeError("बोल से गाना नहीं बन सकता: " + "; ".join(problems + last))
+    first = next((l for l in lyrics.splitlines() if not l.startswith("[")), word)
+    return title.strip() or first[:40], lyrics, "tagger"
 
 
 def duration_for(lyrics):
@@ -208,20 +366,99 @@ def finish(raw, dst):
     return dict(lufs=lufs, true_peak=peak, seconds=round(seconds, 1))
 
 
-VIEWS = ("wide view of the flower-decorated shrine at dusk with oil lamps", "close view of a brass diya and marigolds",
+VIEWS = ("wide view of the flower-decorated shrine at dusk with oil lamps in the foreground",
+         "close view of a brass diya and marigolds, the shrine soft in the background",
          "devotees singing together with folded hands before the shrine", "hands playing harmonium and manjira",
-         "temple bells and incense smoke in warm lamplight", "final darshan of the decorated idol in soft golden light")
+         "temple bells and incense smoke in warm lamplight", "a priest offering the aarti flame, devotees behind",
+         "a river ghat at dawn with floating diyas and a temple behind", "close view of flower garlands and a conch",
+         "an old stone temple gateway with pilgrims walking in", "devotees' faces lit by lamps, eyes closed in prayer",
+         "a temple courtyard at night with rows of oil lamps", "final darshan of the decorated idol in soft golden light")
+SONG_VIEWS = ("an evocative wide establishing landscape at golden hour", "a quiet close moment that matches the song's feeling",
+              "a person walking thoughtfully through a beautiful Indian street", "soft rain on a window with city lights behind",
+              "a warm family gathering sharing the moment", "close view of hands holding a cup of tea by a window",
+              "a train passing green fields with mountains behind", "a person looking at the sea at sunset",
+              "children running through a mustard field", "a lantern-lit lane at night",
+              "friends laughing on a terrace at dusk", "the closing view at sunset with gentle light")
 
 
-def video(work, out, deity, song, seconds):
-    """1920×1080: each picture slowly zooms in, the song under it; plus a 1280×720 thumbnail."""
+def video(work, out, deity, song, seconds, kind="bhajan", title=""):
+    """1920×1080: 12 photo-real pictures, each with a real camera move (depth parallax) and a focus pull, joined by
+    slow dissolves and a light film grade (owner: "realistic screen, kuch photo ke saath camera ka focus"); without
+    the depth model, a plain slow zoom. Plus a 1280×720 thumbnail."""
     import media
-    lines = [{"image": f"Devotional {deity} worship in an Indian temple: {view}."} for view in VIEWS]
-    media.make_images(str(work), lines, style="Photorealistic devotional temple scene, warm natural light, respectful "
-                                              "iconography, wide shot, no lettering, no text. ")
+    if kind == "song":            # an ordinary song: scenes from its title and mood, not a temple
+        lines = [{"image": f"Cinematic scene for a Hindi song called '{title}': {view}."} for view in SONG_VIEWS]
+        style = ("Photorealistic cinematic film still, shot on a full-frame camera with a 50mm lens, shallow depth of "
+                 "field, natural light, Indian setting, clear foreground and background, no lettering, no text. ")
+    else:
+        lines = [{"image": f"Devotional {deity} worship in an Indian temple: {view}."} for view in VIEWS]
+        style = ("Photorealistic devotional temple scene, shot on a full-frame camera with a 50mm lens, shallow depth "
+                 "of field, warm natural lamplight, respectful iconography, clear foreground and background, no "
+                 "lettering, no text. ")
+    media.make_images(str(work), lines, style=style)
     pictures = [media.image_file(str(work), l["image"]) for l in lines]
+    pictures = [p for p in pictures if Path(p).exists()] or pictures
+    silent = Path(work) / "pictures.mp4"
+    try:
+        import depth_camera
+        real = depth_camera.available()
+    except Exception:  # noqa: BLE001 — numpy/opencv missing: the plain camera
+        real = False
+    if real:
+        camera(pictures, silent, seconds)
+    else:
+        plain(work, pictures, silent, seconds)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(silent), "-i", str(song), "-map", "0:v",
+                    "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags",
+                    "+faststart", str(Path(out) / "long.mp4")], check=True)
+    from PIL import Image, ImageOps
+    with Image.open(pictures[-1]) as im:
+        ImageOps.fit(im.convert("RGB"), (1280, 720)).save(Path(out) / "thumbnail.jpg", quality=92)
+    return real
+
+
+FPS = 24
+DISSOLVE = 1.0                     # seconds of cross-fade between two pictures
+
+
+def camera(pictures, dst, seconds, size=(1920, 1080), fps=FPS):
+    """Each picture one camera shot (a different move each time) with a focus pull, near → far or far → near."""
+    import depth_camera
+    from PIL import Image
+    n = len(pictures)
+    total = int(math.ceil(seconds * fps)) + fps
+    per = total / n                                      # frames a picture is on screen, dissolves included
+    fade = int(DISSOLVE * fps)
+    proc = subprocess.Popen(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
+                             "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}", "-r", str(fps), "-i", "-",
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", str(dst)],
+                            stdin=subprocess.PIPE)
+    shots = []
+    for i, p in enumerate(pictures):
+        img = Image.open(p).convert("RGB")
+        pull = (0.85, 0.3) if i % 2 == 0 else (0.3, 0.85)
+        shots.append(depth_camera.FocusShot(img, size, depth_camera.shot_for(i), depth_camera.depth(img), focus=pull))
+    try:
+        for f in range(total):
+            i = min(int(f // per), n - 1)
+            begin = i * per - fade if i else 0                  # a picture's shot starts with its fade-in
+            u = (f - begin) / (per + fade)
+            frame = shots[i].frame(u)
+            if i + 1 < n and f >= (i + 1) * per - fade:          # the next picture fades in over this one
+                from PIL import Image as I
+                t = (f - ((i + 1) * per - fade)) / fade
+                frame = I.blend(frame, shots[i + 1].frame(t * fade / (per + fade)), min(1.0, max(0.0, t)))
+            proc.stdin.write(depth_camera.grade(frame, strength=0.8, seed=f).tobytes())
+    finally:
+        proc.stdin.close()
+        proc.wait()
+    if proc.returncode:
+        raise RuntimeError("camera video failed")
+
+
+def plain(work, pictures, dst, seconds):
     fps = 25
-    frames = math.ceil(seconds * fps / len(pictures))
+    frames = math.ceil(seconds * fps / len(pictures)) + fps
     for i, picture in enumerate(pictures):
         vf = (f"scale=2112:1188:force_original_aspect_ratio=increase,crop=2112:1188,"
               f"zoompan=z='1+0.08*on/{frames}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s=1920x1080:fps={fps},"
@@ -229,32 +466,39 @@ def video(work, out, deity, song, seconds):
         subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", picture, "-vf", vf, "-frames:v", str(frames),
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(Path(work) / f"scene{i}.mp4")], check=True)
     (Path(work) / "scenes.txt").write_text("".join(f"file 'scene{i}.mp4'\n" for i in range(len(pictures))))
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(Path(work) / "scenes.txt"),
-                    "-i", str(song), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                    "-shortest", "-movflags", "+faststart", str(Path(out) / "long.mp4")], check=True)
-    from PIL import Image, ImageOps
-    with Image.open(pictures[-1]) as im:
-        ImageOps.fit(im.convert("RGB"), (1280, 720)).save(Path(out) / "thumbnail.jpg", quality=92)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i",
+                    str(Path(work) / "scenes.txt"), "-c", "copy", str(dst)], check=True)
 
 
 def main(argv=None):
     a = argparse.ArgumentParser()
-    a.add_argument("deity")
+    a.add_argument("deity", nargs="?", default="")
     a.add_argument("--kind", choices=sorted(KINDS), default="bhajan")
     a.add_argument("--style", default="")
+    a.add_argument("--lyrics-file", default="")
+    a.add_argument("--title", default="")
     a.add_argument("--out", default="music-out")
     args = a.parse_args(argv)
-    deity = args.deity.strip()
-    if not 1 <= len(deity) <= 60:
-        raise SystemExit("देवता का नाम 1–60 अक्षर में लिखिए।")
+    deity, title = args.deity.strip(), args.title.strip()[:80]
+    own = Path(args.lyrics_file).read_text(encoding="utf-8").strip() if args.lyrics_file else ""
+    if args.kind != "song" and not 1 <= len(deity) <= 60:
+        raise SystemExit("भजन/आरती के लिए देवता का नाम 1–60 अक्षर में लिखिए।")
     key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        raise SystemExit("Gemini key नहीं मिली (GitHub Secret GEMINI_API_KEY)।")
+    if not own and not (key or os.environ.get("SARVAM_API_KEY") or os.environ.get("CF_API_TOKEN")):
+        raise SystemExit("बोल लिखने की कोई key नहीं मिली (Gemini, Sarvam या Cloudflare)।")
     out, work = Path(args.out), Path(args.out).parent / "music-work"
     out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
-    title, lyrics = write_lyrics(deity, args.kind, key)
+    if own:
+        title, lyrics, how = polish_lyrics(own, args.kind, key, title=title)
+        (out / "mere-bol.txt").write_text(own + "\n", encoding="utf-8")
+        credit = ("बोल: चैनल मालिक के अपने, AI (Gemini) से तुक-लय सुधारी गई।" if how == "gemini"
+                  else "बोल: चैनल मालिक के अपने।")
+    else:
+        written, lyrics = write_lyrics(deity, args.kind, key, theme=title)
+        title = title or written
+        how, credit = "gemini-new", "बोल मौलिक हैं (AI से लिखे)।"
     (out / "bol.txt").write_text(f"{title}\n\n{lyrics}\n", encoding="utf-8")
-    print(f"बोल तैयार: {title}", flush=True)
+    print(f"बोल तैयार ({how}): {title}", flush=True)
     caption = (args.style.strip()[:200] + ", " if args.style.strip() else "") + STYLES[args.kind]
     seconds = duration_for(lyrics)
     import gpu_clip
@@ -267,13 +511,17 @@ def main(argv=None):
         raise SystemExit(f"Kaggle से गाना नहीं आया ({rep.get('state')}): {str(rep.get('error', ''))[:300]}")
     sound = finish(raw, out / "song.mp3")
     print(f"गाना: {sound}", flush=True)
-    video(work, out, deity, out / "song.mp3", sound["seconds"])
+    video(work, out, deity, out / "song.mp3", sound["seconds"], kind=args.kind, title=title)
+    about = f"{title} | नया {KINDS[args.kind]}" + (f" | {deity}" if deity else "")
     (out / "youtube.txt").write_text(
-        f"{title} | नया {KINDS[args.kind]} | {deity}\n\n{lyrics}\n\n"
-        "संगीत और गायन AI (ACE-Step 1.5, MIT licence) से बनाए गए हैं; बोल मौलिक हैं। तस्वीरें AI से बनाई गई हैं।\n",
+        f"{about}\n\n{lyrics}\n\n"
+        f"संगीत और गायन AI (ACE-Step 1.5, MIT licence) से बनाए गए हैं; {credit} तस्वीरें AI से बनाई गई हैं।\n",
         encoding="utf-8")
-    (out / "music.json").write_text(json.dumps(dict(deity=deity, kind=args.kind, title=title, caption=caption,
+    (out / "music.json").write_text(json.dumps(dict(deity=deity, kind=args.kind, title=title, caption=caption, lyrics_by=how,
                                                     target_seconds=seconds, **sound), ensure_ascii=False, indent=1))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"title={' '.join(title.split())}\n")
 
 
 if __name__ == "__main__":

@@ -1,19 +1,31 @@
 name: Music Studio (ACE-Step)
-run-name: "sanatan · ${{ inputs.kind }} · ${{ inputs.deity }}"
-# Master workflow step 3: original Hindi lyrics (Gemini) → song sung by ACE-Step 1.5 on Kaggle's free T4 →
-# MP3 + 1920×1080 MP4 → final check → release page (never YouTube). No paid GPU.
+run-name: "music · ${{ inputs.kind }} · ${{ inputs.title || inputs.deity }}"
+# Master workflow step 3: Hindi lyrics (the owner's own, polished by Gemini; or new ones from Gemini) → song sung by
+# ACE-Step 1.5 on Kaggle's free T4 → MP3 + 1920×1080 MP4 → final check → release page (never YouTube). No paid GPU.
+# Keys: the Music Studio's own account (owner, 15 Dec: brother; *_MUSIC secrets), else the common one.
 on:
   workflow_dispatch:
     inputs:
-      deity:
-        description: Devta ka naam (jaise शिव, हनुमान, दुर्गा)
-        required: true
+      lyrics:
+        description: "Apne bol (khud likhe hue; khaali chhodein to Gemini naye bol likhega)"
+        required: false
         type: string
+        default: ""
+      title:
+        description: "Gaane ka naam; gaana Gemini likhe to iska vishay (zaroori nahi)"
+        required: false
+        type: string
+        default: ""
       kind:
-        description: Bhajan ya aarti
+        description: Bhajan, aarti ya gaana
         type: choice
-        options: [bhajan, aarti]
+        options: [bhajan, aarti, song]
         default: bhajan
+      deity:
+        description: Devta ka naam (bhajan/aarti ke liye, jaise शिव, हनुमान, दुर्गा)
+        required: false
+        type: string
+        default: ""
       style:
         description: "Sangeet ki shaili (khaali chhodein to default), jaise: soft flute, female voice"
         required: false
@@ -27,7 +39,7 @@ concurrency:
 jobs:
   song:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150         # Kaggle up to 55 min + the camera video (~20–40 min on the runner CPU)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,23 +50,40 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q pillow 'kaggle>=1.8.0' six
+          # the realistic camera: depth parallax + focus pulls (Depth Anything V2 Small, Apache-2.0, ONNX on the CPU)
+          pip install -q numpy "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5"
+      - name: Depth camera model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/sanatan-depth
+          key: khoj-depth-anything-v2-small-v1
       - name: Lyrics, song on Kaggle, MP3 and MP4
+        id: make
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ || secrets.GEMINI_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ || secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_MUSIC || secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_MUSIC || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_MUSIC || secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_MUSIC || secrets.SARVAM_API_KEY }}   # backup lyrics writer
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-          # the channel's own free GPU account (a family member on this channel), tried before the common one
-          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
-          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          # the Music Studio's own free GPU account (a family member on it), tried before the common one
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_MUSIC }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_MUSIC }}
+          LYRICS: ${{ inputs.lyrics }}          # only through the environment into a file: never part of a command
+          TITLE: ${{ inputs.title }}
           DEITY: ${{ inputs.deity }}
           KIND: ${{ inputs.kind }}
           STYLE: ${{ inputs.style }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          cd studio && python music_studio.py "$DEITY" --kind "$KIND" --style "$STYLE" --out "$RUNNER_TEMP/music-out"
+          [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
+          set -- "$DEITY" --kind "$KIND" --style "$STYLE" --title "$TITLE" --out "$RUNNER_TEMP/music-out"
+          if [ -n "$LYRICS" ]; then
+            printf '%s\n' "$LYRICS" > "$RUNNER_TEMP/mere-bol.txt"
+            set -- "$@" --lyrics-file "$RUNNER_TEMP/mere-bol.txt"
+          fi
+          cd studio && python music_studio.py "$@"
       - name: Kaggle report (also when the song failed)
         if: always()
         uses: actions/upload-artifact@v4
@@ -67,11 +96,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DEITY: ${{ inputs.deity }}
           KIND: ${{ inputs.kind }}
+          TITLE: ${{ steps.make.outputs.title }}
         run: |
           OUT="$RUNNER_TEMP/music-out"
           python3 studio/final_check.py "$OUT"      # master workflow QC: a black, cracked or silent video is never published
-          WORD=$([ "$KIND" = aarti ] && echo "आरती" || echo "भजन")
-          gh release create "sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT/song.mp3" "$OUT/long.mp4" \
-            "$OUT/thumbnail.jpg" "$OUT/bol.txt" "$OUT/youtube.txt" "$OUT/music.json" "$OUT/final-check.json" \
-            --title "sanatan: $WORD $DEITY $(TZ=Asia/Kolkata date +%F)" \
-            --notes "AI से बना मौलिक $WORD (ACE-Step 1.5, Kaggle free GPU)। अपलोड से पहले एक बार सुनें।" --latest=false
+          case "$KIND" in aarti) WORD="आरती";; song) WORD="गाना";; *) WORD="भजन";; esac
+          NAME="🎵 $WORD: $TITLE${DEITY:+ ($DEITY)} $(TZ=Asia/Kolkata date +%F)"
+          FILES=("$OUT/song.mp3" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/bol.txt" "$OUT/youtube.txt" "$OUT/music.json" "$OUT/final-check.json")
+          [ -f "$OUT/mere-bol.txt" ] && FILES+=("$OUT/mere-bol.txt")
+          gh release create "sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${FILES[@]}" \
+            --title "$NAME" \
+            --notes "AI से गाया गया $WORD (ACE-Step 1.5, Kaggle free GPU)। bol.txt में गाए गए बोल हैं। अपलोड से पहले एक बार सुनें।" --latest=false
