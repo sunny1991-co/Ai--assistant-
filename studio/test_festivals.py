@@ -151,7 +151,7 @@ def good_script():
     w = "श्रद्धा भक्ति पूजा दीपक जल फूल प्रणाम आरती भजन ध्यान".split()
     line = lambda n, i: " ".join(w[(i + k) % 10] for k in range(n))
     return {"hook": "महाशिवरात्रि पर किन राशियों के लिए बन रहा है विशेष संयोग?", "title": "शीर्षक", "short_title": "छोटा", "description": "विवरण।", "tags": ["टैग"],
-            "short": [{"text": line(20, i), "caption": "शब्द"} for i in range(7)],
+            "short": [{"text": line(12, i), "caption": "शब्द"} for i in range(6)],
             "long": [{"chapter": "परिचय", "text": line(25, i), "caption": "शब्द"} for i in range(32)]}
 
 
@@ -267,7 +267,7 @@ class ScriptTests(unittest.TestCase):
     def test_rewrite_says_how_many_words_and_gemini_overload_is_waited_out(self):
         import os
         import writer
-        self.assertIn("110-190", festival_video._length_help("short: 79 शब्द"))
+        self.assertIn("55-80", festival_video._length_help("short: 30 शब्द"))
         self.assertIn("650-1150", festival_video._length_help("long: 165 शब्द"))
         self.assertEqual(festival_video._length_help("hook: x"), "")
         replies = [writer.ApiError("error 503: overloaded", 503), writer.ApiError("error 503", 503), ('{"short": [1]}', "m")]

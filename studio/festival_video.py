@@ -43,7 +43,8 @@ JAYKARA = {"shiv": "हर हर महादेव", "vishnu": "जय श्�
            "guru": "जय गुरुदेव", "jagannath": "जय जगन्नाथ", "rakhi": "रक्षाबंधन की हार्दिक शुभकामनाएँ",
            "buddha": "बुद्ध पूर्णिमा की शुभकामनाएँ", "mahavir": "जय महावीर", "prakash": "प्रकाश पर्व की लख-लख बधाइयाँ",
            "grahan": "श्रद्धा से जप और दान करें"}
-SHORT_WORDS = (110, 190)
+SHORT_WORDS = (55, 80)      # owner (15 Dec): the Short at most 50 s
+SHORT_MAX = 50.0
 LONG_WORDS = (650, 1150)
 FORBIDDEN = [
     (re.compile(r"\d{1,2}\s*[:.]\s*\d{2}|\d+\s*बजे|बजकर|मुहूर्त\s*(?:है|रहेगा|होगा)\s*\d"), "समय/मुहूर्त"),
@@ -103,7 +104,7 @@ def prompt(f):
       "tags": ["10 से 15 हिंदी/अंग्रेज़ी टैग"],
       "short": [{{"text": "बोलने की पंक्ति", "caption": "स्क्रीन पर 3-6 शब्द"}}],
       "long": [{{"chapter": "अध्याय का नाम", "text": "बोलने की पंक्ति", "caption": "स्क्रीन पर 3-6 शब्द"}}]}}
-    short: 6-8 पंक्तियाँ, कुल {SHORT_WORDS[0]}-{SHORT_WORDS[1]} शब्द (लगभग 1 मिनट): शुरुआत में ही पर्व और तारीख, फिर महत्व, 2-3 सरल बातें क्या करें, अंत में जयकारा।
+    short: 5-6 पंक्तियाँ, कुल {SHORT_WORDS[0]}-{SHORT_WORDS[1]} शब्द (50 सेकंड से कम): शुरुआत में ही पर्व और तारीख, फिर महत्व, 2-3 सरल बातें क्या करें, अंत में जयकारा।
     long: 28-40 पंक्तियाँ, कुल {LONG_WORDS[0]}-{LONG_WORDS[1]} शब्द (5-8 मिनट), अध्याय: "परिचय", "महत्व और कथा-सार", "पूजा विधि", "क्या करें, क्या न करें", "समापन"।
     """).strip()
 
@@ -198,8 +199,8 @@ def _length_help(problem):
         return ""
     key, have = m.group(1), int(m.group(2))
     lo, hi = SHORT_WORDS if key == "short" else LONG_WORDS
-    rows = "6-8 पंक्तियाँ, हर पंक्ति 18-25 शब्द" if key == "short" else "28-40 पंक्तियाँ, हर पंक्ति 22-30 शब्द"
-    return f"\n- {key} में अभी केवल {have} शब्द हैं; कुल {lo}-{hi} शब्द चाहिए ({rows})। हर पंक्ति पूरी बात कहे।"
+    rows = "5-6 पंक्तियाँ, हर पंक्ति 10-15 शब्द" if key == "short" else "28-40 पंक्तियाँ, हर पंक्ति 22-30 शब्द"
+    return f"\n- {key} में अभी {have} शब्द हैं; कुल {lo}-{hi} शब्द चाहिए ({rows})। हर पंक्ति पूरी बात कहे।"
 
 
 GEMINI_RETRY = (30, 90)       # seconds: Gemini "overloaded" (503) / rate limit (429) usually clears within minutes
@@ -880,15 +881,23 @@ def produce(events, out, ask=None, voice=None, make_pictures=None, gpu_run=None,
         if wide:                                   # only the 16:9 video: a 16:9 clip cropped to 9:16 is too small
             clips, report["gpu"] = clips_wait()
             report["clips"] = sorted(f"parv-{k + 1}" for k in clips)
-        render(lines, voices, f, theme, raw, wide, work, p.get("hook"), pictures=pics, clips=clips)
-        quality.verify_narration(raw)
-        quality.finish_rashifal_audio(raw, out / f"{key}.mp4")
-        dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                             "-of", "csv=p=0", str(out / f"{key}.mp4")]))
+        while True:
+            render(lines, voices, f, theme, raw, wide, work, p.get("hook"), pictures=pics, clips=clips)
+            quality.verify_narration(raw)
+            quality.finish_rashifal_audio(raw, out / f"{key}.mp4")
+            dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                 "-of", "csv=p=0", str(out / f"{key}.mp4")]))
+            if wide or dur <= SHORT_MAX or len(lines) <= 3:
+                break
+            # owner (15 Dec): no Short over 50 s. The opening (festival and date) and the last line stay;
+            # the longest line in between is left out and the Short is made again.
+            k = max(range(1, len(lines) - 1), key=lambda i: voices[i][1])
+            print(f"short: {dur:.0f} s is over {SHORT_MAX:.0f} s; leaving out line {k + 1}", flush=True)
+            lines, voices = lines[:k] + lines[k + 1:], voices[:k] + voices[k + 1:]
         import bhakti_voice
         report[key] = {"voice": bhakti_voice.LAST_PROVIDER, "seconds": round(dur, 1), "lines": len(lines), "words": sum(len(x["text"].split()) for x in lines)}
-    if report["short"]["seconds"] > 179:
-        raise ValueError("Short is longer than 179 s")
+    if report["short"]["seconds"] > SHORT_MAX + 0.5:
+        raise ValueError(f"Short is longer than {SHORT_MAX:.0f} s")
     thumbnail(out / "thumbnail.jpg", f, theme, ask=p.get("hook"))
     thumbnail(out / "short-cover.jpg", f, theme, (1080, 1920), ask=p.get("hook"))
     note = ("तारीख सरकारी सूची से मिलान की गई है।" if f["status"] == "VERIFIED"

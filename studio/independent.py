@@ -18,6 +18,7 @@ import rashifal
 import bhakti_voice
 import rashifal_3d
 import rashifal_art
+import rashifal_wide
 import panchang
 import katha_catalog
 import independent_quality as quality
@@ -499,7 +500,7 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
                 human_review="स्वचालित जाँच पास; फिर भी अपलोड से पहले वीडियो एक बार देखें और सुनें (दृश्य, उच्चारण, संगीत)।")
 
 def part_max(p, key):
-    """Seconds a Rashifal Short may last: the lucky-signs Short under a minute, the full one 179 s."""
+    """Seconds a Rashifal part may last: the lucky-signs Short 50 s, the full one (now a 16:9 long video) 179 s."""
     return rashifal.LUCKY_MAX if key == "lucky" else rashifal.MAX_SECONDS
 
 def rashifal_voices(work, p, keys, every):
@@ -659,7 +660,8 @@ def produce_daily(p, work, out, channel, topic):
             if line["kind"] == "sign":
                 layers = dict(rashifal.sign_overlay_parts(line, info["label"], info["vaar"]))
                 at = rashifal.reveal_times(line, spoken)                           # in the order the voice says them
-                overlay = list(zip((layers[x] for x in ("base", "sky", "khas", "bache", "upay")), at))
+                shown = ("base", "sky", "khas", "upay") if line.get("brief") else ("base", "sky", "khas", "bache", "upay")
+                overlay = list(zip((layers[x] for x in shown), at))
                 c1, c2 = rashifal.COLORS[line["sign"]]
                 index = rashifal.SIGNS.index(line["sign"])
                 move = rashifal_3d.MOVE_ORDER[(index + rashifal_3d.DAY["n"]) % 12]   # twelve different moves, turned each day
@@ -686,9 +688,16 @@ def produce_daily(p, work, out, channel, topic):
         raw = work / f"{key}-raw.mp4"
         run("-f", "concat", "-safe", "1", "-i", manifest, "-c", "copy", "-movflags", "+faststart", raw)
         quality.verify_narration(raw)
-        quality.finish_rashifal_audio(raw, out / part["file"], chimes_at=tuple(chimes))   # soft music bed, bells, ॐ at the close
-        checks = rashifal_checks(out / part["file"], p, lines, report, part_moves, signs=part["signs"],
+        # owner (15 Dec): every Short at most 50 s, so the full Rashifal is a 16:9 long video; the lucky one stays a Short
+        vertical = out / part["file"] if lucky else work / part["file"]
+        quality.finish_rashifal_audio(raw, vertical, chimes_at=tuple(chimes))   # soft music bed, bells, ॐ at the close
+        checks = rashifal_checks(vertical, p, lines, report, part_moves, signs=part["signs"],
                                  birthday=not lucky and part is mains[-1], max_seconds=part_max(p, key))
+        if not lucky:
+            wide = out / ("long.mp4" if len(mains) == 1 else f"long{n}.mp4")
+            rashifal_wide.widen(vertical, wide, lines, info, work / f"{key}-wide")
+            checks["1920×1080 लंबी वीडियो"] = bool(quality.verify_video(wide, 1920, 1080, sum(l["slot"] for l in lines)))
+            part = dict(part, file=wide.name)
         reports[key] = dict(checks, voice=bhakti_voice.LAST_PROVIDER, lines=report,
                             gpu={"clips": len(gpu_clips), "by": gpu_report.get("by", {}), "state": gpu_report.get("state"),
                                  "skipped": gpu_report.get("skipped", {}),
@@ -702,12 +711,14 @@ def produce_daily(p, work, out, channel, topic):
                                     head=tuple(part["headline"]), day=info["date"])
         else:
             thumb = out / ("thumbnail.jpg" if n == 1 else f"thumbnail{n}.jpg")
-            rashifal.draw_thumbnail(thumb, info["label"], info["vaar"],
+            tall = work / f"{key}-thumbnail-vertical.jpg"
+            rashifal.draw_thumbnail(tall, info["label"], info["vaar"],
                                     badge=f"भाग {n}: {part['signs'][0]} से {part['signs'][-1]}" if len(mains) > 1 else "सभी 12 राशियाँ",
                                     head=p.get("headline"), day=info["date"])
+            rashifal_wide.thumbnail(tall, thumb, info)
         texts.append(f"===== {part['file']} ({thumb.name}) =====\n" +
                      youtube_text(channel, dict(p, title=part["title"], short_title=part["short_title"], description=part["description"]),
-                                  ["short"], True, False, topic))
+                                  ["short"] if lucky else ["long"], True, False, topic))
     if len(set(moves)) != 12:
         raise ValueError("Rashifal quality check failed: 12 अलग कैमरा मूवमेंट")
     (out / "quality.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False), encoding="utf-8")

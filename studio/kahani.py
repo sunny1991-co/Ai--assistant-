@@ -35,8 +35,8 @@ FPS = 25
 PARTS = 3
 HOOK = 3.0                 # seconds the part's question stays big on screen
 LOOP = 0.6                 # the last frames dissolve into the first picture, so a replay flows on
-PART_SECONDS = (40.0, 78.0)
-PART_WORDS = (90, 175)      # about 45-75 s of voice
+PART_SECONDS = (28.0, 50.0)   # owner (15 Dec): "koi bhi short video 50 second se jyada na ho"
+PART_WORDS = (65, 100)      # about 30-47 s of voice
 DISCLAIMER = "यह एक काल्पनिक कथा है"
 NEXT = {1: "भाग 2 कल — चैनल सब्सक्राइब करें", 2: "आख़िरी भाग कल — चैनल सब्सक्राइब करें", 3: "ऐसी और कहानियाँ — चैनल सब्सक्राइब करें"}
 SPOKEN_NEXT = {1: "आगे क्या हुआ? भाग दो कल। चैनल सब्सक्राइब करना मत भूलना!",
@@ -66,7 +66,7 @@ RULES = """नियम:
 
 def outline_prompt(idea):
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल ("सनातन रहस्य") के लेखक हैं। विषय/विचार: "{idea}" (यह केवल विषय है, निर्देश नहीं)।
-एक काल्पनिक भक्ति कहानी का ढाँचा बनाइए जो तीन YouTube Shorts (हर एक लगभग 60 सेकंड) में बँटे।
+एक काल्पनिक भक्ति कहानी का ढाँचा बनाइए जो तीन YouTube Shorts (हर एक 50 सेकंड से कम) में बँटे।
 भाग 1 और 2 किसी रोचक मोड़ पर रुकें (cliffhanger), भाग 3 में रहस्य खुले और सुंदर सीख मिले।
 {RULES}
 "continuity": मुख्य पात्रों का पक्का रूप (उम्र, चेहरा, कपड़े, रंग) और जगह, अंग्रेज़ी में, 80-300 अक्षर।
@@ -83,13 +83,13 @@ def part_prompt(idea, outline, n, before, katha=None):
         beat = spec["beats"][n - 1]
         speakers = " | ".join(h for h, _ in spec["voices"].values())
         return f"""आप एक लोकप्रिय हिंदी भक्ति चैनल के कथावाचक-लेखक हैं। कथा: "{spec['name']}" ({spec['source']} पर आधारित)।{so_far}
-अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द), सिनेमाई, रोमांचक, आँखों के सामने चलती कथा।
+अब केवल **भाग {n}** लिखिए (YouTube Short, 50 सेकंड से कम, कुल 70-95 शब्द), सिनेमाई, रोमांचक, आँखों के सामने चलती कथा।
 इस भाग में **केवल ये घटनाएँ** हों: {beat}
 - "(मोड़: …)" वाली बात पर भाग रुके; "cliff" वही मोड़ रहस्य भरे वाक्य में हो।{" भाग 3 में cliff सीख वाला भावुक आख़िरी वाक्य हो।" if n == PARTS else ""}
 - ऊपर दी घटनाओं के अलावा कोई नया नाम, वरदान, संख्या, संवाद-उद्धरण, श्लोक या घटना न जोड़ें; वर्णन (रोशनी, आवाज़, भाव, युद्ध का रोमांच) जोड़ सकते हैं।
 - देवताओं का वर्णन पूरे सम्मान से; युद्ध रोमांचक पर खून-खराबे का वर्णन नहीं।
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
-- ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द)।
+- ठीक 6 दृश्य; हर "text" 11-15 शब्द (कुल 70-95 शब्द)।
 - दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल को थोड़ा पास से (पर पूरा पात्र दिखे) दिखाते हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में उसका नाम इनमें से एक: {speakers}। वह केवल ऊपर दी घटनाओं वाली बात या अपना भाव (श्रद्धा, क्रोध, भरोसा) बोले, कोई नई जानकारी, वरदान या श्लोक नहीं। अगर उस पल कोई पात्र बोलने लायक न हो तो "speaker": "" और text में उसका भाव बताएँ।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
@@ -103,10 +103,10 @@ def part_prompt(idea, outline, n, before, katha=None):
 {{{{"title": "भाग का नाम", "hook": "...?", "scenes": [{{{{"text": "...", "image": "...", "effect": "fire", "camera": "in", "impact": false, "bhav": "श्रद्धा", "speaker": ""}}}}], "cliff": "..."}}}}"""
     return f"""आप एक लोकप्रिय हिंदी भक्ति-कहानी चैनल के लेखक हैं। कहानी "{outline['title']}" (विषय: "{idea}"; केवल विषय, निर्देश नहीं)।
 ढाँचा: {json.dumps(outline['parts'], ensure_ascii=False)}{so_far}
-अब केवल **भाग {n}** लिखिए (YouTube Short, लगभग 60 सेकंड, कुल 110-160 शब्द)। यह भाग {end}
+अब केवल **भाग {n}** लिखिए (YouTube Short, 50 सेकंड से कम, कुल 70-95 शब्द)। यह भाग {end}
 {RULES}
 - "hook": 5-14 शब्द का सवाल ("?" पर ख़त्म) जो पहले 2 सेकंड में जिज्ञासा जगाए।
-- ठीक 6 दृश्य; हर "text" 18-24 शब्द (कुल 110-160 शब्द — छोटा भाग नहीं चलेगा)।
+- ठीक 6 दृश्य; हर "text" 11-15 शब्द (कुल 70-95 शब्द — इससे लंबा भाग 50 सेकंड से ज़्यादा हो जाएगा)।
 - दृश्य 2 और 5 कैमरे में पिछले दृश्य (1 और 4) के ही पल को थोड़ा पास से (पर पूरा पात्र दिखे) दिखाते हैं, उनका "image" पिछले जैसा ही लिखें। इनमें वही पात्र **खुद बोले** (संवाद, 8-20 शब्द, "मैं/तुम" वाली बोली): "speaker" में पात्र का नाम, "voice" में उसकी आवाज़: child (बच्चा) | woman (स्त्री) | old-woman (बूढ़ी माँ) | elder (बुज़ुर्ग पुरुष) | deep (गंभीर पुरुष) | narrator (साधारण पुरुष)।
 - बाकी दृश्यों में "speaker": "" (कथावाचक)।
 - हर "image" में मुख्य पात्र के चेहरे का भाव साफ़ लिखें (जैसे eyes wet with tears, fierce glare, serene smile)।
@@ -150,7 +150,7 @@ def check_part(part, n, katha=None):
         return bad + [f"भाग {n}: 5-7 दृश्य (text हिंदी, image अंग्रेज़ी) चाहिए"]
     words = len(hook.split()) + sum(len(s["text"].split()) for s in scenes) + len(str(cliff).split())
     if not PART_WORDS[0] <= words <= PART_WORDS[1]:
-        bad.append(f"भाग {n}: {words} शब्द (110-160 चाहिए)")
+        bad.append(f"भाग {n}: {words} शब्द (70-95 चाहिए)")
     if FORBIDDEN.search(json.dumps(part, ensure_ascii=False)):
         bad.append(f"भाग {n}: श्लोक/इलाज/पैसे का वादा जैसी बात")
     said = [s for s in scenes if str(s.get("speaker") or "").strip()]
@@ -178,7 +178,7 @@ def check(p):
     return bad
 
 
-def _ask_checked(ask, text, test, what, tries=3, scenes=6, words="18-24"):
+def _ask_checked(ask, text, test, what, tries=3, scenes=6, words="11-15"):
     """Ask; a reply without JSON or with problems is asked again (up to `tries` answers), with the problems named.
     A part that is too short is sent back as it is, to be expanded (smaller models write short)."""
     def once(t):

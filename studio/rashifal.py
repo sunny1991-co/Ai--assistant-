@@ -55,7 +55,7 @@ FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिले�
 # stays at most 179 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
 VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
-LUCKY_MAX = 58.0        # the lucky-signs Short stays under a minute (owner: short Shorts are watched to the end)
+LUCKY_MAX = 50.0        # owner (15 Dec): "koi bhi short video 50 second se jyada na ho"
 LUCKY_ORDER = (11, 10, 1, 3, 6, 7)   # moon house from the sign: gain, work, self first
 MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
 BREATH = 0.3
@@ -720,6 +720,12 @@ LUCKY_END = ("बाकी राशियों का पूरा हाल, 
              "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और चैनल सब्सक्राइब कर लीजिए!",
              "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और सब्सक्राइब ज़रूर करें!")
 
+def brief(scene):
+    """A sign for the 50 s lucky Short: the sky, the good news and the upay; the "बचें" part is left to the full video."""
+    sky, khas, _, upay = scene["spoken"]
+    spoken = [sky, khas.rstrip(" ,") + "।", upay]
+    return dict(scene, spoken=spoken, text=" ".join(spoken), brief=True)
+
 def lucky_part(out, p, signs, head, basis):
     """Owner: a short daily Short, "आज की 3 भाग्यशाली राशियाँ", that sends viewers to the full video.
     No Short on a day without a "शुभ" sign."""
@@ -734,7 +740,7 @@ def lucky_part(out, p, signs, head, basis):
     scenes = [dict(kind="hook", title=shown, sub=f"{p['nakshatra']} नक्षत्र", head=[line1, f"{shown} — {question}"], bhav="उत्साह", slot=FLOOR["hook"],
                    text=LUCKY_WAYS[turn(p, len(LUCKY_WAYS))].format(what=what, moon=p["moon_sign"], q=question,
                                                                      count=f"{NUMBER[n - 1]} राशियों" if n > 1 else "एक राशि"))]
-    scenes += [dict(signs[s]) for s in best]
+    scenes += [brief(signs[s]) for s in best]
     scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
                        rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
                        text=LUCKY_END[turn(p, len(LUCKY_END))]))
