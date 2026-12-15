@@ -158,6 +158,13 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          # each channel's own free GPU account; channel_keys.sh keeps only this channel's
+          KAGGLE_USERNAME_SANATAN: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_SANATAN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          HF_TOKEN_SANATAN: ${{ secrets.HF_TOKEN_SANATAN }}
+          KAGGLE_USERNAME_MAKEOVER: ${{ secrets.KAGGLE_USERNAME_MAKEOVER }}
+          KAGGLE_API_TOKEN_MAKEOVER: ${{ secrets.KAGGLE_API_TOKEN_MAKEOVER }}
+          HF_TOKEN_MAKEOVER: ${{ secrets.HF_TOKEN_MAKEOVER }}
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}            # paid GPU: only with the owner's monthly approval (gpu_budget.py)
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           MODAL_GPU_USD_PER_HOUR: ${{ vars.MODAL_GPU_USD_PER_HOUR }}
@@ -234,6 +241,13 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          # each channel's own free GPU account; channel_keys.sh keeps only this channel's
+          KAGGLE_USERNAME_SANATAN: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_SANATAN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          HF_TOKEN_SANATAN: ${{ secrets.HF_TOKEN_SANATAN }}
+          KAGGLE_USERNAME_MAKEOVER: ${{ secrets.KAGGLE_USERNAME_MAKEOVER }}
+          KAGGLE_API_TOKEN_MAKEOVER: ${{ secrets.KAGGLE_API_TOKEN_MAKEOVER }}
+          HF_TOKEN_MAKEOVER: ${{ secrets.HF_TOKEN_MAKEOVER }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

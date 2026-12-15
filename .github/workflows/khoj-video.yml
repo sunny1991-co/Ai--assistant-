@@ -52,6 +52,10 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          # the channel's own free GPU account (a family member on this channel), tried before the common one
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_KHOJ }}
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}            # paid GPU: only with the owner's monthly approval (gpu_budget.py)
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           MODAL_GPU_USD_PER_HOUR: ${{ vars.MODAL_GPU_USD_PER_HOUR }}

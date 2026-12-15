@@ -1,0 +1,123 @@
+"""Each channel's own free GPU account first (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Naya Roop), then the common one."""
+import json
+import os
+import subprocess
+import time
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import gpu_clip
+import gpu_prep
+import hf_clip
+
+HERE = Path(__file__).resolve().parent
+COMMON = {"KAGGLE_USERNAME": "owner1", "KAGGLE_API_TOKEN": "KGAT_common"}
+
+
+class KaggleAccountsTest(unittest.TestCase):
+    def test_channel_account_first_with_only_its_own_token(self):
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife", PATH="/bin")
+        with patch.dict(os.environ, env, clear=True):
+            got = gpu_clip.accounts()
+        self.assertEqual([u for u, _ in got], ["wife1", "owner1"])
+        first = got[0][1]
+        self.assertEqual((first["KAGGLE_USERNAME"], first["KAGGLE_API_TOKEN"]), ("wife1", "KGAT_wife"))
+        self.assertFalse([k for k in first if k.endswith("_CHANNEL")])
+        self.assertEqual(got[1][1]["KAGGLE_API_TOKEN"], "KGAT_common")
+        self.assertEqual(first["PATH"], "/bin")
+
+    def test_older_kaggle_json_key_goes_in_kaggle_key(self):
+        with patch.dict(os.environ, {"KAGGLE_USERNAME_CHANNEL": "mom1", "KAGGLE_API_TOKEN_CHANNEL": "0123456789abcdef" * 2}, clear=True):
+            (user, env), = gpu_clip.accounts()
+        self.assertEqual(user, "mom1")
+        self.assertIn("KAGGLE_KEY", env)
+        self.assertNotIn("KAGGLE_API_TOKEN", env)
+
+    def test_no_channel_account_keeps_the_common_one(self):
+        with patch.dict(os.environ, COMMON, clear=True):
+            self.assertEqual(gpu_clip.credentials(), "owner1")
+        with patch.dict(os.environ, dict(COMMON, KAGGLE_USERNAME_CHANNEL="owner1", KAGGLE_API_TOKEN_CHANNEL="x"), clear=True):
+            self.assertEqual(len(gpu_clip.accounts()), 1)      # the same account twice is tried once
+
+    def test_run_falls_back_to_the_common_account(self):
+        tried = []
+
+        def submit(jobs, slug, user, **kw):
+            tried.append(user)
+            if user == "wife1":
+                raise RuntimeError("Kaggle push failed: Maximum batch GPU session count of 2 reached")
+            return f"{user}/{slug}"
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
+        with TemporaryDirectory() as d, patch.dict(os.environ, env, clear=True), \
+                patch.object(gpu_clip, "submit", side_effect=submit), \
+                patch.object(gpu_clip, "status", return_value="complete"), \
+                patch.object(gpu_clip, "fetch", return_value={"clips": {"a": {"ok": True}}}) as fetch, \
+                patch.object(gpu_clip.time, "sleep"):
+            rep = gpu_clip.run([("a", b"x", "p")], "s", d, time.monotonic() + 600, width=64, height=64)
+        self.assertEqual(tried, ["wife1", "owner1"])
+        self.assertEqual(fetch.call_args.args[0], "owner1/s")
+        self.assertEqual(rep["state"], "done")
+
+    def test_status_uses_the_handles_own_account(self):
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
+        with patch.dict(os.environ, env, clear=True), patch.object(gpu_clip.subprocess, "run",
+                                                                  return_value=SimpleNamespace(returncode=0, stdout="complete")) as r:
+            gpu_clip.status("owner1/s")
+        self.assertEqual(r.call_args.kwargs["env"]["KAGGLE_API_TOKEN"], "KGAT_common")
+
+    def test_early_job_remembers_which_account_took_it(self):
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
+
+        def push(jobs, slug, user, **kw):
+            if user == "wife1":
+                raise RuntimeError("quota")
+        with TemporaryDirectory() as d, patch.dict(os.environ, env, clear=True):
+            note = gpu_prep.send("rashifal", "2026-12-17", [("a", b"x", "p")], (576, 576), Path(d) / "rashifal-2026-12-17", push=push)
+            self.assertEqual((note["state"], note["account"]), ("sent", 1))
+            self.assertNotIn("owner1", json.dumps(note))
+            seen = []
+            gpu_prep.collect("rashifal", "2026-12-17", [("a", b"x", "p")], Path(d) / "out", time.monotonic() + 5, root=d,
+                             status=lambda h: seen.append(h) or "error")
+        self.assertEqual(seen, ["owner1/sanatan-rashifal-2026-12-17"])
+
+
+class HuggingFaceAccountsTest(unittest.TestCase):
+    def test_channel_token_first_while_it_has_free_time(self):
+        with patch.dict(os.environ, {"HF_TOKEN_CHANNEL": "hf_wife", "HF_TOKEN": "hf_owner"}, clear=True):
+            self.assertEqual(hf_clip.tokens(), ["hf_wife", "hf_owner"])
+            with patch.object(hf_clip, "left", side_effect=lambda t: 3 if t == "hf_wife" else 2):
+                self.assertEqual((hf_clip.token(), hf_clip.capacity()), ("hf_wife", 3))
+            with patch.object(hf_clip, "left", side_effect=lambda t: 0 if t == "hf_wife" else 2):
+                self.assertEqual((hf_clip.token(), hf_clip.capacity()), ("hf_owner", 2))
+
+    def test_common_only(self):
+        with patch.dict(os.environ, {"HF_TOKEN": "hf_owner"}, clear=True):
+            self.assertTrue(hf_clip.available())
+            self.assertEqual(hf_clip.tokens(), ["hf_owner"])
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(hf_clip.available())
+
+
+class ChannelKeysScriptTest(unittest.TestCase):
+    def run_script(self, channel, env):
+        out = subprocess.run(["bash", "-c", f'CHANNEL_KEYS={channel}; source "{HERE}/channel_keys.sh" >/dev/null; env'],
+                             capture_output=True, text=True, env=dict(env, PATH=os.environ["PATH"]), check=True).stdout
+        return dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+
+    def test_only_this_channels_account_is_kept(self):
+        env = {"KAGGLE_USERNAME": "owner1", "KAGGLE_USERNAME_SANATAN": "wife1", "KAGGLE_USERNAME_KHOJ": "mom1",
+               "HF_TOKEN_KHOJ": "hf_mom", "HF_TOKEN": "hf_owner"}
+        got = self.run_script("KHOJ", env)
+        self.assertEqual((got.get("KAGGLE_USERNAME_CHANNEL"), got.get("HF_TOKEN_CHANNEL")), ("mom1", "hf_mom"))
+        self.assertEqual((got["KAGGLE_USERNAME"], got["HF_TOKEN"]), ("owner1", "hf_owner"))
+        self.assertFalse([k for k in got if k.endswith(("_SANATAN", "_KHOJ", "_MAKEOVER"))])
+        got = self.run_script("MAKEOVER", env)
+        self.assertNotIn("KAGGLE_USERNAME_CHANNEL", got)
+        self.assertNotIn("HF_TOKEN_CHANNEL", got)
+
+
+if __name__ == "__main__":
+    unittest.main()

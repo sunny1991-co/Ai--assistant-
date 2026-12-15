@@ -48,7 +48,8 @@ def send(kind, day, jobs, size, where, user=None, push=None):
     where.mkdir(parents=True, exist_ok=True)
     note = {"kind": kind, "day": day, "slug": slug(kind, day), "size": list(size),
             "pictures": {n: sha(b) for n, b, _ in jobs}, "sent_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    user = user or gpu_clip.credentials()
+    users = [user] if user else [u for u, _ in gpu_clip.accounts()]
+    user = users[0] if users else None
     if not jobs:
         note["state"] = "no-pictures"
     elif not user:
@@ -60,12 +61,17 @@ def send(kind, day, jobs, size, where, user=None, push=None):
         fit = max(1, (EARLY_SECONDS - 330) // gpu_pool.kaggle_seconds(w, h))
         jobs = jobs[:fit]
         note["clips_sent"] = len(jobs)
-        try:
-            (push or gpu_clip.submit)(jobs, note["slug"], user, timeout=EARLY_SECONDS, width=w, height=h,
-                                      frames=gpu_pool.KAGGLE_FRAMES, steps=gpu_pool.KAGGLE_STEPS)
-            note["state"] = "sent"
-        except Exception as exc:  # noqa: BLE001 — the video sends it itself tomorrow
-            note["state"], note["error"] = "push-failed", str(exc)[:300]
+        # the channel's own Kaggle account first, then the common one (gpu_clip.accounts); the note keeps which
+        # one by its place in that list, never the username
+        for n, who in enumerate(users):
+            try:
+                (push or gpu_clip.submit)(jobs, note["slug"], who, timeout=EARLY_SECONDS, width=w, height=h,
+                                          frames=gpu_pool.KAGGLE_FRAMES, steps=gpu_pool.KAGGLE_STEPS)
+                note["state"], note["account"] = "sent", n
+                note.pop("error", None)
+                break
+            except Exception as exc:  # noqa: BLE001 — the video sends it itself tomorrow
+                note["state"], note["error"] = "push-failed", str(exc)[:300]
     (where / "prep.json").write_text(json.dumps(note, indent=1))
     print(f"Early GPU job {kind} {day}: {note['state']} ({len(jobs)} pictures)", flush=True)
     return note
@@ -102,7 +108,9 @@ def collect(kind, day, jobs, out, deadline, root=None, user=None, status=None, f
     if not same:
         print(f"Early GPU job {kind} {day}: its pictures are not today's; not used", flush=True)
         return None
-    user = user or gpu_clip.credentials()
+    if not user:
+        users = [u for u, _ in gpu_clip.accounts()]
+        user = users[min(int(note.get("account", 0)), len(users) - 1)] if users else None
     if not user:
         return None
     status = status or gpu_clip.status

@@ -116,19 +116,48 @@ def hide(text, user):
     return re.sub(re.escape(user), "<user>", text, flags=re.I) if user else text
 
 
-def credentials():
+# Owner (15 Dec): family members who work on the project gave their own accounts, one per channel (Sanatan: wife,
+# Sach Samjho: mother, Naya Roop: brother). A channel's own account comes first (KAGGLE_USERNAME_CHANNEL / KAGGLE_API_TOKEN_CHANNEL,
+# set by channel_keys.sh or the workflow), then the common one, like the other keys. No rotating through more.
+def accounts():
+    """[(user, env)] in the order to try: the channel's own Kaggle account, then the common one."""
+    found = []
+    clean = {k: v for k, v in os.environ.items() if not k.startswith("KAGGLE_")}
+    user, token = os.environ.get("KAGGLE_USERNAME_CHANNEL", ""), os.environ.get("KAGGLE_API_TOKEN_CHANNEL", "")
+    if token and re.fullmatch(r"[A-Za-z0-9_-]+", user):
+        # kaggle.json's older key is 32 hex characters; the newer API token is anything else
+        found.append((user, {**clean, "KAGGLE_USERNAME": user,
+                             ("KAGGLE_KEY" if re.fullmatch(r"[0-9a-f]{32}", token) else "KAGGLE_API_TOKEN"): token}))
     # either Kaggle's API token or its older username + key pair (whichever the owner saved)
     user = os.environ.get("KAGGLE_USERNAME", "")
     token = os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")
-    if not token or not re.fullmatch(r"[A-Za-z0-9_-]+", user):
-        return None
+    if token and re.fullmatch(r"[A-Za-z0-9_-]+", user) and user.lower() not in [u.lower() for u, _ in found]:
+        found.append((user, {**clean, **{k: v for k, v in os.environ.items()
+                                         if k in ("KAGGLE_USERNAME", "KAGGLE_API_TOKEN", "KAGGLE_KEY")}}))
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        print("::add-mask::" + user, flush=True)
-    return user
+        for u, _ in found:
+            print("::add-mask::" + u, flush=True)
+    return found
+
+
+def env_for(user):
+    """The Kaggle CLI's environment for this account (the first one when `user` is not one of them)."""
+    found = accounts()
+    for u, env in found:
+        if u.lower() == (user or "").lower():
+            return env
+    return found[0][1] if found else None
+
+
+def credentials():
+    """The first account's username, or None."""
+    found = accounts()
+    return found[0][0] if found else None
 
 
 def status(handle):
-    r = subprocess.run(["kaggle", "kernels", "status", handle], capture_output=True, text=True, timeout=90)
+    r = subprocess.run(["kaggle", "kernels", "status", handle], capture_output=True, text=True, timeout=90,
+                       env=env_for(handle.split("/")[0]))
     return (r.stdout or "").strip().lower() if r.returncode == 0 else ""
 
 
@@ -144,7 +173,8 @@ def submit(jobs, slug, user, timeout=3600, source=None, **size):
     # Verbose, so a refusal carries Kaggle's own reason (the plain CLI says only "400 Bad Request"). Verbose mode
     # also prints each request with its token header: those blocks are never printed, only the responses.
     r = subprocess.run(["kaggle", "kernels", "push", "-p", str(folder), "--accelerator", "NvidiaTeslaT4",
-                        "--timeout", str(int(timeout))], capture_output=True, text=True, env={**os.environ, "VERBOSE": "1"})
+                        "--timeout", str(int(timeout))], capture_output=True, text=True,
+                       env={**(env_for(user) or os.environ), "VERBOSE": "1"})
     said = hide(readable((r.stdout or "") + (r.stderr or "")), user)
     print(said, flush=True)
     # (a successful reply also has an empty "error" field, so the word alone is not a failure)
@@ -175,7 +205,8 @@ def readable(text):
 def fetch(handle, out, user):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["kaggle", "kernels", "output", handle, "-p", str(out)], check=True, timeout=600, capture_output=True)
+    subprocess.run(["kaggle", "kernels", "output", handle, "-p", str(out)], check=True, timeout=600, capture_output=True,
+                   env=env_for(user))
     rep = out / "report.json"
     return json.loads(rep.read_text()) if rep.exists() else {"ok": False, "error": "no report"}
 
@@ -183,20 +214,26 @@ def fetch(handle, out, user):
 def run(jobs, slug, out, deadline, source=None, what="clips", **size):
     """Submit, wait until done or until `deadline` (time.monotonic()), fetch. Never raises: returns a report whose
     "state" says what happened (no-credentials, queued, done, failed...)."""
-    user = credentials()
-    if not user:
+    users = [u for u, _ in accounts()]
+    if not users:
         return {"ok": False, "state": "no-credentials"}
     started = time.monotonic()
     # The notebook stops itself when we stop waiting (Kaggle's own run-time limit), so a late job never keeps one of
     # the account's 2 GPU sessions busy for the next video (15 Dec: every later push waited behind old jobs).
     limit = min(3600, max(600, int(deadline - started) + 120))
-    try:
-        handle = submit(jobs, slug, user, timeout=limit, source=source, **size)
-    except Exception as exc:  # noqa: BLE001
-        busy = re.search(r"session count|maximum batch", str(exc), re.I)
-        limits.note("kaggle", "failed", "both free GPU sessions are busy (old notebooks running)" if busy
-                    else "push refused")
-        return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
+    handle = None
+    for n, user in enumerate(users):
+        try:
+            handle = submit(jobs, slug, user, timeout=limit, source=source, **size)
+            break
+        except Exception as exc:  # noqa: BLE001
+            busy = re.search(r"session count|maximum batch", str(exc), re.I)
+            which = "channel account" if n == 0 and len(users) > 1 else "common account" if n else "account"
+            limits.note("kaggle", "failed", ("both free GPU sessions are busy (old notebooks running)" if busy
+                                             else "push refused") + (f" ({which})" if len(users) > 1 else ""))
+            if n == len(users) - 1:
+                return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
+            print("Kaggle: the channel's own account did not take the job; trying the common account", flush=True)
     seen, st = "", ""
     while time.monotonic() < deadline:
         time.sleep(45)
