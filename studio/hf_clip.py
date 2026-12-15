@@ -15,25 +15,51 @@ LONG, LONG_NEEDS = 4.0, 200   # a 4 s clip when at least 200 free GPU seconds ar
 NEGATIVE = "flicker, blur, distorted face, extra fingers, deformed hands, text, watermark, cartoon"
 
 
+def tokens():
+    """The channel's own free account first (HF_TOKEN_CHANNEL, from the family member who works on that channel),
+    then the common one (HF_TOKEN). Owner, 15 Dec: one account per channel, never a rotation through more."""
+    found = []
+    for name in ("HF_TOKEN_CHANNEL", "HF_TOKEN"):
+        t = os.environ.get(name, "")
+        if t and t not in found:
+            found.append(t)
+    return found
+
+
 def available():
-    return bool(os.environ.get("HF_TOKEN"))
+    return bool(tokens())
 
 
-def capacity():
-    """How many clips today's free GPU seconds still cover (about 90 GPU seconds each); 0 when unknown."""
+def left(token):
+    """How many clips this account's free GPU seconds still cover today (about 90 GPU seconds each); 0 when unknown."""
     try:
         from huggingface_hub import HfApi
-        quota = HfApi(token=os.environ["HF_TOKEN"]).get_zero_gpu_quota()
+        quota = HfApi(token=token).get_zero_gpu_quota()
         return 0 if quota.overquota_used else max(0, int(quota.remaining // 90))
     except Exception:  # noqa: BLE001
         return 0
 
 
+def token():
+    """The first account that still has free GPU time today (else the first one)."""
+    found = tokens()
+    for t in found:
+        if left(t):
+            return t
+    return found[0] if found else None
+
+
+def capacity():
+    """How many clips the chosen account's free GPU seconds still cover today; 0 when unknown."""
+    t = token()
+    return left(t) if t else 0
+
+
 def run(jobs, out, deadline):
     """jobs: [(name, image bytes, prompt)] -> <out>/<name>.mp4 for each clip made before `deadline`
     (time.monotonic()). Stops at the first guard that fails."""
-    token = os.environ.get("HF_TOKEN")
-    if not token:
+    key = token()
+    if not key:
         return {"ok": False, "state": "no-credentials", "clips": {}}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -41,9 +67,9 @@ def run(jobs, out, deadline):
     try:
         from gradio_client import Client, handle_file
         from huggingface_hub import HfApi
-        api = HfApi(token=token)
+        api = HfApi(token=key)
         hf.ensure_free_user(api.whoami())
-        client = Client(hf.SPACE, token=token, verbose=False)
+        client = Client(hf.SPACE, token=key, verbose=False)
         hf.ensure_schema(client.view_api(print_info=False, return_format="dict"))
     except Exception as exc:  # noqa: BLE001 — only our own guard messages are kept
         return dict(report, ok=False, state="not-ready", error=str(exc)[:120] if isinstance(exc, RuntimeError) else type(exc).__name__)

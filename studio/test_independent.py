@@ -1762,7 +1762,7 @@ class FreeLimitsWatchdogTest(unittest.TestCase):
 
     def test_kaggle_notebook_stops_when_we_stop_waiting(self):
         import gpu_clip, time as t
-        with patch.object(gpu_clip, "credentials", return_value="u"), \
+        with patch.object(gpu_clip, "accounts", return_value=[("u", {})]), \
                 patch.object(gpu_clip, "submit", side_effect=RuntimeError("Kaggle push failed: Maximum batch GPU session count of 2 reached")) as sub:
             got = self.notes(lambda: gpu_clip.run([("a", b"x", "p")], "s", "o", t.monotonic() + 1800, width=64, height=64))
         self.assertTrue(1800 <= sub.call_args.kwargs["timeout"] <= 1925)

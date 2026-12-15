@@ -9,6 +9,13 @@ const ChannelKeys = (() => {
     ["SARVAM_API_KEY", "Sarvam API key (awaaz / backup script)", ""],
     ["GEMINI_API_KEY", "Gemini key (script)", ""],
   ];
+  // Free GPU accounts: only on a channel's card (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Naya Roop). The channel
+  // tries its own account first, then the common one; the common Kaggle account may be saved as MUSIC_KAGGLE_*.
+  const GPU_KEYS = [
+    ["KAGGLE_USERNAME", "Kaggle username (free GPU)", "", ["MUSIC_KAGGLE_USERNAME"]],
+    ["KAGGLE_API_TOKEN", "Kaggle API token (kaggle.com → Settings → API → Generate New Token)", "", ["MUSIC_KAGGLE_TOKEN", "KAGGLE_KEY"]],
+    ["HF_TOKEN", "Hugging Face token, Read (free GPU)", ""],
+  ];
   async function gh(method, path, body) {
     const headers = { Authorization: "Bearer " + S.get("ghToken", ""), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
     if (body) headers["Content-Type"] = "application/json";
@@ -40,15 +47,16 @@ const ChannelKeys = (() => {
       body.innerHTML = (suffix
           ? `<p class="muted small">Ye chaabiyan sirf <b>${esc(label)}</b> ke liye hain. Khaali ho to saajha chaabi (⚙️ Settings) lagegi — kisi doosre channel ki nahi.</p>`
           : `<p class="muted small">Saajha (backup) chaabiyan: jis channel ki apni chaabi nahi hai, wahi inhe use karta hai.</p>`) +
-        KEYS.map(([base, d, def]) => {
-          const n = base + suffix, own = have.includes(n), shared = suffix && have.includes(base), dv = suffix ? "" : def;
+        (suffix ? KEYS.concat(GPU_KEYS) : KEYS).map(([base, d, def, alt]) => {
+          const n = base + suffix, own = have.includes(n), dv = suffix ? "" : def;
+          const shared = suffix && [base].concat(alt || []).some(k => have.includes(k));
           return `<label class="field">${own ? "✅" : shared ? "↪️" : "⬜"} ${esc(d)}
             <input data-key="${n}" type="${dv && !own ? "text" : "password"}" autocomplete="off" value="${own ? "" : esc(dv)}"
               placeholder="${own ? "laga hua — badalne ko naya paste karo" : shared ? "saajha lagi hai — alag ke liye paste karo" : "paste karo"}"></label>`;
         }).join("") +
         (S.get("key", "") ? `<button class="btn" type="button" data-gem>✨ App wali Gemini key bharo</button> ` : "") +
         `<button class="btn primary" type="button" data-save>💾 ${esc(label)} की चाबियाँ रखो</button>
-         <p class="muted small">Chaabiyan GitHub mein band (encrypted) rehti hain; dobara dikhti nahi. Cloudflare: dash.cloudflare.com → My Profile → API Tokens. Sarvam: dashboard.sarvam.ai → API Keys. Gemini: aistudio.google.com.</p>`;
+         <p class="muted small">Chaabiyan GitHub mein band (encrypted) rehti hain; dobara dikhti nahi. Cloudflare: dash.cloudflare.com → My Profile → API Tokens. Sarvam: dashboard.sarvam.ai → API Keys. Gemini: aistudio.google.com.${suffix ? " Kaggle (phone verify zaroori): kaggle.com → Settings → API. Hugging Face: huggingface.co → Settings → Access Tokens → Read. Sirf usi ka account jo is channel par kaam karta hai." : ""}</p>`;
       const gem = body.querySelector("[data-gem]");
       if (gem) gem.onclick = () => { body.querySelector(`[data-key="GEMINI_API_KEY${suffix}"]`).value = S.get("key", ""); toast("Gemini key bhar di — ab 💾 dabao"); };
       body.querySelector("[data-save]").onclick = async ev => {
