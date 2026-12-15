@@ -161,7 +161,7 @@ class PartlyMade(RuntimeError):
     """Some formats were made and are ready to publish, another failed."""
 
 
-SHORT_MAX = 55            # owner (14 Dec): the Short 45–55 s
+SHORT_MAX = 50            # owner (15 Dec): "koi bhi short video 50 second se jyada na ho" (was 45–55 s)
 SHORT_FASTER = (10, 20)   # the Madhur voice a little quicker, at most twice
 
 
@@ -172,7 +172,7 @@ def short_seconds(lines, vf):
 
 
 def fit_short(lines, vf, language, again=None):
-    """Over 55 s with Madhur: the same voice one step faster (+10 %, then +20 %), never more."""
+    """Over SHORT_MAX with Madhur: the same voice one step faster (+10 %, then +20 %), never more."""
     if VOICE["provider"] != "madhur" or language != "hi-IN":
         return vf
     again = again or (lambda k: media.madhur_voices(os.path.join(CACHE, "voice"), lines, log=log, faster=k))
@@ -184,6 +184,17 @@ def fit_short(lines, vf, language, again=None):
         vf = again(k)
     log(f"short: about {short_seconds(lines, vf):.0f} s")
     return vf
+
+
+def trim_short(lines, vf, imgs):
+    """Still over SHORT_MAX: leave out the longest middle line until it fits. The opening (the curiosity) and the
+    last two lines (the answer and the hopeful end) always stay. Returns (lines, voices, pictures)."""
+    lines, vf, imgs = list(lines), list(vf), list(imgs)
+    while short_seconds(lines, vf) > SHORT_MAX and len(lines) > 4:
+        k = max(range(1, len(lines) - 2), key=lambda i: vf[i][1])
+        log(f"short: {short_seconds(lines, vf):.0f} s is over {SHORT_MAX} s; leaving out line {k + 1}")
+        del lines[k], vf[k], imgs[k]
+    return lines, vf, imgs
 
 
 def make_format(fmt, s, d, out):
@@ -216,12 +227,14 @@ def make_format(fmt, s, d, out):
                 log(f"{fmt} en-IN: skipped ({e})")
                 continue
             raise
+        shown = imgs
         if fmt == "short":
             vf = fit_short(narration, vf, language)
+            narration, vf, shown = trim_short(narration, vf, imgs)
         dst = os.path.join(out, filename)
         if clips is None:
             clips = clips_wait()
-        total, _ = render.render(fmt, narration, vf, imgs, dst, CACHE, sources, title, log, language=language,
+        total, _ = render.render(fmt, narration, vf, shown, dst, CACHE, sources, title, log, language=language,
                                  clips=clips)
         log(f"{fmt} {language}: done {total:.0f} s → {dst}")
 

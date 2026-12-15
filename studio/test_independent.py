@@ -127,7 +127,12 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([s["kind"] for s in lucky], ["hook"] + ["sign"] * len(best) + ["end"])
         self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
         for s in lucky[1:-1]:
-            self.assertTrue(next(x for x in one if x.get("sign") == s["sign"])["text"].endswith(s["text"]))   # (+ a bridge)
+            full = next(x for x in one if x.get("sign") == s["sign"])
+            # owner (15 Dec): the lucky Short ≤ 50 s — the sky, the good news and the upay; "बचें" only in the full video
+            self.assertTrue(s["brief"])
+            self.assertTrue(full["spoken"][0].endswith(s["spoken"][0])); self.assertEqual(s["spoken"][2], full["spoken"][3])   # (+ a bridge)
+            self.assertNotIn(full["spoken"][2], s["text"])
+            self.assertLess(len(s["text"]), len(full["text"]))
         self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
         self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
         for text in [", ".join(best), *lucky[0]["head"], lucky[0]["title"], *lucky[-1]["rows"], lucky[-1]["title"]]:
@@ -968,9 +973,9 @@ class StudioTests(unittest.TestCase):
         with patch.object(rashifal, "lucky_signs", return_value=[]):
             rashifal.lucky_part(out, {}, {}, "", "")
         self.assertEqual(out["parts"], [])
-        # the lucky Short stays under a minute
+        # the lucky Short stays within 50 s (owner, 15 Dec)
         lines = [dict(kind=k) for k in ["hook", "sign", "sign", "sign", "end"]]
-        slots = rashifal.fit_slots(lines, [6.0, 14.0, 14.0, 14.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
+        slots = rashifal.fit_slots(lines, [6.0, 10.0, 10.0, 10.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
         self.assertLessEqual(sum(slots), rashifal.LUCKY_MAX + 1e-6)
         with self.assertRaises(ValueError):
             rashifal.fit_slots([dict(l) for l in lines], [6.0, 19.0, 19.0, 19.0, 7.0], max_seconds=rashifal.LUCKY_MAX)
@@ -1684,7 +1689,7 @@ class SachSamjhoFixesTest(unittest.TestCase):
 
     def test_writer_asks_for_a_45_to_55_second_short(self):
         import writer
-        self.assertIn("45-55 seconds", writer.RULES)
+        self.assertIn("40-50 seconds", writer.RULES)
 
 
 def _wav_bytes(seconds):
@@ -1853,6 +1858,48 @@ class FreeLimitsWatchdogTest(unittest.TestCase):
             # yesterday's log does not carry over
             self.assertTrue(watchdog.write(self.ist("2026-12-16", "09:00"), {"gemini": {"state": "ok"}}, [], f))
             self.assertEqual(json.loads(f.read_text())["watchdog"], [])
+
+
+class ShortsFiftySecondsTest(unittest.TestCase):
+    """Owner (15 Dec): "koi bhi short video 50 second se jyada na ho"; the full Rashifal becomes a 16:9 long video."""
+
+    def test_limits(self):
+        import rashifal, khoj, festival_video, kahani, episode, writer
+        self.assertEqual(rashifal.LUCKY_MAX, 50.0)
+        self.assertEqual(khoj.SHORT_MAX, 50)
+        self.assertEqual(festival_video.SHORT_MAX, 50.0)
+        self.assertLessEqual(kahani.PART_SECONDS[1], 50)
+        self.assertLessEqual(episode.SHORT_SECONDS[1] + 3, 50)
+        self.assertIn("40-50 seconds", writer.RULES)
+
+    def test_sach_samjho_short_trimmed_keeping_start_and_end(self):
+        import khoj
+        lines = [{"text": str(i)} for i in range(8)]
+        vf = [("a", 9.0)] * 8
+        with patch.object(khoj, "short_seconds", lambda ls, v: sum(x[1] for x in v)), patch.object(khoj, "log", lambda *a: None):
+            kept, v2, imgs = khoj.trim_short(lines, vf, [f"p{i}" for i in range(8)])
+        self.assertLessEqual(sum(x[1] for x in v2), khoj.SHORT_MAX)
+        self.assertEqual((kept[0]["text"], kept[-2]["text"], kept[-1]["text"]), ("0", "6", "7"))
+        self.assertEqual([x["text"] for x in kept], [p[1:] for p in imgs])
+
+    def test_rashifal_long_video_is_16_9_with_the_sign_lit(self):
+        import rashifal_wide, panchang
+        info = panchang.compute("2026-12-16")
+        im = rashifal_wide.panel(info, "मेष")
+        self.assertEqual(im.size, (1920, 1080))
+        self.assertEqual(im.getpixel((960, 540))[3], 0)               # the middle is left for the video
+        lit = im.getpixel((rashifal_wide.W - rashifal_wide.SIDE + 60, 250))
+        dark = rashifal_wide.panel(info, None).getpixel((rashifal_wide.W - rashifal_wide.SIDE + 60, 250))
+        self.assertGreater(lit[3], dark[3] + 100)                       # the box of the sign being read is solid gold
+        with TemporaryDirectory() as d:
+            v = Path(d) / "v.mp4"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=navy:s=1080x1920:r=30:d=3", "-f", "lavfi",
+                            "-i", "sine=f=300:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(v)], check=True)
+            lines = [dict(kind="hook", slot=1.0), dict(kind="sign", sign="मेष", slot=1.0), dict(kind="end", slot=1.0)]
+            dst = rashifal_wide.widen(v, Path(d) / "long.mp4", lines, info, Path(d) / "w")
+            import independent_quality
+            meta = independent_quality.verify_video(dst, 1920, 1080, 3.0)
+            self.assertEqual((meta["width"], meta["height"]), (1920, 1080))
 
 
 if __name__=="__main__":

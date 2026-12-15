@@ -13,7 +13,7 @@ import kahani
 import kahani_motion as motion
 
 
-def story(words=18, scenes=6):
+def story(words=11, scenes=6):   # owner (15 Dec): each part under 50 s
     text = " ".join(["भक्त"] * words)
     part = lambda n: {"title": f"भाग {n}", "hook": "उस रात मंदिर के द्वार पर कौन खड़ा था?",
                       "scenes": [{"text": text, "image": f"poor devotee scene {n}-{k}", "effect": "diya", "camera": "in"}
@@ -261,7 +261,7 @@ class KahaniTests(unittest.TestCase):
         self.assertGreater(np.asarray(im)[..., :3].max(), 0)
 
     def test_produce_three_moving_shorts(self):
-        p = story(words=19, scenes=5)
+        p = story(words=14, scenes=5)
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp) / "work"
 
