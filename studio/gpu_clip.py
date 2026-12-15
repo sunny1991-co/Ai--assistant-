@@ -132,10 +132,11 @@ def status(handle):
     return (r.stdout or "").strip().lower() if r.returncode == 0 else ""
 
 
-def submit(jobs, slug, user, timeout=3600, **size):
+def submit(jobs, slug, user, timeout=3600, source=None, **size):
+    """`source`: a whole kernel script of its own (the music studio); otherwise the clip kernel for `jobs`."""
     folder = Path(f"kaggle-{slug}")
     folder.mkdir(exist_ok=True)
-    (folder / "clip.py").write_text(kernel_source(jobs, **size), encoding="utf-8")
+    (folder / "clip.py").write_text(source or kernel_source(jobs, **size), encoding="utf-8")
     (folder / "kernel-metadata.json").write_text(json.dumps({
         "id": f"{user}/{slug}", "title": slug.replace("-", " ").title(), "code_file": "clip.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
@@ -179,7 +180,7 @@ def fetch(handle, out, user):
     return json.loads(rep.read_text()) if rep.exists() else {"ok": False, "error": "no report"}
 
 
-def run(jobs, slug, out, deadline, **size):
+def run(jobs, slug, out, deadline, source=None, what="clips", **size):
     """Submit, wait until done or until `deadline` (time.monotonic()), fetch. Never raises: returns a report whose
     "state" says what happened (no-credentials, queued, done, failed...)."""
     user = credentials()
@@ -190,7 +191,7 @@ def run(jobs, slug, out, deadline, **size):
     # the account's 2 GPU sessions busy for the next video (15 Dec: every later push waited behind old jobs).
     limit = min(3600, max(600, int(deadline - started) + 120))
     try:
-        handle = submit(jobs, slug, user, timeout=limit, **size)
+        handle = submit(jobs, slug, user, timeout=limit, source=source, **size)
     except Exception as exc:  # noqa: BLE001
         busy = re.search(r"session count|maximum batch", str(exc), re.I)
         limits.note("kaggle", "failed", "both free GPU sessions are busy (old notebooks running)" if busy
@@ -210,7 +211,7 @@ def run(jobs, slug, out, deadline, **size):
     if state != "done":
         waited = round((time.monotonic() - started) / 60, 1)
         limits.note("kaggle", "late" if state in ("queued", "running") else "failed",
-                    f"{len(jobs)} clips, {state} after {waited:.0f} min")
+                    f"{len(jobs)} {what}, {state} after {waited:.0f} min")
         return {"ok": False, "state": state, "wait_minutes": waited}
     try:
         rep = fetch(handle, out, user)
@@ -219,7 +220,7 @@ def run(jobs, slug, out, deadline, **size):
     rep.pop("trace", None)
     rep.update(state=state, wait_minutes=round((time.monotonic() - started) / 60, 1))
     made = sum(1 for c in (rep.get("clips") or {}).values() if c.get("ok"))
-    limits.note("kaggle", "ok", f"{made} of {len(jobs)} clips in {rep['wait_minutes']:.0f} min")
+    limits.note("kaggle", "ok", f"{made} of {len(jobs)} {what} in {rep['wait_minutes']:.0f} min")
     return rep
 
 

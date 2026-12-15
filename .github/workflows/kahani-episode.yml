@@ -102,6 +102,7 @@ jobs:
           SAMPLE: ${{ github.event_name == 'push' || inputs.sample }}
         run: |
           OUT="$RUNNER_TEMP/episode-output"
+          python3 studio/final_check.py "$OUT"      # master workflow QC: a black, cracked or silent video is never published
           TITLE=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['title'])" "$OUT/quality.json")
           gh release create "sanatan-episode-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg \
             "$OUT/youtube.txt" "$OUT"/*.json \

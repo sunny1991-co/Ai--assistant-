@@ -22,6 +22,13 @@ on:
       - 'studio/kahani_topic.py'
       - 'studio/test_kahani_topic.py'
       - '.github/workflows/kahani-auto.yml'
+      - 'studio/final_check.py'
+      - 'studio/test_final_check.py'
+      - 'studio/gpu_budget.py'
+      - 'studio/music_studio.py'
+      - 'studio/test_music_studio.py'
+      - 'studio/gpu_clip.py'
+      - '.github/workflows/music-studio.yml'
       - 'studio/panchang.py'
       - 'studio/data/**'
       - '.github/workflows/festival-videos.yml'
@@ -46,12 +53,14 @@ jobs:
       - run: python studio/test_independent.py
       - run: python studio/test_festivals.py
       - run: cd studio && python test_kahani_topic.py
+      - run: cd studio && python test_final_check.py && python test_music_studio.py
       - run: |
           node --check web/js/independent-studio.js
           node --check web/js/keys.js
           node --check web/js/app.js
           node --check web/js/tools.js
           node --check web/js/khoj.js
+          node --check web/js/free-aarti.js
           node --check web/js/trends.js
           node --check web/js/channel.js
           node web/tests/khoji-discovery.test.cjs

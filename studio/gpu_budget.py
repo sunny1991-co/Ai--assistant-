@@ -4,7 +4,8 @@ ijazat", "paid GPU esa istemal karna ki pure mahine ka kaam chal sake".
 - ₹750 a month at most for the paid GPU (₹250 stays as emergency reserve, never used without asking again).
 - Only after the owner allows this month in the app (studio/status/paid_gpu.json, "approved_month").
 - Spread over the month: today may use (what is left) / (days left), and one video at most PER_VIDEO_MAX_INR.
-- Warning from WARN_INR; nothing at all at MONTH_LIMIT_INR.
+- Master workflow: a warning at 70 % (NOTICE_INR), only the essential hook clip from 90 % (WARN_INR, and the paid GPU
+  is already used for nothing else), nothing at all at 100 % (MONTH_LIMIT_INR).
 - The price is never guessed: GitHub Variables MODAL_GPU_USD_PER_HOUR (from Modal's pricing page) and INR_PER_USD
   must both be set, otherwise the paid GPU stays off.
 What was spent comes from studio/status/gpu_budget.json (studio/watchdog.py adds every run's "modal=spent" note)."""
@@ -17,7 +18,8 @@ from pathlib import Path
 import limits
 
 MONTH_LIMIT_INR = 750.0
-WARN_INR = 700.0
+NOTICE_INR = 525.0           # 70 %
+WARN_INR = 675.0             # 90 %
 PER_VIDEO_MAX_INR = 60.0
 SAFETY = 1.15                # counted 15 % above the measured seconds (start-up, rounding on Modal's side)
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -69,7 +71,9 @@ def allowance(now=None, switch=None, ledger=None, env=None):
     if can <= 0:
         return 0.0, f"आज का हिस्सा (₹{daily:.0f}) पूरा"
     why = f"₹{can:.0f} तक (महीने में ₹{month:.0f} / ₹{MONTH_LIMIT_INR:.0f})"
-    return can, ("⚠️ " + why) if month >= WARN_INR else why
+    if month >= WARN_INR:
+        return can, "⚠️ 90% खर्च, अब केवल ज़रूरी hook क्लिप — " + why
+    return can, ("⚠️ 70% खर्च — " + why) if month >= NOTICE_INR else why
 
 
 def clips_for(rupees, start_seconds, per_clip_seconds, env=None):

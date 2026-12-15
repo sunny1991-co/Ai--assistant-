@@ -1924,7 +1924,9 @@ class PaidGpuCameraTest(unittest.TestCase):
         self.assertAlmostEqual(can, min(750 / 17, gpu_budget.PER_VIDEO_MAX_INR), places=2)   # 17 days left in December
         led = {"month": "2026-12", "spent_inr": 705, "days": {}}
         can, why = gpu_budget.allowance(n, ok, led, self.ENV)
-        self.assertAlmostEqual(can, 45 / 17, places=2); self.assertIn("⚠️", why)                 # past ₹700: warned, small share
+        self.assertAlmostEqual(can, 45 / 17, places=2); self.assertIn("90%", why)                # past 90 %: only the hook, small share
+        self.assertIn("70%", gpu_budget.allowance(n, ok, dict(led, spent_inr=530), self.ENV)[1])  # 70 %: a warning
+        self.assertNotIn("⚠️", gpu_budget.allowance(n, ok, dict(led, spent_inr=500), self.ENV)[1])
         led = {"month": "2026-12", "spent_inr": 740, "days": {"2026-12-15": 10}}
         self.assertEqual(gpu_budget.allowance(n, ok, led, self.ENV)[0], 0)                      # today's share already used
         led = {"month": "2026-12", "spent_inr": 750, "days": {}}
