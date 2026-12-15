@@ -262,7 +262,7 @@ const Khoj = (() => {
 
   // Owner (15 Dec): paid GPU (Modal) at most ₹750 a month (₹250 kept as reserve), allowed once a month here,
   // stopped any time. studio/gpu_budget.py reads paid_gpu.json; the watchdog writes gpu_budget.json.
-  const PAID_LIMIT = 750, PAID_WARN = 700;
+  const PAID_LIMIT = 750, PAID_NOTICE = 525, PAID_WARN = 675;   // 70 % and 90 % (master workflow)
   async function readJson(path) {
     try { const f = await gh("GET", `/contents/${path}?ref=main`); return { sha: f.sha, data: JSON.parse(b64dec(f.content)) }; }
     catch (e) { if (e.status === 404) return { sha: null, data: {} }; throw e; }
@@ -277,7 +277,7 @@ const Khoj = (() => {
     const today = led.data.month === month ? Number((led.data.days || {})[new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)] || 0) : 0;
     const on = sw.data.enabled !== false && sw.data.approved_month === month;
     el.innerHTML = `<p><b>💳 Paid GPU (Modal) — ${esc(month)}</b><br>इस महीने ₹${spent.toFixed(0)} / ₹${PAID_LIMIT} · आज ₹${today.toFixed(0)}
-      ${spent >= PAID_WARN ? '<br><b>⚠️ महीने की सीमा के पास — अब केवल ज़रूरी क्लिप</b>' : ""}<br>
+      ${spent >= PAID_WARN ? '<br><b>⚠️ 90% खर्च — अब केवल ज़रूरी hook क्लिप</b>' : spent >= PAID_NOTICE ? '<br><b>⚠️ 70% खर्च हो चुका</b>' : ""}<br>
       <span class="muted">${on ? "✅ इस महीने चालू: सिर्फ़ Short के पहले (hook) क्लिप पर, जब free GPU न बना पाए। रोज़ का हिस्सा बराबर बँटता है।" : "⏸ बंद — इस महीने की इजाज़त नहीं दी गई।"}</span></p>
       <div class="row">${on ? '<button class="btn" id="kpaidoff">⏸ Paid GPU बंद करें</button>'
         : `<button class="btn primary" id="kpaidon">✅ ${esc(month)} में ₹${PAID_LIMIT} तक इजाज़त दें</button>`}</div>`;
