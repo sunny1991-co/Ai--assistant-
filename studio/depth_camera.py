@@ -50,6 +50,11 @@ def _ease(u):
     return u * u * (3 - 2 * u)        # slow start, slow stop: no jerk at the ends of a shot
 
 
+def spare_cores():
+    """All cores but one: the GitHub runner's own agent needs one free, or the run is lost ("lost communication")."""
+    return max(1, (os.cpu_count() or 2) - 1)
+
+
 def _session():
     if "s" not in _SESSION:
         _SESSION["s"] = None
@@ -62,7 +67,7 @@ def _session():
                 urllib.request.urlretrieve(MODEL_URL, tmp)
                 tmp.replace(model)
             opts = ort.SessionOptions()
-            opts.intra_op_num_threads = max(1, (os.cpu_count() or 2) - 1)
+            opts.intra_op_num_threads = spare_cores()
             _SESSION["s"] = ort.InferenceSession(str(model), opts, providers=["CPUExecutionProvider"])
         except Exception as exc:  # noqa: BLE001 — no depth camera: the plain camera is used
             print(f"Depth camera not available ({type(exc).__name__}); plain camera moves", flush=True)
@@ -73,7 +78,8 @@ def available():
     if os.environ.get("DEPTH_CAMERA", "").lower() in ("0", "off", "no"):
         return False
     try:
-        import cv2  # noqa: F401
+        import cv2
+        cv2.setNumThreads(spare_cores())          # OpenCV's remap would otherwise take every core
     except Exception:  # noqa: BLE001
         return False
     return _session() is not None
