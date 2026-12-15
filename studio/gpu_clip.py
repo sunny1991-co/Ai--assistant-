@@ -117,7 +117,7 @@ def hide(text, user):
 
 
 # Owner (15 Dec): family members who work on the project gave their own accounts, one per channel (Sanatan: wife,
-# Sach Samjho: mother, Naya Roop: brother). A channel's own account comes first (KAGGLE_USERNAME_CHANNEL / KAGGLE_API_TOKEN_CHANNEL,
+# Sach Samjho: mother, Music Studio: brother). A channel's own account comes first (KAGGLE_USERNAME_CHANNEL / KAGGLE_API_TOKEN_CHANNEL,
 # set by channel_keys.sh or the workflow), then the common one, like the other keys. No rotating through more.
 def accounts():
     """[(user, env)] in the order to try: the channel's own Kaggle account, then the common one."""

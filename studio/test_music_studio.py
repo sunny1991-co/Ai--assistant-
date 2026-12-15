@@ -104,5 +104,98 @@ class MusicStudioTest(unittest.TestCase):
             music_studio.finish(d / "s.mp3", d / "o.mp3")
 
 
+OWN = """भोले तेरे दर पर आया हूँ
+दिल में आस लगाया हूँ
+सुन ले मेरी विनती स्वामी
+मैं तो तेरा जाया हूँ
+
+डमरू वाले जटा धारी
+तेरी महिमा सबसे न्यारी
+गंगा बहती तेरी जटा से
+पावन धरती सारी
+
+नंदी संग कैलाश बिराजे
+भक्तों के सब काज सँवारे
+"""
+
+
+class OwnLyricsTest(unittest.TestCase):
+    """Owner: "bs main bhajan aur song likhun aur pura song automatic bane"."""
+
+    def test_tagger_keeps_every_word_and_makes_a_singable_song(self):
+        lyrics = music_studio.tag_lyrics(OWN)
+        self.assertEqual(music_studio.check_lyrics(lyrics), [])
+        sung = [l for l in lyrics.splitlines() if not l.startswith("[")]
+        for line in OWN.strip().splitlines():
+            if line.strip():
+                self.assertIn(line.strip(), sung)
+        self.assertGreaterEqual(lyrics.count("[Chorus]"), 2)
+        self.assertTrue(lyrics.startswith("[Chorus]\nभोले तेरे दर पर आया हूँ"))     # the first stanza is the mukhda
+
+    def test_a_repeated_stanza_is_the_mukhda_and_notes_are_dropped(self):
+        text = "[मेरा नोट]\nपहला अंतरा एक\nपहला अंतरा दो\n\nमुखड़ा एक\nमुखड़ा दो\n\nमुखड़ा एक\nमुखड़ा दो"
+        lyrics = music_studio.tag_lyrics(text)
+        self.assertTrue(lyrics.startswith("[Chorus]\nमुखड़ा एक"))
+        self.assertNotIn("नोट", lyrics)
+
+    def test_gemini_polishes_and_the_title_is_the_owners(self):
+        good = json.dumps({"title": "x", "lyrics": GOOD}, ensure_ascii=False)
+        mine = GOOD.replace("[Chorus]", "").replace("[Verse 1]", "").replace("[Verse 2]", "")
+        title, lyrics, how = music_studio.polish_lyrics(mine, "bhajan", "k", title="मेरा भजन", ask=lambda p: good)
+        self.assertEqual((title, lyrics, how), ("मेरा भजन", GOOD, "gemini"))
+
+    def test_without_gemini_or_when_it_fails_the_owners_words_stay(self):
+        def broken(prompt):
+            raise TimeoutError
+        for key, ask in ((None, None), ("k", broken)):
+            title, lyrics, how = music_studio.polish_lyrics(OWN, "song", key, ask=ask)
+            self.assertEqual(how, "tagger")
+            self.assertEqual(lyrics, music_studio.tag_lyrics(OWN))
+            self.assertEqual(title, "भोले तेरे दर पर आया हूँ")
+
+    def test_a_reply_that_drops_the_owners_words_is_not_used(self):
+        other = json.dumps({"title": "x", "lyrics": GOOD}, ensure_ascii=False)       # a fine song, but not the owner's
+        asked = []
+        title, lyrics, how = music_studio.polish_lyrics(OWN, "bhajan", "k", ask=lambda p: asked.append(p) or other)
+        self.assertEqual(how, "tagger"); self.assertEqual(len(asked), 2)
+        self.assertIn("शब्द बदल गए", asked[1])
+
+    def test_too_few_lines_is_explained(self):
+        with self.assertRaisesRegex(RuntimeError, "12–40"):
+            music_studio.polish_lyrics("बस एक पंक्ति", "song", None)
+
+    def test_a_song_needs_lyrics_but_no_deity(self):
+        d = Path(tempfile.mkdtemp())
+        with self.assertRaisesRegex(SystemExit, "बोल"):
+            music_studio.main(["--kind", "song", "--out", str(d / "o")])
+        (d / "bol.txt").write_text(OWN, encoding="utf-8")
+        with patch.dict("os.environ", {}, clear=False), \
+                patch("gpu_clip.run", return_value={"ok": False, "state": "no-credentials"}) as run, \
+                self.assertRaisesRegex(SystemExit, "Kaggle"):
+            import os; os.environ.pop("GEMINI_API_KEY", None)
+            music_studio.main(["--kind", "song", "--lyrics-file", str(d / "bol.txt"), "--out", str(d / "o")])
+        self.assertIn("Hindi melodic song", run.call_args.kwargs["source"])
+        self.assertIn("डमरू वाले जटा धारी", (d / "o" / "bol.txt").read_text(encoding="utf-8"))
+        self.assertEqual((d / "o" / "mere-bol.txt").read_text(encoding="utf-8").strip(), OWN.strip())
+        with self.assertRaisesRegex(SystemExit, "देवता"):
+            music_studio.main(["--kind", "bhajan", "--lyrics-file", str(d / "bol.txt"), "--out", str(d / "o")])
+
+    def test_workflow_takes_lyrics_only_through_a_file(self):
+        import yaml
+        wf = yaml.safe_load((Path(__file__).parent.parent / ".github/workflows/music-studio.yml").read_text())
+        step = next(s for s in wf["jobs"]["song"]["steps"] if s.get("id") == "make")
+        self.assertNotIn("${{", step["run"])                       # inputs never pasted into the script
+        self.assertEqual(step["env"]["LYRICS"], "${{ inputs.lyrics }}")
+        d = Path(tempfile.mkdtemp())
+        tricky = 'पंक्ति $(touch HACKED) `touch HACKED2` "उद्धरण" \'एक\' $HOME\nदूसरी पंक्ति'
+        script = step["run"].replace("cd studio && python music_studio.py", "printf '%s\\n' \"$@\" > args.txt; true")
+        subprocess.run(["bash", "-e", "-c", script], cwd=d, check=True,
+                       env={"PATH": "/usr/bin:/bin", "RUNNER_TEMP": str(d), "LYRICS": tricky, "KIND": "song",
+                            "DEITY": "", "TITLE": "t", "STYLE": ""})
+        self.assertEqual((d / "mere-bol.txt").read_text(encoding="utf-8"), tricky + "\n")
+        self.assertFalse((d / "HACKED").exists() or (d / "HACKED2").exists())
+        self.assertIn("--lyrics-file", (d / "args.txt").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

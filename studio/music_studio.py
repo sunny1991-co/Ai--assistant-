@@ -10,7 +10,12 @@
 4. Video: devotional pictures (Cloudflare, like the aarti studio) with a slow zoom, 1920×1080 long.mp4 + thumbnail.
    final_check.py checks it before it is published.
 
+Owner (15 Dec): "bs main bhajan aur song likhun aur pura song automatic bane". With --lyrics-file the owner's own
+lyrics are used instead of step 1: Gemini improves rhyme and metre and adds the section tags (owner chose "Gemini
+sudhaar bhi kare"); without Gemini a plain tagger keeps every word. Kinds: bhajan, aarti, or an ordinary song.
+
     python3 studio/music_studio.py DEITY [--kind bhajan|aarti] [--style "..."] --out DIR
+    python3 studio/music_studio.py [DEITY] --lyrics-file bol.txt [--title "..."] [--kind bhajan|aarti|song] --out DIR
 """
 import argparse
 import json
@@ -27,11 +32,13 @@ DIT = "acestep-v15-turbo"          # 8 steps; README: the fastest, "Very High" q
 LM = "acestep-5Hz-lm-0.6B"         # the smallest planner: fits a 16 GB T4 next to the DiT
 SECONDS = (120, 240)               # a full song, not a jingle; ACE-Step takes 10-600 s
 WAIT_MINUTES = 55                  # install (~10 min) + model download + a song; Kaggle stops itself after this
-KINDS = {"bhajan": "भजन", "aarti": "आरती"}
+KINDS = {"bhajan": "भजन", "aarti": "आरती", "song": "गाना"}
 STYLES = {"bhajan": "Indian devotional bhajan, warm male lead vocal in Hindi, harmonium, tabla, flute, manjira, "
                     "gentle congregation chorus, peaceful and uplifting, temple ambience",
           "aarti": "Indian temple aarti, devotional Hindi vocals with a congregation, harmonium, dholak, manjira, "
-                   "conch and temple bells, rising joyful refrain, traditional and reverent"}
+                   "conch and temple bells, rising joyful refrain, traditional and reverent",
+          "song": "Hindi melodic song, warm expressive lead vocal in Hindi, acoustic guitar, piano, soft strings, "
+                  "gentle drums, emotional and catchy chorus, modern Indian production"}
 
 KERNEL = r'''
 import inspect, json, os, pathlib, shutil, subprocess, sys, time, traceback
@@ -173,6 +180,105 @@ def write_lyrics(deity, kind, key, ask=None):
     raise RuntimeError("बोल ठीक नहीं बने: " + "; ".join(last))
 
 
+def stanzas(text):
+    """The owner's lyrics as stanzas: blank lines split them; a stanza without blank lines is cut into fours.
+    Any tags or notes the owner wrote in brackets are dropped (the tagger sets its own)."""
+    blocks, cur = [], []
+    for line in text.replace("\r", "").splitlines():
+        line = line.strip()
+        if line.startswith("[") or line.startswith("("):
+            line = ""
+        if line:
+            cur.append(line)
+        elif cur:
+            blocks.append(cur); cur = []
+    if cur:
+        blocks.append(cur)
+    if len(blocks) == 1 and len(blocks[0]) > 6:
+        blocks = [blocks[0][i:i + 4] for i in range(0, len(blocks[0]), 4)]
+    return blocks
+
+
+def tag_lyrics(text):
+    """Every word of the owner's lyrics, with ACE-Step tags: the stanza that repeats most (else the first) is the
+    mukhda ([Chorus]), sung after every antara ([Verse n]) and at least twice."""
+    blocks = stanzas(text)
+    if not blocks:
+        raise RuntimeError("बोल खाली हैं")
+    seen = {}
+    for b in blocks:
+        seen[tuple(b)] = seen.get(tuple(b), 0) + 1
+    chorus = max(seen, key=lambda k: (seen[k], -blocks.index(list(k))))
+    verses = [b for b in blocks if tuple(b) != chorus]
+    out = ["[Chorus]", *chorus]
+    for n, v in enumerate(verses, 1):
+        out += [f"[Verse {min(n, 9)}]", *v, "[Chorus]", *chorus]
+    if not verses:
+        out += ["[Chorus]", *chorus]
+    return "\n".join(out)
+
+
+def words(text):
+    return {w for w in re.findall(r"[\wऀ-ॿ]+", text.lower()) if not w.isdigit()} - {"verse", "chorus", "intro",
+                                                                                      "outro", "bridge", "pre"}
+
+
+def kept_share(own, lyrics):
+    """How much of the owner's lyrics is still there: the share of their lines whose words are at least half found
+    in one sung line (rhyme and metre may change a word or two; a different song keeps almost none)."""
+    mine = [words(l) for l in own.splitlines() if words(l)]
+    sung = [words(l) for l in lyrics.splitlines() if l.strip() and not l.strip().startswith("[")]
+    if not mine:
+        return 1.0
+    return sum(1 for m in mine if any(len(m & s) >= len(m) / 2 for s in sung)) / len(mine)
+
+
+def polish_lyrics(text, kind, key, title="", ask=None):
+    """The owner's lyrics made singable: Gemini improves rhyme and metre and adds tags, keeping their meaning
+    (checked: most of the owner's words stay). Returns (title, lyrics, how); without Gemini the tagger keeps every word."""
+    import writer
+    text = text.strip()
+    if not text:
+        raise RuntimeError("बोल खाली हैं")
+    if len(text) > 4000:
+        raise RuntimeError("बोल 4000 अक्षर से लंबे हैं")
+    word = KINDS[kind]
+    last = []
+    if key:
+        ask = ask or (lambda prompt: writer.gemini_plain(prompt, key)[0])
+        prompt = f"""ये बोल स्वामी (चैनल मालिक) ने खुद लिखे हैं। इन्हें एक हिंदी {word} के रूप में गाने लायक़ बनाइए (देवनागरी)।
+नियम:
+- भाव, कहानी और ज़्यादातर शब्द वही रहें; सिर्फ़ तुक, लय और मात्रा सुधारें। रोमन में लिखे शब्द देवनागरी में लिखें।
+- कोई प्रसिद्ध या प्रकाशित गीत/भजन की पंक्ति न जोड़ें (कॉपीराइट)।
+- संरचना ACE-Step के टैग में, हर टैग अपनी पंक्ति पर: [Intro], [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Outro] जैसे।
+- [Chorus] (मुखड़ा) कम से कम दो बार, हर बार वही; कुल 12–40 गाई जाने वाली पंक्तियाँ।
+- बोल में कोई टिप्पणी या अंग्रेज़ी नोट नहीं।
+केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}
+
+स्वामी के बोल:
+{text}"""
+        for _ in range(2):
+            try:
+                raw = ask(prompt + ("\nपिछली बार की समस्याएँ: " + "; ".join(last) if last else ""))
+                data = json.loads(raw[raw.find("{"):raw.rfind("}") + 1])
+            except Exception as exc:  # noqa: BLE001 — Gemini busy or a broken reply: the tagger below
+                last = [f"Gemini: {type(exc).__name__}"]
+                break
+            lyrics = str(data.get("lyrics", "")).replace("\\n", "\n").strip()
+            last = check_lyrics(lyrics)
+            # (lyrics typed in Roman letters come back in Devanagari, so this check is for Devanagari lyrics only)
+            if re.search(r"[ऀ-ॿ]", text) and not re.search(r"[A-Za-z]{3}", text) and kept_share(text, lyrics) < 0.5:
+                last.append("स्वामी के बोल के ज़्यादातर शब्द बदल गए; भाव और शब्द वही रखें")
+            if not last:
+                return title.strip() or str(data.get("title", "")).strip() or word, lyrics, "gemini"
+    lyrics = tag_lyrics(text)
+    problems = check_lyrics(lyrics)
+    if problems:
+        raise RuntimeError("बोल से गाना नहीं बन सकता: " + "; ".join(problems + last))
+    first = next((l for l in lyrics.splitlines() if not l.startswith("[")), word)
+    return title.strip() or first[:40], lyrics, "tagger"
+
+
 def duration_for(lyrics):
     """About 4.5 s a sung line plus music between sections, within SECONDS."""
     sung = sum(1 for l in lyrics.splitlines() if l.strip() and not l.strip().startswith("["))
@@ -211,14 +317,22 @@ def finish(raw, dst):
 VIEWS = ("wide view of the flower-decorated shrine at dusk with oil lamps", "close view of a brass diya and marigolds",
          "devotees singing together with folded hands before the shrine", "hands playing harmonium and manjira",
          "temple bells and incense smoke in warm lamplight", "final darshan of the decorated idol in soft golden light")
+SONG_VIEWS = ("an evocative wide establishing landscape at golden hour", "a quiet close moment that matches the song's feeling",
+              "a person walking thoughtfully through a beautiful Indian street", "soft rain or wind over a scenic view",
+              "a warm gathering of people sharing the moment", "the closing view at sunset with gentle light")
 
 
-def video(work, out, deity, song, seconds):
+def video(work, out, deity, song, seconds, kind="bhajan", title=""):
     """1920×1080: each picture slowly zooms in, the song under it; plus a 1280×720 thumbnail."""
     import media
-    lines = [{"image": f"Devotional {deity} worship in an Indian temple: {view}."} for view in VIEWS]
-    media.make_images(str(work), lines, style="Photorealistic devotional temple scene, warm natural light, respectful "
-                                              "iconography, wide shot, no lettering, no text. ")
+    if kind == "song":            # an ordinary song: scenes from its title and mood, not a temple
+        lines = [{"image": f"Cinematic scene for a Hindi song called '{title}': {view}."} for view in SONG_VIEWS]
+        style = "Photorealistic cinematic film still, natural light, Indian setting, wide shot, no lettering, no text. "
+    else:
+        lines = [{"image": f"Devotional {deity} worship in an Indian temple: {view}."} for view in VIEWS]
+        style = ("Photorealistic devotional temple scene, warm natural light, respectful iconography, wide shot, "
+                 "no lettering, no text. ")
+    media.make_images(str(work), lines, style=style)
     pictures = [media.image_file(str(work), l["image"]) for l in lines]
     fps = 25
     frames = math.ceil(seconds * fps / len(pictures))
@@ -239,22 +353,34 @@ def video(work, out, deity, song, seconds):
 
 def main(argv=None):
     a = argparse.ArgumentParser()
-    a.add_argument("deity")
+    a.add_argument("deity", nargs="?", default="")
     a.add_argument("--kind", choices=sorted(KINDS), default="bhajan")
     a.add_argument("--style", default="")
+    a.add_argument("--lyrics-file", default="")
+    a.add_argument("--title", default="")
     a.add_argument("--out", default="music-out")
     args = a.parse_args(argv)
-    deity = args.deity.strip()
-    if not 1 <= len(deity) <= 60:
-        raise SystemExit("देवता का नाम 1–60 अक्षर में लिखिए।")
+    deity, title = args.deity.strip(), args.title.strip()[:80]
+    own = Path(args.lyrics_file).read_text(encoding="utf-8").strip() if args.lyrics_file else ""
+    if args.kind != "song" and not 1 <= len(deity) <= 60:
+        raise SystemExit("भजन/आरती के लिए देवता का नाम 1–60 अक्षर में लिखिए।")
+    if args.kind == "song" and not own:
+        raise SystemExit("गाने के लिए अपने बोल लिखिए।")
     key = os.environ.get("GEMINI_API_KEY")
-    if not key:
+    if not key and not own:
         raise SystemExit("Gemini key नहीं मिली (GitHub Secret GEMINI_API_KEY)।")
     out, work = Path(args.out), Path(args.out).parent / "music-work"
     out.mkdir(parents=True, exist_ok=True); work.mkdir(parents=True, exist_ok=True)
-    title, lyrics = write_lyrics(deity, args.kind, key)
+    if own:
+        title, lyrics, how = polish_lyrics(own, args.kind, key, title=title)
+        (out / "mere-bol.txt").write_text(own + "\n", encoding="utf-8")
+        credit = ("बोल: चैनल मालिक के अपने, AI (Gemini) से तुक-लय सुधारी गई।" if how == "gemini"
+                  else "बोल: चैनल मालिक के अपने।")
+    else:
+        title, lyrics = write_lyrics(deity, args.kind, key)
+        how, credit = "gemini-new", "बोल मौलिक हैं (AI से लिखे)।"
     (out / "bol.txt").write_text(f"{title}\n\n{lyrics}\n", encoding="utf-8")
-    print(f"बोल तैयार: {title}", flush=True)
+    print(f"बोल तैयार ({how}): {title}", flush=True)
     caption = (args.style.strip()[:200] + ", " if args.style.strip() else "") + STYLES[args.kind]
     seconds = duration_for(lyrics)
     import gpu_clip
@@ -267,13 +393,17 @@ def main(argv=None):
         raise SystemExit(f"Kaggle से गाना नहीं आया ({rep.get('state')}): {str(rep.get('error', ''))[:300]}")
     sound = finish(raw, out / "song.mp3")
     print(f"गाना: {sound}", flush=True)
-    video(work, out, deity, out / "song.mp3", sound["seconds"])
+    video(work, out, deity, out / "song.mp3", sound["seconds"], kind=args.kind, title=title)
+    about = f"{title} | नया {KINDS[args.kind]}" + (f" | {deity}" if deity else "")
     (out / "youtube.txt").write_text(
-        f"{title} | नया {KINDS[args.kind]} | {deity}\n\n{lyrics}\n\n"
-        "संगीत और गायन AI (ACE-Step 1.5, MIT licence) से बनाए गए हैं; बोल मौलिक हैं। तस्वीरें AI से बनाई गई हैं।\n",
+        f"{about}\n\n{lyrics}\n\n"
+        f"संगीत और गायन AI (ACE-Step 1.5, MIT licence) से बनाए गए हैं; {credit} तस्वीरें AI से बनाई गई हैं।\n",
         encoding="utf-8")
-    (out / "music.json").write_text(json.dumps(dict(deity=deity, kind=args.kind, title=title, caption=caption,
+    (out / "music.json").write_text(json.dumps(dict(deity=deity, kind=args.kind, title=title, caption=caption, lyrics_by=how,
                                                     target_seconds=seconds, **sound), ensure_ascii=False, indent=1))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write(f"title={' '.join(title.split())}\n")
 
 
 if __name__ == "__main__":

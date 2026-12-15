@@ -1,4 +1,4 @@
-"""Each channel's own free GPU account first (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Naya Roop), then the common one."""
+"""Each channel's own free GPU account first (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Music Studio), then the common one."""
 import json
 import os
 import subprocess

@@ -5,7 +5,8 @@ const Channel = (() => {
   const API = "https://www.googleapis.com/youtube/v3/";
   const key = () => S.get("ytKey", "");
   // Three studio channels. Each keeps its own handle, last numbers and history; the API key is shared.
-  const CHANNELS = [["khoj", "🔍 सच समझो"], ["sanatan", "🛕 सनातन रहस्य"], ["makeover", "🏡 नया रूप"]];
+  // 🏡 नया रूप is hidden for now (owner, 15 Dec); its saved handle and history stay in storage
+  const CHANNELS = [["khoj", "🔍 सच समझो"], ["sanatan", "🛕 सनातन रहस्य"]];
   function handles() {
     const h = S.get("ytHandles", null);
     if (h) return h;
