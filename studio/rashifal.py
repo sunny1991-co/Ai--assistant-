@@ -55,9 +55,11 @@ FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिले�
 # stays at most 179 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
 VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
-LUCKY_MAX = 50.0        # owner (15 Dec): "koi bhi short video 50 second se jyada na ho"
+LUCKY_MAX = 55.0        # owner (15 Dec): "koi bhi short video 50 second se jyada na ho", then: "50 -55 sec tak koi dikkat nahi"
 LUCKY_ORDER = (11, 10, 1, 3, 6, 7)   # moon house from the sign: gain, work, self first
 MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
+LONG_MAX = 240.0        # 15 Dec: the full twelve signs are now a 16:9 long video, not a Short, so the 179 s Shorts cap does
+                        # not apply (that day's voice was 191 s); still kept short for a daily video
 BREATH = 0.3
 SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
 TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)
@@ -721,9 +723,10 @@ LUCKY_END = ("बाकी राशियों का पूरा हाल, 
              "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और सब्सक्राइब ज़रूर करें!")
 
 def brief(scene):
-    """A sign for the 50 s lucky Short: the sky, the good news and the upay; the "बचें" part is left to the full video."""
-    sky, khas, _, upay = scene["spoken"]
-    spoken = [sky, khas.rstrip(" ,") + "।", upay]
+    """A sign for the ≤55 s lucky Short: the sign's name, the good news and the upay. The planets stay on the card; they and
+    the "बचें" part are spoken in the full video (15 Dec: with the planets spoken it was 55 s even at the fastest pace)."""
+    _, khas, _, upay = scene["spoken"]
+    spoken = [f"{scene['sign']} वालों,", khas.rstrip(" ,") + "।", upay]
     return dict(scene, spoken=spoken, text=" ".join(spoken), brief=True)
 
 def lucky_part(out, p, signs, head, basis):

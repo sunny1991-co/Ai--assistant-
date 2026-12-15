@@ -128,9 +128,10 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
         for s in lucky[1:-1]:
             full = next(x for x in one if x.get("sign") == s["sign"])
-            # owner (15 Dec): the lucky Short ≤ 50 s — the sky, the good news and the upay; "बचें" only in the full video
+            # owner (15 Dec): the lucky Short ≤ 55 s — the sign name, the good news and the upay; "बचें" only in the full video
             self.assertTrue(s["brief"])
-            self.assertTrue(full["spoken"][0].endswith(s["spoken"][0])); self.assertEqual(s["spoken"][2], full["spoken"][3])   # (+ a bridge)
+            self.assertEqual(s["spoken"][0], f"{s['sign']} वालों,"); self.assertEqual(s["spoken"][2], full["spoken"][3])
+            self.assertNotIn(s["sky"], s["text"])                                 # the planets stay on the card only
             self.assertNotIn(full["spoken"][2], s["text"])
             self.assertLess(len(s["text"]), len(full["text"]))
         self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
@@ -996,26 +997,26 @@ class StudioTests(unittest.TestCase):
             pace = dict(ok=True, sec=12.0)                       # pandit voice fits: 8 lines of ~12 s per Short
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "pandit-rashifal")
             self.assertEqual(seen, ["pandit-rashifal"])
-            seen.clear(); pace = dict(ok=True, sec=30.0)         # far too slow for 179 s: whole video goes to Madhur
+            seen.clear(); pace = dict(ok=True, sec=40.0)         # far too slow for 240 s: whole video goes to Madhur
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
             self.assertEqual(seen, ["pandit-rashifal", "rashifal"])
             seen.clear(); pace = dict(ok=False, sec=12.0)        # Gemini out: make_voices already fell back
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
             self.assertEqual(seen, ["pandit-rashifal"])
             # a long day (14 Dec: 188 s at Madhur's usual pace): the same Madhur voice a little faster, readings kept
-            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 12.0}
+            seen.clear(); pace = {"ok": False, "sec": 40.0, "rashifal": 40.0, "rashifal-fast": 12.0}
             voices, profile = independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
             self.assertEqual((profile, seen), ("rashifal", ["pandit-rashifal", "rashifal-fast"]))
             self.assertEqual({s for _, s in voices}, {12.0})
             self.assertEqual(bhakti_voice.PAUSE["rashifal-fast"], bhakti_voice.PAUSE["rashifal"])
             self.assertGreater(bhakti_voice.PACE_RATE["rashifal-fast"], bhakti_voice.PACE_RATE["rashifal"])
             # 15 Dec: 185 s even at the fast pace → one more step, still the same Madhur voice
-            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 30.0, "rashifal-faster": 12.0}
+            seen.clear(); pace = {"ok": False, "sec": 40.0, "rashifal": 40.0, "rashifal-fast": 40.0, "rashifal-faster": 12.0}
             voices, profile = independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
             self.assertEqual(seen, ["pandit-rashifal", "rashifal-fast", "rashifal-faster"])
             self.assertEqual({s for _, s in voices}, {12.0})
             self.assertGreater(bhakti_voice.PACE_RATE["rashifal-faster"], bhakti_voice.PACE_RATE["rashifal-fast"])
-            seen.clear(); pace = {"ok": False, "sec": 30.0, "rashifal": 30.0, "rashifal-fast": 30.0, "rashifal-faster": 30.0}
+            seen.clear(); pace = {"ok": False, "sec": 40.0, "rashifal": 40.0, "rashifal-fast": 40.0, "rashifal-faster": 40.0}
             with self.assertRaises(ValueError):                   # never cut a reading
                 independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)
 
@@ -1865,7 +1866,7 @@ class ShortsFiftySecondsTest(unittest.TestCase):
 
     def test_limits(self):
         import rashifal, khoj, festival_video, kahani, episode, writer
-        self.assertEqual(rashifal.LUCKY_MAX, 50.0)
+        self.assertEqual(rashifal.LUCKY_MAX, 55.0)
         self.assertEqual(khoj.SHORT_MAX, 50)
         self.assertEqual(festival_video.SHORT_MAX, 50.0)
         self.assertLessEqual(kahani.PART_SECONDS[1], 50)
