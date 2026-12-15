@@ -19,6 +19,9 @@ on:
       - 'studio/test_independent.py'
       - 'studio/festival*.py'
       - 'studio/test_festivals.py'
+      - 'studio/final_check.py'
+      - 'studio/test_final_check.py'
+      - 'studio/gpu_budget.py'
       - 'studio/panchang.py'
       - 'studio/data/**'
       - '.github/workflows/festival-videos.yml'
@@ -42,6 +45,7 @@ jobs:
           python -c "from PIL import features; assert features.check('raqm')"
       - run: python studio/test_independent.py
       - run: python studio/test_festivals.py
+      - run: cd studio && python test_final_check.py
       - run: |
           node --check web/js/independent-studio.js
           node --check web/js/keys.js
