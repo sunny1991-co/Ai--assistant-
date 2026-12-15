@@ -520,11 +520,14 @@ def rashifal_voices(work, p, keys, every):
         quicker; a reading is never cut."""
         nonlocal voices
         voices = made or bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal", **common)
-        try:
-            fits()
-        except ValueError as exc:
-            print(f"Madhur voice too long at the usual pace ({exc}); made again a little faster", flush=True)
-            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal-fast", **common)
+        for faster in ("rashifal-fast", "rashifal-faster"):   # 15 Dec: 185 s even at the fast pace → one more step
+            try:
+                fits()
+                break
+            except ValueError as exc:
+                print(f"Madhur voice too long ({exc}); made again at the {faster} pace", flush=True)
+                voices = bhakti_voice.make_voices(str(work / "voice"), every, profile=faster, **common)
+        fits()                                       # still too long at the fastest pace: stop, never cut a reading
         return voices, "rashifal"
 
     voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
