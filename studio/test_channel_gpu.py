@@ -118,6 +118,21 @@ class ChannelKeysScriptTest(unittest.TestCase):
         self.assertNotIn("KAGGLE_USERNAME_CHANNEL", got)
         self.assertNotIn("HF_TOKEN_CHANNEL", got)
 
+    def test_parv_and_kahani_have_their_own_keys(self):
+        """Owner (15 Dec): one channel per kind of video — Rashifal, Parv, Kahani, songs, Sach Samjho."""
+        env = {"GEMINI_API_KEY": "common", "GEMINI_API_KEY_SANATAN": "rashifal-person",
+               "GEMINI_API_KEY_PARV": "parv-person", "KAGGLE_USERNAME_KAHANI": "kahani1", "GEMINI_API_KEY_KAHANI": ""}
+        got = self.run_script("PARV", env)
+        self.assertEqual(got["GEMINI_API_KEY"], "parv-person")
+        self.assertFalse([k for k in got if k.endswith(("_SANATAN", "_PARV", "_KAHANI", "_MUSIC"))])
+        got = self.run_script("KAHANI", env)
+        self.assertEqual((got["GEMINI_API_KEY"], got["KAGGLE_USERNAME_CHANNEL"]), ("common", "kahani1"))   # never another channel's
+        root = Path(__file__).resolve().parent.parent / ".github/workflows"
+        for name, own in (("festival-videos.yml", "PARV"), ("kahani-episode.yml", "KAHANI"), ("kahani-auto.yml", "KAHANI")):
+            text = (root / name).read_text()
+            self.assertNotIn("_SANATAN", text, name)
+            self.assertIn(f"_{own}", text, name)
+
 
 if __name__ == "__main__":
     unittest.main()

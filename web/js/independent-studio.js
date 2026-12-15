@@ -519,7 +519,9 @@ const IndependentStudio = (() => {
       }catch(e){gallery.replaceChildren(el("h3","मेरी वीडियो गैलरी"),el("p",e.message,"small"));}
     };
     root.append(form,button("↻ Refresh",update),jobs,gallery,
-      ChannelKeys.card(channel==="sanatan"?"_SANATAN":"_MAKEOVER", channel==="sanatan"?"🛕 सनातन रहस्य (राशिफल + कथा)":"🏡 नया रूप"));
+      ChannelKeys.card(channel==="sanatan"?"_SANATAN":"_MAKEOVER", channel==="sanatan"?"🔮 राशिफल + कथा":"🏡 नया रूप"));
+    // owner (15 Dec): one channel per kind of video, each run by its own person with their own keys
+    if(channel==="sanatan") root.append(ChannelKeys.card("_PARV","🪔 पर्व"),ChannelKeys.card("_KAHANI","📖 कहानी"));
     $("#view").replaceChildren(root);update();
   }
   return {render};

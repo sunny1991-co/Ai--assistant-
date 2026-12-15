@@ -60,7 +60,7 @@ def pick(reply, made):
 
 
 def main(ask=None):
-    key = os.environ.get("GEMINI_API_KEY_SANATAN") or os.environ.get("GEMINI_API_KEY")
+    key = os.environ.get("GEMINI_API_KEY_KAHANI") or os.environ.get("GEMINI_API_KEY")
     if not key and ask is None:
         raise SystemExit("Gemini key नहीं मिली")
     made = made_titles()
