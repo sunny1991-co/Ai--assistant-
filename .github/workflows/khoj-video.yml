@@ -36,7 +36,7 @@ jobs:
           pip install -q "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six
           python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
       - name: Voice cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: studio/.cache/voice
           key: khoj-voice-${{ inputs.slug }}-${{ github.run_id }}
@@ -47,6 +47,7 @@ jobs:
           path: ~/.cache/sanatan-depth
           key: khoj-depth-anything-v2-small-v1
       - name: Make the videos
+        id: make
         env:
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
@@ -59,6 +60,12 @@ jobs:
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           python studio/khoj.py make "$SLUG" "$WHICH"
+      - name: Keep the voices (also when a video failed, so a rerun does not make them again)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: studio/.cache/voice
+          key: khoj-voice-${{ inputs.slug }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Keep the pictures (also when the daily picture limit stopped the run)
         if: always()
         env:
@@ -71,6 +78,8 @@ jobs:
           git commit -qm "Khoj pictures: $SLUG"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
       - name: Publish (release page)
+        # owner (14 Dec): the Short is published even when the long video failed
+        if: always() && hashFiles(format('studio/topics/{0}/out/*.mp4', inputs.slug)) != ''
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ inputs.slug }}
@@ -94,6 +103,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Mark the daily Short as made
+        if: always() && hashFiles(format('studio/topics/{0}/out/short.mp4', inputs.slug)) != ''
         env:
           SLUG: ${{ inputs.slug }}
         run: |
