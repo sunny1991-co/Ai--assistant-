@@ -81,8 +81,10 @@ def widen(vertical, dst, lines, info, work):
         rows.append(f"file '{made[who].resolve()}'\nduration {seconds:.3f}\n")
     rows.append(f"file '{made[spans[-1][0]].resolve()}'\n")      # the concat demuxer needs the last one again
     (work / "wide-panels.txt").write_text("".join(rows), encoding="utf-8")
+    # The panels stay one frame each: overlay holds a panel until the next one. ("fps=30" here made ffmpeg queue
+    # a minute of full-size RGBA frames, ~14 GB, and killed the GitHub runner on 15 Dec.)
     graph = (f"[0:v]split[a][b];[a]scale={W}:-2,crop={W}:{H},boxblur=28:2,eq=brightness=-0.18:saturation=0.85[bg];"
-             f"[b]scale=-2:{H}[fg];[bg][fg]overlay=(W-w)/2:0[m];[1:v]fps=30,format=rgba[p];"
+             f"[b]scale=-2:{H}[fg];[bg][fg]overlay=(W-w)/2:0[m];[1:v]format=rgba[p];"
              f"[m][p]overlay=0:0:shortest=0:eof_action=repeat,format=yuv420p[v]")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(vertical), "-f", "concat", "-safe", "0",
                     "-i", str(work / "wide-panels.txt"), "-filter_complex", graph, "-map", "[v]", "-map", "0:a",
