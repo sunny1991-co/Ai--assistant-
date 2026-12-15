@@ -1506,7 +1506,23 @@ class KhojiDailyTest(unittest.TestCase):
             self.assertEqual(clips, {imgs[1]: os.path.join(d, "gpu", "khoji-2.mp4")})
             gone = khoj.start_clips(d, lines, imgs, run=lambda *a: (_ for _ in ()).throw(RuntimeError("Kaggle down")),
                                     minutes=1)()
-            self.assertEqual(set(gone), {imgs[1]})          # only files already there; the Short goes on
+            self.assertEqual(set(gone), {imgs[3]})          # khoji-2 is now the closing picture; the Short goes on
+
+    def test_kaggle_clips_where_it_matters_and_no_khoji(self):
+        """Owner (15 Dec): "Khoji hta do aur screen badi kar do ... khai khai pr kegal k gpu"."""
+        import khoj, render, media
+        with TemporaryDirectory() as d:
+            imgs = [os.path.join(d, f"{k}.jpg") for k in range(5)]
+            for p in imgs:
+                Path(p).write_bytes(b"x")
+            lines = [{}, {}, {"badge": "25,000 V"}, {}, {}]
+            self.assertEqual(khoj.clip_order(lines, imgs)[:3], [imgs[0], imgs[2], imgs[4]])   # hook, key fact, result
+        self.assertFalse(render.KHOJI)
+        self.assertEqual((render.layout("long")["PW"], render.layout("long")["PH"]), (1280, 720))       # full screen
+        self.assertGreaterEqual(render.layout("short")["PH"], 1400)
+        segs, _ = render.timeline([{"mood": "normal", "text": "x"}] * 6, [2.0] * 6, 2, True)
+        self.assertEqual({sg["move"] for sg in segs}, {""})                                       # no jumps without Khoji
+        self.assertEqual(media.MADHUR_QUICKER, 10)
 
     def test_madhur_voice_file(self):
         import media
