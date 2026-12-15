@@ -6,15 +6,17 @@ Outside GitHub Actions (tests, local runs) nothing is printed."""
 import os
 
 TITLE = "free-limit"
-SERVICES = ("gemini", "cloudflare", "kaggle", "huggingface")
+SERVICES = ("gemini", "cloudflare", "kaggle", "huggingface", "modal")
 _seen = set()
 
 
 def note(service, state, detail=""):
-    """service: one of SERVICES; state: ok | used-up | late | failed; detail: short plain text."""
-    if not os.environ.get("GITHUB_ACTIONS") or (service, state) in _seen:
+    """service: one of SERVICES; state: ok | used-up | late | failed | spent; detail: short plain text
+    (for "spent": "₹<rupees> <seconds>s", read back by studio/watchdog.py)."""
+    key = (service, state, detail if state == "spent" else "")     # every paid spend is kept, the rest once a run
+    if not os.environ.get("GITHUB_ACTIONS") or key in _seen:
         return
-    _seen.add((service, state))
+    _seen.add(key)
     text = f"{service}={state}" + (f" {' '.join(str(detail).split())[:160]}" if detail else "")
     print(f"::notice title={TITLE}::{text}", flush=True)
 

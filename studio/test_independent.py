@@ -1902,5 +1902,112 @@ class ShortsFiftySecondsTest(unittest.TestCase):
             self.assertEqual((meta["width"], meta["height"]), (1920, 1080))
 
 
+class PaidGpuCameraTest(unittest.TestCase):
+    """Owner (15 Dec): Modal paid GPU within ₹750 a month, spread over the month, only with the month's approval and
+    only after the free GPUs; camera turns (roll) on the 3D photos."""
+    ENV = {"MODAL_GPU_USD_PER_HOUR": "1.0", "INR_PER_USD": "90"}
+
+    def now(self, day, hm="12:00"):
+        import datetime as dt, gpu_budget
+        return dt.datetime.fromisoformat(f"{day}T{hm}:00").replace(tzinfo=gpu_budget.IST)
+
+    def test_allowance_needs_approval_price_and_spreads_the_month(self):
+        import gpu_budget
+        ok = {"enabled": True, "approved_month": "2026-12"}
+        n = self.now("2026-12-15")
+        self.assertEqual(gpu_budget.allowance(n, {}, {}, self.ENV)[0], 0)                       # not allowed this month
+        self.assertEqual(gpu_budget.allowance(n, {"enabled": True, "approved_month": "2026-11"}, {}, self.ENV)[0], 0)
+        self.assertEqual(gpu_budget.allowance(n, dict(ok, enabled=False), {}, self.ENV)[0], 0)  # stopped in the app
+        self.assertEqual(gpu_budget.allowance(n, ok, {}, {})[0], 0)                             # no price: never guessed
+        can, why = gpu_budget.allowance(n, ok, {}, self.ENV)
+        self.assertAlmostEqual(can, min(750 / 17, gpu_budget.PER_VIDEO_MAX_INR), places=2)   # 17 days left in December
+        led = {"month": "2026-12", "spent_inr": 705, "days": {}}
+        can, why = gpu_budget.allowance(n, ok, led, self.ENV)
+        self.assertAlmostEqual(can, 45 / 17, places=2); self.assertIn("⚠️", why)                 # past ₹700: warned, small share
+        led = {"month": "2026-12", "spent_inr": 740, "days": {"2026-12-15": 10}}
+        self.assertEqual(gpu_budget.allowance(n, ok, led, self.ENV)[0], 0)                      # today's share already used
+        led = {"month": "2026-12", "spent_inr": 750, "days": {}}
+        self.assertEqual(gpu_budget.allowance(n, ok, led, self.ENV)[0], 0)                      # the month's limit
+        led = {"month": "2026-11", "spent_inr": 750, "days": {}}
+        self.assertGreater(gpu_budget.allowance(n, ok, led, self.ENV)[0], 0)                    # last month does not count
+
+    def test_ledger_counts_each_spend_once_and_resets_monthly(self):
+        import gpu_budget
+        n = self.now("2026-12-15", "20:00")
+        spends = [(1, 12.5, "2026-12-15T11:00:00Z#9-0"), (1, 12.5, "2026-12-15T11:00:00Z#9-1"), (2, 3.0, "2026-11-30T10:00:00Z#4-0")]
+        led = gpu_budget.add_spends({}, spends, n)
+        self.assertEqual(led["spent_inr"], 25.0)                                               # two equal spends, Nov not counted
+        self.assertEqual(gpu_budget.add_spends(led, spends, n), led)                            # the next hour adds nothing
+        self.assertEqual(led["days"]["2026-12-15"], 25.0)
+        self.assertEqual(gpu_budget.add_spends(led, [], self.now("2027-01-01"))["spent_inr"], 0.0)
+
+    def test_modal_makes_only_what_the_money_pays_and_charges_it(self):
+        import modal_clip, gpu_budget, time as t
+        calls = {}
+
+        class Call:
+            def get(self, timeout):
+                calls["timeout"] = timeout
+                return {"a.mp4": b"x" * 3000}
+
+        class Fn:
+            def spawn(self, src):
+                calls["src"] = src
+                return Call()
+
+        class App:
+            def run(self):
+                import contextlib
+                return contextlib.nullcontext()
+        with patch.dict(os.environ, dict(self.ENV, MODAL_TOKEN_ID="ak-1", MODAL_TOKEN_SECRET="as-2")), TemporaryDirectory() as d:
+            rate = gpu_budget.rupees_per_second()
+            money = rate * (modal_clip.START_SECONDS + modal_clip.CLIP_SECONDS * 1.5)        # pays for one clip, not two
+            rep = modal_clip.run([("a", b"img", "p"), ("b", b"img", "p")], d, t.monotonic() + 3600,
+                                 allowance=(money, "ok"), make_app=lambda limit: (calls.update(limit=limit) or App(), Fn(), None))
+            self.assertEqual(list(rep["clips"]), ["a"])
+            self.assertTrue(rep["ok"])
+            self.assertLessEqual(calls["limit"], money / rate + 1e-6)          # Modal itself stops when the money ends
+            self.assertIn("rupees", rep)
+            rep = modal_clip.run([("a", b"img", "p")], d, t.monotonic() + 3600, allowance=(0, "इजाज़त नहीं"))
+            self.assertEqual(rep["state"], "no-budget")
+
+    def test_pool_pays_only_for_the_hook_the_free_gpus_missed(self):
+        import gpu_pool, time as t
+        paid_got = []
+        free = gpu_pool.provider("kaggle", lambda jobs, out, dl: {"clips": {j[0]: {"ok": j[0] != "hook"} for j in jobs}}, 1, 1, 8)
+        paid = dict(gpu_pool.provider("modal", lambda jobs, out, dl: (paid_got.extend(j[0] for j in jobs),
+                                                                       {"ok": True, "clips": {j[0]: {"ok": True} for j in jobs}})[1], 1, 1, 1), paid=True)
+        jobs = [("hook", b"", ""), ("b", b"", ""), ("c", b"", "")]
+        with patch.object(gpu_pool, "PAID_WINDOW", 0):
+            rep = gpu_pool.run(jobs, "out", t.monotonic() + 600, found=[free, paid])
+        self.assertEqual(paid_got, ["hook"])
+        self.assertEqual(rep["by"], {"hook": "modal", "b": "kaggle", "c": "kaggle"})
+        paid_got.clear()
+        free_all = gpu_pool.provider("kaggle", lambda jobs, out, dl: {"clips": {j[0]: {"ok": True} for j in jobs}}, 1, 1, 8)
+        with patch.object(gpu_pool, "PAID_WINDOW", 0):
+            gpu_pool.run(jobs, "out", t.monotonic() + 600, found=[free_all, paid])
+        self.assertEqual(paid_got, [])                                        # the free GPU made it: nothing paid
+
+    def test_paid_gpu_only_where_a_short_asks_for_it(self):
+        import gpu_pool
+        with patch.object(gpu_pool.modal_clip, "available", return_value=True), \
+                patch.object(gpu_pool.gpu_budget, "allowance", return_value=(20.0, "ok")), \
+                patch.object(gpu_pool.gpu_clip, "credentials", return_value=None), patch.object(gpu_pool.hf_clip, "available", return_value=False):
+            self.assertEqual([p["name"] for p in gpu_pool.providers()], [])
+            self.assertEqual([p["name"] for p in gpu_pool.providers(only=("kaggle", "modal"))], ["modal"])
+
+    def test_camera_turns(self):
+        import depth_camera, numpy as np
+        from PIL import Image
+        rng = np.random.default_rng(1)
+        img = Image.fromarray(rng.integers(0, 255, (512, 512, 3), dtype=np.uint8))
+        for name in ("roll-in", "orbit-roll", "spiral-out"):
+            self.assertIn(name, depth_camera.ORDER)
+            for size in ((108, 192), (192, 108)):
+                a, b = (np.asarray(depth_camera.Shot(img, size, name).frame(u), float) for u in (0, 1))
+                self.assertEqual(a.shape[:2], size[::-1])
+                self.assertGreater(np.abs(a - b).mean(), 5)
+
+
 if __name__=="__main__":
     unittest.main()

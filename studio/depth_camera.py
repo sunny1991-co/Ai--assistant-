@@ -34,8 +34,15 @@ SHOTS = {
     "crane-down": dict(zoom=(1.14, 1.12), dolly=(0.03, 0.02), x=(0, 0), y=(-.025, .025), px=(0, 0), py=(-.02, .02)),
     "orbit":      dict(zoom=(1.12, 1.15), dolly=(0.02, 0.04), x=(.02, -.02), y=(0, 0), px=(.03, -.03), py=(.004, -.004)),
     "push-face":  dict(zoom=(1.08, 1.26), dolly=(0.0, 0.06), x=(0, 0), y=(0, -.06), px=(0, 0), py=(0, .01)),
+    # owner (15 Dec): "3d photo par cinematic zoom, camera rotate" — the camera also turns (roll, in degrees);
+    # the zoom always covers the corners a turn would show
+    "roll-in":    dict(zoom=(1.12, 1.24), dolly=(0.0, 0.06), x=(0, 0), y=(0, -.01), px=(0, 0), py=(0, 0), roll=(-2.0, 1.5)),
+    "orbit-roll": dict(zoom=(1.16, 1.18), dolly=(0.02, 0.04), x=(.02, -.02), y=(0, 0), px=(.03, -.03), py=(.004, -.004),
+                       roll=(1.8, -1.8)),
+    "spiral-out": dict(zoom=(1.26, 1.12), dolly=(0.06, 0.0), x=(0, 0), y=(-.01, 0), px=(0, 0), py=(0, 0), roll=(2.0, 0.0)),
 }
-ORDER = ("dolly-in", "truck-left", "crane-up", "orbit", "push-face", "truck-right", "dolly-out", "crane-down")
+ORDER = ("dolly-in", "truck-left", "roll-in", "crane-up", "orbit", "push-face", "orbit-roll", "truck-right",
+         "dolly-out", "spiral-out", "crane-down")
 
 
 def _ease(u):
@@ -129,15 +136,19 @@ class Shot:
         lx, ly = self._at("x", u) * self.w, self._at("y", u) * self.h
         px, py = self._at("px", u) * self.w, self._at("py", u) * self.h
         s = self.scale * zoom
+        ox, oy = self.ox, self.oy
+        if "roll" in self.p:                           # the camera turns about the frame's centre
+            r = math.radians(self._at("roll", u))
+            ox, oy = math.cos(r) * self.ox + math.sin(r) * self.oy, -math.sin(r) * self.ox + math.cos(r) * self.oy
         # where each output pixel comes from, before parallax
-        bx = self.cx + (self.ox - lx) / s
-        by = self.cy + (self.oy - ly) / s
+        bx = self.cx + (ox - lx) / s
+        by = self.cy + (oy - ly) / s
         for _ in range(2):          # look the depth up where the pixel really comes from (twice is enough)
             dd = cv2.remap(self.d, bx.astype(np.float32), by.astype(np.float32), cv2.INTER_LINEAR,
                            borderMode=cv2.BORDER_REFLECT) - self.focus
             g = 1 + dolly * dd * 2                     # near things grow more on a push-in
-            mx = self.cx + ((self.ox - lx) / (s * g)) - px * dd * 2 / s
-            my = self.cy + ((self.oy - ly) / (s * g)) - py * dd * 2 / s
+            mx = self.cx + ((ox - lx) / (s * g)) - px * dd * 2 / s
+            my = self.cy + ((oy - ly) / (s * g)) - py * dd * 2 / s
             bx, by = mx, my
         out = cv2.remap(self.src, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR,
                         borderMode=cv2.BORDER_REFLECT)

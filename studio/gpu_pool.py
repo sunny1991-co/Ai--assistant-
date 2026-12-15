@@ -13,9 +13,11 @@ Cloudflare's free Workers AI makes the pictures and writes the script (see kahan
 import threading
 import time
 
+import gpu_budget
 import gpu_clip
 import hf_clip
 import limits
+import modal_clip
 
 
 def provider(name, run, start, per_clip, limit):
@@ -51,7 +53,28 @@ def providers(size=(832, 480), only=None):
         found.append(provider("kaggle", lambda jobs, out, deadline: gpu_clip.run(
             jobs, f"sanatan-pool-{int(time.time())}", out, deadline, width=w, height=h,
             frames=KAGGLE_FRAMES, steps=KAGGLE_STEPS), 8 * 60, kaggle_seconds(w, h), 8))
+    if not only or "modal" not in only:        # paid: only where a video asks for it by name
+        SKIPPED["modal"] = "not used for this video (paid GPU only for Shorts)"
+    elif not modal_clip.available():
+        SKIPPED["modal"] = "no Modal token"
+    else:
+        rupees, why = gpu_budget.allowance()
+        if rupees <= 0:
+            SKIPPED["modal"] = why
+        else:
+            w, h = kaggle_size(size)
+            paid = provider("modal", lambda jobs, out, deadline: modal_clip.run(
+                jobs, out, deadline, width=w, height=h, frames=KAGGLE_FRAMES, steps=KAGGLE_STEPS,
+                allowance=(rupees, why)), modal_clip.START_SECONDS, modal_clip.CLIP_SECONDS, PAID_JOBS)
+            paid["paid"] = True
+            found.append(paid)
     return found
+
+
+# Owner (15 Dec): free first; the paid GPU only for the clip that matters most (the Short's hook, the first job),
+# and only when the free GPUs did not make it. The last PAID_WINDOW seconds of the wait are kept for that.
+PAID_JOBS = 1
+PAID_WINDOW = 12 * 60
 
 
 # Kaggle measured 12 Dec on the free T4: model load 326 s, one clip of 320x576, 25 frames, 16 steps = 200 s.
@@ -95,20 +118,9 @@ def run(jobs, out, deadline, found=None):
     if not found or not jobs:
         report["state"] = "no-credentials" if not found else "no-jobs"
         return report
-    given = share(jobs, found, deadline - time.monotonic())
-    report["shares"] = {n: [j[0] for j in js] for n, js in given.items()}
-    results = {}
-
-    def go(p, part):
-        try:
-            results[p["name"]] = p["run"](part, out, deadline) or {}
-        except Exception as exc:  # noqa: BLE001
-            results[p["name"]] = {"ok": False, "error": type(exc).__name__}
-    threads = [threading.Thread(target=go, args=(p, given[p["name"]]), daemon=True) for p in found if given[p["name"]]]
-    for th in threads:
-        th.start()
-    for th in threads:
-        th.join(timeout=max(0.0, deadline - time.monotonic()))
+    paid = [p for p in found if p.get("paid")]
+    free = [p for p in found if not p.get("paid")]
+    free_deadline = deadline - PAID_WINDOW if paid else deadline
     made = set()
 
     def take(name, r):
@@ -116,28 +128,58 @@ def run(jobs, out, deadline, found=None):
             if c.get("ok"):
                 made.add(clip)
                 report["by"][clip] = name
-    broken = set()
-    for name, r in list(results.items()):
-        take(name, r)
-        report[name] = {k: v for k, v in r.items() if k != "clips"}
-        if r.get("state") in ("push-failed", "no-credentials") or (r.get("error") and not r.get("clips")):
-            broken.add(name)          # refused outright: asking again in the same run only fails again
-        print(f"GPU {name}: {sum(1 for c in (r.get('clips') or {}).values() if c.get('ok'))} clips"
-              + (f" — {r.get('state')}: {r.get('error')}" if not r.get("ok") else ""), flush=True)
-    # what one provider could not make goes to the fastest others, while time is left
-    left = [j for j in jobs if j[0] not in made]
-    for p in sorted(found, key=lambda p: p["start"] + p["per_clip"]):
-        remaining = deadline - time.monotonic()
-        if not left or p["name"] in broken or remaining < p["start"] + p["per_clip"]:
-            continue
-        part = left[:max(0, p["limit"] - len(given[p["name"]]))]
-        if not part:
-            continue
+
+    if free:
+        given = share(jobs, free, free_deadline - time.monotonic())
+        report["shares"] = {n: [j[0] for j in js] for n, js in given.items()}
+        results = {}
+
+        def go(p, part):
+            try:
+                results[p["name"]] = p["run"](part, out, free_deadline) or {}
+            except Exception as exc:  # noqa: BLE001
+                results[p["name"]] = {"ok": False, "error": type(exc).__name__}
+        threads = [threading.Thread(target=go, args=(p, given[p["name"]]), daemon=True) for p in free if given[p["name"]]]
+        for th in threads:
+            th.start()
+        for th in threads:
+            th.join(timeout=max(0.0, free_deadline - time.monotonic()))
+        broken = set()
+        for name, r in list(results.items()):
+            take(name, r)
+            report[name] = {k: v for k, v in r.items() if k != "clips"}
+            if r.get("state") in ("push-failed", "no-credentials") or (r.get("error") and not r.get("clips")):
+                broken.add(name)          # refused outright: asking again in the same run only fails again
+            print(f"GPU {name}: {sum(1 for c in (r.get('clips') or {}).values() if c.get('ok'))} clips"
+                  + (f" — {r.get('state')}: {r.get('error')}" if not r.get("ok") else ""), flush=True)
+        # what one provider could not make goes to the fastest others, while time is left
+        left = [j for j in jobs if j[0] not in made]
+        for p in sorted(free, key=lambda p: p["start"] + p["per_clip"]):
+            remaining = free_deadline - time.monotonic()
+            if not left or p["name"] in broken or remaining < p["start"] + p["per_clip"]:
+                continue
+            part = left[:max(0, p["limit"] - len(given[p["name"]]))]
+            if not part:
+                continue
+            try:
+                take(p["name"], p["run"](part, out, free_deadline) or {})
+            except Exception:  # noqa: BLE001
+                continue
+            left = [j for j in left if j[0] not in made]
+    for p in paid:                        # the free GPUs could not make the most important clip: pay for it
+        want = [j for j in jobs[:PAID_JOBS] if j[0] not in made]
+        if not want:
+            print(f"GPU {p['name']}: not needed — the free GPUs made the main clip", flush=True)
+            break
         try:
-            take(p["name"], p["run"](part, out, deadline) or {})
-        except Exception:  # noqa: BLE001
-            continue
-        left = [j for j in left if j[0] not in made]
+            r = p["run"](want, out, deadline) or {}
+        except Exception as exc:  # noqa: BLE001
+            r = {"ok": False, "error": type(exc).__name__}
+        take(p["name"], r)
+        report[p["name"]] = {k: v for k, v in r.items() if k != "clips"}
+        print(f"GPU {p['name']} (paid): {sum(1 for c in (r.get('clips') or {}).values() if c.get('ok'))} clips"
+              + (f", ₹{r['rupees']}" if "rupees" in r else "") + (f" — {r.get('state')}: {r.get('error')}" if not r.get("ok") else ""),
+              flush=True)
     report["clips"] = {j[0]: {"ok": j[0] in made} for j in jobs}
     report["ok"], report["state"] = bool(made), "done"
     return report

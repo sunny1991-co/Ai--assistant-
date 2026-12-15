@@ -227,9 +227,10 @@ const Khoj = (() => {
     gemini: { name: "🎙️ पंडित जी की आवाज़ (Gemini)", reset: [13, 30] },
     cloudflare: { name: "🖼️ तस्वीरें (Cloudflare)", reset: [5, 30] },
     kaggle: { name: "🎞️ चलती वीडियो क्लिप (Kaggle GPU)" },
-    huggingface: { name: "⚡ Hugging Face GPU", hours: 24 }
+    huggingface: { name: "⚡ Hugging Face GPU", hours: 24 },
+    modal: { name: "💳 Paid GPU (Modal)" }
   };
-  const LIMIT_STATE = { ok: "✅ मिल रही है", "used-up": "⛔ आज की सीमा ख़त्म", late: "⏳ समय पर नहीं आई", failed: "✖ नहीं चली" };
+  const LIMIT_STATE = { ok: "✅ मिल रही है", "used-up": "⛔ आज की सीमा ख़त्म", late: "⏳ समय पर नहीं आई", failed: "✖ नहीं चली", spent: "💳 इस्तेमाल हुआ" };
   function lastReset(hm, now) {            // the latest daily reset (IST) before now
     const ist = new Date(now.getTime() + 330 * 60000);
     const r = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate(), hm[0], hm[1]) - 330 * 60000;
@@ -240,7 +241,10 @@ const Khoj = (() => {
     const el = $("#klimits"); if (!el) return;
     let data;
     try { data = JSON.parse(b64dec((await gh("GET", "/contents/studio/status/limits.json?ref=main")).content)); }
-    catch (e) { el.innerHTML = e.status === 404 ? '<span class="muted">पहली जाँच अगले घंटे में होगी।</span>' : "❌ " + esc(e.message); return; }
+    catch (e) {
+      el.innerHTML = (e.status === 404 ? '<span class="muted">पहली जाँच अगले घंटे में होगी।</span>' : "❌ " + esc(e.message)) + '<hr><div id="kpaid">⏳…</div>';
+      paidGpu(); return;
+    }
     const now = new Date(), s = data.services || {};
     const rows = Object.keys(LIMIT_INFO).map(k => {
       const info = LIMIT_INFO[k], x = s[k];
@@ -252,7 +256,48 @@ const Khoj = (() => {
     });
     const log = (data.watchdog || []).map(w => `<p>⏰ ${istTime(w.at)}: ${esc(w.did)} खुद शुरू किया — ${esc(w.why)}</p>`);
     el.innerHTML = rows.join("") + (log.length ? `<hr>${log.join("")}` : '<p class="muted">आज GitHub ने कोई रन नहीं छोड़ा।</p>')
-      + `<p class="muted">आख़िरी जाँच: ${esc(istTime(data.updated || now))}</p>`;
+      + `<p class="muted">आख़िरी जाँच: ${esc(istTime(data.updated || now))}</p><hr><div id="kpaid">⏳…</div>`;
+    paidGpu();
+  }
+
+  // Owner (15 Dec): paid GPU (Modal) at most ₹750 a month (₹250 kept as reserve), allowed once a month here,
+  // stopped any time. studio/gpu_budget.py reads paid_gpu.json; the watchdog writes gpu_budget.json.
+  const PAID_LIMIT = 750, PAID_WARN = 700;
+  async function readJson(path) {
+    try { const f = await gh("GET", `/contents/${path}?ref=main`); return { sha: f.sha, data: JSON.parse(b64dec(f.content)) }; }
+    catch (e) { if (e.status === 404) return { sha: null, data: {} }; throw e; }
+  }
+  async function paidGpu() {
+    const el = $("#kpaid"); if (!el) return;
+    const month = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
+    let sw, led;
+    try { [sw, led] = await Promise.all([readJson("studio/status/paid_gpu.json"), readJson("studio/status/gpu_budget.json")]); }
+    catch (e) { el.textContent = "❌ " + e.message; return; }
+    const spent = led.data.month === month ? Number(led.data.spent_inr || 0) : 0;
+    const today = led.data.month === month ? Number((led.data.days || {})[new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)] || 0) : 0;
+    const on = sw.data.enabled !== false && sw.data.approved_month === month;
+    el.innerHTML = `<p><b>💳 Paid GPU (Modal) — ${esc(month)}</b><br>इस महीने ₹${spent.toFixed(0)} / ₹${PAID_LIMIT} · आज ₹${today.toFixed(0)}
+      ${spent >= PAID_WARN ? '<br><b>⚠️ महीने की सीमा के पास — अब केवल ज़रूरी क्लिप</b>' : ""}<br>
+      <span class="muted">${on ? "✅ इस महीने चालू: सिर्फ़ Short के पहले (hook) क्लिप पर, जब free GPU न बना पाए। रोज़ का हिस्सा बराबर बँटता है।" : "⏸ बंद — इस महीने की इजाज़त नहीं दी गई।"}</span></p>
+      <div class="row">${on ? '<button class="btn" id="kpaidoff">⏸ Paid GPU बंद करें</button>'
+        : `<button class="btn primary" id="kpaidon">✅ ${esc(month)} में ₹${PAID_LIMIT} तक इजाज़त दें</button>`}</div>`;
+    const save = async (data, msg) => {
+      const fresh = await readJson("studio/status/paid_gpu.json");
+      await gh("PUT", "/contents/studio/status/paid_gpu.json", { message: msg + " (Sahayak)",
+        content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 1) + "\n"))), branch: "main", ...(fresh.sha ? { sha: fresh.sha } : {}) });
+    };
+    const on1 = $("#kpaidon"), off1 = $("#kpaidoff");
+    if (on1) on1.onclick = async () => {
+      if (!confirm(`${month} में paid GPU पर ज़्यादा से ज़्यादा ₹${PAID_LIMIT} खर्च हो सकते हैं (सिर्फ़ Short के hook क्लिप पर)। इजाज़त दें?`)) return;
+      on1.disabled = true;
+      try { await save({ enabled: true, approved_month: month, limit_inr: PAID_LIMIT }, `Paid GPU: allowed for ${month}`); toast("✅ इस महीने के लिए चालू"); paidGpu(); }
+      catch (e) { on1.disabled = false; toast("❌ " + e.message, 5000); }
+    };
+    if (off1) off1.onclick = async () => {
+      off1.disabled = true;
+      try { await save({ enabled: false, approved_month: sw.data.approved_month || "", limit_inr: PAID_LIMIT }, "Paid GPU: stopped"); toast("⏸ Paid GPU बंद"); paidGpu(); }
+      catch (e) { off1.disabled = false; toast("❌ " + e.message, 5000); }
+    };
   }
 
   // Owner (14 Dec): fully automatic from what viewers search most; 🗑 deletes a video. khoj-daily.yml writes the evening's topic

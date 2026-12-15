@@ -613,7 +613,7 @@ def start_clips(paths, theme, work, run=None, minutes=None, day=None, collect=No
             jobs = clip_jobs(paths, theme)
             early = (collect or gpu_prep.collect)("parv", day, jobs, folder, deadline) if day else None
             holder["report"] = early if early is not None else (run or (lambda j, o, d: gpu_pool.run(
-                j, o, d, found=gpu_pool.providers(size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)
+                j, o, d, found=gpu_pool.providers(size=(832, 480), only=("kaggle",)))))(jobs, folder, deadline)   # long video only: free GPU (owner)
         except Exception as exc:  # noqa: BLE001 — never breaks the video
             holder["report"] = {"ok": False, "state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)
