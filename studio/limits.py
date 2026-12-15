@@ -6,7 +6,7 @@ Outside GitHub Actions (tests, local runs) nothing is printed."""
 import os
 
 TITLE = "free-limit"
-SERVICES = ("gemini", "cloudflare", "kaggle", "huggingface", "modal")
+SERVICES = ("gemini", "cloudflare", "kaggle", "huggingface", "modal", "youtube")
 _seen = set()
 
 

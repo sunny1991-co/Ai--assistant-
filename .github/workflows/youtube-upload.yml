@@ -1,0 +1,45 @@
+name: YouTube private upload
+run-name: "YouTube (private) · ${{ inputs.tag || 'नई releases' }}"
+# Master workflow step 5. Always PRIVATE: the owner checks each video in YouTube Studio and presses Publish there.
+# Hourly: only when "Auto upload" is on in the app (studio/status/youtube.json) and the channel is connected.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (jaise khoj-xyz ya sanatan-katha-ram-0009)
+        required: true
+        type: string
+permissions:
+  contents: write          # attach youtube-uploaded.json to the release (so nothing goes up twice)
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow
+      - name: Upload (private)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_KHOJI: ${{ secrets.YT_REFRESH_KHOJI }}
+          YT_REFRESH_ADHYATMIK: ${{ secrets.YT_REFRESH_ADHYATMIK }}
+          YT_CHANNEL_KHOJI: ${{ secrets.YT_CHANNEL_KHOJI }}
+          YT_CHANNEL_ADHYATMIK: ${{ secrets.YT_CHANNEL_ADHYATMIK }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cd studio
+          if [ -n "$TAG" ]; then python youtube_upload.py --tag "$TAG"; else python youtube_upload.py --pending; fi

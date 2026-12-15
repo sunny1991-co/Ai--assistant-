@@ -149,7 +149,7 @@ const Khoj = (() => {
       finally{b.disabled=false;}
     };
     runs(); topics(); daily(); freeLimits();
-    $("#kkeys").replaceWith(ChannelKeys.card("_KHOJ", "🔍 सच समझो"));
+    { const kc = ChannelKeys.card("_KHOJ", "🔍 सच समझो"); $("#kkeys").replaceWith(kc); kc.after(YouTubeConnect.card("KHOJI")); }
   }
 
   async function runs() {
@@ -228,7 +228,8 @@ const Khoj = (() => {
     cloudflare: { name: "🖼️ तस्वीरें (Cloudflare)", reset: [5, 30] },
     kaggle: { name: "🎞️ चलती वीडियो क्लिप (Kaggle GPU)" },
     huggingface: { name: "⚡ Hugging Face GPU", hours: 24 },
-    modal: { name: "💳 Paid GPU (Modal)" }
+    modal: { name: "💳 Paid GPU (Modal)" },
+    youtube: { name: "📺 YouTube private upload" }
   };
   const LIMIT_STATE = { ok: "✅ मिल रही है", "used-up": "⛔ आज की सीमा ख़त्म", late: "⏳ समय पर नहीं आई", failed: "✖ नहीं चली", spent: "💳 इस्तेमाल हुआ" };
   function lastReset(hm, now) {            // the latest daily reset (IST) before now

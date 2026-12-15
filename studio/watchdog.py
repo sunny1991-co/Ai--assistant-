@@ -25,7 +25,7 @@ IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 UTC = dt.timezone.utc
 STATUS = Path(__file__).resolve().parent / "status" / "limits.json"
 WATCHED = ("independent-studios.yml", "khoj-video.yml", "festival-videos.yml", "kahani-episode.yml", "modal-gpu-test.yml",
-           "kahani-series.yml", "daily-katha.yml")
+           "kahani-series.yml", "daily-katha.yml", "music-studio.yml", "youtube-upload.yml")
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 MAX_RASHIFAL_RUNS = 4
 RASHIFAL_FROM, RASHIFAL_LAST, MORNING_UNTIL = dt.time(17, 15), dt.time(20, 45), dt.time(9, 0)
