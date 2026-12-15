@@ -1,6 +1,7 @@
 """Pictures (Cloudflare Workers AI, flux-1-schnell) and Khoji's voice (Sarvam bulbul:v3)."""
 from functools import lru_cache
 import base64, hashlib, json, os, time, urllib.request, urllib.error, wave
+import limits
 
 STYLE = "3D animated movie still, cinematic lighting, volumetric light, highly detailed, rich colors, no text, no letters, no words, no logos, "
 # Owner (13 Dec): "thodi realistic lage, cinematic" — Khoji's pictures as real film stills (Khoji stays the mascot)
@@ -47,6 +48,7 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE):
                 if e.code in (401, 403) or '"code":10000' in msg.replace(" ", "") or "Authentication error" in msg:
                     raise RuntimeError("Cloudflare token galat hai ya uski permission nahi (401). Sahayak → Khoj Studio → 🔑 Chaabiyan mein naya 'Workers AI' API token lagao.")
                 if e.code == 429 or "neurons" in msg or "limit" in msg.lower():
+                    limits.note("cloudflare", "used-up", f"{n - 1} of {len(todo)} pictures made")
                     raise RuntimeError("Cloudflare daily free picture limit is used up. Run again tomorrow: finished pictures are kept.")
                 log(f"picture {n} error {e.code}: {msg}")
                 time.sleep(4 * (tr + 1))
@@ -55,6 +57,8 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE):
                 time.sleep(4 * (tr + 1))
         else:
             raise RuntimeError(f"Picture failed 4 times: {prompt[:80]}")
+    if todo:
+        limits.note("cloudflare", "ok", f"{len(todo)} pictures made")
 
 
 def spoken(l):

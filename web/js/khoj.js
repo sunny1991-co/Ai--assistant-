@@ -109,6 +109,7 @@ const Khoj = (() => {
   async function body() {
     const box = $("#kbody"); if (!box) return;
     box.innerHTML = `
+      <div class="card"><h3>🔋 आज की free limit</h3><p class="muted small">हर घंटे अपने आप जाँच होती है: कौन-सी free सेवा आज बची है, और GitHub ने जो रन छोड़ दिया, वो खुद शुरू हुआ या नहीं।</p><div id="klimits" class="small">⏳…</div></div>
       <div class="card"><h3>🗓️ आज की सच समझो वीडियो</h3><p class="muted small">हर शाम लोग YouTube पर जो सबसे ज़्यादा खोज रहे हैं, उसमें से चैनल के लायक विषय चुनकर वीडियो अपने आप बनती है (रोज़ Short, सोमवार और गुरुवार को लंबी भी)। पसंद न आए तो 🗑 से हटा दें।</p><div id="kdaily" class="small">⏳…</div></div>
       <div class="card"><h3>🔎 खोजी — आज का विषय खोजें</h3>
         <label class="field">कैटेगरी<select id="kcategory"><option value="all">सभी खोज / नई तकनीक</option><option value="gold">सोना, खनिज और भूविज्ञान</option><option value="science">विज्ञान</option><option value="farming">खेती</option><option value="business">बिजनेस और उत्पादन</option><option value="transport">परिवहन</option><option value="nature">प्रकृति और रहस्य</option><option value="cyber">साइबर जागरूकता</option><option value="history">इतिहास</option></select></label>
@@ -147,7 +148,7 @@ const Khoj = (() => {
       } catch (e) { toast("❌ " + e.message, 5000); }
       finally{b.disabled=false;}
     };
-    runs(); topics(); daily();
+    runs(); topics(); daily(); freeLimits();
     $("#kkeys").replaceWith(ChannelKeys.card("_KHOJ", "🔍 सच समझो"));
   }
 
@@ -218,6 +219,40 @@ const Khoj = (() => {
         <div class="kout row" style="margin-top:6px" data-o="${esc(d)}"></div></div>`).join("");
       $$("[data-a]", el).forEach(b => b.onclick = () => act(b.dataset.a, b.dataset.s));
     } catch (e) { el.textContent = e.status === 404 ? "Abhi koi vishay nahi." : "❌ " + e.message; }
+  }
+
+  // Owner (15 Dec): "free limit aur paid GPU ka sahi combination". studio/watchdog.py writes studio/status/limits.json
+  // every hour from the notes each video run leaves (studio/limits.py).
+  const LIMIT_INFO = {
+    gemini: { name: "🎙️ पंडित जी की आवाज़ (Gemini)", reset: [13, 30] },
+    cloudflare: { name: "🖼️ तस्वीरें (Cloudflare)", reset: [5, 30] },
+    kaggle: { name: "🎞️ चलती वीडियो क्लिप (Kaggle GPU)" },
+    huggingface: { name: "⚡ Hugging Face GPU", hours: 24 }
+  };
+  const LIMIT_STATE = { ok: "✅ मिल रही है", "used-up": "⛔ आज की सीमा ख़त्म", late: "⏳ समय पर नहीं आई", failed: "✖ नहीं चली" };
+  function lastReset(hm, now) {            // the latest daily reset (IST) before now
+    const ist = new Date(now.getTime() + 330 * 60000);
+    const r = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate(), hm[0], hm[1]) - 330 * 60000;
+    return new Date(r > now.getTime() ? r - 86400000 : r);
+  }
+  const istTime = d => new Date(d).toLocaleString("hi-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" });
+  async function freeLimits() {
+    const el = $("#klimits"); if (!el) return;
+    let data;
+    try { data = JSON.parse(b64dec((await gh("GET", "/contents/studio/status/limits.json?ref=main")).content)); }
+    catch (e) { el.innerHTML = e.status === 404 ? '<span class="muted">पहली जाँच अगले घंटे में होगी।</span>' : "❌ " + esc(e.message); return; }
+    const now = new Date(), s = data.services || {};
+    const rows = Object.keys(LIMIT_INFO).map(k => {
+      const info = LIMIT_INFO[k], x = s[k];
+      if (!x) return `<p><b>${info.name}</b><br><span class="muted">आज अभी इस्तेमाल नहीं हुई</span></p>`;
+      let state = LIMIT_STATE[x.state] || esc(x.state);
+      if (x.state === "used-up" && info.reset && new Date(x.at) < lastReset(info.reset, now)) state = "♻️ सीमा फिर से मिल गई";
+      const when = info.reset ? ` · रोज़ ${info.reset[0]}:${String(info.reset[1]).padStart(2, "0")} बजे नई` : info.hours ? " · पहले इस्तेमाल के 24 घंटे बाद नई" : "";
+      return `<p><b>${info.name}</b><br>${state}${x.detail ? " — " + esc(x.detail) : ""}<br><span class="muted">${istTime(x.at)} · ${esc(x.video || "")}${when}</span></p>`;
+    });
+    const log = (data.watchdog || []).map(w => `<p>⏰ ${istTime(w.at)}: ${esc(w.did)} खुद शुरू किया — ${esc(w.why)}</p>`);
+    el.innerHTML = rows.join("") + (log.length ? `<hr>${log.join("")}` : '<p class="muted">आज GitHub ने कोई रन नहीं छोड़ा।</p>')
+      + `<p class="muted">आख़िरी जाँच: ${esc(istTime(data.updated || now))}</p>`;
   }
 
   // Owner (14 Dec): fully automatic from what viewers search most; 🗑 deletes a video. khoj-daily.yml writes the evening's topic

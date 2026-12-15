@@ -19,6 +19,8 @@ import time
 from pathlib import Path
 
 import gpu_clip
+import gpu_pool
+import limits
 
 KINDS = ("rashifal", "parv")
 
@@ -26,6 +28,9 @@ KINDS = ("rashifal", "parv")
 def folder(kind, day, root=None):
     root = root or os.environ.get("GPU_PREP_ROOT")
     return Path(root) / f"{kind}-{day}" if root else None
+
+
+EARLY_SECONDS = 3600       # an early job's notebook stops itself after this (Kaggle's run-time limit)
 
 
 def slug(kind, day):
@@ -49,8 +54,15 @@ def send(kind, day, jobs, size, where, user=None, push=None):
     elif not user:
         note["state"] = "no-credentials"
     else:
+        # the same light settings as the videos' own Kaggle jobs, and only as many clips as finish within the hour,
+        # so the notebook ends by itself instead of holding one of the 2 free GPU sessions
+        w, h = gpu_pool.kaggle_size(size)
+        fit = max(1, (EARLY_SECONDS - 330) // gpu_pool.kaggle_seconds(w, h))
+        jobs = jobs[:fit]
+        note["clips_sent"] = len(jobs)
         try:
-            (push or gpu_clip.submit)(jobs, note["slug"], user, width=size[0], height=size[1])
+            (push or gpu_clip.submit)(jobs, note["slug"], user, timeout=EARLY_SECONDS, width=w, height=h,
+                                      frames=gpu_pool.KAGGLE_FRAMES, steps=gpu_pool.KAGGLE_STEPS)
             note["state"] = "sent"
         except Exception as exc:  # noqa: BLE001 — the video sends it itself tomorrow
             note["state"], note["error"] = "push-failed", str(exc)[:300]
@@ -125,6 +137,7 @@ def collect(kind, day, jobs, out, deadline, root=None, user=None, status=None, f
     report["state"], report["ok"] = "done", bool(report["by"])
     report["kaggle"].update({k: v for k, v in got.items() if k in ("gpu", "load_seconds", "total_seconds")})
     print(f"Early GPU job {kind} {day}: {len(report['by'])} of {len(jobs)} clips", flush=True)
+    limits.note("kaggle", "ok", f"{len(report['by'])} of {len(jobs)} clips (sent early)")
     return report
 
 
