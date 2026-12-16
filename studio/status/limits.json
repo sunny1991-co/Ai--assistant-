@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-16T08:10+05:30",
+ "updated": "2026-12-16T19:16+05:30",
  "services": {
-  "cloudflare": {
-   "state": "ok",
-   "detail": "12 pictures made",
-   "at": "2026-12-15T21:24:44Z",
-   "run": 49635399831,
-   "video": "sanatan · दैनिक राशिफल 2026-12-16"
-  },
   "kaggle": {
    "state": "late",
-   "detail": "5 clips, queued after 20 min",
-   "at": "2026-12-15T21:24:44Z",
-   "run": 49635399831,
-   "video": "sanatan · दैनिक राशिफल 2026-12-16"
+   "detail": "3 clips, queued after 46 min",
+   "at": "2026-12-16T10:33:15Z",
+   "run": 49762857503,
+   "video": "sanatan · दैनिक राशिफल 2026-12-17"
   },
   "gemini": {
    "state": "used-up",
    "detail": "Gemini said 429",
-   "at": "2026-12-15T11:01:35Z",
-   "run": 49524504817,
-   "video": "sanatan · दैनिक राशिफल 2026-12-16"
+   "at": "2026-12-16T10:33:15Z",
+   "run": 49762857503,
+   "video": "sanatan · दैनिक राशिफल 2026-12-17"
+  },
+  "cloudflare": {
+   "state": "ok",
+   "detail": "12 pictures made",
+   "at": "2026-12-16T10:33:15Z",
+   "run": 49762857503,
+   "video": "sanatan · दैनिक राशिफल 2026-12-17"
   }
  },
  "watchdog": []
