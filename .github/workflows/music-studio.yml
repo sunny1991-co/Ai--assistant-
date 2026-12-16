@@ -1,9 +1,12 @@
 name: Music Studio (ACE-Step)
-run-name: "music · ${{ inputs.kind }} · ${{ inputs.title || inputs.deity }}"
+run-name: "music · ${{ inputs.kind || 'daily bhajan' }} · ${{ inputs.title || inputs.deity || 'auto' }}"
 # Master workflow step 3: Hindi lyrics (the owner's own, polished by Gemini; or new ones from Gemini) → song sung by
 # ACE-Step 1.5 on Kaggle's free T4 → MP3 + 1920×1080 MP4 → final check → release page (never YouTube). No paid GPU.
 # Keys: the Music Studio's own account (owner, 15 Dec: brother; *_MUSIC secrets), else the common one.
 on:
+  # owner (16 Dec): a new bhajan every day by itself — the weekday's deity, mood from YouTube search (music_studio.daily_pick)
+  schedule:
+    - cron: "13 2 * * *"         # 07:43 IST (not on :00/:30, when GitHub delays schedules most)
   workflow_dispatch:
     inputs:
       lyrics:
@@ -37,7 +40,25 @@ concurrency:
   group: music-studio          # one song at a time: Kaggle gives the account only two GPU sessions
   cancel-in-progress: false
 jobs:
+  today:
+    # the daily run makes one bhajan a day: skipped when today's is already there
+    runs-on: ubuntu-latest
+    outputs:
+      made: ${{ steps.look.outputs.made }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="sanatan-music-daily-$(TZ=Asia/Kolkata date +%F)"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" > /dev/null 2>&1; then
+            echo "::notice::आज का भजन पहले से बना है"; echo "made=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "made=false" >> "$GITHUB_OUTPUT"
+          fi
   song:
+    needs: today
+    if: needs.today.outputs.made != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150         # Kaggle up to 55 min + the camera video (~20–40 min on the runner CPU)
     steps:
@@ -78,7 +99,11 @@ jobs:
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
-          set -- "$DEITY" --kind "$KIND" --style "$STYLE" --title "$TITLE" --out "$RUNNER_TEMP/music-out"
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            set -- --daily --style "$STYLE" --out "$RUNNER_TEMP/music-out"     # deity by weekday, mood from YouTube search
+          else
+            set -- "$DEITY" --kind "$KIND" --style "$STYLE" --title "$TITLE" --out "$RUNNER_TEMP/music-out"
+          fi
           if [ -n "$LYRICS" ]; then
             printf '%s\n' "$LYRICS" > "$RUNNER_TEMP/mere-bol.txt"
             set -- "$@" --lyrics-file "$RUNNER_TEMP/mere-bol.txt"
@@ -94,8 +119,8 @@ jobs:
       - name: Publish download package (not YouTube)
         env:
           GH_TOKEN: ${{ github.token }}
-          DEITY: ${{ inputs.deity }}
-          KIND: ${{ inputs.kind }}
+          DEITY: ${{ inputs.deity || steps.make.outputs.deity }}
+          KIND: ${{ inputs.kind || 'bhajan' }}
           TITLE: ${{ steps.make.outputs.title }}
         run: |
           OUT="$RUNNER_TEMP/music-out"
@@ -104,6 +129,8 @@ jobs:
           NAME="🎵 $WORD: $TITLE${DEITY:+ ($DEITY)} $(TZ=Asia/Kolkata date +%F)"
           FILES=("$OUT/song.mp3" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/bol.txt" "$OUT/youtube.txt" "$OUT/music.json" "$OUT/final-check.json")
           [ -f "$OUT/mere-bol.txt" ] && FILES+=("$OUT/mere-bol.txt")
-          gh release create "sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${FILES[@]}" \
+          TAG="sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          [ "$GITHUB_EVENT_NAME" = schedule ] && TAG="sanatan-music-daily-$(TZ=Asia/Kolkata date +%F)"
+          gh release create "$TAG" "${FILES[@]}" \
             --title "$NAME" \
             --notes "AI से गाया गया $WORD (ACE-Step 1.5, Kaggle free GPU)। bol.txt में गाए गए बोल हैं। अपलोड से पहले एक बार सुनें।" --latest=false
