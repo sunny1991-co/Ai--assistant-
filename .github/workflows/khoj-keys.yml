@@ -37,11 +37,11 @@ jobs:
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
           GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # the common account, as the video runs use it
           KAGGLE_USERNAME_SANATAN: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
           KAGGLE_USERNAME_MAKEOVER: ${{ secrets.KAGGLE_USERNAME_MAKEOVER }}
           KAGGLE_USERNAME_KHOJ: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_API_TOKEN_SANATAN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
           KAGGLE_API_TOKEN_MAKEOVER: ${{ secrets.KAGGLE_API_TOKEN_MAKEOVER }}
           KAGGLE_API_TOKEN_KHOJ: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
