@@ -10,16 +10,16 @@ const Settings = (() => {
       <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>
 
       <div class="card"><h3>🔑 Gemini keys (automatic backup)</h3>
-        <p class="small">\${key ? \`✅ Primary lagi hai: <code>\${esc(key.slice(0, 6))}…\${esc(key.slice(-4))}</code>\` : "Primary key abhi nahi lagi."}</p>
-        <p class="small">\${key2 ? \`✅ Backup lagi hai: <code>\${esc(key2.slice(0, 6))}…\${esc(key2.slice(-4))}</code>\` : "Backup key abhi nahi lagi."}</p>
+        <p class="small">${key ? \`✅ Primary lagi hai: <code>${esc(key.slice(0, 6))}…${esc(key.slice(-4))}</code>\` : "Primary key abhi nahi lagi."}</p>
+        <p class="small">${key2 ? \`✅ Backup lagi hai: <code>${esc(key2.slice(0, 6))}…${esc(key2.slice(-4))}</code>\` : "Backup key abhi nahi lagi."}</p>
         <ol class="small"><li>Google AI Studio mein dono keys banao.</li><li>Dono keys neeche alag-alag paste karke Save + test dabao.</li><li>Primary ki quota/rate limit poori hote hi Sahayak backup key par switch karega.</li></ol>
         <div class="row"><button class="btn" id="kopen">🌐 AI Studio kholo</button></div>
         <label class="field">Primary Gemini key<input id="kin" type="password" autocomplete="off" placeholder="AIza…"></label>
         <label class="field">Backup Gemini key<input id="kin2" type="password" autocomplete="off" placeholder="Doosri AI Studio key"></label>
-        <div class="row"><button class="btn primary" id="ksave">💾 Save + test</button>\${key ? '<button class="btn bad" id="kdel">Primary hatao</button>' : ""}\${key2 ? '<button class="btn bad" id="kdel2">Backup hatao</button>' : ""}</div>
+        <div class="row"><button class="btn primary" id="ksave">💾 Save + test</button>${key ? '<button class="btn bad" id="kdel">Primary hatao</button>' : ""}${key2 ? '<button class="btn bad" id="kdel2">Backup hatao</button>' : ""}</div>
         <div id="kres" class="small"></div>
-        <p class="muted small">🔒 Dono keys sirf is \${IS_APP ? "phone" : "browser"} mein rehti hain. Kisi ko mat bhejna. Free key ke messages Google apna AI sudhaarne mein use kar sakta hai; password, OTP ya bank ki baat mat likhna.</p>
-        <p class="small">📊 Aaj \${G.usageToday()} sawaal poochhe\${m ? \` · Model: <code>\${esc(m.chat)}</code>\` : ""}</p>
+        <p class="muted small">🔒 Dono keys sirf is ${IS_APP ? "phone" : "browser"} mein rehti hain. Kisi ko mat bhejna. Free key ke messages Google apna AI sudhaarne mein use kar sakta hai; password, OTP ya bank ki baat mat likhna.</p>
+        <p class="small">📊 Aaj ${G.usageToday()} sawaal poochhe${m ? \` · Model: <code>${esc(m.chat)}</code>\` : ""}</p>
       </div>
 
       <div class="card"><h3>🔊 Awaaz</h3>
