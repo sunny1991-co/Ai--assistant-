@@ -2,7 +2,7 @@ name: Music Studio (ACE-Step)
 run-name: "music · ${{ inputs.kind || 'daily bhajan' }} · ${{ inputs.title || inputs.deity || 'auto' }}"
 # Master workflow step 3: Hindi lyrics (the owner's own, polished by Gemini; or new ones from Gemini) → song sung by
 # ACE-Step 1.5 on Kaggle's free T4 → MP3 + 1920×1080 MP4 → final check → release page (never YouTube). No paid GPU.
-# Keys: the Music Studio's own account (owner, 15 Dec: brother; *_MUSIC secrets), else the common one.
+# Keys: the aartis and songs go on the owner's wife's channel (16 Dec), so her keys (*_SANATAN), else the common ones.
 on:
   # owner (16 Dec): a new bhajan every day by itself — the weekday's deity, mood from YouTube search (music_studio.daily_pick)
   schedule:
@@ -81,16 +81,16 @@ jobs:
       - name: Lyrics, song on Kaggle, MP3 and MP4
         id: make
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_MUSIC || secrets.GEMINI_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_MUSIC || secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_MUSIC || secrets.CF_API_TOKEN }}
-          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_MUSIC || secrets.SARVAM_API_KEY }}   # backup lyrics writer
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}   # backup lyrics writer
           KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}   # a Secret: never shown in the log
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-          # the Music Studio's own free GPU account (a family member on it), tried before the common one
-          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_MUSIC }}
-          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_MUSIC }}
+          # the wife's own free GPU account (her channel), tried before the common one
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
           LYRICS: ${{ inputs.lyrics }}          # only through the environment into a file: never part of a command
           TITLE: ${{ inputs.title }}
           DEITY: ${{ inputs.deity }}
