@@ -173,7 +173,11 @@ jobs:
           RASHIFAL_RAW: ${{ runner.temp }}/rashifal-ai-replies.txt
           GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep
         run: |
-          CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z); source studio/channel_keys.sh
+          CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z)
+          # owner (16 Dec): the Rashifal goes on the owner's own channel, so it uses his (common) keys; the Katha and
+          # the songs go on his wife's channel with hers (_SANATAN)
+          [[ "$TOPIC" == "दैनिक राशिफल "* ]] && CHANNEL_KEYS=COMMON
+          source studio/channel_keys.sh
           # 15 Dec: three runs in a row lost the runner while rendering ("lost communication", "shutdown signal").
           # The render takes every core (OpenCV, onnxruntime, ffmpeg): at a lower priority the runner's own agent
           # always gets the CPU it needs to keep talking to GitHub. It still died, so the guard logs memory and disk
@@ -261,7 +265,7 @@ jobs:
           CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          CHANNEL_KEYS=SANATAN; source studio/channel_keys.sh
+          CHANNEL_KEYS=COMMON; source studio/channel_keys.sh     # Rashifal: the owner's own keys (16 Dec)
           python studio/gpu_prep.py rashifal "$DAY" --root "$RUNNER_TEMP/gpu-prep"
           # kept only when Kaggle took the job (else the next scheduled run tries again)
           grep -q '"state": "sent"' "$RUNNER_TEMP/gpu-prep/rashifal-$DAY/prep.json" && echo "sent=true" >> "$GITHUB_OUTPUT" || true

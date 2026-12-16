@@ -33,7 +33,7 @@ const ChannelKeys = (() => {
     return j;
   }
 
-  // suffix: "" (shared) or a channel: "_SANATAN" (Rashifal + katha), "_PARV", "_KAHANI", "_KHOJ", "_MUSIC", "_MAKEOVER"; label: e.g. "🏡 नया रूप"
+  // suffix: "" (shared) or a channel: "_SANATAN" (wife's channel: katha + songs; the Rashifal uses the shared keys), "_PARV", "_KAHANI", "_KHOJ", "_MUSIC", "_MAKEOVER"; label: e.g. "🏡 नया रूप"
   function card(suffix, label) {
     const box = document.createElement("div");
     box.className = "card";

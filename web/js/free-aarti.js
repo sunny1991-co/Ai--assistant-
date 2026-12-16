@@ -174,7 +174,7 @@ const FreeAarti = (() => {
       catch (e) { said.textContent = "❌ " + e.message; }
       finally { go.disabled = false; }
     };
-    $("#mkeys").replaceWith(ChannelKeys.card("_MUSIC", "🎵 Music Studio"));
+    $("#mkeys").replaceWith(ChannelKeys.card("_SANATAN", "👩 पत्नी का चैनल: कथा + भजन/आरती"));
     songs($("#msongs"));
   }
 
