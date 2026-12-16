@@ -282,10 +282,6 @@ class CameraTest(unittest.TestCase):
         self.assertGreater(sharp(near, bottom) / sharp(near, top), sharp(far, bottom) / sharp(far, top))   # focus moved
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class GeminiKeyFailoverTest(unittest.TestCase):
     """Quota exhaustion on the primary key must retry the same request with the backup."""
 
@@ -349,3 +345,7 @@ class GeminiKeyFailoverTest(unittest.TestCase):
         self.assertEqual(sources, [])
         self.assertEqual(len(calls), 2)
         self.assertIn("key=backup", calls[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
