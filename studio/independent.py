@@ -528,7 +528,18 @@ def rashifal_voices(work, p, keys, every):
             except ValueError as exc:
                 print(f"Madhur voice too long ({exc}); made again at the {faster} pace", flush=True)
                 voices = bhakti_voice.make_voices(str(work / "voice"), every, profile=faster, **common)
-        fits()                                       # still too long at the fastest pace: stop, never cut a reading
+        try:
+            fits()
+        except ValueError as exc:                    # 16 Dec (179 s): the planets are left to the cards, never a reading
+            if not rashifal.drop_sky(every):
+                raise
+            print(f"Madhur voice still too long ({exc}); each sign opens with its name only (planets on the card)", flush=True)
+            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal-fast", **common)
+            try:
+                fits()
+            except ValueError:
+                voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="rashifal-faster", **common)
+                fits()                               # still too long at the fastest pace: stop, never cut a reading
         return voices, "rashifal"
 
     voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
@@ -541,6 +552,15 @@ def rashifal_voices(work, p, keys, every):
     except ValueError as exc:
         if rashifal.drop_bridges(every):            # time is tight: the bridges go first, never a reading
             print(f"Pandit voice a little long ({exc}); the two bridges are left out", flush=True)
+            voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
+            try:
+                if bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):
+                    fits()
+                    return voices, "pandit-rashifal"
+            except ValueError as again:
+                exc = again
+        if rashifal.drop_sky(every):                # then the planets go to the cards (the Pandit voice stays)
+            print(f"Pandit voice still long ({exc}); each sign opens with its name only (planets on the card)", flush=True)
             voices = bhakti_voice.make_voices(str(work / "voice"), every, profile="pandit-rashifal", **common)
             try:
                 if bhakti_voice.LAST_PROVIDER.startswith("gemini-algenib"):

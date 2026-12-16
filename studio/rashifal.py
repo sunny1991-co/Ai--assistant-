@@ -347,6 +347,22 @@ def drop_bridges(scenes):
             n += 1
     return n
 
+def drop_sky(scenes):
+    """For a day too long for 179 s even after the bridges: each sign opens with just its name; the planets stay on
+    the card (owner, 16 Dec: one Short of at most 179 s). Returns how many signs changed."""
+    n = 0
+    for x in scenes:
+        if x.get("kind") != "sign" or x.get("sky_dropped"):
+            continue
+        opener = f"{x['sign']} वालों,"
+        x["spoken"] = [f"{x['bridge']} {opener}" if x.get("bridge") else opener] + x["spoken"][1:]
+        if x.get("plain_spoken"):
+            x["plain_spoken"] = [opener] + x["plain_spoken"][1:]
+        x["text"] = say(" ".join(x["spoken"]))
+        x["sky_dropped"] = True
+        n += 1
+    return n
+
 def say_as(scene):
     """How Pandit ji says this line (bhakti_voice.SAY_AS)."""
     if scene["kind"] != "sign":
