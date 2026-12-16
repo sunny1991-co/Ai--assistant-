@@ -284,3 +284,68 @@ class CameraTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeminiKeyFailoverTest(unittest.TestCase):
+    """Quota exhaustion on the primary key must retry the same request with the backup."""
+
+    def test_plain_request_switches_to_backup_on_429(self):
+        import writer
+        calls = []
+        def post(url, body, headers, timeout=300):
+            calls.append(url)
+            if "key=primary" in url:
+                raise writer.ApiError("RESOURCE_EXHAUSTED quota exceeded", 429)
+            return {"candidates": [{"content": {"parts": [{"text": '{"ok":true}'}]}}]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), \
+                patch.object(writer, "gemini_models", return_value=["gemini-test"]), \
+                patch.object(writer, "_post", side_effect=post):
+            answer, model = writer.gemini_plain("prompt", "primary", models=("gemini-test",))
+        self.assertEqual(answer, '{"ok":true}')
+        self.assertEqual(model, "gemini-test")
+        self.assertEqual(len(calls), 2)
+        self.assertIn("key=primary", calls[0])
+        self.assertIn("key=backup", calls[1])
+
+    def test_403_resource_exhausted_switches_but_invalid_key_does_not(self):
+        import writer
+        calls = []
+        def post(url, body, headers, timeout=300):
+            calls.append(url)
+            if "key=primary" in url:
+                raise writer.ApiError("403 RESOURCE_EXHAUSTED: quota exceeded", 403)
+            return {"candidates": [{"content": {"parts": [{"text": "backup worked"}]}}]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), \
+                patch.object(writer, "gemini_models", return_value=["gemini-test"]), \
+                patch.object(writer, "_post", side_effect=post):
+            answer, _ = writer.gemini_plain("prompt", "primary", models=("gemini-test",))
+        self.assertEqual(answer, "backup worked")
+        self.assertEqual(len(calls), 2)
+
+        calls.clear()
+        def invalid(url, body, headers, timeout=300):
+            calls.append(url)
+            raise writer.ApiError("API_KEY_INVALID: invalid key", 403)
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), \
+                patch.object(writer, "gemini_models", return_value=["gemini-test"]), \
+                patch.object(writer, "_post", side_effect=invalid), \
+                self.assertRaises(writer.ApiError):
+            writer.gemini_plain("prompt", "primary", models=("gemini-test",))
+        self.assertEqual(len(calls), 1)
+
+    def test_search_request_switches_to_backup_on_quota(self):
+        import writer
+        calls = []
+        def post(url, body, headers, timeout=300):
+            calls.append(url)
+            if "key=primary" in url:
+                raise writer.ApiError("rate limit", 429)
+            return {"candidates": [{"content": {"parts": [{"text": "answer"}]}}]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), \
+                patch.object(writer, "gemini_models", return_value=["gemini-test"]), \
+                patch.object(writer, "_post", side_effect=post):
+            answer, sources, label = writer.gemini("prompt", "primary")
+        self.assertEqual(answer, "answer")
+        self.assertEqual(sources, [])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("key=backup", calls[1])
