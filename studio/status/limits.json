@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-16T19:16+05:30",
+ "updated": "2026-12-17T03:27+05:30",
  "services": {
+  "cloudflare": {
+   "state": "ok",
+   "detail": "12 pictures made",
+   "at": "2026-12-16T20:04:23Z",
+   "run": 49891396895,
+   "video": "sanatan · दैनिक राशिफल"
+  },
   "kaggle": {
    "state": "late",
    "detail": "3 clips, queued after 46 min",
@@ -11,13 +18,6 @@
   "gemini": {
    "state": "used-up",
    "detail": "Gemini said 429",
-   "at": "2026-12-16T10:33:15Z",
-   "run": 49762857503,
-   "video": "sanatan · दैनिक राशिफल 2026-12-17"
-  },
-  "cloudflare": {
-   "state": "ok",
-   "detail": "12 pictures made",
    "at": "2026-12-16T10:33:15Z",
    "run": 49762857503,
    "video": "sanatan · दैनिक राशिफल 2026-12-17"
