@@ -91,6 +91,8 @@ jobs:
           HF_TOKEN_PARV: ${{ secrets.HF_TOKEN_PARV }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_PARV: ${{ secrets.GEMINI_API_KEY_PARV }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_2_PARV: ${{ secrets.GEMINI_API_KEY_2_PARV }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_PARV: ${{ secrets.SARVAM_API_KEY_PARV }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
