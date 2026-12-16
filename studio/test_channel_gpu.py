@@ -134,5 +134,29 @@ class ChannelKeysScriptTest(unittest.TestCase):
             self.assertIn(f"_{own}", text, name)
 
 
+class KeyCheckGpuTest(unittest.TestCase):
+    """check_keys.gpu_rows: the channel's own Kaggle / HF account first; a token of another username is caught."""
+
+    def rows(self, env, out, hf=(200, {})):
+        import check_keys
+        run = SimpleNamespace(returncode=0, stdout=out, stderr="")
+        with patch.dict(os.environ, env, clear=True), patch.object(subprocess, "run", return_value=run), \
+                patch.object(check_keys, "call", return_value=hf):
+            return check_keys.gpu_rows()
+
+    def test_own_account_is_checked_and_named(self):
+        rows = self.rows({"KAGGLE_USERNAME_CHANNEL": "maa", "KAGGLE_API_TOKEN_CHANNEL": "t", "HF_TOKEN_CHANNEL": "h"},
+                         '{"username":"maa"}')
+        self.assertEqual([(r[0], r[1]) for r in rows], [("Kaggle (अपना)", "✅"), ("Hugging Face (अपना)", "✅")])
+
+    def test_a_token_of_another_username_is_wrong(self):
+        rows = self.rows({"KAGGLE_USERNAME_CHANNEL": "maa", "KAGGLE_API_TOKEN_CHANNEL": "t"}, '{"username":"someone"}')
+        self.assertEqual(rows[0][1], "❌")
+
+    def test_common_account_when_the_channel_has_none(self):
+        rows = self.rows({"KAGGLE_USERNAME": "me", "KAGGLE_API_TOKEN": "t", "HF_TOKEN": "h"}, "", hf=(401, {}))
+        self.assertEqual([(r[0], r[1]) for r in rows], [("Kaggle (साझा)", "✅"), ("Hugging Face (साझा)", "❌")])
+
+
 if __name__ == "__main__":
     unittest.main()
