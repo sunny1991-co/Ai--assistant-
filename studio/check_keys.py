@@ -1,5 +1,5 @@
 """Check the studio keys (GitHub secrets) without spending the picture quota and without printing any key."""
-import json, os, urllib.request, urllib.error
+import json, os, re, subprocess, urllib.request, urllib.error
 
 
 def call(url, headers=None, body=None):
@@ -14,6 +14,51 @@ def call(url, headers=None, body=None):
             return e.code, {}
     except Exception as e:
         return 0, {"error": type(e).__name__}
+
+
+def kaggle_check(user, token):
+    """True/False/None (None: the Kaggle CLI is not installed). Lists one of the account's own notebooks (free);
+    with the CLI's debug lines, also checks that the token belongs to this username. Prints nothing of either."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("KAGGLE_")}
+    env.update(KAGGLE_USERNAME=user, KAGGLE_API_TOKEN=token)
+    try:
+        r = subprocess.run(["kaggle", "kernels", "list", "--mine", "--page-size", "1"], capture_output=True, text=True,
+                           timeout=120, env=env)
+    except FileNotFoundError:
+        return None, ""
+    except subprocess.TimeoutExpired:
+        return False, "Kaggle ने जवाब नहीं दिया"
+    owner = re.search(r'"username"\s*:\s*"([^"]+)"', r.stdout + r.stderr)
+    if r.returncode != 0:
+        return False, "गलत/बंद टोकन"
+    if owner and owner.group(1).lower() != user.lower():
+        return False, "टोकन किसी और username का है — username और token एक ही अकाउंट के रखें"
+    return True, "सही, GPU clip बन सकते हैं"
+
+
+def gpu_rows():
+    """The free GPU accounts: the channel's own (KAGGLE_*_CHANNEL, HF_TOKEN_CHANNEL, set by channel_keys.sh), else the common one."""
+    rows = []
+    own_user, own_token = os.environ.get("KAGGLE_USERNAME_CHANNEL", "").strip(), os.environ.get("KAGGLE_API_TOKEN_CHANNEL", "").strip()
+    user = own_user or os.environ.get("KAGGLE_USERNAME", "").strip()
+    token = own_token or os.environ.get("KAGGLE_API_TOKEN", "").strip()
+    whose = "अपना" if own_user or own_token else "साझा"
+    if not (user and token):
+        missing = "username" if not user else "token"
+        rows.append((f"Kaggle ({whose})", "❌" if whose == "अपना" else "⚪", f"{missing} GitHub mein नहीं रखा"))
+    else:
+        good, msg = kaggle_check(user, token)
+        if good is not None:
+            rows.append((f"Kaggle ({whose})", "✅" if good else "❌", msg))
+    own_hf = os.environ.get("HF_TOKEN_CHANNEL", "").strip()
+    hf = own_hf or os.environ.get("HF_TOKEN", "").strip()
+    whose = "अपना" if own_hf else "साझा"
+    if not hf:
+        rows.append((f"Hugging Face ({whose})", "⚪", "GitHub mein नहीं रखा"))
+    else:
+        c, _ = call("https://huggingface.co/api/whoami-v2", {"Authorization": "Bearer " + hf})
+        rows.append((f"Hugging Face ({whose})", "✅" if c == 200 else "❌", "सही टोकन" if c == 200 else ("गलत टोकन" if c in (401, 403) else f"HTTP {c}")))
+    return rows
 
 
 def main():
@@ -47,6 +92,7 @@ def main():
         c, j = call(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=50&key={gm}")
         flash = [m["name"].split("/")[-1] for m in j.get("models", []) if "flash" in m.get("name", "")]
         rows.append(("Gemini key (स्क्रिप्ट)", "✅" if c == 200 else "❌", f"सही ({len(flash)} flash मॉडल)" if c == 200 else ("गलत key" if c in (400, 401, 403) else f"HTTP {c}")))
+    rows += gpu_rows()
     ok = all(r[1] != "❌" for r in rows)
     names = {"COMMON": "साझा (common)", "SANATAN": "सनातन रहस्य", "MAKEOVER": "नया रूप", "KHOJ": "सच समझो"}
     channel = os.environ.get("CHANNEL_KEYS", "COMMON")
