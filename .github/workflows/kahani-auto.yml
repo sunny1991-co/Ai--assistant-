@@ -25,7 +25,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KAHANI || secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2_KAHANI || secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 || secrets.GEMINI_API_KEY_3 }}
           GEMINI_API_KEY_2_KAHANI: ${{ secrets.GEMINI_API_KEY_2_KAHANI }}
+          GEMINI_API_KEY_3_KAHANI: ${{ secrets.GEMINI_API_KEY_3_KAHANI || secrets.GEMINI_API_KEY_3 }}
         run: cd studio && python kahani_topic.py
       - name: Episode + 3 Shorts shuru karo
         env:
