@@ -82,6 +82,7 @@ def _json_from(text):
 
 
 GEM = "https://generativelanguage.googleapis.com/v1beta/models"
+_GEMINI_ACTIVE_KEY = None
 BAD_MODEL = re.compile(r"(preview|exp|tts|image|live|audio|embed|robotic|thinking|computer|vision|native|learnlm|-\d{3}$)", re.I)
 
 
@@ -110,14 +111,32 @@ def gemini_models(key):
 
 
 def _gemini_keys(primary=None):
-    """Primary key first, then the optional backup. Never print or expose either value."""
+    """Primary key first unless this process already failed over; never print either value."""
+    global _GEMINI_ACTIVE_KEY
     values = [primary, os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_2")]
     out = []
     for value in values:
         value = str(value or "").strip()
         if value and value not in out:
             out.append(value)
+    if _GEMINI_ACTIVE_KEY in out:
+        out.remove(_GEMINI_ACTIVE_KEY)
+        out.insert(0, _GEMINI_ACTIVE_KEY)
     return out
+
+
+def _activate_gemini_key(key):
+    global _GEMINI_ACTIVE_KEY
+    _GEMINI_ACTIVE_KEY = key
+
+
+def _next_gemini_key(keys, current):
+    global _GEMINI_ACTIVE_KEY
+    try:
+        index = keys.index(current)
+        _GEMINI_ACTIVE_KEY = keys[index + 1] if index + 1 < len(keys) else current
+    except ValueError:
+        _GEMINI_ACTIVE_KEY = current
 
 
 def _quota_error(exc):
@@ -171,10 +190,12 @@ def gemini(prompt, key):
                     w = ch.get("web") or {}
                     if w.get("uri"):
                         found.append({"name": w.get("title", "web"), "url": w["uri"]})
+                _activate_gemini_key(active_key)
                 return answer, found, f"Gemini {model}" + (" + Google Search" if search else "")
             if quota_hit:
                 break
         if quota_hit:
+            _next_gemini_key(keys, active_key)
             continue
         if last:
             break
@@ -210,8 +231,10 @@ def gemini_plain(prompt, key, models=PLAIN_MODELS):
             answer = "".join(part.get("text", "") for part in c.get("content", {}).get("parts", []))
             if not answer.strip():
                 raise RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+            _activate_gemini_key(active_key)
             return answer, model
         if quota_hit:
+            _next_gemini_key(keys, active_key)
             continue
         if last:
             break
@@ -244,9 +267,11 @@ def gemini_with_images(prompt, images, key):
             c = (d.get("candidates") or [{}])[0]
             answer = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
             if answer.strip():
+                _activate_gemini_key(active_key)
                 return answer
             last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
         if quota_hit:
+            _next_gemini_key(keys, active_key)
             continue
         if last:
             break
