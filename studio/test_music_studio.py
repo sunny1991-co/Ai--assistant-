@@ -285,6 +285,10 @@ class CameraTest(unittest.TestCase):
 class GeminiKeyFailoverTest(unittest.TestCase):
     """Quota exhaustion on the primary key must retry the same request with the backup."""
 
+    def setUp(self):
+        import writer
+        writer._GEMINI_ACTIVE_KEY = None
+
     def test_plain_request_switches_to_backup_on_429(self):
         import writer
         calls = []
@@ -349,3 +353,21 @@ class GeminiKeyFailoverTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_backup_remains_active_for_later_calls_in_same_job(self):
+        import writer
+        calls = []
+        def post(url, body, headers, timeout=300):
+            calls.append(url)
+            if "key=primary" in url:
+                raise writer.ApiError("quota", 429)
+            return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), \
+                patch.object(writer, "gemini_models", return_value=["gemini-test"]), \
+                patch.object(writer, "_post", side_effect=post):
+            writer.gemini_plain("first", "primary", models=("gemini-test",))
+            calls.clear()
+            writer.gemini_plain("second", "primary", models=("gemini-test",))
+        self.assertEqual(len(calls), 1)
+        self.assertIn("key=backup", calls[0])
