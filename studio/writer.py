@@ -109,87 +109,148 @@ def gemini_models(key):
     return order_models(names) or ["gemini-flash-latest", "gemini-3.8-flash", "gemini-2.5-flash"]
 
 
+def _gemini_keys(primary=None):
+    """Primary key first, then the optional backup. Never print or expose either value."""
+    values = [primary, os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_2")]
+    out = []
+    for value in values:
+        value = str(value or "").strip()
+        if value and value not in out:
+            out.append(value)
+    return out
+
+
+def _quota_error(exc):
+    """Only quota/rate-limit responses trigger key rotation; invalid keys do not."""
+    if getattr(exc, "code", None) == 429:
+        return True
+    return getattr(exc, "code", None) == 403 and bool(
+        re.search(r"RESOURCE_EXHAUSTED|quota|rate.?limit|per.?day|daily limit|requests per minute|tokens per minute", str(exc), re.I)
+    )
+
+
 def gemini(prompt, key):
-    """Try the available models; Google Search grounding first (real sources), without it if it is refused."""
+    """Try the primary Gemini key, then its backup only on quota/rate limits."""
+    keys = _gemini_keys(key)
+    if not keys:
+        raise RuntimeError("Gemini API key nahi mili")
     last = None
-    for model in gemini_models(key)[:6]:
-        for search in (True, False):
-            body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.8, "maxOutputTokens": 32000}}
-            if search:
-                body["tools"] = [{"google_search": {}}]
-            try:
-                d = _post(f"{GEM}/{model}:generateContent?key={key}", body, {})
-            except ApiError as e:
-                last = e
-                print(f"Gemini {model}{' + search' if search else ''}: {e.code}")
-                if e.code in (404,):
-                    break  # model gone: next model
-                if search and e.code in (400, 429, 403):
-                    continue  # try the same model without search
+    for key_no, active_key in enumerate(keys, 1):
+        quota_hit = False
+        for model in gemini_models(active_key)[:6]:
+            for search in (True, False):
+                body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.8, "maxOutputTokens": 32000}}
+                if search:
+                    body["tools"] = [{"google_search": {}}]
+                try:
+                    d = _post(f"{GEM}/{model}:generateContent?key={active_key}", body, {})
+                except ApiError as e:
+                    last = e
+                    print(f"Gemini key {key_no}, {model}{' + search' if search else ''}: {e.code}")
+                    if _quota_error(e):
+                        quota_hit = True
+                        print(f"Gemini key {key_no} quota reached; switching to backup key", flush=True)
+                        break
+                    if e.code == 404:
+                        break
+                    if search and e.code in (400, 403):
+                        continue
+                    break
+                except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
+                    last = e
+                    print(f"Gemini key {key_no}, {model}: {type(e).__name__}")
+                    break
+                c = (d.get("candidates") or [{}])[0]
+                answer = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
+                if not answer.strip():
+                    last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+                    continue
+                found = []
+                for ch in (c.get("groundingMetadata") or {}).get("groundingChunks", []):
+                    w = ch.get("web") or {}
+                    if w.get("uri"):
+                        found.append({"name": w.get("title", "web"), "url": w["uri"]})
+                return answer, found, f"Gemini {model}" + (" + Google Search" if search else "")
+            if quota_hit:
                 break
-            except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
-                last = e  # a busy model that hangs or drops the connection: try the next model
-                print(f"Gemini {model}{' + search' if search else ''}: {type(e).__name__}")
-                break
-            c = (d.get("candidates") or [{}])[0]
-            text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
-            if not text.strip():
-                last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
-                continue
-            found = []
-            for ch in (c.get("groundingMetadata") or {}).get("groundingChunks", []):
-                w = ch.get("web") or {}
-                if w.get("uri"):
-                    found.append({"name": w.get("title", "web"), "url": w["uri"]})
-            return text, found, f"Gemini {model}" + (" + Google Search" if search else "")
+        if quota_hit:
+            continue
+        if last:
+            break
     raise RuntimeError(f"Gemini nahi chala: {last}")
 
 
 PLAIN_MODELS = ("gemini-flash-latest", "gemini-2.5-flash")
 
 def gemini_plain(prompt, key, models=PLAIN_MODELS):
-    """One request, no Google Search, no model listing (Rashifal: every call counts against the free daily quota).
-    Moves to the next model only when a model is gone (404); any other error is raised at once."""
+    """One request per model; rotate to the backup key only on quota/rate-limit errors."""
+    keys = _gemini_keys(key)
+    if not keys:
+        raise RuntimeError("Gemini API key nahi mili")
     last = None
-    for model in models:
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000, "responseMimeType": "application/json"}}
-        try:
-            d = _post(f"{GEM}/{model}:generateContent?key={key}", body, {}, timeout=240)
-        except ApiError as e:
-            print(f"Gemini {model}: {e.code}", flush=True)
-            if e.code == 404:
+    for key_no, active_key in enumerate(keys, 1):
+        quota_hit = False
+        for model in models:
+            body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000, "responseMimeType": "application/json"}}
+            try:
+                d = _post(f"{GEM}/{model}:generateContent?key={active_key}", body, {}, timeout=240)
+            except ApiError as e:
                 last = e
-                continue
-            raise
-        c = (d.get("candidates") or [{}])[0]
-        text = "".join(part.get("text", "") for part in c.get("content", {}).get("parts", []))
-        if not text.strip():
-            raise RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
-        return text, model
-    raise RuntimeError(f"Gemini models not found: {last}")
+                print(f"Gemini key {key_no}, {model}: {e.code}", flush=True)
+                if _quota_error(e):
+                    quota_hit = True
+                    print(f"Gemini key {key_no} quota reached; switching to backup key", flush=True)
+                    break
+                if e.code == 404:
+                    continue
+                raise
+            c = (d.get("candidates") or [{}])[0]
+            answer = "".join(part.get("text", "") for part in c.get("content", {}).get("parts", []))
+            if not answer.strip():
+                raise RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+            return answer, model
+        if quota_hit:
+            continue
+        if last:
+            break
+    raise RuntimeError(f"Gemini quota/key error: {last}")
 
 
 def gemini_with_images(prompt, images, key):
-    """Gemini reads pictures too (JPEG bytes as inline parts); no web search. Returns the text."""
+    """Gemini reads pictures too; quota/rate limits automatically move to the backup key."""
+    keys = _gemini_keys(key)
+    if not keys:
+        raise RuntimeError("Gemini API key nahi mili")
     parts = [{"text": prompt}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b).decode()}} for b in images]
     last = None
-    for model in gemini_models(key)[:6]:
-        try:
-            d = _post(f"{GEM}/{model}:generateContent?key={key}",
-                      {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000}}, {})
-        except ApiError as e:
-            last = e
-            print(f"Gemini {model} (pictures): {e.code}")
+    for key_no, active_key in enumerate(keys, 1):
+        quota_hit = False
+        for model in gemini_models(active_key)[:6]:
+            try:
+                d = _post(f"{GEM}/{model}:generateContent?key={active_key}",
+                          {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0.8, "maxOutputTokens": 8000}}, {})
+            except ApiError as e:
+                last = e
+                print(f"Gemini key {key_no}, {model} (pictures): {e.code}")
+                if _quota_error(e):
+                    quota_hit = True
+                    print(f"Gemini key {key_no} quota reached; switching to backup key", flush=True)
+                    break
+                if e.code == 404 or e.code >= 500:
+                    continue
+                raise
+            c = (d.get("candidates") or [{}])[0]
+            answer = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
+            if answer.strip():
+                return answer
+            last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+        if quota_hit:
             continue
-        c = (d.get("candidates") or [{}])[0]
-        text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
-        if text.strip():
-            return text
-        last = RuntimeError(f"{model}: empty answer ({c.get('finishReason', '?')})")
+        if last:
+            break
     raise RuntimeError(f"Gemini nahi chala: {last}")
-
 
 def sarvam(prompt, key):
     d = _post("https://api.sarvam.ai/v1/chat/completions",
