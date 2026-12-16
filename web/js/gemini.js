@@ -3,7 +3,7 @@
 const G = (() => {
   const API = "https://generativelanguage.googleapis.com/v1beta/";
 
-  const key = () => S.get("key", "");
+  const key = () => S.get("key", "") || S.get("key2", "");
 
   class ApiError extends Error {
     constructor(status, msg, raw) { super(msg); this.status = status; this.raw = raw || ""; }
@@ -23,18 +23,43 @@ const G = (() => {
 
   // fetch first; if the WebView blocks it (CORS/network), use the phone's native HTTP.
   async function http(method, url, body, signal) {
-    const headers = { "Content-Type": "application/json", "x-goog-api-key": key() };
-    try {
-      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, signal });
+    // Try the last known-good key first. A 429, or a quota-specific 403, switches to the other key.
+    const all = [S.get("key", ""), S.get("key2", "")];
+    const first = S.get("geminiKeySlot", 0) === 1 ? 1 : 0;
+    const ordered = [first, 1 - first].filter((i, n, a) => all[i] && a.indexOf(i) === n);
+    if (!ordered.length) throw new ApiError(401, "Pehle ⚙️ Settings mein Gemini ki kam-se-kam ek key daalo");
+    let last = null;
+    for (let pos = 0; pos < ordered.length; pos++) {
+      const slot = ordered[pos], k = all[slot];
+      const headers = { "Content-Type": "application/json", "x-goog-api-key": k };
+      let res;
+      try {
+        try {
+          res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, signal });
+        } catch (e) {
+          if (e.name === "AbortError") throw e;
+          if (!IS_APP) throw new ApiError(0, friendly(0));
+          const r = await nativeCall("http", method, url, JSON.stringify(headers), body ? JSON.stringify(body) : "");
+          res = { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => r.text, body: null, native: true };
+        }
+      } catch (e) {
+        throw e; // Network and cancellation errors are not quota failures.
+      }
+      if (res.status === 429 || res.status === 403) {
+        let raw = "";
+        try { raw = res.native ? await res.text() : await res.clone().text(); } catch (e) { /* response body unavailable */ }
+        const quota = res.status === 429 || /RESOURCE_EXHAUSTED|quota|rate.?limit|per.?day|daily limit|requests per minute|tokens per minute/i.test(raw);
+        if (quota && pos + 1 < ordered.length) {
+          S.set("geminiKeySlot", 1 - slot);
+          if (typeof toast === "function") toast("🔑 पहली Gemini key की limit पूरी — दूसरी key से जारी है");
+          continue;
+        }
+      }
+      if (res.ok) S.set("geminiKeySlot", slot);
       return res;
-    } catch (e) {
-      if (e.name === "AbortError") throw e;
-      if (!IS_APP) throw new ApiError(0, friendly(0));
-      const r = await nativeCall("http", method, url, JSON.stringify(headers), body ? JSON.stringify(body) : "");
-      return { ok: r.status >= 200 && r.status < 300, status: r.status, text: async () => r.text, body: null, native: true };
     }
+    return last;
   }
-
   async function json(method, path, body) {
     const res = await http(method, API + path, body);
     const t = await res.text();

@@ -2,23 +2,23 @@
 "use strict";
 const Settings = (() => {
   function render() {
-    const key = S.get("key", "");
+    const key = S.get("key", ""), key2 = S.get("key2", "");
     const m = S.get("models", null);
     const theme = S.get("theme", "auto"), fs = S.get("fs", 16), vl = S.get("voiceLang", "hi-IN");
     $("#view").innerHTML = `<div class="wrap">
       <h2 style="margin:6px 0">⚙️ Settings</h2>
       <div class="card"><h3>🧠 Yaaddaasht</h3><p class="small muted">Sahayak aapke baare mein jo yaad rakhta hai — dekho, badlo, hatao.</p><button class="btn" id="gomem2">🧠 Yaaddaasht kholo</button></div>
 
-      <div class="card"><h3>🔑 Gemini key (free)</h3>
-        ${key ? `<p class="small">✅ Key lagi hui hai: <code>${esc(key.slice(0, 6))}…${esc(key.slice(-4))}</code></p>` : `<ol class="small">
-          <li><b>Google AI Studio</b> kholo (button neeche) aur apne Gmail se login karo.</li>
-          <li><b>Create API key</b> dabao, phir key copy karo.</li>
-          <li>Key yahan neeche paste karke <b>Save</b> dabao.</li></ol>`}
+      <div class="card"><h3>🔑 Gemini keys (automatic backup)</h3>
+        <p class="small">${key ? `✅ Primary lagi hai: <code>${esc(key.slice(0, 6))}…${esc(key.slice(-4))}</code>` : "Primary key abhi nahi lagi."}</p>
+        <p class="small">${key2 ? `✅ Backup lagi hai: <code>${esc(key2.slice(0, 6))}…${esc(key2.slice(-4))}</code>` : "Backup key abhi nahi lagi."}</p>
+        <ol class="small"><li>Google AI Studio mein dono keys banao.</li><li>Dono keys neeche alag-alag paste karke Save + test dabao.</li><li>Primary ki quota/rate limit poori hote hi Sahayak backup key par switch karega.</li></ol>
         <div class="row"><button class="btn" id="kopen">🌐 AI Studio kholo</button></div>
-        <label class="field">Key paste karo<input id="kin" type="password" autocomplete="off" placeholder="AIza…"></label>
-        <div class="row"><button class="btn primary" id="ksave">💾 Save + test</button>${key ? '<button class="btn bad" id="kdel">Key hatao</button>' : ""}</div>
+        <label class="field">Primary Gemini key<input id="kin" type="password" autocomplete="off" placeholder="AIza…"></label>
+        <label class="field">Backup Gemini key<input id="kin2" type="password" autocomplete="off" placeholder="Doosri AI Studio key"></label>
+        <div class="row"><button class="btn primary" id="ksave">💾 Save + test</button>${key ? '<button class="btn bad" id="kdel">Primary hatao</button>' : ""}${key2 ? '<button class="btn bad" id="kdel2">Backup hatao</button>' : ""}</div>
         <div id="kres" class="small"></div>
-        <p class="muted small">🔒 Key sirf is ${IS_APP ? "phone" : "browser"} mein rehti hai — kisi ko mat bhejna (Claude ko bhi nahi). Free key ke messages Google apna AI sudhaarne mein use kar sakta hai, isliye password, OTP ya bank ki baat mat likhna.</p>
+        <p class="muted small">🔒 Dono keys sirf is ${IS_APP ? "phone" : "browser"} mein rehti hain. Kisi ko mat bhejna. Free key ke messages Google apna AI sudhaarne mein use kar sakta hai; password, OTP ya bank ki baat mat likhna.</p>
         <p class="small">📊 Aaj ${G.usageToday()} sawaal poochhe${m ? ` · Model: <code>${esc(m.chat)}</code>` : ""}</p>
       </div>
 
@@ -93,19 +93,24 @@ const Settings = (() => {
 
     $("#kopen").onclick = () => openLink("https://aistudio.google.com/apikey");
     $("#ksave").onclick = async () => {
-      // remove spaces, line breaks and quotes that come along when copying
-      const v = $("#kin").value.replace(/[\s"'`]/g, "");
-      if (!v && !key) { toast("Pehle key paste karo"); return; }
-      if (v) { if (!/^[\x21-\x7E]{20,}$/.test(v)) { toast("Key poori copy nahi hui — AI Studio se dobara copy karo"); return; } S.set("key", v); }
-      $("#kres").textContent = "⏳ Test ho raha hai…";
+      const clean = el => $(el).value.replace(/[\s"'\x60]/g, "");
+      const v = clean("#kin"), v2 = clean("#kin2");
+      if (!v && !v2 && !key && !key2) { toast("Kam-se-kam ek Gemini key paste karo"); return; }
+      for (const candidate of [v, v2]) if (candidate && !/^[\x21-\x7E]{20,}$/.test(candidate)) { toast("Key poori copy nahi hui — AI Studio se dobara copy karo"); return; }
+      if (v) S.set("key", v);
+      if (v2) S.set("key2", v2);
+      S.del("models");
+      $("#kres").textContent = "⏳ Dono keys test ho rahi hain…";
       try {
         const mm = await G.test();
-        $("#kres").innerHTML = "✅ Key chal rahi hai. Model: <code>" + esc(mm.chat) + "</code>";
+        $("#kres").innerHTML = "✅ Gemini chal raha hai. Model: <code>" + esc(mm.chat) + "</code>. Limit par doosri key apne aap lagegi.";
         setTimeout(render, 1200);
       } catch (e) { $("#kres").textContent = "❌ " + e.message; }
     };
     const kd = $("#kdel");
-    if (kd) kd.onclick = () => { if (!Chat.confirmTwice(kd)) return; S.del("key"); S.del("models"); render(); };
+    if (kd) kd.onclick = () => { if (!Chat.confirmTwice(kd)) return; S.del("key"); S.del("models"); S.set("geminiKeySlot", 1); render(); };
+    const kd2 = $("#kdel2");
+    if (kd2) kd2.onclick = () => { if (!Chat.confirmTwice(kd2)) return; S.del("key2"); S.del("models"); S.set("geminiKeySlot", 0); render(); };
     $("#vl").onchange = e => S.set("voiceLang", e.target.value);
     $$("[data-style]").forEach(sel => sel.onchange = () => { const st = S.get("style", {}); st[sel.dataset.style] = sel.value; S.set("style", st); toast("✅ Ab jawab isi tareeke se"); });
     Voice.list().then(r => {
@@ -131,7 +136,7 @@ const Settings = (() => {
 
     $("#bexp").onclick = () => {
       const data = {};
-      S.keys().filter(k => !["key", "tradeToken", "models", "searchBad"].includes(k)).forEach(k => { data[k] = S.get(k); });
+      S.keys().filter(k => !["key", "key2", "tradeToken", "models", "searchBad"].includes(k)).forEach(k => { data[k] = S.get(k); });
       saveFile("sahayak-backup-" + ymd() + ".json", "application/json", JSON.stringify({ app: "sahayak", v: 1, at: new Date().toISOString(), data }));
     };
     $("#bimp").onclick = () => $("#bfile").click();
@@ -142,7 +147,7 @@ const Settings = (() => {
         try {
           const j = JSON.parse(r.result);
           if (j.app !== "sahayak" || !j.data) throw new Error("x");
-          Object.keys(j.data).forEach(k => { if (k !== "key" && k !== "tradeToken") S.set(k, j.data[k]); });
+          Object.keys(j.data).forEach(k => { if (k !== "key" && k !== "key2" && k !== "tradeToken") S.set(k, j.data[k]); });
           toast("✅ Backup wapas aa gaya"); App.go("chat"); location.reload();
         } catch (err) { toast("Ye Sahayak ki backup file nahi hai"); }
       };

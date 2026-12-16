@@ -8,6 +8,7 @@ const ChannelKeys = (() => {
     ["CF_API_TOKEN", "Cloudflare API token (tasveerein)", ""],
     ["SARVAM_API_KEY", "Sarvam API key (awaaz / backup script)", ""],
     ["GEMINI_API_KEY", "Gemini key (script)", ""],
+    ["GEMINI_API_KEY_2", "Gemini backup key (auto quota switch)", ""],
   ];
   // Free GPU accounts: only on a channel's card (owner, 15 Dec: wife → Sanatan, mother → Sach Samjho, brother → Music Studio). The channel
   // tries its own account first, then the common one; the common Kaggle account may be saved as MUSIC_KAGGLE_*.

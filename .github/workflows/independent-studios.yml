@@ -142,8 +142,11 @@ jobs:
         id: make
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
+          GEMINI_API_KEY_2_SANATAN: ${{ secrets.GEMINI_API_KEY_2_SANATAN }}
+          GEMINI_API_KEY_2_MAKEOVER: ${{ secrets.GEMINI_API_KEY_2_MAKEOVER }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
           SARVAM_API_KEY_MAKEOVER: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
