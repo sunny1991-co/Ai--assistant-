@@ -351,9 +351,6 @@ class GeminiKeyFailoverTest(unittest.TestCase):
         self.assertIn("key=backup", calls[1])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_backup_remains_active_for_later_calls_in_same_job(self):
         import writer
@@ -371,3 +368,7 @@ if __name__ == "__main__":
             writer.gemini_plain("second", "primary", models=("gemini-test",))
         self.assertEqual(len(calls), 1)
         self.assertIn("key=backup", calls[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
