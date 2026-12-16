@@ -191,6 +191,32 @@ def check_lyrics(text):
     return problems
 
 
+# owner (16 Dec): "per day videos automatic banni chahiye sari youtube k search k baad" — one new bhajan every day,
+# for the deity of the weekday (Python: Monday = 0), its mood guided by what people search on YouTube that day.
+DAILY_DEITY = {0: "शिव", 1: "हनुमान", 2: "गणेश", 3: "विष्णु", 4: "दुर्गा माँ", 5: "शनि देव", 6: "सूर्य देव"}
+SEARCH_AS = {"शिव": "shiv", "हनुमान": "hanuman", "गणेश": "ganesh", "विष्णु": "vishnu", "दुर्गा माँ": "durga maa",
+             "शनि देव": "shani dev", "सूर्य देव": "surya dev"}
+
+
+def daily_pick(day=None, suggest=None):
+    """(deity, theme) for the daily bhajan. The theme is up to three YouTube search suggestions for the deity's bhajans:
+    only a demand signal for the mood (nothing is copied; Gemini writes new lines). No network: no theme."""
+    import datetime as dt
+    day = day or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date()
+    deity = DAILY_DEITY[day.weekday()]
+    if suggest is None:
+        import yt_topics
+        suggest = yt_topics.suggest
+    seen, picked = set(), []
+    for q in (f"{SEARCH_AS[deity]} bhajan", f"{deity} भजन"):
+        for x in suggest(q) or []:
+            x = " ".join(str(x).split())[:60]
+            if x and x.lower() not in seen and not re.search(r"https?:|www\.|\d{3,}", x):
+                seen.add(x.lower())
+                picked.append(x)
+    return deity, ", ".join(picked[:3])
+
+
 def write_lyrics(deity, kind, key, ask=None, theme=""):
     """New Hindi lyrics from Gemini, checked; one more try with the problems named. For an ordinary song (kind
     "song") `theme` is what it is about (owner: "M kuch nahi likhunga, gemini se likhao pura song")."""
@@ -216,7 +242,7 @@ def write_lyrics(deity, kind, key, ask=None, theme=""):
 - संरचना ACE-Step के टैग में, हर टैग अपनी पंक्ति पर: [Intro], [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Chorus], [Outro]।
 - [Intro] और [Outro] में 1–2 पंक्तियाँ; हर [Verse] 4 पंक्तियाँ; [Chorus] (मुखड़ा) 4 पंक्तियाँ, हर बार वही।
 - {deity} के बारे में केवल परंपरा में प्रचलित, सर्वमान्य बातें; कोई चमत्कार का दावा या वादा नहीं।
-केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}"""
+{f"- आज लोग YouTube पर यह खोज रहे हैं: {theme.strip()}। इनसे केवल भाव/मनोदशा लीजिए; इनमें किसी गीत का नाम या पंक्ति हो तो उसे बिल्कुल न लें।" + chr(10) if theme.strip() else ""}केवल JSON लौटाइए: {{"title": "छोटा शीर्षक", "lyrics": "पूरे बोल टैग सहित, पंक्तियाँ \\n से अलग"}}"""
     return _ask_lyrics(ask, prompt, f"{deity} {word}")
 
 
@@ -478,8 +504,17 @@ def main(argv=None):
     a.add_argument("--lyrics-file", default="")
     a.add_argument("--title", default="")
     a.add_argument("--out", default="music-out")
+    a.add_argument("--daily", action="store_true", help="the day's bhajan: deity by weekday, mood from YouTube search")
     args = a.parse_args(argv)
     deity, title = args.deity.strip(), args.title.strip()[:80]
+    theme = ""
+    if args.daily:
+        deity, theme = daily_pick()
+        args.kind, title = "bhajan", ""
+        print(f"आज का भजन: {deity}; YouTube खोज से भाव: {theme or '—'}", flush=True)
+        if os.getenv("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"deity={deity}\n")
     own = Path(args.lyrics_file).read_text(encoding="utf-8").strip() if args.lyrics_file else ""
     if args.kind != "song" and not 1 <= len(deity) <= 60:
         raise SystemExit("भजन/आरती के लिए देवता का नाम 1–60 अक्षर में लिखिए।")
@@ -494,7 +529,7 @@ def main(argv=None):
         credit = ("बोल: चैनल मालिक के अपने, AI (Gemini) से तुक-लय सुधारी गई।" if how == "gemini"
                   else "बोल: चैनल मालिक के अपने।")
     else:
-        written, lyrics = write_lyrics(deity, args.kind, key, theme=title)
+        written, lyrics = write_lyrics(deity, args.kind, key, theme=theme or title)
         title = title or written
         how, credit = "gemini-new", "बोल मौलिक हैं (AI से लिखे)।"
     (out / "bol.txt").write_text(f"{title}\n\n{lyrics}\n", encoding="utf-8")

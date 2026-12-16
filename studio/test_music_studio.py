@@ -203,6 +203,26 @@ class OwnLyricsTest(unittest.TestCase):
         self.assertIn("माँ का प्यार", asked[0]); self.assertIn("कॉपीराइट", asked[0])
 
 
+    def test_daily_bhajan_takes_the_weekdays_deity_and_the_search_mood(self):
+        import datetime as dt
+        asked = []
+        def suggest(q):
+            asked.append(q)
+            return ["hanuman bhajan mangalwar", "hanuman bhajan mangalwar", "https://x.example 12345", "hanuman bhajan bal roop"]
+        deity, theme = music_studio.daily_pick(dt.date(2026, 12, 15), suggest=suggest)   # a Tuesday
+        self.assertEqual(deity, "हनुमान")
+        self.assertEqual(theme, "hanuman bhajan mangalwar, hanuman bhajan bal roop")      # no repeats, no links
+        self.assertEqual(asked, ["hanuman bhajan", "हनुमान भजन"])
+        self.assertEqual(music_studio.daily_pick(dt.date(2026, 12, 14), suggest=lambda q: [])[0], "शिव")   # Monday
+        self.assertEqual(music_studio.daily_pick(dt.date(2026, 12, 14), suggest=lambda q: []), ("शिव", ""))  # offline
+        good = json.dumps({"title": "बजरंग", "lyrics": GOOD}, ensure_ascii=False)
+        prompts = []
+        music_studio.write_lyrics(deity, "bhajan", "k", ask=lambda p: prompts.append(p) or good, theme=theme)
+        self.assertIn("hanuman bhajan bal roop", prompts[0]); self.assertIn("बिल्कुल न लें", prompts[0])
+        music_studio.write_lyrics(deity, "bhajan", "k", ask=lambda p: prompts.append(p) or good)
+        self.assertNotIn("YouTube", prompts[-1])                                         # no theme: the old prompt
+
+
     def test_a_busy_gemini_does_not_stop_the_song(self):
         import writer
         calls, waits = [], []
