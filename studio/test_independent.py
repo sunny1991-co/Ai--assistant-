@@ -413,6 +413,21 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(calls, [("pandit-rashifal", 2), ("pandit-rashifal", 0)])
         self.assertFalse(any(x.get("bridge") for x in out["short"]))
         self.assertTrue(all(x["kind"] != "sign" or rashifal.say(x["spoken"][0]) in x["text"] for x in out["short"]))
+        # still too long for 179 s (16 Dec: 190 s even at Madhur's fastest): the planets go to the cards, the Pandit
+        # voice stays, every reading is still spoken in full
+        calls.clear()
+        fits = iter([ValueError("long"), None])
+        with patch.object(independent.bhakti_voice, "make_voices", side_effect=voices), \
+             patch.object(independent.rashifal, "fit_slots", side_effect=fit):
+            _, profile = independent.rashifal_voices(Path("/tmp"), out, ["short"], every)
+        self.assertEqual(profile, "pandit-rashifal")
+        self.assertEqual([c[0] for c in calls], ["pandit-rashifal"] * 2)
+        signs = [x for x in out["short"] if x["kind"] == "sign"]
+        for x in signs:
+            self.assertTrue(x["sky_dropped"]); self.assertEqual(x["spoken"][0], f"{x['sign']} वालों,")
+            self.assertEqual(len(x["spoken"]), 4)
+            self.assertTrue(x["sky"]); self.assertNotIn(x["sky"], x["text"])   # the card keeps the sky; not spoken
+        self.assertEqual(rashifal.drop_sky(out["short"]), 0)                                          # only once
 
     def test_sign_chakra_changes_by_day(self):
         import numpy as np
@@ -992,7 +1007,8 @@ class StudioTests(unittest.TestCase):
 
     def test_rashifal_pandit_voice_first_madhur_when_out_or_too_slow(self):
         import bhakti_voice
-        part = [dict(kind="hook", text="क")] + [dict(kind="sign", text="ख") for _ in range(6)] + [dict(kind="end", text="ग")]
+        part = [dict(kind="hook", text="क")] + [dict(kind="sign", sign="मेष", text="ख", spoken=["मेष वालों, चंद्र दसवें।", "ख", "ग", "घ"])
+                                                for _ in range(6)] + [dict(kind="end", text="ग")]
         p = {"p1": part, "p2": [dict(l) for l in part]}
         every = p["p1"] + p["p2"]
         seen = []
@@ -1006,9 +1022,10 @@ class StudioTests(unittest.TestCase):
             pace = dict(ok=True, sec=12.0)                       # pandit voice fits: 8 lines of ~12 s per Short
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "pandit-rashifal")
             self.assertEqual(seen, ["pandit-rashifal"])
-            seen.clear(); pace = dict(ok=True, sec=40.0)         # far too slow for 240 s: whole video goes to Madhur
+            seen.clear(); pace = dict(ok=True, sec=40.0)         # far too slow: planets to the cards, then Madhur
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
-            self.assertEqual(seen, ["pandit-rashifal", "rashifal"])
+            self.assertEqual(seen, ["pandit-rashifal", "pandit-rashifal", "rashifal"])
+            self.assertTrue(all(l["spoken"][0] == "मेष वालों," for l in every if l["kind"] == "sign"))
             seen.clear(); pace = dict(ok=False, sec=12.0)        # Gemini out: make_voices already fell back
             self.assertEqual(independent.rashifal_voices(Path("/tmp"), p, ["p1", "p2"], every)[1], "rashifal")
             self.assertEqual(seen, ["pandit-rashifal"])
