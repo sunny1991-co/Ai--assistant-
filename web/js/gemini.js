@@ -3,7 +3,7 @@
 const G = (() => {
   const API = "https://generativelanguage.googleapis.com/v1beta/";
 
-  const key = () => S.get("key", "") || S.get("key2", "");
+  const key = () => S.get("key", "") || S.get("key2", "") || S.get("key3", "");
 
   class ApiError extends Error {
     constructor(status, msg, raw) { super(msg); this.status = status; this.raw = raw || ""; }
@@ -24,13 +24,13 @@ const G = (() => {
   // fetch first; if the WebView blocks it (CORS/network), use the phone's native HTTP.
   async function http(method, url, body, signal) {
     // Try the last known-good key first. A 429, or a quota-specific 403, switches to the other key.
-    const all = [S.get("key", ""), S.get("key2", "")];
-    const first = S.get("geminiKeySlot", 0) === 1 ? 1 : 0;
-    const ordered = [first, 1 - first].filter((i, n, a) => all[i] && a.indexOf(i) === n);
+    const all = [S.get("key", ""), S.get("key2", ""), S.get("key3", "")];
+    const first = Math.max(0, Math.min(2, Number(S.get("geminiKeySlot", 0)) || 0));
+    const ordered = all.map((k, slot) => ({ k, slot })).filter(x => x.k).sort((a, b) => ((a.slot - first + 3) % 3) - ((b.slot - first + 3) % 3));
     if (!ordered.length) throw new ApiError(401, "Pehle ⚙️ Settings mein Gemini ki kam-se-kam ek key daalo");
     let last = null;
     for (let pos = 0; pos < ordered.length; pos++) {
-      const slot = ordered[pos], k = all[slot];
+      const { slot, k } = ordered[pos];
       const headers = { "Content-Type": "application/json", "x-goog-api-key": k };
       let res;
       try {
@@ -50,8 +50,8 @@ const G = (() => {
         try { raw = res.native ? await res.text() : await res.clone().text(); } catch (e) { /* response body unavailable */ }
         const quota = res.status === 429 || /RESOURCE_EXHAUSTED|quota|rate.?limit|per.?day|daily limit|requests per minute|tokens per minute/i.test(raw);
         if (quota && pos + 1 < ordered.length) {
-          S.set("geminiKeySlot", 1 - slot);
-          if (typeof toast === "function") toast("🔑 पहली Gemini key की limit पूरी — दूसरी key से जारी है");
+          S.set("geminiKeySlot", ordered[pos + 1].slot);
+          if (typeof toast === "function") toast(`🔑 Gemini Key ${slot + 1} की limit पूरी — Key ${ordered[pos + 1].slot + 1} से जारी है`);
           continue;
         }
       }
