@@ -87,6 +87,8 @@ jobs:
           SAMPLE_SECONDS: ${{ inputs.seconds || '10' }}      # a push test makes a 10 s sample
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_2_KAHANI: ${{ secrets.GEMINI_API_KEY_2_KAHANI }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_KAHANI: ${{ secrets.SARVAM_API_KEY_KAHANI }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
