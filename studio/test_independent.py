@@ -114,10 +114,18 @@ class StudioTests(unittest.TestCase):
         # order per sign: graha → ख़ास → बचें → उपाय; hook, sky, upay and close by code, ख़ास/बचें by the writer
         import rashifal
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
-            edition = rashifal.plan("2026-12-06")
+            plain = rashifal.plan("2026-12-06")
+            with patch.object(rashifal, "LUCKY", True):
+                edition = rashifal.plan("2026-12-06")
+        # owner (16 Dec): "Short wali hta do aur long wali ki time 179 sec" — only the one Short, at most 179 s
+        self.assertEqual([x["file"] for x in plain["parts"]], ["short.mp4"])
+        self.assertNotIn("lucky", plain)
+        self.assertFalse(rashifal.WIDE)
+        self.assertEqual(independent.part_max(plain, "short"), 179.0)
         # owner: "ek m he karni hai, time 2.5 min" — one Short with all twelve signs and the birthday special
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
+        # the lucky Short is still there behind its switch
         self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
         # owner: a short "आज की 3 भाग्यशाली राशियाँ" Short beside the full one — only signs both rules call शुभ
         lucky = edition["lucky"]
@@ -368,7 +376,8 @@ class StudioTests(unittest.TestCase):
         ex = rashifal.example()
         with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
              patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
-            out = rashifal.plan("2026-12-15")
+            with patch.object(rashifal, "LUCKY", True):
+                out = rashifal.plan("2026-12-15")
         signs = [x for x in out["short"] if x["kind"] == "sign"]
         bridged = [i for i, x in enumerate(signs) if x.get("bridge")]
         self.assertEqual(bridged, list(rashifal.BRIDGE_AT))
