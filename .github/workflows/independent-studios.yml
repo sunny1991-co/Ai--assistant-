@@ -200,7 +200,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           OUT="$RUNNER_TEMP/independent-output"
-          python3 studio/final_check.py "$OUT"      # master workflow QC: a black, cracked or silent video is never published
+          # master workflow QC: a black, cracked or silent video is never published. The daily Rashifal is one Short
+          # of up to 179 s (owner, 16 Dec); every other Short stays at 55 s.
+          MAX=55.5; [ -f "$OUT/short.mp4" ] && grep -q "राशिफल" "$OUT/youtube.txt" 2>/dev/null && MAX=179.5
+          python3 studio/final_check.py "$OUT" --short-max "$MAX"
           TOPIC_ID=$(printf '%s' "$TOPIC" | sha256sum | cut -c1-16)
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
           gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
