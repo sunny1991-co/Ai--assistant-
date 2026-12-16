@@ -2040,3 +2040,31 @@ class PaidGpuCameraTest(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class GeminiThreeKeyFailoverTests(unittest.TestCase):
+    def test_quota_rotates_primary_to_second_to_third(self):
+        writer = independent.writer
+        writer._activate_gemini_key(None)
+        calls = []
+        def fake_post(url, body, headers, timeout=300):
+            calls.append(url)
+            if len(calls) < 3:
+                raise writer.ApiError("Gemini quota exhausted", 429)
+            return {"candidates": [{"content": {"parts": [{"text": "तीसरी key से जवाब"}]}}]}
+        env = {"GEMINI_API_KEY": "key-one", "GEMINI_API_KEY_2": "key-two", "GEMINI_API_KEY_3": "key-three"}
+        with patch.dict(os.environ, env, clear=True), patch.object(writer, "_post", side_effect=fake_post):
+            answer, model = writer.gemini_plain("test", "key-one", models=("gemini-test",))
+        self.assertEqual(answer, "तीसरी key से जवाब")
+        self.assertEqual(len(calls), 3)
+        self.assertIn("key-one", calls[0]); self.assertIn("key-two", calls[1]); self.assertIn("key-three", calls[2])
+        self.assertEqual(writer._GEMINI_ACTIVE_KEY, "key-three")
+
+    def test_third_key_is_not_used_for_invalid_key_error(self):
+        writer = independent.writer
+        writer._activate_gemini_key(None)
+        env = {"GEMINI_API_KEY": "key-one", "GEMINI_API_KEY_2": "key-two", "GEMINI_API_KEY_3": "key-three"}
+        with patch.dict(os.environ, env, clear=True), patch.object(writer, "_post", side_effect=writer.ApiError("API_KEY_INVALID", 400)) as post:
+            with self.assertRaises(writer.ApiError):
+                writer.gemini_plain("test", "key-one", models=("gemini-test",))
+        self.assertEqual(post.call_count, 1)
