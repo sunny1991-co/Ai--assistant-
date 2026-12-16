@@ -238,6 +238,8 @@ def gemini_plain(prompt, key, models=PLAIN_MODELS):
             continue
         if last:
             break
+    if isinstance(last, ApiError):
+        raise last
     raise RuntimeError(f"Gemini quota/key error: {last}")
 
 
