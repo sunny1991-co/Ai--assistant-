@@ -1,5 +1,5 @@
 """Check the studio keys (GitHub secrets) without spending the picture quota and without printing any key."""
-import json, os, re, subprocess, urllib.request, urllib.error
+import json, os, re, subprocess, urllib.request, urllib.error, sys
 
 
 def call(url, headers=None, body=None):
@@ -80,6 +80,8 @@ def main():
     # Sarvam: a one-word voice (tiny cost)
     if not sv:
         rows.append(("Sarvam key (आवाज़)", "❌", "GitHub mein नहीं रखा"))
+    elif "--no-speech-test" in sys.argv:
+        rows.append(("Sarvam key (आवाज़)", "⚪", "key मौजूद; बिना आवाज़ बनाए जाँच — वैलिडिटी अभी अपुष्ट"))
     else:
         c, j = call("https://api.sarvam.ai/text-to-speech", {"api-subscription-key": sv},
                     {"text": "नमस्ते", "target_language_code": "hi-IN", "speaker": "shubh", "model": "bulbul:v3", "speech_sample_rate": 8000})
