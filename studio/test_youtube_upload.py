@@ -1,0 +1,42 @@
+import unittest
+
+import youtube_upload
+
+
+class MetadataTests(unittest.TestCase):
+    def test_rashifal_metadata_uses_title_after_series_name(self):
+        raw = """भक्ति और भाग्य
+दैनिक राशिफल: 18 दिसंबर 2026
+
+आज का राशिफल और उपयोगी सलाह।
+#राशिफल
+
+टैग: राशिफल, आज का राशिफल
+अपलोड करते समय: AI disclosure
+"""
+        title, description, tags = youtube_upload.parse_metadata(raw)
+        self.assertEqual(title, "दैनिक राशिफल: 18 दिसंबर 2026")
+        self.assertIn("आज का राशिफल", description)
+        self.assertEqual(tags, ["राशिफल", "आज का राशिफल"])
+
+    def test_music_metadata_uses_first_line_as_title(self):
+        raw = "भोले की महिमा | नया भजन | शिव\n\n[Chorus]\nहर हर महादेव\n\nAI से बनाया गया।\n"
+        title, description, tags = youtube_upload.parse_metadata(raw)
+        self.assertEqual(title, "भोले की महिमा | नया भजन | शिव")
+        self.assertIn("[Chorus]", description)
+        self.assertEqual(tags, [])
+
+    def test_unexpected_metadata_is_rejected(self):
+        with self.assertRaises(ValueError):
+            youtube_upload.parse_metadata("खाली विवरण")
+
+
+class PrivacyTests(unittest.TestCase):
+    def test_public_upload_is_blocked(self):
+        from pathlib import Path
+        with self.assertRaisesRegex(ValueError, "private या unlisted"):
+            youtube_upload.upload_video("token", Path("missing.mp4"), "title", "", [], "public")
+
+
+if __name__ == "__main__":
+    unittest.main()
