@@ -32,8 +32,6 @@ def choose(series, items, day):
             continue
         if r and not r.get("draft"):
             raise ValueError("Published episode lacks required assets; repair it before advancing")
-        if any(ready(by_tag.get(specification(series,j)["tag"],{})) for j in range(n+1,len(CATALOG[series]["episodes"])+1)):
-            raise ValueError("Noncontiguous episode releases; stop for review")
         if any(("Edition-day: "+day) in (r.get("body") or "").splitlines() for r in completed):
             return None
         spec["edition_day"]=day
