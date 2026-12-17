@@ -732,7 +732,7 @@ class StudioTests(unittest.TestCase):
         self.assertIsNone(choose("ram",[completed(1,date=day)],day))
         self.assertEqual(choose("krishna",[completed(1)],day)["number"],1)
         self.assertEqual(choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":True}],day)["number"],1)
-        with self.assertRaises(ValueError): choose("ram",[completed(2)],day)
+        self.assertEqual(choose("ram",[completed(2)],day)["number"],1)  # fill the earliest missing episode
         with self.assertRaises(ValueError): choose("ram",[{"tag_name":specification("ram",1)["tag"],"draft":False}],day)
     def test_makeover_full_screen_pan(self):
         import numpy as np, subprocess
