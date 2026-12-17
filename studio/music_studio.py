@@ -52,19 +52,31 @@ try:
     # Prefer the runner's existing uv; Kaggle's pip bootstrap can be blocked or rate-limited.
     uv_bin = shutil.which("uv")
     if not uv_bin:
-        # Kaggle's system Python may reject a global pip install. Install to the
-        # notebook user's site and explicitly search that executable directory.
-        install = subprocess.run([sys.executable, "-m", "pip", "install", "--user",
-                                  "--disable-pip-version-check", "--no-warn-script-location", "uv"],
-                                 text=True, capture_output=True)
-        report["pip_stdout"] = install.stdout[-2000:]
-        report["pip_stderr"] = install.stderr[-4000:]
+        # Kaggle images may mark system Python as externally managed (PEP 668).
+        # Try the safe user install first, then opt out only for this disposable notebook.
+        pip_args = [sys.executable, "-m", "pip", "install", "--user",
+                    "--disable-pip-version-check", "--no-warn-script-location", "uv"]
+        install = subprocess.run(pip_args, text=True, capture_output=True)
+        report["pip_attempts"] = [{"returncode": install.returncode,
+                                   "stdout": install.stdout[-1200:],
+                                   "stderr": install.stderr[-2000:]}]
         candidates = [shutil.which("uv"),
                       str(pathlib.Path.home() / ".local" / "bin" / "uv"),
                       str(pathlib.Path(sys.prefix) / "bin" / "uv")]
         uv_bin = next((p for p in candidates if p and pathlib.Path(p).is_file()), None)
         if install.returncode or not uv_bin:
-            report["error"] = "uv unavailable: user-level pip bootstrap failed"
+            retry = subprocess.run(pip_args + ["--break-system-packages"],
+                                   text=True, capture_output=True)
+            report["pip_attempts"].append({"returncode": retry.returncode,
+                                           "stdout": retry.stdout[-1200:],
+                                           "stderr": retry.stderr[-2000:]})
+            candidates = [shutil.which("uv"),
+                          str(pathlib.Path.home() / ".local" / "bin" / "uv"),
+                          str(pathlib.Path(sys.prefix) / "bin" / "uv")]
+            uv_bin = next((p for p in candidates if p and pathlib.Path(p).is_file()), None)
+            install = retry
+        if install.returncode or not uv_bin:
+            report["error"] = "uv unavailable after user and PEP 668 bootstrap attempts"
             step("uv-bootstrap-failed")
             raise RuntimeError(report["error"])
     if not uv_bin:
