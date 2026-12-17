@@ -24,6 +24,8 @@ class MetadataTests(unittest.TestCase):
         title, description, tags = youtube_upload.parse_metadata(raw)
         self.assertEqual(title, "भोले की महिमा | नया भजन | शिव")
         self.assertIn("[Chorus]", description)
+        self.assertIn("\n", description)
+        self.assertNotIn("\\n", description)
         self.assertEqual(tags, [])
 
     def test_unexpected_metadata_is_rejected(self):
