@@ -99,7 +99,6 @@ def upload_video(token, video, title, description, tags, privacy):
         },
         "status": {
             "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
         },
     }
     encoded = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
@@ -116,6 +115,7 @@ def upload_video(token, video, title, description, tags, privacy):
 
     size = video.stat().st_size
     offset = 0
+    no_progress = 0
     with video.open("rb") as stream:
         while offset < size:
             stream.seek(offset)
@@ -135,7 +135,11 @@ def upload_video(token, video, title, description, tags, privacy):
                 if exc.code == 308:
                     received = exc.headers.get("Range", "")
                     match = re.search(r"bytes=0-(\d+)", received)
-                    offset = int(match.group(1)) + 1 if match else end + 1
+                    new_offset = int(match.group(1)) + 1 if match else end + 1
+                    no_progress = no_progress + 1 if new_offset <= offset else 0
+                    if no_progress > 8:
+                        raise RuntimeError("YouTube upload में लगातार प्रगति नहीं हुई")
+                    offset = new_offset
                     continue
                 if exc.code in (500, 502, 503, 504, 429):
                     time.sleep(2)
@@ -152,7 +156,11 @@ def upload_video(token, video, title, description, tags, privacy):
                         if probe.code == 308:
                             received = probe.headers.get("Range", "")
                             match = re.search(r"bytes=0-(\d+)", received)
-                            offset = int(match.group(1)) + 1 if match else 0
+                            new_offset = int(match.group(1)) + 1 if match else 0
+                            no_progress = no_progress + 1 if new_offset <= offset else 0
+                            if no_progress > 8:
+                                raise RuntimeError("YouTube resumable session आगे नहीं बढ़ा")
+                            offset = new_offset
                             continue
                 raise
             except URLError:
@@ -169,7 +177,11 @@ def upload_video(token, video, title, description, tags, privacy):
                     if probe.code == 308:
                         received = probe.headers.get("Range", "")
                         match = re.search(r"bytes=0-(\d+)", received)
-                        offset = int(match.group(1)) + 1 if match else 0
+                        new_offset = int(match.group(1)) + 1 if match else 0
+                        no_progress = no_progress + 1 if new_offset <= offset else 0
+                        if no_progress > 8:
+                            raise RuntimeError("YouTube resumable session आगे नहीं बढ़ा")
+                        offset = new_offset
                         continue
                     raise
     raise RuntimeError("YouTube upload अधूरा रहा")
