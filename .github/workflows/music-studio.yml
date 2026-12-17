@@ -1,7 +1,7 @@
 name: Music Studio (ACE-Step)
 run-name: "music · ${{ inputs.kind || 'daily bhajan' }} · ${{ inputs.title || inputs.deity || 'auto' }}"
 # Master workflow step 3: Hindi lyrics (the owner's own, polished by Gemini; or new ones from Gemini) → song sung by
-# ACE-Step 1.5 on Kaggle's free T4 → MP3 + 1920×1080 MP4 → final check → release package; scheduled daily output also uploads Unlisted to YouTube. No paid GPU.
+# ACE-Step 1.5 on Kaggle's free T4 → MP3 + 1920×1080 MP4 → final check → release package; scheduled daily output also uploads Public to YouTube after QC. No paid GPU.
 # Keys: the aartis and songs go on the owner's wife's channel (16 Dec), so her keys (*_SANATAN), else the common ones.
 on:
   # owner (16 Dec): a new bhajan every day by itself — the weekday's deity, mood from YouTube search (music_studio.daily_pick)
@@ -135,13 +135,13 @@ jobs:
           gh release create "$TAG" "${FILES[@]}" \
             --title "$NAME" \
             --notes "AI से गाया गया $WORD (ACE-Step 1.5, Kaggle free GPU)। bol.txt में गाए गए बोल हैं। अपलोड से पहले एक बार सुनें।" --latest=false
-      - name: Upload checked daily devotional video to YouTube (unlisted test)
+      - name: Upload checked daily devotional video to YouTube (QC के बाद public)
         if: github.event_name == 'schedule'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          YOUTUBE_PRIVACY_STATUS: unlisted
+          YOUTUBE_PRIVACY_STATUS: public
           YOUTUBE_VIDEO_FILE: long.mp4
         run: |
           test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
