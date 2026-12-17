@@ -77,3 +77,16 @@ jobs:
         run: |
           python3 studio/final_check.py "$RUNNER_TEMP/katha-output"   # master workflow QC
           python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
+      - name: Upload checked Katha episode to YouTube (unlisted test)
+        if: steps.next.outputs.has_work == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: unlisted
+          YOUTUBE_VIDEO_FILE: long.mp4
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
+            echo "::error::YouTube OAuth secrets missing"; exit 1;
+          }
+          python studio/youtube_upload.py "$RUNNER_TEMP/katha-output"
