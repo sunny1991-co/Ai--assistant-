@@ -41,7 +41,7 @@ def access_token():
 def parse_metadata(text):
     lines = text.splitlines()
     try:
-        marker = next(i for i, line in enumerate(lines) if line.startswith("===== short.mp4"))
+        marker = next(i for i, line in enumerate(lines) if line.startswith("===== ") and ".mp4" in line)
         lines = lines[marker + 1:]
     except StopIteration:
         pass
