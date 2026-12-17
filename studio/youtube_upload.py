@@ -85,9 +85,24 @@ def set_thumbnail(token, video_id, path):
     return True
 
 
+def initial_privacy(privacy):
+    if privacy not in {"private", "unlisted", "public"}:
+        raise ValueError("privacy केवल private, unlisted या public हो सकती है")
+    return "private" if privacy == "public" else privacy
+
+
+def publish_public(token, video_id):
+    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public"}}).encode()
+    url = API_URL + "/videos?" + urlencode({"part": "status"})
+    with request(url, body, {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json; charset=UTF-8",
+    }, method="PUT") as response:
+        return json.loads(response.read())
+
+
 def upload_video(token, video, title, description, tags, privacy):
-    if privacy not in {"private", "unlisted"}:
-        raise ValueError("सुरक्षा के लिए privacy केवल private या unlisted हो सकती है")
+    staged_privacy = initial_privacy(privacy)
     metadata = {
         "snippet": {
             "title": title,
@@ -98,7 +113,7 @@ def upload_video(token, video, title, description, tags, privacy):
             "defaultAudioLanguage": "hi",
         },
         "status": {
-            "privacyStatus": privacy,
+            "privacyStatus": staged_privacy,
         },
     }
     encoded = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
@@ -200,8 +215,20 @@ def main(argv=None):
         raise FileNotFoundError(f"जाँच किया हुआ वीडियो नहीं मिला: {video}")
     if not metadata_file.is_file():
         raise FileNotFoundError(f"YouTube metadata नहीं मिली: {metadata_file}")
+    qc_file = out / "final-check.json"
+    if not qc_file.is_file():
+        raise FileNotFoundError("final-check.json नहीं मिली; वीडियो अपलोड नहीं होगी")
+    qc = json.loads(qc_file.read_text(encoding="utf-8"))
+    if qc.get("ok") is not True:
+        raise RuntimeError("अंतिम वीडियो QC पास नहीं हुई; अपलोड रोक दिया गया")
+    thumbnails = sorted(out.glob("thumbnail*.jpg"))
+    if not thumbnails:
+        raise FileNotFoundError("थंबनेल नहीं मिली; अपलोड रोक दिया गया")
     title, description, tags = parse_metadata(metadata_file.read_text(encoding="utf-8"))
+    if not title or not description:
+        raise ValueError("शीर्षक या विवरण खाली है; अपलोड रोक दिया गया")
     privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
+    staged_privacy = initial_privacy(privacy)
     token = access_token()
     result = upload_video(token, video, title, description, tags, privacy)
     video_id = result.get("id")
@@ -210,20 +237,26 @@ def main(argv=None):
     record = {
         "video_id": video_id,
         "title": title,
-        "privacy_status": privacy,
+        "privacy_status": staged_privacy,
+        "requested_privacy_status": privacy,
         "thumbnail_uploaded": False,
         "thumbnail_error": None,
         "url": f"https://youtu.be/{video_id}",
     }
     result_file = out / "youtube-upload-result.json"
     result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
-    thumbnails = sorted(out.glob("thumbnail*.jpg"))
-    if thumbnails:
-        try:
-            record["thumbnail_uploaded"] = set_thumbnail(token, video_id, thumbnails[0])
-        except Exception as exc:  # Video is already uploaded; retain its ID even if thumbnail fails.
-            record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
-            print("Thumbnail upload failed:", record["thumbnail_error"], file=sys.stderr)
+    try:
+        record["thumbnail_uploaded"] = set_thumbnail(token, video_id, thumbnails[0])
+    except Exception as exc:
+        record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
+        result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        raise RuntimeError("थंबनेल YouTube पर सेट नहीं हुई; वीडियो Private रखी गई") from exc
+    if not record["thumbnail_uploaded"]:
+        raise RuntimeError("थंबनेल सेट नहीं हुई; वीडियो Private रखी गई")
+    if privacy == "public":
+        publish_public(token, video_id)
+        record["privacy_status"] = "public"
+        record["published_public"] = True
     result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(record, ensure_ascii=False))
 
