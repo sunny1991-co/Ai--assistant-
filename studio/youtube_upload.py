@@ -55,4 +55,14 @@ def parse_metadata(text):
     if not title:
         raise ValueError("youtube.txt में शीर्षक नहीं मिला")
     return title[:100], description[:5000], tags[:30]
+def set_thumbnail(token, video_id, path):
+    if not path.is_file():
+        print("Thumbnail upload छोड़ा: फ़ाइल नहीं मिली")
+        return
+    body = path.read_bytes()
+    url = f"{API_URL}/thumbnails/set?videoId={video_id}&uploadType=media"
+    with request(url, body, {"Authorization":"Bearer "+token,
+                             "Content-Type":"image/jpeg",
+                             "Content-Length":str(len(body))}, method="POST") as r:
+        r.read()
 
