@@ -44,8 +44,8 @@ def parse_metadata(text):
     # a blank line and the original lyrics/AI disclosure.
     if lines and " | नया " in lines[0]:
         title = lines[0].strip()
-        description = "\\n".join(lines[2:]).strip()
-        description = re.sub(r"\\n{3,}", "\\n\\n", description)
+        description = "\n".join(lines[2:]).strip()
+        description = re.sub(r"\n{3,}", "\n\n", description)
         return title[:100], description[:5000], []
     try:
         marker = next(i for i, line in enumerate(lines) if line.startswith("===== ") and ".mp4" in line)
@@ -180,7 +180,9 @@ def main(argv=None):
     if len(argv) != 1:
         raise SystemExit("उपयोग: youtube_upload.py OUTPUT_DIR")
     out = Path(argv[0])
-    video = out / "short.mp4"
+    video = Path(os.environ.get("YOUTUBE_VIDEO_FILE", "short.mp4"))
+    if not video.is_absolute():
+        video = out / video
     metadata_file = out / "youtube.txt"
     if not video.is_file() or video.stat().st_size == 0:
         raise FileNotFoundError(f"जाँच किया हुआ वीडियो नहीं मिला: {video}")
@@ -193,18 +195,24 @@ def main(argv=None):
     video_id = result.get("id")
     if not video_id:
         raise RuntimeError("YouTube response में video ID नहीं मिली")
-    thumbnails = sorted(out.glob("thumbnail*.jpg"))
-    thumb_ok = set_thumbnail(token, video_id, thumbnails[0]) if thumbnails else False
     record = {
         "video_id": video_id,
         "title": title,
         "privacy_status": privacy,
-        "thumbnail_uploaded": thumb_ok,
+        "thumbnail_uploaded": False,
+        "thumbnail_error": None,
         "url": f"https://youtu.be/{video_id}",
     }
-    (out / "youtube-upload-result.json").write_text(
-        json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    result_file = out / "youtube-upload-result.json"
+    result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    thumbnails = sorted(out.glob("thumbnail*.jpg"))
+    if thumbnails:
+        try:
+            record["thumbnail_uploaded"] = set_thumbnail(token, video_id, thumbnails[0])
+        except Exception as exc:  # Video is already uploaded; retain its ID even if thumbnail fails.
+            record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
+            print("Thumbnail upload failed:", record["thumbnail_error"], file=sys.stderr)
+    result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(record, ensure_ascii=False))
 
 
