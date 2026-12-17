@@ -65,7 +65,7 @@ try:
                       str(pathlib.Path(sys.prefix) / "bin" / "uv")]
         uv_bin = next((p for p in candidates if p and pathlib.Path(p).is_file()), None)
         if install.returncode or not uv_bin:
-            retry = subprocess.run(pip_args + ["--break-system-packages"],
+            retry = subprocess.run(pip_args[:-1] + ["--break-system-packages", "uv"],
                                    text=True, capture_output=True)
             report["pip_attempts"].append({"returncode": retry.returncode,
                                            "stdout": retry.stdout[-1200:],
