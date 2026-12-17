@@ -20,11 +20,11 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(tags, ["राशिफल", "आज का राशिफल"])
 
     def test_music_metadata_uses_first_line_as_title(self):
-        raw = "भोले की महिमा | नया भजन | शिव\\n\\n[Chorus]\\nहर हर महादेव\\n\\nAI से बनाया गया।\\n"
+        raw = "भोले की महिमा | नया भजन | शिव\n\n[Chorus]\nहर हर महादेव\n\nAI से बनाया गया।\n"
         title, description, tags = youtube_upload.parse_metadata(raw)
         self.assertEqual(title, "भोले की महिमा | नया भजन | शिव")
         self.assertIn("[Chorus]", description)
-        self.assertIn("\\n", description)
+        self.assertIn("\n", description)
         self.assertNotIn("\\\\n", description)
         self.assertEqual(tags, [])
 
