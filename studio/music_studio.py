@@ -49,17 +49,30 @@ def step(name):
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
 try:
     root = pathlib.Path("/tmp/ace")            # outside /kaggle/working: models never become notebook output
-    # the official install (README "Clone & install"): uv, then uv sync
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "uv"], check=True)
+    # Prefer the runner's existing uv; Kaggle's pip bootstrap can be blocked or rate-limited.
+    uv_bin = shutil.which("uv")
+    if not uv_bin:
+        install = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "uv"],
+                                 text=True, capture_output=True)
+        if install.returncode:
+            report["error"] = "uv unavailable and pip bootstrap failed"
+            report["pip_stdout"] = install.stdout[-2000:]
+            report["pip_stderr"] = install.stderr[-4000:]
+            step("uv-bootstrap-failed")
+            raise RuntimeError(report["error"])
+        uv_bin = shutil.which("uv")
+    if not uv_bin:
+        raise RuntimeError("uv install completed but executable was not found on PATH")
+    report["uv"] = subprocess.check_output([uv_bin, "--version"], text=True).strip()
     subprocess.run(["git", "clone", "--depth", "1", REPO, str(root)], check=True)
-    subprocess.run(["uv", "sync"], cwd=root, check=True)
+    subprocess.run([uv_bin, "sync"], cwd=root, check=True)
     step("installed")
-    subprocess.run(["uv", "run", "acestep-download"], cwd=root, check=True)       # README "Model Download"
+    subprocess.run([uv_bin, "run", "acestep-download"], cwd=root, check=True)       # README "Model Download"
     step("models")
     job = {"caption": CAPTION, "lyrics": LYRICS, "duration": DURATION, "language": LANGUAGE}
     (root / "job.json").write_text(json.dumps(job, ensure_ascii=False))
     (root / "sing.py").write_text(SING)
-    r = subprocess.run(["uv", "run", "python", "sing.py"], cwd=root, capture_output=True, text=True)
+    r = subprocess.run([uv_bin, "run", "python", "sing.py"], cwd=root, capture_output=True, text=True)
     print(r.stdout[-4000:], r.stderr[-4000:])
     sung = json.loads((root / "sung.json").read_text()) if (root / "sung.json").exists() else {}
     report.update(sung)
