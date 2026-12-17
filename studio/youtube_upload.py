@@ -98,7 +98,11 @@ def publish_public(token, video_id):
         "Authorization": "Bearer " + token,
         "Content-Type": "application/json; charset=UTF-8",
     }, method="PUT") as response:
-        return json.loads(response.read())
+        result = json.loads(response.read())
+    confirmed = (result.get("status") or {}).get("privacyStatus")
+    if confirmed != "public":
+        raise RuntimeError("YouTube ने Public स्थिति की पुष्टि नहीं की; वीडियो Private ही रखी गई")
+    return result
 
 
 def upload_video(token, video, title, description, tags, privacy):
