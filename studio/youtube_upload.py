@@ -40,6 +40,13 @@ def access_token():
 
 def parse_metadata(text):
     lines = text.splitlines()
+    # Music Studio writes the complete title as its first line, followed by
+    # a blank line and the original lyrics/AI disclosure.
+    if lines and " | नया " in lines[0]:
+        title = lines[0].strip()
+        description = "\\n".join(lines[2:]).strip()
+        description = re.sub(r"\\n{3,}", "\\n\\n", description)
+        return title[:100], description[:5000], []
     try:
         marker = next(i for i, line in enumerate(lines) if line.startswith("===== ") and ".mp4" in line)
         lines = lines[marker + 1:]
