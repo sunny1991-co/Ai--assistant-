@@ -79,9 +79,14 @@ def main():
                          "इस अकाउंट पर तस्वीरें बन सकती हैं" if c == 200 else f"टोकन को इस Account ID पर Workers AI की इजाज़त नहीं (HTTP {c}) — 'Workers AI' template से नया टोकन बनाओ, Account ID मिलाओ"))
     # Sarvam: a one-word voice (tiny cost)
     if not sv:
-        rows.append(("Sarvam key (आवाज़)", "❌", "GitHub mein नहीं रखा"))
+        # Sarvam is a fallback lyrics writer, not the singer. ACE-Step makes the song vocals.
+        # Gemini or Cloudflare can write lyrics without Sarvam, so do not block the GPU run for this optional key.
+        writer_available = bool(gm or (acc and cf))
+        rows.append(("Sarvam key (वैकल्पिक बोल-backup)", "⚪" if writer_available else "❌",
+                     "नहीं रखा; Gemini/Cloudflare से बोल लिखे जा सकते हैं" if writer_available
+                     else "नहीं रखा और कोई दूसरा बोल-लेखक उपलब्ध नहीं"))
     elif "--no-speech-test" in sys.argv:
-        rows.append(("Sarvam key (आवाज़)", "⚪", "key मौजूद; बिना आवाज़ बनाए जाँच — वैलिडिटी अभी अपुष्ट"))
+        rows.append(("Sarvam key (वैकल्पिक बोल-backup)", "⚪", "key मौजूद; बिना API खर्च किए वैलिडिटी अपुष्ट"))
     else:
         c, j = call("https://api.sarvam.ai/text-to-speech", {"api-subscription-key": sv},
                     {"text": "नमस्ते", "target_language_code": "hi-IN", "speaker": "shubh", "model": "bulbul:v3", "speech_sample_rate": 8000})
