@@ -52,15 +52,21 @@ try:
     # Prefer the runner's existing uv; Kaggle's pip bootstrap can be blocked or rate-limited.
     uv_bin = shutil.which("uv")
     if not uv_bin:
-        install = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "uv"],
+        # Kaggle's system Python may reject a global pip install. Install to the
+        # notebook user's site and explicitly search that executable directory.
+        install = subprocess.run([sys.executable, "-m", "pip", "install", "--user",
+                                  "--disable-pip-version-check", "--no-warn-script-location", "uv"],
                                  text=True, capture_output=True)
-        if install.returncode:
-            report["error"] = "uv unavailable and pip bootstrap failed"
-            report["pip_stdout"] = install.stdout[-2000:]
-            report["pip_stderr"] = install.stderr[-4000:]
+        report["pip_stdout"] = install.stdout[-2000:]
+        report["pip_stderr"] = install.stderr[-4000:]
+        candidates = [shutil.which("uv"),
+                      str(pathlib.Path.home() / ".local" / "bin" / "uv"),
+                      str(pathlib.Path(sys.prefix) / "bin" / "uv")]
+        uv_bin = next((p for p in candidates if p and pathlib.Path(p).is_file()), None)
+        if install.returncode or not uv_bin:
+            report["error"] = "uv unavailable: user-level pip bootstrap failed"
             step("uv-bootstrap-failed")
             raise RuntimeError(report["error"])
-        uv_bin = shutil.which("uv")
     if not uv_bin:
         raise RuntimeError("uv install completed but executable was not found on PATH")
     report["uv"] = subprocess.check_output([uv_bin, "--version"], text=True).strip()
