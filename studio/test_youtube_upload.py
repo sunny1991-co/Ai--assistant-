@@ -50,10 +50,18 @@ class MetadataTests(unittest.TestCase):
 
 
 class PrivacyTests(unittest.TestCase):
-    def test_public_upload_is_blocked(self):
-        from pathlib import Path
-        with self.assertRaisesRegex(ValueError, "private या unlisted"):
-            youtube_upload.upload_video("token", Path("missing.mp4"), "title", "", [], "public")
+    def test_public_video_is_uploaded_private_first(self):
+        self.assertEqual(youtube_upload.initial_privacy("public"), "private")
+
+    def test_unlisted_stays_unlisted(self):
+        self.assertEqual(youtube_upload.initial_privacy("unlisted"), "unlisted")
+
+    def test_private_stays_private(self):
+        self.assertEqual(youtube_upload.initial_privacy("private"), "private")
+
+    def test_invalid_privacy_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "privacy"):
+            youtube_upload.initial_privacy("friends")
 
 
 if __name__ == "__main__":
