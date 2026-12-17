@@ -117,7 +117,7 @@ jobs:
           name: music-report-${{ github.run_id }}
           path: ${{ runner.temp }}/music-out/report.json
           if-no-files-found: ignore
-      - name: Publish download package (not YouTube)
+      - name: Publish QC-checked download package to GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           DEITY: ${{ inputs.deity || steps.make.outputs.deity }}
