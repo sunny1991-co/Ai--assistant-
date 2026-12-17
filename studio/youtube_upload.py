@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Upload the checked daily Rashifal Short to YouTube as an unlisted first-run test."""
+"""Upload a checked Rashifal video to YouTube with resumable upload."""
 from __future__ import annotations
-import json, os, re, sys, time
+
+import json
+import os
+import re
+import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -10,10 +15,13 @@ from urllib.request import Request, urlopen
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 API_URL = "https://www.googleapis.com/youtube/v3"
+CHUNK_SIZE = 8 * 1024 * 1024
 
-def request(url, data=None, headers=None, method=None):
+
+def request(url, data=None, headers=None, method=None, timeout=90):
     req = Request(url, data=data, headers=headers or {}, method=method)
-    return urlopen(req, timeout=90)
+    return urlopen(req, timeout=timeout)
+
 
 def access_token():
     fields = {
@@ -22,11 +30,13 @@ def access_token():
         "refresh_token": os.environ["YOUTUBE_REFRESH_TOKEN"],
         "grant_type": "refresh_token",
     }
-    with request(TOKEN_URL, urlencode(fields).encode(), {"Content-Type":"application/x-www-form-urlencoded"}) as r:
+    with request(TOKEN_URL, urlencode(fields).encode(),
+                 {"Content-Type": "application/x-www-form-urlencoded"}) as r:
         payload = json.loads(r.read())
     if not payload.get("access_token"):
         raise RuntimeError("Google OAuth ने access token नहीं दिया")
     return payload["access_token"]
+
 
 def parse_metadata(text):
     lines = text.splitlines()
@@ -38,31 +48,158 @@ def parse_metadata(text):
     nonempty = [i for i, line in enumerate(lines) if line.strip()]
     if len(nonempty) < 2:
         raise ValueError("youtube.txt में शीर्षक/विवरण नहीं मिला")
-    # youtube_text writes the channel/series name first and the actual video title second.
-    title_index = nonempty[1]
+    title_index = nonempty[1]  # first line is the channel/series name
     title = lines[title_index].strip()
-    description_lines = []
-    tags = []
+    description_lines, tags = [], []
     for line in lines[title_index + 1:]:
         if line.startswith("टैग:"):
-            tags = [x.strip() for x in line.split(":",1)[1].split(",") if x.strip()]
-            continue
-        if line.startswith(("अपलोड करते समय:", "अपलोड का सुझाव:", "अपलोड के बाद:")):
-            continue
-        description_lines.append(line)
-    description = "\\n".join(description_lines).strip()
-    description = re.sub(r"\\n{3,}", "\\n\\n", description)
+            tags = [x.strip() for x in line.split(":", 1)[1].split(",") if x.strip()]
+        elif not line.startswith(("अपलोड करते समय:", "अपलोड का सुझाव:", "अपलोड के बाद:")):
+            description_lines.append(line)
+    description = "\n".join(description_lines).strip()
+    description = re.sub(r"\n{3,}", "\n\n", description)
     if not title:
         raise ValueError("youtube.txt में शीर्षक नहीं मिला")
     return title[:100], description[:5000], tags[:30]
+
+
 def set_thumbnail(token, video_id, path):
     if not path.is_file():
         print("Thumbnail upload छोड़ा: फ़ाइल नहीं मिली")
-        return
+        return False
     body = path.read_bytes()
     url = f"{API_URL}/thumbnails/set?videoId={video_id}&uploadType=media"
-    with request(url, body, {"Authorization":"Bearer "+token,
-                             "Content-Type":"image/jpeg",
-                             "Content-Length":str(len(body))}, method="POST") as r:
+    with request(url, body, {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "image/jpeg",
+        "Content-Length": str(len(body)),
+    }, method="POST") as r:
         r.read()
+    return True
 
+
+def upload_video(token, video, title, description, tags, privacy):
+    if privacy not in {"private", "unlisted"}:
+        raise ValueError("सुरक्षा के लिए privacy केवल private या unlisted हो सकती है")
+    metadata = {
+        "snippet": {
+            "title": title,
+            "description": description,
+            "tags": tags,
+            "categoryId": "22",
+            "defaultLanguage": "hi",
+            "defaultAudioLanguage": "hi",
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    encoded = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
+    start_url = UPLOAD_URL + "?" + urlencode({"uploadType": "resumable", "part": "snippet,status"})
+    with request(start_url, encoded, {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json; charset=UTF-8",
+        "X-Upload-Content-Type": "video/mp4",
+        "X-Upload-Content-Length": str(video.stat().st_size),
+    }, method="POST") as response:
+        session_url = response.headers.get("Location")
+    if not session_url:
+        raise RuntimeError("YouTube ने resumable upload URL नहीं दिया")
+
+    size = video.stat().st_size
+    offset = 0
+    with video.open("rb") as stream:
+        while offset < size:
+            stream.seek(offset)
+            chunk = stream.read(min(CHUNK_SIZE, size - offset))
+            end = offset + len(chunk) - 1
+            headers = {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "video/mp4",
+                "Content-Length": str(len(chunk)),
+                "Content-Range": f"bytes {offset}-{end}/{size}",
+            }
+            try:
+                with request(session_url, chunk, headers, method="PUT", timeout=300) as response:
+                    payload = json.loads(response.read())
+                    return payload
+            except HTTPError as exc:
+                if exc.code == 308:
+                    received = exc.headers.get("Range", "")
+                    match = re.search(r"bytes=0-(\d+)", received)
+                    offset = int(match.group(1)) + 1 if match else end + 1
+                    continue
+                if exc.code in (500, 502, 503, 504, 429):
+                    time.sleep(2)
+                    # Query resumable session status before resending.
+                    try:
+                        with request(session_url, b"", {
+                            "Authorization": "Bearer " + token,
+                            "Content-Length": "0",
+                            "Content-Range": f"bytes */{size}",
+                        }, method="PUT", timeout=90) as response:
+                            payload = json.loads(response.read())
+                            return payload
+                    except HTTPError as probe:
+                        if probe.code == 308:
+                            received = probe.headers.get("Range", "")
+                            match = re.search(r"bytes=0-(\d+)", received)
+                            offset = int(match.group(1)) + 1 if match else 0
+                            continue
+                raise
+            except URLError:
+                time.sleep(2)
+                # Ask the resumable session how much YouTube has received.
+                try:
+                    with request(session_url, b"", {
+                        "Authorization": "Bearer " + token,
+                        "Content-Length": "0",
+                        "Content-Range": f"bytes */{size}",
+                    }, method="PUT", timeout=90) as response:
+                        return json.loads(response.read())
+                except HTTPError as probe:
+                    if probe.code == 308:
+                        received = probe.headers.get("Range", "")
+                        match = re.search(r"bytes=0-(\d+)", received)
+                        offset = int(match.group(1)) + 1 if match else 0
+                        continue
+                    raise
+    raise RuntimeError("YouTube upload अधूरा रहा")
+
+
+def main(argv=None):
+    argv = argv or sys.argv[1:]
+    if len(argv) != 1:
+        raise SystemExit("उपयोग: youtube_upload.py OUTPUT_DIR")
+    out = Path(argv[0])
+    video = out / "short.mp4"
+    metadata_file = out / "youtube.txt"
+    if not video.is_file() or video.stat().st_size == 0:
+        raise FileNotFoundError(f"जाँच किया हुआ वीडियो नहीं मिला: {video}")
+    if not metadata_file.is_file():
+        raise FileNotFoundError(f"YouTube metadata नहीं मिली: {metadata_file}")
+    title, description, tags = parse_metadata(metadata_file.read_text(encoding="utf-8"))
+    privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
+    token = access_token()
+    result = upload_video(token, video, title, description, tags, privacy)
+    video_id = result.get("id")
+    if not video_id:
+        raise RuntimeError("YouTube response में video ID नहीं मिली")
+    thumbnails = sorted(out.glob("thumbnail*.jpg"))
+    thumb_ok = set_thumbnail(token, video_id, thumbnails[0]) if thumbnails else False
+    record = {
+        "video_id": video_id,
+        "title": title,
+        "privacy_status": privacy,
+        "thumbnail_uploaded": thumb_ok,
+        "url": f"https://youtu.be/{video_id}",
+    }
+    (out / "youtube-upload-result.json").write_text(
+        json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps(record, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
