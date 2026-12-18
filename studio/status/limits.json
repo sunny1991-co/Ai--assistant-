@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-19T00:49+05:30",
+ "updated": "2026-12-19T04:38+05:30",
  "services": {
+  "gemini": {
+   "state": "used-up",
+   "detail": "Gemini said 429",
+   "at": "2026-12-18T20:18:55Z",
+   "run": 50368272926,
+   "video": "sanatan · दैनिक राशिफल"
+  },
+  "cloudflare": {
+   "state": "ok",
+   "detail": "12 pictures made",
+   "at": "2026-12-18T20:20:16Z",
+   "run": 50368272926,
+   "video": "sanatan · दैनिक राशिफल"
+  },
   "kaggle": {
    "state": "ok",
    "detail": "3 of 3 clips in 21 min",
    "at": "2026-12-18T14:54:24Z",
    "run": 50315894710,
    "video": "Khoj 2: gas-cylinder-nichla-chhed-kyun (short)"
-  },
-  "cloudflare": {
-   "state": "ok",
-   "detail": "7 pictures made",
-   "at": "2026-12-18T14:54:24Z",
-   "run": 50315894710,
-   "video": "Khoj 2: gas-cylinder-nichla-chhed-kyun (short)"
-  },
-  "gemini": {
-   "state": "used-up",
-   "detail": "Gemini said 429",
-   "at": "2026-12-18T08:01:30Z",
-   "run": 50242484427,
-   "video": "sanatan · पर्व दो दिन बाद"
   }
  },
  "watchdog": []
