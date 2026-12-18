@@ -76,12 +76,17 @@ def set_thumbnail(token, video_id, path):
         return False
     body = path.read_bytes()
     url = f"{API_URL}/thumbnails/set?videoId={video_id}&uploadType=media"
-    with request(url, body, {
-        "Authorization": "Bearer " + token,
-        "Content-Type": "image/jpeg",
-        "Content-Length": str(len(body)),
-    }, method="POST") as r:
-        r.read()
+    try:
+        with request(url, body, {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "image/jpeg",
+            "Content-Length": str(len(body)),
+        }, method="POST") as r:
+            r.read()
+    except HTTPError as exc:
+        # Keep Google's actionable error reason in the Actions log; never log OAuth data.
+        detail = exc.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"YouTube thumbnail API ने HTTP {exc.code} लौटाया: {detail}") from exc
     return True
 
 
