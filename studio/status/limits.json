@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T03:02+05:30",
+ "updated": "2026-12-18T12:47+05:30",
  "services": {
   "gemini": {
    "state": "used-up",
@@ -13,13 +13,6 @@
    "detail": "12 pictures made",
    "at": "2026-12-17T20:25:31Z",
    "run": 50135275072,
-   "video": "sanatan · दैनिक राशिफल"
-  },
-  "kaggle": {
-   "state": "late",
-   "detail": "3 clips, queued after 46 min",
-   "at": "2026-12-16T23:26:56Z",
-   "run": 49918779965,
    "video": "sanatan · दैनिक राशिफल"
   }
  },
