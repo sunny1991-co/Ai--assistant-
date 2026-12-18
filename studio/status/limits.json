@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-18T19:57+05:30",
+ "updated": "2026-12-19T00:49+05:30",
  "services": {
+  "kaggle": {
+   "state": "ok",
+   "detail": "3 of 3 clips in 21 min",
+   "at": "2026-12-18T14:54:24Z",
+   "run": 50315894710,
+   "video": "Khoj 2: gas-cylinder-nichla-chhed-kyun (short)"
+  },
   "cloudflare": {
    "state": "ok",
-   "detail": "4 pictures made",
-   "at": "2026-12-18T08:01:30Z",
-   "run": 50242484427,
-   "video": "sanatan · पर्व दो दिन बाद"
-  },
-  "kaggle": {
-   "state": "late",
-   "detail": "4 clips, queued after 46 min",
-   "at": "2026-12-18T08:01:30Z",
-   "run": 50242484427,
-   "video": "sanatan · पर्व दो दिन बाद"
+   "detail": "7 pictures made",
+   "at": "2026-12-18T14:54:24Z",
+   "run": 50315894710,
+   "video": "Khoj 2: gas-cylinder-nichla-chhed-kyun (short)"
   },
   "gemini": {
    "state": "used-up",
@@ -23,11 +23,5 @@
    "video": "sanatan · पर्व दो दिन बाद"
   }
  },
- "watchdog": [
-  {
-   "at": "2026-12-18T19:57+05:30",
-   "did": "सच समझो (आज का विषय)",
-   "why": "GitHub ने आज का सच समझो रन शुरू नहीं किया"
-  }
- ]
+ "watchdog": []
 }
