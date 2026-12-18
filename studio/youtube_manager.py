@@ -102,6 +102,12 @@ def update_video(token, video_id, *, title=None, description=None, tags=None,
                  privacy=None, publish_at=None):
     if not video_id or len(video_id) > 128:
         raise ValueError("सही video ID दें")
+    if privacy is not None and privacy not in {"private", "unlisted", "public"}:
+        raise ValueError("privacy private, unlisted या public हो सकती है")
+    if publish_at is not None and not publish_at.strip():
+        raise ValueError("Schedule के लिए RFC3339 timestamp दें")
+    if all(value is None for value in (title, description, tags, privacy, publish_at)):
+        raise ValueError("कम-से-कम एक बदलाव दें")
     current = api_request("/videos", token, params={"part": "snippet,status", "id": video_id})
     items = current.get("items", [])
     if not items:
@@ -120,8 +126,6 @@ def update_video(token, video_id, *, title=None, description=None, tags=None,
     if tags is not None:
         snippet["tags"] = tags[:500]
     if privacy is not None:
-        if privacy not in {"private", "unlisted", "public"}:
-            raise ValueError("privacy private, unlisted या public हो सकती है")
         status["privacyStatus"] = privacy
     if publish_at is not None:
         # YouTube accepts publishAt only for private videos scheduled for a future time.
