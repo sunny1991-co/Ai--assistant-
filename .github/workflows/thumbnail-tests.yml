@@ -1,6 +1,13 @@
 name: Thumbnail unit tests
 
 on:
+  push:
+    branches:
+      - "fix/youtube-thumbnail-error-details"
+    paths:
+      - "studio/youtube_upload.py"
+      - "tests/test_youtube_thumbnail.py"
+      - ".github/workflows/thumbnail-tests.yml"
   pull_request:
     paths:
       - "studio/youtube_upload.py"
