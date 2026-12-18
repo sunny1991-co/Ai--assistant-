@@ -70,6 +70,34 @@ def parse_metadata(text):
     return title[:100], description[:5000], tags[:30]
 
 
+def youtube_thumbnail(path, out):
+    """Prepare a YouTube-safe 16:9 JPEG while preserving the original portrait artwork."""
+    from PIL import Image, ImageFilter
+
+    with Image.open(path) as source:
+        image = source.convert("RGB")
+    if image.width == 1280 and image.height == 720:
+        return path
+    width, height = image.size
+    if width <= 0 or height <= 0:
+        raise ValueError("थंबनेल का आकार सही नहीं है")
+    canvas_w, canvas_h = 1280, 720
+    scale = max(canvas_w / width, canvas_h / height)
+    bg = image.resize((round(width * scale), round(height * scale)), Image.Resampling.LANCZOS)
+    left = (bg.width - canvas_w) // 2
+    top = (bg.height - canvas_h) // 2
+    bg = bg.crop((left, top, left + canvas_w, top + canvas_h)).filter(ImageFilter.GaussianBlur(28))
+    bg = Image.eval(bg, lambda value: int(value * 0.58))
+    fg_scale = min(canvas_h / height, canvas_w / width)
+    fg = image.resize((round(width * fg_scale), round(height * fg_scale)), Image.Resampling.LANCZOS)
+    bg.paste(fg, ((canvas_w - fg.width) // 2, (canvas_h - fg.height) // 2))
+    target = out / "thumbnail-youtube.jpg"
+    bg.save(target, "JPEG", quality=88, optimize=True, progressive=True)
+    if target.stat().st_size > 2_000_000:
+        bg.save(target, "JPEG", quality=80, optimize=True)
+    return target
+
+
 def set_thumbnail(token, video_id, path):
     if not path.is_file():
         print("Thumbnail upload छोड़ा: फ़ाइल नहीं मिली")
@@ -230,9 +258,15 @@ def main(argv=None):
     qc = json.loads(qc_file.read_text(encoding="utf-8"))
     if qc.get("ok") is not True:
         raise RuntimeError("अंतिम वीडियो QC पास नहीं हुई; अपलोड रोक दिया गया")
-    thumbnails = sorted(out.glob("thumbnail*.jpg"))
+    # Prefer the main Rashifal thumbnail; alphabetical sorting can otherwise select
+    # thumbnail-lucky.jpg (a separate short's artwork) before thumbnail.jpg.
+    main_thumbnail = out / "thumbnail.jpg"
+    thumbnails = [main_thumbnail] if main_thumbnail.is_file() else sorted(
+        p for p in out.glob("thumbnail*.jpg") if p.name != "thumbnail-youtube.jpg"
+    )
     if not thumbnails:
         raise FileNotFoundError("थंबनेल नहीं मिली; अपलोड रोक दिया गया")
+    upload_thumbnail = youtube_thumbnail(thumbnails[0], out)
     title, description, tags = parse_metadata(metadata_file.read_text(encoding="utf-8"))
     if not title or not description:
         raise ValueError("शीर्षक या विवरण खाली है; अपलोड रोक दिया गया")
@@ -255,7 +289,7 @@ def main(argv=None):
     result_file = out / "youtube-upload-result.json"
     result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     try:
-        record["thumbnail_uploaded"] = set_thumbnail(token, video_id, thumbnails[0])
+        record["thumbnail_uploaded"] = set_thumbnail(token, video_id, upload_thumbnail)
     except Exception as exc:
         record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
         result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
