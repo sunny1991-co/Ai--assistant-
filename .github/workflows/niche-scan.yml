@@ -1,0 +1,35 @@
+name: Faceless niche scan
+# owner (19 Dec): "Youtube k saare faceless channels m ya wo hindi/english jo hum unse better bna skte hai aur unse
+# jyada views or subscription le skte hai". Run by hand; read-only, public data; nothing is uploaded or changed.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Scan niches (YouTube API)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python studio/niche_scan.py "$RUNNER_TEMP/niches"
+      - name: Watch the top video of the best niches (Gemini, owner's common key)
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+        run: python studio/video_watch.py "$RUNNER_TEMP/niches"
+      - name: Report
+        if: always()
+        run: cat "$RUNNER_TEMP/niches/review.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: niche-scan
+          path: ${{ runner.temp }}/niches/
+          retention-days: 90

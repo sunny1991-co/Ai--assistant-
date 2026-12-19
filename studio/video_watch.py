@@ -185,11 +185,12 @@ def forget(f, key, request=_request):
 
 def pick_theirs(market, per_kind=PER_KIND, cap=MAX_THEIRS, max_seconds=MAX_SECONDS):
     """Top videos per kind (≤ 3 min, already sorted by views per day), taken in turns so every kind gets some."""
+    kinds = [k for k in KINDS if k in market] + [k for k in market if k not in KINDS]   # niche scan: its own kinds
     lists = {k: [v for v in (market.get(k) or {}).get("top", []) if 0 < (v.get("seconds") or 0) <= max_seconds][:per_kind]
-             for k in KINDS}
+             for k in kinds}
     out = []
     for rank in range(per_kind):
-        for k in KINDS:
+        for k in kinds:
             if rank < len(lists[k]) and len(out) < cap:
                 out.append((k, lists[k][rank]))
     return out
@@ -231,6 +232,7 @@ def run(review_dir, packages_dir, key_list=None, watch=None, upload_ours=None, l
     length_of = length_of or cr.duration
     r = json.loads((review_dir / "review.json").read_text(encoding="utf-8"))
     result = {k: dict(theirs=[], ours=[]) for k in KINDS}
+    result.update({k: dict(theirs=[], ours=[]) for k in r.get("market", {}) if k not in result})
     for n, (kind, v) in enumerate(pick_theirs(r.get("market", {}))):
         if n:
             time.sleep(GAP)
