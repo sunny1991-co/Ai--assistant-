@@ -23,10 +23,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import writer  # noqa: E402
 
 KINDS = ("राशिफल", "कथा", "भजन", "सच")
-PER_KIND = 3             # top videos watched per kind
-MAX_THEIRS = 10          # YouTube videos a day (each ≤ MAX_SECONDS → far under the free 8 hours)
+PER_KIND = 1             # owner (19 Dec): "Etni videos mt dekho" — the one top video of each kind
+MAX_THEIRS = 4           # YouTube videos a day (each ≤ MAX_SECONDS → far under the free 8 hours)
 MAX_SECONDS = 180
-MAX_OURS = 6
+MAX_OURS = 4
 GAP = 45                 # seconds between videos: the free tier counts tokens per minute
 MODELS = ("gemini-flash-latest", "gemini-2.5-flash")   # only if the model list cannot be read
 UPLOAD = "https://generativelanguage.googleapis.com/upload/v1beta/files"

@@ -38,7 +38,11 @@ OURS = {"भजन और भाग्य": "YT_TOKEN_OWNER", "सच समझ�
 STOP = set("का की के है में से को और पर ये यह वह क्या क्यों कैसे एक हो तो भी ही नहीं shorts short facts hindi".split())
 
 
+UNITS = collections.Counter()   # official quota cost: search 100, everything we read here 1
+
+
 def get(path, params, token=None, opener=urlopen):
+    UNITS[path] += 100 if path == "search" else 1
     if not token:
         params = dict(params, key=os.environ["YOUTUBE_API_KEY"])
     req = Request(API + path + "?" + urlencode(params), headers={"Authorization": "Bearer " + token} if token else {})
@@ -173,7 +177,55 @@ def deep(m, now, videos_n=5, channels_n=5):
     return dict(comments=said, comment_words=words.most_common(20), habits=habits)
 
 
-def review(now=None):
+# ---------- competitor watchlist (owner, 19 Dec: "unlimited youtube ko tumse connected rake") ----------
+# A search costs 100 units; following a channel's uploads costs 3. So each day's winners are remembered and
+# followed cheaply, and only one search per kind (rotating through QUERIES) looks for new channels.
+WATCH_PER_KIND = 5   # owner (19 Dec): "Etni videos mt dekho, kuch top channel dekho"
+
+
+def todays_query(qs, now):
+    return qs[now.astimezone(IST).timetuple().tm_yday % len(qs)]
+
+
+def watchlist_update(watch, market, date, per_kind=WATCH_PER_KIND):
+    """Only a few top channels per kind: the channels behind today's best videos come first, then the ones
+    followed before (most recently seen first), at most `per_kind` for each kind."""
+    old = dict(watch or {})
+    out = {}
+    for kind, m in (market or {}).items():
+        mine = []
+        for v in (m or {}).get("top", []):
+            cid = v.get("channel_id")
+            if cid and cid not in mine and cid not in out:
+                mine.append(cid)
+        mine += [cid for cid, w in sorted(old.items(), key=lambda kv: kv[1]["last_seen"], reverse=True)
+                 if w.get("kind") == kind and cid not in mine and cid not in out]
+        for cid in mine[:per_kind]:
+            title = next((v.get("channel", "") for v in (m or {}).get("top", []) if v.get("channel_id") == cid),
+                         old.get(cid, {}).get("title", ""))
+            seen_today = any(v.get("channel_id") == cid for v in (m or {}).get("top", []))
+            out[cid] = dict(kind=kind, title=title, added=old.get(cid, {}).get("added", date),
+                            last_seen=date if seen_today else old[cid]["last_seen"])
+    return out
+
+
+def channel_uploads(channel_id, now, days=7):
+    """A watched channel's videos of the last `days` days with their breakout (views ÷ the channel's usual video):
+    channels 1 + playlistItems 1 + videos 1 = 3 units."""
+    ch = get("channels", {"part": "snippet,statistics,contentDetails", "id": channel_id})["items"][0]
+    uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = get("playlistItems", {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}).get("items", [])
+    recent = videos([i["contentDetails"]["videoId"] for i in items])
+    usual = statistics.median([v["views"] for v in recent]) if recent else 0
+    subs = int(ch["statistics"].get("subscriberCount", 0))
+    out = []
+    for v in recent:
+        if (now - datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00"))).days < days:
+            out.append(dict(v, subscribers=subs, breakout=round(v["views"] / max(usual, 1), 1)))
+    return out
+
+
+def review(now=None, watch=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     since = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = dict(date=now.astimezone(IST).date().isoformat(), ours={}, market={})
@@ -182,28 +234,46 @@ def review(now=None):
             out["ours"][side] = our_channel(side, env)
         except Exception as exc:  # noqa: BLE001 — one channel failing must not stop the review
             out["ours"][side] = dict(error=f"{type(exc).__name__}: {str(exc)[:200]}")
+    watch = watch or {}
     for kind, (side, qs) in QUERIES.items():
         ids, failed = [], []
-        for q in qs:
-            try:
-                ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
-                        "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
-            except Exception as exc:  # noqa: BLE001 — e.g. 429 when the day's API quota is used up: keep what we have
-                failed.append(f"{q}: {getattr(exc, 'code', type(exc).__name__)}")
+        q = todays_query(qs, now)
         try:
-            m = dict(summary(videos(list(dict.fromkeys(ids))), now) if ids else {}, side=side)
-            if ids:
+            ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
+                    "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 50})["items"]]
+        except Exception as exc:  # noqa: BLE001 — e.g. 429 when the day's API quota is used up: keep what we have
+            failed.append(f"{q}: {getattr(exc, 'code', type(exc).__name__)}")
+        try:
+            found = videos(list(dict.fromkeys(ids))) if ids else []
+            followed = []
+            for cid, w in watch.items():
+                if w.get("kind") == kind:
+                    try:
+                        followed += channel_uploads(cid, now)
+                    except Exception:  # noqa: BLE001 — a deleted or hidden channel is skipped
+                        pass
+            seen = {v["id"] for v in found}
+            pool = found + [v for v in followed if v["id"] not in seen]
+            m = dict(summary(pool, now) if pool else {}, side=side, query=q, followed_channels=sum(
+                1 for w in watch.values() if w.get("kind") == kind), followed_videos=len(followed))
+            m["breakouts"] = sorted(({k: v[k] for k in ("id", "title", "channel", "views", "subscribers", "breakout", "seconds")}
+                                     for v in followed if v["breakout"] >= 5 and v["views"] >= 10000),
+                                    key=lambda v: -v["breakout"])[:8]
+            if pool:
                 m["deep"] = deep(m, now)
         except Exception as exc:  # noqa: BLE001
             m = dict(side=side, error=f"{type(exc).__name__}: {str(exc)[:160]}")
         if failed:
             m["failed_searches"] = failed
         out["market"][kind] = m
+    out["units"] = dict(UNITS, total=sum(UNITS.values()))   # UNITS already holds units, not calls
     return out
 
 
 def markdown(r):
     lines = [f"# चैनल रिव्यू {r['date']}", ""]
+    if r.get("units"):
+        lines += [f"YouTube API खर्च आज: लगभग {r['units']['total']} units (रोज़ की सीमा 10,000)", ""]
     for side, o in r["ours"].items():
         lines += [f"## {side}", ""]
         if o.get("error"):
@@ -221,6 +291,10 @@ def markdown(r):
                       for v in m["top"][:10]]
             lines += ["", f"लंबाई: {m['length_median_views_per_day']}", f"'?' वाला शीर्षक बनाम बिना: {m['question_title']}",
                       f"अपलोड का समय (IST): {m['best_hours_ist']}", f"ज़्यादा चलने वाले शब्द: {[w for w, _ in m['top_words']]}", ""]
+        if m.get("breakouts"):
+            lines += [f"देखे गए चैनलों ({m.get('followed_channels', 0)}) की नई वीडियो जो अपने चैनल से कई गुना चलीं:", ""]
+            lines += [f"- {v['breakout']}× · {v['views']} views · {v['seconds']}s · {v['channel']} ({v['subscribers']} subs) · "
+                      f"{v['title']} · youtu.be/{v['id']}" for v in m["breakouts"]] + [""]
         d = m.get("deep") or {}
         if d.get("habits"):
             lines += ["जीतने वाले चैनलों की आदत (पिछले 7 दिन):", ""]
@@ -390,7 +464,13 @@ def main(argv=None):
         return
     out = Path(argv[0] if argv else ".")
     out.mkdir(parents=True, exist_ok=True)
-    r = review()
+    wpath = Path(os.environ.get("COMPETITORS_FILE") or out / "competitors.json")
+    watch = json.loads(wpath.read_text(encoding="utf-8")) if wpath.is_file() else {}
+    r = review(watch=watch)
+    watch = watchlist_update(watch, r["market"], r["date"])
+    wpath.parent.mkdir(parents=True, exist_ok=True)
+    wpath.write_text(json.dumps(watch, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"watchlist: {len(watch)} channels; API units ≈ {r['units']['total']}")
     (out / "review.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "review.md").write_text(markdown(r), encoding="utf-8")
     print(markdown(r))
