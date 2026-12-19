@@ -79,8 +79,7 @@ jobs:
           python3 studio/final_check.py "$RUNNER_TEMP/katha-output"   # master workflow QC
           python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
       - name: Upload checked Katha episode to YouTube (QC के बाद public)
-        # paused (owner, 19 Dec) until the upload fixes are merged
-        if: false && steps.next.outputs.has_work == 'true'
+        if: steps.next.outputs.has_work == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}

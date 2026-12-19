@@ -112,8 +112,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload to YouTube (Sach Samjho channel)
-        # paused (owner, 19 Dec) until the upload fixes are merged
-        if: false && always() && hashFiles(format('studio/topics/{0}/out/short.mp4', inputs.slug)) != ''
+        if: always() && hashFiles(format('studio/topics/{0}/out/short.mp4', inputs.slug)) != ''
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}

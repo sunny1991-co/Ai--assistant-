@@ -151,8 +151,7 @@ jobs:
             --title "$NAME" \
             --notes "AI से गाया गया $WORD (ACE-Step 1.5, Kaggle free GPU)। bol.txt में गाए गए बोल हैं। अपलोड से पहले एक बार सुनें।" --latest=false
       - name: Upload checked daily devotional video to YouTube (QC के बाद public)
-        # paused (owner, 19 Dec) until the upload fixes are merged
-        if: false && github.event_name == 'schedule'
+        if: github.event_name == 'schedule'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
