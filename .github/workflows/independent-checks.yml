@@ -43,6 +43,12 @@ on:
       - 'studio/hf_clip.py'
       - '.github/workflows/music-studio.yml'
       - 'studio/panchang.py'
+      - 'studio/quiz*.py'
+      - 'studio/mcq_bank.py'
+      - 'studio/current_affairs.py'
+      - 'studio/test_quiz.py'
+      - 'studio/media.py'
+      - '.github/workflows/quiz-*.yml'
       - 'studio/data/**'
       - '.github/workflows/festival-videos.yml'
       - 'web/**'
@@ -69,6 +75,7 @@ jobs:
       - run: cd studio && python test_final_check.py && python test_music_studio.py
       - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_channel_review.py && python test_video_watch.py && python test_niche_scan.py && python test_youtube_manager.py && python test_daily_katha.py
       - run: cd studio && python test_channel_gpu.py
+      - run: cd studio && python test_quiz.py
       - run: |
           node --check web/js/independent-studio.js
           node --check web/js/keys.js

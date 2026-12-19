@@ -1,0 +1,42 @@
+name: "Quiz 1: aaj ke sawal"
+# Owner (19 Dec): exam quiz channel — MCQ Shorts (Current Affairs, GK, Computer, Science, Maths, Reasoning) and one
+# long MCQ video every day. This run only writes the questions (studio/quiz.py daily): today's news from trusted
+# feeds (2-source rule, safety filter), Gemini questions that pass a blind re-check, Maths/Reasoning computed by
+# code. Nothing is made until the owner reads them and runs "Quiz 2: approve and make".
+on:
+  schedule:
+    - cron: '17 0 * * *'          # 05:47 IST: yesterday's news is in, students study in the morning
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "तारीख़ YYYY-MM-DD (खाली = आज)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: quiz-repo-write
+  cancel-in-progress: false
+jobs:
+  questions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write today's questions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          DAY: ${{ inputs.date }}
+        run: python studio/quiz.py daily $DAY
+      - name: Save to the repository
+        run: |
+          git config user.name "quiz-studio"
+          git config user.email "quiz-studio@users.noreply.github.com"
+          git add studio/quiz
+          git diff --cached --quiet && exit 0
+          git commit -qm "Quiz questions: ${{ inputs.date || 'today' }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
