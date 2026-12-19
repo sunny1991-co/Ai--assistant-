@@ -27,6 +27,7 @@ PER_KIND = 3             # top videos watched per kind
 MAX_THEIRS = 10          # YouTube videos a day (each ≤ MAX_SECONDS → far under the free 8 hours)
 MAX_SECONDS = 180
 MAX_OURS = 6
+GAP = 45                 # seconds between videos: the free tier counts tokens per minute
 MODELS = ("gemini-flash-latest", "gemini-2.5-flash")   # only if the model list cannot be read
 UPLOAD = "https://generativelanguage.googleapis.com/upload/v1beta/files"
 FILES = "https://generativelanguage.googleapis.com/v1beta/"
@@ -95,7 +96,11 @@ def ask(part, key_list, models=None, post=None, pause=20):
                     d = post(f"{writer.GEM}/{model}:generateContent?key={key}", body, {}, timeout=300)
                 except writer.ApiError as e:
                     last = e
-                    print(f"Gemini key {key_no}, {model}: {e.code}", flush=True)
+                    why = re.sub(r"key=[^&\s\"]+", "key=…", str(e))[60:220].replace("\n", " ")
+                    print(f"Gemini key {key_no}, {model}: {e.code} {why}", flush=True)
+                    if writer._quota_error(e) and attempt == 0 and "per day" not in str(e).lower():
+                        time.sleep(pause * 3)    # free tier: tokens per minute; one video is many tokens
+                        continue
                     if writer._quota_error(e):
                         quota = True
                         break
@@ -226,7 +231,9 @@ def run(review_dir, packages_dir, key_list=None, watch=None, upload_ours=None, l
     length_of = length_of or cr.duration
     r = json.loads((review_dir / "review.json").read_text(encoding="utf-8"))
     result = {k: dict(theirs=[], ours=[]) for k in KINDS}
-    for kind, v in pick_theirs(r.get("market", {})):
+    for n, (kind, v) in enumerate(pick_theirs(r.get("market", {}))):
+        if n:
+            time.sleep(GAP)
         note = dict(id=v["id"], title=v["title"], channel=v.get("channel"), views_per_day=v.get("views_per_day"),
                     seconds=v.get("seconds"))
         try:
@@ -236,6 +243,7 @@ def run(review_dir, packages_dir, key_list=None, watch=None, upload_ours=None, l
         result[kind]["theirs"].append(note)
     if packages_dir and Path(packages_dir).is_dir():
         for kind, video, title in pick_ours(packages_dir, length_of):
+            time.sleep(GAP)
             note = dict(package=video.parent.name, video=video.name, title=title, seconds=round(length_of(video)))
             try:
                 note.update(upload_ours(video) if upload_ours else _watch_file(video, key_list))

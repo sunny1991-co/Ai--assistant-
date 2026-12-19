@@ -4,14 +4,12 @@ on:
   schedule:
     - cron: '41 13 * * *'      # 19:11 IST
   workflow_dispatch:
-  push:                        # TEMP test run, removed before the PR
-    branches: [ccr-dc1a2691-2sc3mr]
 permissions:
   contents: read
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

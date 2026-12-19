@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import video_watch as vw
+vw.GAP = 0
 import writer
 
 
@@ -34,7 +35,8 @@ class VideoWatch(unittest.TestCase):
             return {"candidates": [{"content": {"parts": [{"text": '{"hook_type": "सवाल"}'}]}}]}
         note = vw.ask({"x": 1}, ["K1", "K2"], models=["m-old", "m-busy", "m-ok"], post=post, pause=0)
         self.assertEqual(note["model"], "m-ok")
-        self.assertEqual(calls, ["m-old:generateContent?key=K1", "m-old:generateContent?key=K2",
+        self.assertEqual(calls, ["m-old:generateContent?key=K1", "m-old:generateContent?key=K1",   # per-minute: wait, try again
+                                 "m-old:generateContent?key=K2",
                                  "m-busy:generateContent?key=K2", "m-busy:generateContent?key=K2",   # busy: one more try
                                  "m-ok:generateContent?key=K2"])
 
