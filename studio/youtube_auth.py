@@ -67,7 +67,7 @@ def main():
 
     print(f"\n=== Refresh Token (GitHub Secret में store करें) ===\n")
     print(refresh_token)
-    print(f"\nइसे GitHub Secrets में YT_REFRESH_TOKEN (owner), YT_REFRESH_TOKEN_SANATAN (wife) या YT_REFRESH_TOKEN_KHOJ (mother) के नाम से रखें।")
+    print(f"\nइसे GitHub Secrets में YT_TOKEN_OWNER (owner), YT_REFRESH_TOKEN_SANATAN (wife) या YT_REFRESH_TOKEN_KHOJ (mother) के नाम से रखें।")
 
 
 if __name__ == "__main__":
