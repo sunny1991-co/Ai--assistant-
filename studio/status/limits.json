@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-19T14:11+05:30",
+ "updated": "2026-12-20T04:05+05:30",
  "services": {
-  "kaggle": {
-   "state": "late",
-   "detail": "4 clips, queued after 46 min",
-   "at": "2026-12-19T07:31:47Z",
-   "run": 50454457846,
-   "video": "sanatan · पर्व दो दिन बाद"
-  },
   "gemini": {
    "state": "used-up",
    "detail": "Gemini said 429",
-   "at": "2026-12-19T07:31:47Z",
-   "run": 50454457846,
-   "video": "sanatan · पर्व दो दिन बाद"
+   "at": "2026-12-19T19:23:55Z",
+   "run": 50524920771,
+   "video": "sanatan · दैनिक राशिफल"
+  },
+  "kaggle": {
+   "state": "ok",
+   "detail": "0 of 3 clips in 4 min",
+   "at": "2026-12-19T19:23:55Z",
+   "run": 50524920771,
+   "video": "sanatan · दैनिक राशिफल"
   },
   "cloudflare": {
    "state": "ok",
-   "detail": "4 pictures made",
-   "at": "2026-12-19T07:31:47Z",
-   "run": 50454457846,
-   "video": "sanatan · पर्व दो दिन बाद"
+   "detail": "12 pictures made",
+   "at": "2026-12-19T19:25:11Z",
+   "run": 50524920771,
+   "video": "sanatan · दैनिक राशिफल"
   }
  },
  "watchdog": []
