@@ -120,7 +120,7 @@ const Khoj = (() => {
       </div>
       <div class="card"><h3>✍️ चुना हुआ विषय</h3>
         <label class="field">Vishay<input id="ktopic" maxlength="180" placeholder="Jaise: khet ka aaloo chips ke packet tak kaise pahunchta hai?"></label>
-        <p class="muted small">Ek dikhne wala suraag ho to Short ka lakshya 25–35 second hai. Kai kadam hon to 45–55 second. Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
+        <p class="muted small">Short ab 1–3 minute ka hai (90–150 second). Lambi video ka thumbnail chunne ke liye script mein मुखचित्र-दृश्य ka scene number badal sakte hain.</p>
         <label class="field">बनाने का तरीका<select id="kauto"><option value="auto">स्क्रिप्ट + जाँच + वीडियो अपने आप</option><option value="review">पहले केवल स्क्रिप्ट, फिर मैं वीडियो बनाऊँगा</option></select></label><button class="btn primary" id="kscript">🎬 चुने हुए विषय से बनाओ</button>
         <p class="muted small">एक स्क्रिप्ट से चार वीडियो बनेंगे — हिंदी Short और लंबी, English Short और लंबी।</p></div>
       <div class="card"><h3>🪔 Paid AI aarti</h3><label class="field">Kis devta ki aarti?<input id="kdeity" maxlength="120" placeholder="Jaise: Ganesh ji"></label><p class="small">AI Hindi bol, gaayan aur mandir ki jhanki banayega. Gemini music API ka paid access chahiye.</p><button class="btn primary" id="kaarti">🪔 Aarti video banao</button></div>

@@ -158,7 +158,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
-          YOUTUBE_PRIVACY_STATUS: private
+          YOUTUBE_PRIVACY_STATUS: public    # owner (19 Dec): "bhajan public rakhna"
           YOUTUBE_VIDEO_FILE: long.mp4
         run: |
           test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
@@ -172,7 +172,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
-          YOUTUBE_PRIVACY_STATUS: private
+          YOUTUBE_PRIVACY_STATUS: public    # owner (19 Dec): "bhajan public rakhna"
           YOUTUBE_VIDEO_FILE: short.mp4
         run: |
           OUT="$RUNNER_TEMP/music-out"
