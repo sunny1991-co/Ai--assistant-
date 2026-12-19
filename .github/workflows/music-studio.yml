@@ -97,6 +97,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2_SANATAN || secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}   # backup lyrics writer
@@ -154,7 +155,7 @@ jobs:
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN_SANATAN }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
           YOUTUBE_PRIVACY_STATUS: private
           YOUTUBE_VIDEO_FILE: long.mp4
         run: |

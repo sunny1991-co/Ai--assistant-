@@ -113,7 +113,9 @@ def gemini_models(key):
 def _gemini_keys(primary=None):
     """Primary key first unless this process already failed over; never print either value."""
     global _GEMINI_ACTIVE_KEY
-    values = [primary, os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_2")]
+    # _3 is the owner's common key, kept as the last backup behind a channel's own keys
+    values = [primary, os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_2"),
+              os.environ.get("GEMINI_API_KEY_3")]
     out = []
     for value in values:
         value = str(value or "").strip()

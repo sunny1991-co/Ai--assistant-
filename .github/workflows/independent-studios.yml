@@ -177,9 +177,8 @@ jobs:
           GPU_PREP_ROOT: ${{ runner.temp }}/gpu-prep
         run: |
           CHANNEL_KEYS=$(echo "$CHANNEL" | tr a-z A-Z)
-          # owner (16 Dec): the Rashifal goes on the owner's own channel, so it uses his (common) keys; the Katha and
-          # the songs go on his wife's channel with hers (_SANATAN)
-          [[ "$TOPIC" == "दैनिक राशिफल "* ]] && CHANNEL_KEYS=COMMON
+          # owner (19 Dec): the owner and the owner's wife run "Bhajan Aur Bhagya" together, so the Rashifal uses her keys
+          # (_SANATAN) first and the owner's common keys after
           source studio/channel_keys.sh
           # 15 Dec: three runs in a row lost the runner while rendering ("lost communication", "shutdown signal").
           # The render takes every core (OpenCV, onnxruntime, ffmpeg): at a lower priority the runner's own agent
