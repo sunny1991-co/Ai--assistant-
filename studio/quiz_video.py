@@ -446,7 +446,8 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     d.rounded_rectangle(card, 36, fill=WHITE)
     d.rounded_rectangle((card[0], card[1], card[0] + 18, card[3]), 9, fill=accent)
     letter_badge(d, card[0] + 60 + r, card[1] + 50 + r, r, "?" if label else str(j), accent)
-    tdraw(d, card[0] + 80 + 2 * r, card[1] + 50 + r - 26, label or f"बात {j}/{m}", 40 if kind == "short" else 34, MUTED)
+    if label:                                  # no "बात 2/8" counter (owner): only the answer card is labelled
+        tdraw(d, card[0] + 80 + 2 * r, card[1] + 50 + r - 26, label, 40 if kind == "short" else 34, MUTED)
     top = card[1] + 90 + 2 * r
     room = card[3] - 40 - top
     body = size * 1.45 * len(lines) + (30 + esize * 1.45 * len(elines) if elines else 0)
