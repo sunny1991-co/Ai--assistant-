@@ -168,6 +168,34 @@ class UploadTests(unittest.TestCase):
         self.assertFalse(record["thumbnail_uploaded"])
         self.assertIn("403", record["thumbnail_error"])
 
+    def test_thumbnail_goes_to_the_media_upload_address(self):
+        # The plain /youtube/v3 address drops the image ("mediaBodyRequired", 20 Dec test).
+        sent = {}
+
+        class R:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        def fake(url, data=None, headers=None, method=None, timeout=90):
+            sent.update(url=url, data=data, headers=headers)
+            return R()
+
+        with tempfile.TemporaryDirectory() as d:
+            thumb = Path(d) / "thumbnail.jpg"
+            thumb.write_bytes(b"jpegdata")
+            with patch.object(youtube_upload, "request", side_effect=fake):
+                self.assertTrue(youtube_upload.set_thumbnail("t", "v1", thumb))
+        self.assertTrue(sent["url"].startswith("https://www.googleapis.com/upload/youtube/v3/thumbnails/set?"))
+        self.assertIn("videoId=v1", sent["url"])
+        self.assertEqual(sent["data"], b"jpegdata")
+        self.assertEqual(sent["headers"]["Content-Type"], "image/jpeg")
+
     def test_title_already_on_channel_gets_a_new_ending(self):
         class R:
             def __init__(self, payload):

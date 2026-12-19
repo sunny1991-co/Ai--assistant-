@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
+THUMB_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
 API_URL = "https://www.googleapis.com/youtube/v3"
 CHUNK_SIZE = 8 * 1024 * 1024
 
@@ -166,7 +167,7 @@ def set_thumbnail(token, video_id, path):
         print("Thumbnail upload छोड़ा: फ़ाइल नहीं मिली")
         return False
     body = path.read_bytes()
-    url = f"{API_URL}/thumbnails/set?videoId={video_id}&uploadType=media"
+    url = f"{THUMB_URL}?videoId={video_id}&uploadType=media"
     try:
         with request(url, body, {
             "Authorization": "Bearer " + token,
