@@ -1,0 +1,56 @@
+name: "Quiz: topic photos (Cloudflare)"
+run-name: "क्विज़ · टॉपिक की फ़ोटो (Cloudflare)"
+# Owner (19 Dec): "Cloudflare se image bna do" — the day's topic photos and sample frames, now, without waiting for
+# the daily quiz. The photos stay in the picture cache, so the day's videos reuse them (no second quota use).
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "तारीख़ YYYY-MM-DD (खाली = आज)"
+        required: false
+      topics:
+        description: "और टॉपिक, नाम से (कॉमा से अलग), जैसे: पर्वत और पठार, मानव हृदय"
+        required: false
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/quiz-pictures.yml', 'studio/mcq_bank.py', 'studio/quiz_video.py']
+permissions:
+  contents: write
+concurrency:
+  group: quiz-pictures
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core libraqm0 > /dev/null
+          pip install -q numpy pillow
+          python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
+      - name: Picture cache
+        uses: actions/cache@v4
+        with:
+          path: studio/quiz/art
+          key: quiz-art-${{ github.run_id }}
+          restore-keys: quiz-art-
+      - name: Make the photos
+        env:
+          DAY: ${{ inputs.date }}
+          QUIZ_TOPICS: ${{ github.event_name == 'push' && 'पर्वत और पठार' || inputs.topics }}
+          QUIZ_BRAND: ${{ vars.QUIZ_BRAND }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN }}
+        run: python studio/quiz.py preview "$DAY" "$RUNNER_TEMP/preview"
+      - name: Publish (release page)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          P="$RUNNER_TEMP/preview"
+          gh release create "quiz-photos-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$P"/*.jpg "$P/topics.txt" \
+            --title "क्विज़: टॉपिक की फ़ोटो" --notes "$(cat "$P/topics.txt")" --latest=false --prerelease
