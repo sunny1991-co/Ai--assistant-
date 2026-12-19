@@ -53,6 +53,10 @@ INTRO = {
              "स्वागत है! आज हम करेंगे {n} सवालों की प्रैक्टिस, {which}। हर सवाल के बाद {t} सेकंड। "
              "आख़िर में अपना स्कोर कमेंट में ज़रूर लिखिए।"),
 }
+NEWS_INTRO = ("नमस्कार! आप देख रहे हैं आज का न्यूज़ क्विज़। ताज़ा {n} बड़ी ख़बरें, सवालों में। हर सवाल पर {t} सेकंड।",
+              "ख़बरें तो सब पढ़ते हैं, पर याद कितनी रहती हैं? आज की {n} ख़बरों से {n} सवाल, हर एक पर {t} सेकंड!",
+              "परीक्षा में पूछी जा सकने वाली आज की {n} ख़बरें! सवाल देखिए, {t} सेकंड में जवाब दीजिए।")
+NEWS_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं")
 THINK = ("समय शुरू!", "सोचिए!", "आपका जवाब?", "जल्दी बताइए!")
 ANSWER = ("सही जवाब है, विकल्प {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना, तो बिल्कुल सही! जवाब है {a}।",
           "सही विकल्प है {L}: {a}।")
@@ -70,7 +74,8 @@ def lines_for(questions, kind, subject_name, seed=""):
     n, t = len(questions), TIMER[kind]
     which = ("करंट अफेयर्स, जी के, कंप्यूटर, विज्ञान, गणित और रीज़निंग के" if subject_name == mcq_bank.SUBJECTS["mix"][0]
              else f"{subject_name} के")
-    out = [{"text": say(rng.choice(INTRO[kind]).format(n=n, which=which, t=t)), "mood": "happy"}]
+    intro = NEWS_INTRO if subject_name == mcq_bank.SUBJECTS["ca"][0] else INTRO[kind]
+    out = [{"text": say(rng.choice(intro).format(n=n, which=which, t=t)), "mood": "happy"}]
     think = answer = None
     for i, q in enumerate(questions):
         if i == n - 1 and n > 1:
@@ -79,12 +84,23 @@ def lines_for(questions, kind, subject_name, seed=""):
             lead = f"{ORDINAL[i]} सवाल।"
         else:
             lead = f"सवाल नंबर {i + 1}।"
+        news = q["subject"] == "ca"
+        if news:                                   # like a news anchor: "दूसरी ख़बर, अर्थव्यवस्था से।"
+            lead = (f"{NEWS_ORDINAL[i]} ख़बर" if i < len(NEWS_ORDINAL) else "अगली ख़बर") + f", {q.get('category') or 'देश'} से।"
         think = rng.choice([x for x in THINK if x != think])
         out.append({"text": say(f"{lead} {q['q']} {think}"), "mood": "normal"})
         answer = rng.choice([x for x in ANSWER if x != answer])
         said = answer.format(L=mcq_bank.LETTERS[q["answer"]], a=q["options"][q["answer"]])
         extra = rng.choice(HALF) if kind == "long" and n >= 10 and i == n // 2 - 1 else ""
-        out.append({"text": say(f"{said} {q.get('explain', '')} {extra}"), "mood": "happy"})
+        why = q.get("explain", "")
+        if news:
+            why = re.sub(r"\s*\(स्रोत:[^)]*\)\s*", " ", why).strip()
+            if q.get("headline"):
+                why = f"ख़बर ये है: {q['headline']}।"
+            source = (q.get("source") or {}).get("name")
+            if source:
+                why += f" ये जानकारी {source} से है।"
+        out.append({"text": say(f"{said} {why} {extra}"), "mood": "happy"})
     out.append({"text": rng.choice(OUTRO), "mood": "happy"})
     return out
 
@@ -148,23 +164,65 @@ def option_boxes(W, H, kind):
             for i in range(4)]
 
 
-def question_frame(kind, q, k, n, state, left=None, total=None):
-    """state: "ask" (options), "timer" (with the countdown), "answer" (right option green + why)."""
+PAPER, NEWS_RED, NEWS_INK = (255, 250, 236), (200, 24, 38), (20, 20, 20)
+
+
+def news_card(d, card, kind, category):
+    """Current Affairs: a newspaper cutting with a red "आज की ख़बर से सवाल" band and the news category stamp."""
+    d.rounded_rectangle(card, 30, fill=PAPER)
+    band = 70 if kind == "short" else 58
+    d.rounded_rectangle((card[0], card[1], card[2], card[1] + band), 30, fill=NEWS_RED)
+    d.rectangle((card[0], card[1] + band - 30, card[2], card[1] + band), fill=NEWS_RED)
+    s = 40 if kind == "short" else 32
+    tdraw(d, card[0] + 36, card[1] + (band - s * 1.4) / 2, "आज की ख़बर से सवाल", s, WHITE)
+    if category:
+        cw = tw(d, category, s - 6)
+        x = card[2] - 36 - cw
+        d.rounded_rectangle((x - 18, card[1] + 10, x + cw + 18, card[1] + band - 10), 18, fill=WHITE)
+        tdraw(d, x, card[1] + (band - (s - 6) * 1.4) / 2, category, s - 6, NEWS_RED)
+    for k, yy in enumerate((card[3] - 26, card[3] - 18)):        # the double rule under a newspaper story
+        d.line((card[0] + 40, yy, card[2] - 40, yy), fill=NEWS_INK, width=3 if k == 0 else 1)
+    return band
+
+
+def ticker(d, W, H, kind, date_text, source):
+    """A news strip: date and source (a label, never "LIVE": the video is not live)."""
+    y0, h = (196, 54) if kind == "short" else (H - 54, 54)
+    d.rectangle((0, y0, W, y0 + h), fill=(255, 255, 255, 235))
+    label = " करंट अफेयर्स "
+    s = 34 if kind == "short" else 30
+    lw = tw(d, label, s) + 30
+    d.rectangle((0, y0, lw, y0 + h), fill=NEWS_RED)
+    tdraw(d, 15, y0 + (h - s * 1.4) / 2, label, s, WHITE)
+    text = "  •  ".join(x for x in (date_text, f"स्रोत: {source}" if source else "", "परीक्षा की तैयारी") if x)
+    tdraw(d, lw + 24, y0 + (h - s * 1.4) / 2, text, s, NEWS_INK)
+
+
+def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
+    """state: "ask" (options), "timer" (with the countdown), "answer" (right option green + why).
+    Current Affairs questions get the newsroom look (newspaper card, category stamp, news strip, headline)."""
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[q["subject"]]
+    news = q["subject"] == "ca"
     img = background(W, H, accent)
     d = ImageDraw.Draw(img, "RGBA")
     header(d, W, kind, q["subject"], k, n)
     # question card
     if kind == "short":
-        card, qw, qsize, qlines = (50, 260, W - 50, 760), W - 180, 64, 5
+        card, qw, qsize, qlines = (50, 280 if news else 260, W - 50, 770 if news else 760), W - 180, 64, 5
     else:
         card, qw, qsize, qlines = (70, 170, W - (400 if state == "timer" else 70), 520), W - (560 if state == "timer" else 230), 58, 4
-    d.rounded_rectangle(card, 36, fill=WHITE)
-    d.rounded_rectangle((card[0], card[1], card[0] + 16, card[3]), 8, fill=accent)
+    top = card[1]
+    if news:
+        top += news_card(d, card, kind, q.get("category", ""))
+        ticker(d, W, H, kind, date_text, (q.get("source") or {}).get("name", ""))
+        qlines -= 1
+    else:
+        d.rounded_rectangle(card, 36, fill=WHITE)
+        d.rounded_rectangle((card[0], card[1], card[0] + 16, card[3]), 8, fill=accent)
     lines, size = fit_text(d, q["q"], qw, qsize, qlines)
     lh = size * 1.45
-    y = (card[1] + card[3]) / 2 - lh * len(lines) / 2
+    y = (top + card[3] - (30 if news else 0)) / 2 - lh * len(lines) / 2
     for s in lines:
         tdraw(d, card[0] + 60, y, s, size, INK)
         y += lh
@@ -204,23 +262,30 @@ def question_frame(kind, q, k, n, state, left=None, total=None):
         tdraw(d, cx - tw(d, num, 110) / 2, cy - 80, num, 110, INK)
         hint = "कमेंट में अपना जवाब लिखें"
         hs = 44 if kind == "short" else 34
-        hy = cy + r + 30 if kind == "short" else H - 70
+        hy = cy + r + 30 if kind == "short" else H - (130 if news else 70)
         hx = W / 2 - tw(d, hint, hs) / 2
         d.rounded_rectangle((hx - 24, hy - 8, hx + tw(d, hint, hs) + 24, hy + hs * 1.5), 24, fill=(0, 0, 0, 120))
         tdraw(d, hx, hy, hint, hs, WHITE)
-    if state == "answer" and q.get("explain"):
+    shown = q.get("headline") if news and q.get("headline") else q.get("explain")
+    if state == "answer" and shown:
         es = 44 if kind == "short" else 36
         ew = W - 160
-        elines, es = fit_text(d, q["explain"], ew - 60, es, 4 if kind == "short" else 2, 24)
-        ey = below if kind == "short" else H - 40 - es * 1.4 * len(elines) - 30
+        label = "ख़बर: " if news and q.get("headline") else ""
+        elines, es = fit_text(d, label + shown, ew - 60, es, 4 if kind == "short" else 2, 24)
+        ey = below if kind == "short" else H - (100 if news else 40) - es * 1.4 * len(elines) - 30
         eh = es * 1.4 * len(elines) + 40
-        d.rounded_rectangle((80, ey, W - 80, ey + eh), 24, fill=(255, 246, 214))
+        d.rounded_rectangle((80, ey, W - 80, ey + eh), 24, fill=PAPER if news else (255, 246, 214),
+                            outline=NEWS_RED if news else None, width=4)
         yy = ey + 20
-        for s in elines:
-            tdraw(d, 110, yy, s, es, (90, 60, 0))
+        for j, s in enumerate(elines):
+            if j == 0 and label:
+                tdraw(d, 110, yy, label, es, NEWS_RED)
+                tdraw(d, 110 + tw(d, label, es), yy, s[len(label):].lstrip(), es, NEWS_INK)
+            else:
+                tdraw(d, 110, yy, s, es, NEWS_INK if news else (90, 60, 0))
             yy += es * 1.4
         src = (q.get("source") or {}).get("name")
-        if src and kind == "short":
+        if src and kind == "short" and not news:
             tdraw(d, 90, ey + eh + 20, f"स्रोत: {src}", 32, (200, 210, 240))
     return img.convert("RGB")
 
@@ -235,6 +300,9 @@ def title_card(kind, subject, n, date_text, outro=False):
     if outro:
         rows = [("आपके कितने", WHITE), ("सही हुए?", GOLD), ("कमेंट करें", WHITE)]
         sub = "रोज़ नए सवालों के लिए सब्सक्राइब करें"
+    elif subject == "ca":
+        rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
+        sub = f"न्यूज़ क्विज़ · {date_text}"
     else:
         rows = [(f"आज के {n}", WHITE), (f"{name}", GOLD), ("के सवाल", WHITE)]
         sub = f"हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
@@ -249,8 +317,43 @@ def title_card(kind, subject, n, date_text, outro=False):
     return img.convert("RGB")
 
 
+def news_thumbnail(path, n, date_text, sample=None):
+    """Current Affairs: a front page. Masthead, red "करंट अफेयर्स" band, big headline words, one question."""
+    W, H = 1280, 720
+    img = Image.new("RGB", (W, H), PAPER).convert("RGBA")
+    d = ImageDraw.Draw(img, "RGBA")
+    tdraw(d, 40, 22, brand(), 64, NEWS_INK)
+    tdraw(d, W - 40 - tw(d, date_text, 40), 40, date_text, 40, NEWS_INK)
+    d.line((40, 112, W - 40, 112), fill=NEWS_INK, width=5)
+    d.line((40, 122, W - 40, 122), fill=NEWS_INK, width=2)
+    d.rectangle((0, 140, W, 220), fill=NEWS_RED)
+    tdraw(d, 40, 146, f"करंट अफेयर्स · आज की {n} बड़ी ख़बरें", 54, WHITE)
+    y = 250
+    for text, size, color in (("ख़बरें पढ़ीं?", 104, NEWS_INK), ("अब जवाब दो!", 104, NEWS_RED)):
+        tdraw(d, 40, y, text, size, color, stroke=3, sfill=WHITE)
+        y += size * 1.3
+    tdraw(d, 40, H - 110, "परीक्षा में पूछे जा सकने वाले सवाल", 40, (90, 90, 90))
+    if sample:
+        x0, y0, x1, y1 = 700, 250, W - 40, H - 40
+        d.rounded_rectangle((x0, y0, x1, y1), 24, fill=WHITE, outline=NEWS_INK, width=3)
+        lines, size = fit_text(d, sample["q"], x1 - x0 - 50, 32, 3, 22)
+        yy = y0 + 20
+        for s in lines:
+            tdraw(d, x0 + 25, yy, s, size, NEWS_INK)
+            yy += size * 1.35
+        for i, opt in enumerate(sample["options"]):
+            short = opt if tw(d, opt, 30) < x1 - x0 - 110 else opt[:20] + "…"
+            yy += 10
+            letter_badge(d, x0 + 50, yy + 26, 22, mcq_bank.LETTERS[i], NEWS_RED)
+            tdraw(d, x0 + 85, yy + 4, short, 30, NEWS_INK)
+            yy += 52
+    img.convert("RGB").save(path, quality=92)
+
+
 def thumbnail(path, subject, n, date_text, sample=None):
     """1280×720: big yellow words on the subject colour, one sample question with options, date and brand."""
+    if subject == "ca":
+        return news_thumbnail(path, n, date_text, sample)
     W, H = 1280, 720
     name, accent = mcq_bank.SUBJECTS[subject]
     img = Image.new("RGB", (W, H), accent).convert("RGBA")
@@ -302,6 +405,16 @@ def tone(freq, sec, vol, decay=8.0):
 
 def silence(sec):
     return np.zeros(int(sec * R), np.float32)
+
+
+def news_sting():
+    """Our own short "news" sting (three quick rising notes on a soft low hit), about 0.9 s."""
+    hit = tone(110, .5, .35, 7) + tone(55, .5, .25, 6)
+    notes = np.concatenate([tone(f, .13, .22, 14) for f in (784, 988, 1175)] + [tone(1568, .3, .2, 7)])
+    out = np.zeros(max(len(hit), len(notes)) + int(.15 * R), np.float32)
+    out[:len(hit)] += hit
+    out[:len(notes)] += notes
+    return out
 
 
 CHORDS = ((261.63, 329.63, 392.0), (196.0, 246.94, 293.66), (220.0, 261.63, 329.63), (174.61, 220.0, 261.63))   # C G Am F
@@ -365,12 +478,15 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     t = TIMER[kind]
     for i, q in enumerate(questions):
         a = voiced(1 + 2 * i, 0.3)
-        shot(question_frame(kind, q, i + 1, len(questions), "ask"), len(a) / R, a)
+        if q["subject"] == "ca":
+            a = np.concatenate([news_sting(), a])
+        shot(question_frame(kind, q, i + 1, len(questions), "ask", date_text=date_text), len(a) / R, a)
         for left in range(t, 0, -1):
             tick = np.concatenate([tone(1100 if left > 3 else 1500, .09, .22, 30), silence(.91)])
-            shot(question_frame(kind, q, i + 1, len(questions), "timer", left, t), 1.0, tick, voice=False)
+            shot(question_frame(kind, q, i + 1, len(questions), "timer", left, t, date_text=date_text), 1.0, tick,
+                 voice=False)
         a = np.concatenate([tone(880, .18, .28, 10), tone(1320, .35, .25, 6), voiced(2 + 2 * i, 0.9)])
-        shot(question_frame(kind, q, i + 1, len(questions), "answer"), len(a) / R, a)
+        shot(question_frame(kind, q, i + 1, len(questions), "answer", date_text=date_text), len(a) / R, a)
     outro = voiced(len(spoken) - 1, 1.2)
     shot(title_card(kind, subject, len(questions), date_text, outro=True), len(outro) / R, outro)
     mix = np.concatenate(audio)

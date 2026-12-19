@@ -111,7 +111,8 @@ def fake_gemini(wrong_check=False):
             return json.dumps({"questions": [
                 {"story": 1, "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5.25%", "6%", "4%", "5%"], "answer": 0,
                  "answer_en": "5.25 per cent", "evidence": "kept the repo rate unchanged at 5.25 per cent on Friday",
-                 "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)"},
+                 "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)", "category": "अर्थव्यवस्था",
+                 "headline": "RBI ने रेपो दर 5.25% पर बरकरार रखी"},
                 {"story": 1, "q": "दूसरा सवाल उसी ख़बर से", "options": ["a", "b", "c", "d"], "answer": 0,
                  "answer_en": "a", "evidence": "x", "explain": ""},
                 {"story": 1, "q": "गढ़ा हुआ तथ्य?", "options": ["1", "2", "3", "4"], "answer": 0,
@@ -136,6 +137,35 @@ class WrittenTest(unittest.TestCase):
         qs = mcq_bank.current(news()["stories"], 5, fake_gemini())
         self.assertEqual([q["q"] for q in qs], ["RBI ने रेपो दर कितनी रखी?"])   # one per story; invented fact dropped
         self.assertEqual(qs[0]["source"]["name"], "Reuters")
+        self.assertEqual(qs[0]["category"], "अर्थव्यवस्था")
+        self.assertEqual(qs[0]["headline"], "RBI ने रेपो दर 5.25% पर बरकरार रखी")   # it states the right option
+
+    def test_headline_without_the_answer_is_left_out(self):
+        def ask(prompt):
+            if prompt.startswith("You are a strict examiner"):
+                return json.dumps({"answers": [0]})
+            return json.dumps({"questions": [
+                {"story": 1, "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5.25%", "6%", "4%", "5%"], "answer": 0,
+                 "answer_en": "5.25 per cent", "evidence": "kept the repo rate unchanged at 5.25 per cent on Friday",
+                 "explain": "", "category": "कुछ और", "headline": "RBI ने बड़ा फ़ैसला लिया"}]})
+        qs = mcq_bank.current(news()["stories"], 5, ask)
+        self.assertEqual(qs[0]["headline"], "")
+        self.assertEqual(qs[0]["category"], "राष्ट्रीय")
+
+    def test_news_style_lines_and_frames(self):
+        import quiz_video
+        q = {"subject": "ca", "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5%", "5.25%", "6%", "4%"], "answer": 1,
+             "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)", "source": {"name": "Reuters", "url": "u"},
+             "category": "अर्थव्यवस्था", "headline": "RBI ने रेपो दर 5.25% पर बरकरार रखी"}
+        lines = quiz_video.lines_for([q, dict(q, headline="")], "short", "करंट अफेयर्स", "x")
+        self.assertIn("पहली ख़बर, अर्थव्यवस्था से", lines[1]["text"])
+        self.assertIn("ख़बर ये है", lines[2]["text"])
+        self.assertIn("ये जानकारी Reuters से है", lines[2]["text"])
+        self.assertNotIn("(स्रोत", lines[4]["text"])
+        for kind in ("short", "long"):
+            for state in ("ask", "timer", "answer"):
+                img = quiz_video.question_frame(kind, q, 1, 3, state, 3, 5, date_text="19 दिसंबर 2026")
+                self.assertEqual(img.size, quiz_video.SIZE[kind])
 
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg")

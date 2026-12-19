@@ -299,8 +299,13 @@ Rules:
 - Exactly 4 options of the same type, only one correct; options may use English names.
 - "answer_en": the correct answer as it is written in the evidence (English or Hindi, exactly as there).
 - "explain": one Hindi sentence with the fact, ending with "(स्रोत: <publisher>)".
+- "headline": a short, lively Hindi news headline in your own words (6-14 words), like a TV news strip, that
+  states the answer exactly as the correct option writes it. Only facts from the story; no exaggeration.
+- "category": one of: {categories}.
 Reply only JSON: {{"questions": [{{"story": <story number>, "q": "...", "options": ["..."], "answer": 0,
-"answer_en": "...", "evidence": "...", "explain": "..."}}]}}"""
+"answer_en": "...", "evidence": "...", "explain": "...", "headline": "...", "category": "..."}}]}}"""
+CA_CATEGORIES = ("राष्ट्रीय", "अंतरराष्ट्रीय", "अर्थव्यवस्था", "योजना", "अंतरिक्ष", "विज्ञान-तकनीक", "पर्यावरण", "रक्षा",
+                 "खेल", "पुरस्कार", "नियुक्ति", "रिपोर्ट-रैंकिंग")
 
 
 def _ask_json(ask, prompt):
@@ -376,7 +381,7 @@ def current(stories, n, ask):
     if not stories:
         return []
     listed = "\n".join(f"[{i + 1}] ({', '.join(s['publishers'][:3])}) {s['text'][:700]}" for i, s in enumerate(stories[:25]))
-    raw = _ask_json(ask, CA_WRITE.format(stories=listed, n=n + 3))
+    raw = _ask_json(ask, CA_WRITE.format(stories=listed, n=n + 3, categories=", ".join(CA_CATEGORIES)))
     out, used = [], set()
     for x in raw.get("questions", []):
         q = _shape(x, "ca")
@@ -393,6 +398,18 @@ def current(stories, n, ask):
         used.add(k)
         q["source"] = story["sources"][0] if story.get("sources") else {}
         q["evidence"] = x.get("evidence", "")
+        category = str(x.get("category", "")).strip()
+        q["category"] = category if category in CA_CATEGORIES else "राष्ट्रीय"
+        headline = str(x.get("headline", "")).strip()[:120]
+        right = _norm(q["options"][q["answer"]])
+        # the news strip is shown with the answer: it must say exactly that answer, else it is left out
+        q["headline"] = headline if right and (right in _norm(headline) or answer_en in _norm(headline)) else ""
         out.append(q)
     out = blind_check(ask, out)
+    for q in out:
+        rng = random.Random(q["q"])
+        order = list(range(4))
+        rng.shuffle(order)
+        q["options"] = [q["options"][i] for i in order]
+        q["answer"] = order.index(q["answer"])
     return out[:n]
