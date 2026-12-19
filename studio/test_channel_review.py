@@ -85,5 +85,43 @@ class ChannelReview(unittest.TestCase):
         self.assertIn("146000 subs", md)
 
 
+    def test_watchlist_keeps_only_a_few_top_channels(self):
+        market = {"सच": {"top": [dict(channel_id=f"C{i}", channel=f"c{i}") for i in range(20)]},
+                  "भजन": {"top": [dict(channel_id="C1", channel="c1"), dict(channel_id="B1", channel="b1")]}}
+        old = {"K1": dict(kind="भजन", title="k", added="2026-12-01", last_seen="2026-12-18")}
+        w = cr.watchlist_update(old, market, "2026-12-20")
+        self.assertEqual([c for c, x in w.items() if x["kind"] == "सच"], ["C0", "C1", "C2", "C3", "C4"])   # top 5 only
+        self.assertEqual([c for c, x in w.items() if x["kind"] == "भजन"], ["B1", "K1"])   # C1 counted once; old one kept
+        self.assertEqual(w["K1"]["last_seen"], "2026-12-18")
+        self.assertLessEqual(len(w), cr.WATCH_PER_KIND * len(cr.QUERIES))
+
+    def test_one_rotating_search_and_cheap_following(self):
+        from unittest.mock import patch
+        now = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
+        qs = ["a", "b", "c"]
+        self.assertNotEqual(cr.todays_query(qs, now), cr.todays_query(qs, now + datetime.timedelta(days=1)))
+        def fake(path, params, token=None, opener=None):
+            cr.UNITS[path] += 100 if path == "search" else 1
+            if path == "channels":
+                return {"items": [{"snippet": {"title": "X", "publishedAt": "2026-01-01T00:00:00Z"},
+                                   "statistics": {"subscriberCount": "3000"},
+                                   "contentDetails": {"relatedPlaylists": {"uploads": "UU"}}}]}
+            if path == "playlistItems":
+                return {"items": [{"contentDetails": {"videoId": i}} for i in "abc"]}
+            if path == "videos":
+                views = {"a": 900000, "b": 1000, "c": 1200}
+                return {"items": [{"id": i, "snippet": {"channelTitle": "X", "channelId": "C", "title": i,
+                                                        "publishedAt": "2026-12-18T12:00:00Z" if i == "a" else "2026-11-01T12:00:00Z"},
+                                   "statistics": {"viewCount": str(n)}, "contentDetails": {"duration": "PT50S"}}
+                                  for i, n in views.items()]}
+            raise AssertionError(path)
+        cr.UNITS.clear()
+        with patch.object(cr, "get", side_effect=fake):
+            vids = cr.channel_uploads("C", now)
+        self.assertEqual([v["id"] for v in vids], ["a"])         # only the last 7 days
+        self.assertEqual(vids[0]["breakout"], 750.0)              # 900000 ÷ usual 1200
+        self.assertEqual(sum(cr.UNITS.values()), 3)               # 3 units per followed channel
+
+
 if __name__ == "__main__":
     unittest.main()

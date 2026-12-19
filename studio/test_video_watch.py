@@ -44,17 +44,18 @@ class VideoWatch(unittest.TestCase):
         top = lambda n, sec=50: {"top": [dict(id=f"{n}{i}", title="t", seconds=sec) for i in range(5)]}
         market = {"राशिफल": top("r"), "कथा": top("k"), "भजन": top("b", sec=900), "सच": top("s")}
         picked = vw.pick_theirs(market)
-        self.assertEqual(len(picked), 9)                       # bhajan winners are 15 min: skipped, not watched
-        self.assertEqual([k for k, _ in picked[:3]], ["राशिफल", "कथा", "सच"])
+        self.assertEqual([(k, v["id"]) for k, v in picked],    # only the one top video per kind (owner: fewer videos)
+                         [("राशिफल", "r0"), ("कथा", "k0"), ("सच", "s0")])   # bhajan winners are 15 min: skipped
         market["भजन"] = top("b")
-        self.assertEqual(len(vw.pick_theirs(market)), vw.MAX_THEIRS)
+        self.assertEqual(len(vw.pick_theirs(market)), 4)
+        self.assertEqual(len(vw.pick_theirs(market, per_kind=3)), vw.MAX_THEIRS)
 
     def test_run_writes_report_and_keeps_going_after_a_failure(self):
         with tempfile.TemporaryDirectory() as d:
             review = Path(d, "review")
             review.mkdir()
-            market = {"सच": {"top": [dict(id="good", title="गैस सिलेंडर", seconds=90, channel="c", views_per_day=5000),
-                                     dict(id="bad", title="x", seconds=60)]}}
+            market = {"सच": {"top": [dict(id="good", title="गैस सिलेंडर", seconds=90, channel="c", views_per_day=5000)]},
+                      "कथा": {"top": [dict(id="bad", title="x", seconds=60)]}}
             (review / "review.json").write_text(json.dumps(dict(market=market), ensure_ascii=False), encoding="utf-8")
             (review / "review.md").write_text("# रिव्यू\n", encoding="utf-8")
             pk = Path(d, "pk", "khoj-1")
@@ -70,7 +71,8 @@ class VideoWatch(unittest.TestCase):
             with mock.patch.object(vw, "gaps", return_value={"fix": ["पहली लाइन सवाल से शुरू करें"]}):
                 out = vw.run(review, Path(d, "pk"), key_list=["K"], watch=watch,
                              upload_ours=lambda v: dict(hook_words="नमस्ते दोस्तों"), length_of=lambda v: 120)
-            self.assertIn("error", out["सच"]["theirs"][1])
+            self.assertIn("error", out["कथा"]["theirs"][0])
+            self.assertNotIn("error", out["सच"]["theirs"][0])
             self.assertEqual(out["सच"]["ours"][0]["hook_words"], "नमस्ते दोस्तों")
             md = (review / "review.md").read_text(encoding="utf-8")
             self.assertIn("उनकी वीडियो अंदर से", md)

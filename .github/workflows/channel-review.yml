@@ -15,14 +15,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Competitor watchlist (remembered between runs)
+        # owner (19 Dec): "unlimited youtube ko tumse connected rake" — following known channels costs 3 units each,
+        # a search 100; the list of today's winners is kept in the Actions cache, never in the repository
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/watch/competitors.json
+          key: competitors-${{ github.run_id }}
+          restore-keys: competitors-
       - name: Review
         env:
+          COMPETITORS_FILE: ${{ runner.temp }}/watch/competitors.json
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YT_TOKEN_OWNER: ${{ secrets.YT_TOKEN_OWNER }}
           YT_REFRESH_TOKEN_KHOJ: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
         run: python studio/channel_review.py "$RUNNER_TEMP/review"
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: ${{ runner.temp }}/watch/competitors.json
+          key: competitors-${{ github.run_id }}
       - name: Our new videos (last 30 hours) vs today's winners
         # owner (19 Dec): "pehle tum khud compare karo, uske baad public karna jab tumhe lage ki unse better bana li hai"
         env:
