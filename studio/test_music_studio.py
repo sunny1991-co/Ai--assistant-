@@ -307,6 +307,20 @@ class GeminiKeyFailoverTest(unittest.TestCase):
         self.assertIn("key=primary", calls[0])
         self.assertIn("key=backup", calls[1])
 
+    def test_owner_common_key_is_last_backup_behind_channel_keys(self):
+        import writer
+        env = {"GEMINI_API_KEY": "wife", "GEMINI_API_KEY_2": "wife2", "GEMINI_API_KEY_3": "owner"}
+        with patch.dict("os.environ", env, clear=True):
+            self.assertEqual(writer._gemini_keys("wife"), ["wife", "wife2", "owner"])
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "owner", "GEMINI_API_KEY_3": "owner"}, clear=True):
+            self.assertEqual(writer._gemini_keys("owner"), ["owner"])
+
+    def test_channel_keys_keeps_common_gemini_as_backup(self):
+        script = ('export GEMINI_API_KEY=owner GEMINI_API_KEY_SANATAN=wife CHANNEL_KEYS=SANATAN; '
+                  'source channel_keys.sh >/dev/null; echo "$GEMINI_API_KEY $GEMINI_API_KEY_3"')
+        out = subprocess.run(["bash", "-c", script], cwd=Path(__file__).parent, capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip(), "wife owner")
+
     def test_403_resource_exhausted_switches_but_invalid_key_does_not(self):
         import writer
         calls = []
