@@ -8,20 +8,21 @@ Usage:
     python youtube_auth.py CLIENT_ID CLIENT_SECRET
 
 Opens a URL in the browser. Log in with the Google account that owns the
-YouTube channel, paste the authorization code back, and the script prints
+YouTube channel, paste the localhost URL (or just its code) back, and the script prints
 the refresh_token to store as a GitHub secret.
 """
 from __future__ import annotations
 
 import json
 import sys
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl"
-REDIRECT_URI = "urn:ietf:wg:oauth:2.0:oob"
+# Google retired the OOB flow; on a phone the localhost page fails to load but its URL still holds the code.
+REDIRECT_URI = "http://localhost:8085"
 
 
 def main():
@@ -40,8 +41,10 @@ def main():
     url = f"{AUTH_URL}?{params}"
     print(f"\nयह URL ब्राउज़र में खोलें:\n\n{url}\n")
     print("Google में लॉगिन करें (जिस YouTube channel का है),")
-    print("अनुमति दें, और authorization code यहाँ paste करें:\n")
-    code = input("Code: ").strip()
+    print("अनुमति दें। फिर 'localhost refused' वाले पेज का पूरा URL यहाँ paste करें:\n")
+    code = input("URL या code: ").strip()
+    if "code=" in code:
+        code = parse_qs(urlparse(code).query).get("code", [""])[0]
     if not code:
         raise SystemExit("Code खाली है")
 
@@ -64,7 +67,7 @@ def main():
 
     print(f"\n=== Refresh Token (GitHub Secret में store करें) ===\n")
     print(refresh_token)
-    print(f"\nइसे GitHub Secrets में YOUTUBE_REFRESH_TOKEN (या _SANATAN / _KHOJ) के नाम से रखें।")
+    print(f"\nइसे GitHub Secrets में YT_REFRESH_TOKEN (owner), YT_REFRESH_TOKEN_SANATAN (wife) या YT_REFRESH_TOKEN_KHOJ (mother) के नाम से रखें।")
 
 
 if __name__ == "__main__":
