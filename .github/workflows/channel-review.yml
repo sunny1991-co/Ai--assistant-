@@ -1,9 +1,6 @@
 name: Daily channel review
 # owner (19 Dec): review our two channels and similar channels every day (read-only; nothing is uploaded or changed)
 on:
-  push:                         # TEMP: first run from the branch; removed before merge
-    branches: [ccr-dc1a2691-2sc3mr]
-    paths: ['.github/workflows/channel-review.yml', 'studio/channel_review.py']
   schedule:
     - cron: '41 13 * * *'      # 19:11 IST
   workflow_dispatch:
