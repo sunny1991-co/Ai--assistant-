@@ -214,7 +214,8 @@ jobs:
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
           gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
       - name: Upload checked daily Rashifal to YouTube (QC के बाद public)
-        if: steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        # paused (owner, 19 Dec) until the upload fixes are merged
+        if: false && steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
