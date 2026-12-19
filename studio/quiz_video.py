@@ -149,11 +149,13 @@ def background(W, H, accent, picture=None):
         shade[:, 0, 3] = (70 + 70 * np.maximum(0, 1 - y / .18) + 60 * np.maximum(0, (y - .8) / .2)).astype(np.uint8)
         shade[:, 0, :3] = (10, 15, 40)
         img.alpha_composite(Image.fromarray(shade.repeat(W, axis=1), "RGBA"))
-        return img
+        return img.convert("RGB")       # RGB: see below
     top, bottom = np.array(NAVY[0], float), np.array(NAVY[1], float)
     y = np.linspace(0, 1, H)[:, None, None]
     im = (top * (1 - y) + bottom * y).repeat(W, axis=1).astype(np.uint8)
-    img = Image.fromarray(im, "RGB").convert("RGBA")
+    # RGB on purpose: ImageDraw blends a see-through fill only on an RGB image (on RGBA it replaces the pixels,
+    # which hid the whole topic photo under the title card's shade)
+    img = Image.fromarray(im, "RGB")
     d = ImageDraw.Draw(img, "RGBA")
     for k, (cx, cy, r) in enumerate(((W * .9, H * .08, W * .35), (W * .05, H * .95, W * .45))):
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=accent + (38 if k == 0 else 28,))
@@ -341,6 +343,7 @@ def picture_card(kind, q, k, n, date_text=""):
     name, accent = mcq_bank.SUBJECTS[q["subject"]]
     base = cover(q["picture"], W, H).filter(ImageFilter.GaussianBlur(28)).convert("RGBA")
     base.alpha_composite(Image.new("RGBA", (W, H), (10, 15, 40, 110)))
+    base = base.convert("RGB")
     d = ImageDraw.Draw(base, "RGBA")
     header(d, W, kind, q["subject"], k, n)
     side = min(W - 120, 960) if kind == "short" else 640
@@ -463,7 +466,7 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
 def news_thumbnail(path, n, date_text, sample=None, picture=None):
     """Current Affairs: a front page. Masthead, red "करंट अफेयर्स" band, big headline words, one question."""
     W, H = 1280, 720
-    img = Image.new("RGB", (W, H), PAPER).convert("RGBA")
+    img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img, "RGBA")
     tdraw(d, 40, 22, brand(), 64, NEWS_INK)
     tdraw(d, W - 40 - tw(d, date_text, 40), 40, date_text, 40, NEWS_INK)
@@ -508,6 +511,7 @@ def topic_thumbnail(path, subject, n, date_text, topic, picture):
     fade[0, :, :3] = (15, 25, 70)
     fade[0, :, 3] = np.clip(255 * (1 - np.linspace(0, 1, 760) / .35), 0, 255).astype(np.uint8)
     img.alpha_composite(Image.fromarray(fade.repeat(H, axis=0), "RGBA"), (W - 760, 0))
+    img = img.convert("RGB")
     d = ImageDraw.Draw(img, "RGBA")
     tdraw(d, 40, 30, brand(), 40, GOLD)
     d.rounded_rectangle((40, 100, 40 + tw(d, name, 40) + 40, 160), 20, fill=accent)
@@ -532,7 +536,7 @@ def thumbnail(path, subject, n, date_text, sample=None, topic=None, picture=None
         return topic_thumbnail(path, subject, n, date_text, topic, picture)
     W, H = 1280, 720
     name, accent = mcq_bank.SUBJECTS[subject]
-    img = Image.new("RGB", (W, H), accent).convert("RGBA")
+    img = Image.new("RGB", (W, H), accent)
     d = ImageDraw.Draw(img, "RGBA")
     for i in range(0, W + H, 60):
         d.line([(i, 0), (i - H, H)], fill=(255, 255, 255, 18), width=24)
