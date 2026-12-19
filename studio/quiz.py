@@ -119,6 +119,24 @@ def export_bank():
     return bank
 
 
+def used_topics(day=None):
+    """{subject: [(key, Hindi name, date)]}: every topic already made (any saved day but this one), so it never
+    comes again. Current Affairs has no topic."""
+    out = {}
+    for name in sorted(os.listdir(ROOT)) if os.path.isdir(ROOT) else []:
+        p = os.path.join(ROOT, name, "quiz.json")
+        if name == day or not (re.match(r"\d{4}-\d\d-\d\d$", name) and os.path.exists(p)):
+            continue
+        with open(p, encoding="utf-8") as f:
+            quiz = json.load(f)
+        if quiz.get("state") == "rejected":           # a rejected day was never made: its topics stay new
+            continue
+        for sub, t in quiz.get("topics", {}).items():
+            if t.get("name"):
+                out.setdefault(sub, []).append((t.get("key") or t["name"], t["name"], name))
+    return out
+
+
 def used_questions(days=90):
     """Questions already asked (so Gemini does not repeat them)."""
     out = []
@@ -146,9 +164,21 @@ def build(day, ask=None, news=None):
     note; Math and Reasoning never need the internet."""
     ask = ask if ask is not None else gemini()
     sets, notes = {}, []
-    topics = {sub: mcq_bank.topic_of_day(sub, day) for sub in ("gk", "computer", "science", "math", "reasoning")}
+    used = used_topics(day)
+    topics = {}
+    for sub in ("gk", "computer", "science", "math", "reasoning"):   # owner: a topic once made never comes again
+        try:
+            t = mcq_bank.fresh_topic(sub, day, used.get(sub, []), ask)
+        except Exception as e:  # noqa: BLE001
+            t, why = None, type(e).__name__
+        else:
+            why = "सारे टॉपिक हो चुके, नया टॉपिक नहीं मिला"
+        if t:
+            topics[sub] = t
+        else:
+            notes.append(f"{mcq_bank.SUBJECTS[sub][0]}: आज कोई नया टॉपिक नहीं ({why}), इस विषय की वीडियो आज नहीं।")
     lessons, more = {}, {}                                  # owner: first the topic's full knowledge, then MCQs
-    for sub in ("math", "reasoning"):                       # one topic per video, its likely exam questions
+    for sub in [s for s in ("math", "reasoning") if s in topics]:   # one topic per video, its likely questions
         both = mcq_bank.computed(sub, PER_SUBJECT + WEB_EXTRA, day, topics[sub][1])
         sets[sub], more[sub] = both[:PER_SUBJECT], both[PER_SUBJECT:]
         lessons[sub] = mcq_bank.lesson_plus(None, topics[sub])
@@ -166,7 +196,7 @@ def build(day, ask=None, news=None):
         except Exception as e:  # noqa: BLE001
             notes.append(f"करंट अफेयर्स नहीं बने: {type(e).__name__}")
         used = used_questions()
-        for sub in ("gk", "computer", "science"):
+        for sub in [s for s in ("gk", "computer", "science") if s in topics]:
             try:
                 lessons[sub] = mcq_bank.lesson_plus(ask, topics[sub])
             except Exception as e:  # noqa: BLE001 — no lesson: the video only asks
@@ -187,7 +217,7 @@ def build(day, ask=None, news=None):
             notes.append(f"{mcq_bank.SUBJECTS[sub][0]}: सिर्फ़ {len(qs)} सवाल जाँच में पास हुए, इसकी Short आज नहीं बनेगी।")
     news = news or {}
     return {"date": day, "state": "pending", "sets": {k: sets[k] for k in ORDER if k in sets}, "notes": notes,
-            "topics": {k: {"name": v[0], "image": v[2], "lesson": lessons[k]["facts"], "easy": lessons[k]["easy"],
+            "topics": {k: {"name": v[0], "key": v[1], "image": v[2], "lesson": lessons[k]["facts"], "easy": lessons[k]["easy"],
                            "hook": lessons[k]["hook"]} for k, v in topics.items() if k in sets and k in lessons},
             "more": {k: more[k] for k in ORDER if k in sets and more.get(k)},
             "news": {"feeds": news.get("feeds", []), "held_back": news.get("held", []),
@@ -316,9 +346,16 @@ def youtube_text(quiz, made):
     tags = "Current Affairs, GK, Quiz, MCQ, SSC, Railway, Bank, UPSC, करंट अफेयर्स, सामान्य ज्ञान, रीज़निंग, गणित, कंप्यूटर"
     for name, (sub, qs) in made.items():
         subject = mcq_bank.SUBJECTS[sub][0] if sub != "mix" else "करंट अफेयर्स, GK, कंप्यूटर, विज्ञान, गणित, रीज़निंग"
-        thumb = "thumbnail.jpg" if sub == "mix" else f"thumbnail-{sub}.jpg"
+        thumb = "thumbnail.jpg" if sub == "mix" else thumb_name(name)
         topic = topic_name(quiz, sub)
-        if sub == "mix":
+        lesson = len(quiz.get("topics", {}).get(sub, {}).get("lesson") or [])
+        headline = (qs[0].get("headline") or "").strip() if sub == "ca" and len(qs) == 1 else ""
+        if headline:                                       # one news story: its headline is the title
+            title = f"{headline} | परीक्षा के लिए ज़रूरी ख़बर | {day}"
+        elif name.startswith("long-") and sub != "ca" and topic:
+            title = (f"{topic}: पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | {subject} | {day}" if lesson
+                     else f"{topic} के {len(qs)} ज़रूरी सवाल | {subject} | {day}")
+        elif sub == "mix":
             names = [t for t in (topic_name(quiz, k) for k in ORDER) if t]
             title = f"आज के {len(qs)} ज़रूरी सवाल | {', '.join(names[:3])} | {day}"
         elif sub == "ca":
@@ -344,13 +381,40 @@ def youtube_text(quiz, made):
         body += ["", (f"{site}, मुफ़्त मॉक टेस्ट में" if site else "इन्हीं सवालों का मुफ़्त मॉक टेस्ट")
                  + f" (टाइमर, नेगेटिव मार्किंग और गलतियां दोहराने के साथ), {SITE_NAME} वेबसाइट पर: {MOCK_TEST_URL}",
                  "", AI_NOTE, "", "#ExamAdda #CurrentAffairs #GK #Quiz #SSC #करंटअफेयर्स", "", f"टैग: {tags}"]
-        if sub != "mix":
+        if name.startswith("short"):
             hook = (quiz.get("topics", {}).get(sub, {}).get("hook") or {}).get("q") if sub != "ca" else None
-            body.append(f"Short का शीर्षक: {hook} | {topic or subject} | {day}" if hook and len(hook) <= 70 else
-                        f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
+            if headline:
+                body.append(f"Short का शीर्षक: {headline}: इस पर सवाल, जवाब दो! | {day}")
+            elif hook and len(hook) <= 70:
+                body.append(f"Short का शीर्षक: {hook} | {topic or subject} | {day}")
+            else:
+                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
         body.append(f"पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट: {MOCK_TEST_URL}")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
+
+
+def video_jobs(quiz):
+    """Owner (19 Dec): every subject its own videos, one long video per topic, curious Shorts, and more Current
+    Affairs Shorts. Per day: a Short per subject (the topic's curious question, 5 facts, 3 questions), a Short per
+    news story (the headline, then its question), and a long video per subject (the whole topic in easy words,
+    then all its questions; for the news, all stories)."""
+    jobs = [(f"short-{sub}.mp4", "short", sub, qs) for sub, qs in shorts(quiz).items()]
+    for i, q in enumerate(quiz["sets"].get("ca", []), 1):
+        one = dict(q)
+        headline = (q.get("headline") or "").strip().rstrip("।.")
+        one["hook"] = {"q": (headline or f"{q.get('category') or 'देश'} की ये ख़बर") + "।", "a": ""}
+        jobs.append((f"short-ca-{i}.mp4", "short", "ca", [one]))
+    for sub in ORDER:
+        qs = quiz["sets"].get(sub, [])
+        if len(qs) >= PER_SHORT:
+            jobs.append((f"long-{sub}.mp4", "long", sub, qs))
+    return jobs
+
+
+def thumb_name(video):
+    """short-math.mp4 → thumbnail-math.jpg, short-ca-2.mp4 → thumbnail-ca-2.jpg, long-gk.mp4 → thumbnail-long-gk.jpg."""
+    return "thumbnail-" + video[:-4].replace("short-", "", 1) + ".jpg"
 
 
 def cmd_make(day, voices=None, log_=log, make_images=None):
@@ -376,15 +440,10 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
             qs[0]["easy"] = t.get("easy") or []     # the long video explains each fact the easy way
         if qs and t.get("hook") and sub != "ca":
             qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
-    jobs = [(f"short-{sub}.mp4", "short", sub, qs) for sub, qs in shorts(shown).items()]
-    everything = long_order(shown)
-    if len(everything) >= 6:
-        jobs.append(("long.mp4", "long", "mix", everything))
-    for name, kind, sub, qs in jobs:
+    for name, kind, sub, qs in video_jobs(shown):
         try:
             quiz_video.make(kind, qs, os.path.join(out, name), CACHE, when, voices=voices, log=log_, seed=f"{day}-{name}")
-            thumb = "thumbnail.jpg" if sub == "mix" else f"thumbnail-{sub}.jpg"
-            quiz_video.thumbnail(os.path.join(out, thumb), sub, len(qs), when, qs[0], qs[0].get("topic"),
+            quiz_video.thumbnail(os.path.join(out, thumb_name(name)), sub, len(qs), when, qs[0], qs[0].get("topic"),
                                  qs[0].get("picture"))
             made[name] = (sub, qs)
         except Exception as e:  # noqa: BLE001 — one failed video never costs the others

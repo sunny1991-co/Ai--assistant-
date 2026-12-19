@@ -44,8 +44,9 @@ def say(text):
 
 
 ORDINAL = ("पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ")
-FACT_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं", "आठवीं")
-LESSON_MAX = {"short": 5, "long": 8}     # facts taught before a topic's questions (a Short stays under 3 minutes)
+FACT_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं", "आठवीं", "नौवीं", "दसवीं", "ग्यारहवीं",
+                "बारहवीं")
+LESSON_MAX = {"short": 5, "long": 12}    # the long video teaches the whole topic; a Short stays under 3 minutes
 
 
 def lesson_of(q, kind):
@@ -56,7 +57,7 @@ def hook_of(q, kind):
     """A Short opens with a curious question about its topic (checked with the lesson); its answer comes after
     the lesson. None for the long video, current affairs, or a topic without one."""
     h = q.get("hook") or {}
-    return h if kind == "short" and q.get("subject") != "ca" and h.get("q") else None
+    return h if kind == "short" and h.get("q") else None
 
 
 def lesson_steps(q, kind):
@@ -115,6 +116,9 @@ def lines_for(questions, kind, subject_name, seed=""):
         h = hook_of(questions[0], kind)
         if h:
             first = h["q"] + (" जवाब इसी वीडियो में है, अंत तक देखिए। " if h.get("a") else " ") + first
+    if subject_name == mcq_bank.SUBJECTS["ca"][0] and n == 1 and hook_of(questions[0], kind):
+        first = (f"आज की बड़ी ख़बर, {questions[0].get('category') or 'देश'} से: {questions[0]['hook']['q']} "
+                 f"इस पर परीक्षा में सवाल आ सकता है। {t} सेकंड में जवाब दीजिए!")
     out = [{"text": say(first), "mood": "happy"}]
     last_topic = None
     think = answer = None
@@ -138,7 +142,8 @@ def lines_for(questions, kind, subject_name, seed=""):
             lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
         last_topic = q.get("topic")
         if news:                                   # like a news anchor: "दूसरी ख़बर, अर्थव्यवस्था से।"
-            lead = (f"{NEWS_ORDINAL[i]} ख़बर" if i < len(NEWS_ORDINAL) else "अगली ख़बर") + f", {q.get('category') or 'देश'} से।"
+            lead = ("तो सवाल ये है।" if n == 1 else
+                    (f"{NEWS_ORDINAL[i]} ख़बर" if i < len(NEWS_ORDINAL) else "अगली ख़बर") + f", {q.get('category') or 'देश'} से।")
         think = rng.choice([x for x in THINK if x != think])
         out.append({"text": say(f"{lead} {q['q']} {think}"), "mood": "normal"})
         answer = rng.choice([x for x in ANSWER if x != answer])
@@ -472,7 +477,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     return img.convert("RGB")
 
 
-def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, did_you_know=True):
+def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, heading="क्या आप जानते हैं?"):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[subject]
     img = background(W, H, accent, picture)
@@ -490,9 +495,8 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     elif hook and kind == "short":             # the curious question first: big, gold, over the topic's picture
         hl, hs = fit_text(d, hook, W - 120, 96, 5, 60)
         y = H * .2
-        if did_you_know:                       # a question with an answer later; a Maths trick needs no heading
-            tdraw(d, W / 2 - tw(d, "क्या आप जानते हैं?", 54) / 2, y, "क्या आप जानते हैं?", 54, WHITE, stroke=5,
-                  sfill=(10, 15, 40))
+        if heading:                            # a question with an answer later; a Maths trick needs no heading
+            tdraw(d, W / 2 - tw(d, heading, 54) / 2, y, heading, 54, WHITE, stroke=5, sfill=(10, 15, 40))
             y += 54 * 1.9
         for line in hl:
             tdraw(d, W / 2 - tw(d, line, hs) / 2, y, line, hs, GOLD, stroke=6, sfill=(10, 15, 40))
@@ -722,9 +726,11 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     one_topic = questions[0].get("topic") if len(topics) == 1 and subject != "ca" else None
     cover_picture = questions[0].get("picture")
     intro = voiced(0.4)
-    h = hook_of(questions[0], kind) if one_topic else None
-    shot(title_card(kind, subject, len(questions), date_text, topic=one_topic, picture=cover_picture,
-                    hook=h["q"] if h else None, did_you_know=bool(h and h.get("a"))), len(intro) / R,
+    news_one = subject == "ca" and len(questions) == 1
+    h = hook_of(questions[0], kind) if (one_topic or news_one) else None
+    heading = "आज की बड़ी ख़बर" if news_one else "क्या आप जानते हैं?" if h and h.get("a") else None
+    shot(title_card(kind, subject, len(questions), date_text, topic=one_topic or (questions[0].get("category") if news_one else None),
+                    picture=cover_picture, hook=h["q"] if h else None, heading=heading), len(intro) / R,
          intro)
     t = TIMER[kind]
     shown_picture = None

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330   # every subject: a long video and Shorts, plus a Short per news story
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

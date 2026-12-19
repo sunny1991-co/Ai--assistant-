@@ -447,6 +447,93 @@ SYLLABUS = {
 COMPUTED_IMAGE = {}
 
 
+# Owner (19 Dec): "esa na ho ki ek topic pr he videos aaye" — a long syllabus, so a subject's topic comes back only
+# after weeks (GK about 2 months, Science 6 weeks, Computer a month).
+SYLLABUS["gk"] += tuple([
+    ("संविधान की प्रस्तावना", "Preamble of the Indian Constitution", "3D render of an old parchment scroll tied with a red ribbon on a wooden desk"),
+    ("मौलिक कर्तव्य", "Fundamental Duties in the Indian Constitution", "3D render of a small brass lamp glowing beside a closed leather book"),
+    ("संविधान संशोधन", "Important amendments of the Indian Constitution", "3D render of a fountain pen resting on a thick bound book with a bookmark"),
+    ("पंचायती राज", "Panchayati Raj and local self-government", "3D render of a village meeting place under a big banyan tree with stone benches"),
+    ("राज्यपाल और मुख्यमंत्री", "Governor and Chief Minister (constitutional provisions)", "3D render of a grand state government building with white domes and gardens"),
+    ("चुनाव आयोग", "Election Commission of India and elections", "3D render of a sealed grey ballot box on a table"),
+    ("वैदिक काल", "Vedic period", "3D render of an ancient fire altar with a clay pot and palm-leaf manuscripts"),
+    ("बौद्ध और जैन धर्म", "Buddhism and Jainism (origin and teachings)", "3D render of an ancient stone stupa on a green hill"),
+    ("दिल्ली सल्तनत", "Delhi Sultanate", "3D render of a tall red sandstone minaret against a blue sky"),
+    ("विजयनगर साम्राज्य", "Vijayanagara Empire", "3D render of ancient granite temple ruins among large boulders"),
+    ("भक्ति और सूफी आंदोलन", "Bhakti and Sufi movements", "3D render of a small temple bell and an oil lamp in soft light"),
+    ("गवर्नर जनरल और वायसराय", "Governors-General and Viceroys of British India", "3D render of an old colonial building with tall columns"),
+    ("सामाजिक सुधार आंदोलन", "Social reform movements of 19th century India", "3D render of an old printing press with paper sheets"),
+    ("गांधी युग के आंदोलन", "Gandhian movements (Non-cooperation, Civil Disobedience, Quit India)", "3D render of a wooden spinning wheel beside cotton yarn"),
+    ("भारत की जलवायु और मानसून", "Climate and monsoon of India", "3D render of dark monsoon clouds over green paddy fields"),
+    ("भारत के वन", "Forests of India", "3D render of a dense green tropical forest with tall trees"),
+    ("भारत की झीलें", "Lakes of India", "3D render of a calm blue lake surrounded by hills"),
+    ("भारत में कृषि और फसलें", "Agriculture and crops of India", "3D render of golden wheat fields and green rice fields under a clear sky"),
+    ("खनिज और ऊर्जा संसाधन", "Minerals and energy resources of India", "3D render of coal and iron ore pieces beside a small mining cart"),
+    ("भारत के बंदरगाह", "Major ports of India", "3D render of a busy sea port with cargo ships and containers"),
+    ("भारत के पड़ोसी देश", "Neighbouring countries of India and borders", "3D render of high mountain border land with snow peaks"),
+    ("विश्व की नदियाँ और मरुस्थल", "Major rivers and deserts of the world", "3D render of sand dunes in a vast desert at sunset"),
+    ("पृथ्वी की आंतरिक संरचना", "Interior of the Earth and earthquakes", "3D render cross-section of the Earth showing crust, mantle and core layers"),
+    ("वायुमंडल की परतें", "Layers of the atmosphere", "3D render of the Earth's atmosphere layers seen from space"),
+    ("ज्वालामुखी", "Volcanoes", "3D render of an erupting volcano with glowing lava"),
+    ("भारतीय अर्थव्यवस्था की मूल बातें", "Basic concepts of Indian economy (GDP, inflation, sectors)", "3D render of stacked coins and a small upward bar graph made of wood blocks"),
+    ("पंचवर्षीय योजनाएँ", "Five Year Plans of India", "3D render of a planning desk with rolled blueprints and a calculator"),
+    ("कर और बजट", "Taxes and the Union Budget (basic terms)", "3D render of a closed brown leather briefcase on a desk"),
+    ("भारतीय रेलवे", "Indian Railways (facts and zones)", "3D render of a modern train running on tracks through green fields"),
+    ("भारत के प्रमुख मंदिर और स्मारक", "Famous monuments and temples of India", "3D render of an ancient carved stone temple at sunrise"),
+    ("भारत के लोक संगीत और वाद्य", "Musical instruments of India", "3D render of a sitar and a tabla set on a carpet"),
+    ("भारत रत्न और पुरस्कार", "Bharat Ratna and national awards (facts)", "3D render of a golden medal on a velvet cushion"),
+    ("भारत के प्रथम व्यक्ति", "Firsts in India (first Indian to achieve...)", "3D render of a golden trophy with the number one shape"),
+    ("भारत के राज्य और राजधानियाँ", "States and capitals of India", "3D render of a large old government secretariat building with gardens"),
+    ("विश्व के देश और राजधानियाँ", "Countries, capitals and currencies of the world", "3D render of a spinning globe on a wooden stand"),
+    ("महत्वपूर्ण दिवस", "Important national and international days", "3D render of a desk calendar with a red circle marked on one date"),
+])
+SYLLABUS["computer"] += tuple([
+    ("कंप्यूटर के प्रकार", "Types of computers (super, mainframe, mini, micro)", "3D render of a large supercomputer room with server racks"),
+    ("स्टोरेज डिवाइस", "Storage devices (HDD, SSD, pen drive, CD)", "3D render of a hard disk, an SSD and a pen drive on a desk"),
+    ("कीबोर्ड शॉर्टकट", "Common keyboard shortcuts (Ctrl, Alt combinations)", "3D render of a computer keyboard close-up"),
+    ("MS PowerPoint", "MS PowerPoint features and shortcuts", "3D render of a projector screen in a meeting room"),
+    ("डेटाबेस (DBMS)", "Database management system basics (tables, keys, SQL)", "3D render of glowing database cylinders connected by lines"),
+    ("प्रोग्रामिंग भाषाएँ", "Programming languages and translators (compiler, interpreter)", "3D render of a laptop with colourful code blocks floating above"),
+    ("क्लाउड कंप्यूटिंग", "Cloud computing basics", "3D render of a soft white cloud above connected computers"),
+    ("कृत्रिम बुद्धिमत्ता", "Artificial intelligence basics", "3D render of a glowing chip shaped like a brain"),
+    ("मोबाइल और वायरलेस तकनीक", "Mobile and wireless technology (Wi-Fi, Bluetooth, 4G, 5G)", "3D render of a smartphone with wireless signal waves"),
+    ("डिजिटल इंडिया और ई-गवर्नेंस", "Digital India and e-governance services (UPI, DigiLocker basics)", "3D render of a smartphone showing a payment success tick"),
+    ("फ़ाइल फॉर्मेट और एक्सटेंशन", "File formats and extensions", "3D render of colourful document file icons"),
+    ("लॉजिक गेट्स", "Logic gates and Boolean basics", "3D render of electronic circuit board with glowing paths"),
+    ("कंप्यूटर के जनक और आविष्कार", "Fathers of computing and important inventions", "3D render of an antique mechanical calculating machine"),
+    ("साइबर कानून और अपराध", "Cyber crime types and IT Act basics", "3D render of a padlock on a laptop keyboard"),
+    ("वेब तकनीक (HTML, वेबसाइट)", "Web technology basics (HTML, website, domain, server)", "3D render of a laptop showing a simple web page layout"),
+    ("ऑपरेटिंग सिस्टम कमांड", "Windows and Linux basic commands and features", "3D render of a computer screen with a dark terminal window"),
+])
+SYLLABUS["science"] += tuple([
+    ("मानव कंकाल तंत्र", "Human skeletal system", "3D render of a human skeleton model in a science lab"),
+    ("तंत्रिका तंत्र और मस्तिष्क", "Human nervous system and brain", "3D render of a human brain model"),
+    ("श्वसन तंत्र", "Human respiratory system", "3D render of human lungs model"),
+    ("उत्सर्जन तंत्र", "Human excretory system (kidney)", "3D render of a human kidney model"),
+    ("अंतःस्रावी ग्रंथियाँ और हार्मोन", "Endocrine glands and hormones", "3D render of a human body model highlighting glands"),
+    ("आनुवंशिकता", "Heredity and genetics (DNA, chromosomes)", "3D render of a DNA double helix"),
+    ("पादप जगत", "Plant kingdom classification", "3D render of different plants: fern, moss, flowering plant"),
+    ("जंतु जगत", "Animal kingdom classification", "3D render of a group of animals: fish, frog, bird, lion"),
+    ("पारिस्थितिकी तंत्र", "Ecosystem and food chain", "3D render of a pond ecosystem with plants, fish and birds"),
+    ("पर्यावरण प्रदूषण", "Environmental pollution and its effects", "3D render of factory chimneys emitting smoke over a river"),
+    ("ऊष्मा और तापमान", "Heat and temperature (scales, transfer)", "3D render of a thermometer beside a steaming kettle"),
+    ("कार्य, ऊर्जा और शक्ति", "Work, energy and power", "3D render of a pulley lifting a heavy block"),
+    ("गुरुत्वाकर्षण", "Gravitation", "3D render of an apple falling near the Earth with the Moon in the sky"),
+    ("चुंबकत्व", "Magnetism", "3D render of a horseshoe magnet attracting iron filings"),
+    ("दाब और तरल", "Pressure and fluids (Archimedes, Pascal)", "3D render of a ship floating on water"),
+    ("परमाणु संरचना", "Structure of the atom", "3D render of an atom model with electrons orbiting a nucleus"),
+    ("आवर्त सारणी", "Periodic table basics", "3D render of colourful element blocks arranged in a grid"),
+    ("रासायनिक अभिक्रियाएँ", "Chemical reactions and equations", "3D render of laboratory flasks with colourful liquids bubbling"),
+    ("कार्बन और उसके यौगिक", "Carbon and its compounds", "3D render of a diamond beside a piece of graphite"),
+    ("दैनिक जीवन में रसायन", "Chemistry in daily life (soaps, fertilisers, plastics)", "3D render of soap bars and detergent bottles"),
+    ("रेडियोधर्मिता और नाभिकीय ऊर्जा", "Radioactivity and nuclear energy", "3D render of a nuclear power plant cooling tower"),
+    ("अंतरिक्ष और उपग्रह", "Space science and satellites (basic)", "3D render of a satellite orbiting the Earth"),
+    ("मानव रोग प्रतिरोधक क्षमता", "Immunity and vaccines", "3D render of a vaccine vial and syringe on a tray"),
+    ("पोषण और संतुलित आहार", "Nutrition and balanced diet", "3D render of a plate with vegetables, fruits, grains and milk"),
+    ("तरंगें और विद्युत चुंबकीय स्पेक्ट्रम", "Waves and electromagnetic spectrum", "3D render of a rainbow spectrum coming out of a glass prism"),
+])
+
+
 def topic_of_day(subject, day):
     """The topic for this subject on this day: the syllabus in turn (a new topic every day for weeks).
     Returns (Hindi name, English topic or maker name, English picture prompt)."""
@@ -456,6 +543,55 @@ def topic_of_day(subject, day):
         return SYLLABUS[subject][n % len(SYLLABUS[subject])]
     makers = MATH if subject == "math" else REASONING
     maker = makers[n % len(makers)].__name__
+    name, image = COMPUTED_TOPICS[maker]
+    return name, maker, image
+
+
+NEW_TOPIC = """Suggest one new topic of {subject} for Indian government job exams (SSC, Railway, Banking, state exams):
+a topic that standard school books (NCERT classes 6 to 12) teach and these exams often ask, and that is NOT one of
+these topics already made: {used}.
+Reply only JSON: {{"hi": "the topic's Hindi name, at most 5 words", "en": "the topic in English",
+"picture": "3D render of one object or scene that shows the topic; no people, no text, no maps, no flags"}}"""
+NEW_TOPIC_SUBJECT = {"gk": "general knowledge (Indian polity, history, geography, economy, culture)",
+                     "computer": "computer awareness", "science": "general science (physics, chemistry, biology)"}
+
+
+def fresh_topic(subject, day, used, ask=None):
+    """Owner (19 Dec): a topic once made never comes again (Current Affairs is new every day anyway).
+    used: [(key, Hindi name, date)] of the topics already made in this subject. The syllabus in turn from today's
+    place, skipping every used topic; when the whole syllabus is done, Gemini suggests a new topic that is not used.
+    None: no new topic today (the subject waits). Maths and Reasoning have a fixed set of trick types: when all
+    are done, the one made longest ago comes back, with new numbers."""
+    names = {_norm(u[1]) for u in used} | {_norm(u[0]) for u in used}
+    fresh = lambda t: _norm(t[0]) not in names and _norm(t[1]) not in names
+    if subject in SYLLABUS:
+        start = SYLLABUS[subject].index(topic_of_day(subject, day))
+        ordered = SYLLABUS[subject][start:] + SYLLABUS[subject][:start]
+        for t in ordered:
+            if fresh(t):
+                return t
+        if ask is None:
+            return None
+        listed = "; ".join(sorted({f"{u[1]} ({u[0]})" for u in used}))[-6000:]
+        for _ in range(2):
+            raw = _ask_json(ask, NEW_TOPIC.format(subject=NEW_TOPIC_SUBJECT[subject], used=listed))
+            if not isinstance(raw, dict):
+                continue
+            t = (str(raw.get("hi", "")).strip(), str(raw.get("en", "")).strip(), str(raw.get("picture", "")).strip())
+            if t[0] and t[1] and len(t[0]) <= 40 and len(t[1]) <= 120 and fresh(t):
+                return t if t[2].startswith("3D render of") else (t[0], t[1], f"3D render of {t[1]}, one clear object")
+        return None
+    first = topic_of_day(subject, day)
+    makers = [m.__name__ for m in (MATH if subject == "math" else REASONING)]
+    start = makers.index(first[1])
+    for maker in makers[start:] + makers[:start]:
+        name, image = COMPUTED_TOPICS[maker]
+        if fresh((name, maker)):
+            return name, maker, image
+    last = {}
+    for key, name, when in used:
+        last[key] = max(last.get(key, ""), when)
+    maker = min(makers, key=lambda m: (last.get(m, ""), makers.index(m)))
     name, image = COMPUTED_TOPICS[maker]
     return name, maker, image
 

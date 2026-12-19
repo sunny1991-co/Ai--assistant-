@@ -306,10 +306,11 @@ class EndToEndTest(unittest.TestCase):
                     os.makedirs(os.path.dirname(path), exist_ok=True)
                     Image.effect_noise((640, 640), 60).convert("RGB").save(path, quality=90)
                     drawn.append(line["image"])
+            made_topics = {k: v["name"] for k, v in quiz.load("2026-12-19")["topics"].items()}
             made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None, make_images=make_images)
             self.assertEqual(len(drawn), 2)                                 # one picture per topic
             self.assertEqual(failed, {})
-            self.assertEqual(set(made), {"short-math.mp4", "short-reasoning.mp4", "long.mp4"})
+            self.assertEqual(set(made), {"short-math.mp4", "short-reasoning.mp4", "long-math.mp4", "long-reasoning.mp4"})
             out = os.path.join(d, "quiz", "2026-12-19", "out")
             check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), out, "--short-max", "179.5"],
                                    capture_output=True, text=True)
@@ -325,8 +326,54 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("#ExamAdda", meta["description"])
             self.assertIn("और सवाल", meta["description"])
             self.assertIn("Short का शीर्षक: वर्ग और वर्गमूल का सवाल 10 सेकंड में? ये ट्रिक देखिए!", text)   # the hook
-            self.assertTrue(os.path.exists(os.path.join(out, "thumbnail.jpg")))
+            self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-math.jpg")))
+            meta = youtube_upload.parse_metadata(text, "long-math.mp4")
+            self.assertIn("पूरा टॉपिक आसान भाषा में", meta["title"])
+            self.assertEqual(meta["thumbnail"], "thumbnail-long-math.jpg")
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
+            nxt = quiz.build("2026-12-20", ask=fake_gemini(), news=news())
+            for sub in ("gk", "computer", "science", "math", "reasoning"):
+                if sub in nxt["topics"]:
+                    self.assertNotEqual(nxt["topics"][sub]["name"], made_topics[sub], sub)   # never the same topic
+
+    def test_video_jobs_every_subject_and_a_short_per_news(self):
+        import quiz
+        q = lambda s, k: {"subject": s, "q": f"{s} {k}?", "options": ["a", "b", "c", "d"], "answer": 0,
+                          "headline": f"ख़बर {k}" if s == "ca" else ""}
+        day = {"sets": {s: [q(s, k) for k in range(5)] for s in quiz.ORDER}}
+        jobs = {name: (kind, sub, qs) for name, kind, sub, qs in quiz.video_jobs(day)}
+        self.assertEqual(sorted(n for n in jobs if n.startswith("long")), sorted(f"long-{s}.mp4" for s in quiz.ORDER))
+        self.assertEqual(sum(n.startswith("short-ca-") for n in jobs), 5)              # one Short per news story
+        self.assertEqual(jobs["short-ca-2.mp4"][2][0]["hook"]["q"], "ख़बर 1।")
+        self.assertNotIn("hook", day["sets"]["ca"][1])                                 # the saved quiz is untouched
+        self.assertEqual(len(jobs["short-ca.mp4"][2]), 5)                              # and the 5-news Short stays
+        self.assertEqual(quiz.thumb_name("long-gk.mp4"), "thumbnail-long-gk.jpg")
+        self.assertEqual(quiz.thumb_name("short-ca-3.mp4"), "thumbnail-ca-3.jpg")
+        self.assertEqual(quiz.thumb_name("short-math.mp4"), "thumbnail-math.jpg")
+        import quiz_video
+        lines = quiz_video.lines_for(jobs["short-ca-2.mp4"][2], "short", mcq_bank.SUBJECTS["ca"][0], "x")
+        self.assertTrue(lines[0]["text"].startswith("आज की बड़ी ख़बर"))
+        self.assertIn("ख़बर 1", lines[0]["text"])
+        self.assertTrue(lines[1]["text"].startswith("तो सवाल ये है"))
+        self.assertGreater(len({t[0] for t in mcq_bank.SYLLABUS["gk"]}), 50)          # weeks before a topic repeats
+
+    def test_a_topic_is_never_made_twice(self):
+        day = "2026-12-19"
+        first = mcq_bank.fresh_topic("gk", day, [])
+        self.assertEqual(first, mcq_bank.topic_of_day("gk", day))
+        used = [(first[1], first[0], "2026-12-18")]
+        self.assertNotEqual(mcq_bank.fresh_topic("gk", day, used)[0], first[0])       # made once: skipped
+        everything = [(t[1], t[0], "2026-01-01") for t in mcq_bank.SYLLABUS["gk"]]
+        self.assertIsNone(mcq_bank.fresh_topic("gk", day, everything))                  # all done, no Gemini: wait
+        new = lambda p: json.dumps({"hi": "भारत के जलप्रपात", "en": "Waterfalls of India",
+                                    "picture": "3D render of a tall waterfall in a green valley"})
+        self.assertEqual(mcq_bank.fresh_topic("gk", day, everything, new)[0], "भारत के जलप्रपात")   # Gemini's new one
+        again = lambda p: json.dumps({"hi": mcq_bank.SYLLABUS["gk"][0][0], "en": "x", "picture": ""})
+        self.assertIsNone(mcq_bank.fresh_topic("gk", day, everything, again))           # an old one is refused
+        makers = [m.__name__ for m in mcq_bank.MATH]
+        done = [(m, mcq_bank.COMPUTED_TOPICS[m][0], f"2026-{i + 1:02d}-01") for i, m in enumerate(makers[:12])]
+        done += [(m, mcq_bank.COMPUTED_TOPICS[m][0], f"2027-01-{i + 1:02d}") for i, m in enumerate(makers[12:])]
+        self.assertEqual(mcq_bank.fresh_topic("math", day, done)[1], makers[0])          # all done: the oldest again
 
     def test_topic_photo_preview(self):
         import quiz
