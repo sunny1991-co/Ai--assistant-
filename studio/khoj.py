@@ -161,7 +161,7 @@ class PartlyMade(RuntimeError):
     """Some formats were made and are ready to publish, another failed."""
 
 
-SHORT_MAX = 50            # owner (15 Dec): "koi bhi short video 50 second se jyada na ho" (was 45–55 s)
+SHORT_MAX = 170           # owner (19 Dec): "Sach Samjho 1-3 min karo" (was 50 s), under the 179 s Shorts limit
 SHORT_FASTER = (10, 20)   # the Madhur voice a little quicker, at most twice
 
 
@@ -276,7 +276,7 @@ CATEGORIES = (   # one a day, in turn (the same fields as the app's 🔎 Khoji s
     ("क्या सच में", "a common belief Indians share, checked against reliable sources: true or a myth"),
     ("नए नियम", "a rule the Government of India has already notified (official gazette, PIB or ministry), with its start date"),
 )
-TOPIC_RULES = """Pick ONE topic for a 45-second Hindi YouTube Short of the curiosity channel "सच समझो".
+TOPIC_RULES = """Pick ONE topic for a 1–3 minute Hindi YouTube Short of the curiosity channel "सच समझो".
 Category: {category}.
 What Indian viewers search and watch most right now (search phrases and popular video titles, best first;
 only a signal of demand, never copy them):

@@ -1708,20 +1708,20 @@ class SachSamjhoFixesTest(unittest.TestCase):
     def test_short_voice_made_faster_when_over_55_seconds(self):
         import khoj
         lines = [{"text": "x"}] * 7
-        long_voice = [("a.wav", 9.0)] * 7
+        long_voice = [("a.wav", 25.0)] * 7      # 177 s: over the 170 s Sach Samjho limit
         asked = []
         def again(k):
             asked.append(k)
-            return [("b.wav", 6.4)] * 7
+            return [("b.wav", 22.0)] * 7
         with patch.dict(khoj.VOICE, {"provider": "madhur"}), patch.object(khoj, "short_seconds",
                 side_effect=lambda l, vf: sum(x for _, x in vf) + 2.3):
             vf = khoj.fit_short(lines, long_voice, "hi-IN", again)
         self.assertEqual(asked, [10])
         self.assertLessEqual(sum(x for _, x in vf) + 2.3, khoj.SHORT_MAX)
 
-    def test_writer_asks_for_a_45_to_55_second_short(self):
+    def test_writer_asks_for_a_1_to_3_minute_short(self):
         import writer
-        self.assertIn("40-50 seconds", writer.RULES)
+        self.assertIn("90-150 seconds", writer.RULES)
 
 
 def _wav_bytes(seconds):
@@ -1898,16 +1898,16 @@ class ShortsFiftySecondsTest(unittest.TestCase):
     def test_limits(self):
         import rashifal, khoj, festival_video, kahani, episode, writer
         self.assertEqual(rashifal.LUCKY_MAX, 55.0)
-        self.assertEqual(khoj.SHORT_MAX, 50)
+        self.assertEqual(khoj.SHORT_MAX, 170)            # owner (19 Dec): Sach Samjho Shorts 1-3 minutes
         self.assertEqual(festival_video.SHORT_MAX, 50.0)
         self.assertLessEqual(kahani.PART_SECONDS[1], 50)
         self.assertLessEqual(episode.SHORT_SECONDS[1] + 3, 50)
-        self.assertIn("40-50 seconds", writer.RULES)
+        self.assertIn("90-150 seconds", writer.RULES)
 
     def test_sach_samjho_short_trimmed_keeping_start_and_end(self):
         import khoj
         lines = [{"text": str(i)} for i in range(8)]
-        vf = [("a", 9.0)] * 8
+        vf = [("a", 25.0)] * 8
         with patch.object(khoj, "short_seconds", lambda ls, v: sum(x[1] for x in v)), patch.object(khoj, "log", lambda *a: None):
             kept, v2, imgs = khoj.trim_short(lines, vf, [f"p{i}" for i in range(8)])
         self.assertLessEqual(sum(x[1] for x in v2), khoj.SHORT_MAX)
