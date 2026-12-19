@@ -44,6 +44,12 @@ def say(text):
 
 
 ORDINAL = ("पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ")
+FACT_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं", "आठवीं")
+LESSON_MAX = {"short": 5, "long": 8}     # facts taught before a topic's questions (a Short stays under 3 minutes)
+
+
+def lesson_of(q, kind):
+    return list(q.get("lesson") or [])[:LESSON_MAX[kind]] if q.get("subject") != "ca" else []
 INTRO = {
     "short": ("नमस्ते दोस्तों! आज के {n} {which} सवाल। हर सवाल के लिए सिर्फ़ {t} सेकंड। तैयार?",
               "क्या आप {which} के इन {n} सवालों का जवाब {t}-{t} सेकंड में दे सकते हैं? चलिए देखते हैं!",
@@ -75,7 +81,16 @@ def lines_for(questions, kind, subject_name, seed=""):
     which = ("करंट अफेयर्स, जी के, कंप्यूटर, विज्ञान, गणित और रीज़निंग के" if subject_name == mcq_bank.SUBJECTS["mix"][0]
              else f"{subject_name} के")
     intro = NEWS_INTRO if subject_name == mcq_bank.SUBJECTS["ca"][0] else INTRO[kind]
-    out = [{"text": say(rng.choice(intro).format(n=n, which=which, t=t)), "mood": "happy"}]
+    topics = {q.get("topic") for q in questions}
+    first = rng.choice(intro).format(n=n, which=which, t=t)
+    if subject_name != mcq_bank.SUBJECTS["ca"][0] and len(topics) == 1 and questions[0].get("topic"):
+        first = (f"आज का टॉपिक है, {questions[0]['topic']}। इसके {n} सबसे ज़रूरी सवाल, जो परीक्षा में पूछे जा सकते हैं। "
+                 f"हर सवाल पर {t} सेकंड।")
+        if lesson_of(questions[0], kind):
+            first = (f"आज का टॉपिक है, {questions[0]['topic']}। पहले इसकी ज़रूरी बातें ध्यान से समझिए, "
+                     f"फिर इन्हीं पर {n} सवाल, हर सवाल पर {t} सेकंड।")
+    out = [{"text": say(first), "mood": "happy"}]
+    last_topic = None
     think = answer = None
     for i, q in enumerate(questions):
         if i == n - 1 and n > 1:
@@ -85,6 +100,18 @@ def lines_for(questions, kind, subject_name, seed=""):
         else:
             lead = f"सवाल नंबर {i + 1}।"
         news = q["subject"] == "ca"
+        facts = lesson_of(q, kind)
+        new_topic = kind == "long" and not news and q.get("topic") and q["topic"] != last_topic
+        if facts:                                  # the lesson first: "पहली बात: …", then the questions on it
+            for j, fact in enumerate(facts):
+                head = "और आख़िरी बात" if j == len(facts) - 1 and j else FACT_ORDINAL[j] + " बात"
+                if j == 0 and new_topic:
+                    head = f"अब टॉपिक है, {q['topic']}। पहले ज़रूरी बातें। {head}"
+                out.append({"text": say(f"{head}: {fact}"), "mood": "normal"})
+            lead = "अब इन्हीं पर सवाल। " + lead
+        elif new_topic:
+            lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
+        last_topic = q.get("topic")
         if news:                                   # like a news anchor: "दूसरी ख़बर, अर्थव्यवस्था से।"
             lead = (f"{NEWS_ORDINAL[i]} ख़बर" if i < len(NEWS_ORDINAL) else "अगली ख़बर") + f", {q.get('category') or 'देश'} से।"
         think = rng.choice([x for x in THINK if x != think])
@@ -106,7 +133,23 @@ def lines_for(questions, kind, subject_name, seed=""):
 
 
 # ---------------- drawing ----------------
-def background(W, H, accent):
+def cover(path, W, H):
+    """The picture filling W×H (centre crop), slightly sharpened after scaling up."""
+    from PIL import ImageFilter, ImageOps
+    im = ImageOps.fit(Image.open(path).convert("RGB"), (W, H), Image.LANCZOS)
+    return im.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+
+
+def background(W, H, accent, picture=None):
+    """The topic's 3D picture behind everything (only a light shade, so it stays clear), else the plain design."""
+    if picture and os.path.exists(picture):
+        img = cover(picture, W, H).convert("RGBA")
+        shade = np.zeros((H, 1, 4), np.uint8)
+        y = np.linspace(0, 1, H)
+        shade[:, 0, 3] = (70 + 70 * np.maximum(0, 1 - y / .18) + 60 * np.maximum(0, (y - .8) / .2)).astype(np.uint8)
+        shade[:, 0, :3] = (10, 15, 40)
+        img.alpha_composite(Image.fromarray(shade.repeat(W, axis=1), "RGBA"))
+        return img
     top, bottom = np.array(NAVY[0], float), np.array(NAVY[1], float)
     y = np.linspace(0, 1, H)[:, None, None]
     im = (top * (1 - y) + bottom * y).repeat(W, axis=1).astype(np.uint8)
@@ -204,7 +247,7 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[q["subject"]]
     news = q["subject"] == "ca"
-    img = background(W, H, accent)
+    img = background(W, H, accent, q.get("picture"))
     d = ImageDraw.Draw(img, "RGBA")
     header(d, W, kind, q["subject"], k, n)
     # question card
@@ -290,11 +333,105 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     return img.convert("RGB")
 
 
-def title_card(kind, subject, n, date_text, outro=False):
+def picture_card(kind, q, k, n, date_text=""):
+    """About a second with the topic's picture large and clear: a blurred copy fills the frame, the sharp picture in
+    the middle, the topic (or the news category) written big above it."""
+    from PIL import ImageFilter
+    W, H = SIZE[kind]
+    name, accent = mcq_bank.SUBJECTS[q["subject"]]
+    base = cover(q["picture"], W, H).filter(ImageFilter.GaussianBlur(28)).convert("RGBA")
+    base.alpha_composite(Image.new("RGBA", (W, H), (10, 15, 40, 110)))
+    d = ImageDraw.Draw(base, "RGBA")
+    header(d, W, kind, q["subject"], k, n)
+    side = min(W - 120, 960) if kind == "short" else 640
+    box = ((W - side) // 2, 520 if kind == "short" else 300)
+    if kind == "long":
+        box = ((W - side * 16 // 9) // 2, 300)
+        sharp = cover(q["picture"], side * 16 // 9, side)
+    else:
+        sharp = cover(q["picture"], side, side)
+    mask = Image.new("L", sharp.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, *sharp.size), 40, fill=255)
+    d.rounded_rectangle((box[0] - 10, box[1] - 10, box[0] + sharp.size[0] + 10, box[1] + sharp.size[1] + 10), 48,
+                        fill=WHITE)
+    base.paste(sharp, box, mask)
+    news = q["subject"] == "ca"
+    label = (q.get("category") or "ख़बर") if news else (q.get("topic") or name)
+    over = "आज की ख़बर" if news else "टॉपिक"
+    big = 92 if kind == "short" else 72
+    lines, big = fit_text(d, label, W - 120, big, 2, 48)
+    y = (box[1] - 70 - big * 1.3 * len(lines)) if kind == "short" else 150
+    s_ = 44 if kind == "short" else 36
+    tdraw(d, W / 2 - tw(d, over, s_) / 2, y - s_ * 1.6, over, s_, (255, 220, 120) if not news else (255, 170, 170))
+    for line in lines:
+        tdraw(d, W / 2 - tw(d, line, big) / 2, y, line, big, WHITE, stroke=6, sfill=(10, 15, 40))
+        y += big * 1.3
+    return base.convert("RGB")
+
+
+def lesson_frame(kind, q, fact, j, m):
+    """The lesson before a topic's questions: the topic's picture stays clear behind, a white card carries one fact
+    ("बात j/m") in big letters, dots show how far the lesson is."""
+    W, H = SIZE[kind]
+    name, accent = mcq_bank.SUBJECTS[q["subject"]]
+    img = background(W, H, accent, q.get("picture"))
+    d = ImageDraw.Draw(img, "RGBA")
+    header(d, W, kind, q["subject"], 0, 0)
+    topic = q.get("topic") or name
+    if kind == "short":
+        card, size, width, lines_max = (50, 1010, W - 50, 1720), 60, W - 200, 7
+        ty, big = 250, 84
+    else:
+        card, size, width, lines_max = (int(W * .40), 180, W - 70, H - 120), 56, int(W * .60) - 140, 7
+        ty, big = 190, 70
+    # "जानिए" and the topic, large over the picture
+    tx = 60 if kind == "short" else 70
+    tlines, big = fit_text(d, topic, (W - 120) if kind == "short" else int(W * .40) - 120, big, 2, 44)
+    d.rounded_rectangle((tx, ty, tx + tw(d, " जानिए ", 40) + 20, ty + 62), 20, fill=accent)
+    tdraw(d, tx + 10, ty + 4, " जानिए ", 40, WHITE)
+    y = ty + 90
+    for line in tlines:
+        tdraw(d, tx, y, line, big, WHITE, stroke=6, sfill=(10, 15, 40))
+        y += big * 1.3
+    # the fact card, as tall as its text (bottom-anchored on a Short, centred on the long video)
+    lines, size = fit_text(d, fact, width, size, lines_max, 34)
+    r = 44 if kind == "short" else 38
+    need = 90 + 2 * r + size * 1.45 * len(lines) + 70
+    if need < card[3] - card[1]:
+        if kind == "short":
+            card = (card[0], int(card[3] - need), card[2], card[3])
+        else:
+            mid = (card[1] + card[3]) / 2
+            card = (card[0], int(mid - need / 2), card[2], int(mid + need / 2))
+    d.rounded_rectangle((card[0] + 8, card[1] + 12, card[2] + 8, card[3] + 12), 36, fill=(0, 0, 0, 90))
+    d.rounded_rectangle(card, 36, fill=WHITE)
+    d.rounded_rectangle((card[0], card[1], card[0] + 18, card[3]), 9, fill=accent)
+    letter_badge(d, card[0] + 60 + r, card[1] + 50 + r, r, str(j), accent)
+    tdraw(d, card[0] + 80 + 2 * r, card[1] + 50 + r - 26, f"बात {j}/{m}", 40 if kind == "short" else 34, MUTED)
+    top = card[1] + 90 + 2 * r
+    room = card[3] - 40 - top
+    y = top + max(0, (room - size * 1.45 * len(lines)) / 2)
+    for line in lines:
+        tdraw(d, card[0] + 70, y, line, size, INK)
+        y += size * 1.45
+    # progress dots
+    dy = card[3] + 60 if kind == "short" else card[3] + 45
+    gap = 46
+    x0 = (card[0] + card[2]) / 2 - gap * (m - 1) / 2
+    for k in range(m):
+        rr = 13 if k == j - 1 else 9
+        d.ellipse((x0 + k * gap - rr, dy - rr, x0 + k * gap + rr, dy + rr),
+                  fill=(GOLD if k == j - 1 else (255, 255, 255, 170) if k < j else (255, 255, 255, 80)))
+    return img.convert("RGB")
+
+
+def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[subject]
-    img = background(W, H, accent)
+    img = background(W, H, accent, picture)
     d = ImageDraw.Draw(img, "RGBA")
+    if picture:
+        d.rectangle((0, 0, W, H), fill=(10, 15, 40, 90))
     header(d, W, kind, subject, 0, 0)
     big = 120 if kind == "short" else 110
     if outro:
@@ -303,12 +440,18 @@ def title_card(kind, subject, n, date_text, outro=False):
     elif subject == "ca":
         rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
         sub = f"न्यूज़ क्विज़ · {date_text}"
+    elif topic:
+        rows = [("आज का टॉपिक", WHITE), (topic, GOLD), (f"{n} ज़रूरी सवाल", WHITE)]
+        sub = f"{name} · हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
     else:
         rows = [(f"आज के {n}", WHITE), (f"{name}", GOLD), ("के सवाल", WHITE)]
         sub = f"हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
     y = H * (.3 if kind == "short" else .2)
     for text, color in rows:
-        tdraw(d, W / 2 - tw(d, text, big) / 2, y, text, big, color, stroke=6, sfill=(10, 15, 40))
+        size = big
+        while tw(d, text, size) > W - 100 and size > 56:
+            size -= 6
+        tdraw(d, W / 2 - tw(d, text, size) / 2, y, text, size, color, stroke=6, sfill=(10, 15, 40))
         y += big * 1.35
     ss = 46 if kind == "short" else 40
     sw = tw(d, sub, ss)
@@ -317,7 +460,7 @@ def title_card(kind, subject, n, date_text, outro=False):
     return img.convert("RGB")
 
 
-def news_thumbnail(path, n, date_text, sample=None):
+def news_thumbnail(path, n, date_text, sample=None, picture=None):
     """Current Affairs: a front page. Masthead, red "करंट अफेयर्स" band, big headline words, one question."""
     W, H = 1280, 720
     img = Image.new("RGB", (W, H), PAPER).convert("RGBA")
@@ -333,7 +476,12 @@ def news_thumbnail(path, n, date_text, sample=None):
         tdraw(d, 40, y, text, size, color, stroke=3, sfill=WHITE)
         y += size * 1.3
     tdraw(d, 40, H - 110, "परीक्षा में पूछे जा सकने वाले सवाल", 40, (90, 90, 90))
-    if sample:
+    if picture and os.path.exists(picture):                  # the first news' picture, like a front-page photo
+        x0, y0, x1, y1 = 700, 250, W - 40, H - 40
+        photo = cover(picture, x1 - x0, y1 - y0)
+        d.rectangle((x0 - 6, y0 - 6, x1 + 6, y1 + 6), fill=NEWS_INK)
+        img.paste(photo, (x0, y0))
+    elif sample:
         x0, y0, x1, y1 = 700, 250, W - 40, H - 40
         d.rounded_rectangle((x0, y0, x1, y1), 24, fill=WHITE, outline=NEWS_INK, width=3)
         lines, size = fit_text(d, sample["q"], x1 - x0 - 50, 32, 3, 22)
@@ -350,10 +498,38 @@ def news_thumbnail(path, n, date_text, sample=None):
     img.convert("RGB").save(path, quality=92)
 
 
-def thumbnail(path, subject, n, date_text, sample=None):
-    """1280×720: big yellow words on the subject colour, one sample question with options, date and brand."""
+def topic_thumbnail(path, subject, n, date_text, topic, picture):
+    """The topic's 3D picture filling the right side; the topic name big on the left, "N ज़रूरी सवाल"."""
+    W, H = 1280, 720
+    name, accent = mcq_bank.SUBJECTS[subject]
+    img = Image.new("RGB", (W, H), (15, 25, 70)).convert("RGBA")
+    img.paste(cover(picture, 760, H), (W - 760, 0))
+    fade = np.zeros((1, 760, 4), np.uint8)
+    fade[0, :, :3] = (15, 25, 70)
+    fade[0, :, 3] = np.clip(255 * (1 - np.linspace(0, 1, 760) / .35), 0, 255).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(fade.repeat(H, axis=0), "RGBA"), (W - 760, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    tdraw(d, 40, 30, brand(), 40, GOLD)
+    d.rounded_rectangle((40, 100, 40 + tw(d, name, 40) + 40, 160), 20, fill=accent)
+    tdraw(d, 60, 102, name, 40, WHITE)
+    lines, size = fit_text(d, topic, 640, 110, 3, 60)
+    y = 200
+    for line in lines:
+        tdraw(d, 40, y, line, size, WHITE, stroke=7, sfill=(0, 0, 0))
+        y += size * 1.25
+    tdraw(d, 40, y + 10, f"{n} ज़रूरी सवाल", 76, GOLD, stroke=6, sfill=(0, 0, 0))
+    d.rounded_rectangle((40, H - 90, 40 + tw(d, date_text, 34) + 40, H - 36), 18, fill=(230, 57, 70))
+    tdraw(d, 60, H - 88, date_text, 34, WHITE)
+    img.convert("RGB").save(path, quality=92)
+
+
+def thumbnail(path, subject, n, date_text, sample=None, topic=None, picture=None):
+    """1280×720: big yellow words on the subject colour, one sample question with options, date and brand.
+    With a topic picture: the picture and the topic name (news: a front page)."""
     if subject == "ca":
-        return news_thumbnail(path, n, date_text, sample)
+        return news_thumbnail(path, n, date_text, sample, picture)
+    if topic and picture and os.path.exists(picture) and subject != "mix":
+        return topic_thumbnail(path, subject, n, date_text, topic, picture)
     W, H = 1280, 720
     name, accent = mcq_bank.SUBJECTS[subject]
     img = Image.new("RGB", (W, H), accent).convert("RGBA")
@@ -469,26 +645,46 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
         audio.append(sound)
         talk.append(np.full(len(sound), 1.0 if voice else 0.0, np.float32))
 
-    def voiced(k, pad=0.5):
-        a = read_wav(vf[k][0])
+    pos = [0]
+
+    def voiced(pad=0.5):                       # the spoken lines are used in the order lines_for wrote them
+        a = read_wav(vf[pos[0]][0])
+        pos[0] += 1
         return np.concatenate([a, silence(pad)])
 
-    intro = voiced(0, 0.4)
-    shot(title_card(kind, subject, len(questions), date_text), len(intro) / R, intro)
+    topics = {q.get("topic") for q in questions}
+    one_topic = questions[0].get("topic") if len(topics) == 1 and subject != "ca" else None
+    cover_picture = questions[0].get("picture")
+    intro = voiced(0.4)
+    shot(title_card(kind, subject, len(questions), date_text, topic=one_topic, picture=cover_picture), len(intro) / R,
+         intro)
     t = TIMER[kind]
+    shown_picture = None
     for i, q in enumerate(questions):
-        a = voiced(1 + 2 * i, 0.3)
-        if q["subject"] == "ca":
+        if q.get("picture") and q["picture"] != shown_picture and not (i == 0 and one_topic):
+            sound = news_sting() if q["subject"] == "ca" else np.concatenate([tone(523, .2, .2, 9), tone(784, .35, .2, 6)])
+            sound = np.concatenate([sound, silence(max(0.0, 1.4 - len(sound) / R))])
+            shot(picture_card(kind, q, i + 1, len(questions), date_text), len(sound) / R, sound, voice=False)
+        shown_picture = q.get("picture") or shown_picture
+        facts = lesson_of(q, kind)
+        for j, fact in enumerate(facts, 1):        # first the topic's knowledge, then its questions
+            a = voiced(0.7)
+            if j == 1:
+                a = np.concatenate([tone(660, .16, .16, 8), tone(990, .3, .16, 5), a])
+            shot(lesson_frame(kind, q, fact, j, len(facts)), len(a) / R, a)
+        a = voiced(0.3)
+        if q["subject"] == "ca" and not q.get("picture"):
             a = np.concatenate([news_sting(), a])
         shot(question_frame(kind, q, i + 1, len(questions), "ask", date_text=date_text), len(a) / R, a)
         for left in range(t, 0, -1):
             tick = np.concatenate([tone(1100 if left > 3 else 1500, .09, .22, 30), silence(.91)])
             shot(question_frame(kind, q, i + 1, len(questions), "timer", left, t, date_text=date_text), 1.0, tick,
                  voice=False)
-        a = np.concatenate([tone(880, .18, .28, 10), tone(1320, .35, .25, 6), voiced(2 + 2 * i, 0.9)])
+        a = np.concatenate([tone(880, .18, .28, 10), tone(1320, .35, .25, 6), voiced(0.9)])
         shot(question_frame(kind, q, i + 1, len(questions), "answer", date_text=date_text), len(a) / R, a)
-    outro = voiced(len(spoken) - 1, 1.2)
-    shot(title_card(kind, subject, len(questions), date_text, outro=True), len(outro) / R, outro)
+    outro = voiced(1.2)
+    assert pos[0] == len(spoken), "spoken lines and frames out of step"
+    shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro)
     mix = np.concatenate(audio)
     duck = np.convolve(np.concatenate(talk), np.ones(R // 4) / (R // 4), "same")   # music softer under the voice
     mix = mix + bed(len(mix), seed) * (1 - .55 * duck)

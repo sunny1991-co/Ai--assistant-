@@ -58,11 +58,20 @@ jobs:
           path: studio/.cache/voice
           key: quiz-voice-${{ steps.day.outputs.day }}-${{ github.run_id }}
           restore-keys: quiz-voice-${{ steps.day.outputs.day }}-
+      - name: Picture cache (one photo per topic, made once)
+        if: inputs.decision == 'approve'
+        uses: actions/cache@v4
+        with:
+          path: studio/quiz/art
+          key: quiz-art-${{ github.run_id }}
+          restore-keys: quiz-art-
       - name: Make the videos
         if: inputs.decision == 'approve'
         env:
           DAY: ${{ steps.day.outputs.day }}
           QUIZ_BRAND: ${{ vars.QUIZ_BRAND }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN }}
         run: python studio/quiz.py make "$DAY"
       - name: Quality check and publish (release page)
         if: inputs.decision == 'approve' && hashFiles(format('studio/quiz/{0}/out/*.mp4', steps.day.outputs.day)) != ''

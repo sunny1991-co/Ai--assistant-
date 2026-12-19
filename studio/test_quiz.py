@@ -78,6 +78,20 @@ class NewsTest(unittest.TestCase):
 
 
 class ComputedTest(unittest.TestCase):
+    def test_every_answer_comes_with_a_quick_trick_that_reaches_it(self):
+        import random
+        for maker in mcq_bank.MATH + mcq_bank.REASONING:
+            rng = random.Random(maker.__name__)
+            for _ in range(300):
+                try:
+                    q = maker(rng)
+                except ValueError:
+                    continue
+                self.assertTrue(q["explain"].startswith("ट्रिक"), q)
+                self.assertIn(q["options"][q["answer"]].replace(" किमी", ""), q["explain"], q)
+                if maker is mcq_bank.m_percent:                       # only percentages with an easy trick
+                    self.assertIn(q["q"].split("का ")[1].split("%")[0], {"5", "10", "15", "20", "25", "30", "40", "50", "75"})
+
     def test_answers_are_computed_and_options_differ(self):
         for seed in range(150):
             for sub in ("math", "reasoning"):
@@ -103,6 +117,11 @@ class ComputedTest(unittest.TestCase):
 def fake_gemini(wrong_check=False):
     """Writes questions with the right answer at 0; the blind check answers 0 (or 1 for the first, to drop it)."""
     def ask(prompt):
+        if prompt.startswith("Teach the topic"):
+            return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": "WRONG fact" if k == 2 else f"fact {k}"}
+                                         for k in range(7)]})
+        if prompt.startswith("You are a strict examiner checking a lesson"):
+            return json.dumps({"ok": ["WRONG" not in l for l in prompt.splitlines() if l[:1].isdigit()]})
         if prompt.startswith("You are a strict examiner"):
             n = prompt.count(" | A) ") or prompt.count("0) ")
             n = len([l for l in prompt.splitlines() if l[:1].isdigit()])
@@ -132,6 +151,47 @@ class WrittenTest(unittest.TestCase):
         for q in qs:
             self.assertTrue(q["options"][q["answer"]].startswith("सही"))
         self.assertGreater(len({q["answer"] for q in qs}), 1)        # not always option A
+
+    def test_lesson_keeps_only_checked_facts(self):
+        topic = mcq_bank.SYLLABUS["gk"][12]
+        facts = mcq_bank.lesson(fake_gemini(), topic)
+        self.assertEqual(facts, ["तथ्य 0", "तथ्य 1", "तथ्य 3", "तथ्य 4", "तथ्य 5", "तथ्य 6"])   # the wrong one dropped
+
+        def mostly_wrong(prompt):
+            if prompt.startswith("Teach the topic"):
+                return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": f"fact {k}"} for k in range(6)]})
+            return json.dumps({"ok": [True, True, False, False, False, False]})
+        self.assertEqual(mcq_bank.lesson(mostly_wrong, topic), [])          # too few good facts: no lesson
+        seen = []
+        mcq_bank.written("gk", 3, lambda p: seen.append(p) or fake_gemini()(p), topic=topic, taught=["तथ्य 0"])
+        self.assertIn("- तथ्य 0", seen[0])                                  # the questions test what was taught
+
+    def test_every_maths_and_reasoning_topic_has_a_lesson(self):
+        for maker in mcq_bank.MATH + mcq_bank.REASONING:
+            self.assertIn(maker.__name__, mcq_bank.COMPUTED_TOPICS)
+            self.assertGreaterEqual(len(mcq_bank.COMPUTED_LESSONS[maker.__name__]), 3)
+        self.assertEqual(mcq_bank.lesson(None, mcq_bank.topic_of_day("math", "2026-12-19")),
+                         list(mcq_bank.COMPUTED_LESSONS[mcq_bank.topic_of_day("math", "2026-12-19")[1]]))
+
+    def test_topic_pictures_are_real_photographs(self):
+        import quiz
+        self.assertEqual(quiz.photo(mcq_bank.SYLLABUS["gk"][12][2]), "a real photograph of snowy Himalaya peaks above green hills")
+        self.assertNotIn("cartoon", quiz.photo("3D render of colourful folk dancers and diyas, cartoon style"))
+        self.assertIn("no cartoon", quiz.PHOTO)
+
+    def test_lesson_comes_before_the_questions(self):
+        import quiz_video
+        qs = mcq_bank.computed("math", 3, "x", "m_train")
+        qs[0]["lesson"] = list(mcq_bank.COMPUTED_LESSONS["m_train"])
+        lines = quiz_video.lines_for(qs, "short", "गणित", "x")
+        self.assertEqual(len(lines), 2 + 4 + 2 * 3)
+        self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
+        self.assertTrue(lines[1]["text"].startswith("पहली बात:"))
+        self.assertIn("5 बटा 18", lines[2]["text"])
+        self.assertTrue(lines[4]["text"].startswith("और आख़िरी बात:"))
+        self.assertIn("अब इन्हीं पर सवाल", lines[5]["text"])
+        for kind in ("short", "long"):
+            self.assertEqual(quiz_video.lesson_frame(kind, qs[0], lines[1]["text"], 1, 4).size, quiz_video.SIZE[kind])
 
     def test_current_affairs_answer_must_be_quoted_from_the_source(self):
         qs = mcq_bank.current(news()["stories"], 5, fake_gemini())
@@ -179,7 +239,15 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(set(made["sets"]), {"ca", "gk", "computer", "science", "math", "reasoning"})
             self.assertIsNone(quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news()))     # once a day
             with open(os.path.join(d, "quiz", "2026-12-19", "review.md"), encoding="utf-8") as f:
-                self.assertIn("✅", f.read())
+                text = f.read()
+            self.assertIn("✅", text)
+            self.assertIn("पहले ये जानकारी", text)                         # the owner checks the lesson too
+            self.assertEqual(len(made["topics"]["gk"]["lesson"]), 6)
+            self.assertEqual(len(made["topics"]["math"]["lesson"]), len(mcq_bank.COMPUTED_LESSONS[
+                made["sets"]["math"][0]["topic"] and mcq_bank.topic_of_day("math", "2026-12-19")[1]]))
+            for sub, qs in made["sets"].items():
+                if sub != "ca":
+                    self.assertEqual(len({q["topic"] for q in qs}), 1, sub)   # one topic per video
             with self.assertRaises(SystemExit):
                 quiz.cmd_make("2026-12-19")                                   # not approved yet
             quiz.cmd_decide("2026-12-19", "approved")
@@ -196,7 +264,18 @@ class EndToEndTest(unittest.TestCase):
                                     f"sine=f=330:d={secs:.2f}", "-ar", "24000", "-ac", "1", p], check=True)
                     out.append((p, secs))
                 return out
-            made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None)
+            import media
+            from PIL import Image
+            drawn = []
+
+            def make_images(art, lines, log, style=""):             # stands in for the Cloudflare pictures
+                for line in lines:
+                    path = media.image_file(art, line["image"])
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    Image.effect_noise((640, 640), 60).convert("RGB").save(path, quality=90)
+                    drawn.append(line["image"])
+            made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None, make_images=make_images)
+            self.assertEqual(len(drawn), 2)                                 # one picture per topic
             self.assertEqual(failed, {})
             self.assertEqual(set(made), {"short-math.mp4", "short-reasoning.mp4", "long.mp4"})
             out = os.path.join(d, "quiz", "2026-12-19", "out")
@@ -212,6 +291,27 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("AI आवाज़", meta["description"])
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail.jpg")))
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
+
+    def test_topic_photo_preview(self):
+        import quiz
+        import media
+        from PIL import Image
+        asked = []
+
+        def make_images(art, lines, log, style=""):
+            for line in lines:
+                path = media.image_file(art, line["image"])
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                Image.effect_noise((640, 640), 60).convert("RGB").save(path, quality=90)
+                asked.append(line["image"])
+        with TemporaryDirectory() as d:
+            quiz.ROOT = os.path.join(d, "quiz")
+            made = quiz.cmd_preview("2026-12-19", os.path.join(d, "out"), make_images, lambda *a: None, "पर्वत और पठार")
+            self.assertEqual(len(made), 6)
+            self.assertIn("सामान्य ज्ञान: पर्वत और पठार", made)
+            self.assertIn("a real photograph of snowy Himalaya peaks above green hills", asked)
+            for name in ("photo-gk-5.jpg", "title-gk-5.jpg", "photo-card-gk-5.jpg", "lesson-math.jpg", "topics.txt"):
+                self.assertTrue(os.path.exists(os.path.join(d, "out", name)), name)
 
     def test_news_short_has_five_stories(self):
         import quiz
