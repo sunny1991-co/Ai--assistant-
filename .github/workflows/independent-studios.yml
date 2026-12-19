@@ -214,7 +214,8 @@ jobs:
           TAG="$CHANNEL-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$TOPIC_ID"
           gh release create "$TAG" "$OUT/"*.mp4 "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" "$OUT/quality.json" --title "$CHANNEL: $TOPIC" --notes "AI-generated draft. Review before uploading." --latest=false
       - name: Upload checked daily Rashifal to YouTube (QC के बाद public)
-        if: steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
+        if: false && steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
@@ -225,6 +226,20 @@ jobs:
             echo "::error::YouTube OAuth secrets missing"; exit 1;
           }
           python studio/youtube_upload.py "$RUNNER_TEMP/independent-output"
+      - name: Upload the 3 lucky signs Short to YouTube (owner, 19 Dec)
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
+        if: false && steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
+          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_VIDEO_FILE: lucky.mp4
+        run: |
+          OUT="$RUNNER_TEMP/independent-output"
+          [ -f "$OUT/lucky.mp4" ] || { echo "No lucky.mp4 today"; exit 0; }
+          cp "$OUT/youtube-upload-result.json" "$OUT/youtube-upload-result-short.json" 2>/dev/null || true
+          python studio/youtube_upload.py "$OUT"
   early:
     # Owner: "pehle bhejo, baad mein jodo". Every scheduled run also gets the Rashifal of the day after tomorrow
     # started: its 12 sign pictures are made and sent to Kaggle now, so tomorrow's video only collects the clips.

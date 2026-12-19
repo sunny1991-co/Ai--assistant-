@@ -12,6 +12,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import yt_title
+
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 THUMB_URL = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
@@ -69,7 +71,7 @@ def parse_metadata(text, video_name="long.mp4"):
     # Music Studio writes the complete title as its first line, followed by
     # a blank line and the original lyrics/AI disclosure.
     if lines and " | नया " in lines[0]:
-        title = lines[0].strip()
+        title = _shorts_title(lines[0].strip()) if short else lines[0].strip()
         description = re.sub(r"\n{3,}", "\n\n", "\n".join(lines[2:]).strip())
         return dict(title=title[:100], description=description[:5000], tags=[], comment=DEFAULT_COMMENT, thumbnail=None)
     lines, thumb = _block(lines, video_name)
@@ -337,7 +339,12 @@ def main(argv=None):
     privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
     staged_privacy = initial_privacy(privacy)
     token = access_token()
-    title = unique_title(token, meta["title"])
+    # last guard (19 Dec review): hook first, never date/panchang/hashtag-only, at most yt_title.MAX_LEN
+    body = meta["description"].replace(meta["comment"] or "\0", "", 1).strip()
+    title = yt_title.fix(meta["title"], body)
+    if title != meta["title"]:
+        print(f"::warning::शीर्षक सुधारा: {meta['title']!r} → {title!r} ({', '.join(yt_title.problems(meta['title']))})")
+    title = unique_title(token, title)
     result = upload_video(token, video, title, meta["description"], meta["tags"], privacy)
     video_id = result.get("id")
     if not video_id:

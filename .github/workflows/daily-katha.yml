@@ -79,7 +79,8 @@ jobs:
           python3 studio/final_check.py "$RUNNER_TEMP/katha-output"   # master workflow QC
           python studio/daily_katha.py publish "$RUNNER_TEMP/katha-spec.json" "$RUNNER_TEMP/katha-output"
       - name: Upload checked Katha episode to YouTube (QC के बाद public)
-        if: steps.next.outputs.has_work == 'true'
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
+        if: false && steps.next.outputs.has_work == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
@@ -91,3 +92,84 @@ jobs:
             echo "::error::YouTube OAuth secrets missing"; exit 1;
           }
           python studio/youtube_upload.py "$RUNNER_TEMP/katha-output"
+  story-short:
+    # owner (19 Dec): "Katha Shorts 1-3 minute" — one complete bhakta story a day (studio/katha_shorts.py), and from
+    # 20 to 31 Dec the next year's Rashifal, one sign a day (studio/rashi_varsh.py); both go to Bhajan Aur Bhagya.
+    # The long series above goes on as before.
+    if: github.event_name != 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {kind: katha, module: katha_shorts, tag: katha-short, max: '179.5'}
+          - {kind: varsh, module: rashi_varsh, tag: varsh-short, max: '55.5'}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      INDEPENDENT_LOCAL_VOICE: '1'
+      INDEPENDENT_HF_MAX_IMAGES: ${{ vars.INDEPENDENT_HF_MAX_IMAGES || '0' }}
+      OMP_NUM_THREADS: '2'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Today's story (once a day)
+        id: day
+        run: |
+          DAY=$(TZ=Asia/Kolkata date +%F)
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          pip install -q pyswisseph
+          TOPIC=$(PYTHONPATH=studio python studio/${{ matrix.module }}.py topic "$DAY")
+          echo "topic=$TOPIC" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOPIC" ]; then
+            echo "::notice::आज ${{ matrix.kind }} Short का दिन नहीं"; echo "todo=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/${{ matrix.tag }}-$DAY" >/dev/null 2>&1; then
+            echo "::notice::आज की ${{ matrix.kind }} Short पहले ही बन चुकी है"; echo "todo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "todo=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Dependencies
+        if: steps.day.outputs.todo == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
+          pip install pillow opencv-python-headless "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2"
+          python -c "from PIL import features; assert features.check('raqm')"
+      - name: Make the Short
+        if: steps.day.outputs.todo == 'true'
+        env:
+          TOPIC: ${{ steps.day.outputs.topic }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2_SANATAN || secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
+          INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
+        run: python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/story-output" --which short
+      - name: Check and keep the package
+        if: steps.day.outputs.todo == 'true'
+        env:
+          TOPIC: ${{ steps.day.outputs.topic }}
+        run: |
+          OUT="$RUNNER_TEMP/story-output"
+          python3 studio/final_check.py "$OUT" --short-max ${{ matrix.max }}   # master workflow QC; Katha Shorts up to 179 s
+          gh release create "${{ matrix.tag }}-${{ steps.day.outputs.day }}" "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
+      - name: Upload the Short to YouTube (QC के बाद public)
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
+        if: false && steps.day.outputs.todo == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
+          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_VIDEO_FILE: short.mp4
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
+            echo "::error::YouTube OAuth secrets missing"; exit 1;
+          }
+          python studio/youtube_upload.py "$RUNNER_TEMP/story-output"

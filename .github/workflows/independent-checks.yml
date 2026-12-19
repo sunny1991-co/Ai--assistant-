@@ -58,7 +58,7 @@ jobs:
       - run: python studio/test_festivals.py
       - run: cd studio && python test_kahani_topic.py
       - run: cd studio && python test_final_check.py && python test_music_studio.py
-      - run: cd studio && python test_youtube_upload.py && python test_youtube_manager.py && python test_daily_katha.py
+      - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_youtube_manager.py && python test_daily_katha.py
       - run: cd studio && python test_channel_gpu.py
       - run: |
           node --check web/js/independent-studio.js

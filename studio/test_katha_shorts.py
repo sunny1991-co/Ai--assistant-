@@ -1,0 +1,82 @@
+import json
+import os
+import unittest
+from unittest.mock import patch
+
+import independent
+import katha_shorts
+import rashi_varsh
+
+
+def scenes(n, words):
+    return [{"text": " ".join(["भक्ति"] * words), "image": f"Devotee scene {i // 3}", "mood": "normal"} for i in range(n)]
+
+
+class KathaStoryShorts(unittest.TestCase):
+    def test_a_new_story_every_day_for_a_month(self):
+        days = [f"2027-01-{d:02d}" for d in range(1, 32)]
+        self.assertEqual(len({katha_shorts.topic(d) for d in days}), 31)
+        self.assertTrue(katha_shorts.topic("2026-12-20").startswith(katha_shorts.PREFIX))
+
+    def test_only_story_topics_get_the_story_rules(self):
+        self.assertEqual(katha_shorts.rules_for("गंगा का रहस्य"), "")
+        rules = katha_shorts.rules_for(katha_shorts.PREFIX + "शबरी के जूठे बेर और प्रभु श्रीराम")
+        self.assertIn("रामायण परंपरा", rules)
+        self.assertIn("100–160", rules)
+
+    def test_plan_asks_for_one_complete_1_to_3_minute_story(self):
+        topic = katha_shorts.PREFIX + "सुदामा के चावल और श्रीकृष्ण की मित्रता"
+        base = {"continuity": "Consistent warm Indian devotional illustration of Krishna and Sudama.", "title": "सुदामा की पोटली देख रो पड़े श्रीकृष्ण",
+                "short_title": "सुदामा की पोटली देख रो पड़े श्रीकृष्ण", "description": "भागवत पुराण की कथा।", "sources": [], "long": []}
+        too_short = dict(base, short=scenes(6, 15))
+        good = dict(base, short=scenes(16, 18))
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                side_effect=[(json.dumps(too_short, ensure_ascii=False), [], "m"), (json.dumps(good, ensure_ascii=False), [], "m")]) as ai:
+            p = independent.plan("sanatan", topic, "short")
+        self.assertEqual(ai.call_count, 2)                       # 6 scenes was refused once
+        self.assertIn("KATHA STORY SHORT", ai.call_args_list[0].args[0])
+        self.assertIn("LENGTH CORRECTION", ai.call_args_list[1].args[0])
+        self.assertEqual(len(p["short"]), 16)
+
+    def test_an_ordinary_short_keeps_its_old_length(self):
+        base = {"continuity": "Consistent warm Indian devotional illustration style.", "title": "गंगा", "short_title": "गंगा",
+                "description": "x", "sources": [], "long": [], "short": scenes(6, 15)}
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                return_value=(json.dumps(base, ensure_ascii=False), [], "m")) as ai:
+            independent.plan("sanatan", "गंगा का रहस्य", "short")
+        self.assertNotIn("KATHA STORY SHORT", ai.call_args.args[0])
+
+
+class YearlyRashifal(unittest.TestCase):
+    def test_one_sign_a_day_from_20_to_31_december(self):
+        self.assertEqual(rashi_varsh.topic("2026-12-20"), "वर्ष राशिफल: मेष 2027")
+        self.assertEqual(rashi_varsh.topic("2026-12-31"), "वर्ष राशिफल: मीन 2027")
+        self.assertEqual(rashi_varsh.topic("2026-12-19"), "")
+        self.assertEqual(rashi_varsh.topic("2027-01-01"), "")
+
+    def test_readings_rest_on_computed_planet_changes(self):
+        moves = dict(rashi_varsh.transits(2027))
+        # sidereal (Lahiri): Saturn into मेष in June 2027 and back into मीन in October; Rahu in मकर, Ketu opposite
+        self.assertEqual([rashi_varsh.SIGNS[s] for _, s in moves["शनि"]], ["मीन", "मेष", "मीन"])
+        self.assertIn("जून", moves["शनि"][1][0])
+        self.assertEqual(rashi_varsh.SIGNS[moves["राहु"][0][1]], "मकर")
+        self.assertEqual(rashi_varsh.SIGNS[moves["केतु"][0][1]], "कर्क")
+        self.assertEqual(rashi_varsh.house(9, 9), 1)
+        self.assertEqual(rashi_varsh.house(0, 9), 4)
+        rules = rashi_varsh.rules_for("वर्ष राशिफल: मकर 2027")
+        self.assertIn("राहु: 1 जनवरी से मकर में (पहले भाव में)", rules)
+        self.assertIn('"मकर राशि 2027', rules)
+        self.assertEqual(rashi_varsh.rules_for("गंगा का रहस्य"), "")
+
+    def test_plan_gets_the_yearly_facts(self):
+        base = {"continuity": "Calm Indian devotional sky with the zodiac symbol of Aries.", "title": "मेष राशि 2027: शनि का बड़ा बदलाव कब?",
+                "short_title": "मेष राशि 2027: शनि का बड़ा बदलाव कब?", "description": "x", "sources": [], "long": [], "short": scenes(6, 15)}
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                return_value=(json.dumps(base, ensure_ascii=False), [], "m")) as ai:
+            independent.plan("sanatan", "वर्ष राशिफल: मेष 2027", "short")
+        self.assertIn("YEARLY RASHIFAL SHORT", ai.call_args.args[0])
+        self.assertIn("शनि: 1 जनवरी से मीन में (बारहवें भाव में)", ai.call_args.args[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -71,6 +71,18 @@ class MusicStudioTest(unittest.TestCase):
         self.assertEqual(music_studio.duration_for(longer), 26 * 4.5 + 8 * 6)
         self.assertEqual(music_studio.duration_for("[Verse 1]\nएक"), 120.0)
 
+    def test_short_cut_is_a_vertical_55_second_short(self):
+        d = Path(tempfile.mkdtemp())
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=24:duration=80",
+                        "-f", "lavfi", "-i", "sine=frequency=440:duration=80", "-shortest", "-c:v", "libx264", "-preset",
+                        "ultrafast", "-c:a", "aac", str(d / "long.mp4")], check=True)
+        short = music_studio.short_cut(d, 80)
+        report = final_check.check(short)          # the default Shorts limit: 55 s
+        self.assertTrue(report["ok"], report)
+        self.assertEqual((report["measured"]["width"], report["measured"]["height"]), (1080, 1920))
+        self.assertLessEqual(report["measured"]["seconds"], 55.1)
+        self.assertIsNone(music_studio.short_cut(d, 20))   # too short a song: no Short
+
     def test_finish_trims_and_makes_the_song_safe_then_video_passes_final_check(self):
         d = Path(tempfile.mkdtemp())
         raw = d / "song.mp3"

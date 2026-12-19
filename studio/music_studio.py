@@ -474,6 +474,27 @@ def video(work, out, deity, song, seconds, kind="bhajan", title=""):
     return real
 
 
+SHORT_SECONDS = 55.0               # owner: every Short except Rashifal and Katha stays at most 55 s
+
+
+def short_cut(out, seconds):
+    """A vertical Short from the song (owner, 19 Dec: Bhajan Short): 55 s from about a third in, where the first
+    chorus usually is, the 16:9 video over a blurred fill of itself, with a soft fade in and out."""
+    if seconds < 30:
+        return None
+    length = min(SHORT_SECONDS, seconds)
+    start = max(0.0, min(seconds * 0.3, seconds - length))
+    dst = Path(out) / "short.mp4"
+    graph = ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=20:2[bg];"
+             "[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v];"
+             f"[0:a]afade=t=in:d=1,afade=t=out:st={length - 2:.2f}:d=2[a]")
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{length:.2f}",
+                    "-i", str(Path(out) / "long.mp4"), "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", str(dst)], check=True)
+    return dst
+
+
 FPS = 24
 DISSOLVE = 1.0                     # seconds of cross-fade between two pictures
 
@@ -578,6 +599,7 @@ def main(argv=None):
     sound = finish(raw, out / "song.mp3")
     print(f"गाना: {sound}", flush=True)
     video(work, out, deity, out / "song.mp3", sound["seconds"], kind=args.kind, title=title)
+    short_cut(out, sound["seconds"])
     about = f"{title} | नया {KINDS[args.kind]}" + (f" | {deity}" if deity else "")
     (out / "youtube.txt").write_text(
         f"{about}\n\n{lyrics}\n\n"

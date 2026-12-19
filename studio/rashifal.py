@@ -60,9 +60,10 @@ LUCKY_ORDER = (11, 10, 1, 3, 6, 7)   # moon house from the sign: gain, work, sel
 MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
 LONG_MAX = 240.0        # 15 Dec: the full twelve signs as a 16:9 long video (off since 16 Dec, see WIDE)
 # owner (16 Dec): "Short wali hta do aur long wali ki time 179 sec. Jo shorts m chale" — one vertical video of all
-# twelve signs, at most MAX_SECONDS, and no lucky-signs Short. Both are kept as switches.
+# twelve signs, at most MAX_SECONDS. Both are kept as switches.
+# owner (19 Dec): "Full + 3 lucky rashi Short" — the lucky-signs Short (≤ LUCKY_MAX) is back as a second daily upload.
 WIDE = False
-LUCKY = False
+LUCKY = True
 BREATH = 0.3
 SOFT = ("सकता", "सकती", "सकते", "संभव", "संभावना", "योग", "शायद", "मुमकिन")   # possibility, never a promise
 TONES = ("उत्साह", "अपनापन", "गंभीरता")       # the voice's mood per sign (bhakti_voice.TONE)

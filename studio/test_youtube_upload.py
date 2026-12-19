@@ -123,6 +123,8 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(m["title"], "भोले की महिमा | नया भजन | शिव")
         self.assertIn("[Chorus]", m["description"])
         self.assertEqual(m["tags"], [])
+        short = youtube_upload.parse_metadata(raw, "short.mp4")       # the 55 s Bhajan Short (19 Dec)
+        self.assertEqual(short["title"], "भोले की महिमा | नया भजन | शिव #Shorts")
 
     def test_unexpected_metadata_is_rejected(self):
         with self.assertRaises(ValueError):

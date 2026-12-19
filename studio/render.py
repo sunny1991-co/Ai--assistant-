@@ -778,11 +778,12 @@ def thumbnail(img_path, title, out, cache_dir):
     fr.alpha_composite(c, (W - SZ + 40, H - SZ + 110))
     d = ImageDraw.Draw(fr)
     title = title.split("|")[0].strip()
-    n = 76; lines = wrap(d, title, n, 700)
-    while len(lines) > 3 and n > 40:
-        n -= 6; lines = wrap(d, title, n, 700)
-    y = (H - len(lines) * n * 1.35) / 2
+    # 19 Dec review: big words read on a phone; up to about 1/6 of the height (120 px of 720), at most 3 lines
+    n = 120; lines = wrap(d, title, n, 760)
+    while len(lines) > 3 and n > 72:
+        n -= 8; lines = wrap(d, title, n, 760)
+    y = (H - len(lines) * n * 1.3) / 2
     for s in lines:
-        tdraw(d, 50, y, s, n, (255, 214, 60), stroke=6); y += n * 1.35
+        tdraw(d, 50, y, s, n, (255, 214, 60), stroke=8); y += n * 1.3
     tdraw(d, 50, 28, "सच समझो", 34, (255, 255, 255), stroke=4)
     fr.convert("RGB").save(out, quality=92)

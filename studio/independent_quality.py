@@ -160,7 +160,7 @@ def verify_video(path, width, height, expected_duration):
         raise ValueError("Unexpected output duration")
     return {"width":width,"height":height,"duration_seconds":round(duration,2),"audio":audio["codec_name"],"video":video["codec_name"]}
 
-def make_thumbnail(before, after, out, channel):
+def make_thumbnail(before, after, out, channel, text=""):
     from PIL import Image, ImageDraw, ImageFont, ImageOps, features
     if not features.check("raqm"):
         raise RuntimeError("Hindi shaping unavailable")
@@ -177,9 +177,45 @@ def make_thumbnail(before, after, out, channel):
             d.rounded_rectangle((x,32,x+250,125),radius=16,fill="#101820")
             d.text((x+18,40),label,font=font,fill="white")
     else:
+        from PIL import ImageFilter
         with Image.open(after) as im:
-            canvas=ImageOps.pad(im.convert("RGB"),(1280,720),color="#101820")
+            im = im.convert("RGB")
+            canvas = ImageOps.fit(im, (1280, 720)).filter(ImageFilter.GaussianBlur(30))   # no dark side bars
+            front = ImageOps.contain(im, (1280, 720))
+            canvas.paste(front, ((1280 - front.width) // 2, (720 - front.height) // 2))
+        if text:
+            thumb_text(canvas, text, font_path)
     canvas.save(out,quality=94)
+
+def thumb_text(canvas, text, font_path):
+    """19 Dec review: the hook in big words on the thumbnail (at most 3 lines, up to about 1/6 of the height each),
+    bright yellow with a black edge over a dark band, readable at 320 px wide. The whole hook, never cut mid-phrase."""
+    from PIL import Image, ImageDraw, ImageFont
+    text = " ".join(text.split("|")[0].split())
+    d = ImageDraw.Draw(canvas)
+    size = 120
+    while True:
+        font = ImageFont.truetype(font_path, size, layout_engine=ImageFont.Layout.RAQM)
+        rows, cur = [], ""
+        for w in text.split():
+            test = (cur + " " + w).strip()
+            if d.textlength(test, font=font) <= 1180 or not cur:
+                cur = test
+            else:
+                rows.append(cur); cur = w
+        rows.append(cur)
+        if len(rows) <= 3 or size <= 72:
+            break
+        size -= 8
+    step = int(size * 1.25)
+    top = 720 - 40 - step * len(rows)
+    shade = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    ImageDraw.Draw(shade).rectangle((0, top - 30, 1280, 720), fill=(0, 0, 0, 150))
+    canvas.paste(Image.alpha_composite(canvas.convert("RGBA"), shade).convert("RGB"))
+    d = ImageDraw.Draw(canvas)
+    for k, row in enumerate(rows):
+        d.text((640, top + k * step + step // 2), row, font=font, fill="#FFD83C", anchor="mm", stroke_width=8, stroke_fill="black")
+    return size
 
 def verify_narration(path, max_silence=5):
     # Test unmixed voice, so background music cannot disguise silent narration.
