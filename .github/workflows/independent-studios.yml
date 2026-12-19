@@ -217,8 +217,8 @@ jobs:
       - name: Upload checked daily Rashifal to YouTube (QC के बाद public)
         if: steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
         env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_PRIVACY_STATUS: public
         run: |
