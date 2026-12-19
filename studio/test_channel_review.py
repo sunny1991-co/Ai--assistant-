@@ -26,5 +26,34 @@ class ChannelReview(unittest.TestCase):
         self.assertIn("पढ़ नहीं पाए", md)
 
 
+    def test_scorecard_compares_each_video_with_its_own_kind(self):
+        import json, tempfile
+        from pathlib import Path
+        market = {"सच": dict(length_median_views_per_day={"≤60s": (90, 40000), "1–3 min": (60, 90000)}, question_title=(50000, 40000)),
+                  "राशिफल": dict(length_median_views_per_day={"≤60s": (30, 50000)}, question_title=(1, 2))}
+        with tempfile.TemporaryDirectory() as d:
+            khoj = Path(d, "khoj-gas")
+            khoj.mkdir()
+            (khoj / "short.mp4").write_bytes(b"x")
+            (khoj / "thumbnail.jpg").write_bytes(b"x")
+            (khoj / "youtube.txt").write_text("शीर्षक: वह गोल छेद किसलिए बना है?\n\nविवरण:\nगैस सिलेंडर।\n\nShort का शीर्षक: वह गोल छेद किसलिए बना है?\n", encoding="utf-8")
+            row = cr.score(khoj, market, length_of=lambda p: 40.0)[0]
+            self.assertEqual(row["kind"], "सच")
+            self.assertFalse(row["checks"]["शीर्षक हुक पहले"])            # "वह…": the thing is not named
+            self.assertFalse(row["checks"]["जीतने वाली लंबाई"])           # 40 s, but 1–3 min wins today
+            self.assertIsNone(row["checks"]["पहली लाइन हुक"])             # no script in the package
+            self.assertFalse(row["wins"])
+            rashi = Path(d, "sanatan-1")
+            rashi.mkdir()
+            (rashi / "short.mp4").write_bytes(b"x")
+            (rashi / "thumbnail.jpg").write_bytes(b"x")
+            (rashi / "youtube.txt").write_text("===== short.mp4 (thumbnail.jpg) =====\nसनातन रहस्य\nकिस राशि पर ख़ास कृपा? | आज का राशिफल\n\nविवरण\n", encoding="utf-8")
+            (rashi / "script.json").write_text(json.dumps({"short": [{"text": "किस राशि पर ख़ास कृपा? आखिर तक देखिए।"}]}, ensure_ascii=False), encoding="utf-8")
+            row = cr.score(rashi, market, length_of=lambda p: 170.0)[0]
+            self.assertEqual(row["kind"], "राशिफल")
+            self.assertTrue(row["checks"]["जीतने वाली लंबाई"])            # the owner chose 179 s for the full Rashifal
+            self.assertTrue(row["wins"], row)
+
+
 if __name__ == "__main__":
     unittest.main()

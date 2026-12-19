@@ -5,6 +5,9 @@ Reads, never writes: our two channels (their own OAuth tokens, read-only calls) 
 in the last 7 days that people watch most (public data, the YOUTUBE_API_KEY). Writes review.json and review.md.
 
     python studio/channel_review.py OUT_DIR
+    python studio/channel_review.py compare OUT_DIR PACKAGES_DIR   → scorecard of our new videos vs today's winners
+
+Owner (19 Dec): "pehle tum khud compare karo, uske baad public karna jab tumhe lage ki haan unse better bana li hai".
 """
 from __future__ import annotations
 
@@ -22,12 +25,15 @@ from urllib.request import Request, urlopen
 API = "https://www.googleapis.com/youtube/v3/"
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 # what people type for each of our channels (kept small: one search costs 100 quota units)
-QUERIES = {
-    "भजन और भाग्य": ["आज का राशिफल", "राशिफल 2027", "भक्ति कहानी shorts", "भावुक कहानी भगवान", "हनुमान भजन shorts",
-                     "आरती shorts", "व्रत कथा", "सनातन रहस्य"],
-    "सच समझो": ["असली सच shorts", "क्या सच में", "नए नियम 1 जनवरी", "रोचक तथ्य shorts", "gas cylinder facts",
-                "train facts hindi", "सरकारी योजना 2027", "विज्ञान तथ्य shorts"],
+QUERIES = {     # per kind of video: (our channel, what people type)
+    "राशिफल": ("भजन और भाग्य", ["आज का राशिफल", "राशिफल 2027", "राशि shorts"]),
+    "कथा": ("भजन और भाग्य", ["भक्ति कहानी shorts", "भावुक कहानी भगवान", "व्रत कथा", "सनातन रहस्य"]),
+    "भजन": ("भजन और भाग्य", ["हनुमान भजन shorts", "आरती shorts", "नया भजन"]),
+    "सच": ("सच समझो", ["असली सच shorts", "क्या सच में", "नए नियम 1 जनवरी", "रोचक तथ्य shorts", "gas cylinder facts",
+                      "train facts hindi", "सरकारी योजना 2027", "विज्ञान तथ्य shorts"]),
 }
+# lengths the owner chose on purpose: never a "loss" in the scorecard (the full Rashifal Short up to 179 s, 16 Dec)
+OWNER_LENGTH = {("राशिफल", "short.mp4")}
 OURS = {"भजन और भाग्य": "YT_TOKEN_OWNER", "सच समझो": "YT_REFRESH_TOKEN_KHOJ"}
 STOP = set("का की के है में से को और पर ये यह वह क्या क्यों कैसे एक हो तो भी ही नहीं shorts short facts hindi".split())
 
@@ -61,7 +67,8 @@ def videos(ids, token=None):
             out.append(dict(id=v["id"], channel=v["snippet"]["channelTitle"], channel_id=v["snippet"]["channelId"],
                             title=v["snippet"]["title"], views=int(s.get("viewCount", 0)), likes=int(s.get("likeCount", 0)),
                             comments=int(s.get("commentCount", 0)), seconds=seconds(v["contentDetails"]["duration"]),
-                            published=v["snippet"]["publishedAt"]))
+                            published=v["snippet"]["publishedAt"],
+                            thumb=((v["snippet"].get("thumbnails") or {}).get("high") or {}).get("url", "")))
     return out
 
 
@@ -92,7 +99,8 @@ def summary(items, now):
                         med([v["views_per_day"] for v in items if "?" not in v["title"]])),
         best_hours_ist=hours.most_common(5),
         top_words=words.most_common(20),
-        top=[{k: v[k] for k in ("title", "channel", "views", "views_per_day", "seconds", "comments", "id")} for v in top[:15]],
+        top=[{k: v.get(k) for k in ("title", "channel", "views", "views_per_day", "seconds", "comments", "id", "thumb")}
+             for v in top[:15]],
     )
 
 
@@ -115,30 +123,32 @@ def review(now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     since = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     out = dict(date=now.astimezone(IST).date().isoformat(), ours={}, market={})
-    for side, qs in QUERIES.items():
+    for side, env in OURS.items():
         try:
-            out["ours"][side] = our_channel(side, OURS[side])
+            out["ours"][side] = our_channel(side, env)
         except Exception as exc:  # noqa: BLE001 — one channel failing must not stop the review
             out["ours"][side] = dict(error=f"{type(exc).__name__}: {str(exc)[:200]}")
+    for kind, (side, qs) in QUERIES.items():
         ids = []
         for q in qs:
             ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
                     "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
-        out["market"][side] = summary(videos(list(dict.fromkeys(ids))), now)
+        out["market"][kind] = dict(summary(videos(list(dict.fromkeys(ids))), now), side=side)
     return out
 
 
 def markdown(r):
     lines = [f"# चैनल रिव्यू {r['date']}", ""]
-    for side, m in r["market"].items():
-        o = r["ours"].get(side, {})
+    for side, o in r["ours"].items():
         lines += [f"## {side}", ""]
         if o.get("error"):
             lines += [f"हमारा चैनल: पढ़ नहीं पाए ({o['error']})", ""]
         else:
             lines += [f"हमारा चैनल: {o['subscribers']} subscribers, {o['views']} views, {o['videos']} videos", ""]
             lines += [f"- {v['views']} views · {v['seconds']}s · {v['title']}" for v in o["latest"][:8]] + [""]
-        if m:
+    for kind, m in r["market"].items():
+        lines += [f"## {kind} ({m.get('side', '')})", ""]
+        if m.get("top"):
             lines += ["पिछले 7 दिन, मिलते-जुलते चैनल (views/दिन):", ""]
             lines += [f"- {v['views_per_day']}/दिन · {v['seconds']}s · {v['channel']} · {v['title']}" for v in m["top"][:10]]
             lines += ["", f"लंबाई: {m['length_median_views_per_day']}", f"'?' वाला शीर्षक बनाम बिना: {m['question_title']}",
@@ -146,8 +156,151 @@ def markdown(r):
     return "\n".join(lines)
 
 
+# ---------- our new videos vs today's winners ----------
+GREETING = re.compile(r"^\s*(नमस्ते|नमस्कार|जय श्री|राम राम|हेलो|hello|आज\s+\d|\d{1,2}\s+\S+\s+20\d\d)", re.I)
+
+
+def kind_of(package, title=""):
+    """Which market a video of ours is compared with."""
+    if package.startswith("khoj-"):
+        return "सच"
+    if "music" in package or re.search(r"नया (भजन|आरती|गाना)", title):
+        return "भजन"
+    if re.search(r"राशि", title) or package.startswith("varsh-short"):
+        return "राशिफल"
+    return "कथा"
+
+
+def winning_band(m):
+    """The length bucket with the most views per day among those with at least 5 videos."""
+    bands = {k: med for k, (n, med) in (m or {}).get("length_median_views_per_day", {}).items() if n >= 5}
+    return max(bands, key=bands.get) if bands else None
+
+
+def first_line(script, video):
+    stem = Path(video).stem
+    for key in (stem, "short" if stem != "long" else "long", "long"):
+        scenes = script.get(key) if isinstance(script, dict) else None
+        if isinstance(scenes, list):
+            for x in scenes:
+                if isinstance(x, dict) and str(x.get("text", "")).strip():
+                    return str(x["text"]).strip()
+    return ""
+
+
+def duration(path):
+    import subprocess
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                             capture_output=True, text=True, timeout=60).stdout.strip()
+        return float(out)
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return 0.0
+
+
+def score(package_dir, market, length_of=duration):
+    """One row per video in a release package: what wins today vs what ours has. Each check True/False."""
+    import youtube_upload
+    import yt_title
+    package_dir = Path(package_dir)
+    meta_text = (package_dir / "youtube.txt").read_text(encoding="utf-8") if (package_dir / "youtube.txt").is_file() else ""
+    script = {}
+    if (package_dir / "script.json").is_file():
+        try:
+            script = json.loads((package_dir / "script.json").read_text(encoding="utf-8"))
+        except ValueError:
+            script = {}
+    rows = []
+    for video in sorted(p for p in package_dir.glob("*.mp4") if not p.stem.endswith("-en")):
+        try:
+            meta = youtube_upload.parse_metadata(meta_text, video.name)
+        except ValueError as exc:
+            rows.append(dict(package=package_dir.name, video=video.name, error=str(exc)))
+            continue
+        title = meta["title"]
+        kind = kind_of(package_dir.name, title)
+        m = market.get(kind) or {}
+        band = winning_band(m)
+        q_win = bool(m.get("question_title")) and m["question_title"][0] > m["question_title"][1]
+        sec = length_of(video)
+        line = first_line(script, video.name)
+        checks = {   # True wins, False loses, None could not be checked (counts as not won)
+            "शीर्षक हुक पहले": not yt_title.problems(title),
+            "सवाल वाला शीर्षक": ("?" in title) if q_win else True,
+            "जीतने वाली लंबाई": True if (kind, video.name) in OWNER_LENGTH or band is None else bucket(sec) == band,
+            "पहली लाइन हुक": (not GREETING.search(line)) if line else None,
+            "थंबनेल": any(package_dir.glob("thumbnail*.jpg")),
+        }
+        rows.append(dict(package=package_dir.name, video=video.name, kind=kind, title=title, seconds=round(sec), band=band,
+                         title_problems=yt_title.problems(title), first_line=line[:120], checks=checks,
+                         wins=all(v is True for v in checks.values())))
+    return rows
+
+
+def side_by_side(rows, market, thumbs_dir, out):
+    """Our thumbnail next to today's top 3 of the same kind, at phone size (320 px wide each)."""
+    from PIL import Image
+    pics = []
+    for r in rows:
+        mine = sorted(Path(thumbs_dir, r["package"]).glob("thumbnail*.jpg"))
+        theirs = sorted(Path(thumbs_dir, "theirs", r["kind"]).glob("*.jpg"))[:3]
+        if mine:
+            pics.append([mine[0]] + theirs)
+    if not pics:
+        return None
+    sheet = Image.new("RGB", (4 * 330, len(pics) * 190), "white")
+    for y, row in enumerate(pics):
+        for x, path in enumerate(row):
+            with Image.open(path) as im:
+                sheet.paste(im.convert("RGB").resize((320, 180)), (x * 330, y * 190))
+    sheet.save(out, quality=90)
+    return out
+
+
+def save_their_thumbs(market, out, opener=urlopen):
+    for kind, m in market.items():
+        folder = Path(out) / "theirs" / kind
+        folder.mkdir(parents=True, exist_ok=True)
+        for i, v in enumerate((m or {}).get("top", [])[:10]):
+            if v.get("thumb", "").startswith("https://i.ytimg.com/"):
+                try:
+                    with opener(v["thumb"], timeout=30) as r:
+                        (folder / f"{i:02d}.jpg").write_bytes(r.read())
+                except OSError:
+                    pass
+
+
+def compare(review_dir, packages_dir):
+    review_dir, packages_dir = Path(review_dir), Path(packages_dir)
+    r = json.loads((review_dir / "review.json").read_text(encoding="utf-8"))
+    save_their_thumbs(r["market"], packages_dir)
+    rows = [row for d in sorted(p for p in packages_dir.iterdir() if p.is_dir() and p.name != "theirs")
+            for row in score(d, r["market"])]
+    (review_dir / "scorecard.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    side_by_side([x for x in rows if "checks" in x], r["market"], packages_dir, review_dir / "side-by-side.jpg")
+    lines = ["", "## हमारी नई वीडियो बनाम आज के विजेता", ""]
+    for x in rows:
+        if "error" in x:
+            lines.append(f"- {x['package']}/{x['video']}: पढ़ नहीं पाए ({x['error']})")
+            continue
+        miss = [k for k, ok in x["checks"].items() if ok is False] + x.get("title_problems", [])
+        unknown = [k for k, ok in x["checks"].items() if ok is None]
+        lines.append(f"- {'✅' if x['wins'] else '❌'} [{x['kind']}] {x['package']}/{x['video']} · {x['seconds']}s "
+                     f"(जीतने वाली: {x['band']}) · {x['title']}" + (f" — कमी: {', '.join(miss)}" if miss else "")
+                     + (f" — जाँच नहीं: {', '.join(unknown)}" if unknown else ""))
+    if not rows:
+        lines.append("- आज कोई नया पैकेज नहीं बना")
+    with open(review_dir / "review.md", "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return rows
+
+
 def main(argv=None):
     argv = argv or sys.argv[1:]
+    if argv and argv[0] == "compare":
+        compare(argv[1], argv[2])
+        return
     out = Path(argv[0] if argv else ".")
     out.mkdir(parents=True, exist_ok=True)
     r = review()
