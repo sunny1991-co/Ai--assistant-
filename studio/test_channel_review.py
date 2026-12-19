@@ -55,5 +55,35 @@ class ChannelReview(unittest.TestCase):
             self.assertTrue(row["wins"], row)
 
 
+    def test_deep_reads_comments_and_channel_habits(self):
+        from unittest.mock import patch
+        now = datetime.datetime(2026, 12, 20, tzinfo=datetime.timezone.utc)
+        def fake(path, params, token=None, opener=None):
+            if path == "commentThreads":
+                return {"items": [{"snippet": {"topLevelComment": {"snippet": {"textDisplay": t, "likeCount": n}}}}
+                                  for t, n in (("जय श्री राम, आँसू आ गए", 50), ("बहुत सुंदर कहानी", 9))]}
+            if path == "channels":
+                return {"items": [{"snippet": {"title": "Bhakti", "publishedAt": "2026-09-01T00:00:00Z"},
+                                   "statistics": {"subscriberCount": "146000"},
+                                   "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}
+            if path == "playlistItems":
+                return {"items": [{"contentDetails": {"videoId": "a"}}, {"contentDetails": {"videoId": "b"}}]}
+            if path == "videos":
+                return {"items": [{"id": i, "snippet": {"channelTitle": "Bhakti", "channelId": "C1", "title": i,
+                                                        "publishedAt": f"2026-12-1{k}T12:30:00Z"},
+                                   "statistics": {"viewCount": "1000"}, "contentDetails": {"duration": d}}
+                                  for k, (i, d) in enumerate((("a", "PT2M5S"), ("b", "PT12M")), start=8)]}
+            raise AssertionError(path)
+        with patch.object(cr, "get", side_effect=fake):
+            d = cr.deep({"top": [{"id": "v1", "title": "कृपा", "channel_id": "C1", "channel": "Bhakti"}]}, now)
+        self.assertEqual(d["comments"][0]["comments"][0]["likes"], 50)            # most liked first
+        h = d["habits"][0]
+        self.assertEqual((h["subscribers"], h["uploads_7d"], h["shorts_7d"], h["long_7d"]), (146000, 2, 1, 1))
+        self.assertEqual(h["hours_ist"][0], 18)
+        md = cr.markdown(dict(date="2026-12-20", ours={}, market={"कथा": dict(side="भजन और भाग्य", deep=d)}))
+        self.assertIn("आँसू आ गए", md)
+        self.assertIn("146000 subs", md)
+
+
 if __name__ == "__main__":
     unittest.main()

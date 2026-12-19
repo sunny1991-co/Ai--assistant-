@@ -68,7 +68,8 @@ def videos(ids, token=None):
                             title=v["snippet"]["title"], views=int(s.get("viewCount", 0)), likes=int(s.get("likeCount", 0)),
                             comments=int(s.get("commentCount", 0)), seconds=seconds(v["contentDetails"]["duration"]),
                             published=v["snippet"]["publishedAt"],
-                            thumb=((v["snippet"].get("thumbnails") or {}).get("high") or {}).get("url", "")))
+                            thumb=((v["snippet"].get("thumbnails") or {}).get("high") or {}).get("url", ""),
+                            description=v["snippet"].get("description", "")[:400], tags=v["snippet"].get("tags", [])[:12]))
     return out
 
 
@@ -99,7 +100,8 @@ def summary(items, now):
                         med([v["views_per_day"] for v in items if "?" not in v["title"]])),
         best_hours_ist=hours.most_common(5),
         top_words=words.most_common(20),
-        top=[{k: v.get(k) for k in ("title", "channel", "views", "views_per_day", "seconds", "comments", "id", "thumb")}
+        top=[{k: v.get(k) for k in ("title", "channel", "channel_id", "views", "views_per_day", "seconds", "comments", "id",
+                                     "thumb", "description", "tags")}
              for v in top[:15]],
     )
 
@@ -119,6 +121,58 @@ def our_channel(name, env):
                 latest=[{k: v[k] for k in ("title", "views", "likes", "comments", "seconds", "published")} for v in vids])
 
 
+def top_comments(video_id, n=20):
+    """What viewers say on a top video (public comments, most relevant first); [] when comments are off."""
+    try:
+        items = get("commentThreads", {"part": "snippet", "videoId": video_id, "order": "relevance", "maxResults": n,
+                                       "textFormat": "plainText"})["items"]
+    except Exception:  # noqa: BLE001 — comments disabled or the video is gone
+        return []
+    out = []
+    for i in items:
+        c = i["snippet"]["topLevelComment"]["snippet"]
+        out.append(dict(text=" ".join(c.get("textDisplay", "").split())[:160], likes=int(c.get("likeCount", 0))))
+    return sorted(out, key=lambda c: -c["likes"])
+
+
+def channel_habits(channel_id, now):
+    """How a winning channel works: size, age, uploads in the last 7 days, Shorts vs long, upload hours (IST)."""
+    ch = get("channels", {"part": "snippet,statistics,contentDetails", "id": channel_id})["items"][0]
+    uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = get("playlistItems", {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}).get("items", [])
+    recent = videos([i["contentDetails"]["videoId"] for i in items])
+    week = [v for v in recent if (now - datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00"))).days < 7]
+    hours = collections.Counter(datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00")).astimezone(IST).hour
+                                for v in week)
+    s = ch["statistics"]
+    return dict(channel=ch["snippet"]["title"], subscribers=int(s.get("subscriberCount", 0)),
+                born=ch["snippet"]["publishedAt"][:10], uploads_7d=len(week),
+                shorts_7d=sum(v["seconds"] <= 180 for v in week), long_7d=sum(v["seconds"] > 180 for v in week),
+                hours_ist=[h for h, _ in hours.most_common(3)],
+                median_views_7d=int(statistics.median([v["views"] for v in week])) if week else 0)
+
+
+def deep(m, now, videos_n=5, channels_n=5):
+    """Comments on the top videos and the habits of the top channels of one kind."""
+    top = (m or {}).get("top", [])
+    said = []
+    for v in top[:videos_n]:
+        cs = top_comments(v["id"])
+        said.append(dict(id=v["id"], title=v["title"], comments=cs[:5]))
+    words = collections.Counter(w for x in said for c in x["comments"]
+                                for w in set(re.findall(r"[\u0900-\u097fA-Za-z]+", c["text"].lower()))
+                                if w not in STOP and len(w) > 2)
+    habits, seen = [], set()
+    for v in top:
+        if v.get("channel_id") and v["channel_id"] not in seen and len(seen) < channels_n:
+            seen.add(v["channel_id"])
+            try:
+                habits.append(channel_habits(v["channel_id"], now))
+            except Exception as exc:  # noqa: BLE001
+                habits.append(dict(channel=v.get("channel"), error=type(exc).__name__))
+    return dict(comments=said, comment_words=words.most_common(20), habits=habits)
+
+
 def review(now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     since = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -129,11 +183,22 @@ def review(now=None):
         except Exception as exc:  # noqa: BLE001 — one channel failing must not stop the review
             out["ours"][side] = dict(error=f"{type(exc).__name__}: {str(exc)[:200]}")
     for kind, (side, qs) in QUERIES.items():
-        ids = []
+        ids, failed = [], []
         for q in qs:
-            ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
-                    "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
-        out["market"][kind] = dict(summary(videos(list(dict.fromkeys(ids))), now), side=side)
+            try:
+                ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
+                        "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
+            except Exception as exc:  # noqa: BLE001 — e.g. 429 when the day's API quota is used up: keep what we have
+                failed.append(f"{q}: {getattr(exc, 'code', type(exc).__name__)}")
+        try:
+            m = dict(summary(videos(list(dict.fromkeys(ids))), now) if ids else {}, side=side)
+            if ids:
+                m["deep"] = deep(m, now)
+        except Exception as exc:  # noqa: BLE001
+            m = dict(side=side, error=f"{type(exc).__name__}: {str(exc)[:160]}")
+        if failed:
+            m["failed_searches"] = failed
+        out["market"][kind] = m
     return out
 
 
@@ -148,12 +213,33 @@ def markdown(r):
             lines += [f"- {v['views']} views · {v['seconds']}s · {v['title']}" for v in o["latest"][:8]] + [""]
     for kind, m in r["market"].items():
         lines += [f"## {kind} ({m.get('side', '')})", ""]
+        if m.get("failed_searches") or m.get("error"):
+            lines += [f"⚠️ कुछ खोज नहीं हो पाईं (YouTube API की आज की सीमा?): {m.get('failed_searches') or m.get('error')}", ""]
         if m.get("top"):
             lines += ["पिछले 7 दिन, मिलते-जुलते चैनल (views/दिन):", ""]
             lines += [f"- {v['views_per_day']}/दिन · {v['seconds']}s · {v['channel']} · {v['title']} · youtu.be/{v['id']}"
                       for v in m["top"][:10]]
             lines += ["", f"लंबाई: {m['length_median_views_per_day']}", f"'?' वाला शीर्षक बनाम बिना: {m['question_title']}",
                       f"अपलोड का समय (IST): {m['best_hours_ist']}", f"ज़्यादा चलने वाले शब्द: {[w for w, _ in m['top_words']]}", ""]
+        d = m.get("deep") or {}
+        if d.get("habits"):
+            lines += ["जीतने वाले चैनलों की आदत (पिछले 7 दिन):", ""]
+            for h in d["habits"]:
+                lines.append(f"- {h.get('channel')}: पढ़ नहीं पाए" if h.get("error") else
+                             f"- {h['channel']}: {h['subscribers']} subs, {h['born']} से, {h['uploads_7d']} वीडियो "
+                             f"({h['shorts_7d']} Shorts, {h['long_7d']} लंबी), समय {h['hours_ist']}, आम views {h['median_views_7d']}")
+            lines.append("")
+        if d.get("comments"):
+            lines += ["लोग क्या कह रहे हैं (टॉप वीडियो के कमेंट):", ""]
+            for x in d["comments"]:
+                for c in x["comments"][:3]:
+                    lines.append(f"- 👍{c['likes']} {c['text']}  ({x['title'][:40]})")
+            lines += ["", f"कमेंट में बार-बार: {[w for w, _ in d.get('comment_words', [])]}", ""]
+        for v in m.get("top", [])[:3]:
+            if v.get("description") or v.get("tags"):
+                first = (v.get("description") or "").strip().splitlines()[:1]
+                lines.append(f"- विवरण की पहली लाइन: {first[0][:120] if first else '-'} · टैग: {', '.join(v.get('tags') or [])[:120]}")
+        lines.append("")
     return "\n".join(lines)
 
 
