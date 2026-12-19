@@ -24,6 +24,7 @@ import mcq_bank  # noqa: E402
 ROOT = os.environ.get("QUIZ_DIR", os.path.join(HERE, "quiz"))
 CACHE = os.environ.get("QUIZ_CACHE", os.path.join(HERE, ".cache"))
 PER_SUBJECT = 5          # the long video gets all of them
+WEB_EXTRA = 15           # more questions of the same topic, only on the website (the videos link to them)
 PER_SHORT = 3            # each Short: the first 3 of one subject (about a minute); fewer than this: no Short
 SHORT_COUNT = {"ca": 5}  # owner (19 Dec): "ek Short mein 5 khabrein" (about 2 minutes, under the 3-minute limit)
 ORDER = ("ca", "gk", "computer", "science", "math", "reasoning")
@@ -97,7 +98,7 @@ def export_bank():
             continue
         questions = []
         for sub in ORDER:
-            for q in quiz.get("sets", {}).get(sub, []):
+            for q in quiz.get("sets", {}).get(sub, []) + quiz.get("more", {}).get(sub, []):
                 item = {"id": hashlib.sha1(f"{name}|{q['q']}".encode()).hexdigest()[:10], "s": sub, "q": q["q"],
                         "o": q["options"], "a": q["answer"], "e": q.get("explain", ""), "t": q.get("topic", "")}
                 src = q.get("source") or {}
@@ -106,7 +107,7 @@ def export_bank():
                 if q.get("headline"):
                     item["h"] = q["headline"]
                 questions.append(item)
-        topics = {sub: {"name": t.get("name", ""), "lesson": t.get("lesson", [])}
+        topics = {sub: {"name": t.get("name", ""), "lesson": t.get("lesson", []), "easy": t.get("easy", [])}
                   for sub, t in quiz.get("topics", {}).items() if sub in quiz.get("sets", {})}
         days.append({"date": name, "topics": topics, "questions": questions})
         if len(days) >= BANK_DAYS:
@@ -126,8 +127,8 @@ def used_questions(days=90):
             p = os.path.join(ROOT, name, "quiz.json")
             if os.path.exists(p):
                 with open(p, encoding="utf-8") as f:
-                    sets = json.load(f).get("sets", {})
-                for qs in sets.values():
+                    quiz = json.load(f)
+                for qs in list(quiz.get("sets", {}).values()) + list(quiz.get("more", {}).values()):
                     out += [q["q"] for q in qs]
     return out
 
@@ -146,10 +147,11 @@ def build(day, ask=None, news=None):
     ask = ask if ask is not None else gemini()
     sets, notes = {}, []
     topics = {sub: mcq_bank.topic_of_day(sub, day) for sub in ("gk", "computer", "science", "math", "reasoning")}
-    lessons = {}                                            # owner: first the topic's full knowledge, then MCQs
+    lessons, more = {}, {}                                  # owner: first the topic's full knowledge, then MCQs
     for sub in ("math", "reasoning"):                       # one topic per video, its likely exam questions
-        sets[sub] = mcq_bank.computed(sub, PER_SUBJECT, day, topics[sub][1])
-        lessons[sub] = mcq_bank.lesson(None, topics[sub])
+        both = mcq_bank.computed(sub, PER_SUBJECT + WEB_EXTRA, day, topics[sub][1])
+        sets[sub], more[sub] = both[:PER_SUBJECT], both[PER_SUBJECT:]
+        lessons[sub] = mcq_bank.lesson_plus(None, topics[sub])
     if ask is None:
         notes.append("GEMINI_API_KEY नहीं मिली: करंट अफेयर्स, GK, कंप्यूटर और विज्ञान आज नहीं बने।")
     else:
@@ -166,23 +168,45 @@ def build(day, ask=None, news=None):
         used = used_questions()
         for sub in ("gk", "computer", "science"):
             try:
-                lessons[sub] = mcq_bank.lesson(ask, topics[sub])
+                lessons[sub] = mcq_bank.lesson_plus(ask, topics[sub])
             except Exception as e:  # noqa: BLE001 — no lesson: the video only asks
-                lessons[sub] = []
+                lessons[sub] = {"facts": [], "easy": [], "hook": None}
                 notes.append(f"{mcq_bank.SUBJECTS[sub][0]}: टॉपिक की जानकारी नहीं बनी ({type(e).__name__}), सिर्फ़ सवाल होंगे।")
             try:
-                sets[sub] = mcq_bank.written(sub, PER_SUBJECT, ask, used, topics[sub], lessons[sub])
+                sets[sub] = mcq_bank.written(sub, PER_SUBJECT, ask, used, topics[sub], lessons[sub]["facts"])
             except Exception as e:  # noqa: BLE001
                 notes.append(f"{mcq_bank.SUBJECTS[sub][0]} नहीं बने: {type(e).__name__}")
+                continue
+            try:                                            # the website's extra questions on the same topic
+                more[sub] = mcq_bank.written(sub, WEB_EXTRA, ask, list(used) + [q["q"] for q in sets[sub]],
+                                             topics[sub], lessons[sub]["facts"])
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"{mcq_bank.SUBJECTS[sub][0]}: वेबसाइट के और सवाल नहीं बने ({type(e).__name__})।")
     for sub, qs in list(sets.items()):
         if len(qs) < PER_SHORT:
             notes.append(f"{mcq_bank.SUBJECTS[sub][0]}: सिर्फ़ {len(qs)} सवाल जाँच में पास हुए, इसकी Short आज नहीं बनेगी।")
     news = news or {}
     return {"date": day, "state": "pending", "sets": {k: sets[k] for k in ORDER if k in sets}, "notes": notes,
-            "topics": {k: {"name": v[0], "image": v[2], "lesson": lessons.get(k, [])} for k, v in topics.items()
-                       if k in sets},
+            "topics": {k: {"name": v[0], "image": v[2], "lesson": lessons[k]["facts"], "easy": lessons[k]["easy"],
+                           "hook": lessons[k]["hook"]} for k, v in topics.items() if k in sets and k in lessons},
+            "more": {k: more[k] for k in ORDER if k in sets and more.get(k)},
             "news": {"feeds": news.get("feeds", []), "held_back": news.get("held", []),
                      "searches": news.get("searches", [])[:15]}}
+
+
+def question_lines(qs):
+    out = []
+    for i, q in enumerate(qs, 1):
+        out.append(f"{i}. **{q['q']}**")
+        out.append("   " + "  ·  ".join(("✅ " if k == q["answer"] else "") + f"{mcq_bank.LETTERS[k]}) {o}"
+                                      for k, o in enumerate(q["options"])))
+        if q.get("explain"):
+            out.append(f"   💡 {q['explain']}")
+        if q.get("source"):
+            out.append(f"   🔗 {q['source'].get('name', '')} {q['source'].get('url', '')}")
+        if q.get("evidence"):
+            out.append(f"   📄 स्रोत में: \"{q['evidence']}\"")
+    return out
 
 
 def review(quiz):
@@ -193,19 +217,19 @@ def review(quiz):
     for sub, qs in quiz["sets"].items():
         topic = quiz.get("topics", {}).get(sub, {}).get("name")
         out += ["", f"## {mcq_bank.SUBJECTS[sub][0]}" + (f": {topic}" if topic else "") + f" ({len(qs)})"]
-        taught = quiz.get("topics", {}).get(sub, {}).get("lesson") or []
+        t = quiz.get("topics", {}).get(sub, {})
+        taught, easy = t.get("lesson") or [], t.get("easy") or []
+        if t.get("hook"):
+            out += ["", f"**Short की शुरुआत (जिज्ञासा):** {t['hook']['q']}" + (f" → {t['hook']['a']}" if t["hook"]["a"] else "")]
         if taught:
-            out += ["", "**पहले ये जानकारी (वीडियो में सवालों से पहले):**"] + [f"- {f}" for f in taught] + [""]
-        for i, q in enumerate(qs, 1):
-            out.append(f"{i}. **{q['q']}**")
-            out.append("   " + "  ·  ".join(("✅ " if k == q["answer"] else "") + f"{mcq_bank.LETTERS[k]}) {o}"
-                                          for k, o in enumerate(q["options"])))
-            if q.get("explain"):
-                out.append(f"   💡 {q['explain']}")
-            if q.get("source"):
-                out.append(f"   🔗 {q['source'].get('name', '')} {q['source'].get('url', '')}")
-            if q.get("evidence"):
-                out.append(f"   📄 स्रोत में: \"{q['evidence']}\"")
+            out += ["", "**पहले ये जानकारी (वीडियो में सवालों से पहले; Short में पहली 5, लंबी वीडियो में 8, वेबसाइट पर सब):**"]
+            for k, f in enumerate(taught):
+                out.append(f"- {f}" + (f"\n  ↳ आसान भाषा में: {easy[k]}" if k < len(easy) and easy[k] else ""))
+            out.append("")
+        out += question_lines(qs)
+        extra = quiz.get("more", {}).get(sub) or []
+        if extra:
+            out += ["", f"**सिर्फ़ वेबसाइट के लिए इसी टॉपिक के {len(extra)} और सवाल:**"] + question_lines(extra)
     news = quiz.get("news", {})
     if news.get("held_back"):
         out += ["", "## सुरक्षा नियम से रोकी गई ख़बरें (इन पर सवाल नहीं बने)"]
@@ -281,6 +305,11 @@ def pictures(quiz, log_=log, make=None):
     return {p: f for p, f in found.items() if os.path.exists(f) and os.path.getsize(f) > 1000}
 
 
+# Our website, the same name as the channel (Exam Adda): every description links the mock test of these questions.
+SITE_NAME = "Exam Adda"
+MOCK_TEST_URL = "https://smartfile-tools.pages.dev/hi/tools/mock-test/"
+
+
 def youtube_text(quiz, made):
     day = hindi_date(quiz["date"])
     blocks = []
@@ -307,10 +336,19 @@ def youtube_text(quiz, made):
                 "इस वीडियो के सवाल:"] + [f"{i}. {q['q']}" for i, q in enumerate(qs, 1)]
         if sources:
             body += ["", "ख़बरों के स्रोत:"] + [f"• {s.get('name', '')} {s.get('url', '')}" for s in sources]
-        body += ["", AI_NOTE, "", "#CurrentAffairs #GK #Quiz #SSC #करंटअफेयर्स", "", f"टैग: {tags}"]
+        extra = sum(len(quiz.get("more", {}).get(k, [])) for k in ([sub] if sub != "mix" else ORDER))
+        facts = sum(len(quiz.get("topics", {}).get(k, {}).get("lesson") or []) for k in ([sub] if sub != "mix" else ORDER))
+        which = "इन टॉपिक" if sub == "mix" else "इस टॉपिक"
+        site = (f"{which} की पूरी जानकारी ({facts} ज़रूरी बातें)" if facts else "")
+        site += (", और " if site and extra else "") + (f"{which} के {extra} और सवाल" if extra else "")
+        body += ["", (f"{site}, मुफ़्त मॉक टेस्ट में" if site else "इन्हीं सवालों का मुफ़्त मॉक टेस्ट")
+                 + f" (टाइमर, नेगेटिव मार्किंग और गलतियां दोहराने के साथ), {SITE_NAME} वेबसाइट पर: {MOCK_TEST_URL}",
+                 "", AI_NOTE, "", "#ExamAdda #CurrentAffairs #GK #Quiz #SSC #करंटअफेयर्स", "", f"टैग: {tags}"]
         if sub != "mix":
-            body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
-        body.append("पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए!")
+            hook = (quiz.get("topics", {}).get(sub, {}).get("hook") or {}).get("q") if sub != "ca" else None
+            body.append(f"Short का शीर्षक: {hook} | {topic or subject} | {day}" if hook and len(hook) <= 70 else
+                        f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
+        body.append(f"पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट: {MOCK_TEST_URL}")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
 
@@ -331,9 +369,13 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
         for q in qs:
             if found.get(q.get("image")):
                 q["picture"] = found[q["image"]]
-        taught = shown.get("topics", {}).get(sub, {}).get("lesson") or []
+        t = shown.get("topics", {}).get(sub, {})
+        taught = t.get("lesson") or []
         if qs and taught and sub != "ca":
             qs[0]["lesson"] = taught                # taught before the topic's first question
+            qs[0]["easy"] = t.get("easy") or []     # the long video explains each fact the easy way
+        if qs and t.get("hook") and sub != "ca":
+            qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
     jobs = [(f"short-{sub}.mp4", "short", sub, qs) for sub, qs in shorts(shown).items()]
     everything = long_order(shown)
     if len(everything) >= 6:

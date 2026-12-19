@@ -50,6 +50,29 @@ LESSON_MAX = {"short": 5, "long": 8}     # facts taught before a topic's questio
 
 def lesson_of(q, kind):
     return list(q.get("lesson") or [])[:LESSON_MAX[kind]] if q.get("subject") != "ca" else []
+
+
+def hook_of(q, kind):
+    """A Short opens with a curious question about its topic (checked with the lesson); its answer comes after
+    the lesson. None for the long video, current affairs, or a topic without one."""
+    h = q.get("hook") or {}
+    return h if kind == "short" and q.get("subject") != "ca" and h.get("q") else None
+
+
+def lesson_steps(q, kind):
+    """The lesson cards of a topic, in order: (spoken words, card text, easy words or "", label or ""). The long
+    video explains each fact the easy way, like a teacher; a Short then answers its opening question."""
+    facts, easy = lesson_of(q, kind), list(q.get("easy") or [])
+    steps = []
+    for j, fact in enumerate(facts):
+        head = "और आख़िरी बात" if j == len(facts) - 1 and j else FACT_ORDINAL[j] + " बात"
+        simple = easy[j] if kind == "long" and j < len(easy) else ""
+        spoken = f"{head}: {fact}" + (f" आसान भाषा में समझिए: {simple}" if simple else "")
+        steps.append((spoken, fact, simple, ""))
+    h = hook_of(q, kind)
+    if facts and h and h.get("a"):
+        steps.append((f"तो शुरुआत के सवाल का जवाब: {h['a']}", h["a"], "", "जवाब"))
+    return steps
 INTRO = {
     "short": ("नमस्ते दोस्तों! आज के {n} {which} सवाल। हर सवाल के लिए सिर्फ़ {t} सेकंड। तैयार?",
               "क्या आप {which} के इन {n} सवालों का जवाब {t}-{t} सेकंड में दे सकते हैं? चलिए देखते हैं!",
@@ -89,6 +112,9 @@ def lines_for(questions, kind, subject_name, seed=""):
         if lesson_of(questions[0], kind):
             first = (f"आज का टॉपिक है, {questions[0]['topic']}। पहले इसकी ज़रूरी बातें ध्यान से समझिए, "
                      f"फिर इन्हीं पर {n} सवाल, हर सवाल पर {t} सेकंड।")
+        h = hook_of(questions[0], kind)
+        if h:
+            first = h["q"] + (" जवाब इसी वीडियो में है, अंत तक देखिए। " if h.get("a") else " ") + first
     out = [{"text": say(first), "mood": "happy"}]
     last_topic = None
     think = answer = None
@@ -103,11 +129,10 @@ def lines_for(questions, kind, subject_name, seed=""):
         facts = lesson_of(q, kind)
         new_topic = kind == "long" and not news and q.get("topic") and q["topic"] != last_topic
         if facts:                                  # the lesson first: "पहली बात: …", then the questions on it
-            for j, fact in enumerate(facts):
-                head = "और आख़िरी बात" if j == len(facts) - 1 and j else FACT_ORDINAL[j] + " बात"
+            for j, (spoken, _, _, _) in enumerate(lesson_steps(q, kind)):
                 if j == 0 and new_topic:
-                    head = f"अब टॉपिक है, {q['topic']}। पहले ज़रूरी बातें। {head}"
-                out.append({"text": say(f"{head}: {fact}"), "mood": "normal"})
+                    spoken = f"अब टॉपिक है, {q['topic']}। पहले ज़रूरी बातें। {spoken}"
+                out.append({"text": say(spoken), "mood": "normal"})
             lead = "अब इन्हीं पर सवाल। " + lead
         elif new_topic:
             lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
@@ -372,7 +397,7 @@ def picture_card(kind, q, k, n, date_text=""):
     return base.convert("RGB")
 
 
-def lesson_frame(kind, q, fact, j, m):
+def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     """The lesson before a topic's questions: the topic's picture stays clear behind, a white card carries one fact
     ("बात j/m") in big letters, dots show how far the lesson is."""
     W, H = SIZE[kind]
@@ -397,9 +422,20 @@ def lesson_frame(kind, q, fact, j, m):
         tdraw(d, tx, y, line, big, WHITE, stroke=6, sfill=(10, 15, 40))
         y += big * 1.3
     # the fact card, as tall as its text (bottom-anchored on a Short, centred on the long video)
-    lines, size = fit_text(d, fact, width, size, lines_max, 34)
     r = 44 if kind == "short" else 38
-    need = 90 + 2 * r + size * 1.45 * len(lines) + 70
+    esize, elines = 0, []
+    if easy:                                   # the long video: the fact, then "आसान भाषा में: …" below it
+        size, esize = 48, 40
+        while True:
+            lines, size = fit_text(d, fact, width, size, 4, 30)
+            elines, esize = fit_text(d, "आसान भाषा में: " + easy, width, esize, 4, 26)
+            need = 90 + 2 * r + size * 1.45 * len(lines) + 30 + esize * 1.45 * len(elines) + 70
+            if need <= card[3] - card[1] or size <= 30:
+                break
+            size, esize = size - 4, esize - 3
+    else:
+        lines, size = fit_text(d, fact, width, size, lines_max, 34)
+    need = 90 + 2 * r + size * 1.45 * len(lines) + (30 + esize * 1.45 * len(elines) if elines else 0) + 70
     if need < card[3] - card[1]:
         if kind == "short":
             card = (card[0], int(card[3] - need), card[2], card[3])
@@ -409,14 +445,21 @@ def lesson_frame(kind, q, fact, j, m):
     d.rounded_rectangle((card[0] + 8, card[1] + 12, card[2] + 8, card[3] + 12), 36, fill=(0, 0, 0, 90))
     d.rounded_rectangle(card, 36, fill=WHITE)
     d.rounded_rectangle((card[0], card[1], card[0] + 18, card[3]), 9, fill=accent)
-    letter_badge(d, card[0] + 60 + r, card[1] + 50 + r, r, str(j), accent)
-    tdraw(d, card[0] + 80 + 2 * r, card[1] + 50 + r - 26, f"बात {j}/{m}", 40 if kind == "short" else 34, MUTED)
+    letter_badge(d, card[0] + 60 + r, card[1] + 50 + r, r, "?" if label else str(j), accent)
+    tdraw(d, card[0] + 80 + 2 * r, card[1] + 50 + r - 26, label or f"बात {j}/{m}", 40 if kind == "short" else 34, MUTED)
     top = card[1] + 90 + 2 * r
     room = card[3] - 40 - top
-    y = top + max(0, (room - size * 1.45 * len(lines)) / 2)
+    body = size * 1.45 * len(lines) + (30 + esize * 1.45 * len(elines) if elines else 0)
+    y = top + max(0, (room - body) / 2)
     for line in lines:
         tdraw(d, card[0] + 70, y, line, size, INK)
         y += size * 1.45
+    if elines:
+        y += 30
+        d.line((card[0] + 70, y - 16, card[2] - 50, y - 16), fill=(220, 224, 235), width=3)
+        for line in elines:
+            tdraw(d, card[0] + 70, y, line, esize, (24, 86, 160))   # dark blue: readable on white
+            y += esize * 1.45
     # progress dots
     dy = card[3] + 60 if kind == "short" else card[3] + 45
     gap = 46
@@ -428,7 +471,7 @@ def lesson_frame(kind, q, fact, j, m):
     return img.convert("RGB")
 
 
-def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None):
+def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, did_you_know=True):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[subject]
     img = background(W, H, accent, picture)
@@ -443,6 +486,24 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     elif subject == "ca":
         rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
         sub = f"न्यूज़ क्विज़ · {date_text}"
+    elif hook and kind == "short":             # the curious question first: big, gold, over the topic's picture
+        hl, hs = fit_text(d, hook, W - 120, 96, 5, 60)
+        y = H * .2
+        if did_you_know:                       # a question with an answer later; a Maths trick needs no heading
+            tdraw(d, W / 2 - tw(d, "क्या आप जानते हैं?", 54) / 2, y, "क्या आप जानते हैं?", 54, WHITE, stroke=5,
+                  sfill=(10, 15, 40))
+            y += 54 * 1.9
+        for line in hl:
+            tdraw(d, W / 2 - tw(d, line, hs) / 2, y, line, hs, GOLD, stroke=6, sfill=(10, 15, 40))
+            y += hs * 1.32
+        sub = f"{topic or name} · {n} सवाल · {date_text}"
+        ss = 46
+        while tw(d, sub, ss) > W - 140 and ss > 30:
+            ss -= 2
+        sw = tw(d, sub, ss)
+        d.rounded_rectangle((W / 2 - sw / 2 - 30, y + 40, W / 2 + sw / 2 + 30, y + 40 + ss * 1.6), 30, fill=accent)
+        tdraw(d, W / 2 - sw / 2, y + 46, sub, ss, WHITE)
+        return img.convert("RGB")
     elif topic:
         rows = [("आज का टॉपिक", WHITE), (topic, GOLD), (f"{n} ज़रूरी सवाल", WHITE)]
         sub = f"{name} · हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
@@ -660,7 +721,9 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     one_topic = questions[0].get("topic") if len(topics) == 1 and subject != "ca" else None
     cover_picture = questions[0].get("picture")
     intro = voiced(0.4)
-    shot(title_card(kind, subject, len(questions), date_text, topic=one_topic, picture=cover_picture), len(intro) / R,
+    h = hook_of(questions[0], kind) if one_topic else None
+    shot(title_card(kind, subject, len(questions), date_text, topic=one_topic, picture=cover_picture,
+                    hook=h["q"] if h else None, did_you_know=bool(h and h.get("a"))), len(intro) / R,
          intro)
     t = TIMER[kind]
     shown_picture = None
@@ -670,12 +733,12 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
             sound = np.concatenate([sound, silence(max(0.0, 1.4 - len(sound) / R))])
             shot(picture_card(kind, q, i + 1, len(questions), date_text), len(sound) / R, sound, voice=False)
         shown_picture = q.get("picture") or shown_picture
-        facts = lesson_of(q, kind)
-        for j, fact in enumerate(facts, 1):        # first the topic's knowledge, then its questions
+        m = len(lesson_of(q, kind))
+        for j, (_, card_text, simple, label) in enumerate(lesson_steps(q, kind), 1):   # first the knowledge
             a = voiced(0.7)
-            if j == 1:
+            if j == 1 or label:
                 a = np.concatenate([tone(660, .16, .16, 8), tone(990, .3, .16, 5), a])
-            shot(lesson_frame(kind, q, fact, j, len(facts)), len(a) / R, a)
+            shot(lesson_frame(kind, q, card_text, j, m, easy=simple, label=label), len(a) / R, a)
         a = voiced(0.3)
         if q["subject"] == "ca" and not q.get("picture"):
             a = np.concatenate([news_sting(), a])

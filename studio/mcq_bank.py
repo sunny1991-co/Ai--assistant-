@@ -604,42 +604,70 @@ def written(subject, n, ask, used=(), topic=None, taught=()):
 
 
 # ---------------- the lesson before the questions (GK, Computer, Science) ----------------
-LESSON = """Teach the topic "{topic}" for Indian government job exams (SSC, Railway, Banking, state exams) in
-{k} key facts, in simple spoken Hindi (Devanagari), from the basics to the facts exams ask most often, in an order
-that tells the topic like a short lesson. English technical terms and names may stay in English.
+LESSON = """Teach the whole topic "{topic}" for Indian government job exams (SSC, Railway, Banking, state exams) in
+{k} key facts, in simple spoken Hindi (Devanagari), like a good teacher: from the basics to the facts exams ask most
+often, in an order that tells the topic like a lesson. Cover every part of the topic that the standard school books
+(NCERT classes 6 to 12 and state board books) teach about it: what it is, its kinds, how it works, examples, India,
+and the facts exams ask. Write everything in your own words. English technical terms and names may stay in English.
 Rules:
 - Each fact one or two short sentences, at most 28 words, easy to read aloud.
-- Only well-established textbook (NCERT level) facts that every standard book agrees on. No current events, no
-  "latest" records or office holders, no figures that change every year, nothing disputed.
-- "en": the same fact in English, for checking.
-Reply only JSON: {{"facts": [{{"hi": "...", "en": "..."}}]}}"""
+- "easy": the same fact made easy, as a teacher explains it to a class 8 student: a simple example from daily
+  life, a comparison or a way to remember it, at most 30 words, in spoken Hindi. It must stay correct.
+- Only well-established textbook facts that every standard book agrees on. No current events, no "latest"
+  records or office holders, no figures that change every year, nothing disputed.
+- "en": the fact and its easy explanation in English, for checking.
+- "hook": one short question (at most 14 words, Hindi) that makes a student curious about this topic, and its
+  true answer (at most 25 words, Hindi), taken from the facts. Surprising is good; exaggeration, false claims,
+  "99% fail" or scare words are not. "hook_en": question and answer in English.
+Reply only JSON: {{"facts": [{{"hi": "...", "easy": "...", "en": "..."}}], "hook": {{"q": "...", "a": "..."}},
+"hook_en": "..."}}"""
 FACT_CHECK = """You are a strict examiner checking a lesson for Indian government job exams. For each statement,
 answer true only if it is fully correct by standard textbooks (NCERT level), including every name, number and
 place in it. Answer false if any part is wrong, doubtful, outdated or disputed.
 {items}
 Reply only JSON: {{"ok": [true or false, one per statement, in order]}}"""
+LESSON_FACTS = 12        # the whole topic: the website shows all, a Short teaches 5 of them, the long video 8
+COMPUTED_HOOK = "{topic} का सवाल 10 सेकंड में? ये ट्रिक देखिए!"
 
 
-def lesson(ask, topic, k=8):
-    """The topic taught in up to k checked facts (Hindi). Every fact passes a separate examiner check; fewer than
-    four good facts → no lesson (the video then only asks)."""
+def lesson_plus(ask, topic, k=LESSON_FACTS):
+    """The whole topic, checked: {"facts": [Hindi facts], "easy": [the same made easy, or ""], "hook": {"q", "a"}
+    or None}. Every fact (with its easy explanation) and the hook pass a separate examiner check; fewer than four
+    good facts → no lesson (the video then only asks)."""
     if topic[1] in COMPUTED_LESSONS:
-        return list(COMPUTED_LESSONS[topic[1]])
+        facts = list(COMPUTED_LESSONS[topic[1]])
+        return {"facts": facts, "easy": [""] * len(facts), "hook": {"q": COMPUTED_HOOK.format(topic=topic[0]), "a": ""}}
+    none = {"facts": [], "easy": [], "hook": None}
     raw = _ask_json(ask, LESSON.format(topic=f"{topic[1]} ({topic[0]})", k=k))
+    if not isinstance(raw, dict):
+        return none
     facts = []
-    for f in raw.get("facts", []) if isinstance(raw, dict) else []:
+    for f in raw.get("facts", []):
         try:
-            hi, en = str(f["hi"]).strip(), str(f.get("en", "")).strip()
-        except (KeyError, TypeError):
+            hi, easy, en = str(f["hi"]).strip(), str(f.get("easy", "")).strip(), str(f.get("en", "")).strip()
+        except (KeyError, TypeError, AttributeError):
             continue
         if hi and len(hi) <= 240 and hi not in (x[0] for x in facts):
-            facts.append((hi, en or hi))
+            facts.append((hi, easy if len(easy) <= 260 else "", en or hi))
     if not facts:
-        return []
-    items = "\n".join(f"{i + 1}. {en}" for i, (hi, en) in enumerate(facts))
-    ok = _ask_json(ask, FACT_CHECK.format(items=items)).get("ok", [])
-    good = [hi for (hi, en), y in zip(facts, ok) if y is True]
-    return good[:k] if len(good) >= 4 else []
+        return none
+    hook = raw.get("hook") if isinstance(raw.get("hook"), dict) else {}
+    hook = {"q": str(hook.get("q", "")).strip(), "a": str(hook.get("a", "")).strip()}
+    has_hook = bool(hook["q"] and hook["a"] and len(hook["q"]) <= 120 and len(hook["a"]) <= 220)
+    items = [f"{i + 1}. {en}" for i, (hi, easy, en) in enumerate(facts)]
+    if has_hook:
+        items.append(f"{len(items) + 1}. {str(raw.get('hook_en') or hook['q'] + ' ' + hook['a'])}")
+    ok = _ask_json(ask, FACT_CHECK.format(items="\n".join(items))).get("ok", [])
+    good = [(hi, easy) for (hi, easy, en), y in zip(facts, ok) if y is True][:k]
+    if len(good) < 4:
+        return none
+    hook_ok = has_hook and len(ok) > len(facts) and ok[len(facts)] is True
+    return {"facts": [g[0] for g in good], "easy": [g[1] for g in good], "hook": hook if hook_ok else None}
+
+
+def lesson(ask, topic, k=LESSON_FACTS):
+    """The topic taught in up to k checked facts (Hindi); see lesson_plus."""
+    return lesson_plus(ask, topic, k)["facts"]
 
 
 def _norm(t):

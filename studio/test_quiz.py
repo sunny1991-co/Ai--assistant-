@@ -117,9 +117,10 @@ class ComputedTest(unittest.TestCase):
 def fake_gemini(wrong_check=False):
     """Writes questions with the right answer at 0; the blind check answers 0 (or 1 for the first, to drop it)."""
     def ask(prompt):
-        if prompt.startswith("Teach the topic"):
-            return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": "WRONG fact" if k == 2 else f"fact {k}"}
-                                         for k in range(7)]})
+        if prompt.startswith("Teach the whole topic"):
+            return json.dumps({"facts": [{"hi": f"तथ्य {k}", "easy": f"आसान भाषा {k}",
+                                          "en": "WRONG fact" if k == 2 else f"fact {k}"} for k in range(7)],
+                               "hook": {"q": "ये रोचक क्यों है?", "a": "क्योंकि तथ्य 0।"}, "hook_en": "hook question"})
         if prompt.startswith("You are a strict examiner checking a lesson"):
             return json.dumps({"ok": ["WRONG" not in l for l in prompt.splitlines() if l[:1].isdigit()]})
         if prompt.startswith("You are a strict examiner"):
@@ -158,10 +159,17 @@ class WrittenTest(unittest.TestCase):
         self.assertEqual(facts, ["तथ्य 0", "तथ्य 1", "तथ्य 3", "तथ्य 4", "तथ्य 5", "तथ्य 6"])   # the wrong one dropped
 
         def mostly_wrong(prompt):
-            if prompt.startswith("Teach the topic"):
+            if prompt.startswith("Teach the whole topic"):
                 return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": f"fact {k}"} for k in range(6)]})
             return json.dumps({"ok": [True, True, False, False, False, False]})
         self.assertEqual(mcq_bank.lesson(mostly_wrong, topic), [])          # too few good facts: no lesson
+        plus = mcq_bank.lesson_plus(fake_gemini(), topic)
+        self.assertEqual(plus["easy"], ["आसान भाषा 0", "आसान भाषा 1", "आसान भाषा 3", "आसान भाषा 4", "आसान भाषा 5",
+                                        "आसान भाषा 6"])                    # each easy explanation stays with its fact
+        self.assertEqual(plus["hook"], {"q": "ये रोचक क्यों है?", "a": "क्योंकि तथ्य 0।"})
+        wrong_hook = lambda p: fake_gemini()(p.replace("hook question", "WRONG hook"))
+        self.assertIsNone(mcq_bank.lesson_plus(wrong_hook, topic)["hook"])  # a hook the examiner rejects is left out
+        self.assertIn("NCERT", mcq_bank.LESSON)
         seen = []
         mcq_bank.written("gk", 3, lambda p: seen.append(p) or fake_gemini()(p), topic=topic, taught=["तथ्य 0"])
         self.assertIn("- तथ्य 0", seen[0])                                  # the questions test what was taught
@@ -243,6 +251,15 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("✅", text)
             self.assertIn("पहले ये जानकारी", text)                         # the owner checks the lesson too
             self.assertEqual(len(made["topics"]["gk"]["lesson"]), 6)
+            self.assertEqual(len(made["topics"]["gk"]["easy"]), 6)
+            self.assertEqual(made["topics"]["gk"]["hook"]["q"], "ये रोचक क्यों है?")
+            self.assertEqual((len(made["more"]["math"]), len(made["more"]["reasoning"])), (quiz.WEB_EXTRA, quiz.WEB_EXTRA))
+            self.assertTrue(made["more"]["gk"])                              # extra GK questions for the website
+            video = {q["q"] for qs in made["sets"].values() for q in qs}
+            self.assertFalse(video & {q["q"] for qs in made["more"].values() for q in qs})   # never the same
+            self.assertIn("सिर्फ़ वेबसाइट के लिए", text)
+            self.assertIn("आसान भाषा में", text)
+            self.assertIn("Short की शुरुआत", text)
             self.assertEqual(len(made["topics"]["math"]["lesson"]), len(mcq_bank.COMPUTED_LESSONS[
                 made["sets"]["math"][0]["topic"] and mcq_bank.topic_of_day("math", "2026-12-19")[1]]))
             for sub, qs in made["sets"].items():
@@ -258,7 +275,8 @@ class EndToEndTest(unittest.TestCase):
                 bank = json.load(f)
             self.assertEqual((bank["updated"], len(bank["days"])), ("2026-12-19", 1))
             day = bank["days"][0]
-            self.assertEqual(len(day["questions"]), sum(len(v) for v in made["sets"].values()))
+            self.assertEqual(len(day["questions"]), sum(len(v) for v in made["sets"].values())
+                             + sum(len(v) for v in made["more"].values()))          # the website's extras too
             self.assertEqual(len({x["id"] for x in day["questions"]}), len(day["questions"]))
             ca = [x for x in day["questions"] if x["s"] == "ca"][0]
             self.assertEqual(ca["src"]["name"], "Reuters")
@@ -303,6 +321,10 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("#Shorts", meta["title"])
             self.assertEqual(meta["thumbnail"], "thumbnail-math.jpg")
             self.assertIn("AI आवाज़", meta["description"])
+            self.assertIn("https://smartfile-tools.pages.dev/hi/tools/mock-test/", meta["description"])
+            self.assertIn("#ExamAdda", meta["description"])
+            self.assertIn("और सवाल", meta["description"])
+            self.assertIn("Short का शीर्षक: वर्ग और वर्गमूल का सवाल 10 सेकंड में? ये ट्रिक देखिए!", text)   # the hook
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail.jpg")))
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
 
