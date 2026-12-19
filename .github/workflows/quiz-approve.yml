@@ -1,0 +1,108 @@
+name: "Quiz 2: approve and make"
+run-name: "Quiz 2: ${{ inputs.date || 'today' }} (${{ inputs.decision }})"
+# The owner's decision on the day's questions (read studio/quiz/<date>/review.md or the "Quiz 1" run page first).
+# approve → MCQ Shorts per subject + the long video (Swara voice), quality check, release page "quiz-<date>"
+# with the videos, thumbnails and youtube.txt for upload. reject → nothing is made.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "तारीख़ YYYY-MM-DD (खाली = आज)"
+        required: false
+      decision:
+        description: "फ़ैसला"
+        type: choice
+        options: [approve, reject]
+        default: approve
+permissions:
+  contents: write
+concurrency:
+  group: quiz-repo-write
+  cancel-in-progress: false
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Which day
+        id: day
+        env:
+          DAY: ${{ inputs.date }}
+        run: echo "day=${DAY:-$(TZ=Asia/Kolkata date +%F)}" >> "$GITHUB_OUTPUT"
+      - name: Record the decision
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+          DECISION: ${{ inputs.decision }}
+        run: |
+          python studio/quiz.py "$DECISION" "$DAY"
+          git config user.name "quiz-studio"
+          git config user.email "quiz-studio@users.noreply.github.com"
+          git add studio/quiz
+          git diff --cached --quiet || git commit -qm "Quiz $DAY: $DECISION"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Tools (ffmpeg, Hindi font, text shaping, Swara voice)
+        if: inputs.decision == 'approve'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
+          pip install -q numpy pillow "edge-tts>=7.2,<8"
+          python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
+      - name: Voice cache
+        if: inputs.decision == 'approve'
+        uses: actions/cache@v4
+        with:
+          path: studio/.cache/voice
+          key: quiz-voice-${{ steps.day.outputs.day }}-${{ github.run_id }}
+          restore-keys: quiz-voice-${{ steps.day.outputs.day }}-
+      - name: Picture cache (one photo per topic, made once)
+        if: inputs.decision == 'approve'
+        uses: actions/cache@v4
+        with:
+          path: studio/quiz/art
+          key: quiz-art-${{ github.run_id }}
+          restore-keys: quiz-art-
+      - name: Make the videos
+        if: inputs.decision == 'approve'
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+          QUIZ_BRAND: ${{ vars.QUIZ_BRAND }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN }}
+        run: python studio/quiz.py make "$DAY"
+      - name: Quality check and publish (release page)
+        if: inputs.decision == 'approve' && hashFiles(format('studio/quiz/{0}/out/*.mp4', steps.day.outputs.day)) != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          OUT="studio/quiz/$DAY/out"
+          python3 studio/final_check.py "$OUT" --drop-bad --short-max 179.5
+          TAG="quiz-$DAY"
+          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg "$OUT"/youtube.txt 2>/dev/null)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Quiz: $DAY" --notes "MCQ Shorts, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट ($DAY)।" --latest=false
+          gh release upload "$TAG" $FILES --clobber
+          {
+            echo "## ✅ क्विज़ वीडियो तैयार: $DAY"
+            echo ""
+            echo "📥 डाउनलोड: https://github.com/${{ github.repository }}/releases/tag/$TAG"
+            echo ""
+            for f in $FILES; do echo "- $(basename "$f")"; done
+            echo ""
+            echo '### YouTube टेक्स्ट'
+            echo '```'
+            cat "$OUT/youtube.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Mark as made
+        if: always() && inputs.decision == 'approve'
+        env:
+          DAY: ${{ steps.day.outputs.day }}
+        run: |
+          git add "studio/quiz/$DAY/quiz.json" "studio/quiz/$DAY/review.md"
+          git diff --cached --quiet && exit 0
+          git commit -qm "Quiz $DAY: made"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done

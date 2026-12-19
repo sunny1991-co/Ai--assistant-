@@ -6,3 +6,5 @@ android/build/
 __pycache__/
 studio/.cache/
 studio/topics/*/out/
+studio/quiz/*/out/
+studio/quiz/art/

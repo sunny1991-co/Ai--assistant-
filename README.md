@@ -20,6 +20,7 @@ OTPs, bank or trading details.
 ## Layout
 - `web/` — the app (HTML/CSS/JS, no build step). Used by the laptop site and copied into the APK.
 - `android/` — small WebView wrapper (voice, file picker, fingerprint, reminders, downloads).
+- `studio/QUIZ.md` — exam quiz channel: daily MCQ Shorts + long video (Current Affairs, GK, Computer, Science, Maths, Reasoning), approved by the owner before anything is made.
 - `.github/workflows/` — APK build → release `app-latest`; web → GitHub Pages.
 
 Separate from the trading and court-judgments projects.

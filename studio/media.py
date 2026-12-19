@@ -138,6 +138,7 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
 # Owner (13 Dec): Sarvam's credit is used up, so Khoji's voice falls back to the free Microsoft Madhur voice
 # (Hindi only); Sarvam comes back by itself once it has credit again. One voice for the whole video.
 MADHUR = "hi-IN-MadhurNeural"
+SWARA = "hi-IN-SwaraNeural"      # owner (19 Dec): a lady's voice for the exam quiz channel
 MADHUR_RATE = {"sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
 
 
@@ -145,21 +146,21 @@ MADHUR_QUICKER = 10   # owner (15 Dec): "thodi tej bolo madhur voice m" — ever
 MADHUR_WAITS = (10, 20, 40, 60, 90)   # Microsoft drops the connection now and then (14 Dec): 6 tries, ~3.5 min
 
 
-def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0):
+def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0, *, voice=MADHUR):
     """[(wav path, seconds)] with the free Microsoft Madhur voice (edge-tts), pace from each line's mood.
-    faster: extra percent on every line's rate (the Short's 55 s guard)."""
+    faster: extra percent on every line's rate (the Short's 55 s guard). voice: another edge-tts voice (SWARA)."""
     import asyncio, subprocess
 
     async def edge(text, rate, path):
         import edge_tts
-        await asyncio.wait_for(edge_tts.Communicate(text, MADHUR, rate=rate).save(str(path)), timeout=90)
+        await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=rate).save(str(path)), timeout=90)
     synth = synth or (lambda text, rate, path: asyncio.run(edge(text, rate, path)))
     cache_dir = os.path.join(cache_dir, "madhur")
     os.makedirs(cache_dir, exist_ok=True)
     out = []
     for n, l in enumerate(lines, 1):
         rate = f"{int(MADHUR_RATE.get(l.get('mood'), '+2%').rstrip('%')) + MADHUR_QUICKER + faster:+d}%"
-        f = voice_file(cache_dir, l, MADHUR + rate)
+        f = voice_file(cache_dir, l, voice + rate)
         if not os.path.exists(f):
             mp3 = f + ".mp3"
             for tr in range(len(MADHUR_WAITS) + 1):
@@ -178,5 +179,5 @@ def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0):
         w = wave.open(f)
         out.append((f, w.getnframes() / w.getframerate()))
         w.close()
-    log(f"voice (Microsoft Madhur): {len(lines)} lines ready")
+    log(f"voice (Microsoft {voice.split('-')[2].replace('Neural', '')}): {len(lines)} lines ready")
     return out

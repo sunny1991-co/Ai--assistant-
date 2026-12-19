@@ -1,0 +1,353 @@
+"""Tests for the exam quiz channel (python studio/test_quiz.py). No network: Gemini, news and voice are faked."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from datetime import datetime, timezone
+from tempfile import TemporaryDirectory
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import current_affairs as ca  # noqa: E402
+import mcq_bank  # noqa: E402
+
+RSS = b"""<?xml version="1.0"?><rss><channel>
+<item><title>RBI keeps repo rate unchanged at 5.25 per cent - Reuters</title><source>Reuters</source>
+<description>The Reserve Bank of India kept the repo rate unchanged at 5.25 per cent on Friday.</description>
+<link>https://example.com/a</link><pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate></item>
+<item><title>RBI keeps repo rate unchanged at 5.25% - The Hindu</title><source>The Hindu</source>
+<description>The Monetary Policy Committee kept the repo rate unchanged at 5.25% for the third time.</description>
+<link>https://example.com/b</link><pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Man arrested for rape in Delhi - The Hindu</title><source>The Hindu</source>
+<description>Police arrested a man.</description><link>https://example.com/c</link>
+<pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Court hearing on bail plea adjourned - Reuters</title><source>Reuters</source>
+<description>A court adjourned the bail hearing.</description><link>https://example.com/d</link>
+<pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Court hearing on bail plea adjourned - The Hindu</title><source>The Hindu</source>
+<description>The bail hearing was adjourned.</description><link>https://example.com/e</link>
+<pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Unknown blog claims new scheme launched - RandomBlog</title><source>RandomBlog</source>
+<description>A blog says a scheme was launched.</description><link>https://example.com/f</link>
+<pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate></item>
+<item><title>Old story about a mission launch - Reuters</title><source>Reuters</source>
+<description>Old.</description><link>https://example.com/g</link><pubDate>Mon, 01 Dec 2026 11:00:00 GMT</pubDate></item>
+</channel></rss>"""
+NOW = datetime(2026, 12, 19, 2, 0, tzinfo=timezone.utc)
+
+
+def news():
+    items = ca.parse_feed(RSS, "Google News", "aggregator")
+    items = [x for x in items if ca.trusted(x) and NOW - x["when"] < ca.timedelta(hours=36)]
+    stories = [ca.judge(s, ["rbi repo rate"]) for s in ca.group(items)]
+    return {"stories": ca.usable(stories), "held": [], "feeds": ["✔ test"], "searches": ["rbi repo rate"]}
+
+
+class NewsTest(unittest.TestCase):
+    def test_two_sources_and_safety(self):
+        got = news()["stories"]
+        self.assertEqual(len(got), 1)                       # only the repo-rate story
+        story = got[0]
+        self.assertTrue(story["verified"])
+        self.assertEqual(story["publishers"], ["Reuters", "The Hindu"])
+        self.assertEqual(story["searched"], ["rbi repo rate"])
+        items = ca.parse_feed(RSS, "Google News", "aggregator")
+        self.assertNotIn("RandomBlog", {x["publisher"] for x in items if ca.trusted(x)})   # untrusted publisher
+        safety = {s["title"][:10]: ca.judge(s)["safety"] for s in ca.group(items)}
+        self.assertEqual(safety["Man arrest"], "block")
+        self.assertEqual(safety["Court hear"], "review")
+
+    def test_one_publisher_is_not_enough_but_an_official_one_is(self):
+        one = {"title": "Mission launched", "items": [{"title": "Mission launched", "summary": "", "url": "u",
+                                                       "publisher": "Reuters", "kind": "aggregator"}]}
+        self.assertFalse(ca.judge(one)["verified"])
+        pib = {"title": "Mission launched", "items": [{"title": "Mission launched", "summary": "", "url": "u",
+                                                       "publisher": "PIB", "kind": "official"}]}
+        self.assertTrue(ca.judge(pib)["verified"])
+
+    def test_a_feed_that_fails_is_skipped(self):
+        def get(url):
+            if "pib" in url:
+                raise OSError("down")
+            return RSS
+        items, report = ca.collect(get, NOW)
+        self.assertTrue(any(r.startswith("✖ PIB") for r in report))
+        self.assertTrue(items)
+
+
+class ComputedTest(unittest.TestCase):
+    def test_every_answer_comes_with_a_quick_trick_that_reaches_it(self):
+        import random
+        for maker in mcq_bank.MATH + mcq_bank.REASONING:
+            rng = random.Random(maker.__name__)
+            for _ in range(300):
+                try:
+                    q = maker(rng)
+                except ValueError:
+                    continue
+                self.assertTrue(q["explain"].startswith("ट्रिक"), q)
+                self.assertIn(q["options"][q["answer"]].replace(" किमी", ""), q["explain"], q)
+                if maker is mcq_bank.m_percent:                       # only percentages with an easy trick
+                    self.assertIn(q["q"].split("का ")[1].split("%")[0], {"5", "10", "15", "20", "25", "30", "40", "50", "75"})
+
+    def test_answers_are_computed_and_options_differ(self):
+        for seed in range(150):
+            for sub in ("math", "reasoning"):
+                qs = mcq_bank.computed(sub, 5, seed)
+                self.assertEqual(len(qs), 5)
+                for q in qs:
+                    self.assertEqual(len(set(q["options"])), 4, q)
+                    self.assertIn(q["answer"], range(4))
+
+    def test_some_answers_by_hand(self):
+        import random
+        q = mcq_bank.m_work(random.Random(1))
+        a, b = [int(x) for x in __import__("re").findall(r"(\d+) दिन", q["q"])]
+        self.assertEqual(int(q["options"][q["answer"]]), a * b // (a + b))
+        q = mcq_bank.r_code(random.Random(2))
+        self.assertIn(q["options"][q["answer"]], q["explain"])
+
+    def test_same_day_same_questions(self):
+        self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
+        self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
+
+
+def fake_gemini(wrong_check=False):
+    """Writes questions with the right answer at 0; the blind check answers 0 (or 1 for the first, to drop it)."""
+    def ask(prompt):
+        if prompt.startswith("Teach the topic"):
+            return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": "WRONG fact" if k == 2 else f"fact {k}"}
+                                         for k in range(7)]})
+        if prompt.startswith("You are a strict examiner checking a lesson"):
+            return json.dumps({"ok": ["WRONG" not in l for l in prompt.splitlines() if l[:1].isdigit()]})
+        if prompt.startswith("You are a strict examiner"):
+            n = prompt.count(" | A) ") or prompt.count("0) ")
+            n = len([l for l in prompt.splitlines() if l[:1].isdigit()])
+            return json.dumps({"answers": ([1] if wrong_check else [0]) + [0] * (n - 1)})
+        if "Today's verified news" in prompt:
+            return json.dumps({"questions": [
+                {"story": 1, "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5.25%", "6%", "4%", "5%"], "answer": 0,
+                 "answer_en": "5.25 per cent", "evidence": "kept the repo rate unchanged at 5.25 per cent on Friday",
+                 "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)", "category": "अर्थव्यवस्था",
+                 "headline": "RBI ने रेपो दर 5.25% पर बरकरार रखी"},
+                {"story": 1, "q": "दूसरा सवाल उसी ख़बर से", "options": ["a", "b", "c", "d"], "answer": 0,
+                 "answer_en": "a", "evidence": "x", "explain": ""},
+                {"story": 1, "q": "गढ़ा हुआ तथ्य?", "options": ["1", "2", "3", "4"], "answer": 0,
+                 "answer_en": "Mumbai", "evidence": "the Reserve Bank of India is headquartered in Mumbai", "explain": ""},
+            ]})
+        topic = prompt.split("Subject: ")[1][:8]
+        return json.dumps({"questions": [{"q": f"{topic} सवाल {k}?", "options": [f"सही {k}", f"ग {k}", f"ल {k}", f"त {k}"],
+                                          "answer": 0, "explain": "क्योंकि।"} for k in range(8)]})
+    return ask
+
+
+class WrittenTest(unittest.TestCase):
+    def test_blind_check_drops_a_disputed_question_and_spreads_answers(self):
+        qs = mcq_bank.written("gk", 5, fake_gemini(wrong_check=True))
+        self.assertEqual(len(qs), 5)
+        self.assertNotIn("सवाल 0?", " ".join(q["q"] for q in qs))   # the first one failed the blind check
+        for q in qs:
+            self.assertTrue(q["options"][q["answer"]].startswith("सही"))
+        self.assertGreater(len({q["answer"] for q in qs}), 1)        # not always option A
+
+    def test_lesson_keeps_only_checked_facts(self):
+        topic = mcq_bank.SYLLABUS["gk"][12]
+        facts = mcq_bank.lesson(fake_gemini(), topic)
+        self.assertEqual(facts, ["तथ्य 0", "तथ्य 1", "तथ्य 3", "तथ्य 4", "तथ्य 5", "तथ्य 6"])   # the wrong one dropped
+
+        def mostly_wrong(prompt):
+            if prompt.startswith("Teach the topic"):
+                return json.dumps({"facts": [{"hi": f"तथ्य {k}", "en": f"fact {k}"} for k in range(6)]})
+            return json.dumps({"ok": [True, True, False, False, False, False]})
+        self.assertEqual(mcq_bank.lesson(mostly_wrong, topic), [])          # too few good facts: no lesson
+        seen = []
+        mcq_bank.written("gk", 3, lambda p: seen.append(p) or fake_gemini()(p), topic=topic, taught=["तथ्य 0"])
+        self.assertIn("- तथ्य 0", seen[0])                                  # the questions test what was taught
+
+    def test_every_maths_and_reasoning_topic_has_a_lesson(self):
+        for maker in mcq_bank.MATH + mcq_bank.REASONING:
+            self.assertIn(maker.__name__, mcq_bank.COMPUTED_TOPICS)
+            self.assertGreaterEqual(len(mcq_bank.COMPUTED_LESSONS[maker.__name__]), 3)
+        self.assertEqual(mcq_bank.lesson(None, mcq_bank.topic_of_day("math", "2026-12-19")),
+                         list(mcq_bank.COMPUTED_LESSONS[mcq_bank.topic_of_day("math", "2026-12-19")[1]]))
+
+    def test_topic_pictures_are_real_photographs(self):
+        import quiz
+        self.assertEqual(quiz.photo(mcq_bank.SYLLABUS["gk"][12][2]), "a real photograph of snowy Himalaya peaks above green hills")
+        self.assertNotIn("cartoon", quiz.photo("3D render of colourful folk dancers and diyas, cartoon style"))
+        self.assertIn("no cartoon", quiz.PHOTO)
+
+    def test_lesson_comes_before_the_questions(self):
+        import quiz_video
+        qs = mcq_bank.computed("math", 3, "x", "m_train")
+        qs[0]["lesson"] = list(mcq_bank.COMPUTED_LESSONS["m_train"])
+        lines = quiz_video.lines_for(qs, "short", "गणित", "x")
+        self.assertEqual(len(lines), 2 + 4 + 2 * 3)
+        self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
+        self.assertTrue(lines[1]["text"].startswith("पहली बात:"))
+        self.assertIn("5 बटा 18", lines[2]["text"])
+        self.assertTrue(lines[4]["text"].startswith("और आख़िरी बात:"))
+        self.assertIn("अब इन्हीं पर सवाल", lines[5]["text"])
+        for kind in ("short", "long"):
+            self.assertEqual(quiz_video.lesson_frame(kind, qs[0], lines[1]["text"], 1, 4).size, quiz_video.SIZE[kind])
+
+    def test_current_affairs_answer_must_be_quoted_from_the_source(self):
+        qs = mcq_bank.current(news()["stories"], 5, fake_gemini())
+        self.assertEqual([q["q"] for q in qs], ["RBI ने रेपो दर कितनी रखी?"])   # one per story; invented fact dropped
+        self.assertEqual(qs[0]["source"]["name"], "Reuters")
+        self.assertEqual(qs[0]["category"], "अर्थव्यवस्था")
+        self.assertEqual(qs[0]["headline"], "RBI ने रेपो दर 5.25% पर बरकरार रखी")   # it states the right option
+
+    def test_headline_without_the_answer_is_left_out(self):
+        def ask(prompt):
+            if prompt.startswith("You are a strict examiner"):
+                return json.dumps({"answers": [0]})
+            return json.dumps({"questions": [
+                {"story": 1, "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5.25%", "6%", "4%", "5%"], "answer": 0,
+                 "answer_en": "5.25 per cent", "evidence": "kept the repo rate unchanged at 5.25 per cent on Friday",
+                 "explain": "", "category": "कुछ और", "headline": "RBI ने बड़ा फ़ैसला लिया"}]})
+        qs = mcq_bank.current(news()["stories"], 5, ask)
+        self.assertEqual(qs[0]["headline"], "")
+        self.assertEqual(qs[0]["category"], "राष्ट्रीय")
+
+    def test_news_style_lines_and_frames(self):
+        import quiz_video
+        q = {"subject": "ca", "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5%", "5.25%", "6%", "4%"], "answer": 1,
+             "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)", "source": {"name": "Reuters", "url": "u"},
+             "category": "अर्थव्यवस्था", "headline": "RBI ने रेपो दर 5.25% पर बरकरार रखी"}
+        lines = quiz_video.lines_for([q, dict(q, headline="")], "short", "करंट अफेयर्स", "x")
+        self.assertIn("पहली ख़बर, अर्थव्यवस्था से", lines[1]["text"])
+        self.assertIn("ख़बर ये है", lines[2]["text"])
+        self.assertIn("ये जानकारी Reuters से है", lines[2]["text"])
+        self.assertNotIn("(स्रोत", lines[4]["text"])
+        for kind in ("short", "long"):
+            for state in ("ask", "timer", "answer"):
+                img = quiz_video.question_frame(kind, q, 1, 3, state, 3, 5, date_text="19 दिसंबर 2026")
+                self.assertEqual(img.size, quiz_video.SIZE[kind])
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg")
+class EndToEndTest(unittest.TestCase):
+    def test_daily_approve_make(self):
+        import quiz
+        with TemporaryDirectory() as d:
+            quiz.ROOT, quiz.CACHE = os.path.join(d, "quiz"), os.path.join(d, "cache")
+            made = quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news())
+            self.assertEqual(made["state"], "pending")
+            self.assertEqual(set(made["sets"]), {"ca", "gk", "computer", "science", "math", "reasoning"})
+            self.assertIsNone(quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news()))     # once a day
+            with open(os.path.join(d, "quiz", "2026-12-19", "review.md"), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("✅", text)
+            self.assertIn("पहले ये जानकारी", text)                         # the owner checks the lesson too
+            self.assertEqual(len(made["topics"]["gk"]["lesson"]), 6)
+            self.assertEqual(len(made["topics"]["math"]["lesson"]), len(mcq_bank.COMPUTED_LESSONS[
+                made["sets"]["math"][0]["topic"] and mcq_bank.topic_of_day("math", "2026-12-19")[1]]))
+            for sub, qs in made["sets"].items():
+                if sub != "ca":
+                    self.assertEqual(len({q["topic"] for q in qs}), 1, sub)   # one topic per video
+            with self.assertRaises(SystemExit):
+                quiz.cmd_make("2026-12-19")                                   # not approved yet
+            quiz.cmd_decide("2026-12-19", "approved")
+            q = quiz.load("2026-12-19")
+            q["sets"] = {"math": q["sets"]["math"], "reasoning": q["sets"]["reasoning"][:3]}
+            quiz.save(q)
+
+            def voices(lines):
+                out = []
+                for k, line in enumerate(lines):
+                    p = os.path.join(d, f"v{k}.wav")
+                    secs = 1.0 + len(line["text"]) / 40
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                    f"sine=f=330:d={secs:.2f}", "-ar", "24000", "-ac", "1", p], check=True)
+                    out.append((p, secs))
+                return out
+            import media
+            from PIL import Image
+            drawn = []
+
+            def make_images(art, lines, log, style=""):             # stands in for the Cloudflare pictures
+                for line in lines:
+                    path = media.image_file(art, line["image"])
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    Image.effect_noise((640, 640), 60).convert("RGB").save(path, quality=90)
+                    drawn.append(line["image"])
+            made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None, make_images=make_images)
+            self.assertEqual(len(drawn), 2)                                 # one picture per topic
+            self.assertEqual(failed, {})
+            self.assertEqual(set(made), {"short-math.mp4", "short-reasoning.mp4", "long.mp4"})
+            out = os.path.join(d, "quiz", "2026-12-19", "out")
+            check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), out, "--short-max", "179.5"],
+                                   capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+            import youtube_upload
+            with open(os.path.join(out, "youtube.txt"), encoding="utf-8") as f:
+                text = f.read()
+            meta = youtube_upload.parse_metadata(text, "short-math.mp4")
+            self.assertIn("#Shorts", meta["title"])
+            self.assertEqual(meta["thumbnail"], "thumbnail-math.jpg")
+            self.assertIn("AI आवाज़", meta["description"])
+            self.assertTrue(os.path.exists(os.path.join(out, "thumbnail.jpg")))
+            self.assertEqual(quiz.load("2026-12-19")["state"], "made")
+
+    def test_topic_photo_preview(self):
+        import quiz
+        import media
+        from PIL import Image
+        asked = []
+
+        def make_images(art, lines, log, style=""):
+            for line in lines:
+                path = media.image_file(art, line["image"])
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                Image.effect_noise((640, 640), 60).convert("RGB").save(path, quality=90)
+                asked.append(line["image"])
+        with TemporaryDirectory() as d:
+            quiz.ROOT = os.path.join(d, "quiz")
+            made = quiz.cmd_preview("2026-12-19", os.path.join(d, "out"), make_images, lambda *a: None, "पर्वत और पठार")
+            self.assertEqual(len(made), 6)
+            self.assertIn("सामान्य ज्ञान: पर्वत और पठार", made)
+            self.assertIn("a real photograph of snowy Himalaya peaks above green hills", asked)
+            for name in ("photo-gk-5.jpg", "title-gk-5.jpg", "photo-card-gk-5.jpg", "lesson-math.jpg", "topics.txt"):
+                self.assertTrue(os.path.exists(os.path.join(d, "out", name)), name)
+
+    def test_news_short_has_five_stories(self):
+        import quiz
+        q = {"sets": {"ca": [{"q": str(k)} for k in range(5)], "math": [{"q": str(k)} for k in range(5)],
+                      "gk": [{"q": "1"}, {"q": "2"}]}}
+        got = quiz.shorts(q)
+        self.assertEqual((len(got["ca"]), len(got["math"])), (5, 3))
+        self.assertNotIn("gk", got)                       # too few checked questions: no Short
+        q["sets"]["ca"] = q["sets"]["ca"][:4]
+        self.assertEqual(len(quiz.shorts(q)["ca"]), 4)     # a day with 4 verified stories still gets its Short
+
+    def test_spoken_math(self):
+        import quiz_video
+        self.assertEqual(quiz_video.say("12 × 5 + 3 = ?"), "12 गुणा 5 जोड़ 3 बराबर कितना?")
+        self.assertIn("और आगे क्या", quiz_video.say("2, 4, 6, ?"))
+        self.assertEqual(quiz_video.say("A और B में 5:7 के अनुपात में"), "A और B में 5 और 7 के अनुपात में")
+        self.assertEqual(quiz_video.say("1488 × 5/12 = 620"), "1488 गुणा 5 बटा 12 बराबर 620")
+
+    def test_script_is_varied_and_complete(self):
+        import quiz_video
+        qs = mcq_bank.computed("math", 12, "x")
+        lines = quiz_video.lines_for(qs, "long", "गणित", "2026-12-19")
+        self.assertEqual(len(lines), 2 + 2 * len(qs))
+        self.assertTrue(lines[-2]["text"] and "आख़िरी सवाल" in lines[-3]["text"])
+        answers = [l["text"].split("।")[0] for l in lines[2:-1:2]]
+        self.assertTrue(all(a != b for a, b in zip(answers, answers[1:])) or len(set(answers)) > 3)
+        self.assertTrue(any("आधे सवाल" in l["text"] for l in lines))
+
+    def test_music_is_soft(self):
+        import quiz_video
+        import numpy as np
+        b = quiz_video.bed(quiz_video.R * 10, "x")
+        self.assertEqual(len(b), quiz_video.R * 10)
+        self.assertLess(float(np.abs(b).max()), 0.2)
+        self.assertGreater(float(np.abs(b).mean()), 0.002)
+
+
+if __name__ == "__main__":
+    unittest.main()
