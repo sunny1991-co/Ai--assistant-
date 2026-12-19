@@ -134,19 +134,22 @@ class ChannelKeysScriptTest(unittest.TestCase):
             self.assertIn(f"_{own}", text, name)
 
     def test_keys_follow_whose_channel_the_video_goes_on(self):
-        # owner (16 Dec): Rashifal on his own channel (common keys); Katha and the songs on his wife's (_SANATAN)
+        # owner (19 Dec): the owner and the owner's wife run "Bhajan Aur Bhagya" together: Rashifal, Katha and the
+        # songs all go there, on her keys (_SANATAN) first and the owner's common keys after
         root = Path(__file__).resolve().parent.parent / ".github/workflows"
         music = (root / "music-studio.yml").read_text()
         self.assertIn("GEMINI_API_KEY_SANATAN ||", music); self.assertNotIn("_MUSIC", music)
         self.assertIn("KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}", music)
         studio = (root / "independent-studios.yml").read_text()
-        self.assertIn('[[ "$TOPIC" == "दैनिक राशिफल "* ]] && CHANNEL_KEYS=COMMON', studio)
-        self.assertIn("CHANNEL_KEYS=COMMON; source studio/channel_keys.sh", studio)          # the day-early pictures too
-        self.assertIn("GEMINI_API_KEY_SANATAN ||", (root / "daily-katha.yml").read_text())
-        got = self.run_script("COMMON", {"GEMINI_API_KEY": "owner", "GEMINI_API_KEY_SANATAN": "wife",
-                                         "KAGGLE_USERNAME": "owner1", "KAGGLE_USERNAME_SANATAN": "wife1"})
-        self.assertEqual(got["GEMINI_API_KEY"], "owner")
-        self.assertNotIn("KAGGLE_USERNAME_CHANNEL", got)                                      # the wife's account is not used
+        self.assertNotIn("CHANNEL_KEYS=COMMON", studio)                                          # the day-early pictures too
+        katha = (root / "daily-katha.yml").read_text()
+        self.assertIn("GEMINI_API_KEY_SANATAN ||", katha)
+        for text in (music, katha, studio):
+            self.assertIn("secrets.YT_TOKEN_OWNER", text)
+        got = self.run_script("SANATAN", {"GEMINI_API_KEY": "owner", "GEMINI_API_KEY_SANATAN": "wife",
+                                          "KAGGLE_USERNAME": "owner1", "KAGGLE_USERNAME_SANATAN": "wife1"})
+        self.assertEqual((got["GEMINI_API_KEY"], got["GEMINI_API_KEY_3"]), ("wife", "owner"))
+        self.assertEqual((got["KAGGLE_USERNAME_CHANNEL"], got["KAGGLE_USERNAME"]), ("wife1", "owner1"))
 
 
 class KeyCheckGpuTest(unittest.TestCase):
