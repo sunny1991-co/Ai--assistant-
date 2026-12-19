@@ -388,9 +388,15 @@ def _with_hall(path):
 def _pandit_line(line, who, dst, key, style, voice):
     """One Pandit line with its own delivery; if it comes out far too long, once more with the plain style."""
     gemini_line(line["text"], who, dst, key, style=line_style(style, line), voice=voice)
-    if line.get("say_as") and too_long(line["text"], _seconds(dst)):
-        print(f"Pandit line too long ({_seconds(dst):.0f}s); made again with the plain style", flush=True)
+    # 19 Dec: a Parv Short came out at 160 s because drifting lines without say_as were never checked
+    sec = _seconds(dst)
+    if too_long(line["text"], sec):
+        print(f"Pandit line too long ({sec:.0f}s); made again with the plain style", flush=True)
         gemini_line(line["text"], who, dst, key, style=style, voice=voice)
+        sec = _seconds(dst)
+        if too_long(line["text"], sec):
+            # still drifting: the whole video goes to Microsoft (one voice per video); the bad file is never cached
+            raise RuntimeError(f"Pandit line still too long ({sec:.0f}s for {len(line['text'])} characters)")
 
 def make_voices(directory, lines, profile="pravachan", budget=None, slots=None):
     """Same contract as independent_voice.make_voices: [(wav path, seconds)] in line order.

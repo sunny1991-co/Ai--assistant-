@@ -318,14 +318,32 @@ MOVE_ORDER = tuple(MOVES)
 def _ease(k):
     return k * k * (3 - 2 * k)
 
-def _camera(layer, t, seconds, move):
+PUNCH, PUNCH_IN, PUNCH_OUT = 0.05, 0.3, 1.2
+
+
+def _punch(t, starts):
+    """19 Dec review: the winners change the picture every 2.5-3 s, ours once per sign. A short 5 % push-in on each
+    text reveal gives the picture a visible beat every 3-4 s, with no new art. 1.0 away from the reveals."""
+    bump = 0.0
+    for s in starts:
+        if s <= 0 or t < s:
+            continue
+        u = t - s
+        if u < PUNCH_IN:
+            bump = max(bump, _ease(u / PUNCH_IN))
+        elif u < PUNCH_IN + PUNCH_OUT:
+            bump = max(bump, 1 - _ease((u - PUNCH_IN) / PUNCH_OUT))
+    return 1 + PUNCH * bump
+
+
+def _camera(layer, t, seconds, move, punch=1.0):
     """Zoom, pan and a slight roll in one affine step; pans are clamped so no empty edge is ever shown."""
     if isinstance(move, str):
         move = MOVES[move]
     move = tuple(move) + (0,) * (8 - len(move))
     z0, z1, dx0, dx1, dy0, dy1, r0, r1 = move
     k = _ease(min(max(t / max(seconds, 1e-6), 0), 1))
-    z, dx, dy, rot = z0 + (z1 - z0) * k, dx0 + (dx1 - dx0) * k, dy0 + (dy1 - dy0) * k, math.radians(r0 + (r1 - r0) * k)
+    z, dx, dy, rot = (z0 + (z1 - z0) * k) * punch, dx0 + (dx1 - dx0) * k, dy0 + (dy1 - dy0) * k, math.radians(r0 + (r1 - r0) * k)
     c, sn = math.cos(rot), math.sin(rot)
     lw, lh = layer.size
     mx = max(0.0, (lw - (W * c + H * abs(sn)) / z) / 2)
@@ -539,6 +557,7 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
     halo = halo.filter(ImageFilter.GaussianBlur(hr * .25))
     move = move or MOVE_ORDER[index % len(MOVE_ORDER)]
     texts = _reveals(overlay)
+    starts = [r.start for r in texts]
     frames = round(seconds * FPS30)
 
     def make(t):
@@ -552,7 +571,7 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
             faint = turning.copy()
             faint.putalpha(turning.getchannel("A").point(lambda v: int(v * .32)))
             layer.alpha_composite(faint, at)        # a soft glow of the chakra over the artwork too
-        im = _camera(layer.convert("RGB"), t, seconds, move).convert("RGBA")
+        im = _camera(layer.convert("RGB"), t, seconds, move, _punch(t, starts)).convert("RGBA")
         sx, sy, sm = _sky(g)
         im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
         im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))

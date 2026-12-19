@@ -1187,6 +1187,34 @@ class RashifalCoverTest(unittest.TestCase):
             with Image.open(path) as im:
                 self.assertEqual(im.size, (1080, 1920))
 
+class RashifalBeatTest(unittest.TestCase):
+    def test_push_in_on_each_reveal(self):
+        import rashifal_3d as r3
+        from PIL import Image
+        starts = [0.0, 1.0, 4.5, 8.0]
+        self.assertEqual(r3._punch(0.5, starts), 1.0)              # the first layer (t=0) is no beat
+        self.assertEqual(r3._punch(3.0, starts), 1.0)              # between reveals: still
+        self.assertAlmostEqual(r3._punch(4.5 + r3.PUNCH_IN, starts), 1 + r3.PUNCH)
+        self.assertEqual(r3._punch(4.5 + 1.6, starts), 1.0)        # settled within 1.5 s
+        layer = Image.new("RGB", (r3.W + 200, r3.H + 200), "white")
+        self.assertEqual(r3._camera(layer, 1.0, 10.0, (1.0, 1.1), 1.05).size, (r3.W, r3.H))
+
+class PanditDriftTest(unittest.TestCase):
+    def test_drifting_line_is_redone_then_whole_video_falls_back(self):
+        # 19 Dec: Parv Short at 160 s; its lines have no say_as, so drift was never checked
+        import bhakti_voice
+        text = "गीता जयंती पर आज शुभ संयोग है।"
+        made = []
+        with TemporaryDirectory() as d:
+            dst = Path(d) / "x.wav"
+            with patch.object(bhakti_voice, "gemini_line", side_effect=lambda *a, **k: made.append(k["style"])), \
+                 patch.object(bhakti_voice, "_seconds", side_effect=[40.0, 3.0]):
+                bhakti_voice._pandit_line({"text": text}, "pandit", dst, "k", "STYLE", "Algenib")
+            self.assertEqual(len(made), 2)                       # drift caught and redone without say_as
+            with patch.object(bhakti_voice, "gemini_line"), patch.object(bhakti_voice, "_seconds", return_value=40.0):
+                with self.assertRaisesRegex(RuntimeError, "still too long"):
+                    bhakti_voice._pandit_line({"text": text}, "pandit", dst, "k", "STYLE", "Algenib")
+
 class RashifalSoundTest(unittest.TestCase):
     def test_om_is_soft_behind_the_voice(self):
         import numpy as np
