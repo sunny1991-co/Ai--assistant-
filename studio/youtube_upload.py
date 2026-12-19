@@ -12,7 +12,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-import yt_title
+try:
+    import yt_title
+except ModuleNotFoundError:        # imported as studio.youtube_upload (tests/test_youtube_thumbnail.py)
+    from studio import yt_title
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
