@@ -38,36 +38,99 @@ def access_token():
     return payload["access_token"]
 
 
-def parse_metadata(text):
+# series names that independent.py writes above the title (festival_video.py blocks start with the title itself)
+BRAND_LINES = {"नया रूप", "सनातन रहस्य", "भक्ति और भाग्य"}
+INTERNAL = ("अपलोड करते समय:", "अपलोड का सुझाव:", "अपलोड के बाद:", "विवरण:")
+DEFAULT_COMMENT = "🙏 आपको यह वीडियो कैसा लगा? कमेंट में ज़रूर लिखिए।"
+
+
+def _block(lines, video_name):
+    """The youtube.txt part for this video file: '===== <file> (<thumb>) =====' blocks, else the whole text."""
+    marks = [(i, re.match(r"===== (\S+\.mp4) \(([^)]*)\) =====", line)) for i, line in enumerate(lines)]
+    marks = [(i, m) for i, m in marks if m]
+    if not marks:
+        return lines, None
+    pick = next(((i, m) for i, m in marks if m.group(1) == video_name), marks[0])
+    end = next((i for i, _ in marks if i > pick[0]), len(lines))
+    return lines[pick[0] + 1:end], pick[1].group(2)
+
+
+def _shorts_title(title):
+    title = re.sub(r"\s*#shorts\b", "", title, flags=re.I).strip()
+    return (title[:91] + " #Shorts").strip()
+
+
+def parse_metadata(text, video_name="long.mp4"):
+    """youtube.txt → title, description, tags, comment and thumbnail for one video file. Internal notes
+    (Short title, pinned comment, upload tips) never reach the public description."""
+    short = not video_name.startswith("long")
     lines = text.splitlines()
     # Music Studio writes the complete title as its first line, followed by
     # a blank line and the original lyrics/AI disclosure.
     if lines and " | नया " in lines[0]:
         title = lines[0].strip()
-        description = "\n".join(lines[2:]).strip()
-        description = re.sub(r"\n{3,}", "\n\n", description)
-        return title[:100], description[:5000], []
-    try:
-        marker = next(i for i, line in enumerate(lines) if line.startswith("===== ") and ".mp4" in line)
-        lines = lines[marker + 1:]
-    except StopIteration:
-        pass
+        description = re.sub(r"\n{3,}", "\n\n", "\n".join(lines[2:]).strip())
+        return dict(title=title[:100], description=description[:5000], tags=[], comment=DEFAULT_COMMENT, thumbnail=None)
+    lines, thumb = _block(lines, video_name)
     nonempty = [i for i, line in enumerate(lines) if line.strip()]
     if len(nonempty) < 2:
         raise ValueError("youtube.txt में शीर्षक/विवरण नहीं मिला")
-    title_index = nonempty[1]  # first line is the channel/series name
-    title = lines[title_index].strip()
-    description_lines, tags = [], []
-    for line in lines[title_index + 1:]:
-        if line.startswith("टैग:"):
+    first = lines[nonempty[0]].strip()
+    if first.startswith("शीर्षक:"):                       # Sach Samjho (khoj.py): labelled lines
+        title, start = first.split(":", 1)[1].strip(), nonempty[0] + 1
+    elif first in BRAND_LINES:                              # independent.py: series name, then the title
+        title, start = lines[nonempty[1]].strip(), nonempty[1] + 1
+    else:                                                   # festival_video.py: the title first
+        title, start = first, nonempty[0] + 1
+    short_title, comment, tags, keep = "", "", [], []
+    for line in lines[start:]:
+        if line.startswith(("टैग:", "Tags:")):
             tags = [x.strip() for x in line.split(":", 1)[1].split(",") if x.strip()]
-        elif not line.startswith(("अपलोड करते समय:", "अपलोड का सुझाव:", "अपलोड के बाद:")):
-            description_lines.append(line)
-    description = "\n".join(description_lines).strip()
-    description = re.sub(r"\n{3,}", "\n\n", description)
+        elif line.startswith("Short का शीर्षक:"):
+            short_title = line.split(":", 1)[1].strip()
+        elif line.startswith("पिन करने वाला कमेंट:"):
+            comment = line.split(":", 1)[1].strip()
+        elif not line.startswith(INTERNAL):
+            keep.append(line)
+    if short:
+        title = _shorts_title(short_title or title)
     if not title:
         raise ValueError("youtube.txt में शीर्षक नहीं मिला")
-    return title[:100], description[:5000], tags[:30]
+    comment = comment or DEFAULT_COMMENT
+    description = re.sub(r"\n{3,}", "\n\n", "\n".join(keep).strip())
+    if comment not in description:
+        description = comment + "\n\n" + description
+    return dict(title=title[:100], description=description[:5000], tags=tags[:30], comment=comment, thumbnail=thumb)
+
+
+def unique_title(token, title):
+    """Never re-use a title already on the channel (two videos with one title split their views)."""
+    try:
+        ch = json.loads(request(API_URL + "/channels?" + urlencode({"part": "contentDetails", "mine": "true"}),
+                                headers={"Authorization": "Bearer " + token}).read())
+        uploads = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        items = json.loads(request(API_URL + "/playlistItems?" + urlencode(
+            {"part": "snippet", "playlistId": uploads, "maxResults": 50}),
+            headers={"Authorization": "Bearer " + token}).read()).get("items", [])
+    except Exception as exc:
+        print("पुराने शीर्षक नहीं मिले, जाँच छोड़ी:", type(exc).__name__)
+        return title
+    seen = {i["snippet"]["title"].strip() for i in items}
+    n = 2
+    base, candidate = title, title
+    while candidate in seen:
+        tail = f" (भाग {n})"
+        candidate = base[:100 - len(tail)] + tail
+        n += 1
+    return candidate
+
+
+def post_comment(token, channel_id, video_id, text):
+    body = json.dumps({"snippet": {"channelId": channel_id, "videoId": video_id,
+                                   "topLevelComment": {"snippet": {"textOriginal": text}}}}, ensure_ascii=False).encode()
+    with request(API_URL + "/commentThreads?part=snippet", body, {
+        "Authorization": "Bearer " + token, "Content-Type": "application/json; charset=UTF-8"}, method="POST") as r:
+        r.read()
 
 
 def youtube_thumbnail(path, out):
@@ -151,6 +214,9 @@ def upload_video(token, video, title, description, tags, privacy):
         },
         "status": {
             "privacyStatus": staged_privacy,
+            # owner's rule: every upload is marked "Altered or synthetic content = Yes" (AI voice and pictures)
+            "containsSyntheticMedia": True,
+            "selfDeclaredMadeForKids": False,
         },
     }
     encoded = json.dumps(metadata, ensure_ascii=False).encode("utf-8")
@@ -258,22 +324,20 @@ def main(argv=None):
     qc = json.loads(qc_file.read_text(encoding="utf-8"))
     if qc.get("ok") is not True:
         raise RuntimeError("अंतिम वीडियो QC पास नहीं हुई; अपलोड रोक दिया गया")
-    # Prefer the main Rashifal thumbnail; alphabetical sorting can otherwise select
-    # thumbnail-lucky.jpg (a separate short's artwork) before thumbnail.jpg.
-    main_thumbnail = out / "thumbnail.jpg"
-    thumbnails = [main_thumbnail] if main_thumbnail.is_file() else sorted(
-        p for p in out.glob("thumbnail*.jpg") if p.name != "thumbnail-youtube.jpg"
-    )
-    if not thumbnails:
-        raise FileNotFoundError("थंबनेल नहीं मिली; अपलोड रोक दिया गया")
-    upload_thumbnail = youtube_thumbnail(thumbnails[0], out)
-    title, description, tags = parse_metadata(metadata_file.read_text(encoding="utf-8"))
-    if not title or not description:
+    meta = parse_metadata(metadata_file.read_text(encoding="utf-8"), video.name)
+    if not meta["title"] or not meta["description"]:
         raise ValueError("शीर्षक या विवरण खाली है; अपलोड रोक दिया गया")
+    # the block's own thumbnail (thumbnail-lucky.jpg for lucky.mp4), else the main one
+    named = out / meta["thumbnail"] if meta["thumbnail"] else None
+    main_thumbnail = out / "thumbnail.jpg"
+    thumbnails = [p for p in (named, main_thumbnail) if p and p.is_file()] or sorted(
+        p for p in out.glob("thumbnail*.jpg") if p.name != "thumbnail-youtube.jpg")
+    upload_thumbnail = youtube_thumbnail(thumbnails[0], out) if thumbnails else None
     privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
     staged_privacy = initial_privacy(privacy)
     token = access_token()
-    result = upload_video(token, video, title, description, tags, privacy)
+    title = unique_title(token, meta["title"])
+    result = upload_video(token, video, title, meta["description"], meta["tags"], privacy)
     video_id = result.get("id")
     if not video_id:
         raise RuntimeError("YouTube response में video ID नहीं मिली")
@@ -284,22 +348,27 @@ def main(argv=None):
         "requested_privacy_status": privacy,
         "thumbnail_uploaded": False,
         "thumbnail_error": None,
+        "comment_posted": False,
         "url": f"https://youtu.be/{video_id}",
     }
     result_file = out / "youtube-upload-result.json"
     result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    # A missing custom thumbnail (e.g. channel not phone-verified) must not leave a checked video Private:
+    # Shorts are shown with a frame of the video anyway.
     try:
-        record["thumbnail_uploaded"] = set_thumbnail(token, video_id, upload_thumbnail)
+        record["thumbnail_uploaded"] = bool(upload_thumbnail) and set_thumbnail(token, video_id, upload_thumbnail)
     except Exception as exc:
         record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
-        result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
-        raise RuntimeError("थंबनेल YouTube पर सेट नहीं हुई; वीडियो Private रखी गई") from exc
-    if not record["thumbnail_uploaded"]:
-        raise RuntimeError("थंबनेल सेट नहीं हुई; वीडियो Private रखी गई")
+        print("::warning::थंबनेल सेट नहीं हुई (channel को youtube.com/verify पर फ़ोन से verify करें):", record["thumbnail_error"])
     if privacy == "public":
         publish_public(token, video_id)
         record["privacy_status"] = "public"
         record["published_public"] = True
+    try:
+        post_comment(token, (result.get("snippet") or {}).get("channelId", ""), video_id, meta["comment"])
+        record["comment_posted"] = True
+    except Exception as exc:
+        print("::warning::कमेंट नहीं डला:", type(exc).__name__)
     result_file.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(record, ensure_ascii=False))
 

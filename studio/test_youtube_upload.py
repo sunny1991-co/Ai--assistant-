@@ -1,32 +1,105 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import youtube_upload
 
+RASHIFAL = """===== short.mp4 (thumbnail.jpg) =====
+सनातन रहस्य
+आज किसकी चमकेगी किस्मत? | 20 दिसंबर का राशिफल
+
+Short का शीर्षक: आज किसकी चमकेगी किस्मत? #Shorts
+
+विवरण पाठ
+
+#राशिफल #Rashifal
+
+टैग: राशिफल, rashifal
+
+पिन करने वाला कमेंट: 🙏 आपकी राशि कौन-सी है?
+
+अपलोड का सुझाव: सुबह 5:30–6:30 (IST)
+
+अपलोड करते समय: YouTube Studio में 'Altered or synthetic content' पर 'हाँ' चुनें।
+
+===== lucky.mp4 (thumbnail-lucky.jpg) =====
+सनातन रहस्य
+आज की 3 भाग्यशाली राशियाँ | 20 दिसंबर
+
+Short का शीर्षक: आज की 3 भाग्यशाली राशियाँ
+
+भाग्यशाली विवरण
+
+टैग: lucky
+"""
+
+KHOJ = """शीर्षक: क्या सच में गैस सिलेंडर की भी एक्सपायरी होती है?
+
+विवरण:
+सिलेंडर पर लिखे कोड का मतलब।
+
+जानकारी के स्रोत:
+• Indian Oil https://iocl.com
+
+#सचसमझो #SachSamjho
+
+टैग: गैस सिलेंडर, एक्सपायरी
+
+Short का शीर्षक: सिलेंडर की एक्सपायरी कैसे देखें? #Shorts
+
+अपलोड के बाद: Short की Related video में इसी विषय की लंबी वीडियो चुनें।
+"""
+
+FESTIVAL = """===== long.mp4 (thumbnail.jpg) =====
+गीता जयंती क्यों मनाई जाती है?
+
+गीता जयंती का महत्व।
+
+Tags: गीता, जयंती
+
+===== short.mp4 (short-cover.jpg) =====
+गीता जयंती का एक रहस्य #shorts
+
+गीता जयंती का महत्व।
+"""
+
 
 class MetadataTests(unittest.TestCase):
-    def test_rashifal_metadata_uses_title_after_series_name(self):
-        raw = """भक्ति और भाग्य
-दैनिक राशिफल: 18 दिसंबर 2026
+    def test_rashifal_short_uses_short_title_and_clean_description(self):
+        m = youtube_upload.parse_metadata(RASHIFAL, "short.mp4")
+        self.assertEqual(m["title"], "आज किसकी चमकेगी किस्मत? #Shorts")
+        self.assertEqual(m["thumbnail"], "thumbnail.jpg")
+        self.assertEqual(m["comment"], "🙏 आपकी राशि कौन-सी है?")
+        self.assertTrue(m["description"].startswith("🙏 आपकी राशि कौन-सी है?"))
+        for internal in ("Short का शीर्षक", "पिन करने वाला", "अपलोड", "भाग्यशाली विवरण"):
+            self.assertNotIn(internal, m["description"])
+        self.assertEqual(m["tags"], ["राशिफल", "rashifal"])
 
-आज का राशिफल और उपयोगी सलाह।
-#राशिफल
+    def test_lucky_short_reads_its_own_block_and_thumbnail(self):
+        m = youtube_upload.parse_metadata(RASHIFAL, "lucky.mp4")
+        self.assertEqual(m["title"], "आज की 3 भाग्यशाली राशियाँ #Shorts")
+        self.assertEqual(m["thumbnail"], "thumbnail-lucky.jpg")
+        self.assertIn("भाग्यशाली विवरण", m["description"])
+        self.assertEqual(m["tags"], ["lucky"])
 
-टैग: राशिफल, आज का राशिफल
-अपलोड करते समय: AI disclosure
-"""
-        title, description, tags = youtube_upload.parse_metadata(raw)
-        self.assertEqual(title, "दैनिक राशिफल: 18 दिसंबर 2026")
-        self.assertIn("आज का राशिफल", description)
-        self.assertEqual(tags, ["राशिफल", "आज का राशिफल"])
+    def test_sach_samjho_labelled_text(self):
+        long = youtube_upload.parse_metadata(KHOJ, "long.mp4")
+        self.assertEqual(long["title"], "क्या सच में गैस सिलेंडर की भी एक्सपायरी होती है?")
+        self.assertIn("iocl.com", long["description"])
+        self.assertNotIn("विवरण:", long["description"])
+        self.assertEqual(long["tags"], ["गैस सिलेंडर", "एक्सपायरी"])
+        short = youtube_upload.parse_metadata(KHOJ, "short.mp4")
+        self.assertEqual(short["title"], "सिलेंडर की एक्सपायरी कैसे देखें? #Shorts")
 
-    def test_music_metadata_uses_first_line_as_title(self):
-        raw = "भोले की महिमा | नया भजन | शिव\n\n[Chorus]\nहर हर महादेव\n\nAI से बनाया गया।\n"
-        title, description, tags = youtube_upload.parse_metadata(raw)
-        self.assertEqual(title, "भोले की महिमा | नया भजन | शिव")
-        self.assertIn("[Chorus]", description)
-        self.assertIn("\n", description)
-        self.assertNotIn("\\\\n", description)
-        self.assertEqual(tags, [])
+    def test_festival_blocks_start_with_the_title(self):
+        long = youtube_upload.parse_metadata(FESTIVAL, "long.mp4")
+        self.assertEqual(long["title"], "गीता जयंती क्यों मनाई जाती है?")
+        self.assertEqual(long["tags"], ["गीता", "जयंती"])
+        short = youtube_upload.parse_metadata(FESTIVAL, "short.mp4")
+        self.assertEqual(short["title"], "गीता जयंती का एक रहस्य #Shorts")
+        self.assertEqual(short["thumbnail"], "short-cover.jpg")
 
     def test_katha_long_video_block_extracts_episode_title_and_description(self):
         raw = """===== long.mp4 (thumbnail.jpg) =====
@@ -39,14 +112,73 @@ class MetadataTests(unittest.TestCase):
 टैग: राम कथा, सुंदरकांड
 अपलोड करते समय: AI disclosure
 """
-        title, description, tags = youtube_upload.parse_metadata(raw)
-        self.assertEqual(title, "रामचरितमानस: सुंदरकांड — भाग 001")
-        self.assertIn("हनुमान जी की भक्ति", description)
-        self.assertEqual(tags, ["राम कथा", "सुंदरकांड"])
+        m = youtube_upload.parse_metadata(raw, "long.mp4")
+        self.assertEqual(m["title"], "रामचरितमानस: सुंदरकांड — भाग 001")
+        self.assertIn("हनुमान जी की भक्ति", m["description"])
+        self.assertEqual(m["tags"], ["राम कथा", "सुंदरकांड"])
+
+    def test_music_metadata_uses_first_line_as_title(self):
+        raw = "भोले की महिमा | नया भजन | शिव\n\n[Chorus]\nहर हर महादेव\n\nAI से बनाया गया।\n"
+        m = youtube_upload.parse_metadata(raw, "long.mp4")
+        self.assertEqual(m["title"], "भोले की महिमा | नया भजन | शिव")
+        self.assertIn("[Chorus]", m["description"])
+        self.assertEqual(m["tags"], [])
 
     def test_unexpected_metadata_is_rejected(self):
         with self.assertRaises(ValueError):
             youtube_upload.parse_metadata("खाली विवरण")
+
+
+class UploadTests(unittest.TestCase):
+    def test_upload_marks_synthetic_content_and_not_for_kids(self):
+        sent = {}
+
+        def fake(url, data=None, headers=None, method=None, timeout=90):
+            sent["body"] = json.loads(data)
+            raise RuntimeError("stop")
+        with tempfile.TemporaryDirectory() as d:
+            video = Path(d) / "short.mp4"
+            video.write_bytes(b"x")
+            with patch.object(youtube_upload, "request", side_effect=fake), self.assertRaises(RuntimeError):
+                youtube_upload.upload_video("t", video, "शीर्षक", "विवरण", [], "public")
+        self.assertIs(sent["body"]["status"]["containsSyntheticMedia"], True)
+        self.assertIs(sent["body"]["status"]["selfDeclaredMadeForKids"], False)
+        self.assertEqual(sent["body"]["status"]["privacyStatus"], "private")
+
+    def test_thumbnail_failure_still_publishes_and_posts_comment(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "short.mp4").write_bytes(b"video")
+            (out / "youtube.txt").write_text(RASHIFAL, encoding="utf-8")
+            (out / "final-check.json").write_text('{"ok": true}', encoding="utf-8")
+            Image.new("RGB", (1080, 1920)).save(out / "thumbnail.jpg")
+            with patch.dict("os.environ", {"YOUTUBE_PRIVACY_STATUS": "public", "YOUTUBE_VIDEO_FILE": "short.mp4"}), \
+                    patch.object(youtube_upload, "access_token", return_value="t"), \
+                    patch.object(youtube_upload, "unique_title", side_effect=lambda t, x: x), \
+                    patch.object(youtube_upload, "upload_video", return_value={"id": "v1", "snippet": {"channelId": "c1"}}), \
+                    patch.object(youtube_upload, "set_thumbnail", side_effect=RuntimeError("HTTP 403")), \
+                    patch.object(youtube_upload, "publish_public") as pub, \
+                    patch.object(youtube_upload, "post_comment") as com:
+                youtube_upload.main([str(out)])
+            record = json.loads((out / "youtube-upload-result.json").read_text(encoding="utf-8"))
+        pub.assert_called_once_with("t", "v1")
+        com.assert_called_once_with("t", "c1", "v1", "🙏 आपकी राशि कौन-सी है?")
+        self.assertEqual(record["privacy_status"], "public")
+        self.assertFalse(record["thumbnail_uploaded"])
+        self.assertIn("403", record["thumbnail_error"])
+
+    def test_title_already_on_channel_gets_a_new_ending(self):
+        class R:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def read(self):
+                return json.dumps(self.payload).encode()
+        replies = [R({"items": [{"contentDetails": {"relatedPlaylists": {"uploads": "U"}}}]}),
+                   R({"items": [{"snippet": {"title": "आज का राशिफल"}}, {"snippet": {"title": "आज का राशिफल (भाग 2)"}}]})]
+        with patch.object(youtube_upload, "request", side_effect=lambda *a, **k: replies.pop(0)):
+            self.assertEqual(youtube_upload.unique_title("t", "आज का राशिफल"), "आज का राशिफल (भाग 3)")
 
 
 class PrivacyTests(unittest.TestCase):
