@@ -9,7 +9,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,7 +39,18 @@ jobs:
             done
           done
           python studio/channel_review.py compare "$RUNNER_TEMP/review" "$PK"
-          cat "$RUNNER_TEMP/review/review.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "PK=$PK" >> "$GITHUB_ENV"
+      - name: Watch their top videos and ours (Gemini)
+        # owner (19 Dec): "koi toh rasta hogi ki tum unki videos dekh sako automatic" → public YouTube links go to the
+        # Gemini API (official, nothing downloaded); ours go up through the Gemini File API. Owner's own keys only.
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+        run: python studio/video_watch.py "$RUNNER_TEMP/review" "$PK"
+      - name: Report
+        if: always()
+        run: cat "$RUNNER_TEMP/review/review.md" >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         with:
           name: channel-review
