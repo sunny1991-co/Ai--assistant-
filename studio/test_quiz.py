@@ -213,6 +213,16 @@ class EndToEndTest(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail.jpg")))
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
 
+    def test_news_short_has_five_stories(self):
+        import quiz
+        q = {"sets": {"ca": [{"q": str(k)} for k in range(5)], "math": [{"q": str(k)} for k in range(5)],
+                      "gk": [{"q": "1"}, {"q": "2"}]}}
+        got = quiz.shorts(q)
+        self.assertEqual((len(got["ca"]), len(got["math"])), (5, 3))
+        self.assertNotIn("gk", got)                       # too few checked questions: no Short
+        q["sets"]["ca"] = q["sets"]["ca"][:4]
+        self.assertEqual(len(quiz.shorts(q)["ca"]), 4)     # a day with 4 verified stories still gets its Short
+
     def test_spoken_math(self):
         import quiz_video
         self.assertEqual(quiz_video.say("12 × 5 + 3 = ?"), "12 गुणा 5 जोड़ 3 बराबर कितना?")

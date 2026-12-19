@@ -23,7 +23,8 @@ import mcq_bank  # noqa: E402
 ROOT = os.environ.get("QUIZ_DIR", os.path.join(HERE, "quiz"))
 CACHE = os.environ.get("QUIZ_CACHE", os.path.join(HERE, ".cache"))
 PER_SUBJECT = 5          # the long video gets all of them
-PER_SHORT = 3            # each Short: the first 3 of one subject (about a minute)
+PER_SHORT = 3            # each Short: the first 3 of one subject (about a minute); fewer than this: no Short
+SHORT_COUNT = {"ca": 5}  # owner (19 Dec): "ek Short mein 5 khabrein" (about 2 minutes, under the 3-minute limit)
 ORDER = ("ca", "gk", "computer", "science", "math", "reasoning")
 MONTHS = ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर")
 AI_NOTE = ("यह वीडियो AI आवाज़ (Microsoft Swara) और कंप्यूटर से बने चित्रों से बनाया गया है। हर सवाल जाँचा गया है; "
@@ -182,7 +183,7 @@ def cmd_decide(day, state):
 
 
 def shorts(quiz):
-    return {sub: qs[:PER_SHORT] for sub, qs in quiz["sets"].items() if len(qs) >= PER_SHORT}
+    return {sub: qs[:SHORT_COUNT.get(sub, PER_SHORT)] for sub, qs in quiz["sets"].items() if len(qs) >= PER_SHORT}
 
 
 def long_order(quiz):
