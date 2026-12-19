@@ -783,7 +783,10 @@ def thumbnail(img_path, title, out, cache_dir):
     while len(lines) > 3 and n > 72:
         n -= 8; lines = wrap(d, title, n, 760)
     y = (H - len(lines) * n * 1.3) / 2
+    # 19 Dec side-by-side: the top fact Shorts put big yellow words on a red box ("CHULHA BAND PHIR BHI DHAMAKA?")
+    box_w = max(tw(d, s, n) for s in lines) + 60
+    d.rounded_rectangle((30, y - n * 0.15, 30 + box_w, y + len(lines) * n * 1.3 + n * 0.1), radius=24, fill=(190, 20, 20))
     for s in lines:
-        tdraw(d, 50, y, s, n, (255, 214, 60), stroke=8); y += n * 1.3
+        tdraw(d, 60, y, s, n, (255, 222, 60), stroke=8); y += n * 1.3
     tdraw(d, 50, 28, "सच समझो", 34, (255, 255, 255), stroke=4)
     fr.convert("RGB").save(out, quality=92)

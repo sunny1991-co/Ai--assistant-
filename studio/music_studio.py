@@ -470,7 +470,14 @@ def video(work, out, deity, song, seconds, kind="bhajan", title=""):
                     "+faststart", str(Path(out) / "long.mp4")], check=True)
     from PIL import Image, ImageOps
     with Image.open(pictures[-1]) as im:
-        ImageOps.fit(im.convert("RGB"), (1280, 720)).save(Path(out) / "thumbnail.jpg", quality=92)
+        thumb = ImageOps.fit(im.convert("RGB"), (1280, 720))
+    # 19 Dec side-by-side: top bhajan thumbnails carry 2–3 huge words ("बजरंगबली की कृपा"); ours had none
+    try:
+        import independent_quality
+        independent_quality.thumb_text(thumb, title, "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf")
+    except (OSError, ImportError, KeyError) as exc:
+        print(f"थंबनेल पर शीर्षक नहीं लिखा ({type(exc).__name__})", flush=True)
+    thumb.save(Path(out) / "thumbnail.jpg", quality=92)
     return real
 
 

@@ -811,8 +811,10 @@ class StudioTests(unittest.TestCase):
         with patch.dict(os.environ,{"GEMINI_API_KEY":"fake"}),patch.object(independent.writer,"gemini",return_value=(json.dumps(p),[],"mock")) as ai:
             result=independent.plan("sanatan",spec["topic"],"long",spec)
         self.assertEqual(result["episode"]["number"],1)
-        self.assertEqual(result["title"],spec["topic"])
+        # the episode's hook first, then the series and part (19 Dec review)
+        self.assertEqual(result["title"],"परीक्षण | "+spec["series_name"]+" भाग 1")
         self.assertIn("SERIAL EPISODE",ai.call_args.args[0])
+        self.assertIn("emotional hook about this episode",ai.call_args.args[0])
         self.assertEqual(result["sources"][0]["url"],spec["source_url"])
         with TemporaryDirectory() as d,patch.object(independent,"plan",return_value=result),patch.object(independent.bhakti_voice,"make_voices",return_value=[("fake",1)]*30),patch.object(independent.ImageProviders,"make_images") as images:
             with self.assertRaisesRegex(ValueError,"outside 10–12 minutes"):

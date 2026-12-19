@@ -22,8 +22,23 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YT_TOKEN_OWNER: ${{ secrets.YT_TOKEN_OWNER }}
           YT_REFRESH_TOKEN_KHOJ: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+        run: python studio/channel_review.py "$RUNNER_TEMP/review"
+      - name: Our new videos (last 30 hours) vs today's winners
+        # owner (19 Dec): "pehle tum khud compare karo, uske baad public karna jab tumhe lage ki unse better bana li hai"
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python studio/channel_review.py "$RUNNER_TEMP/review"
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q pillow
+          PK="$RUNNER_TEMP/packages"; mkdir -p "$PK"
+          SINCE=$(date -u -d '30 hours ago' +%FT%TZ)
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=40" --jq ".[] | select(.created_at > \"$SINCE\") | select(.tag_name | startswith(\"channel-review\") | not) | .tag_name" | while read -r TAG; do
+            mkdir -p "$PK/$TAG"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | select(.name | test("^(youtube.txt|script.json|thumbnail.*\\.jpg|short.mp4|lucky.mp4|long.mp4)$")) | "\(.id) \(.name)"' | while read -r ID NAME; do
+              gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ID" > "$PK/$TAG/$NAME"
+            done
+          done
+          python studio/channel_review.py compare "$RUNNER_TEMP/review" "$PK"
           cat "$RUNNER_TEMP/review/review.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
