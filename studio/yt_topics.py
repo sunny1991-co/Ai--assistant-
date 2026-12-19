@@ -23,6 +23,9 @@ SEEDS = {   # per khoj.CATEGORIES name: what a curious Indian family types
     "प्रकृति": ["prakriti rahasya", "भारत की अद्भुत जगह"],
     "इतिहास": ["itihas ka sach", "भारत का इतिहास रोचक"],
     "साइबर जागरूकता": ["online fraud kaise hota hai", "cyber fraud se kaise bache"],
+    "घर की सुरक्षा": ["gas cylinder safety", "गैस सिलेंडर क्यों", "train safety facts"],
+    "क्या सच में": ["kya sach mein", "क्या सच में", "asli sach"],
+    "नए नियम": ["naye niyam 1 january", "नए नियम लागू"],
 }
 API = "https://www.googleapis.com/youtube/v3/"
 TOP = 30

@@ -145,13 +145,14 @@ jobs:
           NAME="🎵 $WORD: $TITLE${DEITY:+ ($DEITY)} $(TZ=Asia/Kolkata date +%F)"
           FILES=("$OUT/song.mp3" "$OUT/long.mp4" "$OUT/thumbnail.jpg" "$OUT/bol.txt" "$OUT/youtube.txt" "$OUT/music.json" "$OUT/final-check.json")
           [ -f "$OUT/mere-bol.txt" ] && FILES+=("$OUT/mere-bol.txt")
+          [ -f "$OUT/short.mp4" ] && FILES+=("$OUT/short.mp4")
           TAG="sanatan-music-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           [ "$GITHUB_EVENT_NAME" = schedule ] && TAG="sanatan-music-daily-$(TZ=Asia/Kolkata date +%F)"
           gh release create "$TAG" "${FILES[@]}" \
             --title "$NAME" \
             --notes "AI से गाया गया $WORD (ACE-Step 1.5, Kaggle free GPU)। bol.txt में गाए गए बोल हैं। अपलोड से पहले एक बार सुनें।" --latest=false
       - name: Upload checked daily devotional video to YouTube (QC के बाद public)
-        # paused (owner, 19 Dec) until the upload fixes are merged
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
         if: false && github.event_name == 'schedule'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
@@ -164,3 +165,17 @@ jobs:
             echo "::error::YouTube OAuth secrets missing"; exit 1;
           }
           python studio/youtube_upload.py "$RUNNER_TEMP/music-out"
+      - name: Upload the 55 s Bhajan Short (owner, 19 Dec)
+        # paused (owner, 19 Dec): upload only once our videos beat similar channels
+        if: false && github.event_name == 'schedule'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
+          YOUTUBE_PRIVACY_STATUS: private
+          YOUTUBE_VIDEO_FILE: short.mp4
+        run: |
+          OUT="$RUNNER_TEMP/music-out"
+          [ -f "$OUT/short.mp4" ] || { echo "No short.mp4 (song under 30 s)"; exit 0; }
+          cp "$OUT/youtube-upload-result.json" "$OUT/youtube-upload-result-long.json" 2>/dev/null || true
+          python studio/youtube_upload.py "$OUT"

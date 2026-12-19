@@ -114,10 +114,12 @@ class StudioTests(unittest.TestCase):
         # order per sign: graha → ख़ास → बचें → उपाय; hook, sky, upay and close by code, ख़ास/बचें by the writer
         import rashifal
         with patch.dict(os.environ, {"SARVAM_API_KEY":"test"}, clear=True), patch.object(rashifal.writer, "sarvam", return_value=(self.daily_reply(), [])):
-            plain = rashifal.plan("2026-12-06")
-            with patch.object(rashifal, "LUCKY", True):
-                edition = rashifal.plan("2026-12-06")
-        # owner (16 Dec): "Short wali hta do aur long wali ki time 179 sec" — only the one Short, at most 179 s
+            with patch.object(rashifal, "LUCKY", False):
+                plain = rashifal.plan("2026-12-06")
+            edition = rashifal.plan("2026-12-06")
+        # owner (16 Dec): one full Short, at most 179 s; owner (19 Dec): plus the ≤55 s lucky-signs Short
+        self.assertTrue(rashifal.LUCKY)
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
         self.assertEqual([x["file"] for x in plain["parts"]], ["short.mp4"])
         self.assertNotIn("lucky", plain)
         self.assertFalse(rashifal.WIDE)
@@ -1491,8 +1493,11 @@ class KhojiDailyTest(unittest.TestCase):
                 khoj.cmd_mark("doodh-ubal", "made")
                 self.assertEqual(khoj.daily_list()[0]["state"], "made")
                 # the category changes every day
-                cats = {khoj.CATEGORIES[__import__("datetime").date(2026, 12, n).toordinal() % 8][0] for n in range(14, 22)}
-                self.assertEqual(len(cats), 8)
+                n_cat = len(khoj.CATEGORIES)
+                cats = {khoj.CATEGORIES[__import__("datetime").date(2026, 12, n).toordinal() % n_cat][0]
+                        for n in range(14, 14 + n_cat)}
+                self.assertEqual(len(cats), n_cat)
+                self.assertTrue({"घर की सुरक्षा", "क्या सच में", "नए नियम"} <= cats)
 
     def test_madhur_when_sarvam_has_no_credit_and_no_english(self):
         import khoj

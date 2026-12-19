@@ -1,0 +1,83 @@
+"""Daily Katha story Shorts (owner, 19 Dec: "Katha Shorts 1-3 minute").
+
+The 19 Dec research: on similar channels every top bhakti video was a 1–3 minute Short telling ONE complete, moving
+story (median 131 s), while our 11-minute episodes got 34–104 views. One traditional bhakta story a day, in turn,
+retold in the narrator's own Hindi with the tradition it comes from named; the long series goes on as before.
+
+    python studio/katha_shorts.py topic YYYY-MM-DD   → prints the day's story topic
+"""
+from __future__ import annotations
+
+import sys
+from datetime import date
+
+# (story, the tradition or text it comes from): well known bhakta stories, never invented ones
+STORIES = (
+    ("सुदामा के चावल और श्रीकृष्ण की मित्रता", "श्रीमद्भागवत पुराण"),
+    ("शबरी के जूठे बेर और प्रभु श्रीराम", "रामायण परंपरा"),
+    ("केवट ने प्रभु राम के चरण क्यों धोए", "श्रीरामचरितमानस"),
+    ("करमाबाई की खिचड़ी और जगन्नाथ जी", "लोक-परंपरा"),
+    ("धन्ना जाट और पत्थर में प्रकट भगवान", "भक्तमाल परंपरा"),
+    ("नरसी मेहता का मायरा", "भक्त परंपरा"),
+    ("संत गोरा कुम्हार की भक्ति", "वारकरी परंपरा"),
+    ("बालक ध्रुव की तपस्या", "श्रीमद्भागवत पुराण"),
+    ("भक्त प्रह्लाद और नरसिंह भगवान", "श्रीमद्भागवत पुराण"),
+    ("गजेंद्र मोक्ष: हाथी की पुकार", "श्रीमद्भागवत पुराण"),
+    ("द्रौपदी की लाज और श्रीकृष्ण", "महाभारत परंपरा"),
+    ("विदुर के घर साग और श्रीकृष्ण", "महाभारत परंपरा"),
+    ("मीराबाई और विष का प्याला", "भक्त परंपरा"),
+    ("संत नामदेव और विट्ठल का भोग", "वारकरी परंपरा"),
+    ("संत तुकाराम की गाथा जो नदी से लौट आई", "वारकरी परंपरा"),
+    ("जटायु का बलिदान", "रामायण"),
+    ("गिलहरी और राम सेतु", "लोक-परंपरा"),
+    ("हनुमान जी ने सिंदूर क्यों लगाया", "लोक-परंपरा"),
+    ("भक्त पुंडलिक और ईंट पर खड़े विट्ठल", "वारकरी परंपरा"),
+    ("श्रवण कुमार की माता-पिता सेवा", "रामायण परंपरा"),
+    ("अजामिल और नारायण का नाम", "श्रीमद्भागवत पुराण"),
+    ("संत रविदास: मन चंगा तो कठौती में गंगा", "भक्त परंपरा"),
+    ("कन्नप्पा की अनोखी शिव भक्ति", "शैव परंपरा"),
+    ("मार्कंडेय और महाकाल", "पुराण परंपरा"),
+    ("सावित्री और सत्यवान", "महाभारत"),
+    ("राजा रंतिदेव का दान", "श्रीमद्भागवत पुराण"),
+    ("एकलव्य की गुरुभक्ति", "महाभारत"),
+    ("राजा हरिश्चंद्र का सत्य", "पुराण परंपरा"),
+    ("यशोदा मैया और ऊखल से बँधे कान्हा", "श्रीमद्भागवत पुराण"),
+    ("गोवर्धन पर्वत और ब्रजवासियों की रक्षा", "श्रीमद्भागवत पुराण"),
+    ("नारद मुनि का अहंकार", "पुराण परंपरा"),
+    ("सखुबाई और विट्ठल", "वारकरी परंपरा"),
+)
+PREFIX = "कथा Short: "
+
+RULES = """KATHA STORY SHORT (replaces the Short length above): tell ONE complete story in a vertical Short of 100–160
+seconds: 14–20 scenes, 230–340 Hindi words in total. Story: {story} (as told in {source}). Retell it in your own
+simple, warm Hindi; say once that it comes from {source}; never present tradition as proven history, never invent
+verses or quotations. First line: a moving hook that makes the viewer stay (the bhakta's trouble or a question),
+not a greeting. Build to the emotional turning point, then end with the one-line lesson and a gentle question to
+the viewer. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. title and short_title:
+the same emotional hook title, at most 60 characters, naming the bhakta or the deity in the first words (e.g.
+"सुदामा की पोटली देख रो पड़े श्रीकृष्ण"), no date, no hashtags. Return short scenes only; long must be empty."""
+
+
+def story(day):
+    """(story, source) for a date, in turn, so no story repeats for len(STORIES) days."""
+    return STORIES[date.fromisoformat(day).toordinal() % len(STORIES)]
+
+
+def topic(day):
+    return PREFIX + story(day)[0]
+
+
+def rules_for(topic_text):
+    """The prompt addition for a story-Short topic, or "" for any other topic."""
+    if not topic_text.startswith(PREFIX):
+        return ""
+    name = topic_text[len(PREFIX):].strip()
+    source = dict(STORIES).get(name, "भक्त परंपरा")
+    return RULES.format(story=name, source=source)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "topic":
+        print(topic(sys.argv[2]))
+    else:
+        raise SystemExit(__doc__)

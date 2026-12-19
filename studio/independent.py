@@ -15,6 +15,8 @@ import media
 import writer
 import preview_editions
 import rashifal
+import katha_shorts
+import rashi_varsh
 import bhakti_voice
 import rashifal_3d
 import rashifal_art
@@ -91,8 +93,17 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                    "Narration: lively, excited friendly Hindi like a popular makeover creator; open with a punchy hook question in the first line, "
                    "short energetic sentences, one wow line at the reveal; no fake prices or brands.")
         prompt += "\nShow the full room in every image; no floor plans, diagrams, maps, or narration referring to them. Use one wide-angle camera from the far corner or doorway that shows the whole room floor to ceiling and wall to wall, the same in every image; keep room geometry, windows and doors fixed. Use short conversational Indian Hindi sentences."
+    story = katha_shorts.rules_for(topic) if channel == "sanatan" and which == "short" else ""
     if which == "short":
         prompt += "\nGenerate only the short scenes; return long as an empty list."
+    varsh = rashi_varsh.rules_for(topic) if channel == "sanatan" and which == "short" else ""
+    if varsh:
+        prompt += "\n" + varsh
+    if story:
+        prompt += "\n" + story
+        if _length_retry:
+            prompt += ("\nLENGTH CORRECTION: the previous response failed validation. Return exactly 16 short scenes of "
+                       "16–20 Hindi words each (about 290 words); check the count before returning.")
     if series_spec:
         prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty."
         if series_spec.get("previous_ending"):
@@ -135,11 +146,14 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError("Missing or oversized continuity anchor")
         p["continuity"] = anchor.strip()
-    for key, low, high in (("short", 5, 8), ("long", 24, 36)):
+    for key, low, high in (("short", 12, 22) if story else ("short", 5, 8), ("long", 24, 36)):
         if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
         lines = p.get(key)
         if not isinstance(lines, list) or not low <= len(lines) <= high:
+            if story and not _length_retry:
+                print("Story Short scene count rejected; one bounded editorial retry.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError(f"Invalid {key} scene count")
         for line in lines:
             if not isinstance(line, dict) or not isinstance(line.get("text"), str) or not isinstance(line.get("image"), str):
@@ -150,6 +164,13 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Hindi narration required")
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
+        if story and key == "short":
+            if not 200 <= words <= 360:   # 1–3 minutes of narration (owner, 19 Dec), under the 179 s Shorts limit
+                if not _length_retry:
+                    print(f"Story Short length {words} rejected; one bounded editorial retry.", flush=True)
+                    return plan(channel, topic, which, series_spec, _length_retry=True)
+                raise ValueError(f"story short narration length outside bounds: {words}")
+            continue
         if not (60 <= words <= 145 if key == "short" else ((1100 <= words <= 1400) if series_spec.get("series") == "ram" else (750 <= words <= 1100)) if series_spec else 550 <= words <= 950):
             if series_spec and key == "long" and not _length_retry:
                 print(f"Serial script length {words} rejected; one bounded editorial retry.", flush=True)
@@ -880,7 +901,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             except Exception as exc:  # the episode is the product; the teaser is optional
                 print("Teaser skipped:", exc, flush=True)
                 (out / "short.mp4").unlink(missing_ok=True)
-    quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel)
+    quality.make_thumbnail(media.image_file(str(work), lines[0]["image"]), media.image_file(str(work), lines[-1]["image"]), out / "thumbnail.jpg", "rashifal" if daily else channel,
+                           text="" if daily or channel == "makeover" else str(p.get("short_title") or p.get("title") or ""))
     (out / "quality.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
     made = [f for f in ("short", "long") if (out / f"{f}.mp4").is_file()]
     (out / "youtube.txt").write_text(youtube_text(channel, p, made, bool(daily), bool(series_spec), topic), encoding="utf-8")

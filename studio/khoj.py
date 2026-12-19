@@ -270,6 +270,11 @@ CATEGORIES = (   # one a day, in turn (the same fields as the app's 🔎 Khoji s
     ("प्रकृति", "nature and geography of India: a real natural wonder"),
     ("इतिहास", "a true, well documented fact from Indian history"),
     ("साइबर जागरूकता", "a common online fraud in India and the simple way to stay safe"),
+    # 19 Dec channel research: home and travel safety facts (LPG, trains) and "क्या सच में…?" myths get the most views
+    ("घर की सुरक्षा", "a safety fact about something in every Indian home or journey (LPG cylinder, electricity, trains), "
+                      "from official safety guidance"),
+    ("क्या सच में", "a common belief Indians share, checked against reliable sources: true or a myth"),
+    ("नए नियम", "a rule the Government of India has already notified (official gazette, PIB or ministry), with its start date"),
 )
 TOPIC_RULES = """Pick ONE topic for a 45-second Hindi YouTube Short of the curiosity channel "सच समझो".
 Category: {category}.
@@ -279,8 +284,10 @@ only a signal of demand, never copy them):
 Pick the topic that the most people want AND fits the channel. If none of them fits, pick a fresh one from
 the category.
 Rules: a real, checkable fact with reliable public sources (no rumours, no news, no health or money advice, no
-religion or politics, nothing about a living person); a "क्यों" or "कैसे" question a common Indian family is
-curious about; simple Hindi; at most 80 characters; ends with "?".
+religion or politics, nothing about a living person; in the category "नए नियम" only a rule already notified by
+the Government of India, with an official source and start date, never a proposal or rumour); a "क्यों", "कैसे" or
+"क्या सच में" question a common Indian family is curious about, naming the thing itself in its first words (as
+people type it in search); simple Hindi; at most 80 characters; ends with "?".
 Not one of these (already made): {used}.
 Answer only JSON: {{"topic": "...", "demand": "the search phrase or title above it answers, or \"\""}}"""
 LONG_DAYS = (0, 3)   # owner: "hafte mein 2 long" — Monday and Thursday (IST) also get the long video
