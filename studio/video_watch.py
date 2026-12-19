@@ -27,7 +27,7 @@ PER_KIND = 3             # top videos watched per kind
 MAX_THEIRS = 10          # YouTube videos a day (each ≤ MAX_SECONDS → far under the free 8 hours)
 MAX_SECONDS = 180
 MAX_OURS = 6
-MODELS = ("gemini-2.5-flash", "gemini-flash-latest")
+MODELS = ("gemini-flash-latest", "gemini-2.5-flash")   # only if the model list cannot be read
 UPLOAD = "https://generativelanguage.googleapis.com/upload/v1beta/files"
 FILES = "https://generativelanguage.googleapis.com/v1beta/"
 
@@ -71,31 +71,57 @@ def keys():
     return out
 
 
-def ask(part, key_list, models=MODELS, post=None):
-    """One video part + PROMPT → dict. Switches key only on quota/rate limits; a missing model tries the next."""
+def models_for(key):
+    """The newest flash models the key can use (same choice as writer.py); 2.5-flash gave 404 on 19 Dec."""
+    try:
+        found = writer.gemini_models(key)[:3]
+    except Exception:  # noqa: BLE001
+        found = []
+    return found or list(MODELS)
+
+
+def ask(part, key_list, models=None, post=None, pause=20):
+    """One video part + PROMPT → dict. Switches key only on quota/rate limits; a missing model tries the next;
+    a busy model (503/500) or a timeout is tried once more after a pause, then the next model."""
     post = post or writer._post
     body = {"contents": [{"role": "user", "parts": [part, {"text": PROMPT}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4000, "responseMimeType": "application/json"}}
     last = None
     for key_no, key in enumerate(key_list, 1):
-        for model in models:
-            try:
-                d = post(f"{writer.GEM}/{model}:generateContent?key={key}", body, {}, timeout=300)
-            except writer.ApiError as e:
-                last = e
-                print(f"Gemini key {key_no}, {model}: {e.code}", flush=True)
-                if writer._quota_error(e):
-                    break            # next key
-                if e.code == 404:
-                    continue         # next model
-                raise
-            c = (d.get("candidates") or [{}])[0]
-            text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
-            found = parse(text)
-            if not isinstance(found, dict):
-                raise RuntimeError(f"{model}: no JSON ({c.get('finishReason', '?')})")
-            found["model"] = model
-            return found
+        quota = False
+        for model in (models or models_for(key)):
+            for attempt in range(2):
+                try:
+                    d = post(f"{writer.GEM}/{model}:generateContent?key={key}", body, {}, timeout=300)
+                except writer.ApiError as e:
+                    last = e
+                    print(f"Gemini key {key_no}, {model}: {e.code}", flush=True)
+                    if writer._quota_error(e):
+                        quota = True
+                        break
+                    if e.code in (500, 503) and attempt == 0:
+                        time.sleep(pause)
+                        continue
+                    if e.code in (404, 500, 503):
+                        break        # next model
+                    raise
+                except (TimeoutError, OSError) as e:
+                    last = e
+                    print(f"Gemini key {key_no}, {model}: {type(e).__name__}", flush=True)
+                    if attempt == 0:
+                        continue
+                    break
+                c = (d.get("candidates") or [{}])[0]
+                text = "".join(p.get("text", "") for p in c.get("content", {}).get("parts", []))
+                found = parse(text)
+                if not isinstance(found, dict):
+                    raise RuntimeError(f"{model}: no JSON ({c.get('finishReason', '?')})")
+                found["model"] = model
+                return found
+            if quota:
+                break        # next key
+    if last is not None and getattr(last, "code", None) != 429:
+        raise last
     raise RuntimeError(f"Gemini quota/key: {getattr(last, 'code', last)}")
 
 
@@ -201,7 +227,8 @@ def run(review_dir, packages_dir, key_list=None, watch=None, upload_ours=None, l
     r = json.loads((review_dir / "review.json").read_text(encoding="utf-8"))
     result = {k: dict(theirs=[], ours=[]) for k in KINDS}
     for kind, v in pick_theirs(r.get("market", {})):
-        note = dict(id=v["id"], title=v["title"], channel=v.get("channel"), views_per_day=v.get("views_per_day"))
+        note = dict(id=v["id"], title=v["title"], channel=v.get("channel"), views_per_day=v.get("views_per_day"),
+                    seconds=v.get("seconds"))
         try:
             note.update(watch(youtube_part(v["id"])))
         except Exception as exc:  # noqa: BLE001 — one video failing must not stop the rest
@@ -209,7 +236,7 @@ def run(review_dir, packages_dir, key_list=None, watch=None, upload_ours=None, l
         result[kind]["theirs"].append(note)
     if packages_dir and Path(packages_dir).is_dir():
         for kind, video, title in pick_ours(packages_dir, length_of):
-            note = dict(package=video.parent.name, video=video.name, title=title)
+            note = dict(package=video.parent.name, video=video.name, title=title, seconds=round(length_of(video)))
             try:
                 note.update(upload_ours(video) if upload_ours else _watch_file(video, key_list))
             except Exception as exc:  # noqa: BLE001
@@ -256,7 +283,7 @@ def _line(n):
     return [f"  - पहले 3 सेकंड: \"{g('hook_words')}\" · स्क्रीन पर: \"{g('hook_text_on_screen')}\" ({g('hook_type')})",
             f"  - आवाज़: {g('voice')} · संगीत: {g('music')}",
             f"  - लिखावट: {g('on_screen_text')} · तस्वीरें: {g('visual_style')} · पीछे: {g('background')}",
-            f"  - हर {g('cut_every_seconds') or '?'} सेकंड में तस्वीर बदलती · लंबाई {g('length_seconds')}s · अंत: \"{g('ending_cta')}\"",
+            f"  - हर {g('cut_every_seconds') or '?'} सेकंड में तस्वीर बदलती · लंबाई {n.get('seconds') or g('length_seconds')}s · अंत: \"{g('ending_cta')}\"",
             f"  - ढाँचा: {g('structure')}",
             f"  - क्यों चलती है: {g('why_it_works')} · कमज़ोर: {g('weak_points')}"]
 

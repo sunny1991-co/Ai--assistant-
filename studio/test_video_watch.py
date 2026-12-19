@@ -14,11 +14,11 @@ class VideoWatch(unittest.TestCase):
         def post(url, body, headers, timeout=0):
             sent.append((url, body))
             return {"candidates": [{"content": {"parts": [{"text": '```json\n{"hook_words": "क्या आप जानते हैं", "cut_every_seconds": 2}\n```'}]}}]}
-        note = vw.ask(vw.youtube_part("abc123"), ["K1"], post=post)
+        note = vw.ask(vw.youtube_part("abc123"), ["K1"], models=vw.MODELS, post=post)
         self.assertEqual(note["hook_words"], "क्या आप जानते हैं")
         part = sent[0][1]["contents"][0]["parts"][0]
         self.assertEqual(part["file_data"]["file_uri"], "https://www.youtube.com/watch?v=abc123")
-        self.assertIn("gemini-2.5-flash:generateContent?key=K1", sent[0][0])
+        self.assertIn("gemini-flash-latest:generateContent?key=K1", sent[0][0])
 
     def test_quota_moves_to_backup_key_and_missing_model_to_next(self):
         calls = []
@@ -27,13 +27,16 @@ class VideoWatch(unittest.TestCase):
             calls.append(url.split("models/")[1])
             if "key=K1" in url:
                 raise writer.ApiError("RESOURCE_EXHAUSTED", 429)
-            if "2.5" in url:
+            if "m-old" in url:
                 raise writer.ApiError("not found", 404)
+            if "m-busy" in url:
+                raise writer.ApiError("high demand", 503)
             return {"candidates": [{"content": {"parts": [{"text": '{"hook_type": "सवाल"}'}]}}]}
-        note = vw.ask({"x": 1}, ["K1", "K2"], post=post)
-        self.assertEqual(note["model"], "gemini-flash-latest")
-        self.assertEqual(calls, ["gemini-2.5-flash:generateContent?key=K1", "gemini-2.5-flash:generateContent?key=K2",
-                                 "gemini-flash-latest:generateContent?key=K2"])
+        note = vw.ask({"x": 1}, ["K1", "K2"], models=["m-old", "m-busy", "m-ok"], post=post, pause=0)
+        self.assertEqual(note["model"], "m-ok")
+        self.assertEqual(calls, ["m-old:generateContent?key=K1", "m-old:generateContent?key=K2",
+                                 "m-busy:generateContent?key=K2", "m-busy:generateContent?key=K2",   # busy: one more try
+                                 "m-ok:generateContent?key=K2"])
 
     def test_budget_cap_and_turns_across_kinds(self):
         top = lambda n, sec=50: {"top": [dict(id=f"{n}{i}", title="t", seconds=sec) for i in range(5)]}
