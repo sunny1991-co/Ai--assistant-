@@ -17,6 +17,7 @@ import preview_editions
 import rashifal
 import katha_shorts
 import rashi_varsh
+import yt_title
 import bhakti_voice
 import rashifal_3d
 import rashifal_art
@@ -105,7 +106,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             prompt += ("\nLENGTH CORRECTION: the previous response failed validation. Return exactly 16 short scenes of "
                        "16–20 Hindi words each (about 290 words); check the count before returning.")
     if series_spec:
-        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty."
+        prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty. title: an emotional hook about this episode's turning moment, at most 45 Hindi characters, naming the character (e.g. \"सती ने क्यों छोड़ा शिव का साथ?\"), no series name, no part number, no date."
         if series_spec.get("previous_ending"):
             prompt += ("\nCONTINUE FROM PREVIOUS EPISODE: Part " + str(series_spec["number"] - 1) + " ended with these words: «" + series_spec["previous_ending"] +
                        "». Begin this part from exactly that point in the story. The first scene may recall it in at most two short sentences; never repeat its narration, "
@@ -193,7 +194,12 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             p["continuity"] = katha_catalog.RAM_LOOK  # same characters and look in every part
         elif series_spec.get("previous_continuity"):
             p["continuity"] = series_spec["previous_continuity"]  # same characters and art style across parts
-        p["title"] = series_spec["topic"]
+        # 19 Dec review: "श्रीराम कथा भाग 004 — …" titles got 34–104 views; the episode's hook first, the series after
+        hook = str(p.get("title", "")).split("|")[0].strip()
+        label = f'{series_spec.get("series_name", "")} भाग {series_spec.get("number", "")}'.strip()
+        good = (hook and len(hook) <= 50 and not yt_title.problems(hook)
+                and not (series_spec.get("series_name") and series_spec["series_name"] in hook))
+        p["title"] = f"{hook} | {label}" if good and series_spec.get("series_name") else series_spec["topic"]
         p["short_title"] = series_spec["topic"]
         p["description"] = "मूल ग्रंथ पर आधारित मौलिक कथा-वाचन। " + str(p.get("description", ""))
         p["sources"].insert(0, {"name":series_spec["source_name"]+" — मूल संदर्भ पढ़ें", "url":series_spec["source_url"]})

@@ -150,7 +150,8 @@ def markdown(r):
         lines += [f"## {kind} ({m.get('side', '')})", ""]
         if m.get("top"):
             lines += ["पिछले 7 दिन, मिलते-जुलते चैनल (views/दिन):", ""]
-            lines += [f"- {v['views_per_day']}/दिन · {v['seconds']}s · {v['channel']} · {v['title']}" for v in m["top"][:10]]
+            lines += [f"- {v['views_per_day']}/दिन · {v['seconds']}s · {v['channel']} · {v['title']} · youtu.be/{v['id']}"
+                      for v in m["top"][:10]]
             lines += ["", f"लंबाई: {m['length_median_views_per_day']}", f"'?' वाला शीर्षक बनाम बिना: {m['question_title']}",
                       f"अपलोड का समय (IST): {m['best_hours_ist']}", f"ज़्यादा चलने वाले शब्द: {[w for w, _ in m['top_words']]}", ""]
     return "\n".join(lines)

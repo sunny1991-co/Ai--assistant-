@@ -37,5 +37,11 @@ class TitleGuard(unittest.TestCase):
         self.assertTrue(fixed.startswith("गैस सिलेंडर के नीचे गोल छेद क्यों होता है?"))
 
 
+    def test_series_number_or_pronoun_first_is_flagged(self):
+        self.assertIn("सीरीज़ नंबर पहले, हुक नहीं", yt_title.problems("श्रीराम कथा भाग 004 — बालकाण्ड: सती का संदेह"))
+        self.assertEqual(yt_title.problems("सती ने क्यों छोड़ा शिव का साथ? | श्रीराम कथा भाग 4"), [])
+        self.assertIn("चीज़ का नाम नहीं, सर्वनाम से शुरू", yt_title.problems("वह गोल छेद किसलिए बना है?"))
+
+
 if __name__ == "__main__":
     unittest.main()

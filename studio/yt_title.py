@@ -48,6 +48,8 @@ def problems(title):
         out.append("सिर्फ़ तारीख़/पंचांग")
     elif is_date_or_panchang(parts[0]):
         out.append("तारीख़/पंचांग से शुरू")
+    if re.search(r"\bभाग\s*\d+", parts[0]) or re.match(r"^\s*(एपिसोड|episode|part)\s*\d+", t, re.I):
+        out.append("सीरीज़ नंबर पहले, हुक नहीं")             # "श्रीराम कथा भाग 004 — …": 34–104 views (19 Dec review)
     if re.match(r"^\s*(वह|यह|ये|वो|इस|उस|इसे|उसे|इन|उन)\s", t):
         out.append("चीज़ का नाम नहीं, सर्वनाम से शुरू")      # "वह गोल छेद…" instead of "गैस सिलेंडर के नीचे छेद…"
     if len(t) > MAX_LEN:
