@@ -74,6 +74,48 @@ def save(quiz):
     os.makedirs(d, exist_ok=True)
     write(os.path.join(d, "quiz.json"), json.dumps(quiz, ensure_ascii=False, indent=1) + "\n")
     write(os.path.join(d, "review.md"), review(quiz))
+    export_bank()
+
+
+# Owner (19 Dec): first strong study videos on YouTube, then a test system on the KaagazKit website from the same
+# question bank. bank.json holds only the days the owner approved; the website copies it (never pending questions).
+BANK_DAYS = 60
+
+
+def export_bank():
+    """studio/quiz/bank.json: the approved days, newest first — each day's topics with their lesson, and every
+    question with its answer, the explanation or trick, and the news source."""
+    import hashlib
+    days = []
+    for name in sorted(os.listdir(ROOT), reverse=True) if os.path.isdir(ROOT) else []:
+        p = os.path.join(ROOT, name, "quiz.json")
+        if not (re.match(r"\d{4}-\d\d-\d\d$", name) and os.path.exists(p)):
+            continue
+        with open(p, encoding="utf-8") as f:
+            quiz = json.load(f)
+        if quiz.get("state") not in ("approved", "made"):
+            continue
+        questions = []
+        for sub in ORDER:
+            for q in quiz.get("sets", {}).get(sub, []):
+                item = {"id": hashlib.sha1(f"{name}|{q['q']}".encode()).hexdigest()[:10], "s": sub, "q": q["q"],
+                        "o": q["options"], "a": q["answer"], "e": q.get("explain", ""), "t": q.get("topic", "")}
+                src = q.get("source") or {}
+                if src.get("url", "").startswith("https://"):
+                    item["src"] = {"name": src.get("name", ""), "url": src["url"]}
+                if q.get("headline"):
+                    item["h"] = q["headline"]
+                questions.append(item)
+        topics = {sub: {"name": t.get("name", ""), "lesson": t.get("lesson", [])}
+                  for sub, t in quiz.get("topics", {}).items() if sub in quiz.get("sets", {})}
+        days.append({"date": name, "topics": topics, "questions": questions})
+        if len(days) >= BANK_DAYS:
+            break
+    bank = {"version": 1, "subjects": {k: mcq_bank.SUBJECTS[k][0] for k in ORDER},
+            "updated": days[0]["date"] if days else "", "days": days}
+    os.makedirs(ROOT, exist_ok=True)
+    write(os.path.join(ROOT, "bank.json"), json.dumps(bank, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return bank
 
 
 def used_questions(days=90):

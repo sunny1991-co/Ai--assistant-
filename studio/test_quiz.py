@@ -250,7 +250,21 @@ class EndToEndTest(unittest.TestCase):
                     self.assertEqual(len({q["topic"] for q in qs}), 1, sub)   # one topic per video
             with self.assertRaises(SystemExit):
                 quiz.cmd_make("2026-12-19")                                   # not approved yet
+            bank_file = os.path.join(d, "quiz", "bank.json")
+            with open(bank_file, encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["days"], [])                    # pending questions never go out
             quiz.cmd_decide("2026-12-19", "approved")
+            with open(bank_file, encoding="utf-8") as f:
+                bank = json.load(f)
+            self.assertEqual((bank["updated"], len(bank["days"])), ("2026-12-19", 1))
+            day = bank["days"][0]
+            self.assertEqual(len(day["questions"]), sum(len(v) for v in made["sets"].values()))
+            self.assertEqual(len({x["id"] for x in day["questions"]}), len(day["questions"]))
+            ca = [x for x in day["questions"] if x["s"] == "ca"][0]
+            self.assertEqual(ca["src"]["name"], "Reuters")
+            self.assertTrue(ca["o"][ca["a"]] and ca["h"])
+            self.assertEqual(len(day["topics"]["gk"]["lesson"]), 6)
+            self.assertTrue(all(x["e"].startswith("ट्रिक") for x in day["questions"] if x["s"] in ("math", "reasoning")))
             q = quiz.load("2026-12-19")
             q["sets"] = {"math": q["sets"]["math"], "reasoning": q["sets"]["reasoning"][:3]}
             quiz.save(q)

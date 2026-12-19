@@ -102,7 +102,7 @@ jobs:
         env:
           DAY: ${{ steps.day.outputs.day }}
         run: |
-          git add "studio/quiz/$DAY/quiz.json" "studio/quiz/$DAY/review.md"
+          git add "studio/quiz/$DAY/quiz.json" "studio/quiz/$DAY/review.md" studio/quiz/bank.json
           git diff --cached --quiet && exit 0
           git commit -qm "Quiz $DAY: made"
           for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done
