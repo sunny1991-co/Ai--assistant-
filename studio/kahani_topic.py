@@ -61,17 +61,33 @@ def pick(reply, made):
 
 def main(ask=None):
     key = os.environ.get("GEMINI_API_KEY_KAHANI") or os.environ.get("GEMINI_API_KEY")
-    if not key and ask is None:
-        raise SystemExit("Gemini key नहीं मिली")
+    cf = (os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN"))
+    sarvam_key = os.environ.get("SARVAM_API_KEY")
+    if not (key or all(cf) or sarvam_key) and ask is None:
+        raise SystemExit("Gemini/Cloudflare/Sarvam key नहीं मिली")
     made = made_titles()
     if ask is None:
         import writer
         def ask(p):
-            text, found, label = writer.gemini(p, key)            # Google Search grounding first
-            print(f"खोज: {label}", flush=True)
-            for f in found[:8]:
-                print(f"  स्रोत: {f['name']} — {f['url']}", flush=True)
-            return text
+            # 16 and 18 Dec: the Gemini quota was used up and no Kahani was made; Cloudflare, then Sarvam, pick
+            # the topic then (without Google Search)
+            if key:
+                try:
+                    text, found, label = writer.gemini(p, key)            # Google Search grounding first
+                    print(f"खोज: {label}", flush=True)
+                    for f in found[:8]:
+                        print(f"  स्रोत: {f['name']} — {f['url']}", flush=True)
+                    return text
+                except Exception as exc:  # noqa: BLE001
+                    print("Gemini नहीं चला, backup से विषय:", str(exc)[:120], flush=True)
+            if all(cf):
+                try:
+                    return writer.cloudflare(p, *cf)[0]
+                except Exception as exc:  # noqa: BLE001
+                    print("Cloudflare नहीं चला:", str(exc)[:120], flush=True)
+            if sarvam_key:
+                return writer.sarvam(p, sarvam_key)[0]
+            raise SystemExit("कोई AI नहीं चला (Gemini quota खत्म, backup key नहीं)")
     idea, why = pick(ask(prompt(made)), made)
     if not idea:
         raise SystemExit("नया विषय नहीं मिला (सब पहले बन चुके या उत्तर ठीक नहीं था)")
