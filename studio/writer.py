@@ -37,7 +37,7 @@ Choose thumbnail_scene as the one-based LONG scene number that most clearly illu
 
 Reply with ONLY a JSON object (no markdown) in this form:
 {{"slug": "english-kebab-case-short-name", "topic": "Hindi topic title", "title": "YouTube title in Hindi (max 70 chars)",
- "short_title": "Hindi title for the specific clue answered in the Short (max 65 chars)", "thumbnail_scene": 1, "thumbnail_text": "2-5 Hindi words highlighting the pictured clue, complementary to the long title",
+ "short_title": "Hindi title for the specific clue answered in the Short (max 65 chars)", "thumbnail_scene": 1, "thumbnail_text": "2-4 Hindi words that name the thing and the surprise or stake, e.g. गैस सिलेंडर में छेद क्यों?",
  "description": "2-3 line Hindi YouTube description", "tags": ["8-12 tags, Hindi and English"],
  "sources": [{{"name": "source name", "url": "https://..."}}],
  "short": [{{"mood": "normal", "style": "", "text": "...", "image": "...", "badge": "", "tag": ""}}],

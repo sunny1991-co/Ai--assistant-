@@ -1186,7 +1186,7 @@ def draw_thumbnail(path, label, vaar, badge="सभी 12 राशियाँ"
         im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(40)))
         return ImageDraw.Draw(im, "RGBA")
 
-    def ask(top, size=84):
+    def ask(top, size=104):              # 19 Dec side-by-side: the question bigger (was 84)
         rows, sz = _head_rows(d, question, size, 1000, 52)       # the day's question, big and bright (owner: "aakarshit")
         for k, l in enumerate(rows):
             _text(d, (540, top + k * (sz + 14) + (0 if len(rows) > 1 else 30)), l, sz, st["ask"], 8)
