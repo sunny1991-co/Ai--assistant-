@@ -183,12 +183,22 @@ def review(now=None):
         except Exception as exc:  # noqa: BLE001 — one channel failing must not stop the review
             out["ours"][side] = dict(error=f"{type(exc).__name__}: {str(exc)[:200]}")
     for kind, (side, qs) in QUERIES.items():
-        ids = []
+        ids, failed = [], []
         for q in qs:
-            ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
-                    "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
-        out["market"][kind] = dict(summary(videos(list(dict.fromkeys(ids))), now), side=side)
-        out["market"][kind]["deep"] = deep(out["market"][kind], now)
+            try:
+                ids += [i["id"]["videoId"] for i in get("search", {"part": "snippet", "q": q, "type": "video", "order": "viewCount",
+                        "publishedAfter": since, "regionCode": "IN", "relevanceLanguage": "hi", "maxResults": 25})["items"]]
+            except Exception as exc:  # noqa: BLE001 — e.g. 429 when the day's API quota is used up: keep what we have
+                failed.append(f"{q}: {getattr(exc, 'code', type(exc).__name__)}")
+        try:
+            m = dict(summary(videos(list(dict.fromkeys(ids))), now) if ids else {}, side=side)
+            if ids:
+                m["deep"] = deep(m, now)
+        except Exception as exc:  # noqa: BLE001
+            m = dict(side=side, error=f"{type(exc).__name__}: {str(exc)[:160]}")
+        if failed:
+            m["failed_searches"] = failed
+        out["market"][kind] = m
     return out
 
 
@@ -203,6 +213,8 @@ def markdown(r):
             lines += [f"- {v['views']} views · {v['seconds']}s · {v['title']}" for v in o["latest"][:8]] + [""]
     for kind, m in r["market"].items():
         lines += [f"## {kind} ({m.get('side', '')})", ""]
+        if m.get("failed_searches") or m.get("error"):
+            lines += [f"⚠️ कुछ खोज नहीं हो पाईं (YouTube API की आज की सीमा?): {m.get('failed_searches') or m.get('error')}", ""]
         if m.get("top"):
             lines += ["पिछले 7 दिन, मिलते-जुलते चैनल (views/दिन):", ""]
             lines += [f"- {v['views_per_day']}/दिन · {v['seconds']}s · {v['channel']} · {v['title']} · youtu.be/{v['id']}"
