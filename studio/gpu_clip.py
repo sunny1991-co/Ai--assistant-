@@ -218,22 +218,39 @@ def run(jobs, slug, out, deadline, source=None, what="clips", **size):
     if not users:
         return {"ok": False, "state": "no-credentials"}
     started = time.monotonic()
+    rep = {}
+    for n, user in enumerate(users):
+        last = n == len(users) - 1
+        which = "channel account" if n == 0 and len(users) > 1 else "common account" if n else "account"
+        rep = _run_on(user, which if len(users) > 1 else "", jobs, slug, out, deadline, started, source, what, size)
+        if last:
+            return rep
+        # 17–19 Dec: the wife's account took the job but its notebook had no internet (Kaggle turns internet on only
+        # for phone-verified accounts), so the songs never came. Such a run goes to the common account.
+        if rep.get("state") == "push-failed" or (rep.get("state") == "done" and NO_INTERNET.search(str(rep.get("error", "")))):
+            if rep.get("state") == "done":
+                limits.note("kaggle", "failed", "channel account's notebook had no internet (verify the phone on Kaggle)")
+            print("Kaggle: the channel's own account did not take the job; trying the common account", flush=True)
+            continue
+        return rep
+    return rep
+
+
+NO_INTERNET = re.compile(r"git', 'clone'|CalledProcessError\(128|name resolution|Could not resolve host|"
+                         r"NewConnectionError|No matching distribution", re.I)
+
+
+def _run_on(user, which, jobs, slug, out, deadline, started, source, what, size):
     # The notebook stops itself when we stop waiting (Kaggle's own run-time limit), so a late job never keeps one of
     # the account's 2 GPU sessions busy for the next video (15 Dec: every later push waited behind old jobs).
-    limit = min(3600, max(600, int(deadline - started) + 120))
-    handle = None
-    for n, user in enumerate(users):
-        try:
-            handle = submit(jobs, slug, user, timeout=limit, source=source, **size)
-            break
-        except Exception as exc:  # noqa: BLE001
-            busy = re.search(r"session count|maximum batch", str(exc), re.I)
-            which = "channel account" if n == 0 and len(users) > 1 else "common account" if n else "account"
-            limits.note("kaggle", "failed", ("both free GPU sessions are busy (old notebooks running)" if busy
-                                             else "push refused") + (f" ({which})" if len(users) > 1 else ""))
-            if n == len(users) - 1:
-                return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
-            print("Kaggle: the channel's own account did not take the job; trying the common account", flush=True)
+    limit = min(3600, max(600, int(deadline - time.monotonic()) + 120))
+    try:
+        handle = submit(jobs, slug, user, timeout=limit, source=source, **size)
+    except Exception as exc:  # noqa: BLE001
+        busy = re.search(r"session count|maximum batch", str(exc), re.I)
+        limits.note("kaggle", "failed", ("both free GPU sessions are busy (old notebooks running)" if busy
+                                         else "push refused") + (f" ({which})" if which else ""))
+        return {"ok": False, "state": "push-failed", "error": str(exc)[:400]}
     seen, st = "", ""
     while time.monotonic() < deadline:
         time.sleep(45)

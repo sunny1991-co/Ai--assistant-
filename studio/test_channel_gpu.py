@@ -61,6 +61,31 @@ class KaggleAccountsTest(unittest.TestCase):
         self.assertEqual(fetch.call_args.args[0], "owner1/s")
         self.assertEqual(rep["state"], "done")
 
+    def test_notebook_without_internet_moves_to_the_common_account(self):
+        # 17–19 Dec: the wife's account took the song but its notebook could not reach the internet
+        tried = []
+        no_net = {"ok": False, "error": "CalledProcessError(128, ['git', 'clone', '--depth', '1', 'https://github.com/x'])"}
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
+        with TemporaryDirectory() as d, patch.dict(os.environ, env, clear=True), \
+                patch.object(gpu_clip, "submit", side_effect=lambda jobs, slug, user, **kw: tried.append(user) or f"{user}/{slug}"), \
+                patch.object(gpu_clip, "status", return_value="complete"), \
+                patch.object(gpu_clip, "fetch", side_effect=[dict(no_net), {"clips": {"song": {"ok": True}}}]), \
+                patch.object(gpu_clip.time, "sleep"):
+            rep = gpu_clip.run([("song", b"", "p")], "s", d, time.monotonic() + 600)
+        self.assertEqual(tried, ["wife1", "owner1"])
+        self.assertTrue(rep["clips"]["song"]["ok"])
+
+    def test_a_real_song_failure_is_not_retried(self):
+        tried = []
+        env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
+        with TemporaryDirectory() as d, patch.dict(os.environ, env, clear=True), \
+                patch.object(gpu_clip, "submit", side_effect=lambda jobs, slug, user, **kw: tried.append(user) or f"{user}/{slug}"), \
+                patch.object(gpu_clip, "status", return_value="complete"), \
+                patch.object(gpu_clip, "fetch", return_value={"ok": False, "error": "CUDA out of memory"}), \
+                patch.object(gpu_clip.time, "sleep"):
+            gpu_clip.run([("song", b"", "p")], "s", d, time.monotonic() + 600)
+        self.assertEqual(tried, ["wife1"])
+
     def test_status_uses_the_handles_own_account(self):
         env = dict(COMMON, KAGGLE_USERNAME_CHANNEL="wife1", KAGGLE_API_TOKEN_CHANNEL="KGAT_wife")
         with patch.dict(os.environ, env, clear=True), patch.object(gpu_clip.subprocess, "run",

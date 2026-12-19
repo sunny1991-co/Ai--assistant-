@@ -30,6 +30,18 @@ class KahaniTopicTest(unittest.TestCase):
         self.assertEqual(kahani_topic.main(ask=lambda p: self.reply("मार्गशीर्ष में गीता जयंती की कथा")),
                          "मार्गशीर्ष में गीता जयंती की कथा")
 
+    def test_gemini_quota_out_falls_back_to_cloudflare(self):
+        import os
+        from unittest.mock import patch
+        import writer
+        kahani_topic.made_titles = lambda: []
+        env = {"GEMINI_API_KEY": "g", "CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "t"}
+        with patch.dict(os.environ, env, clear=True), \
+                patch.object(writer, "gemini", side_effect=RuntimeError("Gemini nahi chala: error 429")), \
+                patch.object(writer, "cloudflare", return_value=(self.reply("धन्ना जाट और ठाकुर जी की रोटी"), "m")) as cf:
+            self.assertEqual(kahani_topic.main(), "धन्ना जाट और ठाकुर जी की रोटी")
+        cf.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
