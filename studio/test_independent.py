@@ -2220,5 +2220,16 @@ class SlugEndsCleanTest(unittest.TestCase):
         slug = re.sub(r"[^a-z0-9-]+", "-", "aasman neela kyon aur suryast laal kyon ho jata").strip("-")[:40].rstrip("-")
         self.assertFalse(slug.endswith("-"))
 
+
+class KhojBigCaptionsTest(unittest.TestCase):
+    def test_short_cards_have_at_most_three_words(self):
+        import render
+        text = "हवा के छोटे-छोटे कण, यानी नाइट्रोजन और ऑक्सीजन के अणु, नीली लहरों को बिखेर देते हैं।"
+        seen = [render.short_chunk(text, t / 10, 4.0, render.BIG_WORDS) for t in range(40)]
+        self.assertTrue(all(len(c.split()) <= 3 for c, _ in seen))
+        self.assertEqual(sorted({i for _, i in seen}), list(range(len({i for _, i in seen}))))
+        self.assertGreaterEqual(render.BIG_SIZE, .1)
+        self.assertEqual(render.short_caption("एक दो तीन", 0, 1), "एक दो तीन")
+
 if __name__=="__main__":
     unittest.main()

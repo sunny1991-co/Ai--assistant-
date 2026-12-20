@@ -608,13 +608,24 @@ def draw_khoji(fr, T, f, sg):
                 d.ellipse((hxx - r, hyy - r, hxx, hyy), fill=(255, 90, 130, al)); d.ellipse((hxx, hyy - r, hxx + r, hyy), fill=(255, 90, 130, al))
                 d.polygon([(hxx - r, hyy - r / 2), (hxx + r, hyy - r / 2), (hxx, hyy + r)], fill=(255, 90, 130, al))
 
-def short_caption(text, elapsed, duration):
+def short_chunk(text, elapsed, duration, per=6):
+    """(the words shown now, their card number): the line split into cards of at most `per` words, in time."""
     words = text.split()
-    if len(words) <= 6:
-        return text
-    count = (len(words) + 5) // 6
+    if len(words) <= per:
+        return text, 0
+    count = (len(words) + per - 1) // per
     index = min(count - 1, max(0, int(elapsed * count / max(duration, 0.01))))
-    return " ".join(words[index * len(words) // count:(index + 1) * len(words) // count])
+    return " ".join(words[index * len(words) // count:(index + 1) * len(words) // count]), index
+
+
+def short_caption(text, elapsed, duration):
+    return short_chunk(text, elapsed, duration)[0]
+
+
+# Owner (20 Dec): Sach Shorts get the same big captions as the other Shorts (independent_quality.write_captions):
+# at most 3 words a card, about a tenth of the width, thick outline instead of a box, every second card yellow.
+BIG_WORDS = 3
+BIG_SIZE = .1
 
 
 def frame(f):
@@ -718,22 +729,28 @@ def frame(f):
     elif sg["s"] - .1 <= T <= sg["e"] + .35:
         caption = l["text"]
         if G["fmt"] == "short":
-            caption = short_caption(caption, T - sg["s"], sg["e"] - sg["s"])
-        n = L["SUB"]; lines = wrap(d, caption, n, L["SUBW"] - 40)
-        while len(lines) > (2 if G["fmt"] == "long" else 3) and n > 20:
-            n -= 2; lines = wrap(d, caption, n, L["SUBW"] - 40)
-        lh = int(n * 1.45)
-        if not KHOJI:                                   # on the big picture: bottom of the picture
-            cx = W / 2
-            y0 = (H - lh * len(lines) - 46) if G["fmt"] == "long" else PY + PH + 34
-        elif G["fmt"] == "long":
-            cx = px + PW / 2; y0 = PY + PH + 14 + (0 if len(lines) > 1 else 22)
+            caption, card = short_chunk(caption, T - sg["s"], sg["e"] - sg["s"], BIG_WORDS)
+            n = int(W * BIG_SIZE); lines = wrap(d, caption, n, W - 80)
+            while len(lines) > 2 and n > 60:
+                n -= 4; lines = wrap(d, caption, n, W - 80)
+            lh = int(n * 1.3)
+            y0 = min(PY + PH + 30 if not KHOJI else G["GROUND"] + 28, H - 230 - lh * len(lines))
+            colour = (255, 215, 0, 255) if (card + sg["i"]) % 2 else (255, 255, 255, 255)
+            for j, s in enumerate(lines):
+                tdraw(d, W / 2 - tw(d, s, n) / 2, y0 + j * lh, s, n, colour, stroke=max(6, n // 15))
         else:
-            cx = W / 2; y0 = G["GROUND"] + 28
-        ww = max(tw(d, s, n) for s in lines)
-        d.rounded_rectangle((cx - ww / 2 - 20, y0 - 4, cx + ww / 2 + 20, y0 + lh * len(lines) + 10), 16, fill=(0, 0, 0, 175))
-        for j, s in enumerate(lines):
-            tdraw(d, cx - tw(d, s, n) / 2, y0 + j * lh, s, n, (255, 215, 90, 255) if st == "filmy" else (255, 255, 255, 255))
+            n = L["SUB"]; lines = wrap(d, caption, n, L["SUBW"] - 40)
+            while len(lines) > 2 and n > 20:
+                n -= 2; lines = wrap(d, caption, n, L["SUBW"] - 40)
+            lh = int(n * 1.45)
+            if not KHOJI:                                   # on the big picture: bottom of the picture
+                cx = W / 2; y0 = H - lh * len(lines) - 46
+            else:
+                cx = px + PW / 2; y0 = PY + PH + 14 + (0 if len(lines) > 1 else 22)
+            ww = max(tw(d, s, n) for s in lines)
+            d.rounded_rectangle((cx - ww / 2 - 20, y0 - 4, cx + ww / 2 + 20, y0 + lh * len(lines) + 10), 16, fill=(0, 0, 0, 175))
+            for j, s in enumerate(lines):
+                tdraw(d, cx - tw(d, s, n) / 2, y0 + j * lh, s, n, (255, 215, 90, 255) if st == "filmy" else (255, 255, 255, 255))
     # Use the existing goodbye beat for one invitation after the story.
     if sg is G["segs"][-1] and sg["b"] <= T < sg["b"] + 2:
         if G["fmt"] == "short":
