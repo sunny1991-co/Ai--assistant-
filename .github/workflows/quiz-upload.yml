@@ -18,6 +18,12 @@ on:
         type: choice
         options: [public, unlisted, private]
         default: public
+      research:
+        description: "दूसरे चैनलों की सबसे चलने वाली वीडियो देखें (yes) → studio/channel/competitors.md"
+        required: false
+      watch:
+        description: "Gemini इन वीडियो को देखकर बताए कि आवाज़, स्क्रिप्ट, स्क्रीनप्ले कैसा है: videoId,… → studio/channel/how-they-make-it.md"
+        required: false
       thumbnails:
         description: "पहले से अपलोड वीडियो पर थंबनेल: file=videoId,… (उसी तारीख़ की release से)"
         required: false
@@ -69,6 +75,16 @@ jobs:
           FIX="studio/quiz/$DAY/youtube-upload.txt"
           if [ -f "$FIX" ]; then cp "$FIX" "$OUT/youtube.txt"; echo "corrected youtube.txt used"; fi
           python3 studio/final_check.py "$OUT" --short-max 179.5
+      - name: What works on other channels
+        if: inputs.research == 'yes'
+        run: python studio/examadda_channel.py research studio/channel/competitors.md
+      - name: How other channels make their videos (Gemini watches them)
+        if: inputs.watch != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          IDS: ${{ inputs.watch }}
+        run: python studio/examadda_channel.py watch studio/channel/how-they-make-it.md $(echo "$IDS" | tr ',' ' ')
       - name: Thumbnails for earlier uploads
         if: inputs.thumbnails != ''
         env:
@@ -116,7 +132,7 @@ jobs:
         run: |
           git config user.name "quiz-studio"
           git config user.email "quiz-studio@users.noreply.github.com"
-          git add studio/quiz
+          git add studio/quiz; git add studio/channel/competitors.md studio/channel/how-they-make-it.md 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -qm "Exam Adda: uploads and report ${{ steps.day.outputs.day }}"
           for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done

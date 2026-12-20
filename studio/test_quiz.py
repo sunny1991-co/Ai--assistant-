@@ -192,12 +192,12 @@ class WrittenTest(unittest.TestCase):
         qs = mcq_bank.computed("math", 3, "x", "m_train")
         qs[0]["lesson"] = list(mcq_bank.COMPUTED_LESSONS["m_train"])
         lines = quiz_video.lines_for(qs, "short", "गणित", "x")
-        self.assertEqual(len(lines), 2 + 4 + 2 * 3)
+        self.assertEqual(len(lines), 2 + 3 + 2 * 3)                    # a Short: its 3 main lines, then 3 questions
         self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
         self.assertTrue(lines[1]["text"].startswith("सबसे पहले, ये समझिए:"))
         self.assertIn("5 बटा 18", lines[2]["text"])
-        self.assertTrue(lines[4]["text"].startswith("और आख़िरी बात:"))
-        self.assertIn("अब इन्हीं पर सवाल", lines[5]["text"])
+        self.assertTrue(lines[3]["text"].startswith("और आख़िरी बात:"))
+        self.assertIn("अब इन्हीं पर सवाल", lines[4]["text"])
         self.assertNotIn("विकल्प", " ".join(l["text"] for l in lines))
         for kind in ("short", "long"):
             self.assertEqual(quiz_video.lesson_frame(kind, qs[0], lines[1]["text"], 1, 4).size, quiz_video.SIZE[kind])
@@ -357,14 +357,20 @@ class EndToEndTest(unittest.TestCase):
                "more": {s: [q(s, k) for k in range(5, 30)] for s in quiz.ORDER},
                "topics": {s: {"name": f"{s} टॉपिक", "lesson": ["तथ्य"] * 6} for s in quiz.CURIOUS}}
         jobs = {name: (kind, sub, qs) for name, kind, sub, qs in quiz.video_jobs(day)}
-        # "suru m din m 2 ya 3 topics pr videos": three classes, subjects in turn from the curious Short's; with
-        # three there is no room for the Top 30 (about 5 uploads a day)
-        self.assertEqual(set(jobs), {"short-reasoning.mp4", "short-ca.mp4", "short-ca-1.mp4",
-                                     "long-reasoning.mp4", "long-gk.mp4", "long-science.mp4"})
+        # "suru m din m 2 ya 3 topics pr videos": two classes, subjects in turn from the curious Short's, which
+        # leaves room for the Top 30 Short (about 5 uploads a day)
+        self.assertEqual(set(jobs), {"short-top30.mp4", "short-reasoning.mp4", "short-ca.mp4", "short-ca-1.mp4",
+                                     "long-reasoning.mp4", "long-gk.mp4"})
         two = dict(day, topics={s: day["topics"][s] for s in ("reasoning", "gk")})
         jobs2 = {name: qs for name, _, _, qs in quiz.video_jobs(two)}
         self.assertEqual({n for n in jobs2 if n.startswith("long-")}, {"long-reasoning.mp4", "long-gk.mp4"})
-        top = ("", "gk", jobs2["short-top30.mp4"])                                    # two classes leave room for it
+        old = quiz.CLASSES_A_DAY
+        try:                                                                         # three classes: no Top 30
+            quiz.CLASSES_A_DAY = 3
+            self.assertNotIn("short-top30.mp4", {n for n, *_ in quiz.video_jobs(day)})
+        finally:
+            quiz.CLASSES_A_DAY = old
+        top = ("", "gk", jobs2["short-top30.mp4"])
         self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("gk", 30, True))
         kind, sub, plan = jobs["long-reasoning.mp4"]
         self.assertEqual((kind, sub, len(plan)), ("long", "reasoning", 15))
