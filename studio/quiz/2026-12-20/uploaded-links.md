@@ -1,2 +1,3 @@
 - short-ca.mp4: https://youtu.be/sxoWBJgCcvw · करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 | Current Affairs 2026 #Shorts · public
 - long-day.mp4: https://youtu.be/ckR1ngxNKfk · प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल | GK Questions in Hindi · public
+- short-math.mp4: https://youtu.be/-hGf5wd9cCs · प्रतिशत का सवाल 10 सेकंड में? ये ट्रिक देखिए! | प्रतिशत | Maths Tricks #Shorts · public
