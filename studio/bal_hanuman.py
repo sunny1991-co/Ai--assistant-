@@ -1,0 +1,259 @@
+"""Daily Bal Hanuman bhakti Short for भजन और भाग्य (owner, 20 Dec: "Haan teeno banao").
+
+The 20 Dec niche scan: 3D Bal Hanuman Shorts of 11–26 s with music only and a new shot every 2–4 s got 3.5–8.6 lakh
+views a day, even on channels with under 2,500 subscribers. One short wordless scene a day, in turn: 7 pictures of
+about 2.8 s each (Cloudflare, the 3D style), our own synthesized music (a temple bell, ॐ and a bansuri bed from
+music_bed: no recording, no film song), "जय श्री राम" on top and a one-line blessing at the end. No voice.
+
+    python studio/bal_hanuman.py topic YYYY-MM-DD      → the day's topic line
+    python studio/bal_hanuman.py make  YYYY-MM-DD OUT  → OUT/short.mp4, thumbnail.jpg, youtube.txt, script.json
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+PREFIX = "बाल हनुमान Short: "
+W, H, FPS = 1080, 1920, 25
+SHOT_SECONDS = 2.8          # the winners: a new shot every 2–4 s
+END_SECONDS = 2.4           # the blessing card on the last picture
+FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+TOP_TEXT = "जय श्री राम"
+CHAR = ("little Bal Hanuman, the Hindu monkey god as a cute toddler, round face, big kind eyes, soft golden-orange fur, "
+        "small red-saffron dhoti, tiny golden crown, small golden mace")
+STYLE_EXTRA = "vertical portrait composition, the character in the centre, warm divine golden light, joyful mood, "
+
+# (title hook, blessing at the end, 7 shots in order). Wordless moments from the tradition (Ramayana / folk
+# devotion) or gentle everyday scenes of a child's devotion; never a new "fact" or a quotation.
+SCENES = (
+    ("बाल हनुमान ने सूरज को फल समझ लिया", "जय बजरंगबली",
+     ("{c} waking up hungry on a mountain at dawn, rubbing his eyes",
+      "{c} pointing at the huge red rising sun with wonder, as if it were a ripe mango",
+      "{c} crouching to jump, tail up, excited smile",
+      "{c} leaping high into the orange sky towards the sun",
+      "{c} flying through glowing clouds towards the bright sun, arms stretched out",
+      "close-up of {c} laughing in golden sunlight, eyes shining",
+      "{c} resting happily in his mother Anjana's lap at sunrise, she smiles lovingly")),
+    ("माँ अंजना की गोद में सोते बाल हनुमान", "जय माँ अंजनी के लाल",
+     ("mother Anjana rocking a cradle in a forest hut at night, oil lamp glowing",
+      "{c} asleep in a wooden cradle, tiny smile",
+      "close-up of {c} yawning sleepily",
+      "mother Anjana gently stroking {c}'s head",
+      "fireflies around the hut window under a full moon",
+      "{c} hugging his tiny golden mace in sleep",
+      "mother Anjana and {c} asleep together, soft moonlight")),
+    ("लड्डू बाँटते बाल हनुमान", "जय हनुमान",
+     ("{c} holding a big plate of golden boondi laddoos in a forest",
+      "three little monkey friends peeking from behind a tree at the laddoos",
+      "{c} smiling and holding out a laddoo to a shy little monkey",
+      "the little monkeys happily eating laddoos",
+      "{c} laughing with laddoo crumbs on his cheeks",
+      "{c} and the little monkeys sitting in a row, sharing the plate",
+      "{c} folding his hands in thanks, the friends doing the same")),
+    ("बाल हनुमान का दीया राम जी के लिए", "जय श्री राम",
+     ("{c} carrying a small clay diya carefully at dusk",
+      "{c} protecting the diya flame from the wind with his little hands",
+      "a small forest shrine with flowers at dusk, soft golden light",
+      "{c} placing the diya before the shrine",
+      "close-up of {c} with folded hands and closed eyes, praying",
+      "many diyas lighting up around the shrine by themselves, golden glow",
+      "{c} smiling with joy in the warm light of the diyas")),
+    ("बारिश में चिड़िया को बचाते बाल हनुमान", "जय बजरंगबली",
+     ("dark rain clouds over a green forest, first raindrops",
+      "a tiny wet sparrow shivering on a branch in the rain",
+      "{c} noticing the sparrow, worried face",
+      "{c} holding a big leaf over the sparrow like an umbrella",
+      "{c} and the sparrow under the leaf, rain all around",
+      "the rain stopping, a rainbow over the forest",
+      "the sparrow sitting on {c}'s shoulder, both happy")),
+    ("बाल हनुमान ने उठाया पूरा पहाड़", "जय पवनपुत्र हनुमान",
+     ("{c} looking up at a small rocky hill covered with flowers",
+      "{c} rolling up his sleeves with a determined little smile",
+      "{c} lifting a big rock with one hand, little monkeys amazed",
+      "{c} holding the whole small flowery hill above his head on one palm",
+      "little monkey friends cheering and jumping",
+      "close-up of {c}'s proud, cheerful face",
+      "{c} putting the hill gently back down and bowing")),
+    ("बाल हनुमान और गाय का बछड़ा", "जय हनुमान",
+     ("a little white calf alone in a meadow at sunrise",
+      "{c} walking up to the calf with a bundle of green grass",
+      "{c} feeding grass to the calf, gentle smile",
+      "the calf nuzzling {c}'s cheek",
+      "{c} laughing as the calf licks his face",
+      "{c} and the calf running together in the meadow",
+      "{c} resting against the mother cow and the calf, peaceful")),
+    ("बाल हनुमान की गदा का अभ्यास", "जय बजरंगबली",
+     ("{c} holding his small golden mace on a riverbank at morning",
+      "{c} swinging the mace in a circle, golden sparkles",
+      "close-up of the shining golden mace",
+      "{c} balancing the mace on one finger, proud smile",
+      "little monkeys clapping on a rock",
+      "{c} doing a playful jump with the mace raised",
+      "{c} bowing with folded hands after practice")),
+    ("राम नाम की माला बनाते बाल हनुमान", "जय सियाराम",
+     ("{c} picking marigold flowers in a garden",
+      "{c} with a basket full of orange and yellow marigolds",
+      "{c} threading flowers into a garland, concentrating",
+      "close-up of {c}'s small hands tying the garland",
+      "{c} holding up the finished garland with joy",
+      "{c} offering the garland before a flower-decked shrine",
+      "{c} with folded hands, flower petals falling around him")),
+    ("पहाड़ पर ध्यान करते बाल हनुमान", "जय श्री राम",
+     ("a mountain peak above the clouds before sunrise",
+      "{c} sitting cross-legged on a rock, eyes closed",
+      "close-up of {c}'s calm face, a soft smile",
+      "the sun rising behind {c}, golden rays",
+      "birds flying around {c} in the morning sky",
+      "{c} opening his eyes, glowing with joy",
+      "{c} with folded hands facing the rising sun")),
+)
+
+
+def scene(day):
+    """(title hook, blessing, shots) for a date, in turn, so no scene repeats for len(SCENES) days."""
+    return SCENES[date.fromisoformat(day).toordinal() % len(SCENES)]
+
+
+def topic(day):
+    return PREFIX + scene(day)[0]
+
+
+def prompts(day):
+    return [s.format(c=CHAR) for s in scene(day)[2]]
+
+
+def timings(n_shots, shot=SHOT_SECONDS, end=END_SECONDS):
+    """Seconds each picture is on screen; the last one also carries the blessing card."""
+    return [shot] * (n_shots - 1) + [shot + end]
+
+
+def youtube_text(day):
+    hook, blessing, _ = scene(day)
+    title = f"{hook} 🚩 | {TOP_TEXT}"
+    return (f"शीर्षक: {title}\n\n"
+            f"{hook} 🙏 {blessing}!\n\n"
+            "यह छोटा भक्ति दृश्य AI से बनी 3D तस्वीरों से बना है; संगीत हमारा अपना है (कोई फ़िल्मी गीत या रिकॉर्डिंग नहीं)।\n\n"
+            "#हनुमान #बालहनुमान #जयश्रीराम #bhakti #shorts\n\n"
+            "टैग: बाल हनुमान, हनुमान जी, जय श्री राम, बजरंगबली, bhakti status, hanuman status, bal hanuman\n\n"
+            f"Short का शीर्षक: {title}\n"
+            f"पिन करने वाला कमेंट: 🚩 {blessing}! कमेंट में लिखें: जय श्री राम 🙏\n")
+
+
+def _font(size):
+    from PIL import ImageFont
+    return ImageFont.truetype(FONT, size, layout_engine=ImageFont.Layout.RAQM)
+
+
+def _text(draw, xy, text, size, fill=(255, 214, 90, 255)):
+    f = _font(size)
+    w = draw.textlength(text, font=f)
+    draw.text((xy[0] - w / 2, xy[1]), text, font=f, fill=fill, stroke_width=max(3, size // 14), stroke_fill=(60, 20, 0, 255))
+
+
+def overlay(path, blessing, end=False):
+    """The text layer: "जय श्री राम" on a saffron band at the top; the blessing on the end card."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 250), 40, fill=(200, 70, 0, 200))
+    _text(d, (W / 2, 132), TOP_TEXT, 78, (255, 240, 200, 255))
+    if end:
+        d.rounded_rectangle((60, H - 560, W - 60, H - 360), 40, fill=(0, 0, 0, 150))
+        _text(d, (W / 2, H - 540), blessing, 96)
+    im.save(path)
+    return path
+
+
+def _run(*args):
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)], check=True)
+
+
+def shot_clip(image, seconds, index, text_png, dst):
+    """One picture as a vertical shot: cover the frame, a slow push-in (independent.beat_zoompan), the text layer."""
+    import independent
+    frames = round(seconds * FPS)
+    zp = independent.beat_zoompan(frames, FPS, index, W, H)
+    graph = (f"[0:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},{zp},"
+             f"format=rgba[v];[v][1:v]overlay=0:0,format=yuv420p[out]")
+    _run("-i", image, "-i", text_png, "-filter_complex", graph, "-map", "[out]", "-frames:v", frames, "-r", FPS,
+         "-c:v", "libx264", "-preset", "fast", "-crf", "19", dst)
+
+
+def music(path, seconds, seed):
+    """Our own sound: a temple bell and ॐ at the start, the bansuri-veena bed (music_bed), a bell at the end."""
+    import numpy as np
+    import soundfile
+    import music_bed
+    tmp = Path(path).with_suffix(".bed.wav")
+    music_bed.make(tmp, seconds, seed=seed)
+    bed, rate = soundfile.read(str(tmp))
+    tmp.unlink()
+    n = len(bed)
+    mix = bed * 1.0
+    for at, sig, gain in ((0.0, music_bed.bell(3.0), .45), (0.15, music_bed.om(1.9), .55),
+                          (max(0.0, seconds - END_SECONDS - .2), music_bed.bell(2.2, 900.0), .35)):
+        i = int(at * rate)
+        if i < n:
+            mix[i:i + len(sig)] += gain * sig[:n - i]
+    mix = mix / (np.abs(mix).max() or 1) * .8
+    soundfile.write(str(path), mix.astype(np.float32), rate)
+    return path
+
+
+def thumbnail(image, hook, dst):
+    from PIL import Image, ImageOps
+    import independent_quality
+    canvas = ImageOps.fit(Image.open(image).convert("RGB"), (1280, 720), Image.LANCZOS, centering=(.5, .4))
+    independent_quality.thumb_text(canvas, hook, FONT)
+    canvas.save(dst, quality=92)
+    return dst
+
+
+def make(day, out, work=None, pictures=None):
+    """Make the day's Short. pictures(work_dir, lines) makes the images (default: Cloudflare via media.make_images)."""
+    import media
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    work = Path(work or out.parent / f"{out.name}-work")   # outside OUT: only the finished files are checked and kept
+    work.mkdir(parents=True, exist_ok=True)
+    hook, blessing, _ = scene(day)
+    lines = [{"image": p} for p in prompts(day)]
+    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
+    images = [media.image_file(str(work), line["image"]) for line in lines]
+    secs = timings(len(images))
+    top, end = overlay(work / "top.png", blessing), overlay(work / "end.png", blessing, end=True)
+    clips = []
+    for i, (image, s) in enumerate(zip(images, secs)):
+        dst = work / f"shot-{i:02d}.mp4"
+        shot_clip(image, s, i, end if i == len(images) - 1 else top, dst)
+        clips.append(dst)
+    (work / "list.txt").write_text("".join(f"file '{c.resolve()}'\n" for c in clips), encoding="utf-8")
+    total = sum(secs)
+    sound = music(work / "music.wav", total, seed=date.fromisoformat(day).toordinal() % 97)
+    _run("-f", "concat", "-safe", "0", "-i", work / "list.txt", "-i", sound,
+         "-filter_complex", "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]", "-map", "0:v", "-map", "[a]",
+         "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-t", f"{total:.2f}", "-movflags", "+faststart",
+         out / "short.mp4")
+    thumbnail(images[0], hook, out / "thumbnail.jpg")
+    (out / "youtube.txt").write_text(youtube_text(day), encoding="utf-8")
+    (out / "script.json").write_text(json.dumps(dict(day=day, topic=topic(day), seconds=round(total, 1),
+                                                     shots=prompts(day), voice="none (music only)",
+                                                     music="original, synthesized (music_bed)"),
+                                                ensure_ascii=False, indent=1), encoding="utf-8")
+    return out / "short.mp4"
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "topic":
+        print(topic(sys.argv[2]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "make":
+        print(make(sys.argv[2], sys.argv[3]))
+    else:
+        raise SystemExit(__doc__)

@@ -106,6 +106,8 @@ jobs:
         include:
           - {kind: katha, module: katha_shorts, tag: katha-short, max: '179.5'}
           - {kind: varsh, module: rashi_varsh, tag: varsh-short, max: '55.5'}
+          # owner (20 Dec): "Haan teeno banao" — a 15-25 s Bal Hanuman bhakti Short a day, music only (bal_hanuman.py)
+          - {kind: hanuman, module: bal_hanuman, tag: hanuman-short, max: '25.5'}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -153,7 +155,12 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
-        run: python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/story-output" --which short
+        run: |
+          if [ "${{ matrix.kind }}" = hanuman ]; then
+            python studio/bal_hanuman.py make "${{ steps.day.outputs.day }}" "$RUNNER_TEMP/story-output"
+          else
+            python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/story-output" --which short
+          fi
       - name: Check and keep the package
         if: steps.day.outputs.todo == 'true'
         env:
