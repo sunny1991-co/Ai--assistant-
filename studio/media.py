@@ -23,7 +23,10 @@ def image_file(topic_dir, image):
     return os.path.join(topic_dir, "img", hashlib.sha1(image.encode()).hexdigest()[:12] + ".jpg")
 
 
-def make_images(topic_dir, lines, log=print, *, style=STYLE):
+def make_images(topic_dir, lines, log=print, *, style=STYLE, extra=None):
+    """extra: more request fields (e.g. {"seed": n} so a set of pictures shares one look). If Cloudflare refuses
+    them (HTTP 400), the pictures are made without them; a picture never fails because of an extra field."""
+    extra = dict(extra or {})
     acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
     os.makedirs(os.path.join(topic_dir, "img"), exist_ok=True)
     todo = []
@@ -39,7 +42,7 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE):
         for tr in range(4):
             try:
                 d = _post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-                          {"prompt": style + prompt, "steps": 4}, {"Authorization": "Bearer " + tok})
+                          {"prompt": style + prompt, "steps": 4, **extra}, {"Authorization": "Bearer " + tok})
                 open(f, "wb").write(base64.b64decode(d["result"]["image"]))
                 log(f"picture {n}/{len(todo)} ok")
                 break
@@ -47,6 +50,10 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE):
                 msg = e.read()[:300].decode("utf-8", "replace")
                 if e.code in (401, 403) or '"code":10000' in msg.replace(" ", "") or "Authentication error" in msg:
                     raise RuntimeError("Cloudflare token galat hai ya uski permission nahi (401). Sahayak → Khoj Studio → 🔑 Chaabiyan mein naya 'Workers AI' API token lagao.")
+                if e.code == 400 and extra:
+                    log(f"picture {n}: Cloudflare refused {sorted(extra)} ({msg[:120]}); without them")
+                    extra = {}
+                    continue
                 if e.code == 429 or "neurons" in msg or "limit" in msg.lower():
                     limits.note("cloudflare", "used-up", f"{n - 1} of {len(todo)} pictures made")
                     raise RuntimeError("Cloudflare daily free picture limit is used up. Run again tomorrow: finished pictures are kept.")

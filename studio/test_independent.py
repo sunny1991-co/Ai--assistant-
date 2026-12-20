@@ -2149,6 +2149,23 @@ class Dec20ThreeChangesTest(unittest.TestCase):
                            script=lambda t, **kw: got.append(kw) or "hichki", want=[])
             self.assertEqual(got, [{"quick": True}])
 
+    def test_picture_seed_is_sent_and_dropped_if_cloudflare_refuses_it(self):
+        import io, base64, urllib.error, media
+        sent = []
+        png = base64.b64encode(b"jpegbytes").decode()
+
+        def post(url, body, headers, timeout=180):
+            sent.append(dict(body))
+            if "seed" in body and len(sent) == 1:
+                raise urllib.error.HTTPError(url, 400, "bad", {}, io.BytesIO(b'{"errors":[{"message":"seed not allowed"}]}'))
+            return {"result": {"image": png}}
+        with TemporaryDirectory() as d, patch.object(media, "_post", post), \
+                patch.dict(os.environ, {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "t"}), patch.object(media.limits, "note"):
+            media.make_images(d, [{"image": "one"}, {"image": "two"}], log=lambda *a: None, extra={"seed": 5})
+        self.assertEqual(sent[0]["seed"], 5)                          # asked with the seed
+        self.assertTrue(all("seed" not in b for b in sent[1:]))       # refused: the rest without it, none failed
+        self.assertEqual(len(sent), 3)
+
     def test_bal_hanuman_short_is_music_only_and_15_to_25_seconds(self):
         import bal_hanuman, media, youtube_upload
         tops = [bal_hanuman.topic(f"2026-12-{n}") for n in range(20, 20 + len(bal_hanuman.SCENES))]
@@ -2156,7 +2173,16 @@ class Dec20ThreeChangesTest(unittest.TestCase):
         for hook, blessing, shots in bal_hanuman.SCENES:
             self.assertEqual(len(shots), 7)
             self.assertTrue(15 <= sum(bal_hanuman.timings(len(shots))) <= 25)
-        self.assertTrue(all(bal_hanuman.CHAR in p for p in bal_hanuman.prompts("2026-12-20")[1:3]))
+        for day in (f"2026-12-{n}" for n in range(20, 30)):
+            for shot, text in zip(bal_hanuman.scene(day)[2], bal_hanuman.prompts(day)):
+                if "{c}" in shot:                                    # the action first, then one fixed look
+                    self.assertTrue(text.startswith((bal_hanuman.WIDE, "close-up")), text)
+                    self.assertTrue(text.endswith(bal_hanuman.CHAR))
+                    self.assertLess(text.index(bal_hanuman.NAME), text.index(bal_hanuman.CHAR))
+        self.assertIn("monkey face", bal_hanuman.CHAR)
+        self.assertIn("tail", bal_hanuman.CHAR)
+        self.assertEqual(bal_hanuman.seed("2026-12-21"), bal_hanuman.seed("2026-12-21"))
+        self.assertNotEqual(bal_hanuman.seed("2026-12-21"), bal_hanuman.seed("2026-12-22"))
         meta = youtube_upload.parse_metadata(bal_hanuman.youtube_text("2026-12-20"), "short.mp4")
         self.assertTrue(meta["title"].startswith(bal_hanuman.scene("2026-12-20")[0]))
         self.assertIn("संगीत हमारा अपना", meta["description"])
