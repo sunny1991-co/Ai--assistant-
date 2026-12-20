@@ -7,5 +7,5 @@
 | वीडियो | व्यूज़ | लाइक | कमेंट |
 |---|---|---|---|
 | [प्रतिशत का सवाल 10 सेकंड में? ये ट्रिक देखिए! · प्रतिशत · Ma](https://youtu.be/-hGf5wd9cCs) | 3 | 1 | 1 |
-| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 0 | 0 | 1 |
-| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 0 | 0 | 1 |
+| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 8 | 3 | 1 |
+| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 8 | 3 | 1 |
