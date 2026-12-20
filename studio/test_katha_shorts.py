@@ -78,5 +78,32 @@ class YearlyRashifal(unittest.TestCase):
         self.assertIn("शनि: 1 जनवरी से मीन में (बारहवें भाव में)", ai.call_args.args[0])
 
 
+    def test_varsh_short_stays_under_the_55_second_limit(self):
+        # 20 Dec: 140-word drafts made 63–66 s videos and QC stopped them; one retry asks for 8 scenes of 11–13 words
+        base = {"continuity": "Calm Indian devotional sky with the zodiac symbol of Aries.", "title": "मेष राशि 2027: शनि का बड़ा बदलाव कब?",
+                "short_title": "मेष राशि 2027: शनि का बड़ा बदलाव कब?", "description": "x", "sources": [], "long": []}
+        long_draft, good = dict(base, short=scenes(8, 17)), dict(base, short=scenes(8, 12))
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                side_effect=[(json.dumps(long_draft, ensure_ascii=False), [], "m"), (json.dumps(good, ensure_ascii=False), [], "m")]) as ai:
+            p = independent.plan("sanatan", "वर्ष राशिफल: मेष 2027", "short")
+        self.assertEqual(ai.call_count, 2)
+        self.assertIn("exactly 8 scenes", ai.call_args_list[0].args[0])
+        self.assertIn("LENGTH CORRECTION", ai.call_args_list[1].args[0])
+        self.assertEqual(len(p["short"]), 8)
+        self.assertLessEqual(rashi_varsh.FIT_SECONDS, 53.5)          # room under final_check's 55.5 s
+        import tempfile, wave
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            voices = []
+            for i in range(8):                                        # 55.2 s of narration
+                f = Path(d) / f"{i}.wav"
+                with wave.open(str(f), "w") as w:
+                    w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(b"\0\0" * int(24000 * 6.9))
+                voices.append((str(f), 6.9))
+            fitted, tempo = independent.fit_short(voices, Path(d), "varsh", limit=rashi_varsh.FIT_SECONDS)
+            self.assertLess(sum(s for _, s in fitted), rashi_varsh.FIT_SECONDS)
+            self.assertLess(tempo, 1.10)
+
+
 if __name__ == "__main__":
     unittest.main()

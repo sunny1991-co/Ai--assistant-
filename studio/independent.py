@@ -101,6 +101,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     varsh = rashi_varsh.rules_for(topic) if channel == "sanatan" and which == "short" else ""
     if varsh:
         prompt += "\n" + varsh
+        if _length_retry:
+            prompt += ("\nLENGTH CORRECTION: the previous response was too long or short. Return exactly 8 short scenes "
+                       "of 11–13 Hindi words each (about 100 words); check the count before returning.")
     if story:
         prompt += "\n" + story
         if _length_retry:
@@ -153,8 +156,8 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             continue
         lines = p.get(key)
         if not isinstance(lines, list) or not low <= len(lines) <= high:
-            if story and not _length_retry:
-                print("Story Short scene count rejected; one bounded editorial retry.", flush=True)
+            if (story or varsh) and not _length_retry:
+                print("Story/varsh Short scene count rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError(f"Invalid {key} scene count")
         for line in lines:
@@ -166,6 +169,14 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError("Hindi narration required")
             line["mood"] = line.get("mood") if line.get("mood") in ("normal", "happy", "wow", "sad") else "normal"
         words = sum(len(l["text"].split()) for l in lines)
+        if varsh and key == "short":
+            low, high = rashi_varsh.WORDS
+            if not low <= words <= high:
+                if not _length_retry:
+                    print(f"Varsh Short length {words} rejected; one bounded editorial retry.", flush=True)
+                    return plan(channel, topic, which, series_spec, _length_retry=True)
+                raise ValueError(f"varsh short narration length outside bounds: {words}")
+            continue
         if story and key == "short":
             if not 200 <= words <= 360:   # 1–3 minutes of narration (owner, 19 Dec), under the 179 s Shorts limit
                 if not _length_retry:
@@ -860,6 +871,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         tempo = 1.0
         if series_spec and series_spec.get("series") == "ram":
             voices, tempo = fit_ram_narration(voices, work)
+        elif fmt == "short" and channel == "sanatan" and rashi_varsh.rules_for(topic):
+            voices, tempo = fit_short(voices, work, "varsh", limit=rashi_varsh.FIT_SECONDS)   # under the 55.5 s QC limit
         total = sum(d for _, d in voices)
         if series_spec:
             low, high = (600, 716) if series_spec.get("series") == "ram" else (540, 660)

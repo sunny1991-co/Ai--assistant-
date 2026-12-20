@@ -2,6 +2,113 @@
  "date": "2026-12-20",
  "state": "pending",
  "sets": {
+  "ca": [
+   {
+    "subject": "ca",
+    "q": "रक्षा राज्य मंत्री श्री संजय सेठ ने हाल ही में किस शहर में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया?",
+    "options": [
+     "रांची",
+     "लखनऊ",
+     "पटना",
+     "भोपाल"
+    ],
+    "answer": 0,
+    "explain": "रक्षा राज्य मंत्री श्री संजय सेठ ने रांची में पूर्व सैनिकों के लिए आयोजित रोजगार मेले का शुभारंभ किया। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352023"
+    },
+    "evidence": "रक्षा राज्य मंत्री श्री संजय सेठ ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया",
+    "category": "रक्षा",
+    "topic": "रक्षा",
+    "image": "A job fair hall with corporate booths, interview desks, banners, and job seekers in business attire discussing career opportunities.",
+    "headline": "रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया"
+   },
+   {
+    "subject": "ca",
+    "q": "राष्ट्रीय औषधीय शिक्षा एवं अनुसंधान संस्थान (NIPER) हाजीपुर के 8वें वार्षिक दीक्षांत समारोह में कितने छात्रों को डिग्रियां प्रदान की गईं?",
+    "options": [
+     "70",
+     "100",
+     "60",
+     "85"
+    ],
+    "answer": 0,
+    "explain": "नाइपर हाजीपुर के 8वें दीक्षांत समारोह में 70 छात्रों को डिग्रियां प्रदान की गईं और चार को स्वर्ण पदक मिले। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351979"
+    },
+    "evidence": "नाइपर) हाजीपुर में 8वां वार्षिक दीक्षांत समारोह आयोजित किया गया 70 छात्रों को डिग्रियां प्रदान की गईं",
+    "category": "राष्ट्रीय",
+    "topic": "राष्ट्रीय",
+    "image": "A grand university convocation hall with rolled diplomas on a wooden podium and academic robes in the background.",
+    "headline": "नाइपर हाजीपुर के 8वें दीक्षांत समारोह में 70 छात्रों को डिग्रियां प्रदान की गईं"
+   },
+   {
+    "subject": "ca",
+    "q": "राष्ट्रीय जैव विविधता प्राधिकरण ने 'पहुँच और लाभ साझाकरण' (ABS) व्यवस्था के तहत हाल ही में कितनी राशि वितरित की है?",
+    "options": [
+     "13.97 करोड़ रुपये",
+     "10.50 करोड़ रुपये",
+     "25.00 करोड़ रुपये",
+     "18.25 करोड़ रुपये"
+    ],
+    "answer": 0,
+    "explain": "राष्ट्रीय जैव विविधता प्राधिकरण ने जैव विविधता संरक्षण और सामुदायिक कल्याण के लिए 13.97 करोड़ रुपये वितरित किए हैं। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352085"
+    },
+    "evidence": "पहुँच और लाभ साझाकरण व्यवस्था के तहत 13.97 करोड़ रुपये वितरित किए",
+    "category": "पर्यावरण",
+    "topic": "पर्यावरण",
+    "image": "Lush green forest canopy with sunlight filtering through leaves, symbolizing rich biodiversity conservation.",
+    "headline": "राष्ट्रीय जैव विविधता प्राधिकरण ने लाभ साझाकरण व्यवस्था के तहत 13.97 करोड़ रुपये वितरित किए"
+   },
+   {
+    "subject": "ca",
+    "q": "भारतीय वायु सेना किस एयर फोर्स स्टेशन पर स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी?",
+    "options": [
+     "अंबाला एयर फोर्स स्टेशन",
+     "हिंडन एयर फोर्स स्टेशन",
+     "येलहंका एयर फोर्स स्टेशन",
+     "तांबरम एयर फोर्स स्टेशन"
+    ],
+    "answer": 3,
+    "explain": "भारतीय वायु सेना तांबरम एयर फोर्स स्टेशन में स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352038"
+    },
+    "evidence": "भारतीय वायु सेना तांबरम एयर फोर्स स्टेशन में स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी",
+    "category": "रक्षा",
+    "topic": "रक्षा",
+    "image": "A modern military basic trainer aircraft parked on an airport tarmac under a clear blue sky.",
+    "headline": "भारतीय वायु सेना तांबरम एयर फोर्स स्टेशन पर स्वदेशी एचटीटी-40 विमान शामिल करेगी"
+   },
+   {
+    "subject": "ca",
+    "q": "भारतीय नौसेना ने हाल ही में किस एएसडब्ल्यू शैलो वॉटर क्राफ्ट (ASW SWC) को नौसेना में शामिल किया है?",
+    "options": [
+     "आईएनएस अमिनी",
+     "आईएनएस अरिघात",
+     "आईएनएस मोरमुगाओ",
+     "आईएनएस विक्रांत"
+    ],
+    "answer": 0,
+    "explain": "भारतीय नौसेना ने एएसडब्ल्यू शैलो वॉटर क्राफ्ट आईएनएस अमिनी और डाइविंग सपोर्ट क्राफ्ट डीएससी ए22 को अपने बेड़े में शामिल किया है। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351926"
+    },
+    "evidence": "भारतीय नौसेना ने एएसडब्ल्यू शैलो वॉटर क्राफ्ट आईएनएस अमिनी और डाइविंग सपोर्ट क्राफ्ट डीएससी ए22 को नौसेना में शामिल किया",
+    "category": "रक्षा",
+    "topic": "रक्षा",
+    "image": "A sleek naval warship cruising through deep blue ocean waters during daylight.",
+    "headline": "भारतीय नौसेना ने शैलो वॉटर क्राफ्ट आईएनएस अमिनी को नौसेना में शामिल किया"
+   }
+  ],
   "math": [
    {
     "subject": "math",
@@ -148,13 +255,10 @@
   ]
  },
  "notes": [
-  "करंट अफेयर्स नहीं बने: ApiError",
   "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
   "सामान्य ज्ञान नहीं बने: ApiError",
-  "कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
   "कंप्यूटर नहीं बने: ApiError",
-  "विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
-  "विज्ञान नहीं बने: ApiError"
+  "विज्ञान नहीं बने: TimeoutError"
  ],
  "topics": {
   "math": {
@@ -632,46 +736,38 @@
   "feeds": [
    "✔ PIB: 20",
    "✔ PIB हिंदी: 20",
-   "✔ RBI: 4",
+   "✔ RBI: 1",
    "✔ The Hindu: 60",
-   "✔ The Hindu: 37",
-   "✔ The Hindu: 22",
+   "✔ The Hindu: 38",
+   "✔ The Hindu: 27",
    "✖ Indian Express: HTTPError",
-   "✔ BBC: 19",
-   "✔ BBC हिंदी: 15",
-   "✔ Google News: 15",
-   "✔ Google News: 29",
-   "✔ Google News: 9"
+   "✔ BBC: 20",
+   "✔ BBC हिंदी: 19",
+   "✔ Google News: 20",
+   "✔ Google News: 28",
+   "✔ Google News: 11"
   ],
   "held_back": [
    {
-    "title": "Twenty-nine police injured as protests against new Israeli Government turns violent",
-    "why": "review"
-   },
-   {
-    "title": "Romanian President blames Russia for drone attacks against 3 ships in Black Sea",
+    "title": "Woman arrested over death of ex-MLA’s son at Jaipur hotel",
     "why": "review"
    },
    {
     "title": "Syria, Nepal push for independent UN probe of Israeli fire that killed four peacekeepers",
     "why": "review"
-   },
-   {
-    "title": "Thousands join Israel’s biggest protest yet against new government",
-    "why": "review"
    }
   ],
   "searches": [
-   "पश्चिमी विक्षोभ",
-   "മമ്മൂട്ടി",
-   "শ্রেয়া ঘোষাল",
-   "राशियाँ",
-   "ડિસેમ્બર ૨૦",
-   "ऑस्ट्रेलिया महिलाएं बनाम श्रीलंका महिला",
-   "nlu consortium answer key dispute",
-   "daredevil ajith kumar",
-   "au-w vs sl-w",
-   "భారత ప్రధాన న్యాయమూర్తి",
+   "तक",
+   "प्रधानमंत्री",
+   "ರೋಹಿತ್ ಶರ್ಮಾ",
+   "ওয়েস্ট বেঙ্গল",
+   "பாக்ஸ் ஆபிஸ்",
+   "श्रीलंका महिला राष्ट्रीय क्रिकेट टीम",
+   "பங்குச்சந்தை",
+   "प्रधानमंत्री किसान सन्मान निधी योजना",
+   "cm kamal yojana registration link",
+   "सोने",
    "current affairs today",
    "current affairs today in hindi",
    "current affairs today in india",
