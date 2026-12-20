@@ -107,6 +107,9 @@ def lines_for(questions, kind, subject_name, seed=""):
     intro = NEWS_INTRO if subject_name == mcq_bank.SUBJECTS["ca"][0] else INTRO[kind]
     topics = {q.get("topic") for q in questions}
     first = rng.choice(intro).format(n=n, which=which, t=t)
+    if questions[0].get("marathon"):           # Sunday: the week's topics in one revision video
+        first = (f"नमस्ते दोस्तों! ये है इस हफ़्ते का मैराथन रिवीजन। {questions[0]['marathon']} टॉपिक, एक वीडियो में: "
+                 f"हर टॉपिक की ज़रूरी बातें, फिर उसके सवाल, हर सवाल पर {t} सेकंड। चलिए शुरू करते हैं!")
     if subject_name != mcq_bank.SUBJECTS["ca"][0] and len(topics) == 1 and questions[0].get("topic"):
         first = (f"आज का टॉपिक है, {questions[0]['topic']}। इसके {n} सबसे ज़रूरी सवाल, जो परीक्षा में पूछे जा सकते हैं। "
                  f"हर सवाल पर {t} सेकंड।")
@@ -477,7 +480,8 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     return img.convert("RGB")
 
 
-def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, heading="क्या आप जानते हैं?"):
+def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, heading="क्या आप जानते हैं?",
+               marathon=0):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[subject]
     img = background(W, H, accent, picture)
@@ -492,6 +496,9 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     elif subject == "ca":
         rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
         sub = f"न्यूज़ क्विज़ · {date_text}"
+    elif marathon:
+        rows = [("इस हफ़्ते का", WHITE), ("मैराथन रिवीजन", GOLD), (f"{marathon} टॉपिक, एक वीडियो", WHITE)]
+        sub = f"SSC, Railway, Police · {date_text}"
     elif hook and kind == "short":             # the curious question first: big, gold, over the topic's picture
         hl, hs = fit_text(d, hook, W - 120, 96, 5, 60)
         y = H * .2
@@ -730,7 +737,8 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     h = hook_of(questions[0], kind) if (one_topic or news_one) else None
     heading = "आज की बड़ी ख़बर" if news_one else "क्या आप जानते हैं?" if h and h.get("a") else None
     shot(title_card(kind, subject, len(questions), date_text, topic=one_topic or (questions[0].get("category") if news_one else None),
-                    picture=cover_picture, hook=h["q"] if h else None, heading=heading), len(intro) / R,
+                    picture=cover_picture, hook=h["q"] if h else None, heading=heading,
+                    marathon=questions[0].get("marathon") or 0), len(intro) / R,
          intro)
     t = TIMER[kind]
     shown_picture = None
