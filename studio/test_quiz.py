@@ -194,10 +194,11 @@ class WrittenTest(unittest.TestCase):
         lines = quiz_video.lines_for(qs, "short", "गणित", "x")
         self.assertEqual(len(lines), 2 + 4 + 2 * 3)
         self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
-        self.assertTrue(lines[1]["text"].startswith("पहली बात:"))
+        self.assertTrue(lines[1]["text"].startswith("सबसे पहले, ये समझिए:"))
         self.assertIn("5 बटा 18", lines[2]["text"])
         self.assertTrue(lines[4]["text"].startswith("और आख़िरी बात:"))
         self.assertIn("अब इन्हीं पर सवाल", lines[5]["text"])
+        self.assertNotIn("विकल्प", " ".join(l["text"] for l in lines))
         for kind in ("short", "long"):
             self.assertEqual(quiz_video.lesson_frame(kind, qs[0], lines[1]["text"], 1, 4).size, quiz_video.SIZE[kind])
 
@@ -557,3 +558,29 @@ class EndToEndTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_sarvam_voice_with_swara_when_it_has_no_credit(monkeypatch):
+    import media
+    import quiz_video
+    calls = []
+    monkeypatch.setenv("SARVAM_API_KEY", "x")
+    monkeypatch.setenv("QUIZ_VOICE", "Priya")
+    monkeypatch.setattr(quiz_video, "_sarvam_off", [])
+    monkeypatch.setattr(media, "make_voices", lambda d, ls, speaker, log: calls.append(("sarvam", speaker)) or ["s"])
+    monkeypatch.setattr(media, "madhur_voices", lambda d, ls, **k: calls.append(("swara", k["voice"])) or ["m"])
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["s"]
+
+    def broke(*a, **k):
+        raise RuntimeError("SARVAM_UNAVAILABLE: HTTP 402")
+    monkeypatch.setattr(media, "make_voices", broke)
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]   # the rest of the run stays on Swara
+    assert calls == [("sarvam", "priya"), ("swara", media.SWARA), ("swara", media.SWARA)]
+
+
+def test_a_long_title_is_cut_at_a_word():
+    import quiz
+    t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",
+                       "20 दिसंबर 2026", limit=91)
+    assert len(t) <= 91 and t.endswith("शुभारंभ किया")

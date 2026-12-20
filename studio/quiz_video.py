@@ -5,7 +5,7 @@ every second ("कमेंट में अपना जवाब लिखे�
 drawn here (no AI pictures needed), so a video never waits for a picture quota.
 """
 import math
-import os
+import os, shutil
 import re
 import subprocess
 import tempfile
@@ -66,7 +66,7 @@ def lesson_steps(q, kind):
     facts, easy = lesson_of(q, kind), list(q.get("easy") or [])
     steps = []
     for j, fact in enumerate(facts):
-        head = "और आख़िरी बात" if j == len(facts) - 1 and j else FACT_ORDINAL[j] + " बात"
+        head = "और आख़िरी बात" if j == len(facts) - 1 and j else FACT_LEAD[j % len(FACT_LEAD)]
         simple = easy[j] if kind == "long" and j < len(easy) else ""
         spoken = f"{head}: {fact}" + (f" आसान भाषा में समझिए: {simple}" if simple else "")
         steps.append((spoken, fact, simple, ""))
@@ -74,34 +74,38 @@ def lesson_steps(q, kind):
     if facts and h and h.get("a"):
         steps.append((f"तो शुरुआत के सवाल का जवाब: {h['a']}", h["a"], "", "जवाब"))
     return steps
+# Owner (20 Dec): "jab bole to AI script k according na ho" — the words are said the way a teacher talks to
+# her students: short sentences, "आप" and "हम", everyday Hindi, no "विकल्प"/"बात 1, बात 2" reading-out.
 INTRO = {
-    "short": ("नमस्ते दोस्तों! आज के {n} {which} सवाल। हर सवाल के लिए सिर्फ़ {t} सेकंड। तैयार?",
-              "क्या आप {which} के इन {n} सवालों का जवाब {t}-{t} सेकंड में दे सकते हैं? चलिए देखते हैं!",
-              "परीक्षा की तैयारी का रोज़ का डोज़! {which} के {n} सवाल, हर एक पर {t} सेकंड।"),
-    "long": ("नमस्ते दोस्तों! आज के {n} ज़रूरी सवाल, {which}। हर सवाल पर {t} सेकंड मिलेंगे। "
-             "कॉपी-पेन ले लीजिए और अपना स्कोर गिनते रहिए!",
-             "स्वागत है! आज हम करेंगे {n} सवालों की प्रैक्टिस, {which}। हर सवाल के बाद {t} सेकंड। "
-             "आख़िर में अपना स्कोर कमेंट में ज़रूर लिखिए।"),
+    "short": ("नमस्ते दोस्तों! आज मैं {which} {n} सवाल लाई हूँ। हर सवाल पर बस {t} सेकंड... तो तैयार हो जाइए!",
+              "अच्छा बताइए, {which} इन {n} सवालों के जवाब, {t}-{t} सेकंड में दे पाएँगे? चलिए, देखते हैं!",
+              "चलिए, आज की प्रैक्टिस शुरू करते हैं! {which} {n} सवाल, और हर सवाल पर {t} सेकंड।"),
+    "long": ("नमस्ते दोस्तों! आज हम {which} {n} ज़रूरी सवाल करेंगे। हर सवाल पर आपको {t} सेकंड मिलेंगे। "
+             "कॉपी-पेन साथ रखिए, और अपना स्कोर गिनते रहिए!",
+             "नमस्ते! चलिए, आज की पढ़ाई शुरू करते हैं। {which} {n} सवाल हैं, हर सवाल के बाद {t} सेकंड सोचने के लिए। "
+             "आख़िर में अपना स्कोर कमेंट में ज़रूर बताइएगा।"),
 }
-NEWS_INTRO = ("नमस्कार! आप देख रहे हैं आज का न्यूज़ क्विज़। ताज़ा {n} बड़ी ख़बरें, सवालों में। हर सवाल पर {t} सेकंड।",
-              "ख़बरें तो सब पढ़ते हैं, पर याद कितनी रहती हैं? आज की {n} ख़बरों से {n} सवाल, हर एक पर {t} सेकंड!",
-              "परीक्षा में पूछी जा सकने वाली आज की {n} ख़बरें! सवाल देखिए, {t} सेकंड में जवाब दीजिए।")
+NEWS_INTRO = ("नमस्ते दोस्तों! आज की {n} बड़ी ख़बरें, और उन पर सवाल। हर सवाल पर {t} सेकंड, तो ध्यान से सुनिए!",
+              "ख़बरें तो हम सब पढ़ते हैं... पर याद कितनी रहती हैं? चलिए देखते हैं! आज की {n} ख़बरें, {t}-{t} सेकंड में।",
+              "आज की वो {n} ख़बरें, जिन पर परीक्षा में सवाल बन सकता है। सवाल देखिए, और {t} सेकंड में जवाब दीजिए।")
 NEWS_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं")
-THINK = ("समय शुरू!", "सोचिए!", "आपका जवाब?", "जल्दी बताइए!")
-ANSWER = ("सही जवाब है, विकल्प {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना, तो बिल्कुल सही! जवाब है {a}।",
-          "सही विकल्प है {L}: {a}।")
-HALF = ("शाबाश! आधे सवाल हो गए, ऐसे ही चलते रहिए।", "बहुत बढ़िया! अब बचे हुए आधे सवाल।")
+THINK = ("सोचिए...", "आपका जवाब क्या है?", "जल्दी बताइए!", "कमेंट में लिखिए, आपका जवाब?", "टाइम शुरू!")
+ANSWER = ("सही जवाब है... {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना था, तो बिल्कुल सही! {a}।",
+          "हाँ जी, सही जवाब है {L}, यानी {a}।", "देखिए, जवाब है {L}... {a}।")
+HALF = ("शाबाश! आधे सवाल हो गए, बस ऐसे ही चलते रहिए।", "बहुत बढ़िया! अब बचे हुए आधे सवाल करते हैं।")
+FACT_LEAD = ("सबसे पहले, ये समझिए", "अब अगली बात", "इसके साथ ये भी जान लीजिए", "अब ध्यान दीजिए", "एक और काम की बात",
+             "अब आगे बढ़ते हैं", "ये भी याद रखिए", "अब ज़रा इसे देखिए", "और सुनिए", "अब एक और बात", "ये भी समझ लीजिए")
 SITE = "smartfile-tools.pages.dev"            # Exam Adda website: the free mock test (owner: both links easy to find)
 SITE_LINE = f"मुफ़्त मॉक टेस्ट: {SITE}"
 SITE_SAY = " और भी सवाल चाहिए? मुफ़्त मॉक टेस्ट Exam Adda वेबसाइट पर है, लिंक डिस्क्रिप्शन में सबसे ऊपर।"
-OUTRO = ("आपके कितने जवाब सही हुए? कमेंट में अपना स्कोर लिखिए, और रोज़ नए सवालों के लिए चैनल सब्सक्राइब कीजिए।",
-         "अपना स्कोर कमेंट में बताइए! कल फिर मिलेंगे नए सवालों के साथ। सब्सक्राइब करना न भूलें।",
-         "कितने सही हुए? कमेंट कीजिए! रोज़ की प्रैक्टिस ही आपको सफल बनाएगी। चैनल सब्सक्राइब कर लीजिए।")
+OUTRO = ("तो बताइए, आपके कितने जवाब सही हुए? कमेंट में अपना स्कोर लिखिए। और हाँ, रोज़ नए सवालों के लिए चैनल सब्सक्राइब कर लीजिए।",
+         "अपना स्कोर कमेंट में ज़रूर बताइए! कल फिर मिलते हैं, नए सवालों के साथ। सब्सक्राइब करना मत भूलिएगा।",
+         "कितने सही हुए? कमेंट में बताइए! रोज़ थोड़ी-थोड़ी प्रैक्टिस, बस यही चाहिए। चैनल सब्सक्राइब कर लीजिए।")
 
 
 RAPID_THINK = 3                          # Top 30: seconds per question (what the winning Shorts do)
-RAPID_INTRO = ("टॉप सवाल, {which}! हर सवाल पर सिर्फ़ {t} सेकंड। अपना स्कोर गिनते रहिए, चलिए शुरू!",
-               "{which} के सबसे ज़रूरी सवाल, फटाफट! हर सवाल पर {t} सेकंड। तैयार?")
+RAPID_INTRO = ("{which} के टॉप सवाल! हर सवाल पर बस {t} सेकंड। अपना स्कोर गिनते रहिए... चलिए, शुरू करते हैं!",
+               "{which} के सबसे ज़रूरी सवाल, एकदम फटाफट! हर सवाल पर {t} सेकंड। तैयार हैं?")
 RAPID_OUTRO = "कितने सही हुए? कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट, लिंक डिस्क्रिप्शन में सबसे ऊपर।"
 
 
@@ -163,8 +167,8 @@ def lines_for(questions, kind, subject_name, seed=""):
         first = (f"आज का टॉपिक है, {questions[0]['topic']}। इसके {n} सबसे ज़रूरी सवाल, जो परीक्षा में पूछे जा सकते हैं। "
                  f"हर सवाल पर {t} सेकंड।")
         if lesson_of(questions[0], kind):
-            first = (f"आज का टॉपिक है, {questions[0]['topic']}। पहले इसकी ज़रूरी बातें ध्यान से समझिए, "
-                     f"फिर इन्हीं पर {n} सवाल, हर सवाल पर {t} सेकंड।")
+            first = (f"आज का टॉपिक है, {questions[0]['topic']}। पहले इसकी ज़रूरी बातें आराम से समझते हैं, "
+                     f"फिर इन्हीं पर {n} सवाल करेंगे, हर सवाल पर {t} सेकंड।")
         h = hook_of(questions[0], kind)
         if h:
             first = h["q"] + (" जवाब इसी वीडियो में है, अंत तक देखिए। " if h.get("a") else " ") + first
@@ -187,9 +191,9 @@ def lines_for(questions, kind, subject_name, seed=""):
         if facts:                                  # the lesson first: "पहली बात: …", then the questions on it
             for j, (spoken, _, _, _) in enumerate(lesson_steps(q, kind)):
                 if j == 0 and new_topic:
-                    spoken = f"अब टॉपिक है, {q['topic']}। पहले ज़रूरी बातें। {spoken}"
+                    spoken = f"अब बात करते हैं, {q['topic']} की। पहले ज़रूरी बातें समझते हैं। {spoken}"
                 out.append({"text": say(spoken), "mood": "normal"})
-            lead = "अब इन्हीं पर सवाल। " + lead
+            lead = "चलिए, अब इन्हीं पर सवाल करते हैं। " + lead
         elif new_topic:
             lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
         last_topic = q.get("topic")
@@ -289,7 +293,7 @@ def check_mark(d, x, y, r):
 
 def option_boxes(W, H, kind):
     if kind == "short":
-        x0, x1, y, h, gap = 60, W - 60, 800, 140, 26
+        x0, x1, y, h, gap = 60, W - 60, 700, 136, 22
         return [(x0, y + i * (h + gap), x1, y + i * (h + gap) + h) for i in range(4)]
     x0, y0, w, h, gx, gy = 70, 560, (W - 140 - 40) / 2, 150, 40, 32
     return [(x0 + (i % 2) * (w + gx), y0 + (i // 2) * (h + gy), x0 + (i % 2) * (w + gx) + w, y0 + (i // 2) * (h + gy) + h)
@@ -341,7 +345,7 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     header(d, W, kind, q["subject"], k, n)
     # question card
     if kind == "short":
-        card, qw, qsize, qlines = (50, 280 if news else 260, W - 50, 770 if news else 760), W - 180, 64, 5
+        card, qw, qsize, qlines = (50, 280 if news else 250, W - 50, 660), W - 180, 60, 4
     else:
         card, qw, qsize, qlines = (70, 170, W - (400 if state == "timer" else 70), 520), W - (560 if state == "timer" else 230), 58, 4
     top = card[1]
@@ -381,20 +385,21 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     boxes = option_boxes(W, H, kind)
     below = boxes[-1][3] + 50
     if state == "timer":
-        if kind == "short":
-            cx, cy, r = W / 2, below + 130, 120
+        if kind == "short":                    # top centre, between the brand and the subject chip
+            cx, cy, r = W / 2, 110, 88
         else:
             cx, cy, r = W - 200, 345, 150
         frac = left / total
         color = GREEN if frac > .5 else GOLD if frac > .25 else (230, 57, 70)
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 235))
-        d.pieslice((cx - r + 14, cy - r + 14, cx + r - 14, cy + r - 14), -90, -90 + 360 * frac, fill=color)
-        d.ellipse((cx - r + 40, cy - r + 40, cx + r - 40, cy + r - 40), fill=WHITE)
-        num = str(left)
-        tdraw(d, cx - tw(d, num, 110) / 2, cy - 80, num, 110, INK)
+        e, f = r * .09, r * .27
+        d.pieslice((cx - r + e, cy - r + e, cx + r - e, cy + r - e), -90, -90 + 360 * frac, fill=color)
+        d.ellipse((cx - r + f, cy - r + f, cx + r - f, cy + r - f), fill=WHITE)
+        num, ns = str(left), 110 if kind == "long" else 80
+        tdraw(d, cx - tw(d, num, ns) / 2, cy - ns * .73, num, ns, INK)
         hint = "कमेंट में अपना जवाब लिखें"
         hs = 44 if kind == "short" else 34
-        hy = cy + r + 30 if kind == "short" else H - (130 if news else 70)
+        hy = below - 20 if kind == "short" else H - (130 if news else 70)
         hx = W / 2 - tw(d, hint, hs) / 2
         d.rounded_rectangle((hx - 24, hy - 8, hx + tw(d, hint, hs) + 24, hy + hs * 1.5), 24, fill=(0, 0, 0, 120))
         tdraw(d, hx, hy, hint, hs, WHITE)
@@ -403,8 +408,8 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
         es = 44 if kind == "short" else 36
         ew = W - 160
         label = "ख़बर: " if news and q.get("headline") else ""
-        elines, es = fit_text(d, label + shown, ew - 60, es, 4 if kind == "short" else 2, 24)
-        ey = below if kind == "short" else H - (100 if news else 40) - es * 1.4 * len(elines) - 30
+        elines, es = fit_text(d, label + shown, ew - 60, es, 3 if kind == "short" else 2, 24)
+        ey = below - 20 if kind == "short" else H - (100 if news else 40) - es * 1.4 * len(elines) - 30
         eh = es * 1.4 * len(elines) + 40
         d.rounded_rectangle((80, ey, W - 80, ey + eh), 24, fill=PAPER if news else (255, 246, 214),
                             outline=NEWS_RED if news else None, width=4)
@@ -469,7 +474,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     header(d, W, kind, q["subject"], 0, 0)
     topic = q.get("topic") or name
     if kind == "short":
-        card, size, width, lines_max = (50, 1010, W - 50, 1720), 60, W - 200, 7
+        card, size, width, lines_max = (50, 520, W - 50, 1440), 62, W - 200, 7
         ty, big = 250, 84
     else:
         card, size, width, lines_max = (int(W * .40), 180, W - 70, H - 120), 56, int(W * .60) - 140, 7
@@ -483,7 +488,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     for line in tlines:
         tdraw(d, tx, y, line, big, WHITE, stroke=6, sfill=(10, 15, 40))
         y += big * 1.3
-    # the fact card, as tall as its text (bottom-anchored on a Short, centred on the long video)
+    # the fact card, as tall as its text, in the middle of the frame
     r = 44 if kind == "short" else 38
     esize, elines = 0, []
     if easy:                                   # the long video: the fact, then "आसान भाषा में: …" below it
@@ -499,11 +504,8 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
         lines, size = fit_text(d, fact, width, size, lines_max, 34)
     need = 90 + 2 * r + size * 1.45 * len(lines) + (30 + esize * 1.45 * len(elines) if elines else 0) + 70
     if need < card[3] - card[1]:
-        if kind == "short":
-            card = (card[0], int(card[3] - need), card[2], card[3])
-        else:
-            mid = (card[1] + card[3]) / 2
-            card = (card[0], int(mid - need / 2), card[2], int(mid + need / 2))
+        mid = (card[1] + card[3]) / 2
+        card = (card[0], int(mid - need / 2), card[2], int(mid + need / 2))
     d.rounded_rectangle((card[0] + 8, card[1] + 12, card[2] + 8, card[3] + 12), 36, fill=(0, 0, 0, 90))
     d.rounded_rectangle(card, 36, fill=WHITE)
     d.rounded_rectangle((card[0], card[1], card[0] + 18, card[3]), 9, fill=accent)
@@ -550,7 +552,8 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     elif special:                              # (rows, sub line): Top 30, the day's full class, the month
         rows, sub = special
     elif subject == "ca":
-        rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
+        rows = ([("आज की", WHITE), ("बड़ी ख़बर", GOLD), ("पर सवाल", WHITE)] if n == 1 else
+                [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)])
         sub = f"न्यूज़ क्विज़ · {date_text}"
     elif marathon:
         rows = [("इस हफ़्ते का", WHITE), ("मैराथन रिवीजन", GOLD), (f"{marathon} टॉपिक, एक वीडियो", WHITE)]
@@ -604,7 +607,7 @@ def news_thumbnail(path, n, date_text, sample=None, picture=None):
     d.line((40, 112, W - 40, 112), fill=NEWS_INK, width=5)
     d.line((40, 122, W - 40, 122), fill=NEWS_INK, width=2)
     d.rectangle((0, 140, W, 220), fill=NEWS_RED)
-    tdraw(d, 40, 146, f"करंट अफेयर्स · आज की {n} बड़ी ख़बरें", 54, WHITE)
+    tdraw(d, 40, 146, "करंट अफेयर्स · आज की बड़ी ख़बर" if n == 1 else f"करंट अफेयर्स · आज की {n} बड़ी ख़बरें", 54, WHITE)
     y = 250
     for text, size, color in (("ख़बरें पढ़ीं?", 104, NEWS_INK), ("अब जवाब दो!", 104, NEWS_RED)):
         tdraw(d, 40, y, text, size, color, stroke=3, sfill=WHITE)
@@ -760,7 +763,28 @@ def bed(samples, seed=0, bpm=96):
 
 
 # ---------------- one video ----------------
-SWARA_PACE = -6           # Swara a little calmer than the quick Madhur default (clear for students)
+SWARA_PACE = -16          # the free fallback: Swara slower (about -4 %) and a little brighter, more like a teacher
+SWARA_PITCH = "+3Hz"
+
+
+SARVAM_SPEAKER = "simran"  # owner (20 Dec): "sarvam chunno ... Simran wali le lo" — Sarvam bulbul:v3
+_sarvam_off = []          # Sarvam said no (credit, limit, key): the rest of the run uses Swara
+
+
+def quiz_voices(cache_dir, lines, log=print):
+    """Sarvam (natural Indian voice) when its key is set; Swara (free Microsoft voice) without it, or when Sarvam
+    has no credit. One video never mixes the two."""
+    speaker = (os.environ.get("QUIZ_VOICE") or SARVAM_SPEAKER).strip().lower()
+    if os.environ.get("SARVAM_API_KEY") and not _sarvam_off:
+        try:
+            return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
+        except RuntimeError as e:
+            if "SARVAM_UNAVAILABLE" not in str(e):
+                raise
+            _sarvam_off.append(str(e))
+            log(f"Sarvam voice unavailable ({e}): Swara for the rest of the run")
+    return media.madhur_voices(os.path.join(cache_dir, "voice"), lines, log=log, voice=media.SWARA,
+                               faster=SWARA_PACE, pitch=SWARA_PITCH)
 
 
 def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print, seed=""):
@@ -768,8 +792,7 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     subject = questions[0]["subject"] if len({q["subject"] for q in questions}) == 1 else "mix"
     title_subject = mcq_bank.SUBJECTS[subject][0]
     spoken = lines_for(questions, kind, title_subject, seed)
-    vf = (voices or (lambda ls: media.madhur_voices(os.path.join(cache_dir, "voice"), ls, log=log, voice=media.SWARA,
-                                                    faster=SWARA_PACE)))(spoken)
+    vf = (voices or (lambda ls: quiz_voices(cache_dir, ls, log)))(spoken)
     tmp = tempfile.mkdtemp(prefix="quiz_")
     shots, audio, talk = [], [], []
 
@@ -828,7 +851,28 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     outro = voiced(1.2)
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro)
+    if kind == "short" and sum(sec for _, sec in shots) > RAPID_MAX:
+        smaller = shorter(questions)
+        if smaller:                            # a Short is at most 3 minutes: one fact (then one question) less
+            log(f"{os.path.basename(out_mp4)}: {sum(sec for _, sec in shots):.0f} s is too long for a Short, shorter")
+            shutil.rmtree(tmp, ignore_errors=True)
+            return make(kind, smaller, out_mp4, cache_dir, date_text, voices=voices, log=log, seed=seed)
+    LAST["questions"] = questions            # what the video really shows (the description lists these)
     return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+LAST = {}
+
+
+def shorter(questions):
+    """The same Short with one lesson fact less (while a topic keeps 2), else one question less; None at the end."""
+    qs = [dict(q) for q in questions]
+    q = max(qs, key=lambda q: len(lesson_of(q, "short")))
+    facts = lesson_of(q, "short")
+    if len(facts) > 2:
+        q["lesson"] = facts[:-1]
+        return qs
+    return qs[:-1] if len(qs) > 1 else None
 
 
 RAPID_MAX = 176.0                        # a Short is at most 3 minutes; final_check allows 179.5

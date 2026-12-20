@@ -210,6 +210,22 @@ def publish_public(token, video_id):
     return result
 
 
+def publish_at():
+    """YOUTUBE_PUBLISH_AT (RFC 3339, in the future): YouTube itself makes the private upload public then
+    (Exam Adda, 20 Dec: each video at the hour its viewers study). Empty or past: public right away."""
+    when = os.environ.get("YOUTUBE_PUBLISH_AT", "").strip()
+    if not when:
+        return ""
+    from datetime import datetime, timezone, timedelta
+    try:
+        t = datetime.fromisoformat(when.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return when if t > datetime.now(timezone.utc) + timedelta(minutes=15) else ""
+
+
 def upload_video(token, video, title, description, tags, privacy):
     staged_privacy = initial_privacy(privacy)
     metadata = {
@@ -223,6 +239,7 @@ def upload_video(token, video, title, description, tags, privacy):
         },
         "status": {
             "privacyStatus": staged_privacy,
+            **({"publishAt": publish_at()} if privacy == "public" and publish_at() else {}),
             # owner's rule: every upload is marked "Altered or synthetic content = Yes" (AI voice and pictures)
             "containsSyntheticMedia": True,
             "selfDeclaredMadeForKids": False,
@@ -422,7 +439,9 @@ def main(argv=None):
     except Exception as exc:
         record["thumbnail_error"] = f"{type(exc).__name__}: {exc}"[:500]
         print("::warning::थंबनेल सेट नहीं हुई (channel को youtube.com/verify पर फ़ोन से verify करें):", record["thumbnail_error"])
-    if privacy == "public":
+    if privacy == "public" and publish_at():
+        record["publish_at"] = publish_at()      # YouTube makes it public at that time
+    elif privacy == "public":
         publish_public(token, video_id)
         record["privacy_status"] = "public"
         record["published_public"] = True
