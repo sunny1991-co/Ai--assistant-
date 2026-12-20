@@ -135,8 +135,16 @@ def send(token, path, body, method="POST"):
     req = urllib.request.Request("https://www.googleapis.com/youtube/v3/" + path, data=json.dumps(body).encode(),
                                  method=method, headers={"Authorization": "Bearer " + token,
                                                          "Content-Type": "application/json; charset=UTF-8"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read() or b"{}")
+    for attempt in (1, 2):                        # a playlist made a second ago can still be refused once
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            why = e.read()[:500].decode(errors="replace")
+            if attempt == 2 or e.code not in (403, 404, 409, 500, 503):
+                sys.exit(f"YouTube refused {path.split('?')[0]}: HTTP {e.code} {why}")
+            print(f"YouTube said HTTP {e.code}; trying again: {why[:200]}")
+            import time; time.sleep(8)
 
 
 def playlist_for(video_file):
