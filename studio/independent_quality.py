@@ -14,7 +14,10 @@ def ass_time(seconds):
 def write_captions(path, text, duration, width, height, channel="sanatan"):
     # Small phrase groups, not word-level alignment. Leave room for Shorts UI.
     words = re.sub(r"[{}\\\r\n]", " ", text).split()
-    limit_words, limit_chars = (5, 32) if height > width else (9, 62)
+    big = height > width and channel != "makeover"
+    # Owner (20 Dec, review of similar channels): their Shorts show big white and yellow words at the bottom
+    # that change every 2–3 s with the voice; ours were one small line. Vertical bhakti Shorts: 2–3 words a card.
+    limit_words, limit_chars = (3, 18) if big else (5, 32) if height > width else (9, 62)
     # Makeover: never start a new clause mid-caption, so a line never reads like "से और भी तंग लगने".
     clauses = [c.split() for c in re.split(r"(?<=[,।!?])\s+", " ".join(words))] if channel == "makeover" else [words]
     chunks = []
@@ -31,7 +34,7 @@ def write_captions(path, text, duration, width, height, channel="sanatan"):
             chunks.append(chunk)
     if not chunks:
         raise ValueError("Empty caption")
-    size = round(width * (.055 if height > width else .037))
+    size = round(width * (.11 if big else .055 if height > width else .037))
     margin = round(height * ((.13 if channel == "makeover" else .24) if height > width else .055))
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -42,13 +45,18 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,Noto Sans Devanagari,{size},&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,-1,0,0,0,100,100,0,0,3,5,0,2,50,100,{margin},1
+Style: Big,Noto Sans Devanagari,{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,7,3,2,60,60,{margin},1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     elapsed = 0
     for i, c in enumerate(chunks):
         end = duration if i == len(chunks)-1 else elapsed + duration * len(c) / len(words)
-        header += f"Dialogue: 0,{ass_time(elapsed)},{ass_time(end)},Default,,0,0,0,,{' '.join(c)}\n"
+        if big:   # white and yellow cards in turn, thick black outline, no box
+            colour = "" if i % 2 == 0 else r"{\c&H0000D7FF&}"
+            header += f"Dialogue: 0,{ass_time(elapsed)},{ass_time(end)},Big,,0,0,0,,{colour}{' '.join(c)}\n"
+        else:
+            header += f"Dialogue: 0,{ass_time(elapsed)},{ass_time(end)},Default,,0,0,0,,{' '.join(c)}\n"
         elapsed = end
     Path(path).write_text(header, encoding="utf-8")
 

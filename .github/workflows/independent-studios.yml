@@ -226,23 +226,8 @@ jobs:
             echo "::error::YouTube OAuth secrets missing"; exit 1;
           }
           python studio/youtube_upload.py "$RUNNER_TEMP/independent-output"
-      - name: Upload the 3 lucky signs Short to YouTube (owner, 19 Dec)
-        # owner (20 Dec): "upload karo daily" — the ≤55 s lucky Short goes out every day; the 2.5 min full Rashifal
-        # stays a draft for now (the shared quota allows ~5 uploads a day; youtube_upload.DAILY_CAP)
-        if: steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
-        env:
-          GH_TOKEN: ${{ github.token }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
-          YOUTUBE_PRIVACY_STATUS: public
-          YOUTUBE_DAILY_CAP: '5'
-          YOUTUBE_VIDEO_FILE: lucky.mp4
-        run: |
-          OUT="$RUNNER_TEMP/independent-output"
-          [ -f "$OUT/lucky.mp4" ] || { echo "No lucky.mp4 today"; exit 0; }
-          cp "$OUT/youtube-upload-result.json" "$OUT/youtube-upload-result-short.json" 2>/dev/null || true
-          python studio/youtube_upload.py "$OUT"
+      # The 3 lucky signs Short is uploaded on the morning of its own date by rashifal-morning-upload.yml
+      # (owner, 20 Dec): made here the evening before, it would otherwise go public a day early.
   early:
     # Owner: "pehle bhejo, baad mein jodo". Every scheduled run also gets the Rashifal of the day after tomorrow
     # started: its 12 sign pictures are made and sent to Kaggle now, so tomorrow's video only collects the clips.

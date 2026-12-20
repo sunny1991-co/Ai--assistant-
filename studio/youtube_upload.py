@@ -194,7 +194,10 @@ def initial_privacy(privacy):
 
 
 def publish_public(token, video_id):
-    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public"}}).encode()
+    # videos.update replaces the whole status part: a field left out is cleared, so the AI disclosure and the
+    # not-for-kids flag are sent again with the new privacy (owner's rule: every upload stays marked as AI).
+    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public", "containsSyntheticMedia": True,
+                                                  "selfDeclaredMadeForKids": False}}).encode()
     url = API_URL + "/videos?" + urlencode({"part": "status"})
     with request(url, body, {
         "Authorization": "Bearer " + token,
