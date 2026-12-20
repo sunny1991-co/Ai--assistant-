@@ -1,6 +1,6 @@
 """Owner (20 Dec): Exam Adda videos go to @examaddahindi only. Stops the upload when the token belongs to another
 channel (the owner's other channels share the Google project)."""
-import json, os, re, sys, urllib.error, urllib.request
+import json, os, re, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 import youtube_upload
@@ -347,32 +347,44 @@ def watch(video_ids, out_md, key=None, ask=None):
                 body = {"contents": [{"role": "user", "parts": [
                     {"fileData": {"fileUri": f"https://www.youtube.com/watch?v={vid}"}}, {"text": WATCH}]}],
                     "generationConfig": {"temperature": 0.3, "maxOutputTokens": 3000}}
-                try:
-                    d = writer._post(f"{writer.GEM}/{model}:generateContent?key={k}", body, {}, timeout=300)
-                except writer.ApiError as e:
-                    last = e
-                    if writer._quota_error(e):
+                d = None
+                for wait in (0, 20, 60):                # Google's "high demand" (503) passes: wait and try again
+                    time.sleep(wait)
+                    try:
+                        d = writer._post(f"{writer.GEM}/{model}:generateContent?key={k}", body, {}, timeout=300)
                         break
-                    if e.code in (400, 404):
-                        continue
-                    raise
+                    except writer.ApiError as e:
+                        last = e
+                        if e.code not in (500, 503):
+                            break
+                if d is None:
+                    if last is not None and writer._quota_error(last):
+                        break
+                    continue
                 parts = ((d.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
                 text = "".join(p.get("text", "") for p in parts).strip()
                 if text:
                     return text
-        raise RuntimeError(f"Gemini could not watch {vid}: {last}")
+        why = re.findall(r'"quotaId":\s*"([^"]+)"|"retryDelay":\s*"([^"]+)"', str(last))
+        limits = ", ".join(a or f"retry in {b}" for a, b in why)     # which limit: per minute or per day
+        raise RuntimeError(f"Gemini could not watch {vid}: " + (f"limit {limits}" if limits else str(last)[:300]))
     ask = ask or gemini_watch
-    md = ["# How the winning Hindi exam videos are made (Gemini watched them)", "",
-          "Notes on format only, for making our own videos better. Nothing here is copied into our videos.", ""]
+    head = ("# How the winning Hindi exam videos are made (Gemini watched them)\n\n"
+            "Notes on format only, for making our own videos better. Nothing here is copied into our videos.\n\n")
+    sections = {}                                # notes already there stay; a video watched again is replaced
+    if os.path.exists(out_md):
+        for part in open(out_md, encoding="utf-8").read().split("## https://youtu.be/")[1:]:
+            sections[part.split("\n", 1)[0].strip()] = part.split("\n", 1)[1].strip()
     for vid in video_ids:
         try:
-            md += [f"## https://youtu.be/{vid}", "", ask(vid), ""]
+            sections[vid] = ask(vid).strip()
             print(f"{vid}: watched")
         except Exception as e:  # noqa: BLE001 — one video Gemini cannot open never costs the others
-            md += [f"## https://youtu.be/{vid}", "", f"(not watched: {type(e).__name__}: {str(e)[:200]})", ""]
+            if not sections.get(vid) or sections[vid].startswith("(not watched"):
+                sections[vid] = f"(not watched: {type(e).__name__}: {str(e)[:200]})"
             print(f"::warning::{vid}: {e}")
     with open(out_md, "w", encoding="utf-8") as f:
-        f.write("\n".join(md) + "\n")
+        f.write(head + "".join(f"## https://youtu.be/{v}\n\n{t}\n\n" for v, t in sections.items()))
 
 
 def main(argv):

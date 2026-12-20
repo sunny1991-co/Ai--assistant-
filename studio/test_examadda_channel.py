@@ -115,9 +115,27 @@ class ChannelTest(unittest.TestCase):
             out = os.path.join(d, "w.md")
             ch.watch(["good", "bad"], out, ask=ask)
             md = open(out, encoding="utf-8").read()
-        self.assertIn("## https://youtu.be/good\n\n- आवाज़: female, fast", md)
-        self.assertIn("(not watched: RuntimeError: private)", md)
+            self.assertIn("## https://youtu.be/good\n\n- आवाज़: female, fast", md)
+            self.assertIn("(not watched: RuntimeError: private)", md)
+            ch.watch(["bad"], out, ask=lambda vid: "- आवाज़: male, slow")     # watched again: only that one changes
+            md = open(out, encoding="utf-8").read()
+        self.assertIn("- आवाज़: female, fast", md)
+        self.assertIn("## https://youtu.be/bad\n\n- आवाज़: male, slow", md)
+        self.assertNotIn("not watched", md)
         self.assertIn("स्क्रीनप्ले", ch.WATCH)
+        import writer
+        err = writer.ApiError('{"error": {"details": [{"violations": [{"quotaId": '
+                              '"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}, {"retryDelay": "51s"}]}}', 429)
+        # the log names the limit that was hit (per minute or per day)
+        with unittest.mock.patch.object(writer, "_gemini_keys", lambda k: ["k"]), \
+             unittest.mock.patch.object(writer, "_post", side_effect=err), \
+             unittest.mock.patch.object(ch.time, "sleep", lambda s: None):
+            with tempfile.TemporaryDirectory() as d:
+                out = os.path.join(d, "w.md")
+                ch.watch(["v"], out)
+                md = open(out, encoding="utf-8").read()
+        self.assertIn("PerDay", md)
+        self.assertIn("retry in 51s", md)
         self.assertIn("Do not reproduce", ch.WATCH)
 
 
