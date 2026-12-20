@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-20T04:05+05:30",
+ "updated": "2026-12-20T12:38+05:30",
  "services": {
+  "cloudflare": {
+   "state": "ok",
+   "detail": "1 pictures made",
+   "at": "2026-12-20T06:52:53Z",
+   "run": 50592865841,
+   "video": "Daily Katha Series"
+  },
   "gemini": {
    "state": "used-up",
    "detail": "Gemini said 429",
@@ -12,13 +19,6 @@
    "state": "ok",
    "detail": "0 of 3 clips in 4 min",
    "at": "2026-12-19T19:23:55Z",
-   "run": 50524920771,
-   "video": "sanatan · दैनिक राशिफल"
-  },
-  "cloudflare": {
-   "state": "ok",
-   "detail": "12 pictures made",
-   "at": "2026-12-19T19:25:11Z",
    "run": 50524920771,
    "video": "sanatan · दैनिक राशिफल"
   }
