@@ -9,7 +9,7 @@ retold in the narrator's own Hindi with the tradition it comes from named; the l
 from __future__ import annotations
 
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 # (story, the tradition or text it comes from): well known bhakta stories, never invented ones
 STORIES = (
@@ -63,7 +63,7 @@ story truly answers, best as a question or with a strong feeling word (e.g. "क
 # Owner (20 Dec): the closing call is a comment, not "सब्सक्राइब करें" — what top bhakti Shorts ask for.
 KRISHNA = ("कृष्ण", "कान्हा", "सुदामा", "मीरा", "विट्ठल", "नरसी", "नामदेव", "तुकाराम", "पुंडलिक", "गोवर्धन", "विदुर",
            "द्रौपदी", "यशोदा", "जगन्नाथ", "गोरा कुम्हार", "सखुबाई")
-HARI = ("गजेंद्र", "ध्रुव", "प्रह्लाद", "अजामिल", "रंतिदेव", "नारद")
+HARI = ("एकादशी", "गजेंद्र", "ध्रुव", "प्रह्लाद", "अजामिल", "रंतिदेव", "नारद")
 SHIV = ("शिव", "महाकाल", "कन्नप्पा", "मार्कंडेय")
 
 
@@ -79,6 +79,9 @@ def comment_word(name):
 
 def search_words(name):
     """The English words people type for this kind of story (top bhakti titles carry Hindi + English, 20 Dec review)."""
+    vrat = name[:-len(VRAT_SUFFIX)] if name.endswith(VRAT_SUFFIX) else ""
+    if vrat in EKADASHI:
+        return EKADASHI[vrat][0] + " Vrat Katha"
     return {"हर हर महादेव": "Shiv Katha", "जय श्री हरि": "Vishnu Katha", "राधे राधे": "Krishna Katha"}.get(
         comment_word(name), "Ram Katha")
 
@@ -93,13 +96,39 @@ def with_search_words(title, name, limit=70):
     return both if len(both) <= limit else title
 
 
+# Owner (20 Dec): "dusri video se compare karo aur sudhar karo". In the review, Ekadashi vrat kathas were the most
+# watched Katha videos (80k–226k views a day), with Hindi + English titles, uploaded before the vrat. Two days before
+# each Ekadashi the Katha Short tells that Ekadashi's own story (as Shri Krishna told it to Yudhishthira in the
+# Ekadashi mahatmya of the Padma and Bhavishyottara Puranas), in place of the bhakta story of the day.
+EKADASHI = {
+    "सफला एकादशी": ("Saphala Ekadashi", "राजा महिष्मान का पुत्र लुम्पक, जिसे पौष कृष्ण एकादशी के अनजाने उपवास और जागरण से सुधार और राज्य मिला"),
+    "पौष पुत्रदा एकादशी": ("Putrada Ekadashi", "भद्रावती के राजा सुकेतुमान और रानी शैव्या, जिन्हें ऋषियों के कहने पर पुत्रदा एकादशी व्रत से पुत्र मिला"),
+    "षटतिला एकादशी": ("Shattila Ekadashi", "वह ब्राह्मणी जिसने व्रत तो किए पर अन्न दान नहीं किया, और तिल के दान का महत्व समझा"),
+    "जया एकादशी": ("Jaya Ekadashi", "गंधर्व माल्यवान और पुष्पवती, जिन्हें इंद्र के श्राप से पिशाच योनि मिली और जया एकादशी से मुक्ति"),
+    "मोक्षदा एकादशी": ("Mokshada Ekadashi", "राजा वैखानस, जिनके पिता को मोक्षदा एकादशी के पुण्य से नरक से मुक्ति मिली"),
+}
+VRAT_SOURCE = "पद्म पुराण और भविष्योत्तर पुराण का एकादशी माहात्म्य (श्रीकृष्ण–युधिष्ठिर संवाद)"
+VRAT_SUFFIX = " व्रत कथा"
+
+
+def ekadashi_ahead(day, days=2):
+    """The name of an Ekadashi with a known story `days` after this date, or None."""
+    import festivals
+    target = (date.fromisoformat(day) + timedelta(days=days)).isoformat()
+    for e in festivals.year_events(int(target[:4])):
+        if e["date"] == target and e["name"] in EKADASHI:
+            return e["name"]
+    return None
+
+
 def story(day):
     """(story, source) for a date, in turn, so no story repeats for len(STORIES) days."""
     return STORIES[date.fromisoformat(day).toordinal() % len(STORIES)]
 
 
 def topic(day):
-    return PREFIX + story(day)[0]
+    vrat = ekadashi_ahead(day)
+    return PREFIX + (vrat + VRAT_SUFFIX if vrat else story(day)[0])
 
 
 def rules_for(topic_text):
@@ -107,6 +136,13 @@ def rules_for(topic_text):
     if not topic_text.startswith(PREFIX):
         return ""
     name = topic_text[len(PREFIX):].strip()
+    vrat = name[:-len(VRAT_SUFFIX)] if name.endswith(VRAT_SUFFIX) else ""
+    if vrat in EKADASHI:
+        english, plot = EKADASHI[vrat]
+        return RULES.format(story=f"{name}: {plot}", source=VRAT_SOURCE, comment=comment_word(name)) + (
+            f" This is the {vrat}{VRAT_SUFFIX}: say in the first line that this is the कथा of {vrat}, tell only this"
+            f" story as the Purana tells it, never promise results (no 'ज़रूर मिलेगा'); title: start with \"{vrat}{VRAT_SUFFIX}\""
+            " and a short hook, at most 40 characters in all.")
     source = dict(STORIES).get(name, "भक्त परंपरा")
     return RULES.format(story=name, source=source, comment=comment_word(name))
 
