@@ -860,11 +860,13 @@ Rules:
 - Only well-established textbook facts that every standard book agrees on. No current events, no "latest"
   records or office holders, no figures that change every year, nothing disputed.
 - "en": the fact and its easy explanation in English, for checking.
+- "intro": the topic introduced in two short spoken sentences (at most 40 words, Hindi): what it is and why it
+  matters for exams, so a student knows what the lesson covers. "intro_en": the same in English.
 - "hook": one short question (at most 14 words, Hindi) that makes a student curious about this topic, and its
   true answer (at most 25 words, Hindi), taken from the facts. Surprising is good; exaggeration, false claims,
   "99% fail" or scare words are not. "hook_en": question and answer in English.
-Reply only JSON: {{"facts": [{{"hi": "...", "easy": "...", "en": "..."}}], "hook": {{"q": "...", "a": "..."}},
-"hook_en": "..."}}"""
+Reply only JSON: {{"intro": "...", "intro_en": "...", "facts": [{{"hi": "...", "easy": "...", "en": "..."}}],
+"hook": {{"q": "...", "a": "..."}}, "hook_en": "..."}}"""
 FACT_CHECK = """You are a strict examiner checking a lesson for Indian government job exams. For each statement,
 answer true only if it is fully correct by standard textbooks (NCERT level), including every name, number and
 place in it. Answer false if any part is wrong, doubtful, outdated or disputed.
@@ -901,12 +903,19 @@ def lesson_plus(ask, topic, k=LESSON_FACTS):
     items = [f"{i + 1}. {en}" for i, (hi, easy, en) in enumerate(facts)]
     if has_hook:
         items.append(f"{len(items) + 1}. {str(raw.get('hook_en') or hook['q'] + ' ' + hook['a'])}")
+    intro = str(raw.get("intro", "")).strip()
+    if not 10 <= len(intro) <= 300:
+        intro = ""
+    if intro:                                   # checked like a fact: the last item
+        items.append(f"{len(items) + 1}. {str(raw.get('intro_en') or intro)}")
     ok = _ask_json(ask, FACT_CHECK.format(items="\n".join(items))).get("ok", [])
     good = [(hi, easy) for (hi, easy, en), y in zip(facts, ok) if y is True][:k]
     if len(good) < 4:
         return none
     hook_ok = has_hook and len(ok) > len(facts) and ok[len(facts)] is True
-    return {"facts": [g[0] for g in good], "easy": [g[1] for g in good], "hook": hook if hook_ok else None}
+    intro_ok = bool(intro) and len(ok) == len(items) and ok[-1] is True
+    return {"facts": [g[0] for g in good], "easy": [g[1] for g in good], "hook": hook if hook_ok else None,
+            "intro": intro if intro_ok else ""}
 
 
 def lesson(ask, topic, k=LESSON_FACTS):

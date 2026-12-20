@@ -20,7 +20,13 @@ from render import F, tdraw, tw, wrap   # Hindi fonts with proper shaping (Raqm)
 
 R = 24000
 SIZE = {"short": (1080, 1920), "long": (1920, 1080)}
-TIMER = {"short": 5, "long": 10}         # seconds to think
+TIMER = {"short": 5, "long": 5}          # seconds to think (owner, 20 Dec: long videos too, "hr question k liye 5 count")
+SUM_TIMER = 10                           # ... "math aur reasoning m count 10 he rakhna": a sum needs working out
+
+
+def think_time(kind, subject):
+    """Seconds to think on one question: 10 for Maths and Reasoning in the long video, else TIMER[kind]."""
+    return SUM_TIMER if kind == "long" and subject in ("math", "reasoning") else TIMER[kind]
 NAVY = ((22, 38, 92), (44, 70, 150))     # bright enough for the black-screen check
 WHITE, INK, MUTED = (255, 255, 255), (25, 30, 45), (120, 128, 150)
 GREEN, GOLD = (34, 170, 90), (255, 206, 60)
@@ -58,6 +64,12 @@ def hook_of(q, kind):
     the lesson. None for the long video, current affairs, or a topic without one."""
     h = q.get("hook") or {}
     return h if kind == "short" and h.get("q") else None
+
+
+def intro_of(q):
+    """The topic in two checked sentences (what it is, why exams ask it), said before its facts; "" if none."""
+    t = str(q.get("intro") or "").strip()
+    return (t if t.endswith(("।", ".", "?", "!")) else t + "।") + " " if t else ""
 
 
 def lesson_steps(q, kind):
@@ -145,7 +157,7 @@ def lines_for(questions, kind, subject_name, seed=""):
     if questions[0].get("rapid"):
         return rapid_lines(questions, subject_name, seed)
     rng = random.Random(f"{seed}-{kind}-{subject_name}")
-    n, t = len(questions), TIMER[kind]
+    n, t = len(questions), think_time(kind, questions[0]["subject"])
     which = ("करंट अफेयर्स, जी के, कंप्यूटर, विज्ञान, गणित और रीज़निंग के" if subject_name == mcq_bank.SUBJECTS["mix"][0]
              else f"{subject_name} के")
     intro = NEWS_INTRO if subject_name == mcq_bank.SUBJECTS["ca"][0] else INTRO[kind]
@@ -191,8 +203,9 @@ def lines_for(questions, kind, subject_name, seed=""):
         if facts:                                  # the lesson first: "पहली बात: …", then the questions on it
             for j, (spoken, _, _, _) in enumerate(lesson_steps(q, kind)):
                 if j == 0 and new_topic:
-                    spoken = f"अब बात करते हैं, {q['topic']} की। पहले ज़रूरी बातें समझते हैं। {spoken}"
-                out.append({"text": say(spoken), "mood": "normal"})
+                    spoken = f"अब बात करते हैं, {q['topic']} की। {intro_of(q)}पहले ज़रूरी बातें समझते हैं। {spoken}"
+                # owner (20 Dec): "topic ka describe ache se karo ... thoda fast": the teaching is a little quicker
+                out.append({"text": say(spoken), "mood": "teach" if kind == "long" else "normal"})
             lead = "चलिए, अब इन्हीं पर सवाल करते हैं। " + lead
         elif new_topic:
             lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
@@ -577,10 +590,10 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
         return img.convert("RGB")
     elif topic:
         rows = [("आज का टॉपिक", WHITE), (topic, GOLD), (f"{n} ज़रूरी सवाल", WHITE)]
-        sub = f"{name} · हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
+        sub = f"{name} · हर सवाल: {think_time(kind, subject)} सेकंड · {date_text}"
     else:
         rows = [(f"आज के {n}", WHITE), (f"{name}", GOLD), ("के सवाल", WHITE)]
-        sub = f"हर सवाल: {TIMER[kind]} सेकंड · {date_text}"
+        sub = f"हर सवाल: {think_time(kind, subject)} सेकंड · {date_text}"
     y = H * (.3 if kind == "short" else .2)
     for text, color in rows:
         size = big
@@ -824,7 +837,6 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
                     picture=cover_picture, hook=h["q"] if h else None, heading=heading,
                     special=special_card(questions, date_text)), len(intro) / R,
          intro)
-    t = TIMER[kind]
     shown_picture = None
     for i, q in enumerate(questions):
         if q.get("picture") and q["picture"] != shown_picture and not (i == 0 and one_topic):
@@ -842,6 +854,7 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
         if q["subject"] == "ca" and not q.get("picture"):
             a = np.concatenate([news_sting(), a])
         shot(question_frame(kind, q, i + 1, len(questions), "ask", date_text=date_text), len(a) / R, a)
+        t = think_time(kind, q["subject"])
         for left in range(t, 0, -1):
             tick = np.concatenate([tone(1100 if left > 3 else 1500, .09, .22, 30), silence(.91)])
             shot(question_frame(kind, q, i + 1, len(questions), "timer", left, t, date_text=date_text), 1.0, tick,

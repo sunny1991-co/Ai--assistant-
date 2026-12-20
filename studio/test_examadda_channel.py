@@ -11,6 +11,8 @@ class ChannelTest(unittest.TestCase):
         self.assertIn("Maths", ch.playlist_for("short-math.mp4"))
         self.assertIn("मैराथन", ch.playlist_for("long-marathon.mp4"))
         self.assertIn("रोज़", ch.playlist_for("long-day.mp4"))
+        self.assertEqual(ch.playlist_for("long-math.mp4"), ch.playlist_for("short-math.mp4"))   # a class joins its Shorts
+        self.assertEqual(ch.playlist_for("long-gk.mp4"), ch.playlist_for("short-gk.mp4"))
         self.assertIsNone(ch.playlist_for("thumb.jpg"))
 
     def test_channel_text_comes_from_the_channel_page(self):
@@ -61,6 +63,20 @@ class ChannelTest(unittest.TestCase):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(ch.thumbs("t", d, [("short-ca.mp4", "v1")]), 1)
+
+    def test_the_topic_class_goes_up_at_the_evening_study_hour(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            for f in ("short-ca.mp4", "short-ca-1.mp4", "short-math.mp4", "short-top30.mp4", "long-math.mp4",
+                      "long-gk.mp4", "long-science.mp4"):
+                open(os.path.join(d, f), "w").close()
+            order = ch.plan("2026-12-21", d)
+            got = dict(order)
+        self.assertEqual([f for f, _ in order][:4], ["short-ca.mp4", "long-gk.mp4", "long-math.mp4", "long-science.mp4"])
+        self.assertEqual(sorted(got[f] for f in ("long-gk.mp4", "long-math.mp4", "long-science.mp4")),
+                         ["2026-12-21T06:30:00Z", "2026-12-21T09:30:00Z", "2026-12-21T14:00:00Z"])   # 12:00, 15:00, 19:30
+        self.assertEqual(got["short-math.mp4"], "2026-12-21T12:00:00Z")     # 17:30 IST, two hours before its class
+        self.assertNotIn("short-ca-1.mp4", got)
 
 
 if __name__ == "__main__":
