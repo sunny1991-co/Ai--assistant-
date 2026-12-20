@@ -52,11 +52,12 @@ def channel_token():
 # When each kind of video goes public (IST): news first thing in the morning, the Top 30 at lunch, the curious
 # Short in the evening break, the day's one-topic class (long-<subject>.mp4) at the evening study hour; a second news Short repeats a question, so
 # it is left out. Owner (20 Dec): "jaisi videos chale wo bnao, views or subscription badhao".
-SLOTS = (("short-ca.mp4", "08:00"), ("long-marathon.mp4", "11:00"), ("long-ca-month.mp4", "11:00"),
-         ("long-", "19:30"), ("short-top30.mp4", "13:00"), ("short-", "17:30"))
+SLOTS = (("short-ca.mp4", "07:00"), ("long-marathon.mp4", "11:00"), ("long-ca-month.mp4", "11:00"),
+         ("long-", "21:00"), ("short-top30.mp4", "13:00"), ("short-", "18:00"))
 # In upload order: YouTube takes about 5 uploads a day for this channel, so the news and the topic classes go first.
-# Owner (20 Dec): "din m 2 ya 3 topics pr videos": the day's classes at 19:30, 15:00 and 12:00 (first = main).
-CLASS_TIMES = ("19:30", "15:00", "12:00", "10:00", "21:00")
+# Owner (20 Dec): "din m 2 ya 3 topics pr videos": the day's classes at 21:00, 16:00 and 12:00. The hours are when
+# the month's most-watched Hindi exam videos went up (API check, 20 Dec): Shorts 7, 18-19 and 13; long ones 21 and 16.
+CLASS_TIMES = ("21:00", "16:00", "12:00", "10:00", "20:00")
 
 
 def plan(day, out):
@@ -271,7 +272,9 @@ def research(token, out_md, days=30, queries=RESEARCH_QUERIES):
             age = max(1, (dt.datetime.now(dt.timezone.utc) -
                           dt.datetime.fromisoformat(sn["publishedAt"].replace("Z", "+00:00"))).days)
             ch = chans.get(sn["channelId"], {})
-            rows.append({"query": q, "id": v["id"], "title": sn["title"], "channel": ch.get("snippet", {}).get("title", ""),
+            chapters = re.findall(r"(?m)^\s*(?:\d+:)?\d{1,2}:\d\d\s*[-–|:)]?\s*(.{3,60})$", sn.get("description", ""))
+            rows.append({"query": q, "id": v["id"], "title": sn["title"], "chapters": chapters[:12],
+                         "opening": re.sub(r"\s+", " ", sn.get("description", ""))[:160], "tags": (sn.get("tags") or [])[:8], "channel": ch.get("snippet", {}).get("title", ""),
                          "subs": int(ch.get("statistics", {}).get("subscriberCount", 0) or 0),
                          "views": int(st.get("viewCount", 0) or 0), "likes": int(st.get("likeCount", 0) or 0),
                          "comments": int(st.get("commentCount", 0) or 0), "seconds": duration_seconds(v["contentDetails"].get("duration")),
@@ -297,12 +300,84 @@ def research(token, out_md, days=30, queries=RESEARCH_QUERIES):
                           f"{r['channel'][:30].replace('|', '·')} ({r['subs']:,}) | "
                           f"[{r['title'][:80].replace('|', '·')}](https://youtu.be/{r['id']}) |")
             md.append("")
+    # how the winners are built: their chapters (the screenplay) and how their descriptions open
+    md += ["## How the top videos are built", "",
+           "YouTube's API gives no audio or transcript of other channels' videos; chapters and descriptions show the "
+           "running order.", ""]
+    for r in sorted(rows, key=lambda r: -r["per_day"])[:20]:
+        if r["chapters"] or r["opening"]:
+            md.append(f"- **{r['title'][:70]}** ({r['seconds'] // 60} min, {r['per_day']:,}/day)")
+            if r["chapters"]:
+                md.append("  - chapters: " + " → ".join(c.strip() for c in r["chapters"]))
+            md.append(f"  - description opens: {r['opening']}")
+            if r["tags"]:
+                md.append("  - tags: " + ", ".join(r["tags"]))
     with open(out_md, "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
     return rows
 
 
+# Owner (20 Dec): "script or voice kis trha ki hai, screenplay kaisa hai ... audio or transcript k liye koi aur
+# rasta dekho". The Data API gives no audio or captions of other channels' videos; Gemini can watch a public YouTube
+# video from its link (a Google feature), so it describes how each winner is made. Notes only, never copied.
+WATCH = """You are studying a successful Hindi exam-prep YouTube video to learn its format (not to copy it).
+Watch it and answer in Hindi (Devanagari) with English terms where natural, as short bullet points:
+1. पहले 3 सेकंड (hook): exactly what is seen and heard.
+2. आवाज़: human or AI voice? male/female, speed (slow/normal/fast), tone (teacher, excited, calm), background music.
+3. स्क्रिप्ट: how the narrator talks (sentence length, "आप"/"दोस्तों", questions to the viewer); quote 2-3 typical
+   lines (at most 10 words each).
+4. स्क्रीनप्ले: the running order with rough timestamps (intro, teaching, each question, answer reveal, outro).
+5. सवाल-जवाब: how long a question stays before its answer, timer or countdown, how the answer is shown.
+6. स्क्रीन: text size and colours, pictures or plain background, animation, where text sits.
+7. CTA: what it asks the viewer to do (comment, subscribe, part 2) and when.
+8. क्यों चलती है: the 3 strongest reasons this video gets views.
+Do not reproduce long passages of the video's words."""
+
+
+def watch(video_ids, out_md, key=None, ask=None):
+    """Gemini watches each public video (by its YouTube link) and describes its hook, voice, script, screenplay,
+    question timing, screen and call to action. Writes markdown."""
+    import writer
+    keys = writer._gemini_keys(key or os.environ.get("GEMINI_API_KEY"))
+
+    def gemini_watch(vid):
+        last = None
+        for k in keys:
+            for model in writer.PLAIN_MODELS:
+                body = {"contents": [{"role": "user", "parts": [
+                    {"fileData": {"fileUri": f"https://www.youtube.com/watch?v={vid}"}}, {"text": WATCH}]}],
+                    "generationConfig": {"temperature": 0.3, "maxOutputTokens": 3000}}
+                try:
+                    d = writer._post(f"{writer.GEM}/{model}:generateContent?key={k}", body, {}, timeout=300)
+                except writer.ApiError as e:
+                    last = e
+                    if writer._quota_error(e):
+                        break
+                    if e.code in (400, 404):
+                        continue
+                    raise
+                parts = ((d.get("candidates") or [{}])[0].get("content") or {}).get("parts", [])
+                text = "".join(p.get("text", "") for p in parts).strip()
+                if text:
+                    return text
+        raise RuntimeError(f"Gemini could not watch {vid}: {last}")
+    ask = ask or gemini_watch
+    md = ["# How the winning Hindi exam videos are made (Gemini watched them)", "",
+          "Notes on format only, for making our own videos better. Nothing here is copied into our videos.", ""]
+    for vid in video_ids:
+        try:
+            md += [f"## https://youtu.be/{vid}", "", ask(vid), ""]
+            print(f"{vid}: watched")
+        except Exception as e:  # noqa: BLE001 — one video Gemini cannot open never costs the others
+            md += [f"## https://youtu.be/{vid}", "", f"(not watched: {type(e).__name__}: {str(e)[:200]})", ""]
+            print(f"::warning::{vid}: {e}")
+    with open(out_md, "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+
+
 def main(argv):
+    if argv[:1] == ["watch"]:
+        return watch(argv[2:], argv[1])
     token, channel_id = channel_token()
     if argv[:1] == ["plan"]:
         for f, at in plan(argv[1], argv[2]):

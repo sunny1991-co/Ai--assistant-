@@ -560,7 +560,8 @@ def day_plan(quiz):
 
 
 CLASS_MAX = 15            # the topic class: its video questions, then the website's, up to 15
-CLASSES_A_DAY = 3         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"
+CLASSES_A_DAY = 2         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"; two leave room for the
+                          # Top 30 Short, the format that brings small channels the most views (API check, 20 Dec)
 
 
 def topic_classes(quiz, k=None):

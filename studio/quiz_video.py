@@ -52,7 +52,8 @@ def say(text):
 ORDINAL = ("पहला", "दूसरा", "तीसरा", "चौथा", "पाँचवाँ")
 FACT_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं", "छठी", "सातवीं", "आठवीं", "नौवीं", "दसवीं", "ग्यारहवीं",
                 "बारहवीं")
-LESSON_MAX = {"short": 5, "long": 12}    # the long video teaches the whole topic; a Short stays under 3 minutes
+LESSON_MAX = {"short": 3, "long": 12}    # the long video teaches the whole topic; a Short gives its 3 main lines
+# (YouTube API check of the month's most-watched Hindi exam Shorts, 20 Dec: the typical one is under a minute)
 
 
 def lesson_of(q, kind):

@@ -74,8 +74,9 @@ class ChannelTest(unittest.TestCase):
             got = dict(order)
         self.assertEqual([f for f, _ in order][:4], ["short-ca.mp4", "long-gk.mp4", "long-math.mp4", "long-science.mp4"])
         self.assertEqual(sorted(got[f] for f in ("long-gk.mp4", "long-math.mp4", "long-science.mp4")),
-                         ["2026-12-21T06:30:00Z", "2026-12-21T09:30:00Z", "2026-12-21T14:00:00Z"])   # 12:00, 15:00, 19:30
-        self.assertEqual(got["short-math.mp4"], "2026-12-21T12:00:00Z")     # 17:30 IST, two hours before its class
+                         ["2026-12-21T06:30:00Z", "2026-12-21T10:30:00Z", "2026-12-21T15:30:00Z"])   # 12:00, 16:00, 21:00
+        self.assertEqual(got["short-math.mp4"], "2026-12-21T12:30:00Z")     # 18:00 IST
+        self.assertEqual(got["short-ca.mp4"], "2026-12-21T01:30:00Z")       # 07:00 IST
         self.assertNotIn("short-ca-1.mp4", got)
 
     def test_research_lists_the_most_watched_per_day(self):
@@ -89,7 +90,8 @@ class ChannelTest(unittest.TestCase):
                 return {"items": [
                     {"id": "a", "snippet": {"title": "GK | Short", "channelId": "C", "publishedAt": old},
                      "statistics": {"viewCount": "1000"}, "contentDetails": {"duration": "PT45S"}},
-                    {"id": "b", "snippet": {"title": "Long class", "channelId": "C", "publishedAt": old},
+                    {"id": "b", "snippet": {"title": "Long class", "channelId": "C", "publishedAt": old,
+                                            "description": "Aaj ki class\n0:00 Intro\n2:15 - Topic samjhiye\n1:02:00 Questions"},
                      "statistics": {"viewCount": "50000"}, "contentDetails": {"duration": "PT1H2M3S"}}]}
             return {"items": [{"id": "C", "snippet": {"title": "Other"}, "statistics": {"subscriberCount": "900"}}]}
         with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(ch, "api", fake):
@@ -100,6 +102,23 @@ class ChannelTest(unittest.TestCase):
         self.assertIn("## Shorts (≤ 3 min): 1 videos", md)
         self.assertIn("| 5,000 | 50,000 | 62:03 | Other (900) |", md)
         self.assertIn("GK · Short", md)
+        self.assertIn("chapters: Intro → Topic samjhiye → Questions", md)
+
+    def test_watch_notes_each_video_and_survives_one_that_fails(self):
+        import tempfile
+
+        def ask(vid):
+            if vid == "bad":
+                raise RuntimeError("private")
+            return "- आवाज़: female, fast"
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "w.md")
+            ch.watch(["good", "bad"], out, ask=ask)
+            md = open(out, encoding="utf-8").read()
+        self.assertIn("## https://youtu.be/good\n\n- आवाज़: female, fast", md)
+        self.assertIn("(not watched: RuntimeError: private)", md)
+        self.assertIn("स्क्रीनप्ले", ch.WATCH)
+        self.assertIn("Do not reproduce", ch.WATCH)
 
 
 if __name__ == "__main__":
