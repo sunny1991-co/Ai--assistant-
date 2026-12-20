@@ -1,0 +1,85 @@
+name: "sanatan · राशिफल Short सुबह YouTube पर"
+# Owner (20 Dec): "Haan banao, 21 Dec wala bhi upload karo". The Rashifal is made the evening before; its 3 lucky
+# signs Short ("आज की 3 भाग्यशाली राशियाँ … आज का राशिफल <date>") now goes public on the morning of its own date
+# instead of the evening before. This job takes that day's finished release, checks the video again
+# (final_check.py) and uploads lucky.mp4 public, with the AI label and the pinned comment (youtube_upload.py,
+# at most 5 uploads a day). A day already uploaded is skipped (tag yt-done/rashifal-lucky-<date>).
+on:
+  schedule:
+    - cron: '45 23 * * *'        # 05:15 IST (GitHub may start it later)
+    - cron: '45 1 * * *'         # 07:15 IST backup if the first was dropped
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "राशिफल की तारीख (YYYY-MM-DD); खाली = आज (IST)"
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: rashifal-morning-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Find the day's checked Rashifal
+        id: find
+        env:
+          DAY_INPUT: ${{ inputs.day }}
+        run: |
+          DAY="${DAY_INPUT:-$(TZ=Asia/Kolkata date +%F)}"
+          [[ "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::तारीख YYYY-MM-DD में दें"; exit 1; }
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/yt-done/rashifal-lucky-$DAY" >/dev/null 2>&1; then
+            echo "::notice::$DAY का lucky Short पहले ही अपलोड हो चुका है"; echo "todo=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/deleted-rashifal-$DAY" >/dev/null 2>&1; then
+            echo "::notice::$DAY का राशिफल owner ने हटाया था"; echo "todo=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" \
+            --jq "[.[] | select(.draft | not) | select(.name == \"sanatan: दैनिक राशिफल $DAY\") | select(any(.assets[]; .name == \"lucky.mp4\"))][0].tag_name // empty")
+          if [ -z "$TAG" ]; then
+            echo "::warning::$DAY का राशिफल (lucky.mp4 के साथ) नहीं मिला"; echo "todo=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"; echo "todo=true" >> "$GITHUB_OUTPUT"
+      - name: Download and check again
+        if: steps.find.outputs.todo == 'true'
+        env:
+          TAG: ${{ steps.find.outputs.tag }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow
+          OUT="$RUNNER_TEMP/lucky"; mkdir -p "$OUT"
+          gh release download "$TAG" -D "$OUT" -p lucky.mp4 -p youtube.txt -p thumbnail-lucky.jpg -p thumbnail.jpg
+          python3 studio/final_check.py "$OUT" --short-max 55.5
+      - name: Upload the 3 lucky signs Short (public)
+        if: steps.find.outputs.todo == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
+          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_DAILY_CAP: '5'
+          YOUTUBE_VIDEO_FILE: lucky.mp4
+          DAY: ${{ steps.find.outputs.day }}
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
+            echo "::error::YouTube OAuth secrets missing"; exit 1;
+          }
+          OUT="$RUNNER_TEMP/lucky"
+          python studio/youtube_upload.py "$OUT"
+          if [ -f "$OUT/youtube-upload-result.json" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/yt-done/rashifal-lucky-$DAY" -f sha="$GITHUB_SHA" >/dev/null
+            URL=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['url'])" "$OUT/youtube-upload-result.json")
+            echo "### राशिफल $DAY — 3 भाग्यशाली राशियाँ: $URL" >> "$GITHUB_STEP_SUMMARY"
+          fi

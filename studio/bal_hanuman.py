@@ -26,6 +26,7 @@ SHOT_SECONDS = 2.8          # the winners: a new shot every 2–4 s
 END_SECONDS = 2.4           # the blessing card on the last picture
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 TOP_TEXT = "जय श्री राम"
+COMMENT = "कमेंट में लिखें: जय श्री राम"
 # 20 Dec, first real Short: with the long description first, flux drew a face close-up every time, with a different
 # face each shot (a monkey, then a human child). Now the action comes first, then this short fixed tag, every
 # picture is a wide shot unless the shot says close-up, and one seed per day keeps the look the same.
@@ -183,8 +184,9 @@ def overlay(path, blessing, end=False):
     d.rounded_rectangle((W / 2 - 300, 120, W / 2 + 300, 250), 40, fill=(200, 70, 0, 200))
     _text(d, (W / 2, 132), TOP_TEXT, 78, (255, 240, 200, 255))
     if end:
-        d.rounded_rectangle((60, H - 560, W - 60, H - 360), 40, fill=(0, 0, 0, 150))
-        _text(d, (W / 2, H - 540), blessing, 96)
+        d.rounded_rectangle((60, H - 600, W - 60, H - 300), 40, fill=(0, 0, 0, 150))
+        _text(d, (W / 2, H - 580), blessing, 96)
+        _text(d, (W / 2, H - 440), COMMENT, 64, (255, 255, 255, 255))   # owner (20 Dec): a comment call
     im.save(path)
     return path
 

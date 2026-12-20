@@ -108,6 +108,8 @@ jobs:
           - {kind: varsh, module: rashi_varsh, tag: varsh-short, max: '55.5'}
           # owner (20 Dec): "Haan teeno banao" — a 15-25 s Bal Hanuman bhakti Short a day, music only (bal_hanuman.py)
           - {kind: hanuman, module: bal_hanuman, tag: hanuman-short, max: '25.5'}
+          # owner (20 Dec): a 14 s poster the day before an Ekadashi or vrat: tithi and paran time (vrat_poster.py)
+          - {kind: poster, module: vrat_poster, tag: poster-short, max: '15.5'}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -158,6 +160,8 @@ jobs:
         run: |
           if [ "${{ matrix.kind }}" = hanuman ]; then
             python studio/bal_hanuman.py make "${{ steps.day.outputs.day }}" "$RUNNER_TEMP/story-output"
+          elif [ "${{ matrix.kind }}" = poster ]; then
+            python studio/vrat_poster.py make "${{ steps.day.outputs.day }}" "$RUNNER_TEMP/story-output"
           else
             python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/story-output" --which short
           fi
@@ -170,13 +174,16 @@ jobs:
           python3 studio/final_check.py "$OUT" --short-max ${{ matrix.max }}   # master workflow QC; Katha Shorts up to 179 s
           gh release create "${{ matrix.tag }}-${{ steps.day.outputs.day }}" "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
       - name: Upload the Short to YouTube (QC के बाद public)
-        # paused (owner, 19 Dec): upload only once our videos beat similar channels
-        if: false && steps.day.outputs.todo == 'true'
+        # owner (20 Dec): "upload karo daily". On for the formats checked so far (Katha Short, vrat poster);
+        # Bal Hanuman and the varsh Short join after their first outputs with the 20 Dec fixes are checked.
+        # At most 5 uploads a day across both channels (youtube_upload.DAILY_CAP, the shared 10,000-unit quota).
+        if: steps.day.outputs.todo == 'true' && (matrix.kind == 'katha' || matrix.kind == 'poster')
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
           YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_DAILY_CAP: '5'
           YOUTUBE_VIDEO_FILE: short.mp4
         run: |
           test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {

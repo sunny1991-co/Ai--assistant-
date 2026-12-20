@@ -194,7 +194,10 @@ def initial_privacy(privacy):
 
 
 def publish_public(token, video_id):
-    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public"}}).encode()
+    # videos.update replaces the whole status part: a field left out is cleared, so the AI disclosure and the
+    # not-for-kids flag are sent again with the new privacy (owner's rule: every upload stays marked as AI).
+    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public", "containsSyntheticMedia": True,
+                                                  "selfDeclaredMadeForKids": False}}).encode()
     url = API_URL + "/videos?" + urlencode({"part": "status"})
     with request(url, body, {
         "Authorization": "Bearer " + token,
@@ -328,6 +331,47 @@ def upload_video(token, video, title, description, tags, privacy):
     raise RuntimeError("YouTube upload अधूरा रहा")
 
 
+# Owner (20 Dec): "upload karo daily". Both channels upload through one Google project: 10,000 units a day
+# (reset at midnight Pacific), about 1,600 for an upload plus ~100 for the thumbnail and comment. At most
+# DAILY_CAP uploads a Pacific day, counted with one git tag per upload; the tag is made BEFORE uploading and
+# counted after, so two jobs running at once can never both take the last slot.
+DAILY_CAP = 5
+GITHUB_API = "https://api.github.com"
+
+
+def _gh(path, data=None, method=None):
+    headers = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
+    body = json.dumps(data).encode() if data is not None else None
+    if body:
+        headers["Content-Type"] = "application/json"
+    with request(f"{GITHUB_API}/repos/{os.environ['GITHUB_REPOSITORY']}/{path}", body, headers, method) as r:
+        raw = r.read()
+    return json.loads(raw) if raw else None
+
+
+def pacific_day(now=None):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return (now or datetime.now(ZoneInfo("UTC"))).astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
+def reserve_slot(video_name, cap=None, gh=None, day=None):
+    """Takes one of today's upload slots. Returns the tag name, or None when today's slots are used up.
+    Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA (set in every workflow job)."""
+    gh = gh or _gh
+    cap = int(os.environ.get("YOUTUBE_DAILY_CAP", DAILY_CAP)) if cap is None else cap
+    prefix = f"yt-quota/{day or pacific_day()}/"
+    name = prefix + re.sub(r"[^A-Za-z0-9._-]", "-", f"{os.environ.get('GITHUB_RUN_ID', 'local')}-"
+                                                     f"{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}-{os.environ.get('GITHUB_JOB', 'job')}-"
+                                                     f"{video_name}-{int(time.time() * 1000) % 100000}")
+    gh("git/refs", {"ref": "refs/tags/" + name, "sha": os.environ["GITHUB_SHA"]})
+    taken = gh(f"git/matching-refs/tags/{prefix}") or []
+    if len(taken) > cap:
+        gh(f"git/refs/tags/{name}", method="DELETE")
+        return None
+    return name
+
+
 def main(argv=None):
     argv = argv or sys.argv[1:]
     if len(argv) != 1:
@@ -358,6 +402,13 @@ def main(argv=None):
     upload_thumbnail = youtube_thumbnail(thumbnails[0], out) if thumbnails else None
     privacy = os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower()
     staged_privacy = initial_privacy(privacy)
+    if os.environ.get("YOUTUBE_DAILY_CAP") is not None or os.environ.get("GITHUB_ACTIONS") == "true":
+        slot = reserve_slot(video.name)
+        if not slot:
+            print(f"::notice::आज के YouTube अपलोड पूरे ({os.environ.get('YOUTUBE_DAILY_CAP', DAILY_CAP)}); "
+                  f"{video.name} आज अपलोड नहीं होगी (वीडियो release में रखी है)")
+            return
+        print("अपलोड स्लॉट:", slot)
     token = access_token()
     # last guard (19 Dec review): hook first, never date/panchang/hashtag-only, at most yt_title.MAX_LEN
     body = meta["description"].replace(meta["comment"] or "\0", "", 1).strip()

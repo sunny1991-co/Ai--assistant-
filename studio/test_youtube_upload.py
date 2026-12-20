@@ -157,6 +157,7 @@ class UploadTests(unittest.TestCase):
             (out / "final-check.json").write_text('{"ok": true}', encoding="utf-8")
             Image.new("RGB", (1080, 1920)).save(out / "thumbnail.jpg")
             with patch.dict("os.environ", {"YOUTUBE_PRIVACY_STATUS": "public", "YOUTUBE_VIDEO_FILE": "short.mp4"}), \
+                    patch.object(youtube_upload, "reserve_slot", return_value="yt-quota/x/1"), \
                     patch.object(youtube_upload, "access_token", return_value="t"), \
                     patch.object(youtube_upload, "unique_title", side_effect=lambda t, x: x), \
                     patch.object(youtube_upload, "upload_video", return_value={"id": "v1", "snippet": {"channelId": "c1"}}), \
@@ -210,6 +211,72 @@ class UploadTests(unittest.TestCase):
                    R({"items": [{"snippet": {"title": "आज का राशिफल"}}, {"snippet": {"title": "आज का राशिफल (भाग 2)"}}]})]
         with patch.object(youtube_upload, "request", side_effect=lambda *a, **k: replies.pop(0)):
             self.assertEqual(youtube_upload.unique_title("t", "आज का राशिफल"), "आज का राशिफल (भाग 3)")
+
+
+class DailyCapTests(unittest.TestCase):
+    """Owner (20 Dec): daily uploads, within the one Google project's 10,000 units a day."""
+    def fake(self, existing):
+        refs, calls = list(existing), []
+
+        def gh(path, data=None, method=None):
+            calls.append((path, method))
+            if data:
+                refs.append(data["ref"])
+            elif method == "DELETE":
+                refs.remove("refs/" + path.split("git/refs/", 1)[1])
+            else:
+                return [{"ref": r} for r in refs]
+        return gh, refs, calls
+
+    def test_a_free_slot_is_kept(self):
+        gh, refs, _ = self.fake(["refs/tags/yt-quota/2026-12-20/a"] * 4)
+        with patch.dict("os.environ", {"GITHUB_SHA": "abc"}):
+            name = youtube_upload.reserve_slot("short.mp4", cap=5, gh=gh, day="2026-12-20")
+        self.assertTrue(name.startswith("yt-quota/2026-12-20/"))
+        self.assertEqual(len(refs), 5)
+
+    def test_a_full_day_gives_the_slot_back_and_skips_the_upload(self):
+        gh, refs, calls = self.fake(["refs/tags/yt-quota/2026-12-20/a"] * 5)
+        with patch.dict("os.environ", {"GITHUB_SHA": "abc"}):
+            self.assertIsNone(youtube_upload.reserve_slot("short.mp4", cap=5, gh=gh, day="2026-12-20"))
+        self.assertEqual(len(refs), 5)
+        self.assertEqual(calls[-1][1], "DELETE")
+
+    def test_main_does_not_upload_when_the_day_is_full(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "short.mp4").write_bytes(b"video")
+            (out / "youtube.txt").write_text(RASHIFAL, encoding="utf-8")
+            (out / "final-check.json").write_text('{"ok": true}', encoding="utf-8")
+            with patch.dict("os.environ", {"YOUTUBE_DAILY_CAP": "5", "YOUTUBE_VIDEO_FILE": "short.mp4"}), \
+                    patch.object(youtube_upload, "reserve_slot", return_value=None), \
+                    patch.object(youtube_upload, "upload_video") as up:
+                youtube_upload.main([str(out)])
+        up.assert_not_called()
+
+    def test_the_day_is_the_pacific_quota_day(self):
+        from datetime import datetime, timezone
+        # 20 Dec 07:00 UTC is still 19 Dec in California (quota resets at 13:30 IST)
+        self.assertEqual(youtube_upload.pacific_day(datetime(2026, 12, 20, 7, 0, tzinfo=timezone.utc)), "2026-12-19")
+
+
+class PublishKeepsAiLabelTest(unittest.TestCase):
+    def test_making_public_sends_the_ai_label_again(self):
+        """videos.update replaces the whole status: the AI disclosure must be sent with the new privacy."""
+        sent = {}
+
+        class R:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"status": {"privacyStatus": "public"}}'
+
+        def fake(url, data=None, headers=None, method=None, timeout=90):
+            sent.update(json.loads(data))
+            return R()
+        with patch.object(youtube_upload, "request", side_effect=fake):
+            youtube_upload.publish_public("t", "v1")
+        self.assertEqual(sent["status"], {"privacyStatus": "public", "containsSyntheticMedia": True,
+                                          "selfDeclaredMadeForKids": False})
 
 
 class PrivacyTests(unittest.TestCase):

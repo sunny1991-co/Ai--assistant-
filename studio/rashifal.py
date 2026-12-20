@@ -739,9 +739,14 @@ def lucky_signs(p):
 LUCKY_WAYS = ("{what} कौन-सी? {q} चंद्रमा आज {moon} में है, देखिए!",
               "आज सिर्फ़ {count} पर चंद्रमा की ख़ास कृपा… {q} चंद्रमा आज {moon} में है।",
               "क्या आज आपकी किस्मत चमक सकती है? {what} — चंद्रमा आज {moon} में, देखिए!")
-LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। चैनल सब्सक्राइब करना मत भूलना!",
-             "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और चैनल सब्सक्राइब कर लीजिए!",
-             "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और सब्सक्राइब ज़रूर करें!")
+# Owner (20 Dec): end on a comment call ("कमेंट में जय श्री राम / राधे राधे"), not "सब्सक्राइब करें".
+LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। कमेंट में लिखिए, {jay}!",
+             "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और कमेंट में {jay} ज़रूर लिखिए!",
+             "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और कमेंट में लिखिए {jay}!")
+
+def comment_jay(p):
+    """The one jaykara viewers are asked to comment: the parv's, else the day's main one (e.g. "जय श्री हरि")."""
+    return p["jaykara"].split("!")[0].split(",")[-1].strip()
 
 def brief(scene):
     """A sign for the ≤55 s lucky Short: the sign's name, the good news and the upay. The planets stay on the card; they and
@@ -766,8 +771,8 @@ def lucky_part(out, p, signs, head, basis):
                                                                      count=f"{NUMBER[n - 1]} राशियों" if n > 1 else "एक राशि"))]
     scenes += [brief(signs[s]) for s in best]
     scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
-                       rows=["आज की पूरी वीडियो में", "चैनल सब्सक्राइब करें", p["jaykara"] + "!"], slot=FLOOR["end"],
-                       text=LUCKY_END[turn(p, len(LUCKY_END))]))
+                       rows=["आज की पूरी वीडियो में", "कमेंट में लिखें:", comment_jay(p) + "!"], slot=FLOOR["end"],
+                       text=LUCKY_END[turn(p, len(LUCKY_END))].format(jay=comment_jay(p))))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
     title = f"{shown} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र"
