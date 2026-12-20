@@ -154,7 +154,7 @@ class WrittenTest(unittest.TestCase):
         self.assertGreater(len({q["answer"] for q in qs}), 1)        # not always option A
 
     def test_lesson_keeps_only_checked_facts(self):
-        topic = mcq_bank.SYLLABUS["gk"][12]
+        topic = next(t for t in mcq_bank.SYLLABUS["gk"] if t[0] == "पर्वत और पठार")
         facts = mcq_bank.lesson(fake_gemini(), topic)
         self.assertEqual(facts, ["तथ्य 0", "तथ्य 1", "तथ्य 3", "तथ्य 4", "तथ्य 5", "तथ्य 6"])   # the wrong one dropped
 
@@ -183,7 +183,7 @@ class WrittenTest(unittest.TestCase):
 
     def test_topic_pictures_are_real_photographs(self):
         import quiz
-        self.assertEqual(quiz.photo(mcq_bank.SYLLABUS["gk"][12][2]), "a real photograph of snowy Himalaya peaks above green hills")
+        self.assertEqual(quiz.photo(next(t for t in mcq_bank.SYLLABUS["gk"] if t[0] == "पर्वत और पठार")[2]), "a real photograph of snowy Himalaya peaks above green hills")
         self.assertNotIn("cartoon", quiz.photo("3D render of colourful folk dancers and diyas, cartoon style"))
         self.assertIn("no cartoon", quiz.PHOTO)
 
@@ -328,7 +328,8 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("Short का शीर्षक: वर्ग और वर्गमूल का सवाल 10 सेकंड में? ये ट्रिक देखिए!", text)   # the hook
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-math.jpg")))
             meta = youtube_upload.parse_metadata(text, "long-math.mp4")
-            self.assertIn("पूरा टॉपिक आसान भाषा में", meta["title"])
+            self.assertIn("सेकंडों में हल करने की ट्रिक", meta["title"])   # Maths: the trick sells
+            self.assertNotIn("दिसंबर", meta["title"])                       # a topic class has no date
             self.assertEqual(meta["thumbnail"], "thumbnail-long-math.jpg")
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
             nxt = quiz.build("2026-12-20", ask=fake_gemini(), news=news())
@@ -374,6 +375,38 @@ class EndToEndTest(unittest.TestCase):
         done = [(m, mcq_bank.COMPUTED_TOPICS[m][0], f"2026-{i + 1:02d}-01") for i, m in enumerate(makers[:12])]
         done += [(m, mcq_bank.COMPUTED_TOPICS[m][0], f"2027-01-{i + 1:02d}") for i, m in enumerate(makers[12:])]
         self.assertEqual(mcq_bank.fresh_topic("math", day, done)[1], makers[0])          # all done: the oldest again
+
+    def test_sunday_marathon_of_the_week(self):
+        import quiz
+        with TemporaryDirectory() as d:
+            quiz.ROOT = os.path.join(d, "quiz")
+            for k, day in enumerate(("2026-12-15", "2026-12-17", "2026-12-19", "2026-12-20", "2026-12-12")):
+                q = lambda s, i: {"subject": s, "q": f"{day} {s} {i}?", "options": ["a", "b", "c", "d"], "answer": 0,
+                                  "topic": f"{s} टॉपिक {day}"}
+                state = "pending" if day == "2026-12-17" else "made"            # not approved: left out
+                saved = {"date": day, "state": state, "sets": {s: [q(s, i) for i in range(5)] for s in quiz.ORDER},
+                         "topics": {s: {"name": f"{s} टॉपिक {day}", "lesson": [f"बात {i}" for i in range(12)],
+                                        "easy": [f"आसान {i}" for i in range(12)]} for s in quiz.ORDER if s != "ca"}}
+                os.makedirs(os.path.join(quiz.ROOT, day))
+                with open(os.path.join(quiz.ROOT, day, "quiz.json"), "w", encoding="utf-8") as f:
+                    json.dump(saved, f, ensure_ascii=False)
+            self.assertEqual(quiz.marathon("2026-12-19"), [])                    # Saturday: no marathon
+            week = quiz.marathon("2026-12-20")                                   # Sunday: 15, 19 and 20 Dec
+            self.assertEqual(week[0]["marathon"], 15)                            # 5 subjects × 3 days, no news
+            self.assertEqual(len(week), 30)                                      # 2 questions per topic
+            self.assertEqual([q["subject"] for q in week[:6]], ["gk"] * 6)       # subject by subject
+            self.assertEqual(len(week[0]["lesson"]), quiz.MARATHON_FACTS)
+            self.assertNotIn("2026-12-12", " ".join(q["q"] for q in week))       # older than a week
+            jobs = {n: qs for n, _, _, qs in quiz.video_jobs({"date": "2026-12-20", "sets": {}})}
+            self.assertIn("long-marathon.mp4", jobs)
+            import quiz_video
+            lines = quiz_video.lines_for(week, "long", mcq_bank.SUBJECTS["mix"][0], "x")
+            self.assertIn("मैराथन रिवीजन", lines[0]["text"])
+            text = quiz.youtube_text({"date": "2026-12-20", "topics": {}}, {"long-marathon.mp4": ("mix", week)})
+            self.assertIn("शीर्षक: इस हफ़्ते के 15 टॉपिक एक वीडियो में 🔥 मैराथन रिवीजन", text)
+        states = [t for t in mcq_bank.SYLLABUS["gk"] if ": इतिहास" in t[0]]
+        self.assertEqual(len(states), len(mcq_bank.STATE_GK))                    # every state, every other GK day
+        self.assertTrue(mcq_bank.SYLLABUS["gk"][1][0].endswith(": इतिहास"))
 
     def test_topic_photo_preview(self):
         import quiz

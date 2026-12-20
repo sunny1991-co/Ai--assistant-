@@ -353,15 +353,24 @@ def youtube_text(quiz, made):
         if headline:                                       # one news story: its headline is the title
             title = f"{headline} | परीक्षा के लिए ज़रूरी ख़बर | {day}"
         elif name.startswith("long-") and sub != "ca" and topic:
-            title = (f"{topic}: पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | {subject} | {day}" if lesson
-                     else f"{topic} के {len(qs)} ज़रूरी सवाल | {subject} | {day}")
+            # what wins in Hindi exam-prep long videos (vidIQ, 20 Dec): the topic first, 🔥, "ट्रिक"/"सेकंड" for
+            # Maths and Reasoning, the exams named; no date, since a topic class stays useful for months
+            if sub in ("math", "reasoning"):
+                title = f"{topic} 🔥 सेकंडों में हल करने की ट्रिक + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
+            elif lesson:
+                title = f"{topic} 🔥 पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
+            else:
+                title = f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway, Police"
+        elif qs[0].get("marathon"):
+            title = f"इस हफ़्ते के {qs[0]['marathon']} टॉपिक एक वीडियो में 🔥 मैराथन रिवीजन | SSC, Railway, Police"
         elif sub == "mix":
             names = [t for t in (topic_name(quiz, k) for k in ORDER) if t]
             title = f"आज के {len(qs)} ज़रूरी सवाल | {', '.join(names[:3])} | {day}"
         elif sub == "ca":
             title = f"आज की {len(qs)} बड़ी ख़बरें, सवालों में | करंट अफेयर्स | {day}"
         else:
-            title = f"{topic} के {len(qs)} ज़रूरी सवाल | {subject} | {day}" if topic else f"{subject} के {len(qs)} सवाल | {day}"
+            title = (f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway" if topic
+                     else f"{subject} के {len(qs)} सवाल | {day}")
         sources = []
         for q in qs:
             s = q.get("source") or {}
@@ -376,6 +385,8 @@ def youtube_text(quiz, made):
         extra = sum(len(quiz.get("more", {}).get(k, [])) for k in ([sub] if sub != "mix" else ORDER))
         facts = sum(len(quiz.get("topics", {}).get(k, {}).get("lesson") or []) for k in ([sub] if sub != "mix" else ORDER))
         which = "इन टॉपिक" if sub == "mix" else "इस टॉपिक"
+        if qs[0].get("marathon"):                  # the week's topics: the website has every one of them
+            extra, facts = 0, 0
         site = (f"{which} की पूरी जानकारी ({facts} ज़रूरी बातें)" if facts else "")
         site += (", और " if site and extra else "") + (f"{which} के {extra} और सवाल" if extra else "")
         body += ["", (f"{site}, मुफ़्त मॉक टेस्ट में" if site else "इन्हीं सवालों का मुफ़्त मॉक टेस्ट")
@@ -386,9 +397,9 @@ def youtube_text(quiz, made):
             if headline:
                 body.append(f"Short का शीर्षक: {headline}: इस पर सवाल, जवाब दो! | {day}")
             elif hook and len(hook) <= 70:
-                body.append(f"Short का शीर्षक: {hook} | {topic or subject} | {day}")
+                body.append(f"Short का शीर्षक: {hook} | {topic or subject}")
             else:
-                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
+                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! 🔥" + (f" | {day}" if sub == "ca" else ""))
         body.append(f"पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट: {MOCK_TEST_URL}")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
@@ -409,7 +420,47 @@ def video_jobs(quiz):
         qs = quiz["sets"].get(sub, [])
         if len(qs) >= PER_SHORT:
             jobs.append((f"long-{sub}.mp4", "long", sub, qs))
+    week = marathon(quiz["date"]) if quiz.get("date") else []
+    if week:
+        jobs.append(("long-marathon.mp4", "long", "mix", week))
     return jobs
+
+
+MARATHON_FACTS, MARATHON_QUESTIONS = 5, 2
+
+
+def marathon(day):
+    """Owner (20 Dec): every Sunday one long revision video of the week's topics (what wins in Hindi exam prep:
+    "मैराथन", "one shot"). Subject by subject, each topic of the last 7 approved days: its first 5 facts, then 2 of
+    its questions. Empty on other days, or with fewer than 3 topics."""
+    from datetime import date, timedelta
+    d = date.fromisoformat(day)
+    if d.weekday() != 6:
+        return []
+    days = []
+    for k in range(6, -1, -1):
+        p = os.path.join(ROOT, (d - timedelta(days=k)).isoformat(), "quiz.json")
+        if os.path.exists(p):
+            with open(p, encoding="utf-8") as f:
+                q = json.load(f)
+            if q.get("state") in ("approved", "made"):
+                days.append(q)
+    out = []
+    for sub in ORDER:
+        if sub == "ca":                            # the news has its own daily long video
+            continue
+        for q in days:
+            qs = [dict(x) for x in q.get("sets", {}).get(sub, [])[:MARATHON_QUESTIONS]]
+            t = q.get("topics", {}).get(sub, {})
+            if qs and t.get("lesson"):
+                qs[0]["lesson"] = t["lesson"][:MARATHON_FACTS]
+                qs[0]["easy"] = (t.get("easy") or [])[:MARATHON_FACTS]
+            out += qs
+    k = len({(q["subject"], q.get("topic")) for q in out})
+    if k < 3:
+        return []
+    out[0]["marathon"] = k
+    return out
 
 
 def thumb_name(video):
@@ -442,9 +493,17 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
             qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
     for name, kind, sub, qs in video_jobs(shown):
         try:
+            if qs[0].get("marathon"):               # the week's pictures (kept in the art cache)
+                found_week = pictures({"sets": {"week": qs}}, log_, make_images)
+                for q in qs:
+                    q["picture"] = found_week.get(q.get("image"))
             quiz_video.make(kind, qs, os.path.join(out, name), CACHE, when, voices=voices, log=log_, seed=f"{day}-{name}")
-            quiz_video.thumbnail(os.path.join(out, thumb_name(name)), sub, len(qs), when, qs[0], qs[0].get("topic"),
-                                 qs[0].get("picture"))
+            if qs[0].get("marathon") and any(q.get("picture") for q in qs):
+                quiz_video.topic_thumbnail(os.path.join(out, thumb_name(name)), "gk", len(qs), when,
+                                           "हफ़्ते का मैराथन रिवीजन", next(q["picture"] for q in qs if q.get("picture")))
+            else:
+                quiz_video.thumbnail(os.path.join(out, thumb_name(name)), sub, len(qs), when, qs[0], qs[0].get("topic"),
+                                     qs[0].get("picture"))
             made[name] = (sub, qs)
         except Exception as e:  # noqa: BLE001 — one failed video never costs the others
             failed[name] = f"{type(e).__name__}: {e}"[:300]

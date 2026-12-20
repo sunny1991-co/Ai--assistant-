@@ -534,6 +534,48 @@ SYLLABUS["science"] += tuple([
 ])
 
 
+# Owner (20 Dec): state GK ("राज्य दर्शन" is the biggest breakout in Hindi exam prep, vidIQ 20 Dec). Every state
+# in three topics, woven into GK so a state topic comes every other day.
+STATE_GK = (
+    ("उत्तर प्रदेश", "Uttar Pradesh", ("3D render of an ancient sandstone Buddhist stupa with green lawns",
+                                       "3D render of the meeting point of two wide rivers at sunrise with small boats",
+                                       "3D render of a white marble domed mausoleum by a river at sunrise")),
+    ("बिहार", "Bihar", ("3D render of ancient red brick university ruins with green lawns",
+                        "3D render of a wide river with sand banks and green fields",
+                        "3D render of a clay pot painted in colourful Madhubani folk art patterns")),
+    ("मध्य प्रदेश", "Madhya Pradesh", ("3D render of ancient sandstone temples with intricate carvings",
+                                        "3D render of a river flowing through a gorge of white marble rocks",
+                                        "3D render of a tiger walking in a green central Indian forest")),
+    ("राजस्थान", "Rajasthan", ("3D render of a massive hill fort on a rocky ridge",
+                              "3D render of golden sand dunes with camels at sunset",
+                              "3D render of a pink sandstone palace facade with many small windows")),
+    ("छत्तीसगढ़", "Chhattisgarh", ("3D render of ancient brick temple ruins in a forest",
+                                   "3D render of a wide waterfall falling over a rocky ledge in a forest",
+                                   "3D render of tribal metal craft figurines on a wooden table")),
+    ("झारखंड", "Jharkhand", ("3D render of an old stone temple on a forested hill",
+                             "3D render of a waterfall on a rocky forest plateau",
+                             "3D render of pieces of coal, iron ore and mica on a wooden table")),
+    ("उत्तराखंड", "Uttarakhand", ("3D render of an old stone mountain temple below snowy peaks",
+                                  "3D render of a river flowing through a deep green mountain valley",
+                                  "3D render of a meadow full of wild flowers below snowy mountains")),
+    ("हरियाणा", "Haryana", ("3D render of an ancient battlefield plain with a big old banyan tree",
+                            "3D render of wide golden wheat fields with a tube well",
+                            "3D render of a wrestling ring of soft red earth in a village")),
+    ("महाराष्ट्र", "Maharashtra", ("3D render of ancient rock-cut caves with carved pillars",
+                                   "3D render of green hills of the Western Ghats in the monsoon",
+                                   "3D render of a hill fort on the Sahyadri mountains")),
+    ("गुजरात", "Gujarat", ("3D render of an ancient stepwell with carved stone pillars",
+                           "3D render of a white salt desert under a blue sky",
+                           "3D render of lions resting in a dry deciduous forest")),
+)
+_STATE_PARTS = (("इतिहास", "history, ancient sites and freedom movement"),
+                ("भूगोल और नदियाँ", "geography, rivers, climate, forests and resources"),
+                ("कला, संस्कृति और पर्यटन", "art, culture, festivals, dances and tourist places"))
+_STATE_TOPICS = tuple((f"{hi}: {_STATE_PARTS[k][0]}", f"{en} GK: {_STATE_PARTS[k][1]}", pics[k])
+                      for k in range(3) for hi, en, pics in STATE_GK)      # every state's history first, and so on
+SYLLABUS["gk"] = tuple(x for pair in zip(SYLLABUS["gk"], _STATE_TOPICS) for x in pair) + SYLLABUS["gk"][len(_STATE_TOPICS):]
+
+
 def topic_of_day(subject, day):
     """The topic for this subject on this day: the syllabus in turn (a new topic every day for weeks).
     Returns (Hindi name, English topic or maker name, English picture prompt)."""
