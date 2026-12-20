@@ -365,7 +365,9 @@ def watch(video_ids, out_md, key=None, ask=None):
                 text = "".join(p.get("text", "") for p in parts).strip()
                 if text:
                     return text
-        raise RuntimeError(f"Gemini could not watch {vid}: {last}")
+        why = re.findall(r'"quotaId":\s*"([^"]+)"|"retryDelay":\s*"([^"]+)"', str(last))
+        limits = ", ".join(a or f"retry in {b}" for a, b in why)     # which limit: per minute or per day
+        raise RuntimeError(f"Gemini could not watch {vid}: " + (f"limit {limits}" if limits else str(last)[:300]))
     ask = ask or gemini_watch
     head = ("# How the winning Hindi exam videos are made (Gemini watched them)\n\n"
             "Notes on format only, for making our own videos better. Nothing here is copied into our videos.\n\n")
