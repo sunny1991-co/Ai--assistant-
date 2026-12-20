@@ -18,6 +18,9 @@ on:
         type: choice
         options: [public, unlisted, private]
         default: public
+      setup:
+        description: "चैनल पेज (विवरण, कीवर्ड, बैनर) फिर से: yes, या पुरानी वीडियो प्लेलिस्ट में: file=videoId,…"
+        required: false
   workflow_run:
     workflows: ["Quiz 2: approve and make"]
     types: [completed]
@@ -85,7 +88,15 @@ jobs:
             echo "$v" >> "$DONE"
             python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- $v: {r['url']} · {r['title']} · {r.get('publish_at') or r['privacy_status']}\")" \
               "$OUT/youtube-upload-result.json" | tee -a "$GITHUB_STEP_SUMMARY" >> "studio/quiz/$DAY/uploaded-links.md"
+            python studio/examadda_channel.py playlist "$v" \
+              "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['video_id'])" "$OUT/youtube-upload-result.json")" \
+              || echo "::warning::$v not added to its playlist"
           done < "$RUNNER_TEMP/plan.txt"
+      - name: Channel page and playlists
+        if: inputs.setup != ''
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: python studio/examadda_channel.py setup $(echo "$SETUP" | tr ',' ' ' | sed 's/^yes$//')
       - name: Report
         run: |
           python studio/examadda_channel.py report studio/quiz/channel-stats.csv > studio/quiz/channel-report.md
