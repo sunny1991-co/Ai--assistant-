@@ -97,7 +97,7 @@ jobs:
           python studio/youtube_upload.py "$RUNNER_TEMP/katha-output"
   story-short:
     # owner (19 Dec): "Katha Shorts 1-3 minute" — one complete bhakta story a day (studio/katha_shorts.py), and from
-    # 20 to 31 Dec the next year's Rashifal, one sign a day (studio/rashi_varsh.py); both go to Bhajan Aur Bhagya.
+    # 20 to 31 Dec the next year's Rashifal, one sign a day, and from Jan 2027 on days 1-12 the month's Rashifal, one sign a day (studio/rashi_varsh.py); all go to Bhajan Aur Bhagya.
     # The long series above is paused (owner, 19 Dec).
     if: github.event_name != 'push'
     strategy:
