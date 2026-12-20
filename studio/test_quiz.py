@@ -246,6 +246,12 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(made["state"], "pending")
             self.assertEqual(set(made["sets"]), {"ca", "gk", "computer", "science", "math", "reasoning"})
             self.assertIsNone(quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news()))     # once a day
+            part = quiz.load("2026-12-19")                                    # Gemini failed: only Maths, Reasoning
+            part["sets"] = {k: part["sets"][k] for k in ("math", "reasoning")}
+            quiz.save(part)
+            again = quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news())           # the run again: rebuilt
+            self.assertEqual(set(again["sets"]), set(quiz.ORDER))
+            made = again
             with open(os.path.join(d, "quiz", "2026-12-19", "review.md"), encoding="utf-8") as f:
                 text = f.read()
             self.assertIn("✅", text)

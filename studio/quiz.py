@@ -140,12 +140,14 @@ def used_topics(day=None):
     return out
 
 
-def used_questions(days=90):
-    """Questions already asked (so Gemini does not repeat them)."""
+def used_questions(days=90, skip=None):
+    """Questions already asked (so Gemini does not repeat them); the day being written again is not counted."""
     out = []
     if os.path.isdir(ROOT):
         for name in sorted(os.listdir(ROOT))[-days:]:
             p = os.path.join(ROOT, name, "quiz.json")
+            if name == skip:
+                continue
             if os.path.exists(p):
                 with open(p, encoding="utf-8") as f:
                     quiz = json.load(f)
@@ -198,7 +200,7 @@ def build(day, ask=None, news=None):
             sets["ca"] = mcq_bank.current(news.get("stories", []), PER_SUBJECT, ask)
         except Exception as e:  # noqa: BLE001
             notes.append(f"करंट अफेयर्स नहीं बने: {type(e).__name__}")
-        used = used_questions()
+        used = used_questions(skip=day)
         for sub in [s for s in ("gk", "computer", "science") if s in topics]:
             try:
                 lessons[sub] = mcq_bank.lesson_plus(ask, topics[sub])
@@ -277,8 +279,13 @@ def review(quiz):
 def cmd_daily(day=None, ask=None, news=None):
     day = day or ist_today()
     if os.path.exists(os.path.join(folder(day), "quiz.json")):
-        log(f"quiz {day}: already made")
-        return None
+        old = load(day)
+        # a day still waiting for approval that lost subjects (e.g. the Gemini key failed) is written again when the
+        # run is started again, so fixing the key is enough; an approved or complete day is never touched
+        if old.get("state") != "pending" or set(old.get("sets", {})) >= set(ORDER):
+            log(f"quiz {day}: already made")
+            return None
+        log(f"quiz {day}: pending without {', '.join(k for k in ORDER if k not in old.get('sets', {}))}: writing it again")
     quiz = build(day, ask, news)
     save(quiz)
     count = sum(len(v) for v in quiz["sets"].values())
