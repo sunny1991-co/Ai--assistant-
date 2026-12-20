@@ -143,6 +143,29 @@ class Dec20ManageChannel(unittest.TestCase):
         self.assertTrue(all("{jay}" in x and "सब्सक्राइब" not in x for x in rashifal.LUCKY_END))
 
 
+class BigCaptionsAndTitles(unittest.TestCase):
+    """Owner (20 Dec): "Title aur badi likhawat bhi theek karo"."""
+    def test_vertical_bhakti_shorts_get_big_white_and_yellow_cards(self):
+        import tempfile
+        from pathlib import Path
+        import independent_quality as q
+        with tempfile.TemporaryDirectory() as d:
+            q.write_captions(Path(d) / "c.ass", "सुदामा ने पोटली में थोड़े से चावल बाँधे और द्वारका चल पड़े।", 6, 1080, 1920)
+            ass = (Path(d) / "c.ass").read_text(encoding="utf-8")
+            q.write_captions(Path(d) / "m.ass", "पुरानी अलमारी थी, जिससे कमरा और भी तंग लगता था।", 6, 1080, 1920, "makeover")
+            makeover = (Path(d) / "m.ass").read_text(encoding="utf-8")
+        cards = [l.split(",,", 1)[1] for l in ass.splitlines() if l.startswith("Dialogue:")]
+        self.assertTrue(all(len(c.replace("{\\c&H0000D7FF&}", "").split()) <= 3 for c in cards))
+        self.assertIn("{\\c&H0000D7FF&}", cards[1])                    # every second card yellow
+        self.assertIn("Style: Big,Noto Sans Devanagari,119,", ass)
+        self.assertNotIn(",Big,", makeover)                               # makeover keeps its own captions
+
+    def test_katha_title_rule_asks_for_a_true_curiosity_hook(self):
+        rules = katha_shorts.rules_for(katha_shorts.PREFIX + "केवट ने प्रभु राम के चरण क्यों धोए")
+        self.assertIn("curiosity hook", rules)
+        self.assertIn("never a false or frightening claim", rules)
+
+
 class VratPoster(unittest.TestCase):
     def test_poster_is_made_the_day_before_an_ekadashi_with_paran(self):
         import vrat_poster

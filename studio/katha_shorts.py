@@ -55,8 +55,9 @@ verses or quotations. First line: a moving hook that makes the viewer stay (the 
 not a greeting. Build to the emotional turning point, then end with the one-line lesson and, as the very last line, ask the
 viewer to write «{comment}» in the comments (e.g. "अगर आपको भी प्रभु पर ऐसा भरोसा है, तो कमेंट में लिखिए {comment}।");
 never ask them to subscribe. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. title and short_title:
-the same emotional hook title, at most 60 characters, naming the bhakta or the deity in the first words (e.g.
-"सुदामा की पोटली देख रो पड़े श्रीकृष्ण"), no date, no hashtags. Return short scenes only; long must be empty."""
+the same title, at most 60 characters: the bhakta or the deity in the first words, then a curiosity hook that the
+story truly answers, best as a question or with a strong feeling word (e.g. "केवट ने प्रभु राम को नाव में क्यों नहीं
+बैठाया?", "सुदामा की पोटली देख क्यों रो पड़े श्रीकृष्ण?"); never a false or frightening claim, no date, no hashtags. Return short scenes only; long must be empty."""
 
 
 # Owner (20 Dec): the closing call is a comment, not "सब्सक्राइब करें" — what top bhakti Shorts ask for.
