@@ -26,10 +26,16 @@ SHOT_SECONDS = 2.8          # the winners: a new shot every 2–4 s
 END_SECONDS = 2.4           # the blessing card on the last picture
 FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
 TOP_TEXT = "जय श्री राम"
-CHAR = ("little Bal Hanuman, the Hindu monkey god as a cute toddler, round face, big kind eyes, soft golden-orange fur, "
-        "small red-saffron dhoti, tiny golden crown, small golden mace")
-STYLE_EXTRA = "vertical portrait composition, the character in the centre, warm divine golden light, joyful mood, "
-
+# 20 Dec, first real Short: with the long description first, flux drew a face close-up every time, with a different
+# face each shot (a monkey, then a human child). Now the action comes first, then this short fixed tag, every
+# picture is a wide shot unless the shot says close-up, and one seed per day keeps the look the same.
+NAME = "Bal Hanuman"
+CHAR = ("Bal Hanuman is a baby monkey god: monkey face, round monkey ears, long curled monkey tail, golden-orange fur, "
+        "red dhoti, small golden crown, the same character in every picture")
+MOTHER = "mother Anjana (a gentle mother in a red and gold saree)"
+WIDE = "wide shot, full body, the whole scene and its setting visible, the character small to medium in the frame: "
+STYLE_EXTRA = ("square picture with the subject in the centre third, warm divine golden light, joyful mood, never a face "
+               "close-up unless asked, ")
 # (title hook, blessing at the end, 7 shots in order). Wordless moments from the tradition (Ramayana / folk
 # devotion) or gentle everyday scenes of a child's devotion; never a new "fact" or a quotation.
 SCENES = (
@@ -40,7 +46,7 @@ SCENES = (
       "{c} leaping high into the orange sky towards the sun",
       "{c} flying through glowing clouds towards the bright sun, arms stretched out",
       "close-up of {c} laughing in golden sunlight, eyes shining",
-      "{c} resting happily in his mother Anjana's lap at sunrise, she smiles lovingly")),
+      "{c} resting happily in the lap of mother Anjana at sunrise, she smiles lovingly")),
     ("माँ अंजना की गोद में सोते बाल हनुमान", "जय माँ अंजनी के लाल",
      ("mother Anjana rocking a cradle in a forest hut at night, oil lamp glowing",
       "{c} asleep in a wooden cradle, tiny smile",
@@ -125,8 +131,20 @@ def topic(day):
     return PREFIX + scene(day)[0]
 
 
+def prompt(shot):
+    """One shot as a picture prompt: the framing and the action first, then the fixed character tag."""
+    text = shot.format(c=NAME).replace("mother Anjana", MOTHER)
+    framing = "" if text.startswith("close-up") else WIDE
+    return framing + text + (". " + CHAR if "{c}" in shot else "")
+
+
 def prompts(day):
-    return [s.format(c=CHAR) for s in scene(day)[2]]
+    return [prompt(s) for s in scene(day)[2]]
+
+
+def seed(day):
+    """One Cloudflare seed for all the pictures of a day, so they share one look."""
+    return date.fromisoformat(day).toordinal() * 7919 % 2_000_000_000
 
 
 def timings(n_shots, shot=SHOT_SECONDS, end=END_SECONDS):
@@ -225,7 +243,8 @@ def make(day, out, work=None, pictures=None):
     work.mkdir(parents=True, exist_ok=True)
     hook, blessing, _ = scene(day)
     lines = [{"image": p} for p in prompts(day)]
-    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
+    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA,
+                                                  extra={"seed": seed(day)})))(work, lines)
     images = [media.image_file(str(work), line["image"]) for line in lines]
     secs = timings(len(images))
     top, end = overlay(work / "top.png", blessing), overlay(work / "end.png", blessing, end=True)

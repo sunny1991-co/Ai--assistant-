@@ -72,7 +72,8 @@ def facts(sign, year):
     return "\n".join(lines)
 
 
-RULES = """YEARLY RASHIFAL SHORT: the year {year} for {sign} राशि only (moon sign), as a Short of 40–55 seconds. Use ONLY
+RULES = """YEARLY RASHIFAL SHORT: the year {year} for {sign} राशि only (moon sign), as a Short of 40–50 seconds:
+exactly 8 scenes, 85–110 Hindi words in total (20 Dec: longer drafts made 63–66 s videos, over the limit). Use ONLY
 these computed sidereal (Lahiri) planet positions for {year}, counted from {sign} as the 1st house:
 {facts}
 Explain in simple Hindi what these mean by traditional Vedic astrology for work, money, family and health, and when
@@ -82,6 +83,10 @@ about the biggest change of the year. End with one simple traditional उपा�
 title and short_title: the same, at most 60 characters, starting with "{sign} राशि {year}" then a hook (e.g.
 "{sign} राशि {year}: शनि का बड़ा बदलाव कब?"), no hashtags. Image prompts: the zodiac symbol of {sign} and calm
 Indian devotional skies, no text."""
+
+
+WORDS = (80, 115)   # spoken Hindi words the Short may have (about 40–52 s with the local voice)
+FIT_SECONDS = 52.0  # the narration is gently sped up (at most 10 %) to fit this, under the 55.5 s QC limit
 
 
 def rules_for(topic_text):
