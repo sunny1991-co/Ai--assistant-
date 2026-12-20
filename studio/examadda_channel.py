@@ -86,9 +86,17 @@ def report(token, channel_id, csv_path=None):
     import datetime as dt
     st = api(token, f"channels?part=statistics&id={channel_id}")["items"][0]["statistics"]
     subs, views, n = int(st.get("subscriberCount", 0)), int(st.get("viewCount", 0)), int(st.get("videoCount", 0))
+    prev = None                       # the last earlier day's row, for the day's growth
+    if csv_path and os.path.exists(csv_path):
+        rows = [r.split(",") for r in open(csv_path).read().split()[1:] if r.count(",") == 3]
+        rows = [r for r in rows if r[0] != str(dt.date.today())]
+        prev = rows[-1] if rows else None
     lines = [f"## Exam Adda रिपोर्ट ({dt.date.today()})", "",
              f"- सब्सक्राइबर: **{subs}** (मोनेटाइज़ के लिए 1,000; बाक़ी {max(0, 1000 - subs)})",
              f"- कुल व्यूज़: **{views}**", f"- वीडियो: {n}", ""]
+    if prev:
+        lines.insert(2, f"- पिछली रिपोर्ट ({prev[0]}) से: सब्सक्राइबर **{subs - int(prev[1]):+d}**, "
+                        f"व्यूज़ **{views - int(prev[2]):+d}**, नई वीडियो {n - int(prev[3]):+d}")
     up = api(token, f"channels?part=contentDetails&id={channel_id}")["items"][0]["contentDetails"]
     pl = up["relatedPlaylists"]["uploads"]
     ids = [i["contentDetails"]["videoId"] for i in
@@ -100,13 +108,87 @@ def report(token, channel_id, csv_path=None):
             s_ = v["statistics"]
             lines.append(f"| [{v['snippet']['title'][:60]}](https://youtu.be/{v['id']}) | {s_.get('viewCount', 0)} | "
                          f"{s_.get('likeCount', 0)} | {s_.get('commentCount', 0)} |")
-    if csv_path:
-        new = not os.path.exists(csv_path)
-        with open(csv_path, "a") as f:
-            if new:
-                f.write("date,subscribers,views,videos\n")
-            f.write(f"{dt.date.today()},{subs},{views},{n}\n")
+    if csv_path:                      # one row a day: a second run the same day replaces it
+        old = open(csv_path).read().split() if os.path.exists(csv_path) else ["date,subscribers,views,videos"]
+        keep = [r for r in old if not r.startswith(f"{dt.date.today()},")]
+        with open(csv_path, "w") as f:
+            f.write("\n".join(keep + [f"{dt.date.today()},{subs},{views},{n}"]) + "\n")
     return "\n".join(lines)
+
+
+# Owner (20 Dec): "channel manage karo". Playlists keep a viewer on the channel (one video plays the next).
+PLAYLISTS = (("short-ca", "करंट अफेयर्स 2026 🔥 | Current Affairs in Hindi"),
+             ("long-ca-month", "करंट अफेयर्स 2026 🔥 | Current Affairs in Hindi"),
+             ("short-top30", "Top 30 सवाल | GK Questions in Hindi"),
+             ("short-math", "Maths Tricks 🔥 | गणित की आसान ट्रिक"),
+             ("short-reasoning", "Reasoning Tricks | रीज़निंग की आसान ट्रिक"),
+             ("short-gk", "GK Quiz | सामान्य ज्ञान के ज़रूरी सवाल"),
+             ("short-science", "Science GK | विज्ञान के ज़रूरी सवाल"),
+             ("short-computer", "Computer GK | कंप्यूटर के ज़रूरी सवाल"),
+             ("long-marathon", "हर रविवार: मैराथन रिवीजन | SSC, Railway, Police"),
+             ("long-day", "रोज़ की पूरी तैयारी | SSC, Railway, Police Daily Class"))
+PLAYLIST_NOTE = ("Exam Adda: SSC, Railway, Police और राज्य परीक्षाओं की रोज़ की तैयारी, हिंदी में। "
+                 "मुफ़्त मॉक टेस्ट: https://smartfile-tools.pages.dev/hi/tools/mock-test/")
+
+
+def send(token, path, body, method="POST"):
+    req = urllib.request.Request("https://www.googleapis.com/youtube/v3/" + path, data=json.dumps(body).encode(),
+                                 method=method, headers={"Authorization": "Bearer " + token,
+                                                         "Content-Type": "application/json; charset=UTF-8"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read() or b"{}")
+
+
+def playlist_for(video_file):
+    return next((t for prefix, t in PLAYLISTS if video_file.startswith(prefix)), None)
+
+
+def add_to_playlist(token, video_file, video_id):
+    """The video goes into its subject's playlist (made the first time, public)."""
+    title = playlist_for(video_file)
+    if not title:
+        return None
+    have = {p["snippet"]["title"]: p["id"] for p in
+            api(token, "playlists?part=snippet&mine=true&maxResults=50").get("items", [])}
+    pid = have.get(title) or send(token, "playlists?part=snippet,status", {
+        "snippet": {"title": title, "description": PLAYLIST_NOTE, "defaultLanguage": "hi"},
+        "status": {"privacyStatus": "public"}})["id"]
+    send(token, "playlistItems?part=snippet",
+         {"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
+    print(f"{video_file} → {title}")
+    return pid
+
+
+def channel_text():
+    """Description and keywords from studio/channel/channel-details.md (the owner's channel page text)."""
+    md = open(os.path.join(os.path.dirname(__file__), "channel", "channel-details.md"), encoding="utf-8").read()
+    desc = md.split("## विवरण", 1)[1].split("\n", 1)[1].split("\n## ", 1)[0].strip()
+    words = md.split("## चैनल कीवर्ड", 1)[1].split("\n", 1)[1].split("\n## ", 1)[0].strip()
+    keys = " ".join(f'"{w.strip()}"' if " " in w.strip() else w.strip() for w in words.split(",") if w.strip())
+    return desc, keys
+
+
+def setup(token, channel_id):
+    """The channel's description, keywords, language and country, and its banner."""
+    desc, keys = channel_text()
+    cur = api(token, f"channels?part=brandingSettings&id={channel_id}")["items"][0]
+    b = cur.get("brandingSettings") or {}
+    ch = b.setdefault("channel", {})
+    ch.update(description=desc[:1000], keywords=keys[:500], defaultLanguage="hi", country="IN")
+    send(token, "channels?part=brandingSettings", {"id": channel_id, "brandingSettings": b}, method="PUT")
+    print("description and keywords set")
+    banner = os.path.join(os.path.dirname(__file__), "channel", "exam-adda-banner.jpg")
+    try:
+        req = urllib.request.Request("https://www.googleapis.com/upload/youtube/v3/channelBanners/insert",
+                                     data=open(banner, "rb").read(), method="POST",
+                                     headers={"Authorization": "Bearer " + token, "Content-Type": "image/jpeg"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            url = json.loads(r.read())["url"]
+        b.setdefault("image", {})["bannerExternalUrl"] = url
+        send(token, "channels?part=brandingSettings", {"id": channel_id, "brandingSettings": b}, method="PUT")
+        print("banner set")
+    except urllib.error.HTTPError as e:
+        print(f"::warning::banner not set: HTTP {e.code} {e.read()[:300]!r}")
 
 
 def main(argv):
@@ -114,6 +196,12 @@ def main(argv):
     if argv[:1] == ["plan"]:
         for f, at in plan(argv[1], argv[2]):
             print(f, at)
+    elif argv[:1] == ["playlist"]:
+        add_to_playlist(token, argv[1], argv[2])
+    elif argv[:1] == ["setup"]:
+        setup(token, channel_id)
+        for f, vid in (a.split("=", 1) for a in argv[1:]):     # earlier uploads: file=video_id
+            add_to_playlist(token, f, vid)
     elif argv[:1] == ["report"]:
         print(report(token, channel_id, argv[1] if len(argv) > 1 else None))
     return 0
