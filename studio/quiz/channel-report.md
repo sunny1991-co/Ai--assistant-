@@ -6,4 +6,5 @@
 
 | वीडियो | व्यूज़ | लाइक | कमेंट |
 |---|---|---|---|
+| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 0 | 0 | 1 |
 | [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 0 | 0 | 1 |
