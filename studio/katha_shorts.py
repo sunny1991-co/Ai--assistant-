@@ -52,10 +52,28 @@ RULES = """KATHA STORY SHORT (replaces the Short length above): tell ONE complet
 seconds: 14–20 scenes, 230–340 Hindi words in total. Story: {story} (as told in {source}). Retell it in your own
 simple, warm Hindi; say once that it comes from {source}; never present tradition as proven history, never invent
 verses or quotations. First line: a moving hook that makes the viewer stay (the bhakta's trouble or a question),
-not a greeting. Build to the emotional turning point, then end with the one-line lesson and a gentle question to
-the viewer. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. title and short_title:
+not a greeting. Build to the emotional turning point, then end with the one-line lesson and, as the very last line, ask the
+viewer to write «{comment}» in the comments (e.g. "अगर आपको भी प्रभु पर ऐसा भरोसा है, तो कमेंट में लिखिए {comment}।");
+never ask them to subscribe. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. title and short_title:
 the same emotional hook title, at most 60 characters, naming the bhakta or the deity in the first words (e.g.
 "सुदामा की पोटली देख रो पड़े श्रीकृष्ण"), no date, no hashtags. Return short scenes only; long must be empty."""
+
+
+# Owner (20 Dec): the closing call is a comment, not "सब्सक्राइब करें" — what top bhakti Shorts ask for.
+KRISHNA = ("कृष्ण", "कान्हा", "सुदामा", "मीरा", "विट्ठल", "नरसी", "नामदेव", "तुकाराम", "पुंडलिक", "गोवर्धन", "विदुर",
+           "द्रौपदी", "यशोदा", "जगन्नाथ", "गोरा कुम्हार", "सखुबाई")
+HARI = ("गजेंद्र", "ध्रुव", "प्रह्लाद", "अजामिल", "रंतिदेव", "नारद")
+SHIV = ("शिव", "महाकाल", "कन्नप्पा", "मार्कंडेय")
+
+
+def comment_word(name):
+    """What the viewer is asked to write in the comments: राधे राधे for a Krishna bhakta's story, जय श्री हरि for
+    a Vishnu story, हर हर महादेव for a Shiva story, जय श्री राम for the rest."""
+    if any(w in name for w in SHIV):
+        return "हर हर महादेव"
+    if any(w in name for w in HARI):
+        return "जय श्री हरि"
+    return "राधे राधे" if any(w in name for w in KRISHNA) else "जय श्री राम"
 
 
 def story(day):
@@ -73,7 +91,7 @@ def rules_for(topic_text):
         return ""
     name = topic_text[len(PREFIX):].strip()
     source = dict(STORIES).get(name, "भक्त परंपरा")
-    return RULES.format(story=name, source=source)
+    return RULES.format(story=name, source=source, comment=comment_word(name))
 
 
 if __name__ == "__main__":

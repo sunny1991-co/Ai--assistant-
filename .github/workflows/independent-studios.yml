@@ -227,13 +227,16 @@ jobs:
           }
           python studio/youtube_upload.py "$RUNNER_TEMP/independent-output"
       - name: Upload the 3 lucky signs Short to YouTube (owner, 19 Dec)
-        # paused (owner, 19 Dec): upload only once our videos beat similar channels
-        if: false && steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
+        # owner (20 Dec): "upload karo daily" — the ≤55 s lucky Short goes out every day; the 2.5 min full Rashifal
+        # stays a draft for now (the shared quota allows ~5 uploads a day; youtube_upload.DAILY_CAP)
+        if: steps.make.outputs.deferred != 'true' && env.CHANNEL == 'sanatan' && startsWith(env.TOPIC, 'दैनिक राशिफल ')
         env:
+          GH_TOKEN: ${{ github.token }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
           YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_DAILY_CAP: '5'
           YOUTUBE_VIDEO_FILE: lucky.mp4
         run: |
           OUT="$RUNNER_TEMP/independent-output"

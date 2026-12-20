@@ -144,7 +144,7 @@ class StudioTests(unittest.TestCase):
             self.assertNotIn(s["sky"], s["text"])                                 # the planets stay on the card only
             self.assertNotIn(full["spoken"][2], s["text"])
             self.assertLess(len(s["text"]), len(full["text"]))
-        self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("सब्सक्राइब", lucky[-1]["text"])
+        self.assertIn("भाग्यशाली", lucky[0]["text"]); self.assertIn("कमेंट", lucky[-1]["text"]); self.assertNotIn("सब्सक्राइब", lucky[-1]["text"])
         self.assertTrue(all(x["image"].startswith("@lucky-") for x in lucky))
         for text in [", ".join(best), *lucky[0]["head"], lucky[0]["title"], *lucky[-1]["rows"], lucky[-1]["title"]]:
             self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn

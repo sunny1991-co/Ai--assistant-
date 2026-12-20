@@ -58,7 +58,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 20 Dec: the suites take 8-10 min (test_quiz.py alone 4-5 min); 10 cancelled a passing run
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

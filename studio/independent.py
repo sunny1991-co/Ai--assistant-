@@ -183,6 +183,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                     print(f"Story Short length {words} rejected; one bounded editorial retry.", flush=True)
                     return plan(channel, topic, which, series_spec, _length_retry=True)
                 raise ValueError(f"story short narration length outside bounds: {words}")
+            word = katha_shorts.comment_word(topic[len(katha_shorts.PREFIX):])
+            if word not in lines[-1]["text"]:   # owner (20 Dec): end on a comment call, never "subscribe"
+                lines[-1]["text"] = lines[-1]["text"].rstrip() + f" कमेंट में लिखिए, {word}।"
             continue
         if not (60 <= words <= 145 if key == "short" else ((1100 <= words <= 1400) if series_spec.get("series") == "ram" else (750 <= words <= 1100)) if series_spec else 550 <= words <= 950):
             if series_spec and key == "long" and not _length_retry:
@@ -460,6 +463,9 @@ def youtube_text(channel, p, made, daily=False, series=False, topic=""):
     if daily and p.get("pinned_comment"):
         parts += ["पिन करने वाला कमेंट: " + p["pinned_comment"], "",
                   "अपलोड का सुझाव: सुबह 5:30–6:30 (IST) — पक्का समय YouTube Analytics → 'When your viewers are on YouTube' से तय करें।", ""]
+    elif channel == "sanatan" and katha_shorts.rules_for(topic):
+        word = katha_shorts.comment_word(topic[len(katha_shorts.PREFIX):])
+        parts += [f"पिन करने वाला कमेंट: 🙏 {word}! इस कथा का कौन-सा पल आपके दिल को छू गया? कमेंट में लिखिए।", ""]
     parts += ["अपलोड करते समय: YouTube Studio में 'Altered or synthetic content' पर 'हाँ' चुनें (AI आवाज़ और AI चित्र)।", ""]
     return "\n".join(parts).rstrip() + "\n"
 
@@ -859,6 +865,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             else:
                 providers.make_images(work, lines, style)
         profile = "katha" if series_spec else channel
+        if fmt == "short" and channel == "sanatan" and katha_shorts.rules_for(topic):
+            profile = "katha-short"   # owner (20 Dec): the story Shorts spoke 1.8 words a second; top channels ~2.5
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
             import makeover_voice
