@@ -376,6 +376,24 @@ class EndToEndTest(unittest.TestCase):
         done += [(m, mcq_bank.COMPUTED_TOPICS[m][0], f"2027-01-{i + 1:02d}") for i, m in enumerate(makers[12:])]
         self.assertEqual(mcq_bank.fresh_topic("math", day, done)[1], makers[0])          # all done: the oldest again
 
+    def test_links_up_front(self):
+        """Owner: the mock test (and the channel) easy to find: first line of every description, first in the
+        pinned comment, said and shown at the end, and on top of every frame of a long video."""
+        import quiz
+        import quiz_video
+        q = {"q": "भारत की सबसे ऊँची चोटी?", "options": ["a", "b", "c", "d"], "answer": 1, "subject": "gk", "explain": "x"}
+        text = quiz.youtube_text({"date": "2026-12-20", "topics": {}}, {"long-gk.mp4": ("gk", [q])})
+        lines = text.splitlines()
+        self.assertEqual(lines[3], f"📝 मुफ़्त मॉक टेस्ट: {quiz.MOCK_TEST_URL}")
+        self.assertIn(f"पिन करने वाला कमेंट: 📝 पूरा मॉक टेस्ट: {quiz.MOCK_TEST_URL}", text)
+        self.assertIn("डिस्क्रिप्शन में सबसे ऊपर", quiz_video.lines_for([q], "long", "GK")[-1]["text"])
+        old, quiz.CHANNEL_URL = quiz.CHANNEL_URL, "https://www.youtube.com/@ExamAdda"
+        try:
+            lines = quiz.youtube_text({"date": "2026-12-20", "topics": {}}, {"long-gk.mp4": ("gk", [q])}).splitlines()
+        finally:
+            quiz.CHANNEL_URL = old
+        self.assertEqual(lines[4], "🔔 रोज़ नई वीडियो: https://www.youtube.com/@ExamAdda?sub_confirmation=1")
+
     def test_sunday_marathon_of_the_week(self):
         import quiz
         with TemporaryDirectory() as d:
@@ -405,7 +423,9 @@ class EndToEndTest(unittest.TestCase):
             text = quiz.youtube_text({"date": "2026-12-20", "topics": {}}, {"long-marathon.mp4": ("mix", week)})
             self.assertIn("शीर्षक: इस हफ़्ते के 15 टॉपिक एक वीडियो में 🔥 मैराथन रिवीजन", text)
         states = [t for t in mcq_bank.SYLLABUS["gk"] if ": इतिहास" in t[0]]
-        self.assertEqual(len(states), len(mcq_bank.STATE_GK))                    # every state, every other GK day
+        self.assertEqual(len(states), len(mcq_bank.STATE_GK))                    # every state and union territory, none dropped
+        self.assertEqual(len(mcq_bank.STATE_GK), 31)
+        self.assertEqual(len(set(t[0] for t in mcq_bank.SYLLABUS["gk"])), 60 + 3 * 31)
         self.assertTrue(mcq_bank.SYLLABUS["gk"][1][0].endswith(": इतिहास"))
 
     def test_topic_photo_preview(self):

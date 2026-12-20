@@ -91,6 +91,9 @@ THINK = ("समय शुरू!", "सोचिए!", "आपका जवा�
 ANSWER = ("सही जवाब है, विकल्प {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना, तो बिल्कुल सही! जवाब है {a}।",
           "सही विकल्प है {L}: {a}।")
 HALF = ("शाबाश! आधे सवाल हो गए, ऐसे ही चलते रहिए।", "बहुत बढ़िया! अब बचे हुए आधे सवाल।")
+SITE = "smartfile-tools.pages.dev"            # Exam Adda website: the free mock test (owner: both links easy to find)
+SITE_LINE = f"मुफ़्त मॉक टेस्ट: {SITE}"
+SITE_SAY = " और भी सवाल चाहिए? मुफ़्त मॉक टेस्ट Exam Adda वेबसाइट पर है, लिंक डिस्क्रिप्शन में सबसे ऊपर।"
 OUTRO = ("आपके कितने जवाब सही हुए? कमेंट में अपना स्कोर लिखिए, और रोज़ नए सवालों के लिए चैनल सब्सक्राइब कीजिए।",
          "अपना स्कोर कमेंट में बताइए! कल फिर मिलेंगे नए सवालों के साथ। सब्सक्राइब करना न भूलें।",
          "कितने सही हुए? कमेंट कीजिए! रोज़ की प्रैक्टिस ही आपको सफल बनाएगी। चैनल सब्सक्राइब कर लीजिए।")
@@ -161,7 +164,7 @@ def lines_for(questions, kind, subject_name, seed=""):
             if source:
                 why += f" ये जानकारी {source} से है।"
         out.append({"text": say(f"{said} {why} {extra}"), "mood": "happy"})
-    out.append({"text": rng.choice(OUTRO), "mood": "happy"})
+    out.append({"text": rng.choice(OUTRO) + SITE_SAY, "mood": "happy"})
     return out
 
 
@@ -220,6 +223,11 @@ def header(d, W, kind, subject, k, n):
     if n:
         label = f"सवाल {k}/{n}"
         tdraw(d, pad, y + s * 1.6, label, s - 10, (200, 210, 240))
+    if kind == "long":                           # the website, at the top of every frame of a long video
+        f = 30
+        w = tw(d, SITE_LINE, f)
+        d.rounded_rectangle((W / 2 - w / 2 - 24, y - 2, W / 2 + w / 2 + 24, y + 48), 24, fill=(10, 15, 40, 200))
+        tdraw(d, W / 2 - w / 2, y + 2, SITE_LINE, f, GOLD)
 
 
 def letter_badge(d, x, y, r, letter, fill, ink=WHITE):
@@ -492,7 +500,7 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     big = 120 if kind == "short" else 110
     if outro:
         rows = [("आपके कितने", WHITE), ("सही हुए?", GOLD), ("कमेंट करें", WHITE)]
-        sub = "रोज़ नए सवालों के लिए सब्सक्राइब करें"
+        sub = SITE_LINE
     elif subject == "ca":
         rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
         sub = f"न्यूज़ क्विज़ · {date_text}"
@@ -530,6 +538,8 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
         tdraw(d, W / 2 - tw(d, text, size) / 2, y, text, size, color, stroke=6, sfill=(10, 15, 40))
         y += big * 1.35
     ss = 46 if kind == "short" else 40
+    while tw(d, sub, ss) > W - 120 and ss > 26:
+        ss -= 2
     sw = tw(d, sub, ss)
     d.rounded_rectangle((W / 2 - sw / 2 - 30, y + 30, W / 2 + sw / 2 + 30, y + 30 + ss * 1.6), 30, fill=accent)
     tdraw(d, W / 2 - sw / 2, y + 36, sub, ss, WHITE)

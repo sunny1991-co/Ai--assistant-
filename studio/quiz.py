@@ -337,6 +337,8 @@ def pictures(quiz, log_=log, make=None):
 
 # Our website, the same name as the channel (Exam Adda): every description links the mock test of these questions.
 SITE_NAME = "Exam Adda"
+# Our YouTube channel, e.g. "https://www.youtube.com/@ExamAdda": the descriptions then link it on their second line.
+CHANNEL_URL = os.environ.get("YOUTUBE_CHANNEL_URL", "").strip().rstrip("/")
 MOCK_TEST_URL = "https://smartfile-tools.pages.dev/hi/tools/mock-test/"
 
 
@@ -377,6 +379,10 @@ def youtube_text(quiz, made):
             if s.get("url") and s not in sources:
                 sources.append(s)
         body = [f"===== {name} ({thumb}) =====", f"शीर्षक: {title}", "",
+                f"📝 मुफ़्त मॉक टेस्ट: {MOCK_TEST_URL}"]
+        if CHANNEL_URL:
+            body.append(f"🔔 रोज़ नई वीडियो: {CHANNEL_URL}?sub_confirmation=1")
+        body += ["",
                 f"{subject} के {len(qs)} MCQ, SSC, Railway, Bank और राज्य परीक्षाओं की तैयारी के लिए। "
                 "जवाब देने के लिए हर सवाल पर समय मिलेगा; अपना स्कोर कमेंट में लिखें।", "",
                 "इस वीडियो के सवाल:"] + [f"{i}. {q['q']}" for i, q in enumerate(qs, 1)]
@@ -400,7 +406,7 @@ def youtube_text(quiz, made):
                 body.append(f"Short का शीर्षक: {hook} | {topic or subject}")
             else:
                 body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! 🔥" + (f" | {day}" if sub == "ca" else ""))
-        body.append(f"पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट: {MOCK_TEST_URL}")
+        body.append(f"पिन करने वाला कमेंट: 📝 पूरा मॉक टेस्ट: {MOCK_TEST_URL} 👉 आपके कितने जवाब सही हुए? कमेंट में स्कोर लिखिए!")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
 

@@ -536,6 +536,9 @@ SYLLABUS["science"] += tuple([
 
 # Owner (20 Dec): state GK ("राज्य दर्शन" is the biggest breakout in Hindi exam prep, vidIQ 20 Dec). Every state
 # in three topics, woven into GK so a state topic comes every other day.
+from itertools import zip_longest
+
+# 28 states and 3 union territories
 STATE_GK = (
     ("उत्तर प्रदेश", "Uttar Pradesh", ("3D render of an ancient sandstone Buddhist stupa with green lawns",
                                        "3D render of the meeting point of two wide rivers at sunrise with small boats",
@@ -567,13 +570,76 @@ STATE_GK = (
     ("गुजरात", "Gujarat", ("3D render of an ancient stepwell with carved stone pillars",
                            "3D render of a white salt desert under a blue sky",
                            "3D render of lions resting in a dry deciduous forest")),
+    ("पंजाब", "Punjab", ("3D render of a golden domed shrine beside a calm pool of water",
+                         "3D render of green wheat and mustard fields with a canal",
+                         "3D render of village folk dancers in colourful turbans at a harvest fair")),
+    ("हिमाचल प्रदेश", "Himachal Pradesh", ("3D render of an old wooden pagoda style mountain temple among deodar trees",
+                                             "3D render of a snowy mountain pass above a green valley with a river",
+                                             "3D render of apple orchards on terraced hill slopes")),
+    ("पश्चिम बंगाल", "West Bengal", ("3D render of old terracotta brick temples with carved walls",
+                                       "3D render of a mangrove delta forest with a tiger at the water's edge",
+                                       "3D render of tea gardens on misty green hills")),
+    ("ओडिशा", "Odisha", ("3D render of an ancient stone temple shaped like a giant chariot with carved wheels",
+                         "3D render of a large blue coastal lagoon with small fishing boats",
+                         "3D render of colourful applique craft cloth hangings on a wall")),
+    ("असम", "Assam", ("3D render of an old brick amphitheatre pavilion with a curved roof",
+                      "3D render of a one-horned rhinoceros in tall grassland by a wide river",
+                      "3D render of tea gardens with workers and shade trees")),
+    ("केरल", "Kerala", ("3D render of an old wooden palace with sloping tiled roofs",
+                        "3D render of calm backwaters with a houseboat and coconut palms",
+                        "3D render of a classical dancer with a painted green face and a large headdress")),
+    ("तमिलनाडु", "Tamil Nadu", ("3D render of a tall carved South Indian temple gateway tower",
+                                "3D render of a rocky seashore where three seas meet at sunrise",
+                                "3D render of a classical dancer in a silk costume in a temple hall")),
+    ("कर्नाटक", "Karnataka", ("3D render of ancient stone temple ruins among giant boulders",
+                              "3D render of a tall waterfall in the green Western Ghats",
+                              "3D render of sandalwood carvings and silk saris on a wooden table")),
+    ("आंध्र प्रदेश", "Andhra Pradesh", ("3D render of an ancient Buddhist stupa ruin on a hill",
+                                         "3D render of a wide river delta with green rice fields",
+                                         "3D render of a hand painted kalamkari cloth with natural colours")),
+    ("तेलंगाना", "Telangana", ("3D render of an old four arched stone monument in a busy square",
+                               "3D render of a rocky plateau with a large lake",
+                               "3D render of colourful handwoven ikat silk fabric")),
+    ("गोवा", "Goa", ("3D render of an old white church with a red tiled roof",
+                     "3D render of a sandy beach with coconut palms and the sea",
+                     "3D render of a colourful carnival parade on a street")),
+    ("सिक्किम", "Sikkim", ("3D render of a Buddhist monastery with prayer flags on a mountain",
+                           "3D render of a high glacial lake below snowy mountains",
+                           "3D render of colourful orchids and rhododendrons on a hillside")),
+    ("अरुणाचल प्रदेश", "Arunachal Pradesh", ("3D render of a large hilltop monastery among pine forests",
+                                               "3D render of a wide river flowing out of misty mountains",
+                                               "3D render of tribal bamboo houses in a green valley")),
+    ("नागालैंड", "Nagaland", ("3D render of a traditional carved wooden village gate on a hill",
+                              "3D render of green rolling hills covered in mist",
+                              "3D render of tribal dancers in feather headgear at a festival")),
+    ("मणिपुर", "Manipur", ("3D render of an old fort gate with a pair of dragon statues",
+                           "3D render of a lake with floating round islands of vegetation",
+                           "3D render of a classical dancer in a stiff round mirrored skirt")),
+    ("मिज़ोरम", "Mizoram", ("3D render of a hill town of houses on steep green slopes",
+                             "3D render of blue hills layered in the distance with bamboo forests",
+                             "3D render of a bamboo dance with people tapping long bamboo poles")),
+    ("त्रिपुरा", "Tripura", ("3D render of a white palace with domes beside a lake",
+                              "3D render of rock carvings on a forested hillside",
+                              "3D render of bamboo and cane craft baskets on a table")),
+    ("मेघालय", "Meghalaya", ("3D render of an old stone monolith site on a green hill",
+                             "3D render of a living root bridge over a clear forest stream",
+                             "3D render of misty green hills and waterfalls in heavy rain")),
+    ("दिल्ली", "Delhi", ("3D render of a tall red sandstone victory tower with carved bands",
+                         "3D render of a river flowing past a city with green ridges",
+                         "3D render of a grand arch war memorial on a wide avenue at dusk")),
+    ("जम्मू-कश्मीर", "Jammu and Kashmir", ("3D render of an old stone temple ruin in a mountain meadow",
+                                             "3D render of a calm lake with wooden houseboats and snowy mountains",
+                                             "3D render of a hand woven carpet and a soft shawl on a wooden table")),
+    ("लद्दाख", "Ladakh", ("3D render of a white Buddhist monastery on a dry rocky hill",
+                          "3D render of a high blue lake in a cold desert with bare mountains",
+                          "3D render of a double humped camel in a cold sand desert")),
 )
 _STATE_PARTS = (("इतिहास", "history, ancient sites and freedom movement"),
                 ("भूगोल और नदियाँ", "geography, rivers, climate, forests and resources"),
                 ("कला, संस्कृति और पर्यटन", "art, culture, festivals, dances and tourist places"))
 _STATE_TOPICS = tuple((f"{hi}: {_STATE_PARTS[k][0]}", f"{en} GK: {_STATE_PARTS[k][1]}", pics[k])
                       for k in range(3) for hi, en, pics in STATE_GK)      # every state's history first, and so on
-SYLLABUS["gk"] = tuple(x for pair in zip(SYLLABUS["gk"], _STATE_TOPICS) for x in pair) + SYLLABUS["gk"][len(_STATE_TOPICS):]
+SYLLABUS["gk"] = tuple(x for pair in zip_longest(SYLLABUS["gk"], _STATE_TOPICS) for x in pair if x)   # one general, one state, until both are used
 
 
 def topic_of_day(subject, day):
