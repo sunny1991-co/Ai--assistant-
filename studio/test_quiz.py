@@ -577,3 +577,10 @@ def test_sarvam_voice_with_swara_when_it_has_no_credit(monkeypatch):
     assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]
     assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]   # the rest of the run stays on Swara
     assert calls == [("sarvam", "priya"), ("swara", media.SWARA), ("swara", media.SWARA)]
+
+
+def test_a_long_title_is_cut_at_a_word():
+    import quiz
+    t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",
+                       "20 दिसंबर 2026", limit=91)
+    assert len(t) <= 91 and t.endswith("शुभारंभ किया")

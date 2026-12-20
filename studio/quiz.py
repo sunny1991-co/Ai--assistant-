@@ -32,7 +32,7 @@ PER_SHORT = 3            # each Short: the first 3 of one subject (about a minut
 SHORT_COUNT = {"ca": 5}  # owner (19 Dec): "ek Short mein 5 khabrein" (about 2 minutes, under the 3-minute limit)
 ORDER = ("ca", "gk", "computer", "science", "math", "reasoning")
 MONTHS = ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर")
-AI_NOTE = ("यह वीडियो AI आवाज़ (Microsoft Swara) और कंप्यूटर से बने चित्रों से बनाया गया है। हर सवाल जाँचा गया है; "
+AI_NOTE = ("यह वीडियो AI आवाज़ और कंप्यूटर से बने चित्रों से बनाया गया है। हर सवाल जाँचा गया है; "
            "फिर भी कोई गलती दिखे तो कमेंट में बताइए, हम सुधारेंगे।")
 
 
@@ -366,7 +366,12 @@ def fit_title(*parts, limit=TITLE_MAX):
     parts = [p for p in parts if p]
     while len(parts) > 1 and len(" | ".join(parts)) > limit:
         parts.pop()
-    return " | ".join(parts)[:limit]
+    title = " | ".join(parts)
+    if len(title) > limit:                    # one long part: cut at a word, never in the middle of one
+        cut = title[:limit + 1]
+        stop = max(cut.rfind(":"), cut.rfind(","), cut.rfind("|"))
+        title = (cut[:stop] if stop > limit // 2 else cut.rsplit(" ", 1)[0]).rstrip(" :,|–-")
+    return title
 
 
 def youtube_text(quiz, made):
@@ -686,7 +691,9 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
                 found_old = pictures({"sets": {"old": qs}}, log_, make_images)
                 for q in qs:
                     q["picture"] = found_old.get(q.get("image"))
+            quiz_video.LAST.clear()
             quiz_video.make(kind, qs, os.path.join(out, name), CACHE, when, voices=voices, log=log_, seed=f"{day}-{name}")
+            qs = quiz_video.LAST.get("questions") or qs     # a Short cut to 3 minutes lists only what it shows
             picture = next((q["picture"] for q in qs if q.get("picture")), None)
             if label and picture:
                 quiz_video.topic_thumbnail(os.path.join(out, thumb_name(name)), "ca" if qs[0].get("month") else "gk",

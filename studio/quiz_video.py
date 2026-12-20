@@ -552,7 +552,8 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     elif special:                              # (rows, sub line): Top 30, the day's full class, the month
         rows, sub = special
     elif subject == "ca":
-        rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
+        rows = ([("आज की", WHITE), ("बड़ी ख़बर", GOLD), ("पर सवाल", WHITE)] if n == 1 else
+                [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)])
         sub = f"न्यूज़ क्विज़ · {date_text}"
     elif marathon:
         rows = [("इस हफ़्ते का", WHITE), ("मैराथन रिवीजन", GOLD), (f"{marathon} टॉपिक, एक वीडियो", WHITE)]
@@ -606,7 +607,7 @@ def news_thumbnail(path, n, date_text, sample=None, picture=None):
     d.line((40, 112, W - 40, 112), fill=NEWS_INK, width=5)
     d.line((40, 122, W - 40, 122), fill=NEWS_INK, width=2)
     d.rectangle((0, 140, W, 220), fill=NEWS_RED)
-    tdraw(d, 40, 146, f"करंट अफेयर्स · आज की {n} बड़ी ख़बरें", 54, WHITE)
+    tdraw(d, 40, 146, "करंट अफेयर्स · आज की बड़ी ख़बर" if n == 1 else f"करंट अफेयर्स · आज की {n} बड़ी ख़बरें", 54, WHITE)
     y = 250
     for text, size, color in (("ख़बरें पढ़ीं?", 104, NEWS_INK), ("अब जवाब दो!", 104, NEWS_RED)):
         tdraw(d, 40, y, text, size, color, stroke=3, sfill=WHITE)
@@ -856,7 +857,11 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
             log(f"{os.path.basename(out_mp4)}: {sum(sec for _, sec in shots):.0f} s is too long for a Short, shorter")
             shutil.rmtree(tmp, ignore_errors=True)
             return make(kind, smaller, out_mp4, cache_dir, date_text, voices=voices, log=log, seed=seed)
+    LAST["questions"] = questions            # what the video really shows (the description lists these)
     return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+LAST = {}
 
 
 def shorter(questions):
