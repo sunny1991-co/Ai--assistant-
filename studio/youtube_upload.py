@@ -360,7 +360,8 @@ def reserve_slot(video_name, cap=None, gh=None, day=None):
     Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA (set in every workflow job)."""
     gh = gh or _gh
     cap = int(os.environ.get("YOUTUBE_DAILY_CAP", DAILY_CAP)) if cap is None else cap
-    prefix = f"yt-quota/{day or pacific_day()}/"
+    pool = re.sub(r"[^a-z0-9-]", "", os.environ.get("YOUTUBE_QUOTA_POOL", "").lower())  # a channel in its own Google project
+    prefix = f"yt-quota/{pool + '/' if pool else ''}{day or pacific_day()}/"
     name = prefix + re.sub(r"[^A-Za-z0-9._-]", "-", f"{os.environ.get('GITHUB_RUN_ID', 'local')}-"
                                                      f"{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}-{os.environ.get('GITHUB_JOB', 'job')}-"
                                                      f"{video_name}-{int(time.time() * 1000) % 100000}")

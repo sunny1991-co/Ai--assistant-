@@ -70,6 +70,8 @@ jobs:
         if: env.VIDEOS != ''
         env:
           YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy || 'public' }}
+          GH_TOKEN: ${{ github.token }}               # youtube_upload counts the day's uploads with git tags
+          YOUTUBE_QUOTA_POOL: examadda                # its own Google project: its own 10,000 units a day
           DAY: ${{ steps.day.outputs.day }}
         run: |
           OUT="$RUNNER_TEMP/out"

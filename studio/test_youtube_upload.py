@@ -235,6 +235,13 @@ class DailyCapTests(unittest.TestCase):
         self.assertTrue(name.startswith("yt-quota/2026-12-20/"))
         self.assertEqual(len(refs), 5)
 
+    def test_a_channel_in_its_own_google_project_counts_apart(self):
+        gh, refs, calls = self.fake([])
+        with patch.dict("os.environ", {"GITHUB_SHA": "abc", "YOUTUBE_QUOTA_POOL": "examadda"}):
+            name = youtube_upload.reserve_slot("short.mp4", cap=5, gh=gh, day="2026-12-20")
+        self.assertTrue(name.startswith("yt-quota/examadda/2026-12-20/"))
+        self.assertIn(("git/matching-refs/tags/yt-quota/examadda/2026-12-20/", None), calls)
+
     def test_a_full_day_gives_the_slot_back_and_skips_the_upload(self):
         gh, refs, calls = self.fake(["refs/tags/yt-quota/2026-12-20/a"] * 5)
         with patch.dict("os.environ", {"GITHUB_SHA": "abc"}):
