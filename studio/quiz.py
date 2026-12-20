@@ -1,9 +1,12 @@
-"""Exam quiz channel: daily MCQ Shorts per subject + one long MCQ video, with the owner's approval in between.
+"""Exam quiz channel: 4 daily Shorts (Top 30, a curious one, the news) + one long class, with the owner's approval
+in between.
 
     python studio/quiz.py daily [YYYY-MM-DD]          → studio/quiz/<date>/quiz.json + review.md (state: pending)
     python studio/quiz.py approve|reject YYYY-MM-DD    → the owner's decision
-    python studio/quiz.py make YYYY-MM-DD              → studio/quiz/<date>/out/: short-<subject>.mp4, long.mp4,
-                                                          thumbnails, youtube.txt (only after approval)
+    python studio/quiz.py make YYYY-MM-DD              → studio/quiz/<date>/out/: short-top30.mp4, short-<subject>.mp4,
+                                                          short-ca.mp4, short-ca-1.mp4, long-day.mp4 (Sundays
+                                                          long-marathon.mp4, the 1st long-ca-month.mp4), thumbnails,
+                                                          youtube.txt (only after approval)
 
 Owner (19 Dec): "MCQ phir ek min m answer, reasoning, math, gk, computer, current affairs; shorts or long dono;
 ladies (Swara) voice, thumbnail". Agreed legal rules: the 2-source rule and the safety filter for news
@@ -342,18 +345,52 @@ CHANNEL_URL = (os.environ.get("YOUTUBE_CHANNEL_URL") or "https://www.youtube.com
 MOCK_TEST_URL = "https://smartfile-tools.pages.dev/hi/tools/mock-test/"
 
 
+# The words people search in English too (vidIQ, 20 Dec: the winning titles mix them with Hindi)
+SEARCH = {"ca": "Current Affairs 2026", "gk": "GK Questions", "science": "Science GK Questions",
+          "computer": "Computer GK Questions", "math": "Maths Tricks", "reasoning": "Reasoning Tricks",
+          "mix": "GK Questions in Hindi"}
+SEARCH_EN = {"ca": "Current Affairs", "gk": "GK", "science": "Science", "computer": "Computer", "math": "Maths",
+             "reasoning": "Reasoning"}
+TITLE_MAX = 100                     # YouTube's limit; a Short gets " #Shorts" added on upload
+
+
+def fit_title(*parts, limit=TITLE_MAX):
+    """The parts joined with " | ", the last ones dropped until the title fits."""
+    parts = [p for p in parts if p]
+    while len(parts) > 1 and len(" | ".join(parts)) > limit:
+        parts.pop()
+    return " | ".join(parts)[:limit]
+
+
 def youtube_text(quiz, made):
     day = hindi_date(quiz["date"])
     blocks = []
     tags = "Current Affairs, GK, Quiz, MCQ, SSC, Railway, Bank, UPSC, करंट अफेयर्स, सामान्य ज्ञान, रीज़निंग, गणित, कंप्यूटर"
     for name, (sub, qs) in made.items():
         subject = mcq_bank.SUBJECTS[sub][0] if sub != "mix" else "करंट अफेयर्स, GK, कंप्यूटर, विज्ञान, गणित, रीज़निंग"
-        thumb = "thumbnail.jpg" if sub == "mix" else thumb_name(name)
+        thumb = thumb_name(name)
         topic = topic_name(quiz, sub)
         lesson = len(quiz.get("topics", {}).get(sub, {}).get("lesson") or [])
         headline = (qs[0].get("headline") or "").strip() if sub == "ca" and len(qs) == 1 else ""
-        if headline:                                       # one news story: its headline is the title
-            title = f"{headline} | परीक्षा के लिए ज़रूरी ख़बर | {day}"
+        exam = qs[0].get("exam")
+        if qs[0].get("rapid"):                             # Top 30: what the most-watched Shorts are called
+            title = fit_title(f"Top {len(qs)} {SEARCH_EN[sub]} Questions 🔥", f"{subject} के {len(qs)} ज़रूरी सवाल",
+                              "current affairs in hindi" if sub == "ca" else "gk in hindi", "SSC, Railway",
+                              limit=TITLE_MAX - 9)
+        elif qs[0].get("day_plan"):                        # the day's full class: its GK topic first
+            lead = topic_name(quiz, "gk") or next((topic_name(quiz, k) for k in ORDER if topic_name(quiz, k)), "")
+            if ":" in lead:                                # a state topic: "राज्य GK" sells (vidIQ: राज्य दर्शन)
+                lead = f"{lead} (राज्य GK)"
+            title = fit_title(f"{exam} से पहले Last Minute Revision 🔥" if exam else "",
+                              f"{lead} 🔥 + आज के {qs[0]['day_plan'] - 1} और टॉपिक, {len(qs)} सवाल" if lead
+                              else f"आज की पूरी तैयारी 🔥 {len(qs)} सवाल",
+                              "GK Questions in Hindi", "SSC, Railway, Police", day)
+        elif qs[0].get("month"):
+            title = fit_title(f"{qs[0]['month']} Current Affairs 🔥 TOP {len(qs)} सवाल",
+                              f"{exam} से पहले Last Minute Revision" if exam else "पूरे महीने का करंट अफेयर्स",
+                              "SSC, Railway, Police")
+        elif headline:                                     # one news story: its headline is the title
+            title = fit_title(headline, "परीक्षा के लिए ज़रूरी ख़बर", day, limit=TITLE_MAX - 9)
         elif name.startswith("long-") and sub != "ca" and topic:
             # what wins in Hindi exam-prep long videos (vidIQ, 20 Dec): the topic first, 🔥, "ट्रिक"/"सेकंड" for
             # Maths and Reasoning, the exams named; no date, since a topic class stays useful for months
@@ -369,7 +406,7 @@ def youtube_text(quiz, made):
             names = [t for t in (topic_name(quiz, k) for k in ORDER) if t]
             title = f"आज के {len(qs)} ज़रूरी सवाल | {', '.join(names[:3])} | {day}"
         elif sub == "ca":
-            title = f"आज की {len(qs)} बड़ी ख़बरें, सवालों में | करंट अफेयर्स | {day}"
+            title = fit_title(f"आज की {len(qs)} बड़ी ख़बरें, सवालों में", f"Current Affairs Today", day)
         else:
             title = (f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway" if topic
                      else f"{subject} के {len(qs)} सवाल | {day}")
@@ -389,9 +426,11 @@ def youtube_text(quiz, made):
         if sources:
             body += ["", "ख़बरों के स्रोत:"] + [f"• {s.get('name', '')} {s.get('url', '')}" for s in sources]
         extra = sum(len(quiz.get("more", {}).get(k, [])) for k in ([sub] if sub != "mix" else ORDER))
+        if qs[0].get("rapid") or qs[0].get("month"):
+            extra = 0
         facts = sum(len(quiz.get("topics", {}).get(k, {}).get("lesson") or []) for k in ([sub] if sub != "mix" else ORDER))
         which = "इन टॉपिक" if sub == "mix" else "इस टॉपिक"
-        if qs[0].get("marathon"):                  # the week's topics: the website has every one of them
+        if qs[0].get("marathon") or qs[0].get("rapid") or qs[0].get("month"):   # the website has all of them
             extra, facts = 0, 0
         site = (f"{which} की पूरी जानकारी ({facts} ज़रूरी बातें)" if facts else "")
         site += (", और " if site and extra else "") + (f"{which} के {extra} और सवाल" if extra else "")
@@ -400,35 +439,165 @@ def youtube_text(quiz, made):
                  "", AI_NOTE, "", "#ExamAdda #CurrentAffairs #GK #Quiz #SSC #करंटअफेयर्स", "", f"टैग: {tags}"]
         if name.startswith("short"):
             hook = (quiz.get("topics", {}).get(sub, {}).get("hook") or {}).get("q") if sub != "ca" else None
-            if headline:
-                body.append(f"Short का शीर्षक: {headline}: इस पर सवाल, जवाब दो! | {day}")
+            short_max = TITLE_MAX - 9
+            if qs[0].get("rapid"):
+                body.append(f"Short का शीर्षक: {title}")
+            elif headline:
+                body.append("Short का शीर्षक: " + fit_title(f"{headline}: इस पर सवाल, जवाब दो!", day, limit=short_max))
             elif hook and len(hook) <= 70:
-                body.append(f"Short का शीर्षक: {hook} | {topic or subject}")
+                body.append("Short का शीर्षक: " + fit_title(hook, topic or subject, SEARCH.get(sub, ""), limit=short_max))
             else:
-                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! 🔥" + (f" | {day}" if sub == "ca" else ""))
+                body.append("Short का शीर्षक: " + fit_title(f"{(topic or subject)}: {len(qs)} सवाल, जवाब दो! 🔥",
+                                                            SEARCH.get(sub, ""), day if sub == "ca" else "",
+                                                            limit=short_max))
         body.append(f"पिन करने वाला कमेंट: 📝 पूरा मॉक टेस्ट: {MOCK_TEST_URL} 👉 आपके कितने जवाब सही हुए? कमेंट में स्कोर लिखिए!")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
 
 
+# Owner (20 Dec), after a look at the channels that win (vidIQ): fewer, bigger videos. Per day 4 Shorts — a Top 30
+# (2.5–3 minutes of quick questions, the most-watched Short format), one curious Short (subjects in turn), the 5-news
+# Short and the day's top news — and ONE long class of 20–30 minutes with every topic (5-minute videos do not win).
+CURIOUS = ("gk", "science", "computer", "math", "reasoning")      # the curious Short, one subject a day in turn
+TOP30 = ("science", "gk", "computer", "ca")                      # the Top 30, one subject a day in turn
+TOP30_MAX, TOP30_MIN = 30, 20
+
+
+def turn(day, subjects, have):
+    """The subject of the day, in turn (the next one with questions when that day's has none)."""
+    from datetime import date
+    k = date.fromisoformat(day).toordinal() if day else 0
+    for i in range(len(subjects)):
+        sub = subjects[(k + i) % len(subjects)]
+        if sub in have:
+            return sub
+    return None
+
+
+def saved_days(before=None, states=("approved", "made")):
+    """The saved quizzes in these states, newest first (days before `before` only)."""
+    out = []
+    for name in sorted(os.listdir(ROOT), reverse=True) if os.path.isdir(ROOT) else []:
+        p = os.path.join(ROOT, name, "quiz.json")
+        if not re.match(r"\d{4}-\d\d-\d\d$", name) or not os.path.exists(p) or (before and name >= before):
+            continue
+        with open(p, encoding="utf-8") as f:
+            q = json.load(f)
+        if q.get("state") in states:
+            out.append(q)
+    return out
+
+
+def top30(quiz):
+    """The day's Top 30 questions of the day's subject: today's (the video's and the website's), then the newest
+    earlier days', short answers first (Swara says each answer in a second or two). [] with fewer than 20."""
+    have = [k for k in TOP30 if quiz["sets"].get(k)]
+    sub = turn(quiz.get("date"), TOP30, have)
+    if not sub:
+        return []
+    pool = quiz["sets"].get(sub, []) + quiz.get("more", {}).get(sub, [])
+    for q in saved_days(before=quiz.get("date")):
+        pool += q.get("sets", {}).get(sub, []) + q.get("more", {}).get(sub, [])
+    seen, out = set(), []
+    for q in sorted(pool, key=lambda q: len(q["options"][q["answer"]]) > 25):      # stable: newest first otherwise
+        if q["q"] not in seen and len(q.get("options", [])) == 4:
+            seen.add(q["q"])
+            out.append(dict(q, subject=sub))
+    out = out[:TOP30_MAX]
+    if len(out) < TOP30_MIN:
+        return []
+    for q in out:
+        q.pop("lesson", None), q.pop("hook", None), q.pop("easy", None)
+    out[0]["rapid"] = True
+    return out
+
+
+def exam_soon(day):
+    """The exam whose dates start within 7 days (or are running), from studio/quiz/exams.json, which the owner keeps
+    from the official notices — never guessed: e.g. [{"name": "RRB NTPC", "from": "2027-01-10", "to": "2027-01-20"}]."""
+    from datetime import date, timedelta
+    p = os.path.join(ROOT, "exams.json")
+    if not day or not os.path.exists(p):
+        return ""
+    with open(p, encoding="utf-8") as f:
+        exams = json.load(f)
+    d = date.fromisoformat(day)
+    for e in exams if isinstance(exams, list) else []:
+        try:
+            start, end = date.fromisoformat(e["from"]), date.fromisoformat(e.get("to") or e["from"])
+        except (KeyError, ValueError, TypeError):
+            continue
+        if start - timedelta(days=7) <= d <= end and e.get("name"):
+            return str(e["name"]).strip()
+    return ""
+
+
+def day_plan(quiz):
+    """The day's one long class: the news first, then every topic (its whole lesson, then its questions)."""
+    out = [dict(q) for sub in ORDER for q in quiz["sets"].get(sub, [])]
+    if len(out) < PER_SHORT:
+        return []
+    out[0]["day_plan"] = len({q["subject"] for q in out})
+    exam = exam_soon(quiz.get("date"))
+    if exam:
+        out[0]["exam"] = exam
+    return out
+
+
+MONTH_MAX, MONTH_MIN = 100, 20
+
+
+def month_ca(day):
+    """On the 1st: last month's news in one long revision video (what wins: "पिछले महीने का करंट अफेयर्स, TOP 100"),
+    the approved days' news questions, oldest first, at most 100. [] on other days or with fewer than 20."""
+    from datetime import date, timedelta
+    d = date.fromisoformat(day)
+    if d.day != 1:
+        return []
+    last = d - timedelta(days=1)
+    prefix = last.isoformat()[:8]
+    out = []
+    for q in reversed(saved_days(before=day)):
+        if q.get("date", "").startswith(prefix):
+            out += [dict(x) for x in q.get("sets", {}).get("ca", []) + q.get("more", {}).get("ca", [])]
+    out = out[:MONTH_MAX]
+    if len(out) < MONTH_MIN:
+        return []
+    out[0]["month"] = f"{MONTHS[last.month - 1]} {last.year}"
+    exam = exam_soon(day)
+    if exam:
+        out[0]["exam"] = exam
+    return out
+
+
 def video_jobs(quiz):
-    """Owner (19 Dec): every subject its own videos, one long video per topic, curious Shorts, and more Current
-    Affairs Shorts. Per day: a Short per subject (the topic's curious question, 5 facts, 3 questions), a Short per
-    news story (the headline, then its question), and a long video per subject (the whole topic in easy words,
-    then all its questions; for the news, all stories)."""
-    jobs = [(f"short-{sub}.mp4", "short", sub, qs) for sub, qs in shorts(quiz).items()]
-    for i, q in enumerate(quiz["sets"].get("ca", []), 1):
-        one = dict(q)
-        headline = (q.get("headline") or "").strip().rstrip("।.")
-        one["hook"] = {"q": (headline or f"{q.get('category') or 'देश'} की ये ख़बर") + "।", "a": ""}
-        jobs.append((f"short-ca-{i}.mp4", "short", "ca", [one]))
-    for sub in ORDER:
-        qs = quiz["sets"].get(sub, [])
-        if len(qs) >= PER_SHORT:
-            jobs.append((f"long-{sub}.mp4", "long", sub, qs))
+    """The day's videos (owner, 20 Dec): the Top 30 Short, one curious Short, the 5-news Short, the top news Short,
+    the day's full long class; on Sundays the week's marathon, on the 1st last month's news."""
+    jobs = []
+    rapid = top30(quiz)
+    if rapid:
+        jobs.append(("short-top30.mp4", "short", rapid[0]["subject"], rapid))
+    made = shorts(quiz)
+    sub = turn(quiz.get("date"), CURIOUS, made)
+    if sub:
+        jobs.append((f"short-{sub}.mp4", "short", sub, made[sub]))
+    if "ca" in made:
+        jobs.append(("short-ca.mp4", "short", "ca", made["ca"]))
+    ca = quiz["sets"].get("ca", [])
+    if ca:
+        one = dict(ca[0])
+        headline = (one.get("headline") or "").strip().rstrip("।.")
+        one["hook"] = {"q": (headline or f"{one.get('category') or 'देश'} की ये ख़बर") + "।", "a": ""}
+        jobs.append(("short-ca-1.mp4", "short", "ca", [one]))
+    plan = day_plan(quiz)
+    if plan:
+        jobs.append(("long-day.mp4", "long", "mix", plan))
     week = marathon(quiz["date"]) if quiz.get("date") else []
     if week:
         jobs.append(("long-marathon.mp4", "long", "mix", week))
+    month = month_ca(quiz["date"]) if quiz.get("date") else []
+    if month:
+        jobs.append(("long-ca-month.mp4", "long", "ca", month))
     return jobs
 
 
@@ -469,6 +638,12 @@ def marathon(day):
     return out
 
 
+def special_label(qs):
+    q = qs[0]
+    return ("हफ़्ते का मैराथन रिवीजन" if q.get("marathon") else "आज की पूरी तैयारी" if q.get("day_plan")
+            else f"{q['month']} करंट अफेयर्स" if q.get("month") else "")
+
+
 def thumb_name(video):
     """short-math.mp4 → thumbnail-math.jpg, short-ca-2.mp4 → thumbnail-ca-2.jpg, long-gk.mp4 → thumbnail-long-gk.jpg."""
     return "thumbnail-" + video[:-4].replace("short-", "", 1) + ".jpg"
@@ -499,17 +674,19 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
             qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
     for name, kind, sub, qs in video_jobs(shown):
         try:
-            if qs[0].get("marathon"):               # the week's pictures (kept in the art cache)
-                found_week = pictures({"sets": {"week": qs}}, log_, make_images)
+            label = special_label(qs)
+            if qs[0].get("marathon") or qs[0].get("month"):   # older days' pictures (kept in the art cache)
+                found_old = pictures({"sets": {"old": qs}}, log_, make_images)
                 for q in qs:
-                    q["picture"] = found_week.get(q.get("image"))
+                    q["picture"] = found_old.get(q.get("image"))
             quiz_video.make(kind, qs, os.path.join(out, name), CACHE, when, voices=voices, log=log_, seed=f"{day}-{name}")
-            if qs[0].get("marathon") and any(q.get("picture") for q in qs):
-                quiz_video.topic_thumbnail(os.path.join(out, thumb_name(name)), "gk", len(qs), when,
-                                           "हफ़्ते का मैराथन रिवीजन", next(q["picture"] for q in qs if q.get("picture")))
-            else:
-                quiz_video.thumbnail(os.path.join(out, thumb_name(name)), sub, len(qs), when, qs[0], qs[0].get("topic"),
-                                     qs[0].get("picture"))
+            picture = next((q["picture"] for q in qs if q.get("picture")), None)
+            if label and picture:
+                quiz_video.topic_thumbnail(os.path.join(out, thumb_name(name)), "ca" if qs[0].get("month") else "gk",
+                                           len(qs), when, label, picture)
+            else:                                   # Top 30: the big "30 सवाल" thumbnail with a sample question
+                quiz_video.thumbnail(os.path.join(out, thumb_name(name)), sub, len(qs), when, qs[0],
+                                     None if qs[0].get("rapid") else qs[0].get("topic"), qs[0].get("picture"))
             made[name] = (sub, qs)
         except Exception as e:  # noqa: BLE001 — one failed video never costs the others
             failed[name] = f"{type(e).__name__}: {e}"[:300]
