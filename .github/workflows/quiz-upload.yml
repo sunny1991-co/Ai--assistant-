@@ -1,0 +1,71 @@
+name: "Quiz 3: upload to Exam Adda"
+run-name: "Quiz 3: upload ${{ inputs.date }} ${{ inputs.videos }} (${{ inputs.privacy }})"
+# Owner (20 Dec): upload the checked quiz videos to the Exam Adda channel (@examaddahindi) only. The token is checked
+# against the channel's handle first. The videos come from the day's release (Quiz 2); a corrected
+# studio/quiz/<day>/youtube-upload.txt, when there is one, replaces the release's youtube.txt.
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "तारीख़ YYYY-MM-DD"
+        required: true
+      videos:
+        description: "वीडियो, कॉमा से अलग (खाली = सिर्फ़ channel जाँच)"
+        required: false
+      privacy:
+        description: "कौन देखे"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+  push:                                   # a push of this file only checks the channel (no video named)
+    branches: ['claude/**']
+    paths: ['.github/workflows/quiz-upload.yml', 'studio/examadda_channel.py']
+permissions:
+  contents: read
+concurrency:
+  group: quiz-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      YOUTUBE_CLIENT_ID: ${{ secrets.EXAMADDA_YT_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.EXAMADDA_YT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Is this the Exam Adda channel?
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
+            echo "::error::EXAMADDA_YT_CLIENT_ID / EXAMADDA_YT_SECRET / EXAMADDA_YT_TOKEN missing"; exit 1; }
+          pip install -q pillow
+          python studio/examadda_channel.py
+      - name: Videos from the day's release
+        if: inputs.videos != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ inputs.date }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          OUT="$RUNNER_TEMP/out" && mkdir -p "$OUT"
+          gh release download "quiz-$DAY" -D "$OUT" -R "${{ github.repository }}"
+          FIX="studio/quiz/$DAY/youtube-upload.txt"
+          if [ -f "$FIX" ]; then cp "$FIX" "$OUT/youtube.txt"; echo "corrected youtube.txt used"; fi
+          python3 studio/final_check.py "$OUT" --short-max 179.5
+      - name: Upload
+        if: inputs.videos != ''
+        env:
+          YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy }}
+          VIDEOS: ${{ inputs.videos }}
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          echo "## Exam Adda upload (${{ inputs.privacy }})" >> "$GITHUB_STEP_SUMMARY"
+          for v in $(echo "$VIDEOS" | tr ',' ' '); do
+            YOUTUBE_VIDEO_FILE="$v" python studio/youtube_upload.py "$OUT"
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- $v: {r['url']} · {r['title']} · {r['privacy_status']}\")" \
+              "$OUT/youtube-upload-result.json" >> "$GITHUB_STEP_SUMMARY"
+          done
