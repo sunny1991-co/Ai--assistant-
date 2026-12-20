@@ -683,7 +683,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
     tail = close_tail(p)
     lead = close.split(tail)[0].strip()
     basis = ("संतुलन का आधार: चंद्र गोचर (1, 3, 6, 7, 10, 11वाँ भाव शुभ) और राशि-स्वामी की स्थिति (6, 8, 12वाँ भाव कमज़ोर)। "
-             "उपाय परंपरा में प्रचलित, सरल और स्वैच्छिक हैं।")
+             "उपाय परंपरा में प्रचलित, सरल और स्वैच्छिक हैं।\n\n" + english_line(p["date"]))
     head = (f"{p['label']}, {p['vaar']} — {p['paksha']} {p['tithi']}" + (f" ({p['parv_name']})" if p["parv"] else "") +
             f", {p['nakshatra']} नक्षत्र, चंद्रमा {p['moon_sign']} राशि में"
             + (f" ({', '.join(p['with_moon'])} के साथ)" if p["with_moon"] else "") + "।\n" + "क्या आप जानते हैं? " + nak_fact(p))
@@ -715,7 +715,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
             if x.get("short_text"):
                 x["short_text"] = say(x["short_text"])
         title = (f"आज का राशिफल {p['label']} भाग {n} ({span}) | {p['nakshatra']} नक्षत्र" if many else
-                 f"{day_head[1]} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र")
+                 f"{day_head[1]} | आज का राशिफल {p['label']} | Aaj Ka Rashifal")
         desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']} ({s['balance']}): {s['sky']}। ख़ास: {s['khas']}। "
                                            f"बचें: {s['bache']}। उपाय: {s['upay']}।" for s in scenes if s["kind"] == "sign")
                 + (f"\n\n🎂 जन्मदिन विशेष: {BIRTHDAY_WISH} {_end(birthday)}" if n == len(PARTS) else "")
@@ -755,6 +755,12 @@ def brief(scene):
     spoken = [f"{scene['sign']} वालों,", khas.rstrip(" ,") + "।", upay]
     return dict(scene, spoken=spoken, text=" ".join(spoken), brief=True)
 
+def english_line(day):
+    """What people also type in English (top Rashifal titles carry both, 20 Dec review)."""
+    d = date.fromisoformat(day)
+    return f"Aaj Ka Rashifal {d.day} {d.strftime('%B')} {d.year} | Today Horoscope in Hindi | Mesh se Meen Rashi"
+
+
 def lucky_part(out, p, signs, head, basis):
     """Owner: a short daily Short, "आज की 3 भाग्यशाली राशियाँ", that sends viewers to the full video.
     No Short on a day without a "शुभ" sign."""
@@ -775,7 +781,7 @@ def lucky_part(out, p, signs, head, basis):
                        text=LUCKY_END[turn(p, len(LUCKY_END))].format(jay=comment_jay(p))))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
-    title = f"{shown} | आज का राशिफल {p['label']} | {p['nakshatra']} नक्षत्र"
+    title = f"{shown} | आज का राशिफल {p['label']} | Aaj Ka Rashifal"
     desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']}: {s['sky']}। ख़ास: {s['khas']}। उपाय: {s['upay']}।"
                                        for s in scenes if s["kind"] == "sign")
             + "\n\nबाकी राशियों का पूरा हाल: आज की पूरी वीडियो देखें।\n\n" + basis)

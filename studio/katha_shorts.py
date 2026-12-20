@@ -77,6 +77,22 @@ def comment_word(name):
     return "राधे राधे" if any(w in name for w in KRISHNA) else "जय श्री राम"
 
 
+def search_words(name):
+    """The English words people type for this kind of story (top bhakti titles carry Hindi + English, 20 Dec review)."""
+    return {"हर हर महादेव": "Shiv Katha", "जय श्री हरि": "Vishnu Katha", "राधे राधे": "Krishna Katha"}.get(
+        comment_word(name), "Ram Katha")
+
+
+def with_search_words(title, name, limit=70):
+    """'<Hindi hook> | Ram Katha' when it fits in what search shows; otherwise the title as it is."""
+    title = title.strip()
+    extra = search_words(name)
+    if extra.lower() in title.lower():
+        return title
+    both = f"{title} | {extra}"
+    return both if len(both) <= limit else title
+
+
 def story(day):
     """(story, source) for a date, in turn, so no story repeats for len(STORIES) days."""
     return STORIES[date.fromisoformat(day).toordinal() % len(STORIES)]
