@@ -4,14 +4,15 @@
 टैग: आसमान नीला क्यों, सूर्यास्त लाल क्यों, प्रकाश का रंग, विज्ञान राज, हवा के अणु, सच समझो
 शॉर्ट-शीर्षक: नीले आसमान में सूरज लाल क्यों?
 थंबनेल: नीला आसमान और लाल सूर्यास्त
-मुखचित्र-दृश्य: 9
+मुखचित्र-दृश्य: 1
 
 ## स्रोत
-- ⚠ (लिंक नहीं खुला, जाँचें) NASA Science — https://science.nasa.gov/astrophysics/focus-areas/how-did-universe-become-transparent/why-is-the-sky-blue/
-- ⚠ (लिंक नहीं खुला, जाँचें) Encyclopaedia Britannica — https://www.britannica.com/science/scattering-of-light
+- NASA Space Place: Why Is the Sky Blue? — https://spaceplace.nasa.gov/blue-sky/
+- Encyclopaedia Britannica: Rayleigh scattering — https://www.britannica.com/science/Rayleigh-scattering
 - Khan Academy — https://www.khanacademy.org/science/physics/light-waves/light-scattering/a/the-sky-is-blue
 
 ## जाँच (AI ने क्या सुधारा)
+- Short दोबारा लिखा (बिखराव का सही नियम, दोहराव हटाया, असली स्रोत); NASA Space Place और Britannica से मिलाया।
 - ड्राफ्ट में 'सन उन्नीस सौ' गलत था, इसे सन् अठारह सौ इकहत्तर में सुधारा।
 - 'दस गुना' को अतिशयोक्ति मानते हुए 'लगभग चार गुना' किया।
 - चेतावनी को आधिकारिक सलाह के रूप में बदला: 'सलाह दी जाती है'।
@@ -23,66 +24,64 @@
 ## SHORT
 
 ### 1
-भाव: सामान्य
-बोल: नीले आसमान को देखिए — आखिर ये गहरा नीला रंग कहाँ से आ रहा है, और क्या शाम को वही सूरज गहरे लाल रंग में इसलिए बदल जाता है?
-चित्र: Close-up of vibrant blue sky with scattered white clouds, sun high overhead, cinematic natural lighting
-अंदाज़: फ़िल्मी
+भाव: हैरानी
+बोल: दोपहर में आसमान नीला… पर शाम को वही आसमान लाल-नारंगी! रंग बदलता कौन है?
+चित्र: Split frame: bright blue midday sky over an Indian village on the left, the same village under an orange-red sunset on the right
 
 ### 2
 भाव: सामान्य
-बोल: विज्ञान में इसे रेले स्कैटरिंग कहते हैं, यानी जब धूप वायुमंडल में मौजूद छोटे अणुओं से टकराकर चारों ओर बिखरने लगती है।
-चित्र: Sunlight entering Earth's atmosphere, tiny particles scattering light, warm golden tones
+बोल: सूरज की सफ़ेद धूप में असल में सारे रंग छिपे होते हैं।
+चित्र: Sunlight passing through a glass prism splitting into a rainbow of colours on a wall
 
 ### 3
 भाव: सामान्य
-बोल: नीली रोशनी की तरंगें बहुत छोटी होती हैं, इसलिए वे इन अणुओं से अत्यधिक टकराकर चारों ओर फैल जाती हैं।
-चित्र: Blue light waves interacting with small air molecules, abstract but cinematic
+बोल: हर रंग एक लहर की तरह चलता है। नीली लहरें छोटी होती हैं, लाल लहरें लंबी।
+चित्र: Simple diagram style: short tight blue waves above long relaxed red waves, dark background, no text
 
 ### 4
-भाव: सामान्य
-बोल: नीला जादू आसमान में आया / लाल रंग गहरे सूर्यास्त पाया
-चित्र: Colorful sunset with red and orange hues spreading across the horizon
-अंदाज़: शायरी
+भाव: हैरानी
+बोल: हवा के छोटे-छोटे कण, यानी नाइट्रोजन और ऑक्सीजन के अणु, छोटी नीली लहरों को चारों तरफ़ बिखेर देते हैं।
+चित्र: Glowing tiny air molecules scattering blue light rays in all directions, sunlight beam passing through
 
 ### 5
 भाव: सामान्य
-बोल: शाम के समय सूरज क्षितिज के पास होता है, जिससे धूप को वायुमंडल की बहुत मोटी परत से गुज़रना पड़ता है और रंग बदलने लगते हैं।
-चित्र: Sun near horizon, thick atmosphere path, red light dominating the sky
+बोल: इसलिए हम कहीं भी देखें, हर तरफ़ से नीली रोशनी आँखों तक आती है, और आसमान नीला दिखता है।
+चित्र: Child on a rooftop in India looking up at a clear deep blue sky
 
 ### 6
 भाव: सामान्य
-बोल: इस लंबी दूरी में नीली रोशनी लगभग पूरी तरह बिखरकर गायब हो जाती है और लाल तरंगें सीधी हमारी आँखों तक पहुँचती हैं।
-चित्र: Sunlight rays bending through thick lower atmosphere, rich red glow
+बोल: लाल लहरें कम बिखरती हैं, वो लगभग सीधी निकल जाती हैं।
+चित्र: Long red light ray travelling straight through air molecules while blue rays scatter away
 
 ### 7
 भाव: सामान्य
-बोल: शाम की धूप में नीले रंग की रोशनी लगभग पूरी तरह गायब हो चुकी होती है।
-चित्र: Blue light fading, red light remaining as sun sets
+बोल: अब शाम को देखिए। सूरज क्षितिज के पास होता है।
+चित्र: Sun low on the horizon over a river ghat at evening
 
 ### 8
 भाव: सामान्य
-बोल: हवा में मौजूद नाइट्रोजन और ऑक्सीजन के अणु इस बिखराव में मुख्य भूमिका निभाते हैं।
-चित्र: Stylized microscopic view of nitrogen and oxygen molecules in air, no text
+बोल: तब धूप को हवा की बहुत लंबी परत पार करके हम तक आना पड़ता है।
+चित्र: Diagram style: curved Earth with a long slanted sunlight path through thick atmosphere at sunset, short path at noon, no text
 
 ### 9
-भाव: सामान्य
-बोल: तो याद रखिए, नीला आसमान इन्हीं हवा के अणुओं की वजह से बना है।
-चित्र: Split screen showing blue sky above and red sunset below
+भाव: हैरानी
+बोल: रास्ते में ज़्यादातर नीली रोशनी पहले ही बिखर जाती है, और हम तक ज़्यादातर लाल-नारंगी रोशनी पहुँचती है।
+चित्र: Orange and red sunset sky with the sun as a deep orange disc
 
 ### 10
 भाव: सामान्य
-बोल: और लाल रंग सूर्यास्त की लंबी यात्रा का नतीजा है।
-चित्र: Time-lapse of day turning into evening sky changing from blue to red
+बोल: इस बिखराव को वैज्ञानिक लॉर्ड रेले ने सन् अठारह सौ इकहत्तर में समझाया था, इसलिए इसे रेले स्कैटरिंग कहते हैं।
+चित्र: Victorian era scientist in a study with optics instruments, sepia illustration
 
 ### 11
 भाव: सामान्य
-बोल: इसीलिए आसमान नीला और सूर्यास्त लाल दिखता है।
-चित्र: Dramatic red sunset over a calm landscape
+बोल: यानी रंग सूरज नहीं बदलता… बदलता है रोशनी का हवा में सफ़र!
+चित्र: Time-lapse feeling: the same sky moving from blue to orange to red over a city skyline
 
 ### 12
-भाव: सामान्य
-बोल: यह जानकर आप अगली बार सूरज ढलते समय प्रकृति की इस चाल को बेहतर समझ पाएंगे।
-चित्र: A child looking up at a beautiful sunset sky with wonder
+भाव: खुश
+बोल: अगली बार सूर्यास्त देखें तो याद रखिए, ये हवा का खेल है। कमेंट में बताइए, आपको कौन-सा आसमान ज़्यादा पसंद है?
+चित्र: Family on a terrace watching a beautiful sunset together, warm light
 
 ## LONG (6-7 मिनट)
 
@@ -180,7 +179,7 @@
 
 ### 19
 भाव: सामान्य
-बोल: रेले ने दिखाया कि बिखराव तरंग की लंबाई की चौथी घात के अनुपात में होता है।
+बोल: रेले ने दिखाया कि तरंग जितनी छोटी, बिखराव उतना ज़्यादा; बिखराव तरंग की लंबाई की चौथी घात के व्युत्क्रम अनुपात में होता है।
 चित्र: Graph showing scattering intensity vs wavelength, blue peak
 
 ### 20
