@@ -4,7 +4,7 @@ in between.
     python studio/quiz.py daily [YYYY-MM-DD]          → studio/quiz/<date>/quiz.json + review.md (state: pending)
     python studio/quiz.py approve|reject YYYY-MM-DD    → the owner's decision
     python studio/quiz.py make YYYY-MM-DD              → studio/quiz/<date>/out/: short-top30.mp4, short-<subject>.mp4,
-                                                          short-ca.mp4, short-ca-1.mp4, long-day.mp4 (Sundays
+                                                          short-ca.mp4, short-ca-1.mp4, long-<subject>.mp4 (Sundays
                                                           long-marathon.mp4, the 1st long-ca-month.mp4), thumbnails,
                                                           youtube.txt (only after approval)
 
@@ -223,7 +223,7 @@ def build(day, ask=None, news=None):
     news = news or {}
     return {"date": day, "state": "pending", "sets": {k: sets[k] for k in ORDER if k in sets}, "notes": notes,
             "topics": {k: {"name": v[0], "key": v[1], "image": v[2], "lesson": lessons[k]["facts"], "easy": lessons[k]["easy"],
-                           "hook": lessons[k]["hook"]} for k, v in topics.items() if k in sets and k in lessons},
+                           "hook": lessons[k]["hook"], "intro": lessons[k].get("intro", "")} for k, v in topics.items() if k in sets and k in lessons},
             "more": {k: more[k] for k in ORDER if k in sets and more.get(k)},
             "news": {"feeds": news.get("feeds", []), "held_back": news.get("held", []),
                      "searches": news.get("searches", [])[:15]}}
@@ -412,6 +412,9 @@ def youtube_text(quiz, made):
                 title = f"{topic} 🔥 पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
             else:
                 title = f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway, Police"
+            if exam:                                       # an exam within days: say it first
+                title = fit_title(f"{exam} से पहले Last Minute Revision 🔥", title.split(" | ")[0].replace(" 🔥", ""),
+                                  "SSC, Railway, Police")
         elif qs[0].get("marathon"):
             title = f"इस हफ़्ते के {qs[0]['marathon']} टॉपिक एक वीडियो में 🔥 मैराथन रिवीजन | SSC, Railway, Police"
         elif sub == "mix":
@@ -519,7 +522,7 @@ def top30(quiz):
     if len(out) < TOP30_MIN:
         return []
     for q in out:
-        q.pop("lesson", None), q.pop("hook", None), q.pop("easy", None)
+        q.pop("lesson", None), q.pop("hook", None), q.pop("easy", None), q.pop("intro", None)
     out[0]["rapid"] = True
     return out
 
@@ -556,6 +559,38 @@ def day_plan(quiz):
     return out
 
 
+CLASS_MAX = 15            # the topic class: its video questions, then the website's, up to 15
+CLASSES_A_DAY = 3         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"
+
+
+def topic_classes(quiz, k=None):
+    """Owner (20 Dec): "ek ek alag topic bnao, ek sath nahi ... phele pure topic k baare m puri jankari do, uske baad
+    swal jwab". Each long video is ONE topic: the whole lesson first, then its questions. Up to CLASSES_A_DAY of them,
+    the subjects in turn (the first is the curious Short's, which gives its main lines). [(subject, questions)]."""
+    have = [sub for sub in CURIOUS if quiz["sets"].get(sub) and quiz.get("topics", {}).get(sub, {}).get("lesson")]
+    first = turn(quiz.get("date"), CURIOUS, have)
+    if not first:
+        return []
+    i = CURIOUS.index(first)
+    order = [s for s in CURIOUS[i:] + CURIOUS[:i] if s in have]
+    return [topic_class(quiz, sub) for sub in order[:CLASSES_A_DAY if k is None else k]]
+
+
+def topic_class(quiz, sub=None):
+    """One topic's class: (subject, its questions, up to CLASS_MAX); the day's first one without a subject."""
+    if sub is None:
+        got = topic_classes(quiz, 1)
+        return got[0] if got else (None, [])
+    qs = [dict(q) for q in quiz["sets"][sub]]
+    seen = {q["q"] for q in qs}
+    qs += [dict(q) for q in quiz.get("more", {}).get(sub, []) if q["q"] not in seen]
+    qs = qs[:CLASS_MAX]
+    exam = exam_soon(quiz.get("date"))
+    if exam:
+        qs[0]["exam"] = exam
+    return sub, qs
+
+
 MONTH_MAX, MONTH_MIN = 100, 20
 
 
@@ -584,13 +619,15 @@ def month_ca(day):
 
 def video_jobs(quiz):
     """The day's videos (owner, 20 Dec): the Top 30 Short, one curious Short, the 5-news Short, the top news Short,
-    the day's full long class; on Sundays the week's marathon, on the 1st last month's news."""
+    up to three one-topic long classes (the first is the curious Short's topic; no Top 30 then); on Sundays the week's marathon, on the 1st last month's news."""
     jobs = []
-    rapid = top30(quiz)
+    classes = topic_classes(quiz)
+    rapid = top30(quiz) if len(classes) < CLASSES_A_DAY else []    # 5 uploads a day: three classes leave no room
     if rapid:
         jobs.append(("short-top30.mp4", "short", rapid[0]["subject"], rapid))
     made = shorts(quiz)
-    sub = turn(quiz.get("date"), CURIOUS, made)
+    topic_sub = classes[0][0] if classes else None
+    sub = topic_sub if topic_sub in made else turn(quiz.get("date"), CURIOUS, made)   # the class's main lines
     if sub:
         jobs.append((f"short-{sub}.mp4", "short", sub, made[sub]))
     if "ca" in made:
@@ -601,9 +638,8 @@ def video_jobs(quiz):
         headline = (one.get("headline") or "").strip().rstrip("।.")
         one["hook"] = {"q": (headline or f"{one.get('category') or 'देश'} की ये ख़बर") + "।", "a": ""}
         jobs.append(("short-ca-1.mp4", "short", "ca", [one]))
-    plan = day_plan(quiz)
-    if plan:
-        jobs.append(("long-day.mp4", "long", "mix", plan))
+    for class_sub, lesson_qs in classes:
+        jobs.append((f"long-{class_sub}.mp4", "long", class_sub, lesson_qs))
     week = marathon(quiz["date"]) if quiz.get("date") else []
     if week:
         jobs.append(("long-marathon.mp4", "long", "mix", week))
@@ -682,6 +718,7 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
         if qs and taught and sub != "ca":
             qs[0]["lesson"] = taught                # taught before the topic's first question
             qs[0]["easy"] = t.get("easy") or []     # the long video explains each fact the easy way
+            qs[0]["intro"] = t.get("intro") or ""   # and first says what the topic is
         if qs and t.get("hook") and sub != "ca":
             qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
     for name, kind, sub, qs in video_jobs(shown):

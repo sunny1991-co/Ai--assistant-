@@ -50,10 +50,13 @@ def channel_token():
 
 
 # When each kind of video goes public (IST): news first thing in the morning, the Top 30 at lunch, the curious
-# Short in the evening break, the full class at the evening study hour; a second news Short repeats a question, so
+# Short in the evening break, the day's one-topic class (long-<subject>.mp4) at the evening study hour; a second news Short repeats a question, so
 # it is left out. Owner (20 Dec): "jaisi videos chale wo bnao, views or subscription badhao".
 SLOTS = (("short-ca.mp4", "08:00"), ("long-marathon.mp4", "11:00"), ("long-ca-month.mp4", "11:00"),
-         ("short-top30.mp4", "13:00"), ("short-", "17:30"), ("long-day.mp4", "19:30"))
+         ("long-", "19:30"), ("short-top30.mp4", "13:00"), ("short-", "17:30"))
+# In upload order: YouTube takes about 5 uploads a day for this channel, so the news and the topic classes go first.
+# Owner (20 Dec): "din m 2 ya 3 topics pr videos": the day's classes at 19:30, 15:00 and 12:00 (first = main).
+CLASS_TIMES = ("19:30", "15:00", "12:00", "10:00", "21:00")
 
 
 def plan(day, out):
@@ -66,6 +69,9 @@ def plan(day, out):
             if f in used or not f.startswith(prefix) or re.match(r"short-ca-\d", f):
                 continue
             ist = datetime.fromisoformat(f"{day}T{at}:00+05:30")
+            if prefix == "long-":                    # each topic class at its own hour
+                n = sum(1 for g, _ in picked if g.startswith("long-") and g not in ("long-marathon.mp4", "long-ca-month.mp4"))
+                ist = datetime.fromisoformat(f"{day}T{CLASS_TIMES[min(n, len(CLASS_TIMES) - 1)]}:00+05:30")
             picked.append((f, ist.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
             used.add(f)
             if prefix == "short-":
@@ -126,7 +132,13 @@ PLAYLISTS = (("short-ca", "करंट अफेयर्स 2026 🔥 | Curren
              ("short-science", "Science GK | विज्ञान के ज़रूरी सवाल"),
              ("short-computer", "Computer GK | कंप्यूटर के ज़रूरी सवाल"),
              ("long-marathon", "हर रविवार: मैराथन रिवीजन | SSC, Railway, Police"),
-             ("long-day", "रोज़ की पूरी तैयारी | SSC, Railway, Police Daily Class"))
+             ("long-day", "रोज़ की पूरी तैयारी | SSC, Railway, Police Daily Class"),
+             # owner (20 Dec): "ek ek alag topic bnao": a topic class goes with its subject's Shorts
+             ("long-math", "Maths Tricks 🔥 | गणित की आसान ट्रिक"),
+             ("long-reasoning", "Reasoning Tricks | रीज़निंग की आसान ट्रिक"),
+             ("long-gk", "GK Quiz | सामान्य ज्ञान के ज़रूरी सवाल"),
+             ("long-science", "Science GK | विज्ञान के ज़रूरी सवाल"),
+             ("long-computer", "Computer GK | कंप्यूटर के ज़रूरी सवाल"))
 PLAYLIST_NOTE = ("Exam Adda: SSC, Railway, Police और राज्य परीक्षाओं की रोज़ की तैयारी, हिंदी में। "
                  "मुफ़्त मॉक टेस्ट: https://smartfile-tools.pages.dev/hi/tools/mock-test/")
 

@@ -9,7 +9,7 @@ REAL_STYLE = ("Photorealistic cinematic film still, real place in India, natural
               "shot on 35mm lens, shallow depth of field, realistic textures, true-to-life colours, no cartoon, "
               "no text, no letters, no words, no logos, ")
 # voice speed and pitch per mood, so a sad line is slower and a warning is quicker
-PACE = {"normal": 0.94, "happy": 1.0, "laugh": 1.02, "sad": 0.84, "angry": 1.06, "wow": 0.96, "shy": 0.9}
+PACE = {"teach": 1.03, "normal": 0.94, "happy": 1.0, "laugh": 1.02, "sad": 0.84, "angry": 1.06, "wow": 0.96, "shy": 0.9}
 
 
 def _post(url, body, headers, timeout=180):
@@ -146,7 +146,7 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
 # (Hindi only); Sarvam comes back by itself once it has credit again. One voice for the whole video.
 MADHUR = "hi-IN-MadhurNeural"
 SWARA = "hi-IN-SwaraNeural"      # owner (19 Dec): a lady's voice for the exam quiz channel
-MADHUR_RATE = {"sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
+MADHUR_RATE = {"teach": "+8%", "sad": "-6%", "shy": "-2%", "happy": "+6%", "laugh": "+6%", "angry": "+8%", "wow": "+4%"}
 
 
 MADHUR_QUICKER = 10   # owner (15 Dec): "thodi tej bolo madhur voice m" — every line 10 % quicker
