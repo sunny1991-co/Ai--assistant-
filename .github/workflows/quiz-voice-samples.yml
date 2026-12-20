@@ -21,6 +21,11 @@ jobs:
       - name: Samples
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
+          SARVAM_KEY_2: ${{ secrets.SARVAM_API_KEY_KHOJ }}
+          SARVAM_KEY_3: ${{ secrets.SARVAM_API_KEY_KAHANI }}
+          SARVAM_KEY_4: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          SARVAM_KEY_5: ${{ secrets.SARVAM_API_KEY_MAKEOVER }}
+          SARVAM_KEY_6: ${{ secrets.SARVAM_API_KEY }}
         run: python studio/quiz_voice_samples.py
       - name: Save
         run: |

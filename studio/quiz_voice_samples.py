@@ -14,6 +14,19 @@ SPEAKERS = ("ritu", "priya", "neha", "pooja", "simran", "kavya", "ishita", "shre
 def main(out="voice-samples/sarvam"):
     os.makedirs(out, exist_ok=True)
     made = []
+    keys = [os.environ[k] for k in ("SARVAM_API_KEY", "SARVAM_KEY_2", "SARVAM_KEY_3", "SARVAM_KEY_4", "SARVAM_KEY_5",
+                                    "SARVAM_KEY_6") if os.environ.get(k)]
+    for i, key in enumerate(keys, 1):           # the first key that still has credit (a few hundred letters)
+        os.environ["SARVAM_API_KEY"] = key
+        try:
+            media.make_voices(os.path.join(out, ".cache"), [{"text": "नमस्ते", "mood": "normal"}], speaker="ritu")
+            print(f"key {i} has credit")
+            break
+        except Exception as e:                  # noqa: BLE001
+            print(f"key {i}: {e}")
+    else:
+        print("no Sarvam key has credit")
+        return 1
     for n, sp in enumerate(SPEAKERS, 1):
         try:
             (wav, sec), = media.make_voices(os.path.join(out, ".cache"), [{"text": LINE, "mood": "normal"}], speaker=sp)
