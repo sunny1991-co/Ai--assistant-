@@ -24,7 +24,10 @@ class ChannelTest(unittest.TestCase):
         import datetime as dt, tempfile
         stats = {"statistics": {"subscriberCount": "12", "viewCount": "900", "videoCount": "5"},
                  "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}
-        fake = lambda token, path: {"items": [stats]} if path.startswith("channels") else {"items": []}
+        video = {"id": "v1", "snippet": {"title": "करंट अफेयर्स | Current Affairs"}, "statistics": {"viewCount": "7"}}
+        fake = lambda token, path: ({"items": [stats]} if path.startswith("channels") else
+                                    {"items": [{"contentDetails": {"videoId": "v1"}}]} if path.startswith("playlistItems")
+                                    else {"items": [video]})
         with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(ch, "api", fake):
             csv = os.path.join(d, "s.csv")
             open(csv, "w").write("date,subscribers,views,videos\n2026-12-19,2,100,1\n")
@@ -32,6 +35,7 @@ class ChannelTest(unittest.TestCase):
             ch.report("t", "C", csv)                      # a second run the same day keeps one row
             self.assertIn("सब्सक्राइबर **+10**", text)
             self.assertIn("व्यूज़ **+800**", text)
+            self.assertIn("| [करंट अफेयर्स · Current Affairs](https://youtu.be/v1) | 7 |", text)   # a | would split the table
             rows = open(csv).read().split()
             self.assertEqual(len(rows), 3)
             self.assertEqual(rows[-1], f"{dt.date.today()},12,900,5")
