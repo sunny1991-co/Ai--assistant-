@@ -1,55 +1,61 @@
 name: "Quiz 3: upload to Exam Adda"
-run-name: "Quiz 3: upload ${{ inputs.date }} ${{ inputs.videos }} (${{ inputs.privacy }})"
-# Owner (20 Dec): upload the checked quiz videos to the Exam Adda channel (@examaddahindi) only. The token is checked
-# against the channel's handle first. The videos come from the day's release (Quiz 2); a corrected
-# studio/quiz/<day>/youtube-upload.txt, when there is one, replaces the release's youtube.txt.
+run-name: "Quiz 3: ${{ inputs.date || 'today' }} ${{ inputs.videos || github.event_name }} (${{ inputs.privacy || 'public' }})"
+# Owner (20 Dec): "Tum channel manage kr rahe ... jaisi videos chale wo bnao, views or subscription badhao, mjhe
+# report do". The Exam Adda channel (@examaddahindi) only: the token's channel is checked first. After "Quiz 2"
+# makes the day's videos they are uploaded at once, each set to go public at its hour (examadda_channel.SLOTS);
+# every evening the channel's numbers are written to studio/quiz/channel-report.md and channel-stats.csv.
 on:
   workflow_dispatch:
     inputs:
       date:
-        description: "तारीख़ YYYY-MM-DD"
-        required: true
+        description: "तारीख़ YYYY-MM-DD (खाली = आज)"
+        required: false
       videos:
-        description: "वीडियो, कॉमा से अलग (खाली = सिर्फ़ channel जाँच)"
+        description: "auto = दिन की सब वीडियो उनके समय पर; या नाम कॉमा से; खाली = सिर्फ़ रिपोर्ट"
         required: false
       privacy:
         description: "कौन देखे"
         type: choice
-        options: [private, unlisted, public]
-        default: private
-  push:                                   # a push of this file only checks the channel (no video named)
-    branches: ['claude/**']
-    paths: ['.github/workflows/quiz-upload.yml', 'studio/examadda_channel.py']
+        options: [public, unlisted, private]
+        default: public
+  workflow_run:
+    workflows: ["Quiz 2: approve and make"]
+    types: [completed]
+  schedule:
+    - cron: '43 15 * * *'        # 21:13 IST: the day's report
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: quiz-upload
   cancel-in-progress: false
 jobs:
   upload:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
-      YOUTUBE_CLIENT_ID: 565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com   # a client ID is public (it is in every sign-in link)
+      YOUTUBE_CLIENT_ID: 565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com   # public
       YOUTUBE_CLIENT_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
       SECRET_2: ${{ secrets.YT_EXAMADDA_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN }}
+      VIDEOS: ${{ github.event_name == 'workflow_run' && 'auto' || inputs.videos }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Which day
+        id: day
+        env:
+          DAY: ${{ inputs.date }}
+        run: echo "day=${DAY:-$(TZ=Asia/Kolkata date +%F)}" >> "$GITHUB_OUTPUT"
       - name: Is this the Exam Adda channel?
-        run: |
-          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
-            echo "::error::EXAMADDA_YT_CLIENT_ID / EXAMADDA_YT_SECRET / EXAMADDA_YT_TOKEN missing"; exit 1; }
-          pip install -q pillow
-          python studio/examadda_channel.py
+        run: pip install -q pillow && python studio/examadda_channel.py
       - name: Videos from the day's release
-        if: inputs.videos != ''
+        if: env.VIDEOS != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          DAY: ${{ inputs.date }}
+          DAY: ${{ steps.day.outputs.day }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           OUT="$RUNNER_TEMP/out" && mkdir -p "$OUT"
@@ -58,15 +64,38 @@ jobs:
           if [ -f "$FIX" ]; then cp "$FIX" "$OUT/youtube.txt"; echo "corrected youtube.txt used"; fi
           python3 studio/final_check.py "$OUT" --short-max 179.5
       - name: Upload
-        if: inputs.videos != ''
+        if: env.VIDEOS != ''
         env:
-          YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy }}
-          VIDEOS: ${{ inputs.videos }}
+          YOUTUBE_PRIVACY_STATUS: ${{ inputs.privacy || 'public' }}
+          DAY: ${{ steps.day.outputs.day }}
         run: |
           OUT="$RUNNER_TEMP/out"
-          echo "## Exam Adda upload (${{ inputs.privacy }})" >> "$GITHUB_STEP_SUMMARY"
-          for v in $(echo "$VIDEOS" | tr ',' ' '); do
-            YOUTUBE_VIDEO_FILE="$v" python studio/youtube_upload.py "$OUT"
-            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- $v: {r['url']} · {r['title']} · {r['privacy_status']}\")" \
-              "$OUT/youtube-upload-result.json" >> "$GITHUB_STEP_SUMMARY"
-          done
+          DONE="studio/quiz/$DAY/uploaded.txt"; touch "$DONE"
+          if [ "$VIDEOS" = auto ]; then
+            python studio/examadda_channel.py plan "$DAY" "$OUT" > "$RUNNER_TEMP/plan.txt"
+          else
+            echo "$VIDEOS" | tr ',' '\n' | sed 's/$/ /' > "$RUNNER_TEMP/plan.txt"
+          fi
+          cat "$RUNNER_TEMP/plan.txt"
+          echo "## Exam Adda upload $DAY" >> "$GITHUB_STEP_SUMMARY"
+          while read -r v at; do
+            [ -n "$v" ] || continue
+            if grep -qx "$v" "$DONE"; then echo "$v: already on YouTube"; continue; fi
+            YOUTUBE_VIDEO_FILE="$v" YOUTUBE_PUBLISH_AT="$at" python studio/youtube_upload.py "$OUT" || { echo "::warning::$v failed"; continue; }
+            echo "$v" >> "$DONE"
+            python3 -c "import json,sys; r=json.load(open(sys.argv[1])); print(f\"- $v: {r['url']} · {r['title']} · {r.get('publish_at') or r['privacy_status']}\")" \
+              "$OUT/youtube-upload-result.json" | tee -a "$GITHUB_STEP_SUMMARY" >> "studio/quiz/$DAY/uploaded-links.md"
+          done < "$RUNNER_TEMP/plan.txt"
+      - name: Report
+        run: |
+          python studio/examadda_channel.py report studio/quiz/channel-stats.csv > studio/quiz/channel-report.md
+          cat studio/quiz/channel-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "quiz-studio"
+          git config user.email "quiz-studio@users.noreply.github.com"
+          git add studio/quiz
+          git diff --cached --quiet && exit 0
+          git commit -qm "Exam Adda: uploads and report ${{ steps.day.outputs.day }}"
+          for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && exit 0; sleep 5; done

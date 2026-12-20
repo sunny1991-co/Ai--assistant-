@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -228,3 +229,15 @@ class PrivacyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishAtTest(unittest.TestCase):
+    def test_a_future_time_is_kept_a_past_one_is_not(self):
+        from datetime import datetime, timedelta, timezone
+        soon = (datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with patch.dict(os.environ, {"YOUTUBE_PUBLISH_AT": soon}):
+            self.assertEqual(youtube_upload.publish_at(), soon)
+        with patch.dict(os.environ, {"YOUTUBE_PUBLISH_AT": "2020-01-01T00:00:00Z"}):
+            self.assertEqual(youtube_upload.publish_at(), "")
+        with patch.dict(os.environ, {"YOUTUBE_PUBLISH_AT": ""}):
+            self.assertEqual(youtube_upload.publish_at(), "")
