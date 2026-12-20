@@ -11,6 +11,10 @@ on:
       slug:
         description: "slug (जैसे aadhaar-update-kya-zaroori-hai); स्क्रिप्ट जाँचने के बाद ही"
         required: true
+      thumbnail_for:
+        description: "सिर्फ़ थंबनेल लगाएँ: पहले अपलोड हुई वीडियो का id (11 अक्षर); खाली = Short अपलोड करें"
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -30,7 +34,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Only set the thumbnail of an earlier upload (after the channel's phone verification)
+        if: inputs.thumbnail_for != ''
+        env:
+          VIDEO_ID: ${{ inputs.thumbnail_for }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+        run: |
+          [[ "$SLUG" =~ ^[a-z0-9-]{3,80}$ ]] || { echo "::error::slug में सिर्फ़ a-z, 0-9 और - "; exit 1; }
+          [[ "$VIDEO_ID" =~ ^[A-Za-z0-9_-]{11}$ ]] || { echo "::error::video id 11 अक्षर का"; exit 1; }
+          pip install -q pillow
+          OUT="$RUNNER_TEMP/thumb"; mkdir -p "$OUT"
+          gh release download "khoj-$SLUG" -D "$OUT" -p thumbnail.jpg
+          python studio/youtube_upload.py --thumbnail "$VIDEO_ID" "$OUT/thumbnail.jpg"
+          echo "### सच समझो — थंबनेल लगी: https://youtu.be/$VIDEO_ID" >> "$GITHUB_STEP_SUMMARY"
       - name: Download and check again
+        if: inputs.thumbnail_for == ''
         id: get
         run: |
           [[ "$SLUG" =~ ^[a-z0-9-]{3,80}$ ]] || { echo "::error::slug में सिर्फ़ a-z, 0-9 और - "; exit 1; }

@@ -373,8 +373,22 @@ def reserve_slot(video_name, cap=None, gh=None, day=None):
     return name
 
 
+def thumbnail_only(video_id, path):
+    """Set the thumbnail of a video uploaded earlier (e.g. after the channel's phone verification)."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id or ""):
+        raise ValueError("video id 11 अक्षर का होना चाहिए")
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"थंबनेल नहीं मिली: {path}")
+    return set_thumbnail(access_token(), video_id, youtube_thumbnail(path, path.parent))
+
+
 def main(argv=None):
     argv = argv or sys.argv[1:]
+    if len(argv) == 3 and argv[0] == "--thumbnail":
+        ok = thumbnail_only(argv[1], argv[2])
+        print("थंबनेल लग गई" if ok else "थंबनेल नहीं लगी")
+        return 0 if ok else 1
     if len(argv) != 1:
         raise SystemExit("उपयोग: youtube_upload.py OUTPUT_DIR")
     out = Path(argv[0])
@@ -456,4 +470,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

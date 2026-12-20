@@ -301,6 +301,23 @@ class PrivacyTests(unittest.TestCase):
             youtube_upload.initial_privacy("friends")
 
 
+
+class ThumbnailOnlyTests(unittest.TestCase):
+    def test_sets_thumbnail_of_earlier_video(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            img = Path(d) / "thumbnail.jpg"
+            Image.new("RGB", (1280, 720), "red").save(img)
+            with patch.object(youtube_upload, "access_token", return_value="t"), \
+                 patch.object(youtube_upload, "set_thumbnail", return_value=True) as st:
+                self.assertEqual(youtube_upload.main(["--thumbnail", "wRfQK1kIBZk", str(img)]), 0)
+            st.assert_called_once()
+            self.assertEqual(st.call_args[0][1], "wRfQK1kIBZk")
+
+    def test_rejects_bad_video_id(self):
+        with self.assertRaises(ValueError):
+            youtube_upload.thumbnail_only("bad id", "x.jpg")
+
 if __name__ == "__main__":
     unittest.main()
 
