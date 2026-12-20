@@ -1,6 +1,6 @@
 """Owner (20 Dec): Exam Adda videos go to @examaddahindi only. Stops the upload when the token belongs to another
 channel (the owner's other channels share the Google project)."""
-import json, os, sys, urllib.request
+import json, os, sys, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 import youtube_upload
@@ -9,7 +9,11 @@ WANT = os.environ.get("EXAMADDA_HANDLE", "@examaddahindi").lower()
 
 
 def main():
-    token = youtube_upload.access_token()
+    try:
+        token = youtube_upload.access_token()
+    except urllib.error.HTTPError as e:          # Google's reason (invalid_client / invalid_grant), never a key
+        body = json.loads(e.read() or b"{}")
+        raise SystemExit(f"Google token: HTTP {e.code} {body.get('error')}: {body.get('error_description')}")
     req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
                                  headers={"Authorization": "Bearer " + token})
     with urllib.request.urlopen(req, timeout=60) as r:
