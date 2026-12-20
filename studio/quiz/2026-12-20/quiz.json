@@ -1,0 +1,682 @@
+{
+ "date": "2026-12-20",
+ "state": "pending",
+ "sets": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "3820 का 15% कितना होगा?",
+    "options": [
+     "623",
+     "635",
+     "573",
+     "651"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 15% यानी 10% और उसका आधा (5%) जोड़ दीजिए। 10% = 382, 5% = 191, कुल 573",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "1640 का 5% कितना होगा?",
+    "options": [
+     "87",
+     "82",
+     "88",
+     "91"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 5% यानी 10% निकालकर उसका आधा। 10% = 164, आधा = 82",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "154 का 50% कितना होगा?",
+    "options": [
+     "80",
+     "90",
+     "77",
+     "72"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 50% यानी बस आधा। 154 का आधा = 77",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "635 का 20% कितना होगा?",
+    "options": [
+     "127",
+     "120",
+     "151",
+     "106"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: 20% यानी बस 5 से भाग। 635 ÷ 5 = 127",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "970 का 10% कितना होगा?",
+    "options": [
+     "89",
+     "97",
+     "105",
+     "102"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 10% यानी बस 10 से भाग। 970 ÷ 10 = 97",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 5, 10, 20, 40, 80, ?",
+    "options": [
+     "164",
+     "160",
+     "177",
+     "182"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 160",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 25, 36, 49, 64, 81, ?",
+    "options": [
+     "100",
+     "96",
+     "94",
+     "98"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 5 से 10 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 100",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 2, 4, 8, 16, 32, ?",
+    "options": [
+     "59",
+     "67",
+     "50",
+     "64"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 64",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 3, 9, 27, 81, 243, ?",
+    "options": [
+     "708",
+     "812",
+     "729",
+     "847"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 3 गुना है, इसलिए अगली संख्या 729",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 36, 49, 64, 81, 100, ?",
+    "options": [
+     "123",
+     "118",
+     "121",
+     "128"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 6 से 11 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 121",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   }
+  ]
+ },
+ "notes": [
+  "करंट अफेयर्स नहीं बने: ApiError",
+  "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "सामान्य ज्ञान नहीं बने: ApiError",
+  "कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "कंप्यूटर नहीं बने: ApiError",
+  "विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "विज्ञान नहीं बने: ApiError"
+ ],
+ "topics": {
+  "math": {
+   "name": "प्रतिशत",
+   "key": "m_percent",
+   "image": "3D render of a round pizza cut into equal slices on a wooden table",
+   "lesson": [
+    "प्रतिशत का मतलब है सौ में से कितना। 25 प्रतिशत यानी सौ में से 25, यानी एक चौथाई।",
+    "किसी संख्या का x प्रतिशत निकालने के लिए संख्या को x से गुणा करके 100 से भाग दें।",
+    "याद रखें: 50 प्रतिशत यानी आधा, 20 प्रतिशत यानी पाँचवाँ भाग, 10 प्रतिशत यानी दसवाँ भाग।",
+    "12.5 प्रतिशत यानी आठवाँ भाग, और 75 प्रतिशत यानी तीन चौथाई।",
+    "कोई संख्या 10 प्रतिशत बढ़े, तो नई संख्या पुरानी की 110 प्रतिशत होती है।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "प्रतिशत का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   }
+  },
+  "reasoning": {
+   "name": "संख्या श्रृंखला",
+   "key": "r_series",
+   "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last",
+   "lesson": [
+    "संख्या श्रृंखला में सबसे पहले लगातार दो संख्याओं का अंतर देखें।",
+    "अंतर बराबर न हो, तो अंतरों का अंतर देखें, या गुणा का पैटर्न, जैसे हर बार दोगुना।",
+    "वर्ग और घन वाली श्रृंखलाएँ भी आम हैं: 1, 4, 9, 16 या 1, 8, 27, 64।",
+    "कभी दो श्रृंखलाएँ बारी-बारी चलती हैं; तब एक छोड़कर एक संख्या देखें।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "संख्या श्रृंखला का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   }
+  }
+ },
+ "more": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "112 का 50% कितना होगा?",
+    "options": [
+     "58",
+     "60",
+     "55",
+     "56"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 50% यानी बस आधा। 112 का आधा = 56",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "2540 का 15% कितना होगा?",
+    "options": [
+     "381",
+     "379",
+     "316",
+     "336"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: 15% यानी 10% और उसका आधा (5%) जोड़ दीजिए। 10% = 254, 5% = 127, कुल 381",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "660 का 75% कितना होगा?",
+    "options": [
+     "561",
+     "500",
+     "495",
+     "400"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 75% यानी 4 से भाग, फिर 3 गुना। 660 ÷ 4 = 165, × 3 = 495",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "590 का 20% कितना होगा?",
+    "options": [
+     "102",
+     "115",
+     "116",
+     "118"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 20% यानी बस 5 से भाग। 590 ÷ 5 = 118",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "445 का 20% कितना होगा?",
+    "options": [
+     "100",
+     "89",
+     "92",
+     "106"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 20% यानी बस 5 से भाग। 445 ÷ 5 = 89",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "1800 का 5% कितना होगा?",
+    "options": [
+     "101",
+     "90",
+     "76",
+     "78"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 5% यानी 10% निकालकर उसका आधा। 10% = 180, आधा = 90",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "200 का 30% कितना होगा?",
+    "options": [
+     "63",
+     "65",
+     "67",
+     "60"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 30% यानी 10% निकालकर 3 गुना। 10% = 20, × 3 = 60",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "312 का 50% कितना होगा?",
+    "options": [
+     "159",
+     "183",
+     "156",
+     "185"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 50% यानी बस आधा। 312 का आधा = 156",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "540 का 30% कितना होगा?",
+    "options": [
+     "184",
+     "155",
+     "176",
+     "162"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 30% यानी 10% निकालकर 3 गुना। 10% = 54, × 3 = 162",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "2900 का 15% कितना होगा?",
+    "options": [
+     "356",
+     "399",
+     "435",
+     "459"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 15% यानी 10% और उसका आधा (5%) जोड़ दीजिए। 10% = 290, 5% = 145, कुल 435",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "3860 का 15% कितना होगा?",
+    "options": [
+     "559",
+     "615",
+     "524",
+     "579"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 15% यानी 10% और उसका आधा (5%) जोड़ दीजिए। 10% = 386, 5% = 193, कुल 579",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "1980 का 5% कितना होगा?",
+    "options": [
+     "99",
+     "80",
+     "88",
+     "86"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: 5% यानी 10% निकालकर उसका आधा। 10% = 198, आधा = 99",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "960 का 40% कितना होगा?",
+    "options": [
+     "384",
+     "436",
+     "386",
+     "334"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: 40% यानी 10% निकालकर 4 गुना। 10% = 96, × 4 = 384",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "204 का 50% कितना होगा?",
+    "options": [
+     "117",
+     "113",
+     "87",
+     "102"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: 50% यानी बस आधा। 204 का आधा = 102",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   },
+   {
+    "subject": "math",
+    "q": "796 का 75% कितना होगा?",
+    "options": [
+     "539",
+     "535",
+     "597",
+     "655"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 75% यानी 4 से भाग, फिर 3 गुना। 796 ÷ 4 = 199, × 3 = 597",
+    "topic": "प्रतिशत",
+    "image": "3D render of a round pizza cut into equal slices on a wooden table"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 9, 16, 25, 36, 49, ?",
+    "options": [
+     "67",
+     "59",
+     "63",
+     "64"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 3 से 8 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 64",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 5, 8, 14, 23, 35, ?",
+    "options": [
+     "43",
+     "50",
+     "53",
+     "42"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहले अंतर देखिए। अंतर 3, 6, 9, 12, 15 है, इसलिए अगली संख्या 50",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 25, 36, 49, 64, 81, ?",
+    "options": [
+     "95",
+     "103",
+     "94",
+     "100"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 5 से 10 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 100",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 36, 49, 64, 81, 100, ?",
+    "options": [
+     "121",
+     "111",
+     "117",
+     "114"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 6 से 11 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 121",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 25, 36, 49, 64, 81, ?",
+    "options": [
+     "101",
+     "92",
+     "100",
+     "98"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। ये 5 से 10 तक की संख्याओं के वर्ग हैं, इसलिए अगली संख्या 100",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 26, 37, 48, 59, 70, ?",
+    "options": [
+     "79",
+     "85",
+     "81",
+     "86"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर बार 11 जुड़ रहा है, इसलिए अगली संख्या 81",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 2, 4, 8, 16, 32, ?",
+    "options": [
+     "64",
+     "65",
+     "68",
+     "77"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 64",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 6, 7, 9, 12, 16, ?",
+    "options": [
+     "21",
+     "22",
+     "20",
+     "23"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। अंतर 1, 2, 3, 4, 5 है, इसलिए अगली संख्या 21",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 4, 8, 16, 32, 64, ?",
+    "options": [
+     "134",
+     "124",
+     "128",
+     "132"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 128",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 9, 19, 29, 39, 49, ?",
+    "options": [
+     "53",
+     "63",
+     "59",
+     "56"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर बार 10 जुड़ रहा है, इसलिए अगली संख्या 59",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 4, 8, 16, 32, 64, ?",
+    "options": [
+     "122",
+     "128",
+     "132",
+     "144"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 128",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 4, 5, 7, 10, 14, ?",
+    "options": [
+     "19",
+     "20",
+     "22",
+     "21"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। अंतर 1, 2, 3, 4, 5 है, इसलिए अगली संख्या 19",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 3, 9, 27, 81, 243, ?",
+    "options": [
+     "729",
+     "560",
+     "834",
+     "972"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 3 गुना है, इसलिए अगली संख्या 729",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 11, 15, 19, 23, 27, ?",
+    "options": [
+     "31",
+     "30",
+     "33",
+     "34"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर बार 4 जुड़ रहा है, इसलिए अगली संख्या 31",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगली संख्या क्या होगी? 4, 8, 16, 32, 64, ?",
+    "options": [
+     "140",
+     "98",
+     "128",
+     "110"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 128",
+    "topic": "संख्या श्रृंखला",
+    "image": "3D render of a staircase of colourful wooden blocks, each step taller than the last"
+   }
+  ]
+ },
+ "news": {
+  "feeds": [
+   "✔ PIB: 20",
+   "✔ PIB हिंदी: 20",
+   "✔ RBI: 4",
+   "✔ The Hindu: 60",
+   "✔ The Hindu: 37",
+   "✔ The Hindu: 22",
+   "✖ Indian Express: HTTPError",
+   "✔ BBC: 19",
+   "✔ BBC हिंदी: 15",
+   "✔ Google News: 15",
+   "✔ Google News: 29",
+   "✔ Google News: 9"
+  ],
+  "held_back": [
+   {
+    "title": "Twenty-nine police injured as protests against new Israeli Government turns violent",
+    "why": "review"
+   },
+   {
+    "title": "Romanian President blames Russia for drone attacks against 3 ships in Black Sea",
+    "why": "review"
+   },
+   {
+    "title": "Syria, Nepal push for independent UN probe of Israeli fire that killed four peacekeepers",
+    "why": "review"
+   },
+   {
+    "title": "Thousands join Israel’s biggest protest yet against new government",
+    "why": "review"
+   }
+  ],
+  "searches": [
+   "पश्चिमी विक्षोभ",
+   "മമ്മൂട്ടി",
+   "শ্রেয়া ঘোষাল",
+   "राशियाँ",
+   "ડિસેમ્બર ૨૦",
+   "ऑस्ट्रेलिया महिलाएं बनाम श्रीलंका महिला",
+   "nlu consortium answer key dispute",
+   "daredevil ajith kumar",
+   "au-w vs sl-w",
+   "భారత ప్రధాన న్యాయమూర్తి",
+   "current affairs today",
+   "current affairs today in hindi",
+   "current affairs today in india",
+   "current affairs today in english",
+   "current affairs today pdf"
+  ]
+ }
+}
