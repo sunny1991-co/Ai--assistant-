@@ -560,6 +560,7 @@ def day_plan(quiz):
 
 
 CLASS_MAX = 15            # the topic class: its video questions, then the website's, up to 15
+UPLOADS_A_DAY = 5         # Exam Adda's own Google project: 10,000 quota units, about 1,700 an upload
 CLASSES_A_DAY = 2         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"; two leave room for the
                           # Top 30 Short, the format that brings small channels the most views (API check, 20 Dec)
 
@@ -623,7 +624,8 @@ def video_jobs(quiz):
     up to three one-topic long classes (the first is the curious Short's topic; no Top 30 then); on Sundays the week's marathon, on the 1st last month's news."""
     jobs = []
     classes = topic_classes(quiz)
-    rapid = top30(quiz) if len(classes) < CLASSES_A_DAY else []    # 5 uploads a day: three classes leave no room
+    # about 5 uploads a day: the news Short, the curious Short and the classes come first, the Top 30 if room is left
+    rapid = top30(quiz) if len(classes) + 3 <= UPLOADS_A_DAY else []
     if rapid:
         jobs.append(("short-top30.mp4", "short", rapid[0]["subject"], rapid))
     made = shorts(quiz)

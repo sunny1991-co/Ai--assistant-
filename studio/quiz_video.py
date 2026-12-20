@@ -90,9 +90,11 @@ def lesson_steps(q, kind):
 # Owner (20 Dec): "jab bole to AI script k according na ho" — the words are said the way a teacher talks to
 # her students: short sentences, "आप" and "हम", everyday Hindi, no "विकल्प"/"बात 1, बात 2" reading-out.
 INTRO = {
-    "short": ("नमस्ते दोस्तों! आज मैं {which} {n} सवाल लाई हूँ। हर सवाल पर बस {t} सेकंड... तो तैयार हो जाइए!",
-              "अच्छा बताइए, {which} इन {n} सवालों के जवाब, {t}-{t} सेकंड में दे पाएँगे? चलिए, देखते हैं!",
-              "चलिए, आज की प्रैक्टिस शुरू करते हैं! {which} {n} सवाल, और हर सवाल पर {t} सेकंड।"),
+    # A Short starts on the challenge, no greeting: the month's most-watched Hindi exam Shorts open straight on the
+    # question or a dare (Gemini watched them, 20 Dec: studio/channel/how-they-make-it.md)
+    "short": ("{which} {n} सवाल, हर सवाल पर बस {t} सेकंड। बिना गूगल किए जवाब दीजिए!",
+              "अच्छा बताइए, {which} इन {n} सवालों के जवाब, {t}-{t} सेकंड में दे पाएँगे? स्कोर कमेंट में लिखिए!",
+              "सिर्फ़ पढ़ाई करने वाले ही ये {n} सवाल सही कर पाएँगे! {which} सवाल, {t} सेकंड हर सवाल पर।"),
     "long": ("नमस्ते दोस्तों! आज हम {which} {n} ज़रूरी सवाल करेंगे। हर सवाल पर आपको {t} सेकंड मिलेंगे। "
              "कॉपी-पेन साथ रखिए, और अपना स्कोर गिनते रहिए!",
              "नमस्ते! चलिए, आज की पढ़ाई शुरू करते हैं। {which} {n} सवाल हैं, हर सवाल के बाद {t} सेकंड सोचने के लिए। "

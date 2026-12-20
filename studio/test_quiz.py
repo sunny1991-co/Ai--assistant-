@@ -196,8 +196,8 @@ class WrittenTest(unittest.TestCase):
         self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
         self.assertTrue(lines[1]["text"].startswith("सबसे पहले, ये समझिए:"))
         self.assertIn("5 बटा 18", lines[2]["text"])
-        self.assertTrue(lines[4]["text"].startswith("और आख़िरी बात:"))
-        self.assertIn("अब इन्हीं पर सवाल", lines[5]["text"])
+        self.assertTrue(lines[3]["text"].startswith("और आख़िरी बात:"))
+        self.assertIn("अब इन्हीं पर सवाल", lines[4]["text"])
         self.assertNotIn("विकल्प", " ".join(l["text"] for l in lines))
         for kind in ("short", "long"):
             self.assertEqual(quiz_video.lesson_frame(kind, qs[0], lines[1]["text"], 1, 4).size, quiz_video.SIZE[kind])
