@@ -15,17 +15,17 @@ def pick_secret():
     for n in names:
         v = os.environ.get(n) or ""
         if not v:
-            print(f"{n}: empty")
+            print(f"{n}: empty", file=sys.stderr)
             continue
         print(f"{n}: {len(v)} letters, GOCSPX-={v.strip().startswith('GOCSPX-')}, spaces={v != v.strip()}, "
-              f"ends ****{v.strip()[-4:]}")
+              f"ends ****{v.strip()[-4:]}", file=sys.stderr)
         os.environ["YOUTUBE_CLIENT_SECRET"] = v.strip()
         os.environ["YOUTUBE_REFRESH_TOKEN"] = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
         try:
             return youtube_upload.access_token()
         except urllib.error.HTTPError as e:
             body = json.loads(e.read() or b"{}")
-            print(f"  Google: HTTP {e.code} {body.get('error')}: {body.get('error_description')}")
+            print(f"  Google: HTTP {e.code} {body.get('error')}: {body.get('error_description')}", file=sys.stderr)
     raise SystemExit("कोई भी secret Google ने नहीं माना")
 
 
@@ -43,7 +43,7 @@ def channel_token():
         raise SystemExit("इस token से कोई YouTube channel नहीं मिला")
     sn = items[0]["snippet"]
     handle = (sn.get("customUrl") or "").lower()
-    print(f"channel: {sn.get('title')} ({handle})")
+    print(f"channel: {sn.get('title')} ({handle})", file=sys.stderr)
     if handle != WANT:
         raise SystemExit(f"यह token {handle or sn.get('title')} का है, {WANT} का नहीं: अपलोड रोक दिया गया")
     return token, items[0]["id"]
@@ -106,7 +106,7 @@ def report(token, channel_id, csv_path=None):
         lines.append("|---|---|---|---|")
         for v in api(token, "videos?part=snippet,statistics&id=" + ",".join(ids)).get("items", []):
             s_ = v["statistics"]
-            lines.append(f"| [{v['snippet']['title'][:60]}](https://youtu.be/{v['id']}) | {s_.get('viewCount', 0)} | "
+            lines.append(f"| [{v['snippet']['title'][:60].replace('|', '·')}](https://youtu.be/{v['id']}) | {s_.get('viewCount', 0)} | "
                          f"{s_.get('likeCount', 0)} | {s_.get('commentCount', 0)} |")
     if csv_path:                      # one row a day: a second run the same day replaces it
         old = open(csv_path).read().split() if os.path.exists(csv_path) else ["date,subscribers,views,videos"]
@@ -135,8 +135,16 @@ def send(token, path, body, method="POST"):
     req = urllib.request.Request("https://www.googleapis.com/youtube/v3/" + path, data=json.dumps(body).encode(),
                                  method=method, headers={"Authorization": "Bearer " + token,
                                                          "Content-Type": "application/json; charset=UTF-8"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read() or b"{}")
+    for attempt in (1, 2):                        # a playlist made a second ago can still be refused once
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read() or b"{}")
+        except urllib.error.HTTPError as e:
+            why = e.read()[:500].decode(errors="replace")
+            if attempt == 2 or e.code not in (403, 404, 409, 500, 503):
+                sys.exit(f"YouTube refused {path.split('?')[0]}: HTTP {e.code} {why}")
+            print(f"YouTube said HTTP {e.code}; trying again: {why[:200]}")
+            import time; time.sleep(8)
 
 
 def playlist_for(video_file):
