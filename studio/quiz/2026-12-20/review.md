@@ -1,12 +1,36 @@
 # क्विज़ 20 दिसंबर 2026  ·  स्थिति: pending
 
-- ⚠ करंट अफेयर्स नहीं बने: ApiError
 - ⚠ सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।
 - ⚠ सामान्य ज्ञान नहीं बने: ApiError
-- ⚠ कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।
 - ⚠ कंप्यूटर नहीं बने: ApiError
-- ⚠ विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।
-- ⚠ विज्ञान नहीं बने: ApiError
+- ⚠ विज्ञान नहीं बने: TimeoutError
+
+## करंट अफेयर्स (5)
+1. **रक्षा राज्य मंत्री श्री संजय सेठ ने हाल ही में किस शहर में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया?**
+   ✅ A) रांची  ·  B) लखनऊ  ·  C) पटना  ·  D) भोपाल
+   💡 रक्षा राज्य मंत्री श्री संजय सेठ ने रांची में पूर्व सैनिकों के लिए आयोजित रोजगार मेले का शुभारंभ किया। (स्रोत: PIB हिंदी)
+   🔗 PIB https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352023
+   📄 स्रोत में: "रक्षा राज्य मंत्री श्री संजय सेठ ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया"
+2. **राष्ट्रीय औषधीय शिक्षा एवं अनुसंधान संस्थान (NIPER) हाजीपुर के 8वें वार्षिक दीक्षांत समारोह में कितने छात्रों को डिग्रियां प्रदान की गईं?**
+   ✅ A) 70  ·  B) 100  ·  C) 60  ·  D) 85
+   💡 नाइपर हाजीपुर के 8वें दीक्षांत समारोह में 70 छात्रों को डिग्रियां प्रदान की गईं और चार को स्वर्ण पदक मिले। (स्रोत: PIB हिंदी)
+   🔗 PIB https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351979
+   📄 स्रोत में: "नाइपर) हाजीपुर में 8वां वार्षिक दीक्षांत समारोह आयोजित किया गया 70 छात्रों को डिग्रियां प्रदान की गईं"
+3. **राष्ट्रीय जैव विविधता प्राधिकरण ने 'पहुँच और लाभ साझाकरण' (ABS) व्यवस्था के तहत हाल ही में कितनी राशि वितरित की है?**
+   ✅ A) 13.97 करोड़ रुपये  ·  B) 10.50 करोड़ रुपये  ·  C) 25.00 करोड़ रुपये  ·  D) 18.25 करोड़ रुपये
+   💡 राष्ट्रीय जैव विविधता प्राधिकरण ने जैव विविधता संरक्षण और सामुदायिक कल्याण के लिए 13.97 करोड़ रुपये वितरित किए हैं। (स्रोत: PIB हिंदी)
+   🔗 PIB https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352085
+   📄 स्रोत में: "पहुँच और लाभ साझाकरण व्यवस्था के तहत 13.97 करोड़ रुपये वितरित किए"
+4. **भारतीय वायु सेना किस एयर फोर्स स्टेशन पर स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी?**
+   A) अंबाला एयर फोर्स स्टेशन  ·  B) हिंडन एयर फोर्स स्टेशन  ·  C) येलहंका एयर फोर्स स्टेशन  ·  ✅ D) तांबरम एयर फोर्स स्टेशन
+   💡 भारतीय वायु सेना तांबरम एयर फोर्स स्टेशन में स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी। (स्रोत: PIB हिंदी)
+   🔗 PIB https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352038
+   📄 स्रोत में: "भारतीय वायु सेना तांबरम एयर फोर्स स्टेशन में स्वदेशी एचटीटी-40 (अंकुर) बुनियादी प्रशिक्षक विमान को अपने बेड़े में शामिल करेगी"
+5. **भारतीय नौसेना ने हाल ही में किस एएसडब्ल्यू शैलो वॉटर क्राफ्ट (ASW SWC) को नौसेना में शामिल किया है?**
+   ✅ A) आईएनएस अमिनी  ·  B) आईएनएस अरिघात  ·  C) आईएनएस मोरमुगाओ  ·  D) आईएनएस विक्रांत
+   💡 भारतीय नौसेना ने एएसडब्ल्यू शैलो वॉटर क्राफ्ट आईएनएस अमिनी और डाइविंग सपोर्ट क्राफ्ट डीएससी ए22 को अपने बेड़े में शामिल किया है। (स्रोत: PIB हिंदी)
+   🔗 PIB https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2351926
+   📄 स्रोत में: "भारतीय नौसेना ने एएसडब्ल्यू शैलो वॉटर क्राफ्ट आईएनएस अमिनी और डाइविंग सपोर्ट क्राफ्ट डीएससी ए22 को नौसेना में शामिल किया"
 
 ## गणित: प्रतिशत (5)
 
@@ -156,13 +180,11 @@
    💡 ट्रिक: पहले अंतर देखिए। हर संख्या पिछली की 2 गुना है, इसलिए अगली संख्या 128
 
 ## सुरक्षा नियम से रोकी गई ख़बरें (इन पर सवाल नहीं बने)
-- Twenty-nine police injured as protests against new Israeli Government turns violent (review)
-- Romanian President blames Russia for drone attacks against 3 ships in Black Sea (review)
+- Woman arrested over death of ex-MLA’s son at Jaipur hotel (review)
 - Syria, Nepal push for independent UN probe of Israeli fire that killed four peacekeepers (review)
-- Thousands join Israel’s biggest protest yet against new government (review)
 
 ## आज लोग क्या खोज रहे हैं
-पश्चिमी विक्षोभ, മമ്മൂട്ടി, শ্রেয়া ঘোষাল, राशियाँ, ડિસેમ્બર ૨૦, ऑस्ट्रेलिया महिलाएं बनाम श्रीलंका महिला, nlu consortium answer key dispute, daredevil ajith kumar, au-w vs sl-w, భారత ప్రధాన న్యాయమూర్తి, current affairs today, current affairs today in hindi, current affairs today in india, current affairs today in english, current affairs today pdf
+तक, प्रधानमंत्री, ರೋಹಿತ್ ಶರ್ಮಾ, ওয়েস্ট বেঙ্গল, பாக்ஸ் ஆபிஸ், श्रीलंका महिला राष्ट्रीय क्रिकेट टीम, பங்குச்சந்தை, प्रधानमंत्री किसान सन्मान निधी योजना, cm kamal yojana registration link, सोने, current affairs today, current affairs today in hindi, current affairs today in india, current affairs today in english, current affairs today pdf
 
 ## स्रोत (feeds)
-✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 4  ✔ The Hindu: 60  ✔ The Hindu: 37  ✔ The Hindu: 22  ✖ Indian Express: HTTPError  ✔ BBC: 19  ✔ BBC हिंदी: 15  ✔ Google News: 15  ✔ Google News: 29  ✔ Google News: 9
+✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 1  ✔ The Hindu: 60  ✔ The Hindu: 38  ✔ The Hindu: 27  ✖ Indian Express: HTTPError  ✔ BBC: 20  ✔ BBC हिंदी: 19  ✔ Google News: 20  ✔ Google News: 28  ✔ Google News: 11
