@@ -328,7 +328,8 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("Short का शीर्षक: वर्ग और वर्गमूल का सवाल 10 सेकंड में? ये ट्रिक देखिए!", text)   # the hook
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-math.jpg")))
             meta = youtube_upload.parse_metadata(text, "long-math.mp4")
-            self.assertIn("पूरा टॉपिक आसान भाषा में", meta["title"])
+            self.assertIn("सेकंडों में हल करने की ट्रिक", meta["title"])   # Maths: the trick sells
+            self.assertNotIn("दिसंबर", meta["title"])                       # a topic class has no date
             self.assertEqual(meta["thumbnail"], "thumbnail-long-math.jpg")
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
             nxt = quiz.build("2026-12-20", ask=fake_gemini(), news=news())

@@ -353,15 +353,22 @@ def youtube_text(quiz, made):
         if headline:                                       # one news story: its headline is the title
             title = f"{headline} | परीक्षा के लिए ज़रूरी ख़बर | {day}"
         elif name.startswith("long-") and sub != "ca" and topic:
-            title = (f"{topic}: पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | {subject} | {day}" if lesson
-                     else f"{topic} के {len(qs)} ज़रूरी सवाल | {subject} | {day}")
+            # what wins in Hindi exam-prep long videos (vidIQ, 20 Dec): the topic first, 🔥, "ट्रिक"/"सेकंड" for
+            # Maths and Reasoning, the exams named; no date, since a topic class stays useful for months
+            if sub in ("math", "reasoning"):
+                title = f"{topic} 🔥 सेकंडों में हल करने की ट्रिक + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
+            elif lesson:
+                title = f"{topic} 🔥 पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
+            else:
+                title = f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway, Police"
         elif sub == "mix":
             names = [t for t in (topic_name(quiz, k) for k in ORDER) if t]
             title = f"आज के {len(qs)} ज़रूरी सवाल | {', '.join(names[:3])} | {day}"
         elif sub == "ca":
             title = f"आज की {len(qs)} बड़ी ख़बरें, सवालों में | करंट अफेयर्स | {day}"
         else:
-            title = f"{topic} के {len(qs)} ज़रूरी सवाल | {subject} | {day}" if topic else f"{subject} के {len(qs)} सवाल | {day}"
+            title = (f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway" if topic
+                     else f"{subject} के {len(qs)} सवाल | {day}")
         sources = []
         for q in qs:
             s = q.get("source") or {}
@@ -386,9 +393,9 @@ def youtube_text(quiz, made):
             if headline:
                 body.append(f"Short का शीर्षक: {headline}: इस पर सवाल, जवाब दो! | {day}")
             elif hook and len(hook) <= 70:
-                body.append(f"Short का शीर्षक: {hook} | {topic or subject} | {day}")
+                body.append(f"Short का शीर्षक: {hook} | {topic or subject}")
             else:
-                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! | {day}")
+                body.append(f"Short का शीर्षक: {(topic or subject)}: {len(qs)} सवाल, जवाब दो! 🔥" + (f" | {day}" if sub == "ca" else ""))
         body.append(f"पिन करने वाला कमेंट: आपके कितने जवाब सही हुए? 👇 कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट: {MOCK_TEST_URL}")
         blocks.append("\n".join(body))
     return "\n\n".join(blocks) + "\n"
