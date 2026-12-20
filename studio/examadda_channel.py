@@ -33,8 +33,12 @@ def main():
     token = pick_secret()
     req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
                                  headers={"Authorization": "Bearer " + token})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        items = json.loads(r.read()).get("items") or []
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            items = json.loads(r.read()).get("items") or []
+    except urllib.error.HTTPError as e:
+        err = (json.loads(e.read() or b"{}").get("error") or {})
+        raise SystemExit(f"YouTube API: HTTP {e.code} {err.get('message', '')[:400]}")
     if not items:
         raise SystemExit("इस token से कोई YouTube channel नहीं मिला")
     sn = items[0]["snippet"]
