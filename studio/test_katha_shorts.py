@@ -226,5 +226,18 @@ class SearchWordsTest(unittest.TestCase):
         import rashifal
         self.assertIn("Aaj Ka Rashifal 21 December 2026", rashifal.english_line("2026-12-21"))
 
+
+class EkadashiVratKathaTest(unittest.TestCase):
+    def test_two_days_before_ekadashi_tells_its_katha(self):
+        import katha_shorts as k
+        self.assertEqual(k.topic("2027-01-01"), k.PREFIX + "सफला एकादशी व्रत कथा")
+        self.assertEqual(k.topic("2027-01-17"), k.PREFIX + "पौष पुत्रदा एकादशी व्रत कथा")
+        self.assertNotIn("एकादशी", k.topic("2027-01-02"))
+        name = "सफला एकादशी व्रत कथा"
+        self.assertEqual(k.comment_word(name), "जय श्री हरि")
+        self.assertEqual(k.search_words(name), "Saphala Ekadashi Vrat Katha")
+        rules = k.rules_for(k.PREFIX + name)
+        self.assertIn("लुम्पक", rules); self.assertIn("पद्म पुराण", rules); self.assertIn("never promise results", rules)
+
 if __name__ == "__main__":
     unittest.main()
