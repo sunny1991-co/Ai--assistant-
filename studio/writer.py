@@ -473,7 +473,7 @@ def write(topic, quick=False):
     srcs += [x for x in found if x["url"] not in seen]
     s["sources"] = srcs
     s["topic"] = s.get("topic") or topic
-    s["slug"] = re.sub(r"[^a-z0-9-]+", "-", str(s.get("slug", "")).lower()).strip("-")[:40] or "khoj"
+    s["slug"] = re.sub(r"[^a-z0-9-]+", "-", str(s.get("slug", "")).lower()).strip("-")[:40].rstrip("-") or "khoj"
     s["writer"] = who
     s = review(s, gk, sk, quick)
     for sec in ("short", "long"):
