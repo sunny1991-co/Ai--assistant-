@@ -2203,5 +2203,13 @@ class Dec20ThreeChangesTest(unittest.TestCase):
                              ["script.json", "short.mp4", "thumbnail.jpg", "youtube.txt"])
 
 
+
+class ReviewChecksRulesTest(unittest.TestCase):
+    def test_review_checks_duties_and_garbled_words(self):
+        import writer
+        self.assertIn("अनिवार्य", writer.REVIEW)
+        self.assertIn("official government page", writer.REVIEW)
+        self.assertIn("garbled", writer.REVIEW)
+
 if __name__=="__main__":
     unittest.main()
