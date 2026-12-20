@@ -1,0 +1,65 @@
+name: "Sach Samjho · जाँची हुई Short YouTube पर"
+# Owner (20 Dec): "Dono channels pr videos dalna". A Sach Samjho Short explains facts and rules, so it goes public
+# only after its spoken lines were checked (the 20 Dec Aadhaar Short said a 10-year update "अनिवार्य कर दिया गया है"
+# and that the barcode holds fingerprints — both wrong — and was held back). The daily check reads the script and
+# dispatches this with the slug when every line is right. It takes the finished release khoj-<slug>, checks the
+# video again (final_check.py) and uploads short.mp4 public on the सच समझो channel (the mother's token), with the AI
+# label and the pinned comment, within youtube_upload.DAILY_CAP. A slug already uploaded is skipped.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "slug (जैसे aadhaar-update-kya-zaroori-hai); स्क्रिप्ट जाँचने के बाद ही"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: khoj-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLUG: ${{ inputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and check again
+        id: get
+        run: |
+          [[ "$SLUG" =~ ^[a-z0-9-]{3,80}$ ]] || { echo "::error::slug में सिर्फ़ a-z, 0-9 और - "; exit 1; }
+          if gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/yt-done/khoj-$SLUG" >/dev/null 2>&1; then
+            echo "::notice::$SLUG पहले ही अपलोड हो चुकी है"; echo "todo=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow
+          OUT="$RUNNER_TEMP/khoj"; mkdir -p "$OUT"
+          gh release download "khoj-$SLUG" -D "$OUT" -p short.mp4 -p youtube.txt -p thumbnail.jpg
+          python3 studio/final_check.py "$OUT" --short-max 179.5
+          echo "todo=true" >> "$GITHUB_OUTPUT"
+      - name: Upload the Short (public, सच समझो)
+        if: steps.get.outputs.todo == 'true'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_DAILY_CAP: '5'
+          YOUTUBE_VIDEO_FILE: short.mp4
+        run: |
+          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
+            echo "::error::YouTube OAuth secrets missing"; exit 1;
+          }
+          OUT="$RUNNER_TEMP/khoj"
+          python studio/youtube_upload.py "$OUT"
+          if [ -f "$OUT/youtube-upload-result.json" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/yt-done/khoj-$SLUG" -f sha="$GITHUB_SHA" >/dev/null
+            URL=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['url'])" "$OUT/youtube-upload-result.json")
+            echo "### सच समझो — $SLUG: $URL" >> "$GITHUB_STEP_SUMMARY"
+          fi
