@@ -186,6 +186,10 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             word = katha_shorts.comment_word(topic[len(katha_shorts.PREFIX):])
             if word not in lines[-1]["text"]:   # owner (20 Dec): end on a comment call, never "subscribe"
                 lines[-1]["text"] = lines[-1]["text"].rstrip() + f" कमेंट में लिखिए, {word}।"
+            name = topic[len(katha_shorts.PREFIX):]
+            for k in ("title", "short_title"):
+                if p.get(k):
+                    p[k] = katha_shorts.with_search_words(p[k], name)
             continue
         if not (60 <= words <= 145 if key == "short" else ((1100 <= words <= 1400) if series_spec.get("series") == "ram" else (750 <= words <= 1100)) if series_spec else 550 <= words <= 950):
             if series_spec and key == "long" and not _length_retry:

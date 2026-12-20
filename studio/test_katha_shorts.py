@@ -212,5 +212,19 @@ class VratPoster(unittest.TestCase):
         self.assertEqual(vrat_poster.tithi_number("सूर्य का धनु राशि में प्रवेश"), None)
 
 
+
+class SearchWordsTest(unittest.TestCase):
+    def test_english_search_words_when_they_fit(self):
+        import katha_shorts as k
+        self.assertEqual(k.with_search_words("केवट ने प्रभु राम को नाव में क्यों नहीं बैठाया?", "केवट"),
+                         "केवट ने प्रभु राम को नाव में क्यों नहीं बैठाया? | Ram Katha")
+        self.assertTrue(k.with_search_words("सुदामा की पोटली देख क्यों रो पड़े श्रीकृष्ण?", "सुदामा").endswith("Krishna Katha"))
+        long = "क" * 65
+        self.assertEqual(k.with_search_words(long, "केवट"), long)
+
+    def test_rashifal_title_and_description_have_english(self):
+        import rashifal
+        self.assertIn("Aaj Ka Rashifal 21 December 2026", rashifal.english_line("2026-12-21"))
+
 if __name__ == "__main__":
     unittest.main()
