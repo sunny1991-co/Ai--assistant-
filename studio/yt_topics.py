@@ -26,6 +26,9 @@ SEEDS = {   # per khoj.CATEGORIES name: what a curious Indian family types
     "घर की सुरक्षा": ["gas cylinder safety", "गैस सिलेंडर क्यों", "train safety facts"],
     "क्या सच में": ["kya sach mein", "क्या सच में", "asli sach"],
     "नए नियम": ["naye niyam 1 january", "नए नियम लागू"],
+    # 20 Dec niche scan: quick body-science and temple-history Shorts break out even on new, small channels
+    "शरीर का विज्ञान": ["body facts in hindi", "शरीर के रोचक तथ्य", "हमें छींक क्यों आती है"],
+    "मंदिरों का इतिहास": ["मंदिर का रहस्य", "ancient temple architecture india", "मंदिर कैसे बना"],
 }
 API = "https://www.googleapis.com/youtube/v3/"
 TOP = 30

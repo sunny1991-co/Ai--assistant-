@@ -2073,5 +2073,109 @@ class PaidGpuCameraTest(unittest.TestCase):
                 self.assertGreater(np.abs(a - b).mean(), 5)
 
 
+class Dec20ThreeChangesTest(unittest.TestCase):
+    """Owner (20 Dec): "Haan teeno banao" — a new shot every 2-3 s in every Short, a Bal Hanuman Short a day,
+    quick (30-60 s) body-science and temple-history Shorts for सच समझो."""
+
+    def test_khoj_short_cuts_every_two_to_three_seconds(self):
+        import render
+        from PIL import Image
+        self.assertEqual({render.cut_index(t, 2.0) for t in (0, 1, 1.9)}, {0})        # a short hold: no cut
+        shots = [render.cut_index(t, 8.0) for t in (0, 2.0, 3.0, 5.5, 7.9)]   # 8 s → three shots of 2.7 s
+        self.assertEqual(shots, [0, 0, 1, 2, 2])
+        im = Image.new("RGB", (120, 160), "white")
+        im.paste((255, 0, 0), (0, 0, 60, 160))                                    # left half red
+
+        def red(x):
+            return sum(1 for p in x.getdata() if p == (255, 0, 0)) / (x.width * x.height)
+        self.assertIs(render.framing(im, 0), im)
+        self.assertEqual(render.framing(im, 1).size, im.size)
+        self.assertGreater(red(render.framing(im, 1)), red(im))                   # closer on the left part
+        self.assertLess(red(render.framing(im, 2)), red(im))                      # closer on the right part
+        self.assertEqual(render.framing(im, 1).tobytes(), render.framing(im, 4).tobytes())   # the parts in turn
+
+    def test_vertical_scene_cuts_and_landscape_stays_smooth(self):
+        import numpy as np
+        from PIL import Image, ImageDraw
+        self.assertIn("mod(floor(on/", independent.beat_zoompan(125, 25, 0, 360, 640))
+        with TemporaryDirectory() as d:
+            d = Path(d)
+            im = Image.new("RGB", (512, 512), "navy")
+            dr = ImageDraw.Draw(im)
+            for i in range(0, 512, 64):
+                dr.line((i, 0, i, 512), fill="yellow", width=5)
+            dr.ellipse((150, 150, 360, 360), fill="orange")
+            im.save(d / "p.jpg")
+            independent.run("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "5", d / "a.wav")
+            independent.make_scene(d / "p.jpg", d / "a.wav", 5.0, d / "v.mp4", 360, 640, channel="sanatan", index=0)
+
+            def at(t):
+                raw = subprocess.check_output(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(d / "v.mp4"),
+                                               "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+                return np.frombuffer(raw, np.uint8).astype(float)
+            inside = np.abs(at(0.3) - at(1.8)).mean()      # the same shot, slow push-in
+            cut = np.abs(at(1.8) - at(3.4)).mean()         # across the cut at 2.5 s
+            self.assertGreater(cut, 3 * inside)
+
+    def test_rashifal_art_is_cut_every_two_to_three_seconds(self):
+        import rashifal_3d
+        self.assertEqual(rashifal_3d._beat(1.0, 2.0), (1.0, 0, 0))
+        beats = [rashifal_3d._beat(t, 10.0) for t in (0.5, 3.0, 5.5, 8.0)]
+        self.assertEqual(len(set(beats)), 4)
+
+    def test_quick_categories_get_thirty_to_sixty_second_scripts(self):
+        import khoj, writer
+        self.assertIn(writer.SHORT_SPEC, writer.RULES)
+        for old, _ in writer.QUICK_REVIEW:
+            self.assertIn(old, writer.REVIEW)
+        self.assertIn("30-60 seconds", writer.QUICK_SPEC)
+        names = [c[0] for c in khoj.CATEGORIES]
+        self.assertTrue(khoj.QUICK <= set(names))
+        self.assertIn("मंदिरों का इतिहास", khoj.TOPIC_RULES)
+        import yt_topics
+        self.assertTrue(all(yt_topics.SEEDS.get(n) for n in khoj.QUICK))
+        prompts = []
+        with patch.object(writer, "gemini", side_effect=lambda prompt, key: (prompts.append(prompt), (_ for _ in ()).throw(RuntimeError("stop")))[1]), \
+                patch.dict(os.environ, {"GEMINI_API_KEY": "x", "SARVAM_API_KEY": ""}):
+            with self.assertRaises(RuntimeError):
+                writer.write("हिचकी क्यों आती है?", quick=True)
+        self.assertIn(writer.QUICK_SPEC, prompts[0])
+        self.assertNotIn(writer.SHORT_SPEC, prompts[0])
+        with TemporaryDirectory() as d, patch.object(khoj, "TOPICS", d), patch.object(khoj, "DAILY", os.path.join(d, "daily.json")):
+            got = []
+            day = next(f"2026-12-{n}" for n in range(14, 31)
+                       if khoj.CATEGORIES[__import__("datetime").date(2026, 12, n).toordinal() % len(khoj.CATEGORIES)][0] in khoj.QUICK)
+            khoj.cmd_daily(day, ask=lambda p: '{"topic": "हिचकी क्यों आती है?", "demand": ""}',
+                           script=lambda t, **kw: got.append(kw) or "hichki", want=[])
+            self.assertEqual(got, [{"quick": True}])
+
+    def test_bal_hanuman_short_is_music_only_and_15_to_25_seconds(self):
+        import bal_hanuman, media, youtube_upload
+        tops = [bal_hanuman.topic(f"2026-12-{n}") for n in range(20, 20 + len(bal_hanuman.SCENES))]
+        self.assertEqual(len(set(tops)), len(bal_hanuman.SCENES))                 # no repeat for 10 days
+        for hook, blessing, shots in bal_hanuman.SCENES:
+            self.assertEqual(len(shots), 7)
+            self.assertTrue(15 <= sum(bal_hanuman.timings(len(shots))) <= 25)
+        self.assertTrue(all(bal_hanuman.CHAR in p for p in bal_hanuman.prompts("2026-12-20")[1:3]))
+        meta = youtube_upload.parse_metadata(bal_hanuman.youtube_text("2026-12-20"), "short.mp4")
+        self.assertTrue(meta["title"].startswith(bal_hanuman.scene("2026-12-20")[0]))
+        self.assertIn("संगीत हमारा अपना", meta["description"])
+        from PIL import Image
+
+        def pictures(work, lines):
+            os.makedirs(os.path.join(work, "img"), exist_ok=True)
+            for k, line in enumerate(lines):
+                Image.new("RGB", (256, 256), (30 * k, 120, 200)).save(media.image_file(str(work), line["image"]))
+        with TemporaryDirectory() as d:
+            out = bal_hanuman.make("2026-12-20", Path(d) / "out", pictures=pictures)
+            meta = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_streams", "-show_format",
+                                                       "-of", "json", str(out)]))
+            video = next(s for s in meta["streams"] if s["codec_type"] == "video")
+            self.assertEqual((video["width"], video["height"]), (1080, 1920))
+            self.assertTrue(15 <= float(meta["format"]["duration"]) <= 25.5)
+            self.assertEqual(sorted(p.name for p in (Path(d) / "out").iterdir()),
+                             ["script.json", "short.mp4", "thumbnail.jpg", "youtube.txt"])
+
+
 if __name__=="__main__":
     unittest.main()

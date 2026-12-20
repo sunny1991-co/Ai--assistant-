@@ -1,6 +1,7 @@
 """Independent Hindi creator studios; never imports the Khoji character renderer."""
 import argparse
 import json
+import math
 import hashlib
 import shutil
 import wave
@@ -237,6 +238,31 @@ def pan_filter(width, height, frames, fps, index, start_only=False, hold=0.0):
     return (f"{crop},zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={width}x{height}:fps={fps},"
             f"setsar=1,format=yuv420p")
 
+# 20 Dec review: the winning Shorts change the picture every 2-3 s; our Katha Short held one framing for up to 23 s
+# (6-8 pictures for 14-20 lines). In a vertical Short every scene is cut into 2-3 s shots: the whole picture, then
+# closer views of its parts, so there is a new shot every 2-3 s with no new pictures.
+CUT_EVERY = 2.5
+BEAT_FRAMINGS = ((1.0, 0.5, 0.5), (1.3, 0.32, 0.42), (1.22, 0.68, 0.56), (1.38, 0.5, 0.36))   # zoom, centre x, y
+
+
+def beat_zoompan(frames, fps, index, width, height):
+    """zoompan for one scene of a vertical Short: a hard cut to the next framing every ~CUT_EVERY s, a slow push-in
+    inside each shot. The framing order starts at the scene's index, so the next line always starts on a new shot."""
+    n = max(1, round(frames / fps / CUT_EVERY))
+    per = max(1, math.ceil(frames / n))
+    m = f"mod(floor(on/{per})+{index},{len(BEAT_FRAMINGS)})"
+
+    def pick(k):
+        vals = [f"{f[k]:.2f}" for f in BEAT_FRAMINGS]
+        expr = vals[-1]
+        for i in range(len(vals) - 2, -1, -1):
+            expr = f"if(eq({m},{i}),{vals[i]},{expr})"
+        return expr
+    drift = f"(1+0.04*(on-floor(on/{per})*{per})/{per})"
+    return (f"zoompan=z='{pick(0)}*{drift}':x='clip(iw*{pick(1)}-iw/zoom/2,0,iw-iw/zoom)':"
+            f"y='clip(ih*{pick(2)}-ih/zoom/2,0,ih-ih/zoom)':d={frames}:s={width}x{height}:fps={fps}")
+
+
 def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 15 if channel == "chapter" else 25
@@ -253,9 +279,13 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
     else:
         up = 1.5 if channel == "chapter" else 2   # Katha is 10–12 min: lighter upscale keeps the render inside the CI limit
         uw, uh = round(width * up / 2) * 2, round(height * up / 2) * 2
-        vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,"
-          f"crop={uw}:{uh},zoompan=z='{zoom}':"
-          f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
+        if height > width and channel != "chapter":     # vertical Short: a new shot every 2-3 s
+            vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,crop={uw}:{uh},"
+                  f"{beat_zoompan(frames, fps, index, width, height)},format=yuv420p")
+        else:
+            vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,"
+              f"crop={uw}:{uh},zoompan=z='{zoom}':"
+              f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
     subtitle_filter = ""
     if text:
         captions = Path(dst).with_suffix(".ass")

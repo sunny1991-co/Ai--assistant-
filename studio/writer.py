@@ -377,10 +377,12 @@ def opening_issues(script):
     return issues
 
 
-def review(s, gk, sk):
+def review(s, gk, sk, quick=False):
     """Second AI pass: fact-check and fix the draft, so the owner gets a checked script."""
     draft = json.dumps({k: s.get(k) for k in ("slug", "topic", "title", "short_title", "thumbnail_scene", "thumbnail_text", "description", "tags", "sources", "short", "long")}, ensure_ascii=False)
     prompt = REVIEW.format(draft=draft)
+    for old, new in (QUICK_REVIEW if quick else ()):
+        prompt = prompt.replace(old, new)
     issues = opening_issues(s)
     if issues:
         prompt += "\nSpecific opening edits:\n" + "\n".join(issues)
@@ -432,8 +434,22 @@ def calm_streaks(lines, notes):
                 notes.append(f"लगातार {mood} भाव 3 लाइन से ज़्यादा था → एक लाइन सामान्य की।")
 
 
-def write(topic):
+# 20 Dec (owner: "Haan teeno banao"): the quick fact categories (body science, temple history) win at 30-60 s.
+SHORT_SPEC = ('"short": 90-150 seconds (owner, 19 Dec: 1-3 minutes, never over 170 s): 12-18 lines, about 200-320 '
+              'spoken Hindi words in total. Hook in the first line, the full answer, one safety or myth point, a short recap.')
+QUICK_SPEC = ('"short": 30-60 seconds (owner, 20 Dec: the quick fact Shorts that win in this category): 7-11 lines, about '
+              '75-140 spoken Hindi words in total. Hook in the first line (the surprising fact as a question), the answer in '
+              'plain words, one striking detail, a one-line result. At most one filmy or shayari line in the Short.')
+QUICK_REVIEW = (("keep the Short at 90-150 seconds (12-18 lines, about 200-320 words; shorten it if it is longer)",
+                 "keep the Short at 30-60 seconds (7-11 lines, about 75-140 words; shorten it if it is longer)"),
+                ("(short: 1 filmy + 1 shayari on separate lines,", "(short: at most 1 filmy or shayari line,"))
+
+
+def write(topic, quick=False):
     prompt = RULES.format(topic=topic)
+    if quick:
+        assert SHORT_SPEC in prompt
+        prompt = prompt.replace(SHORT_SPEC, QUICK_SPEC)
     gk, sk = os.environ.get("GEMINI_API_KEY"), os.environ.get("SARVAM_API_KEY")
     text = None
     if gk:
@@ -459,7 +475,7 @@ def write(topic):
     s["topic"] = s.get("topic") or topic
     s["slug"] = re.sub(r"[^a-z0-9-]+", "-", str(s.get("slug", "")).lower()).strip("-")[:40] or "khoj"
     s["writer"] = who
-    s = review(s, gk, sk)
+    s = review(s, gk, sk, quick)
     for sec in ("short", "long"):
         calm_streaks(s[sec], s["notes"])
     return s

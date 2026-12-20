@@ -336,14 +336,27 @@ def _punch(t, starts):
     return 1 + PUNCH * bump
 
 
-def _camera(layer, t, seconds, move, punch=1.0):
+# 20 Dec review (Gemini watched both): theirs change the picture every 2-3 s, our full Rashifal every ~10 s. Each
+# sign's art is cut into framings every ~2.5 s (whole, then closer on its left, right, top), with no new art.
+CUT_EVERY = 2.5
+BEATS = ((1.0, 0, 0), (1.14, -90, -60), (1.1, 90, 40), (1.18, 0, -110))   # zoom × , dx, dy (clamped by _camera)
+
+
+def _beat(t, seconds, every=CUT_EVERY):
+    """(zoom factor, dx, dy) of the shot on screen t s into a segment of `seconds`: evenly spaced cuts of ~every s."""
+    n = max(1, round(seconds / every))
+    return BEATS[min(n - 1, max(0, int(t / (seconds / n)))) % len(BEATS)]
+
+
+def _camera(layer, t, seconds, move, punch=1.0, beat=(1.0, 0, 0)):
     """Zoom, pan and a slight roll in one affine step; pans are clamped so no empty edge is ever shown."""
     if isinstance(move, str):
         move = MOVES[move]
     move = tuple(move) + (0,) * (8 - len(move))
     z0, z1, dx0, dx1, dy0, dy1, r0, r1 = move
     k = _ease(min(max(t / max(seconds, 1e-6), 0), 1))
-    z, dx, dy, rot = (z0 + (z1 - z0) * k) * punch, dx0 + (dx1 - dx0) * k, dy0 + (dy1 - dy0) * k, math.radians(r0 + (r1 - r0) * k)
+    z, dx, dy, rot = ((z0 + (z1 - z0) * k) * punch * beat[0], dx0 + (dx1 - dx0) * k + beat[1],
+                      dy0 + (dy1 - dy0) * k + beat[2], math.radians(r0 + (r1 - r0) * k))
     c, sn = math.cos(rot), math.sin(rot)
     lw, lh = layer.size
     mx = max(0.0, (lw - (W * c + H * abs(sn)) / z) / 2)
@@ -571,7 +584,7 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
             faint = turning.copy()
             faint.putalpha(turning.getchannel("A").point(lambda v: int(v * .32)))
             layer.alpha_composite(faint, at)        # a soft glow of the chakra over the artwork too
-        im = _camera(layer.convert("RGB"), t, seconds, move, _punch(t, starts)).convert("RGBA")
+        im = _camera(layer.convert("RGB"), t, seconds, move, _punch(t, starts), _beat(t, seconds)).convert("RGBA")
         sx, sy, sm = _sky(g)
         im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
         im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))

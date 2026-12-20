@@ -278,8 +278,48 @@ def move(path, ri, q):
     return _shots[key].frame(q)
 
 
+# 20 Dec review: the winning Shorts change the picture every 2-3 s, ours every 5-8 s (one picture per line). In the
+# Short a picture held longer than CUT_EVERY is cut into framings (the whole picture, then closer views of its
+# parts), so there is a new shot every 2-3 s with no new pictures (the free daily picture limit is not touched).
+CUT_EVERY = 2.5
+FRAMINGS = ((1.0, 0.5, 0.5), (1.3, 0.32, 0.42), (1.22, 0.68, 0.56), (1.38, 0.5, 0.36))   # zoom, centre x, centre y
+
+
+def cut_index(t, span, every=CUT_EVERY):
+    """The framing on screen t s into a picture shown for span s: 0 (whole picture) for a short hold, else evenly
+    spaced cuts of about `every` s."""
+    n = max(1, round(span / every))
+    return min(n - 1, max(0, int(t / (span / n))))
+
+
+def framing(im, j):
+    """Framing j of a panel image: 0 is unchanged, the others a closer view of one part (same size out)."""
+    if j <= 0:
+        return im
+    z, cx, cy = FRAMINGS[1 + (j - 1) % (len(FRAMINGS) - 1)]     # after the whole picture, the parts in turn
+    w, h = im.size
+    cw, ch = w / z, h / z
+    x = min(max(cx * w - cw / 2, 0), w - cw)
+    y = min(max(cy * h - ch / 2, 0), h - ch)
+    return im.resize((w, h), Image.BILINEAR, box=(x, y, x + cw, y + ch))
+
+
 def scene(path, ri, T, run):
-    """What the panel shows at time T for this run of lines on one picture."""
+    """What the panel shows at time T for this run of lines on one picture (in the Short: cut every 2-3 s)."""
+    im = _scene(path, ri, T, run)
+    if G.get("fmt") != "short":
+        return im
+    t, span = T - run[1], max(1.0, run[2] - run[1])
+    clip = G.get("clips", {}).get(path)
+    if clip and clip in _clips:                           # real motion first: cut only the still part after it
+        cd = min(_clips[clip].seconds() * SLOW, span * .6)
+        if t < cd + FADE:
+            return im
+        t, span = t - cd - FADE, max(1.0, span - cd - FADE)
+    return framing(im, cut_index(t, span))
+
+
+def _scene(path, ri, T, run):
     span = max(1.0, run[2] - run[1])
     t = T - run[1]
     clip = G.get("clips", {}).get(path)

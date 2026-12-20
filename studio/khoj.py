@@ -25,9 +25,9 @@ def summary(md):
         open(f, "a", encoding="utf-8").write(md + "\n")
 
 
-def cmd_script(topic):
-    log("writing script:", topic)
-    s = writer.write(topic)
+def cmd_script(topic, quick=False):
+    log("writing script:", topic + (" (30-60 s Short)" if quick else ""))
+    s = writer.write(topic, quick=quick) if quick else writer.write(topic)
     s["sources"] = writer.check_sources(s["sources"])
     slug = s["slug"]; n = 2
     while os.path.exists(os.path.join(TOPICS, slug)):
@@ -275,7 +275,14 @@ CATEGORIES = (   # one a day, in turn (the same fields as the app's 🔎 Khoji s
                       "from official safety guidance"),
     ("क्या सच में", "a common belief Indians share, checked against reliable sources: true or a myth"),
     ("नए नियम", "a rule the Government of India has already notified (official gazette, PIB or ministry), with its start date"),
+    # 20 Dec niche scan (owner: "Haan teeno banao"): quick body-science and temple-history Shorts break out even on
+    # brand-new small channels; these two are made as 30-60 s Shorts (QUICK)
+    ("शरीर का विज्ञान", "how the human body does one everyday thing (hiccups, goosebumps, yawning, sneezing), as explained "
+                        "by textbooks, NIH or WHO pages; a fact about how the body works, never health, diet or treatment advice"),
+    ("मंदिरों का इतिहास", "a famous Indian temple's architecture, engineering or history as documented by the ASI, UNESCO or "
+                          "historians: how it was built and what a visitor can see, never miracle claims or belief"),
 )
+QUICK = {"शरीर का विज्ञान", "मंदिरों का इतिहास"}      # 30-60 s Shorts (writer.QUICK_SPEC)
 TOPIC_RULES = """Pick ONE topic for a 1–3 minute Hindi YouTube Short of the curiosity channel "सच समझो".
 Category: {category}.
 What Indian viewers search and watch most right now (search phrases and popular video titles, best first;
@@ -284,7 +291,8 @@ only a signal of demand, never copy them):
 Pick the topic that the most people want AND fits the channel. If none of them fits, pick a fresh one from
 the category.
 Rules: a real, checkable fact with reliable public sources (no rumours, no news, no health or money advice, no
-religion or politics, nothing about a living person; in the category "नए नियम" only a rule already notified by
+religion or politics (in "मंदिरों का इतिहास" only the documented architecture, engineering and history of the
+building, never belief or miracles), nothing about a living person; in the category "नए नियम" only a rule already notified by
 the Government of India, with an official source and start date, never a proposal or rumour); a "क्यों", "कैसे" or
 "क्या सच में" question a common Indian family is curious about, naming the thing itself in its first words (as
 people type it in search); simple Hindi; at most 80 characters; ends with "?".
@@ -368,7 +376,7 @@ def cmd_daily(day=None, ask=None, script=None, want=None):
     log(f"daily {day}: {category} — {topic}" + (f" (search: {served})" if served else ""))
     which = which_for(day)
     try:
-        slug = (script or cmd_script)(topic)
+        slug = (script or cmd_script)(topic, **({"quick": True} if category in QUICK else {}))
     except Exception as e:                 # the writer's fact/review checks failed: no video today
         items.append({"date": day, "slug": "", "topic": topic, "category": category, "demand": served,
                       "state": "failed", "why": str(e)[:200]})
