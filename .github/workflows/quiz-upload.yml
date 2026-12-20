@@ -18,6 +18,9 @@ on:
         type: choice
         options: [public, unlisted, private]
         default: public
+      thumbnails:
+        description: "पहले से अपलोड वीडियो पर थंबनेल: file=videoId,… (उसी तारीख़ की release से)"
+        required: false
       setup:
         description: "चैनल पेज (विवरण, कीवर्ड, बैनर) फिर से: yes, या पुरानी वीडियो प्लेलिस्ट में: file=videoId,…"
         required: false
@@ -55,7 +58,7 @@ jobs:
       - name: Is this the Exam Adda channel?
         run: pip install -q pillow && python studio/examadda_channel.py
       - name: Videos from the day's release
-        if: env.VIDEOS != ''
+        if: env.VIDEOS != '' || inputs.thumbnails != ''
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ steps.day.outputs.day }}
@@ -66,6 +69,11 @@ jobs:
           FIX="studio/quiz/$DAY/youtube-upload.txt"
           if [ -f "$FIX" ]; then cp "$FIX" "$OUT/youtube.txt"; echo "corrected youtube.txt used"; fi
           python3 studio/final_check.py "$OUT" --short-max 179.5
+      - name: Thumbnails for earlier uploads
+        if: inputs.thumbnails != ''
+        env:
+          THUMBS: ${{ inputs.thumbnails }}
+        run: python studio/examadda_channel.py thumbs "$RUNNER_TEMP/out" $(echo "$THUMBS" | tr ',' ' ')
       - name: Upload
         if: env.VIDEOS != ''
         env:

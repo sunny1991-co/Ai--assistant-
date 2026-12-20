@@ -199,6 +199,32 @@ def setup(token, channel_id):
         print(f"::warning::banner not set: HTTP {e.code} {e.read()[:300]!r}")
 
 
+def thumbnail_file(out, video_file):
+    """The thumbnail the upload would use: the video's own (youtube.txt), else thumbnail.jpg, else any."""
+    from pathlib import Path
+    out = Path(out)
+    txt = out / "youtube.txt"
+    named = youtube_upload.parse_metadata(txt.read_text(encoding="utf-8"), video_file)["thumbnail"] if txt.is_file() else None
+    found = [p for p in ((out / named) if named else None, out / "thumbnail.jpg") if p and p.is_file()] or sorted(
+        p for p in out.glob("thumbnail*.jpg") if p.name != "thumbnail-youtube.jpg")
+    return found[0] if found else None
+
+
+def thumbs(token, out, pairs):
+    """Owner (20 Dec) verified the channel: earlier uploads get the thumbnail they could not get then."""
+    failed = 0
+    for video_file, vid in pairs:
+        src = thumbnail_file(out, video_file)
+        if not src:
+            print(f"::warning::{video_file}: no thumbnail in the release"); failed += 1; continue
+        try:
+            youtube_upload.set_thumbnail(token, vid, youtube_upload.youtube_thumbnail(src, __import__("pathlib").Path(out)))
+            print(f"{video_file} ({vid}): thumbnail {src.name} set")
+        except RuntimeError as e:
+            print(f"::warning::{video_file}: {e}"); failed += 1
+    return failed
+
+
 def main(argv):
     token, channel_id = channel_token()
     if argv[:1] == ["plan"]:
@@ -206,6 +232,8 @@ def main(argv):
             print(f, at)
     elif argv[:1] == ["playlist"]:
         add_to_playlist(token, argv[1], argv[2])
+    elif argv[:1] == ["thumbs"]:                # thumbs OUT file=videoId ...
+        sys.exit(1 if thumbs(token, argv[1], [a.split("=", 1) for a in argv[2:]]) else 0)
     elif argv[:1] == ["setup"]:
         setup(token, channel_id)
         for f, vid in (a.split("=", 1) for a in argv[1:]):     # earlier uploads: file=video_id

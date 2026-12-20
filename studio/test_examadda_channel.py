@@ -40,6 +40,28 @@ class ChannelTest(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             self.assertEqual(rows[-1], f"{dt.date.today()},12,900,5")
 
+    def test_an_earlier_upload_gets_its_own_thumbnail(self):
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            for name in ("thumbnail-ca.jpg", "thumbnail-long-day.jpg"):
+                Image.new("RGB", (1280, 720), "red").save(Path(d, name))
+            set_ = unittest.mock.Mock(return_value=True)
+            with unittest.mock.patch.object(ch.youtube_upload, "set_thumbnail", set_), \
+                 unittest.mock.patch.object(ch.youtube_upload, "parse_metadata",
+                                            lambda text, f: {"thumbnail": "thumbnail-long-day.jpg" if f.startswith("long")
+                                                             else "thumbnail-ca.jpg"}):
+                Path(d, "youtube.txt").write_text("x", encoding="utf-8")
+                self.assertEqual(ch.thumbnail_file(d, "long-day.mp4").name, "thumbnail-long-day.jpg")
+                self.assertEqual(ch.thumbs("t", d, [("short-ca.mp4", "v1"), ("long-day.mp4", "v2")]), 0)
+            self.assertEqual([c.args[1] for c in set_.call_args_list], ["v1", "v2"])
+
+    def test_a_missing_thumbnail_counts_as_a_failure(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(ch.thumbs("t", d, [("short-ca.mp4", "v1")]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
