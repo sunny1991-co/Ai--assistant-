@@ -28,6 +28,9 @@ PROFILES = {
     "rashifal": (0.81, 0.48, 1.15),
     "makeover": (0.89, 0.28, 0.65),
     "sanatan": (0.86, 0.40, 0.80),
+    # Katha story Shorts (owner, 20 Dec: "voice slow hai"): 1.8 words a second was well below the ~2.5 of the
+    # top bhakti Shorts — Kokoro's own speed and shorter rests between phrases.
+    "katha-short": (1.1, 0.18, 0.6),
 }
 
 def phrases(text):

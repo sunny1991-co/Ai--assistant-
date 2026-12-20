@@ -105,5 +105,73 @@ class YearlyRashifal(unittest.TestCase):
             self.assertLess(tempo, 1.10)
 
 
+class Dec20ManageChannel(unittest.TestCase):
+    """Owner (20 Dec): "Haan teeno banao" — faster Katha voice, vrat poster Shorts, a comment call instead of subscribe."""
+    def test_story_short_ends_on_a_comment_call_not_subscribe(self):
+        self.assertEqual(katha_shorts.comment_word("सुदामा के चावल और श्रीकृष्ण की मित्रता"), "राधे राधे")
+        self.assertEqual(katha_shorts.comment_word("शबरी के जूठे बेर और प्रभु श्रीराम"), "जय श्री राम")
+        self.assertEqual(katha_shorts.comment_word("भक्त प्रह्लाद और नरसिंह भगवान"), "जय श्री हरि")
+        self.assertEqual(katha_shorts.comment_word("कन्नप्पा की अनोखी शिव भक्ति"), "हर हर महादेव")
+        rules = katha_shorts.rules_for(katha_shorts.PREFIX + "सुदामा के चावल और श्रीकृष्ण की मित्रता")
+        self.assertIn("«राधे राधे» in the comments", rules)
+        self.assertIn("never ask them to subscribe", rules)
+
+    def test_plan_adds_the_comment_call_when_the_writer_forgets_it(self):
+        topic = katha_shorts.PREFIX + "शबरी के जूठे बेर और प्रभु श्रीराम"
+        good = {"continuity": "Consistent warm Indian devotional illustration of Shabari and Ram.", "title": "शबरी के बेर",
+                "short_title": "शबरी के बेर", "description": "x", "sources": [], "long": [], "short": scenes(16, 18)}
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                return_value=(json.dumps(good, ensure_ascii=False), [], "m")):
+            p = independent.plan("sanatan", topic, "short")
+        self.assertTrue(p["short"][-1]["text"].endswith("कमेंट में लिखिए, जय श्री राम।"))
+        text = independent.youtube_text("sanatan", dict(p, title="शबरी के बेर"), ["short"], topic=topic)
+        self.assertIn("पिन करने वाला कमेंट: 🙏 जय श्री राम!", text)
+
+    def test_story_shorts_speak_faster(self):
+        import independent_voice
+        speed, pause, _ = independent_voice.PROFILES["katha-short"]
+        old_speed, old_pause, _ = independent_voice.PROFILES["sanatan"]
+        self.assertGreater(speed, old_speed)
+        self.assertLess(pause, old_pause)
+
+    def test_lucky_rashifal_short_asks_for_the_days_jaykara_in_comments(self):
+        import panchang
+        import rashifal
+        p = panchang.compute("2026-12-24")                     # गुरुवार: "जय गुरुदेव, जय श्री हरि"
+        self.assertEqual(rashifal.comment_jay(p), "जय श्री हरि")
+        self.assertEqual(rashifal.comment_jay(panchang.compute("2026-12-20")), "जय श्री हरि")   # एकादशी
+        self.assertTrue(all("{jay}" in x and "सब्सक्राइब" not in x for x in rashifal.LUCKY_END))
+
+
+class VratPoster(unittest.TestCase):
+    def test_poster_is_made_the_day_before_an_ekadashi_with_paran(self):
+        import vrat_poster
+        self.assertEqual(vrat_poster.topic("2026-12-19"), vrat_poster.PREFIX + "मोक्षदा एकादशी 2026-12-20")
+        f = vrat_poster.facts("2026-12-19")
+        self.assertEqual((f["start"], f["end"]), ("19 दिसंबर, रात 10:10", "20 दिसंबर, रात 8:15"))
+        self.assertEqual(f["paran_date"], "21 दिसंबर, सोमवार")
+        self.assertEqual(f["paran"], "सुबह 7:11 से सुबह 9:14 तक")
+        text = vrat_poster.youtube_text(f)
+        self.assertTrue(text.startswith("शीर्षक: मोक्षदा एकादशी 2026 कब है? तिथि और पारण का समय"))
+        self.assertIn("कमेंट में लिखिए: जय श्री हरि", text)
+        self.assertIn("नई दिल्ली", text)
+
+    def test_no_paran_time_when_dwadashi_ends_before_sunrise(self):
+        import vrat_poster
+        f = vrat_poster.facts("2027-01-18")                    # पौष पुत्रदा: द्वादशी 20 जनवरी सूर्योदय से पहले समाप्त
+        self.assertEqual(f["paran_date"], "20 जनवरी, बुधवार")
+        self.assertIsNone(f["paran"])
+        self.assertIn("स्थानीय पंचांग से देखें", vrat_poster.youtube_text(f))
+
+    def test_other_vrats_get_tithi_times_only_and_quiet_days_get_nothing(self):
+        import vrat_poster
+        f = vrat_poster.facts("2026-12-22")
+        self.assertEqual(f["name"], "मार्गशीर्ष पूर्णिमा")
+        self.assertIsNone(f["paran_date"])
+        self.assertEqual(vrat_poster.topic("2026-12-23"), "")
+        self.assertEqual(vrat_poster.tithi_number("पौष कृष्ण एकादशी"), 26)
+        self.assertEqual(vrat_poster.tithi_number("सूर्य का धनु राशि में प्रवेश"), None)
+
+
 if __name__ == "__main__":
     unittest.main()
