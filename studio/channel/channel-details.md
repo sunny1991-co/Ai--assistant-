@@ -1,7 +1,7 @@
 # Exam Adda: YouTube चैनल
 
 **चैनल का नाम:** Exam Adda
-**हैंडल:** @ExamAdda (न मिले तो @ExamAddaHindi या @ExamAddaQuiz)
+**हैंडल:** @examaddahindi · https://www.youtube.com/@examaddahindi
 
 ## विवरण (Description, ऐसे ही पेस्ट करें)
 
