@@ -52,7 +52,7 @@ class YearlyRashifal(unittest.TestCase):
         self.assertEqual(rashi_varsh.topic("2026-12-20"), "वर्ष राशिफल: मेष 2027")
         self.assertEqual(rashi_varsh.topic("2026-12-31"), "वर्ष राशिफल: मीन 2027")
         self.assertEqual(rashi_varsh.topic("2026-12-19"), "")
-        self.assertEqual(rashi_varsh.topic("2027-01-01"), "")
+        self.assertTrue(rashi_varsh.topic("2027-01-01").startswith(rashi_varsh.MONTH_PREFIX))   # the monthly series follows
 
     def test_readings_rest_on_computed_planet_changes(self):
         moves = dict(rashi_varsh.transits(2027))
@@ -141,6 +141,22 @@ class Dec20ManageChannel(unittest.TestCase):
         self.assertEqual(rashifal.comment_jay(p), "जय श्री हरि")
         self.assertEqual(rashifal.comment_jay(panchang.compute("2026-12-20")), "जय श्री हरि")   # एकादशी
         self.assertTrue(all("{jay}" in x and "सब्सक्राइब" not in x for x in rashifal.LUCKY_END))
+
+
+class MonthlyRashifal(unittest.TestCase):
+    def test_one_sign_a_day_on_the_1st_to_12th_from_january(self):
+        self.assertEqual(rashi_varsh.topic("2026-12-31"), "वर्ष राशिफल: मीन 2027")
+        self.assertEqual(rashi_varsh.topic("2027-01-01"), "मासिक राशिफल: मेष जनवरी 2027")
+        self.assertEqual(rashi_varsh.topic("2027-02-12"), "मासिक राशिफल: मीन फ़रवरी 2027")
+        self.assertEqual(rashi_varsh.topic("2027-01-13"), "")
+        self.assertEqual(rashi_varsh.topic("2026-12-05"), "")
+
+    def test_monthly_rules_rest_on_computed_sign_changes(self):
+        rules = rashi_varsh.rules_for("मासिक राशिफल: मेष जनवरी 2027")
+        self.assertIn("MONTHLY RASHIFAL SHORT: the month जनवरी 2027", rules)
+        self.assertIn("सूर्य: 1 जनवरी से धनु में (नौवें भाव में); 14 जनवरी से मकर में (दसवें भाव में)", rules)
+        self.assertIn("शुक्र: 1 जनवरी से वृश्चिक में (आठवें भाव में)", rules)    # same-day change: one entry
+        self.assertIn('"मेष राशि जनवरी 2027', rules)
 
 
 class BigCaptionsAndTitles(unittest.TestCase):

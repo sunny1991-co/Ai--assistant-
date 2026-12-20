@@ -5,6 +5,10 @@ The 19 Dec research: single-sign Shorts about the coming year ("कुंभ र
 readings rest on the real sidereal (Lahiri) sign changes of Jupiter, Saturn and Rahu–Ketu in the year, computed here
 with Swiss Ephemeris, never on guesses.
 
+From 1 January 2027 the same Short every month (owner, 20 Dec: "jaisi videos chale wo bnao"): on days 1–12 the
+month's Rashifal for one sign, मेष first, resting on the computed sign changes of the Sun, Mars, Mercury, Venus,
+Jupiter, Saturn and Rahu–Ketu in that month. The full daily Rashifal with all 12 signs stays the main video.
+
     python studio/rashi_varsh.py topic YYYY-MM-DD   → the day's topic, or nothing outside the series days
 """
 from __future__ import annotations
@@ -33,9 +37,55 @@ def sign_for(day):
     return n if 0 <= n < 12 else None
 
 
+MONTH_PREFIX = "मासिक राशिफल: "
+MONTHLY_FROM = date(2027, 1, 1)
+
+
+def month_sign_for(day):
+    """Index of the sign whose monthly Short is made on this day (days 1–12 from January 2027), or None."""
+    d = date.fromisoformat(day)
+    return d.day - 1 if d >= MONTHLY_FROM and d.day <= 12 else None
+
+
 def topic(day):
     n = sign_for(day)
-    return "" if n is None else f"{PREFIX}{SIGNS[n]} {year_for(day)}"
+    if n is not None:
+        return f"{PREFIX}{SIGNS[n]} {year_for(day)}"
+    m = month_sign_for(day)
+    d = date.fromisoformat(day)
+    return "" if m is None else f"{MONTH_PREFIX}{SIGNS[m]} {MONTHS[d.month - 1]} {d.year}"
+
+
+def month_changes(year, month):
+    """[(planet, [(date text, sign index), ...])] through one month (sidereal): the sign on the 1st, then each change."""
+    swe = panchang._swe()
+    start = swe.julday(year, month, 1, -5.5)
+    end = swe.julday(year + (month == 12), month % 12 + 1, 1, -5.5)
+    out = []
+    for name, body in (("सूर्य", swe.SUN), ("मंगल", swe.MARS), ("बुध", swe.MERCURY), ("शुक्र", swe.VENUS),
+                       ("गुरु", swe.JUPITER), ("शनि", swe.SATURN), ("राहु", swe.MEAN_NODE)):
+        jd = start
+        sign = int(panchang._lon(swe, jd, body) // 30)
+        changes = [(f"1 {MONTHS[month - 1]}", sign)]
+        while jd < end:
+            jd += 1 / 24
+            now = int(panchang._lon(swe, jd, body) // 30)
+            if now != sign:
+                y, m, d, _ = swe.revjul(jd + 5.5 / 24)
+                text = f"{int(d)} {MONTHS[int(m) - 1]}"
+                if changes[-1][0] == text:      # a change on the same day replaces the sign that held only hours
+                    changes.pop()
+                changes.append((text, now))
+                sign = now
+        out.append((name, changes))
+        if name == "राहु":
+            out.append(("केतु", [(t, (s + 6) % 12) for t, s in changes]))
+    return out
+
+
+def month_facts(sign, year, month):
+    return "\n".join(f"{name}: " + "; ".join(f"{t} से {SIGNS[s]} में ({ORDINAL[house(s, sign) - 1]} भाव में)" for t, s in ch)
+                     for name, ch in month_changes(year, month))
 
 
 def transits(year):
@@ -89,7 +139,19 @@ WORDS = (80, 115)   # spoken Hindi words the Short may have (about 40–52 s wit
 FIT_SECONDS = 52.0  # the narration is gently sped up (at most 10 %) to fit this, under the 55.5 s QC limit
 
 
+MONTH_RULES = RULES.replace("YEARLY RASHIFAL SHORT: the year {year}", "MONTHLY RASHIFAL SHORT: the month {year}") \
+    .replace("for {year}, counted", "for {year}, counted") \
+    .replace("when\nin the year (give the months above)", "when\nin the month (give the dates above)") \
+    .replace("about the biggest change of the year", "about the biggest change of the month") \
+    .replace("starting with \"{sign} राशि {year}\"", "starting with \"{sign} राशि {year}\"") \
+    .replace("(e.g.\n\"{sign} राशि {year}: शनि का बड़ा बदलाव कब?\")", "(e.g.\n\"{sign} राशि {year}: किस तारीख़ से बदलेगा समय?\")")
+
+
 def rules_for(topic_text):
+    if topic_text.startswith(MONTH_PREFIX):
+        name, month, year = topic_text[len(MONTH_PREFIX):].split()
+        return MONTH_RULES.format(year=f"{month} {year}", sign=name,
+                                  facts=month_facts(SIGNS.index(name), int(year), MONTHS.index(month) + 1))
     if not topic_text.startswith(PREFIX):
         return ""
     name, year = topic_text[len(PREFIX):].split()
