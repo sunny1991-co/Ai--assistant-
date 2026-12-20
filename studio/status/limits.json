@@ -1,23 +1,23 @@
 {
- "updated": "2026-12-20T12:38+05:30",
+ "updated": "2026-12-20T19:19+05:30",
  "services": {
+  "kaggle": {
+   "state": "ok",
+   "detail": "3 of 3 clips in 36 min",
+   "at": "2026-12-20T13:44:56Z",
+   "run": 50628649734,
+   "video": "Khoj 2: aadhaar-update-kya-zaroori-hai (short)"
+  },
   "cloudflare": {
    "state": "ok",
-   "detail": "1 pictures made",
-   "at": "2026-12-20T06:52:53Z",
-   "run": 50592865841,
-   "video": "Daily Katha Series"
+   "detail": "12 pictures made",
+   "at": "2026-12-20T13:44:56Z",
+   "run": 50628649734,
+   "video": "Khoj 2: aadhaar-update-kya-zaroori-hai (short)"
   },
   "gemini": {
    "state": "used-up",
    "detail": "Gemini said 429",
-   "at": "2026-12-19T19:23:55Z",
-   "run": 50524920771,
-   "video": "sanatan · दैनिक राशिफल"
-  },
-  "kaggle": {
-   "state": "ok",
-   "detail": "0 of 3 clips in 4 min",
    "at": "2026-12-19T19:23:55Z",
    "run": 50524920771,
    "video": "sanatan · दैनिक राशिफल"
