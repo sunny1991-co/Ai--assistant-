@@ -237,6 +237,71 @@ def thumbs(token, out, pairs):
     return failed
 
 
+# Owner (20 Dec): "tum dekho another channels kaise kar rahe hai" / "Youtube k api se toh connect kr diya tha":
+# what the most-watched Hindi exam-prep videos of the last month look like, from public YouTube data (search.list
+# is 100 quota units a call, so RESEARCH_QUERIES stays short).
+RESEARCH_QUERIES = ("gk quiz hindi", "current affairs today hindi", "maths trick ssc", "reasoning trick ssc",
+                    "science gk hindi", "computer gk hindi", "gk questions shorts")
+
+
+def duration_seconds(iso):
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$", iso or "")
+    return sum(int(x or 0) * k for x, k in zip(m.groups(), (3600, 60, 1))) if m else 0
+
+
+def research(token, out_md, days=30, queries=RESEARCH_QUERIES):
+    """Top videos per query (most viewed, published in the last `days`, Hindi, India) with views, length, views per
+    day, the channel's subscribers, and the title. Writes markdown; returns the rows."""
+    import datetime as dt
+    from urllib.parse import quote
+    after = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows, seen = [], set()
+    for q in queries:
+        found = api(token, f"search?part=id&type=video&maxResults=15&order=viewCount&regionCode=IN"
+                           f"&relevanceLanguage=hi&publishedAfter={after}&q={quote(q)}").get("items", [])
+        ids = [i["id"]["videoId"] for i in found if i["id"].get("videoId") and i["id"]["videoId"] not in seen]
+        seen.update(ids)
+        if not ids:
+            continue
+        vids = api(token, "videos?part=snippet,statistics,contentDetails&id=" + ",".join(ids)).get("items", [])
+        chans = {c["id"]: c for c in api(token, "channels?part=statistics,snippet&id=" +
+                                         ",".join({v["snippet"]["channelId"] for v in vids})).get("items", [])}
+        for v in vids:
+            sn, st = v["snippet"], v.get("statistics", {})
+            age = max(1, (dt.datetime.now(dt.timezone.utc) -
+                          dt.datetime.fromisoformat(sn["publishedAt"].replace("Z", "+00:00"))).days)
+            ch = chans.get(sn["channelId"], {})
+            rows.append({"query": q, "id": v["id"], "title": sn["title"], "channel": ch.get("snippet", {}).get("title", ""),
+                         "subs": int(ch.get("statistics", {}).get("subscriberCount", 0) or 0),
+                         "views": int(st.get("viewCount", 0) or 0), "likes": int(st.get("likeCount", 0) or 0),
+                         "comments": int(st.get("commentCount", 0) or 0), "seconds": duration_seconds(v["contentDetails"].get("duration")),
+                         "per_day": int(st.get("viewCount", 0) or 0) // age,
+                         "hour": (dt.datetime.fromisoformat(sn["publishedAt"].replace("Z", "+00:00")) +
+                                  dt.timedelta(hours=5, minutes=30)).hour})
+    md = [f"# Hindi exam-prep: the most-watched videos of the last {days} days", "",
+          f"YouTube Data API, {dt.date.today()}. Queries: " + ", ".join(queries), ""]
+    for label, part in (("Shorts (≤ 3 min)", [r for r in rows if r["seconds"] <= 180]),
+                        ("Long videos", [r for r in rows if r["seconds"] > 180])):
+        part = sorted(part, key=lambda r: -r["per_day"])
+        md += [f"## {label}: {len(part)} videos", ""]
+        if part:
+            lens = sorted(r["seconds"] for r in part)
+            hours = {}
+            for r in part[:30]:
+                hours[r["hour"]] = hours.get(r["hour"], 0) + 1
+            md += [f"- median length {lens[len(lens) // 2] // 60} min {lens[len(lens) // 2] % 60} s; "
+                   f"publish hours (IST) of the top 30: " + ", ".join(f"{h}:00×{n}" for h, n in sorted(hours.items(), key=lambda x: -x[1])[:5]), "",
+                   "| views/day | views | length | channel (subs) | title |", "|---|---|---|---|---|"]
+            for r in part[:25]:
+                md.append(f"| {r['per_day']:,} | {r['views']:,} | {r['seconds'] // 60}:{r['seconds'] % 60:02d} | "
+                          f"{r['channel'][:30].replace('|', '·')} ({r['subs']:,}) | "
+                          f"[{r['title'][:80].replace('|', '·')}](https://youtu.be/{r['id']}) |")
+            md.append("")
+    with open(out_md, "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+    return rows
+
+
 def main(argv):
     token, channel_id = channel_token()
     if argv[:1] == ["plan"]:
@@ -244,6 +309,8 @@ def main(argv):
             print(f, at)
     elif argv[:1] == ["playlist"]:
         add_to_playlist(token, argv[1], argv[2])
+    elif argv[:1] == ["research"]:              # research OUT.md
+        print(f"{len(research(token, argv[1]))} videos")
     elif argv[:1] == ["thumbs"]:                # thumbs OUT file=videoId ...
         sys.exit(1 if thumbs(token, argv[1], [a.split("=", 1) for a in argv[2:]]) else 0)
     elif argv[:1] == ["setup"]:

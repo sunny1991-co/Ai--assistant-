@@ -78,6 +78,29 @@ class ChannelTest(unittest.TestCase):
         self.assertEqual(got["short-math.mp4"], "2026-12-21T12:00:00Z")     # 17:30 IST, two hours before its class
         self.assertNotIn("short-ca-1.mp4", got)
 
+    def test_research_lists_the_most_watched_per_day(self):
+        import tempfile, datetime as dt
+        old = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        def fake(token, path):
+            if path.startswith("search"):
+                return {"items": [{"id": {"videoId": "a"}}, {"id": {"videoId": "b"}}]}
+            if path.startswith("videos"):
+                return {"items": [
+                    {"id": "a", "snippet": {"title": "GK | Short", "channelId": "C", "publishedAt": old},
+                     "statistics": {"viewCount": "1000"}, "contentDetails": {"duration": "PT45S"}},
+                    {"id": "b", "snippet": {"title": "Long class", "channelId": "C", "publishedAt": old},
+                     "statistics": {"viewCount": "50000"}, "contentDetails": {"duration": "PT1H2M3S"}}]}
+            return {"items": [{"id": "C", "snippet": {"title": "Other"}, "statistics": {"subscriberCount": "900"}}]}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(ch, "api", fake):
+            rows = ch.research("t", os.path.join(d, "c.md"), queries=("x", "y"))
+            md = open(os.path.join(d, "c.md"), encoding="utf-8").read()
+        self.assertEqual(len(rows), 2)                     # a video found by two queries counts once
+        self.assertEqual(ch.duration_seconds("PT1H2M3S"), 3723)
+        self.assertIn("## Shorts (≤ 3 min): 1 videos", md)
+        self.assertIn("| 5,000 | 50,000 | 62:03 | Other (900) |", md)
+        self.assertIn("GK · Short", md)
+
 
 if __name__ == "__main__":
     unittest.main()
