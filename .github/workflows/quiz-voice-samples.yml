@@ -1,0 +1,33 @@
+name: "Quiz: Sarvam voice samples"
+# Owner (20 Dec): pick the Exam Adda voice from Sarvam's ladies' voices. The samples are saved in voice-samples/sarvam
+# on the branch this runs on; set the chosen name as the QUIZ_VOICE repository variable.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['studio/quiz_voice_samples.py', '.github/workflows/quiz-voice-samples.yml']
+permissions:
+  contents: write
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q numpy pillow
+      - name: Samples
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
+        run: python studio/quiz_voice_samples.py
+      - name: Save
+        run: |
+          rm -rf voice-samples/sarvam/.cache
+          git config user.name "quiz-studio"
+          git config user.email "quiz-studio@users.noreply.github.com"
+          git add voice-samples/sarvam
+          git diff --cached --quiet && exit 0
+          git commit -qm "Quiz: Sarvam voice samples"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done

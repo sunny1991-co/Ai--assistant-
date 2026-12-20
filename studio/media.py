@@ -95,7 +95,7 @@ def english(text):
 
 def voice_file(cache_dir, line, speaker):
     delivery = "performance-v2:" if line.get("style") in ("filmy", "shayari") else ""
-    h = hashlib.sha1(f"{delivery}{speaker}|{line['mood']}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
+    h = hashlib.sha1(f"{delivery}{speaker}|{line.get('mood')}|{line.get('style', '')}|{line['text']}".encode()).hexdigest()[:14]
     return os.path.join(cache_dir, h + ".wav")
 
 
@@ -115,7 +115,7 @@ def make_voices(cache_dir, lines, speaker="shubh", log=print, language="hi-IN"):
                 try:
                     d = _post("https://api.sarvam.ai/text-to-speech",
                               {"text": spoken(l), "target_language_code": language, "speaker": speaker, "model": "bulbul:v3",
-                               "pace": {"filmy": 0.97, "shayari": 0.91}.get(l.get("style"), PACE.get(l["mood"], 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
+                               "pace": {"filmy": 0.97, "shayari": 0.91}.get(l.get("style"), PACE.get(l.get("mood"), 0.94)), "speech_sample_rate": 24000}, {"api-subscription-key": key})
                     open(f, "wb").write(base64.b64decode(d["audios"][0]))
                     break
                 except urllib.error.HTTPError as e:
@@ -146,21 +146,21 @@ MADHUR_QUICKER = 10   # owner (15 Dec): "thodi tej bolo madhur voice m" — ever
 MADHUR_WAITS = (10, 20, 40, 60, 90)   # Microsoft drops the connection now and then (14 Dec): 6 tries, ~3.5 min
 
 
-def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0, *, voice=MADHUR):
+def madhur_voices(cache_dir, lines, log=print, synth=None, faster=0, *, voice=MADHUR, pitch="+0Hz"):
     """[(wav path, seconds)] with the free Microsoft Madhur voice (edge-tts), pace from each line's mood.
     faster: extra percent on every line's rate (the Short's 55 s guard). voice: another edge-tts voice (SWARA)."""
     import asyncio, subprocess
 
     async def edge(text, rate, path):
         import edge_tts
-        await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=rate).save(str(path)), timeout=90)
+        await asyncio.wait_for(edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(path)), timeout=90)
     synth = synth or (lambda text, rate, path: asyncio.run(edge(text, rate, path)))
     cache_dir = os.path.join(cache_dir, "madhur")
     os.makedirs(cache_dir, exist_ok=True)
     out = []
     for n, l in enumerate(lines, 1):
         rate = f"{int(MADHUR_RATE.get(l.get('mood'), '+2%').rstrip('%')) + MADHUR_QUICKER + faster:+d}%"
-        f = voice_file(cache_dir, l, voice + rate)
+        f = voice_file(cache_dir, l, voice + rate + ("" if pitch == "+0Hz" else pitch))
         if not os.path.exists(f):
             mp3 = f + ".mp3"
             for tr in range(len(MADHUR_WAITS) + 1):

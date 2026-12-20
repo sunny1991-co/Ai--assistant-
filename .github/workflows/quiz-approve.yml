@@ -73,6 +73,8 @@ jobs:
           YOUTUBE_CHANNEL_URL: ${{ vars.YOUTUBE_CHANNEL_URL }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
+          QUIZ_VOICE: ${{ vars.QUIZ_VOICE }}
         run: python studio/quiz.py make "$DAY"
       - name: Quality check and publish (release page)
         if: inputs.decision == 'approve' && hashFiles(format('studio/quiz/{0}/out/*.mp4', steps.day.outputs.day)) != ''

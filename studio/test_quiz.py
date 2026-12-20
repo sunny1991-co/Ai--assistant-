@@ -557,3 +557,22 @@ class EndToEndTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_sarvam_voice_with_swara_when_it_has_no_credit(monkeypatch):
+    import media
+    import quiz_video
+    calls = []
+    monkeypatch.setenv("SARVAM_API_KEY", "x")
+    monkeypatch.setenv("QUIZ_VOICE", "Priya")
+    monkeypatch.setattr(quiz_video, "_sarvam_off", [])
+    monkeypatch.setattr(media, "make_voices", lambda d, ls, speaker, log: calls.append(("sarvam", speaker)) or ["s"])
+    monkeypatch.setattr(media, "madhur_voices", lambda d, ls, **k: calls.append(("swara", k["voice"])) or ["m"])
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["s"]
+
+    def broke(*a, **k):
+        raise RuntimeError("SARVAM_UNAVAILABLE: HTTP 402")
+    monkeypatch.setattr(media, "make_voices", broke)
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]   # the rest of the run stays on Swara
+    assert calls == [("sarvam", "priya"), ("swara", media.SWARA), ("swara", media.SWARA)]

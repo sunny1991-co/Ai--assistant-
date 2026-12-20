@@ -5,7 +5,7 @@ every second ("कमेंट में अपना जवाब लिखे�
 drawn here (no AI pictures needed), so a video never waits for a picture quota.
 """
 import math
-import os
+import os, shutil
 import re
 import subprocess
 import tempfile
@@ -289,7 +289,7 @@ def check_mark(d, x, y, r):
 
 def option_boxes(W, H, kind):
     if kind == "short":
-        x0, x1, y, h, gap = 60, W - 60, 800, 140, 26
+        x0, x1, y, h, gap = 60, W - 60, 700, 136, 22
         return [(x0, y + i * (h + gap), x1, y + i * (h + gap) + h) for i in range(4)]
     x0, y0, w, h, gx, gy = 70, 560, (W - 140 - 40) / 2, 150, 40, 32
     return [(x0 + (i % 2) * (w + gx), y0 + (i // 2) * (h + gy), x0 + (i % 2) * (w + gx) + w, y0 + (i // 2) * (h + gy) + h)
@@ -341,7 +341,7 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     header(d, W, kind, q["subject"], k, n)
     # question card
     if kind == "short":
-        card, qw, qsize, qlines = (50, 280 if news else 260, W - 50, 770 if news else 760), W - 180, 64, 5
+        card, qw, qsize, qlines = (50, 280 if news else 250, W - 50, 660), W - 180, 60, 4
     else:
         card, qw, qsize, qlines = (70, 170, W - (400 if state == "timer" else 70), 520), W - (560 if state == "timer" else 230), 58, 4
     top = card[1]
@@ -381,20 +381,21 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     boxes = option_boxes(W, H, kind)
     below = boxes[-1][3] + 50
     if state == "timer":
-        if kind == "short":
-            cx, cy, r = W / 2, below + 130, 120
+        if kind == "short":                    # top centre, between the brand and the subject chip
+            cx, cy, r = W / 2, 110, 88
         else:
             cx, cy, r = W - 200, 345, 150
         frac = left / total
         color = GREEN if frac > .5 else GOLD if frac > .25 else (230, 57, 70)
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 235))
-        d.pieslice((cx - r + 14, cy - r + 14, cx + r - 14, cy + r - 14), -90, -90 + 360 * frac, fill=color)
-        d.ellipse((cx - r + 40, cy - r + 40, cx + r - 40, cy + r - 40), fill=WHITE)
-        num = str(left)
-        tdraw(d, cx - tw(d, num, 110) / 2, cy - 80, num, 110, INK)
+        e, f = r * .09, r * .27
+        d.pieslice((cx - r + e, cy - r + e, cx + r - e, cy + r - e), -90, -90 + 360 * frac, fill=color)
+        d.ellipse((cx - r + f, cy - r + f, cx + r - f, cy + r - f), fill=WHITE)
+        num, ns = str(left), 110 if kind == "long" else 80
+        tdraw(d, cx - tw(d, num, ns) / 2, cy - ns * .73, num, ns, INK)
         hint = "कमेंट में अपना जवाब लिखें"
         hs = 44 if kind == "short" else 34
-        hy = cy + r + 30 if kind == "short" else H - (130 if news else 70)
+        hy = below - 20 if kind == "short" else H - (130 if news else 70)
         hx = W / 2 - tw(d, hint, hs) / 2
         d.rounded_rectangle((hx - 24, hy - 8, hx + tw(d, hint, hs) + 24, hy + hs * 1.5), 24, fill=(0, 0, 0, 120))
         tdraw(d, hx, hy, hint, hs, WHITE)
@@ -403,8 +404,8 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
         es = 44 if kind == "short" else 36
         ew = W - 160
         label = "ख़बर: " if news and q.get("headline") else ""
-        elines, es = fit_text(d, label + shown, ew - 60, es, 4 if kind == "short" else 2, 24)
-        ey = below if kind == "short" else H - (100 if news else 40) - es * 1.4 * len(elines) - 30
+        elines, es = fit_text(d, label + shown, ew - 60, es, 3 if kind == "short" else 2, 24)
+        ey = below - 20 if kind == "short" else H - (100 if news else 40) - es * 1.4 * len(elines) - 30
         eh = es * 1.4 * len(elines) + 40
         d.rounded_rectangle((80, ey, W - 80, ey + eh), 24, fill=PAPER if news else (255, 246, 214),
                             outline=NEWS_RED if news else None, width=4)
@@ -469,7 +470,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     header(d, W, kind, q["subject"], 0, 0)
     topic = q.get("topic") or name
     if kind == "short":
-        card, size, width, lines_max = (50, 1010, W - 50, 1720), 60, W - 200, 7
+        card, size, width, lines_max = (50, 520, W - 50, 1440), 62, W - 200, 7
         ty, big = 250, 84
     else:
         card, size, width, lines_max = (int(W * .40), 180, W - 70, H - 120), 56, int(W * .60) - 140, 7
@@ -483,7 +484,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
     for line in tlines:
         tdraw(d, tx, y, line, big, WHITE, stroke=6, sfill=(10, 15, 40))
         y += big * 1.3
-    # the fact card, as tall as its text (bottom-anchored on a Short, centred on the long video)
+    # the fact card, as tall as its text, in the middle of the frame
     r = 44 if kind == "short" else 38
     esize, elines = 0, []
     if easy:                                   # the long video: the fact, then "आसान भाषा में: …" below it
@@ -499,11 +500,8 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
         lines, size = fit_text(d, fact, width, size, lines_max, 34)
     need = 90 + 2 * r + size * 1.45 * len(lines) + (30 + esize * 1.45 * len(elines) if elines else 0) + 70
     if need < card[3] - card[1]:
-        if kind == "short":
-            card = (card[0], int(card[3] - need), card[2], card[3])
-        else:
-            mid = (card[1] + card[3]) / 2
-            card = (card[0], int(mid - need / 2), card[2], int(mid + need / 2))
+        mid = (card[1] + card[3]) / 2
+        card = (card[0], int(mid - need / 2), card[2], int(mid + need / 2))
     d.rounded_rectangle((card[0] + 8, card[1] + 12, card[2] + 8, card[3] + 12), 36, fill=(0, 0, 0, 90))
     d.rounded_rectangle(card, 36, fill=WHITE)
     d.rounded_rectangle((card[0], card[1], card[0] + 18, card[3]), 9, fill=accent)
@@ -760,7 +758,28 @@ def bed(samples, seed=0, bpm=96):
 
 
 # ---------------- one video ----------------
-SWARA_PACE = -6           # Swara a little calmer than the quick Madhur default (clear for students)
+SWARA_PACE = -16          # the free fallback: Swara slower (about -4 %) and a little brighter, more like a teacher
+SWARA_PITCH = "+3Hz"
+
+
+SARVAM_SPEAKER = "ritu"   # owner (20 Dec): "sabhi ai jaise voice hai, sarvam chunno" — a Sarvam bulbul:v3 lady's voice
+_sarvam_off = []          # Sarvam said no (credit, limit, key): the rest of the run uses Swara
+
+
+def quiz_voices(cache_dir, lines, log=print):
+    """Sarvam (natural Indian voice) when its key is set; Swara (free Microsoft voice) without it, or when Sarvam
+    has no credit. One video never mixes the two."""
+    speaker = (os.environ.get("QUIZ_VOICE") or SARVAM_SPEAKER).strip().lower()
+    if os.environ.get("SARVAM_API_KEY") and not _sarvam_off:
+        try:
+            return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
+        except RuntimeError as e:
+            if "SARVAM_UNAVAILABLE" not in str(e):
+                raise
+            _sarvam_off.append(str(e))
+            log(f"Sarvam voice unavailable ({e}): Swara for the rest of the run")
+    return media.madhur_voices(os.path.join(cache_dir, "voice"), lines, log=log, voice=media.SWARA,
+                               faster=SWARA_PACE, pitch=SWARA_PITCH)
 
 
 def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print, seed=""):
@@ -768,8 +787,7 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     subject = questions[0]["subject"] if len({q["subject"] for q in questions}) == 1 else "mix"
     title_subject = mcq_bank.SUBJECTS[subject][0]
     spoken = lines_for(questions, kind, title_subject, seed)
-    vf = (voices or (lambda ls: media.madhur_voices(os.path.join(cache_dir, "voice"), ls, log=log, voice=media.SWARA,
-                                                    faster=SWARA_PACE)))(spoken)
+    vf = (voices or (lambda ls: quiz_voices(cache_dir, ls, log)))(spoken)
     tmp = tempfile.mkdtemp(prefix="quiz_")
     shots, audio, talk = [], [], []
 
@@ -828,7 +846,24 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     outro = voiced(1.2)
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro)
+    if kind == "short" and sum(sec for _, sec in shots) > RAPID_MAX:
+        smaller = shorter(questions)
+        if smaller:                            # a Short is at most 3 minutes: one fact (then one question) less
+            log(f"{os.path.basename(out_mp4)}: {sum(sec for _, sec in shots):.0f} s is too long for a Short, shorter")
+            shutil.rmtree(tmp, ignore_errors=True)
+            return make(kind, smaller, out_mp4, cache_dir, date_text, voices=voices, log=log, seed=seed)
     return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+def shorter(questions):
+    """The same Short with one lesson fact less (while a topic keeps 2), else one question less; None at the end."""
+    qs = [dict(q) for q in questions]
+    q = max(qs, key=lambda q: len(lesson_of(q, "short")))
+    facts = lesson_of(q, "short")
+    if len(facts) > 2:
+        q["lesson"] = facts[:-1]
+        return qs
+    return qs[:-1] if len(qs) > 1 else None
 
 
 RAPID_MAX = 176.0                        # a Short is at most 3 minutes; final_check allows 179.5
