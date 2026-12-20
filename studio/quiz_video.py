@@ -99,10 +99,47 @@ OUTRO = ("आपके कितने जवाब सही हुए? कम�
          "कितने सही हुए? कमेंट कीजिए! रोज़ की प्रैक्टिस ही आपको सफल बनाएगी। चैनल सब्सक्राइब कर लीजिए।")
 
 
+RAPID_THINK = 3                          # Top 30: seconds per question (what the winning Shorts do)
+RAPID_INTRO = ("टॉप सवाल, {which}! हर सवाल पर सिर्फ़ {t} सेकंड। अपना स्कोर गिनते रहिए, चलिए शुरू!",
+               "{which} के सबसे ज़रूरी सवाल, फटाफट! हर सवाल पर {t} सेकंड। तैयार?")
+RAPID_OUTRO = "कितने सही हुए? कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट, लिंक डिस्क्रिप्शन में सबसे ऊपर।"
+
+
+def special_card(questions, date_text):
+    """(rows, sub line) of the title card of a special video, else None."""
+    q, n = questions[0], len(questions)
+    exam = f"{q['exam']} से पहले · Last Minute Revision" if q.get("exam") else ""
+    if q.get("rapid"):
+        name = mcq_bank.SUBJECTS[q["subject"]][0]
+        return [(f"TOP {n}", GOLD), (name, WHITE), ("के सवाल", WHITE)], f"हर सवाल: {RAPID_THINK} सेकंड · {date_text}"
+    if q.get("day_plan"):
+        return ([("आज की", WHITE), ("पूरी तैयारी", GOLD), (f"{q['day_plan']} टॉपिक · {n} सवाल", WHITE)],
+                exam or f"SSC, Railway, Police · {date_text}")
+    if q.get("month"):
+        return [(f"{q['month']} का", WHITE), ("करंट अफेयर्स", GOLD), (f"TOP {n} सवाल", WHITE)], exam or "पूरे महीने का रिवीजन"
+    if q.get("marathon"):
+        return ([("इस हफ़्ते का", WHITE), ("मैराथन रिवीजन", GOLD), (f"{q['marathon']} टॉपिक, एक वीडियो", WHITE)],
+                f"SSC, Railway, Police · {date_text}")
+    return None
+
+
+def rapid_lines(questions, subject_name, seed=""):
+    """Top 30: the intro, then only the answer of each question ("जवाब: …", the question stays on screen for a few
+    seconds first), then a short outro, so 30 questions fit in a Short."""
+    import random
+    rng = random.Random(f"{seed}-rapid-{subject_name}")
+    out = [{"text": say(rng.choice(RAPID_INTRO).format(which=subject_name, t=RAPID_THINK)), "mood": "happy"}]
+    out += [{"text": say(f"जवाब: {q['options'][q['answer']]}।"), "mood": "happy"} for q in questions]
+    out.append({"text": RAPID_OUTRO, "mood": "happy"})
+    return out
+
+
 def lines_for(questions, kind, subject_name, seed=""):
     """The spoken lines of one video: intro, per question (question, answer), outro. Friendly and varied: the
     same day gives the same words, other days other words, and two questions in a row never sound the same."""
     import random
+    if questions[0].get("rapid"):
+        return rapid_lines(questions, subject_name, seed)
     rng = random.Random(f"{seed}-{kind}-{subject_name}")
     n, t = len(questions), TIMER[kind]
     which = ("करंट अफेयर्स, जी के, कंप्यूटर, विज्ञान, गणित और रीज़निंग के" if subject_name == mcq_bank.SUBJECTS["mix"][0]
@@ -113,6 +150,15 @@ def lines_for(questions, kind, subject_name, seed=""):
     if questions[0].get("marathon"):           # Sunday: the week's topics in one revision video
         first = (f"नमस्ते दोस्तों! ये है इस हफ़्ते का मैराथन रिवीजन। {questions[0]['marathon']} टॉपिक, एक वीडियो में: "
                  f"हर टॉपिक की ज़रूरी बातें, फिर उसके सवाल, हर सवाल पर {t} सेकंड। चलिए शुरू करते हैं!")
+    if questions[0].get("day_plan"):           # the day's one full class: the news, then every topic
+        first = (f"नमस्ते दोस्तों! ये है आज की पूरी तैयारी, एक वीडियो में: {questions[0]['day_plan']} टॉपिक और {n} सवाल। "
+                 f"पहले आज की ख़बरें, फिर हर टॉपिक आसान भाषा में, और उसके सवाल, हर सवाल पर {t} सेकंड। "
+                 "कॉपी-पेन ले लीजिए!")
+    if questions[0].get("month"):              # the 1st: last month's news in one revision video
+        first = (f"नमस्ते दोस्तों! ये है {questions[0]['month']} का पूरा करंट अफेयर्स, {n} सबसे ज़रूरी सवालों में। "
+                 f"हर सवाल पर {t} सेकंड। चलिए शुरू करते हैं!")
+    if questions[0].get("exam"):               # an exam within days: say it first
+        first = f"{questions[0]['exam']} की परीक्षा पास है, ये वीडियो लास्ट मिनट रिवीजन के लिए है। " + first
     if subject_name != mcq_bank.SUBJECTS["ca"][0] and len(topics) == 1 and questions[0].get("topic"):
         first = (f"आज का टॉपिक है, {questions[0]['topic']}। इसके {n} सबसे ज़रूरी सवाल, जो परीक्षा में पूछे जा सकते हैं। "
                  f"हर सवाल पर {t} सेकंड।")
@@ -489,7 +535,7 @@ def lesson_frame(kind, q, fact, j, m, easy="", label=""):
 
 
 def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=None, hook=None, heading="क्या आप जानते हैं?",
-               marathon=0):
+               marathon=0, special=None):
     W, H = SIZE[kind]
     name, accent = mcq_bank.SUBJECTS[subject]
     img = background(W, H, accent, picture)
@@ -501,6 +547,8 @@ def title_card(kind, subject, n, date_text, outro=False, topic=None, picture=Non
     if outro:
         rows = [("आपके कितने", WHITE), ("सही हुए?", GOLD), ("कमेंट करें", WHITE)]
         sub = SITE_LINE
+    elif special:                              # (rows, sub line): Top 30, the day's full class, the month
+        rows, sub = special
     elif subject == "ca":
         rows = [(f"आज की {n}", WHITE), ("बड़ी ख़बरें", GOLD), ("सवालों में", WHITE)]
         sub = f"न्यूज़ क्विज़ · {date_text}"
@@ -746,9 +794,12 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     news_one = subject == "ca" and len(questions) == 1
     h = hook_of(questions[0], kind) if (one_topic or news_one) else None
     heading = "आज की बड़ी ख़बर" if news_one else "क्या आप जानते हैं?" if h and h.get("a") else None
+    if questions[0].get("rapid"):
+        return rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, shot, shots, audio, talk,
+                          tmp, seed, log, spoken, pos)
     shot(title_card(kind, subject, len(questions), date_text, topic=one_topic or (questions[0].get("category") if news_one else None),
                     picture=cover_picture, hook=h["q"] if h else None, heading=heading,
-                    marathon=questions[0].get("marathon") or 0), len(intro) / R,
+                    special=special_card(questions, date_text)), len(intro) / R,
          intro)
     t = TIMER[kind]
     shown_picture = None
@@ -777,6 +828,43 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     outro = voiced(1.2)
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro)
+    return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+RAPID_MAX = 176.0                        # a Short is at most 3 minutes; final_check allows 179.5
+
+
+def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, shot, shots, audio, talk, tmp, seed,
+               log, spoken, pos):
+    """Top 30: each question on screen for RAPID_THINK seconds with a tick, then the answer turns green while Swara
+    says it. If the voice makes it too long for a Short, 2 seconds per question, then fewer questions (the list is
+    shortened in place, so the title and the description count the questions really shown)."""
+    answers = [read_wav(p) for p, _ in vf[1:1 + len(questions)]]
+    outro_len = len(read_wav(vf[-1][0])) / R + 1.2
+    ding = np.concatenate([tone(880, .14, .25, 10), tone(1320, .22, .2, 6)])
+    per = [len(a) / R + len(ding) / R + .35 for a in answers]
+    think = RAPID_THINK
+    total = lambda k, th: len(intro) / R + sum(per[:k]) + k * th + outro_len
+    if total(len(questions), think) > RAPID_MAX:
+        think = 2
+    keep = len(questions)
+    while keep > 10 and total(keep, think) > RAPID_MAX:
+        keep -= 1
+    del questions[keep:]
+    shot(title_card(kind, subject, keep, date_text, picture=questions[0].get("picture"),
+                    special=special_card(questions, date_text)), len(intro) / R, intro)
+    for i, q in enumerate(questions):
+        for left in range(think, 0, -1):
+            tick = np.concatenate([tone(1100 if left > 1 else 1500, .09, .22, 30), silence(.91)])
+            shot(question_frame(kind, q, i + 1, keep, "timer", left, think, date_text=date_text), 1.0, tick, voice=False)
+        a = np.concatenate([ding, answers[i], silence(.35)])
+        shot(question_frame(kind, q, i + 1, keep, "answer", date_text=date_text), len(a) / R, a)
+    outro = np.concatenate([read_wav(vf[-1][0]), silence(1.2)])
+    shot(title_card(kind, subject, keep, date_text, outro=True, picture=questions[0].get("picture")), len(outro) / R, outro)
+    return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+def render(shots, audio, talk, tmp, seed, out_mp4, questions, log):
     mix = np.concatenate(audio)
     duck = np.convolve(np.concatenate(talk), np.ones(R // 4) / (R // 4), "same")   # music softer under the voice
     mix = mix + bed(len(mix), seed) * (1 - .55 * duck)

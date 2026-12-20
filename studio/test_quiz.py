@@ -310,7 +310,7 @@ class EndToEndTest(unittest.TestCase):
             made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None, make_images=make_images)
             self.assertEqual(len(drawn), 2)                                 # one picture per topic
             self.assertEqual(failed, {})
-            self.assertEqual(set(made), {"short-math.mp4", "short-reasoning.mp4", "long-math.mp4", "long-reasoning.mp4"})
+            self.assertEqual(set(made), {"short-reasoning.mp4", "long-day.mp4"})   # the day's curious Short + the class
             out = os.path.join(d, "quiz", "2026-12-19", "out")
             check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), out, "--short-max", "179.5"],
                                    capture_output=True, text=True)
@@ -318,43 +318,81 @@ class EndToEndTest(unittest.TestCase):
             import youtube_upload
             with open(os.path.join(out, "youtube.txt"), encoding="utf-8") as f:
                 text = f.read()
-            meta = youtube_upload.parse_metadata(text, "short-math.mp4")
+            meta = youtube_upload.parse_metadata(text, "short-reasoning.mp4")
             self.assertIn("#Shorts", meta["title"])
-            self.assertEqual(meta["thumbnail"], "thumbnail-math.jpg")
+            self.assertEqual(meta["thumbnail"], "thumbnail-reasoning.jpg")
             self.assertIn("AI आवाज़", meta["description"])
             self.assertIn("https://smartfile-tools.pages.dev/hi/tools/mock-test/", meta["description"])
             self.assertIn("#ExamAdda", meta["description"])
             self.assertIn("और सवाल", meta["description"])
-            self.assertIn("Short का शीर्षक: वर्ग और वर्गमूल का सवाल 10 सेकंड में? ये ट्रिक देखिए!", text)   # the hook
-            self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-math.jpg")))
-            meta = youtube_upload.parse_metadata(text, "long-math.mp4")
-            self.assertIn("सेकंडों में हल करने की ट्रिक", meta["title"])   # Maths: the trick sells
-            self.assertNotIn("दिसंबर", meta["title"])                       # a topic class has no date
-            self.assertEqual(meta["thumbnail"], "thumbnail-long-math.jpg")
+            self.assertIn("का सवाल 10 सेकंड में? ये ट्रिक देखिए! |", text)          # the hook is the Short's title
+            self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-day.jpg")))
+            meta = youtube_upload.parse_metadata(text, "long-day.mp4")
+            self.assertIn("और टॉपिक", meta["title"])                       # the day's class: a topic first, then the rest
+            self.assertLessEqual(len(meta["title"]), 100)
+            self.assertEqual(meta["thumbnail"], "thumbnail-long-day.jpg")
             self.assertEqual(quiz.load("2026-12-19")["state"], "made")
             nxt = quiz.build("2026-12-20", ask=fake_gemini(), news=news())
             for sub in ("gk", "computer", "science", "math", "reasoning"):
                 if sub in nxt["topics"]:
                     self.assertNotEqual(nxt["topics"][sub]["name"], made_topics[sub], sub)   # never the same topic
 
-    def test_video_jobs_every_subject_and_a_short_per_news(self):
+    def test_four_shorts_and_one_long_class_a_day(self):
+        """Owner (20 Dec), after the competitor check: a Top 30 Short, one curious Short (subjects in turn), the
+        5-news Short, the top news Short and one long class with every topic."""
         import quiz
         q = lambda s, k: {"subject": s, "q": f"{s} {k}?", "options": ["a", "b", "c", "d"], "answer": 0,
                           "headline": f"ख़बर {k}" if s == "ca" else ""}
-        day = {"sets": {s: [q(s, k) for k in range(5)] for s in quiz.ORDER}}
+        day = {"date": "2026-12-19", "sets": {s: [q(s, k) for k in range(5)] for s in quiz.ORDER},
+               "more": {s: [q(s, k) for k in range(5, 30)] for s in quiz.ORDER}}
         jobs = {name: (kind, sub, qs) for name, kind, sub, qs in quiz.video_jobs(day)}
-        self.assertEqual(sorted(n for n in jobs if n.startswith("long")), sorted(f"long-{s}.mp4" for s in quiz.ORDER))
-        self.assertEqual(sum(n.startswith("short-ca-") for n in jobs), 5)              # one Short per news story
-        self.assertEqual(jobs["short-ca-2.mp4"][2][0]["hook"]["q"], "ख़बर 1।")
-        self.assertNotIn("hook", day["sets"]["ca"][1])                                 # the saved quiz is untouched
+        self.assertEqual(set(jobs), {"short-top30.mp4", "short-reasoning.mp4", "short-ca.mp4", "short-ca-1.mp4",
+                                     "long-day.mp4"})
+        top = jobs["short-top30.mp4"]
+        self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("gk", 30, True))
+        plan = jobs["long-day.mp4"][2]
+        self.assertEqual((len(plan), plan[0]["day_plan"], plan[0]["subject"]), (30, 6, "ca"))   # the news first
+        self.assertEqual(quiz.turn("2026-12-20", quiz.CURIOUS, quiz.CURIOUS), "gk")      # the next day: the next one
+        self.assertEqual(jobs["short-ca-1.mp4"][2][0]["hook"]["q"], "ख़बर 0।")
+        self.assertNotIn("hook", day["sets"]["ca"][0])                                 # the saved quiz is untouched
+        self.assertNotIn("rapid", day["more"]["gk"][0])
         self.assertEqual(len(jobs["short-ca.mp4"][2]), 5)                              # and the 5-news Short stays
+        text = quiz.youtube_text(day, {n: (sub, qs) for n, (_, sub, qs) in jobs.items()})
+        self.assertIn("शीर्षक: Top 30 GK Questions 🔥 | सामान्य ज्ञान के 30 ज़रूरी सवाल", text)
+        self.assertTrue(all(len(l) <= 100 + 15 for l in text.splitlines() if "शीर्षक:" in l))
+        with TemporaryDirectory() as d:                                                # an exam within a week
+            old, quiz.ROOT = quiz.ROOT, d
+            try:
+                with open(os.path.join(d, "exams.json"), "w") as f:
+                    json.dump([{"name": "RRB NTPC", "from": "2026-12-23", "to": "2026-12-31"}], f)
+                self.assertEqual(quiz.exam_soon("2026-12-19"), "RRB NTPC")
+                self.assertEqual(quiz.exam_soon("2026-12-10"), "")
+                plan = quiz.day_plan(day)
+                self.assertEqual(plan[0]["exam"], "RRB NTPC")
+                title = quiz.youtube_text(day, {"long-day.mp4": ("mix", plan)}).splitlines()[1]
+                self.assertTrue(title.startswith("शीर्षक: RRB NTPC से पहले Last Minute Revision 🔥"), title)
+                for k in range(1, 31):                                              # December's news on 1 Jan
+                    d2 = f"2026-12-{k:02d}"
+                    os.makedirs(os.path.join(d, d2))
+                    with open(os.path.join(d, d2, "quiz.json"), "w") as f:
+                        json.dump({"date": d2, "state": "approved" if k != 5 else "pending",
+                                   "sets": {"ca": [q("ca", f"{k}-{j}") for j in range(5)]}}, f)
+                self.assertEqual(quiz.month_ca("2026-12-31"), [])                   # only on the 1st
+                month = quiz.month_ca("2027-01-01")
+                self.assertEqual((len(month), month[0]["month"]), (100, "दिसंबर 2026"))
+                self.assertEqual(month[0]["q"], "ca 1-0?")                          # oldest first
+                self.assertNotIn("ca 5-0?", [x["q"] for x in month])                # a pending day never goes out
+                title = quiz.youtube_text({"date": "2027-01-01", "topics": {}}, {"long-ca-month.mp4": ("ca", month)})
+                self.assertIn("शीर्षक: दिसंबर 2026 Current Affairs 🔥 TOP 100 सवाल", title)
+            finally:
+                quiz.ROOT = old
         self.assertEqual(quiz.thumb_name("long-gk.mp4"), "thumbnail-long-gk.jpg")
         self.assertEqual(quiz.thumb_name("short-ca-3.mp4"), "thumbnail-ca-3.jpg")
         self.assertEqual(quiz.thumb_name("short-math.mp4"), "thumbnail-math.jpg")
         import quiz_video
-        lines = quiz_video.lines_for(jobs["short-ca-2.mp4"][2], "short", mcq_bank.SUBJECTS["ca"][0], "x")
+        lines = quiz_video.lines_for(jobs["short-ca-1.mp4"][2], "short", mcq_bank.SUBJECTS["ca"][0], "x")
         self.assertTrue(lines[0]["text"].startswith("आज की बड़ी ख़बर"))
-        self.assertIn("ख़बर 1", lines[0]["text"])
+        self.assertIn("ख़बर 0", lines[0]["text"])
         self.assertTrue(lines[1]["text"].startswith("तो सवाल ये है"))
         self.assertGreater(len({t[0] for t in mcq_bank.SYLLABUS["gk"]}), 50)          # weeks before a topic repeats
 
@@ -448,6 +486,32 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("a real photograph of snowy Himalaya peaks above green hills", asked)
             for name in ("photo-gk-5.jpg", "title-gk-5.jpg", "photo-card-gk-5.jpg", "lesson-math.jpg", "topics.txt"):
                 self.assertTrue(os.path.exists(os.path.join(d, "out", name)), name)
+
+    def test_top30_short_fits_in_three_minutes(self):
+        import quiz_video
+        qs = [{"subject": "science", "q": f"प्रश्न {k}: मानव शरीर की सबसे बड़ी ग्रंथि कौन सी है?",
+               "options": ["यकृत", "अग्न्याशय", "थायरॉइड", "पीयूष"], "answer": 0} for k in range(30)]
+        qs[0]["rapid"] = True
+        lines = quiz_video.lines_for(qs, "short", "विज्ञान", "x")
+        self.assertEqual(len(lines), 32)                         # intro, an answer each, outro
+        self.assertEqual(lines[1]["text"], "जवाब: यकृत।")
+        with TemporaryDirectory() as d:
+            def voices(ls):
+                out = []
+                for k, line in enumerate(ls):
+                    p = os.path.join(d, f"v{k}.wav")
+                    secs = 0.6 + len(line["text"]) / 14            # about Swara's pace
+                    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                                    f"sine=f=330:d={secs:.2f}", "-ar", "24000", "-ac", "1", p], check=True)
+                    out.append((p, secs))
+                return out
+            out = os.path.join(d, "short-top30.mp4")
+            secs = quiz_video.make("short", qs, out, d, "21 दिसंबर", voices=voices, log=lambda *a: None)
+            self.assertLessEqual(secs, quiz_video.RAPID_MAX + 0.5)
+            self.assertGreaterEqual(len(qs), 20)                  # most questions kept (the list is the shown one)
+            check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), d, "--short-max", "179.5"],
+                                   capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
 
     def test_news_short_has_five_stories(self):
         import quiz
