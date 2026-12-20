@@ -259,6 +259,25 @@ class DailyCapTests(unittest.TestCase):
         self.assertEqual(youtube_upload.pacific_day(datetime(2026, 12, 20, 7, 0, tzinfo=timezone.utc)), "2026-12-19")
 
 
+class PublishKeepsAiLabelTest(unittest.TestCase):
+    def test_making_public_sends_the_ai_label_again(self):
+        """videos.update replaces the whole status: the AI disclosure must be sent with the new privacy."""
+        sent = {}
+
+        class R:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"status": {"privacyStatus": "public"}}'
+
+        def fake(url, data=None, headers=None, method=None, timeout=90):
+            sent.update(json.loads(data))
+            return R()
+        with patch.object(youtube_upload, "request", side_effect=fake):
+            youtube_upload.publish_public("t", "v1")
+        self.assertEqual(sent["status"], {"privacyStatus": "public", "containsSyntheticMedia": True,
+                                          "selfDeclaredMadeForKids": False})
+
+
 class PrivacyTests(unittest.TestCase):
     def test_public_video_is_uploaded_private_first(self):
         self.assertEqual(youtube_upload.initial_privacy("public"), "private")
