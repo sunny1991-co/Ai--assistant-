@@ -104,5 +104,4 @@ python studio/test_quiz.py                      # जाँच
   <चैनल>?sub_confirmation=1"। पिन कमेंट भी लिंक से शुरू होता है।
 - **वीडियो में:** लंबी वीडियो के हर फ्रेम के ऊपर बीच में "मुफ़्त मॉक टेस्ट: smartfile-tools.pages.dev"; हर वीडियो के
   आख़िरी कार्ड पर भी यही, और आवाज़ में "लिंक डिस्क्रिप्शन में सबसे ऊपर"।
-- **चैनल का पता:** GitHub → Settings → Secrets and variables → Actions → Variables में `YOUTUBE_CHANNEL_URL`
-  (जैसे `https://www.youtube.com/@ExamAdda`)।
+- **चैनल का पता:** https://www.youtube.com/@examaddahindi (`quiz.py` में `CHANNEL_URL`)।

@@ -337,8 +337,8 @@ def pictures(quiz, log_=log, make=None):
 
 # Our website, the same name as the channel (Exam Adda): every description links the mock test of these questions.
 SITE_NAME = "Exam Adda"
-# Our YouTube channel, e.g. "https://www.youtube.com/@ExamAdda": the descriptions then link it on their second line.
-CHANNEL_URL = os.environ.get("YOUTUBE_CHANNEL_URL", "").strip().rstrip("/")
+# Our YouTube channel (owner, 20 Dec): the descriptions link it on their second line.
+CHANNEL_URL = (os.environ.get("YOUTUBE_CHANNEL_URL") or "https://www.youtube.com/@examaddahindi").strip().rstrip("/")
 MOCK_TEST_URL = "https://smartfile-tools.pages.dev/hi/tools/mock-test/"
 
 
