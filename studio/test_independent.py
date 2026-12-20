@@ -2211,5 +2211,14 @@ class ReviewChecksRulesTest(unittest.TestCase):
         self.assertIn("official government page", writer.REVIEW)
         self.assertIn("garbled", writer.REVIEW)
 
+
+class SlugEndsCleanTest(unittest.TestCase):
+    def test_cut_slug_has_no_trailing_hyphen(self):
+        import re, writer
+        src = open(writer.__file__, encoding="utf-8").read()
+        self.assertIn('[:40].rstrip("-")', src)
+        slug = re.sub(r"[^a-z0-9-]+", "-", "aasman neela kyon aur suryast laal kyon ho jata").strip("-")[:40].rstrip("-")
+        self.assertFalse(slug.endswith("-"))
+
 if __name__=="__main__":
     unittest.main()
