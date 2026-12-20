@@ -32,6 +32,7 @@ jobs:
     env:
       YOUTUBE_CLIENT_ID: 565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com   # a client ID is public (it is in every sign-in link)
       YOUTUBE_CLIENT_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
+      SECRET_2: ${{ secrets.YT_EXAMADDA_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN }}
     steps:
       - uses: actions/checkout@v4

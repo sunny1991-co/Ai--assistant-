@@ -8,12 +8,29 @@ import youtube_upload
 WANT = os.environ.get("EXAMADDA_HANDLE", "@examaddahindi").lower()
 
 
+def pick_secret():
+    """The first saved secret Google accepts for this client; for each, only its shape is printed (length, the
+    GOCSPX- start, stray spaces, last 4 letters that the Cloud console shows anyway), never the secret."""
+    names = ("YOUTUBE_CLIENT_SECRET", "SECRET_2")
+    for n in names:
+        v = os.environ.get(n) or ""
+        if not v:
+            print(f"{n}: empty")
+            continue
+        print(f"{n}: {len(v)} letters, GOCSPX-={v.strip().startswith('GOCSPX-')}, spaces={v != v.strip()}, "
+              f"ends ****{v.strip()[-4:]}")
+        os.environ["YOUTUBE_CLIENT_SECRET"] = v.strip()
+        os.environ["YOUTUBE_REFRESH_TOKEN"] = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+        try:
+            return youtube_upload.access_token()
+        except urllib.error.HTTPError as e:
+            body = json.loads(e.read() or b"{}")
+            print(f"  Google: HTTP {e.code} {body.get('error')}: {body.get('error_description')}")
+    raise SystemExit("कोई भी secret Google ने नहीं माना")
+
+
 def main():
-    try:
-        token = youtube_upload.access_token()
-    except urllib.error.HTTPError as e:          # Google's reason (invalid_client / invalid_grant), never a key
-        body = json.loads(e.read() or b"{}")
-        raise SystemExit(f"Google token: HTTP {e.code} {body.get('error')}: {body.get('error_description')}")
+    token = pick_secret()
     req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
                                  headers={"Authorization": "Bearer " + token})
     with urllib.request.urlopen(req, timeout=60) as r:
