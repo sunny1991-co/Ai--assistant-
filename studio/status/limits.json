@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-20T19:19+05:30",
+ "updated": "2026-12-21T00:24+05:30",
  "services": {
   "kaggle": {
-   "state": "ok",
-   "detail": "3 of 3 clips in 36 min",
-   "at": "2026-12-20T13:44:56Z",
-   "run": 50628649734,
-   "video": "Khoj 2: aadhaar-update-kya-zaroori-hai (short)"
+   "state": "late",
+   "detail": "3 clips, running after 36 min",
+   "at": "2026-12-20T16:30:49Z",
+   "run": 50646295068,
+   "video": "Khoj 2: aasman-neela-kyon-aur-suryast-laal-kyon (short)"
   },
   "cloudflare": {
    "state": "ok",
    "detail": "12 pictures made",
-   "at": "2026-12-20T13:44:56Z",
-   "run": 50628649734,
-   "video": "Khoj 2: aadhaar-update-kya-zaroori-hai (short)"
+   "at": "2026-12-20T15:41:59Z",
+   "run": 50640911947,
+   "video": "Khoj 2: aasman-neela-kyon-aur-suryast-laal-kyon- (short)"
   },
   "gemini": {
    "state": "used-up",
