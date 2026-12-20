@@ -115,8 +115,13 @@ class ChannelTest(unittest.TestCase):
             out = os.path.join(d, "w.md")
             ch.watch(["good", "bad"], out, ask=ask)
             md = open(out, encoding="utf-8").read()
-        self.assertIn("## https://youtu.be/good\n\n- आवाज़: female, fast", md)
-        self.assertIn("(not watched: RuntimeError: private)", md)
+            self.assertIn("## https://youtu.be/good\n\n- आवाज़: female, fast", md)
+            self.assertIn("(not watched: RuntimeError: private)", md)
+            ch.watch(["bad"], out, ask=lambda vid: "- आवाज़: male, slow")     # watched again: only that one changes
+            md = open(out, encoding="utf-8").read()
+        self.assertIn("- आवाज़: female, fast", md)
+        self.assertIn("## https://youtu.be/bad\n\n- आवाज़: male, slow", md)
+        self.assertNotIn("not watched", md)
         self.assertIn("स्क्रीनप्ले", ch.WATCH)
         self.assertIn("Do not reproduce", ch.WATCH)
 
