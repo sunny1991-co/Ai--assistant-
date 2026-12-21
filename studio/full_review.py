@@ -235,7 +235,8 @@ def markdown(seconds, found, made, ours, theirs=None, compare=None, kind=""):
     return "\n".join(lines) + "\n", ok
 
 
-def run(video, out, compare=None, kind="", key_list=None, ours_fn=watch_ours, theirs_fn=watch_theirs, script=None):
+def run(video, out, compare=None, kind="", key_list=None, ours_fn=watch_ours, theirs_fn=watch_theirs, script=None,
+        channel=None):
     import video_watch as vw
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -243,7 +244,7 @@ def run(video, out, compare=None, kind="", key_list=None, ours_fn=watch_ours, th
     files = frames(video, out / "frames")
     found = flags(files) + holds(script, secs)
     made = sheets(files, out)
-    key_list = vw.keys() if key_list is None else key_list
+    key_list = vw.keys(channel) if key_list is None else key_list
     ours = theirs = None
     if key_list:
         try:
@@ -271,6 +272,7 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--compare", default="")
     ap.add_argument("--kind", default="")
+    ap.add_argument("--channel", default="", help="sanatan (Katha etc.: the wife's keys first) / khoj (the mother's) / empty")
     ap.add_argument("--script", default="", help="the package's script.json (pictures per scene)")
     ap.add_argument("--query", default="", help="search for a similar top video when --compare is empty")
     a = ap.parse_args(argv)
@@ -285,7 +287,7 @@ def main(argv=None):
             compare = picked[0]
             print(f"compare with: {picked[0]} — {picked[1]}")
     script = json.loads(Path(a.script).read_text(encoding="utf-8")) if a.script and Path(a.script).is_file() else None
-    ok = run(a.video, a.out, compare or None, a.kind, script=script)
+    ok = run(a.video, a.out, compare or None, a.kind, script=script, channel=a.channel or None)
     print(Path(a.out, "review.md").read_text(encoding="utf-8"))
     print("machine pass" if ok else "NOT ready for public")
     return 0

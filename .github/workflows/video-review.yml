@@ -21,6 +21,12 @@ on:
         description: "मिलती-जुलती वीडियो खोजने के शब्द (खाली: हमारी youtube.txt का शीर्षक)"
         required: false
         default: ''
+      keys:
+        description: "किसकी Gemini key पहले: owner (राशिफल) / sanatan (कथा, हनुमान, वर्ष) / khoj (सच)"
+        required: false
+        type: choice
+        options: [owner, sanatan, khoj]
+        default: owner
       kind:
         description: "कथा / राशिफल / सच / हनुमान / वर्ष"
         required: false
@@ -58,6 +64,11 @@ jobs:
           GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
           GEMINI_API_KEY_2_KAHANI: ${{ secrets.GEMINI_API_KEY_2_KAHANI }}
           GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+          GEMINI_API_KEY_SANATAN: ${{ inputs.keys == 'sanatan' && secrets.GEMINI_API_KEY_SANATAN || '' }}
+          GEMINI_API_KEY_2_SANATAN: ${{ inputs.keys == 'sanatan' && secrets.GEMINI_API_KEY_2_SANATAN || '' }}
+          GEMINI_API_KEY_KHOJ: ${{ inputs.keys == 'khoj' && secrets.GEMINI_API_KEY_KHOJ || '' }}
+          GEMINI_API_KEY_2_KHOJ: ${{ inputs.keys == 'khoj' && secrets.GEMINI_API_KEY_2_KHOJ || '' }}
+          KEYS_OF: ${{ inputs.keys }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           [[ "$TAG" =~ ^[a-z0-9-]{3,100}$ ]] || { echo "::error::tag ठीक नहीं"; exit 1; }
@@ -72,7 +83,7 @@ jobs:
           if [ -z "$QUERY" ] && [ -f "$IN/youtube.txt" ]; then
             QUERY=$(cd studio && python -c "import full_review,sys; print(full_review.query_from(sys.argv[1]))" "$IN/youtube.txt")
           fi
-          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --query "$QUERY" --script "$IN/script.json" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --query "$QUERY" --script "$IN/script.json" --kind "$KIND" --channel "${KEYS_OF/owner/}" | tee -a "$GITHUB_STEP_SUMMARY"
           BASE="${FILE%.mp4}"
           for f in "$OUT"/review.md "$OUT"/review.json "$OUT"/sheet-*.jpg; do cp "$f" "$RUNNER_TEMP/$BASE-$(basename "$f")"; done
           gh release upload "$TAG" "$RUNNER_TEMP/$BASE"-review.md "$RUNNER_TEMP/$BASE"-review.json "$RUNNER_TEMP/$BASE"-sheet-*.jpg --clobber
