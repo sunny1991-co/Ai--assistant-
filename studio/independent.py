@@ -41,7 +41,7 @@ BRANDS = {
         "whole subject with space around it, never a frontal close-up; important parts near the centre, nothing important at the far left/right edges or the very top/bottom. "
         "Establish one fixed layout, camera viewpoint, window and door positions (or the same object and surroundings) and repeat these anchors in every image prompt. "
         "Do not invent product prices or claim a real renovation. Distinguish conceptual design from a real one."),
-    "sanatan": ("सनातन रहस्य", "Respectful cinematic Indian epic illustration, rich natural colors, detailed architecture, no text or logos, ",
+    "sanatan": ("सनातन रहस्य", "Respectful cinematic Indian epic film still, dramatic warm light with volumetric god rays, shallow depth of field, rich natural colors, detailed architecture, no text or logos, ",
         "Tell a respectful, engaging Hindi story. Distinguish scripture, traditional accounts and documented history. Name the scripture or reliable source when known; never invent verses, archaeological evidence, miracles as proven facts, or sensational claims. Keep characters and costumes consistent.")
 }
 
@@ -281,6 +281,49 @@ def beat_zoompan(frames, fps, index, width, height):
             f"y='clip(ih*{pick(2)}-ih/zoom/2,0,ih-ih/zoom)':d={frames}:s={width}x{height}:fps={fps}")
 
 
+# Owner (21 Dec): "thoda unke jaise screenplay lao, background, cinematic". The top bhakti Shorts look like film:
+# warm graded colour, dark edges, a little film grain and slow golden dust in the light. Katha Shorts (vertical,
+# sanatan) get that look; the captions are drawn after it, so they keep their own colours.
+GRADE = ("eq=contrast=1.07:saturation=1.14:gamma=0.98,colorbalance=rs=0.04:bs=-0.03:rh=0.05:bh=-0.04,"
+         "vignette=angle=PI/4.5,noise=alls=5:allf=t")
+DUST_SECONDS = 4.0
+
+
+def cinematic(channel, width, height):
+    return channel == "sanatan" and height > width
+
+
+def dust_clip(folder, width, height, fps=25):
+    """A looping transparent clip of slow, softly glowing golden dust (made once per size, then reused)."""
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    folder = Path(folder)
+    dst = folder / f"dust-{width}x{height}.mov"
+    if dst.exists():
+        return dst
+    frames = folder / f"dust-{width}x{height}"
+    frames.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(7)
+    n = round(DUST_SECONDS * fps)
+    motes = [dict(x=rng.uniform(0, width), y=rng.uniform(0, height), r=rng.uniform(2, 6), rise=rng.uniform(.15, .6) * height,
+                  sway=rng.uniform(8, 30), phase=rng.uniform(0, 6.28), glow=rng.uniform(.35, .9)) for _ in range(46)]
+    for f in range(n):
+        t = f / n
+        im = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for m in motes:
+            y = (m["y"] - m["rise"] * t) % height                       # one full loop in DUST_SECONDS: seamless
+            x = m["x"] + m["sway"] * math.sin(6.2832 * t + m["phase"])
+            a = int(255 * m["glow"] * (.6 + .4 * math.sin(6.2832 * 2 * t + m["phase"])))
+            r = m["r"]
+            d.ellipse((x - 3 * r, y - 3 * r, x + 3 * r, y + 3 * r), fill=(255, 190, 90, a // 5))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 225, 160, a))
+        im.filter(ImageFilter.GaussianBlur(1.6)).save(frames / f"{f:03d}.png")
+    run("-framerate", str(fps), "-i", str(frames / "%03d.png"), "-c:v", "qtrle", "-pix_fmt", "argb", str(dst))
+    shutil.rmtree(frames, ignore_errors=True)
+    return dst
+
+
 def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 15 if channel == "chapter" else 25
@@ -332,6 +375,17 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
         graph = f"[0:v]{old_vf}[old];[1:v]{vf}[new];[old][new]blend=all_expr='{mix}':shortest=1{subtitle_filter}[v]"
         inputs = ["-i", previous, "-i", image, "-i", audio, "-filter_complex_threads", "2",
                   "-filter_complex", graph, "-map", "[v]", "-map", "2:a"]
+        if cinematic(channel, width, height):
+            dust = dust_clip(Path(dst).parent, width, height, fps)
+            graph = (f"[0:v]{old_vf}[old];[1:v]{vf}[new];[old][new]blend=all_expr='{mix}':shortest=1,{GRADE}[g];"
+                     f"[3:v]format=rgba[d];[g][d]overlay=0:0:shortest=0,format=yuv420p{subtitle_filter}[v]")
+            inputs = ["-i", previous, "-i", image, "-i", audio, "-stream_loop", "-1", "-i", str(dust),
+                      "-filter_complex_threads", "2", "-filter_complex", graph, "-map", "[v]", "-map", "2:a"]
+    elif cinematic(channel, width, height):
+        dust = dust_clip(Path(dst).parent, width, height, fps)
+        graph = (f"[0:v]{vf},{GRADE}[g];[2:v]format=rgba[d];[g][d]overlay=0:0:shortest=0,format=yuv420p{subtitle_filter}[v]")
+        inputs = ["-i", image, "-i", audio, "-stream_loop", "-1", "-i", str(dust), "-filter_complex_threads", "2",
+                  "-filter_complex", graph, "-map", "[v]", "-map", "1:a"]
     else:
         inputs = ["-i", image, "-i", audio, "-filter_threads", "2", "-vf", vf + subtitle_filter, "-map", "0:v", "-map", "1:a"]
     run(*inputs, "-af", "apad", "-t", f"{frames/fps:.3f}",

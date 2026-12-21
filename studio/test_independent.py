@@ -2247,5 +2247,25 @@ class RashifalFallbackVoiceTest(unittest.TestCase):
         cut = rashifal._cut(t, 80)
         self.assertLessEqual(len(cut), 80); self.assertTrue(t.startswith(cut)); self.assertIn(t[len(cut)], " |")
 
+
+class CinematicLookTest(unittest.TestCase):
+    def test_only_vertical_sanatan_scenes_get_the_film_look(self):
+        import independent as I
+        self.assertTrue(I.cinematic("sanatan", 1080, 1920))
+        self.assertFalse(I.cinematic("sanatan", 1920, 1080))
+        self.assertFalse(I.cinematic("rashifal", 1080, 1920))
+        self.assertFalse(I.cinematic("makeover", 1080, 1920))
+        for part in ("vignette", "noise", "colorbalance"):
+            self.assertIn(part, I.GRADE)
+
+    def test_dust_clip_loops_and_is_reused(self):
+        import tempfile, subprocess, independent as I
+        with tempfile.TemporaryDirectory() as d:
+            a = I.dust_clip(d, 108, 192)
+            self.assertTrue(a.exists()); self.assertEqual(I.dust_clip(d, 108, 192), a)
+            sec = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(a)],
+                                       capture_output=True, text=True).stdout)
+            self.assertAlmostEqual(sec, I.DUST_SECONDS, delta=0.1)
+
 if __name__=="__main__":
     unittest.main()
