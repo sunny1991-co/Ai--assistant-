@@ -83,9 +83,10 @@ class StudioTests(unittest.TestCase):
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
         self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? जवाब इसी वीडियो में। "
-                               "दोस्तों, आज ज्येष्ठा नक्षत्र, शुक्ल प्रतिपदा… और वृश्चिक में चंद्र, बुध, सूर्य एक साथ!")   # the day's question first
+                               "आज ज्येष्ठा नक्षत्र, और वृश्चिक में चंद्र, बुध, सूर्य एक साथ!")   # the day's question first, short
+        self.assertLessEqual(len(text.split()), 28)                              # 21 Dec: a 13 s opening was too long
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
-        self.assertIn("दोस्तों, आज रवि प्रदोष! स्वाति नक्षत्र", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
+        self.assertIn("आज रवि प्रदोष, स्वाति नक्षत्र!", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
         self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
@@ -151,7 +152,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
-        self.assertIn("आज रवि प्रदोष!", one[0]["text"]); self.assertIn("स्वाति नक्षत्र", one[0]["text"])
+        self.assertIn("आज रवि प्रदोष,", one[0]["text"]); self.assertIn("स्वाति नक्षत्र", one[0]["text"])
         mesh = one[1]
         self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
         self.assertEqual(mesh["spoken"][3], f"उपाय है {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
