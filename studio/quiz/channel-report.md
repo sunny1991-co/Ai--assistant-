@@ -7,8 +7,9 @@
 
 | वीडियो | व्यूज़ | लाइक | कमेंट |
 |---|---|---|---|
+| [लाभ और हानि का सवाल 10 सेकंड में? ये ट्रिक देखिए! · लाभ और ह](https://youtu.be/UmLEtRmi98k) | 0 | 0 | 0 |
 | [अक्षर श्रृंखला 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सव](https://youtu.be/hmv3p1ATXbY) | 0 | 0 | 0 |
 | [लाभ और हानि 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल](https://youtu.be/YYfBG01BMVQ) | 0 | 0 | 0 |
 | [प्रतिशत का सवाल 10 सेकंड में? ये ट्रिक देखिए! · प्रतिशत · Ma](https://youtu.be/-hGf5wd9cCs) | 13 | 3 | 1 |
-| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 13 | 3 | 1 |
-| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 9 | 3 | 1 |
+| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 16 | 3 | 1 |
+| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 10 | 3 | 1 |
