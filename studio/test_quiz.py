@@ -338,6 +338,8 @@ class EndToEndTest(unittest.TestCase):
             made, failed = quiz.cmd_make("2026-12-19", voices=voices, log_=lambda *a: None, make_images=make_images)
             self.assertEqual(len(drawn), 2)                                 # one picture per topic
             self.assertEqual(failed, {})
+            with open(os.path.join(d, "quiz", "2026-12-19", "review.md"), encoding="utf-8") as f:
+                self.assertIn("## वीडियो की जाँच", f.read())                 # each video's check stays in the review
             self.assertEqual(set(made), {"short-reasoning.mp4", "long-reasoning.mp4", "long-math.mp4"})   # the Short,
             # its topic's class, and the next subject with a lesson as a class of its own (up to 3 a day)
             out = os.path.join(d, "quiz", "2026-12-19", "out")
