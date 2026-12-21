@@ -145,16 +145,101 @@
     "topic": "अक्षर श्रृंखला",
     "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
    }
+  ],
+  "ca": [
+   {
+    "subject": "ca",
+    "q": "10वां ‘सिद्ध दिवस’ किस शहर में ‘सिद्ध फॉर वन हेल्थ’ थीम के साथ आयोजित किया गया?",
+    "options": [
+     "चेन्नई",
+     "कोच्चि",
+     "नई दिल्ली",
+     "बेंगलुरु"
+    ],
+    "answer": 0,
+    "explain": "10वां सिद्ध दिवस 'सिद्ध फॉर वन हेल्थ' थीम के साथ चेन्नई में मनाया गया। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352122"
+    },
+    "evidence": "10वां ‘सिद्ध दिवस’ कल चेन्नई में ‘सिद्ध फॉर वन हेल्थ’ थीम के साथ मनाया जाएगा",
+    "category": "राष्ट्रीय",
+    "topic": "राष्ट्रीय",
+    "image": "Traditional Indian herbal medicines and dried medicinal plants displayed neatly in bowls on a wooden table",
+    "headline": "चेन्नई में 'सिद्ध फॉर वन हेल्थ' थीम के साथ 10वां सिद्ध दिवस आयोजित"
+   },
+   {
+    "subject": "ca",
+    "q": "वन्यजीव संरक्षण जागरूकता और प्रकृति शिक्षा को बढ़ावा देने के लिए 26वीं ‘संडे बर्ड वॉक’ का आयोजन किस संस्थान द्वारा किया गया?",
+    "options": [
+     "राष्ट्रीय प्राणी उद्यान",
+     "बॉम्बे नेचुरल हिस्ट्री सोसाइटी",
+     "सलीम अली पक्षीविज्ञान केंद्र",
+     "भारतीय वन्यजीव संस्थान"
+    ],
+    "answer": 0,
+    "explain": "राष्ट्रीय प्राणी उद्यान द्वारा वन्यजीव संरक्षण जागरूकता हेतु 26वीं संडे बर्ड वॉक का आयोजन किया गया। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352147"
+    },
+    "evidence": "वन्यजीव संरक्षण जागरूकता और प्रकृति शिक्षा को बढ़ावा देने के लिए राष्ट्रीय प्राणी उद्यान ने 26वीं ‘संडे बर्ड वॉक’ का आयोजन किया",
+    "category": "पर्यावरण",
+    "topic": "पर्यावरण",
+    "image": "A pair of binoculars and a birdwatching field guide resting on a wooden park bench surrounded by lush green trees",
+    "headline": "राष्ट्रीय प्राणी उद्यान ने 26वीं संडे बर्ड वॉक का किया सफल आयोजन"
+   },
+   {
+    "subject": "ca",
+    "q": "राष्ट्रीय जैव विविधता प्राधिकरण ने जैव विविधता संरक्षण और सामुदायिक कल्याण के लिए किस व्यवस्था के तहत 13.97 करोड़ रुपये वितरित किए?",
+    "options": [
+     "सामुदायिक वन अधिकार योजना",
+     "राष्ट्रीय हरित संरक्षण निधि",
+     "जैव विविधता क्षतिपूर्ति कोष",
+     "पहुँच और लाभ साझाकरण"
+    ],
+    "answer": 3,
+    "explain": "राष्ट्रीय जैव विविधता प्राधिकरण ने पहुँच और लाभ साझाकरण व्यवस्था के तहत 13.97 करोड़ रुपये की राशि वितरित की। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352085"
+    },
+    "evidence": "राष्ट्रीय जैव विविधता प्राधिकरण ने जैव विविधता संरक्षण और सामुदायिक कल्याण के लिए पहुँच और लाभ साझाकरण व्यवस्था के तहत 13.97 करोड़ रुपये वितरित किए",
+    "category": "पर्यावरण",
+    "topic": "पर्यावरण",
+    "image": "Rich biodiversity in a lush Indian forest canopy with sunlight filtering through leaves",
+    "headline": "राष्ट्रीय जैव विविधता प्राधिकरण ने पहुँच और लाभ साझाकरण के तहत राशि वितरित की"
+   },
+   {
+    "subject": "ca",
+    "q": "शहरी भूमि प्रशासन को सुदृढ़ करने के उद्देश्य से 'नक्शा' पर आयोजित राष्ट्रीय संगोष्ठी में इसके कवरेज को कितने यूएलबी (ULBs) तक विस्तारित करने पर ध्यान केंद्रित किया गया?",
+    "options": [
+     "पंद्रह सौ यूएलबी",
+     "एक हज़ार यूएलबी",
+     "दो हज़ार यूएलबी",
+     "पांच सौ यूएलबी"
+    ],
+    "answer": 1,
+    "explain": "शहरी भूमि प्रशासन को मजबूत बनाने के लिए नक्शा परियोजना का विस्तार एक हज़ार यूएलबी तक करने का लक्ष्य रखा गया है। (स्रोत: PIB हिंदी)",
+    "source": {
+     "name": "PIB",
+     "url": "https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2352083"
+    },
+    "evidence": "एक हज़ार यूएलबी तक कवरेज का विस्तार करने और संगोष्ठी से प्राप्त सीख के आधार पर शहरी भूमि प्रशासन को मजबूत बनाने पर ध्यान केंद्रित करते हुए नक्शा पर राष्ट्रीय संगोष्ठी संपन्न",
+    "category": "योजना",
+    "topic": "योजना",
+    "headline": "नक्शा परियोजना का विस्तार एक हज़ार यूएलबी तक करने पर संगोष्ठी संपन्न"
+   }
   ]
  },
  "notes": [
-  "करंट अफेयर्स नहीं बने: ApiError",
-  "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (TimeoutError), सिर्फ़ सवाल होंगे।",
   "सामान्य ज्ञान नहीं बने: ApiError",
   "कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
   "कंप्यूटर नहीं बने: ApiError",
   "विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
-  "विज्ञान नहीं बने: ApiError"
+  "विज्ञान नहीं बने: ApiError",
+  "करंट अफेयर्स: सुबह Gemini की सीमा के कारण नहीं बने थे, दोबारा बने।"
  ],
  "topics": {
   "math": {
@@ -630,20 +715,24 @@
   "feeds": [
    "✔ PIB: 20",
    "✔ PIB हिंदी: 20",
-   "✔ RBI: 2",
+   "✔ RBI: 4",
    "✔ The Hindu: 60",
-   "✔ The Hindu: 42",
-   "✔ The Hindu: 24",
+   "✔ The Hindu: 44",
+   "✔ The Hindu: 30",
    "✖ Indian Express: HTTPError",
-   "✔ BBC: 18",
+   "✔ BBC: 19",
    "✔ BBC हिंदी: 18",
-   "✔ Google News: 21",
-   "✔ Google News: 29",
-   "✔ Google News: 4"
+   "✔ Google News: 18",
+   "✔ Google News: 31",
+   "✔ Google News: 5"
   ],
   "held_back": [
    {
-    "title": "At major Beirut rally, Hezbollah chief says protest movement has ‘no limits’",
+    "title": "राजस्व आसूचना निदेशालय ने पश्चिम बंगाल में लगभग 4.6 कि.ग्रा. विदेशी मूल का सोना जब्त किया; 3 गिरफ्तार",
+    "why": "review"
+   },
+   {
+    "title": "Delhi Police registers FIR against Sonia Gandhi | Explained",
     "why": "review"
    },
    {
@@ -652,16 +741,16 @@
    }
   ],
   "searches": [
-   "आज तक",
-   "संसद",
-   "విద్యుత్తు",
-   "appl containers ipo",
-   "sagar defence engineering",
-   "വൈദ്യുതി",
-   "suzlon share",
-   "मुख्यमंत्री कमल योजना",
-   "belrise share",
-   "ರಾಜ್ಕುಮಾರ್",
+   "wtc points table",
+   "जन्मदिन",
+   "delhi police",
+   "mumbai indians jersey 2027",
+   "peter siddle",
+   "car",
+   "mitchell marsh ipl",
+   "rld",
+   "kn rao",
+   "பிரியங்கா காந்தி",
    "current affairs today",
    "current affairs today in hindi",
    "current affairs today in india",
