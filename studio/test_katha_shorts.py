@@ -8,8 +8,8 @@ import katha_shorts
 import rashi_varsh
 
 
-def scenes(n, words):
-    return [{"text": " ".join(["भक्ति"] * words), "image": f"Devotee scene {i // 3}", "mood": "normal"} for i in range(n)]
+def scenes(n, words, held=1):
+    return [{"text": " ".join(["भक्ति"] * words), "image": f"Devotee scene {i // held}", "mood": "normal"} for i in range(n)]
 
 
 class KathaStoryShorts(unittest.TestCase):
@@ -22,7 +22,9 @@ class KathaStoryShorts(unittest.TestCase):
         self.assertEqual(katha_shorts.rules_for("गंगा का रहस्य"), "")
         rules = katha_shorts.rules_for(katha_shorts.PREFIX + "शबरी के जूठे बेर और प्रभु श्रीराम")
         self.assertIn("रामायण परंपरा", rules)
-        self.assertIn("100–160", rules)
+        self.assertIn("75–110", rules)
+        self.assertIn("ONE NEW PICTURE PER SCENE", rules)
+        self.assertNotIn("6–8 distinct", rules)
 
     def test_plan_asks_for_one_complete_1_to_3_minute_story(self):
         topic = katha_shorts.PREFIX + "सुदामा के चावल और श्रीकृष्ण की मित्रता"
@@ -37,6 +39,18 @@ class KathaStoryShorts(unittest.TestCase):
         self.assertIn("KATHA STORY SHORT", ai.call_args_list[0].args[0])
         self.assertIn("LENGTH CORRECTION", ai.call_args_list[1].args[0])
         self.assertEqual(len(p["short"]), 16)
+
+    def test_a_picture_held_over_several_scenes_is_refused_once(self):
+        topic = katha_shorts.PREFIX + "सुदामा के चावल और श्रीकृष्ण की मित्रता"
+        base = {"continuity": "Consistent warm Indian devotional illustration of Krishna and Sudama.", "title": "सुदामा",
+                "short_title": "सुदामा", "description": "x", "sources": [], "long": []}
+        held = dict(base, short=scenes(16, 15, held=3))           # 6 pictures for 16 scenes (21 Dec Katha)
+        good = dict(base, short=scenes(16, 15))
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fake"}, clear=True), patch.object(independent.writer, "gemini",
+                side_effect=[(json.dumps(held, ensure_ascii=False), [], "m"), (json.dumps(good, ensure_ascii=False), [], "m")]) as ai:
+            p = independent.plan("sanatan", topic, "short")
+        self.assertEqual(ai.call_count, 2)
+        self.assertEqual(len({l["image"] for l in p["short"]}), 16)
 
     def test_an_ordinary_short_keeps_its_old_length(self):
         base = {"continuity": "Consistent warm Indian devotional illustration style.", "title": "गंगा", "short_title": "गंगा",

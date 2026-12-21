@@ -48,13 +48,18 @@ STORIES = (
 )
 PREFIX = "कथा Short: "
 
-RULES = """KATHA STORY SHORT (replaces the Short length above): tell ONE complete story in a vertical Short of 100–160
-seconds: 14–20 scenes, 230–340 Hindi words in total. Story: {story} (as told in {source}). Retell it in your own
+RULES = """KATHA STORY SHORT (replaces the Short length above): tell ONE complete story in a vertical Short of 75–110
+seconds: 16–22 scenes, 200–280 Hindi words in total, each scene one short sentence (about 4–6 seconds). Story: {story} (as told in {source}). Retell it in your own
 simple, warm Hindi; say once that it comes from {source}; never present tradition as proven history, never invent
 verses or quotations. First line: a moving hook that makes the viewer stay (the bhakta's trouble or a question),
-not a greeting. Build to the emotional turning point, then end with the one-line lesson and, as the very last line, ask the
+not a greeting; its picture is the most striking moment of the story (the miracle or the turning point), never a
+person just standing. Build to the emotional turning point, then end with the one-line lesson and, as the very last line, ask the
 viewer to write «{comment}» in the comments (e.g. "अगर आपको भी प्रभु पर ऐसा भरोसा है, तो कमेंट में लिखिए {comment}।");
-never ask them to subscribe. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. SAME FACE IN EVERY
+never ask them to subscribe. ONE NEW PICTURE PER SCENE (owner, 21 Dec: a
+picture held 10–17 s made a video where "kuch bhi nahi hai"): every scene has its own image prompt that SHOWS exactly
+what that scene's words say happening, as an action with hands, objects and place (e.g. lighting the clay stove,
+stirring khichdi in a pot, Lord Jagannath eating khichdi from her hands, tears on her cheeks) — never a character
+just standing or looking; no two scenes share an image prompt. SAME FACE IN EVERY
 SHOT: first fix one English visual description for each main character (age, build, face, hair, clothing and its colours,
 e.g. "Karmabai, a frail elderly widow, silver hair in a low bun, round kind face, plain white cotton saree with a thin red
 border") and copy it word for word into every image prompt where that character appears; vary the shot size (wide,

@@ -56,6 +56,34 @@ class FullReviewTest(unittest.TestCase):
             self.assertIn(k, full_review.REVIEW_PROMPT)
 
 
+class HoldAndPatienceTest(unittest.TestCase):
+    def test_a_picture_held_over_scenes_is_flagged(self):
+        held = {"short": [{"text": "एक दो तीन चार", "image": "A"}] * 3 + [{"text": "एक दो तीन चार", "image": "B"}]}
+        found = full_review.holds(held, 40)                     # A: 30 s, B: 10 s
+        self.assertEqual(len(found), 2)
+        self.assertIn("30", found[0])
+        fresh = {"short": [{"text": "एक दो", "image": f"P{i}"} for i in range(10)]}
+        self.assertEqual(full_review.holds(fresh, 50), [])      # 5 s each
+
+    def test_busy_gemini_is_tried_again(self):
+        calls = []
+
+        def fn():
+            calls.append(1)
+            if len(calls) < 3:
+                raise RuntimeError("error 503: high demand")
+            return {"score": 8}
+        self.assertEqual(full_review.patient(fn, sleep=lambda s: None), {"score": 8})
+        with self.assertRaises(ValueError):
+            full_review.patient(lambda: (_ for _ in ()).throw(ValueError("bad")), sleep=lambda s: None)
+
+    def test_error_is_shown_in_the_review(self):
+        md, ok = full_review.markdown(10, [], [], {"error": "ApiError 503"}, {"error": "quota"}, "abc")
+        self.assertIn("ApiError 503", md)
+        self.assertIn("quota", md)
+        self.assertFalse(ok)
+
+
 class PickSimilarTest(unittest.TestCase):
     def test_highest_views_per_day_short_wins(self):
         import datetime
