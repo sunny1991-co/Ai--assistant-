@@ -2296,5 +2296,26 @@ class DepthMoveTest(unittest.TestCase):
                                 "stream=nb_read_frames", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout
             self.assertEqual(int(n), 80)
 
+
+class SecondCloudflareAccountTest(unittest.TestCase):
+    def test_limit_on_first_account_moves_to_the_second(self):
+        import tempfile, io, base64, urllib.error, media
+        used = []
+        def post(url, body, headers):
+            used.append(headers["Authorization"])
+            if headers["Authorization"] == "Bearer t1":
+                raise urllib.error.HTTPError(url, 429, "limit", {}, io.BytesIO(b"daily neurons limit"))
+            return {"result": {"image": base64.b64encode(b"jpg").decode()}}
+        env = {"CF_ACCOUNT_ID": "a1", "CF_API_TOKEN": "t1", "CF_ACCOUNT_ID_2": "a2", "CF_API_TOKEN_2": "t2"}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, env), \
+             unittest.mock.patch.object(media, "_post", side_effect=post):
+            media.make_images(d, [{"image": "one"}, {"image": "two"}], log=lambda *a: None)
+            self.assertEqual(used, ["Bearer t1", "Bearer t2", "Bearer t2"])
+        env = {"CF_ACCOUNT_ID": "a1", "CF_API_TOKEN": "t1", "CF_ACCOUNT_ID_2": "", "CF_API_TOKEN_2": ""}
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, env), \
+             unittest.mock.patch.object(media, "_post", side_effect=post):
+            with self.assertRaisesRegex(RuntimeError, "daily free picture limit"):
+                media.make_images(d, [{"image": "one"}], log=lambda *a: None)
+
 if __name__=="__main__":
     unittest.main()
