@@ -282,10 +282,32 @@ def cmd_daily(day=None, ask=None, news=None):
         old = load(day)
         # a day still waiting for approval that lost subjects (e.g. the Gemini key failed) is written again when the
         # run is started again, so fixing the key is enough; an approved or complete day is never touched
-        if old.get("state") != "pending" or set(old.get("sets", {})) >= set(ORDER):
+        missing = [k for k in ORDER if k not in old.get("sets", {})]
+        if not missing:
             log(f"quiz {day}: already made")
             return None
-        log(f"quiz {day}: pending without {', '.join(k for k in ORDER if k not in old.get('sets', {}))}: writing it again")
+        if old.get("state") in ("approved", "made"):
+            # 21 Dec: the morning run lost four subjects to the Gemini limit and the day was already approved. Only the
+            # missing subjects are made now; what was approved (and may be on YouTube) stays exactly as it was.
+            new = build(day, ask, news)
+            got = [k for k in missing if new["sets"].get(k)]
+            if not got:
+                log(f"quiz {day}: still without {', '.join(missing)}")
+                return None
+            for key in ("sets", "more", "topics"):
+                old.setdefault(key, {}).update({k: v for k, v in new.get(key, {}).items() if k in got})
+            if "ca" in got and new.get("news"):
+                old["news"] = new["news"]
+            old["notes"] = new.get("notes", []) + [f"{', '.join(mcq_bank.SUBJECTS[k][0] for k in got)}: सुबह Gemini की "
+                                                   "सीमा के कारण नहीं बने थे, दोबारा बने।"]
+            old["state"] = "approved"              # Quiz 2 makes the new subjects' videos
+            save(old)
+            log(f"quiz {day}: added {', '.join(got)} to the approved day")
+            return old
+        if old.get("state") != "pending":
+            log(f"quiz {day}: {old.get('state')}")
+            return None
+        log(f"quiz {day}: pending without {', '.join(missing)}: writing it again")
     quiz = build(day, ask, news)
     save(quiz)
     count = sum(len(v) for v in quiz["sets"].values())

@@ -244,6 +244,22 @@ class WrittenTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg")
 class EndToEndTest(unittest.TestCase):
+    def test_an_approved_day_gets_only_its_missing_subjects(self):
+        import quiz
+        with TemporaryDirectory() as d:
+            quiz.ROOT, quiz.CACHE = os.path.join(d, "quiz"), os.path.join(d, "cache")
+            quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news())
+            day = quiz.load("2026-12-19")
+            day["sets"] = {k: day["sets"][k] for k in ("math", "reasoning")}        # the Gemini limit took the rest
+            day["state"] = "approved"
+            quiz.save(day)
+            kept = json.dumps(day["sets"]["math"], ensure_ascii=False)
+            again = quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news())
+            self.assertEqual(set(again["sets"]), set(quiz.ORDER))
+            self.assertEqual(again["state"], "approved")
+            self.assertEqual(json.dumps(quiz.load("2026-12-19")["sets"]["math"], ensure_ascii=False), kept)   # untouched
+            self.assertIsNone(quiz.cmd_daily("2026-12-19", ask=fake_gemini(), news=news()))          # complete: never
+
     def test_daily_approve_make(self):
         import quiz
         with TemporaryDirectory() as d:
