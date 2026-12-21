@@ -1,0 +1,61 @@
+name: "पूरी वीडियो की जाँच (public से पहले)"
+# Owner (21 Dec): "phele puri video dekho ... unki jaisi videos se compare karo uske bad review karne k baad use public
+# karo". Takes a video from a release, puts every second on contact sheets, flags black/frozen parts, has Gemini watch
+# it whole with sound (owner's keys only) and the same for one similar top public video, and attaches review.md and
+# the sheets to the release. Nothing is uploaded or made public here; video-privacy.yml does that after the review.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag (जैसे katha-short-2026-12-21-v2, khoj-<slug>)"
+        required: true
+      file:
+        description: "release की वीडियो फ़ाइल"
+        required: true
+        default: short.mp4
+      compare:
+        description: "तुलना के लिए मिलती-जुलती बड़ी public वीडियो का YouTube ID (खाली भी चलेगा)"
+        required: false
+        default: ''
+      kind:
+        description: "कथा / राशिफल / सच / हनुमान / वर्ष"
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: video-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      FILE: ${{ inputs.file }}
+      COMPARE: ${{ inputs.compare }}
+      KIND: ${{ inputs.kind }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Watch the whole video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+        run: |
+          [[ "$TAG" =~ ^[a-z0-9-]{3,100}$ ]] || { echo "::error::tag ठीक नहीं"; exit 1; }
+          [[ "$FILE" =~ ^(short|lucky|long)\.mp4$ ]] || { echo "::error::file ठीक नहीं"; exit 1; }
+          [[ -z "$COMPARE" || "$COMPARE" =~ ^[A-Za-z0-9_-]{11}$ ]] || { echo "::error::compare ID ठीक नहीं"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pillow
+          IN="$RUNNER_TEMP/in"; OUT="$RUNNER_TEMP/review"; mkdir -p "$IN"
+          gh release download "$TAG" -D "$IN" -p "$FILE"
+          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          BASE="${FILE%.mp4}"
+          for f in "$OUT"/review.md "$OUT"/review.json "$OUT"/sheet-*.jpg; do cp "$f" "$RUNNER_TEMP/$BASE-$(basename "$f")"; done
+          gh release upload "$TAG" "$RUNNER_TEMP/$BASE"-review.md "$RUNNER_TEMP/$BASE"-review.json "$RUNNER_TEMP/$BASE"-sheet-*.jpg --clobber
