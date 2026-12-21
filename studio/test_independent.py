@@ -2,6 +2,7 @@ import json
 import os
 import subprocess
 import unittest
+import unittest.mock
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
@@ -2275,6 +2276,25 @@ class VarshPaceTest(unittest.TestCase):
         self.assertIn('rashi_varsh.rules_for(topic):\n            profile = "katha-short"', src)
         wf = open(Path(independent.__file__).parent.parent / ".github/workflows/daily-katha.yml", encoding="utf-8").read()
         self.assertIn("pip install -q pyswisseph numpy pillow", wf)
+
+
+class DepthMoveTest(unittest.TestCase):
+    def test_depth_move_makes_a_moving_clip_or_steps_aside(self):
+        import tempfile, numpy as np, depth_camera, independent as I
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            pic = Path(d) / "p.jpg"
+            Image.new("RGB", (216, 384), (120, 80, 40)).save(pic)
+            with unittest.mock.patch.object(depth_camera, "available", return_value=False):
+                self.assertIsNone(I.depth_move(pic, 10, 25, 108, 192, 0, d))
+            flat = lambda img: np.repeat(np.linspace(0, 1, img.size[1], dtype=np.float32)[:, None], img.size[0], 1)
+            with unittest.mock.patch.object(depth_camera, "available", return_value=True), \
+                 unittest.mock.patch.object(depth_camera, "depth", side_effect=flat):
+                clip = I.depth_move(pic, 80, 25, 108, 192, 0, d)
+            self.assertTrue(clip and clip.exists())
+            n = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                                "stream=nb_read_frames", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout
+            self.assertEqual(int(n), 80)
 
 if __name__=="__main__":
     unittest.main()
