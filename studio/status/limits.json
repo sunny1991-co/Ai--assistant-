@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-21T15:16+05:30",
+ "updated": "2026-12-22T01:03+05:30",
  "services": {
-  "cloudflare": {
-   "state": "ok",
-   "detail": "1 pictures made",
-   "at": "2026-12-21T09:27:32Z",
-   "run": 50768313932,
-   "video": "Daily Katha Series"
-  },
-  "gemini": {
-   "state": "used-up",
-   "detail": "Gemini said 429",
-   "at": "2026-12-21T06:47:56Z",
-   "run": 50738831175,
-   "video": "sanatan · एपिसोड · गणेश जी की कथा"
-  },
   "kaggle": {
    "state": "ok",
    "detail": "0 of 12 clips (sent early)",
-   "at": "2026-12-21T04:33:45Z",
-   "run": 50723358696,
+   "at": "2026-12-21T14:31:30Z",
+   "run": 50817721192,
    "video": "sanatan · दैनिक राशिफल 2026-12-22"
+  },
+  "gemini": {
+   "state": "ok",
+   "detail": "Pandit voice available",
+   "at": "2026-12-21T14:31:30Z",
+   "run": 50817721192,
+   "video": "sanatan · दैनिक राशिफल 2026-12-22"
+  },
+  "cloudflare": {
+   "state": "used-up",
+   "detail": "0 of 1 pictures made",
+   "at": "2026-12-21T13:08:24Z",
+   "run": 50807215304,
+   "video": "Daily Katha Series"
   }
  },
  "watchdog": []
