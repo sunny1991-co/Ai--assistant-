@@ -19,6 +19,8 @@ on:
       - '.github/workflows/khoj-upload.yml'
       - '.github/workflows/video-privacy.yml'
       - '.github/workflows/video-review.yml'
+      - '.github/workflows/gemini-keys.yml'
+      - 'studio/gemini_keys.py'
       - 'studio/full_review.py'
       - 'studio/test_full_review.py'
       - '.github/workflows/story-upload.yml'
