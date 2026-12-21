@@ -2231,5 +2231,21 @@ class KhojBigCaptionsTest(unittest.TestCase):
         self.assertGreaterEqual(render.BIG_SIZE, .1)
         self.assertEqual(render.short_caption("एक दो तीन", 0, 1), "एक दो तीन")
 
+
+class RashifalFallbackVoiceTest(unittest.TestCase):
+    def test_every_rashifal_pace_exists_for_kokoro(self):
+        import re, independent, independent_voice
+        src = open(independent.__file__, encoding="utf-8").read()
+        for name in set(re.findall(r'"(rashifal(?:-[a-z]+)?)"', src)):
+            self.assertTrue(name in independent_voice.PROFILES or name in getattr(independent_voice, "PACE", {}), name)
+        self.assertGreater(independent_voice.PROFILES["rashifal-faster"][0], independent_voice.PROFILES["rashifal-fast"][0])
+        self.assertGreater(independent_voice.PROFILES["rashifal-fast"][0], independent_voice.PROFILES["rashifal"][0])
+
+    def test_title_never_cut_inside_a_word(self):
+        import rashifal
+        t = "आज 2 राशियों को धैर्य से चलना है — क्या आपकी भी? | आज का राशिफल 21 दिसंबर 2026 | भरणी नक्षत्र और कुछ और शब्द"
+        cut = rashifal._cut(t, 80)
+        self.assertLessEqual(len(cut), 80); self.assertTrue(t.startswith(cut)); self.assertIn(t[len(cut)], " |")
+
 if __name__=="__main__":
     unittest.main()

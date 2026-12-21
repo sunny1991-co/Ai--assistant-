@@ -721,7 +721,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
                 + (f"\n\n🎂 जन्मदिन विशेष: {BIRTHDAY_WISH} {_end(birthday)}" if n == len(PARTS) else "")
                 + (f"\n\n{other} का राशिफल: भाग {2 if n == 1 else 1} देखें।" if many else "") + "\n\n" + basis)
         out[key] = scenes
-        out["parts"].append(dict(file=f"{key}.mp4", key=key, title=title[:95], short_title=title[:95], signs=list(part_signs),
+        out["parts"].append(dict(file=f"{key}.mp4", key=key, title=_cut(title), short_title=_cut(title), signs=list(part_signs),
                                  description=desc))
     if LUCKY:
         lucky_part(out, p, signs, head, basis)
@@ -755,6 +755,13 @@ def brief(scene):
     spoken = [f"{scene['sign']} वालों,", khas.rstrip(" ,") + "।", upay]
     return dict(scene, spoken=spoken, text=" ".join(spoken), brief=True)
 
+def _cut(title, limit=95):
+    """At most `limit` characters, never ending inside a word (21 Dec: "… | भरणी नक्षत" went up cut mid-word)."""
+    if len(title) <= limit:
+        return title
+    return title[:limit].rsplit(" ", 1)[0].rstrip(" |,—-")
+
+
 def english_line(day):
     """What people also type in English (top Rashifal titles carry both, 20 Dec review)."""
     d = date.fromisoformat(day)
@@ -786,7 +793,7 @@ def lucky_part(out, p, signs, head, basis):
                                        for s in scenes if s["kind"] == "sign")
             + "\n\nबाकी राशियों का पूरा हाल: आज की पूरी वीडियो देखें।\n\n" + basis)
     out["lucky"] = scenes
-    out["parts"].append(dict(file="lucky.mp4", key="lucky", lucky=True, title=title[:95], short_title=title[:95], signs=best,
+    out["parts"].append(dict(file="lucky.mp4", key="lucky", lucky=True, title=_cut(title), short_title=_cut(title), signs=best,
                              description=desc, headline=[line1, f"{shown} — {question}"]))
 
 # ---------- cards (1080×1920, pravachan style) ----------
