@@ -31,6 +31,10 @@ PROFILES = {
     # Katha story Shorts (owner, 20 Dec: "voice slow hai"): 1.8 words a second was well below the ~2.5 of the
     # top bhakti Shorts — Kokoro's own speed and shorter rests between phrases.
     "katha-short": (1.1, 0.18, 0.6),
+    # The Rashifal's "too long" steps (independent.py asks bhakti_voice for these; when Madhur is down it falls back
+    # to Kokoro here). 21 Dec: the 22 Dec Rashifal stopped with KeyError 'rashifal-fast' after 198 s at "rashifal".
+    "rashifal-fast": (0.9, 0.32, 0.85),
+    "rashifal-faster": (1.0, 0.22, 0.65),
 }
 
 def phrases(text):
