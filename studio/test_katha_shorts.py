@@ -273,7 +273,8 @@ class NoHybridAndMonkeyFaceTest(unittest.TestCase):
     def test_varsh_pictures_forbid_human_animal_mix(self):
         rules = rashi_varsh.RULES
         self.assertIn("NO HUMAN-ANIMAL MIX", rules)
-        self.assertIn("glyph", rules)
+        self.assertIn("NO ZODIAC GLYPHS", rules)
+        self.assertNotIn("zodiac symbol of", rules)
 
     def test_hanuman_action_names_the_monkey_face_and_no_seed_is_sent(self):
         import bal_hanuman, media
