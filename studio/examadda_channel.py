@@ -405,9 +405,19 @@ def main(argv):
         for f, vid in (a.split("=", 1) for a in argv[1:]):     # earlier uploads: file=video_id
             add_to_playlist(token, f, vid)
     elif argv[:1] == ["hide"]:                  # hide videoId ... (failed the review: private, not deleted)
+        bad = 0
         for vid in argv[1:]:
-            youtube_upload.publish_public(token, vid, "private")
-            print(f"{vid}: private")
+            found = api(token, f"videos?part=status&id={vid}").get("items") or []
+            if not found:                       # deleted on YouTube already: nothing left to hide
+                print(f"{vid}: not on the channel (deleted?)")
+                continue
+            try:
+                youtube_upload.publish_public(token, vid, "private")
+                print(f"{vid}: private")
+            except urllib.error.HTTPError as e:
+                bad += 1
+                print(f"{vid}: HTTP {e.code} {e.read()[:400]!r}", file=sys.stderr)
+        return 1 if bad else 0
     elif argv[:1] == ["report"]:
         print(report(token, channel_id, argv[1] if len(argv) > 1 else None))
     return 0
