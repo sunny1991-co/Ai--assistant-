@@ -63,13 +63,13 @@ jobs:
           gh release download "khoj-$SLUG" -D "$OUT" -p short.mp4 -p youtube.txt -p thumbnail.jpg
           python3 studio/final_check.py "$OUT" --short-max 179.5
           echo "todo=true" >> "$GITHUB_OUTPUT"
-      - name: Upload the Short (public, सच समझो)
+      - name: Upload the Short (private until reviewed, सच समझो)
         if: steps.get.outputs.todo == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
-          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_PRIVACY_STATUS: private   # owner (21 Dec): public only after the full review (video-privacy.yml)
           YOUTUBE_DAILY_CAP: '5'
           YOUTUBE_VIDEO_FILE: short.mp4
         run: |

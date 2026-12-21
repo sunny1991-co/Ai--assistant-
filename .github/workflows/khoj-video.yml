@@ -119,7 +119,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
-          YOUTUBE_PRIVACY_STATUS: public
+          YOUTUBE_PRIVACY_STATUS: private   # owner (21 Dec): public only after the full review (video-privacy.yml)
           YOUTUBE_VIDEO_FILE: short.mp4
           SLUG: ${{ inputs.slug }}
         run: |

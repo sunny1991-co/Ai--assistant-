@@ -1,0 +1,60 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import full_review  # noqa: E402
+
+
+def clip(path, spec):
+    """spec: list of (lavfi source, seconds), joined."""
+    parts = []
+    for i, (src, secs) in enumerate(spec):
+        p = Path(path).with_name(f"part{i}.mp4")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"{src}{':' if '=' in src else '='}size=320x568:rate=25:duration={secs}",
+                        "-pix_fmt", "yuv420p", str(p)], check=True)
+        parts.append(p)
+    lst = Path(path).with_name("list.txt")
+    lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(path)],
+                   check=True)
+    return path
+
+
+class FullReviewTest(unittest.TestCase):
+    def test_every_second_on_sheets_and_frozen_black_flagged(self):
+        with TemporaryDirectory() as d:
+            v = clip(Path(d) / "v.mp4", [("testsrc2", 5), ("color=c=gray", 7), ("color=c=black", 2)])
+            asked = []
+            ok = full_review.run(v, Path(d) / "out", compare="abc123XYZ", kind="कथा", key_list=["k"],
+                                 ours_fn=lambda video, keys: asked.append("ours") or {"score": "9", "summary": "x"},
+                                 theirs_fn=lambda vid, keys: asked.append(vid) or {"score": 8})
+            out = Path(d) / "out"
+            self.assertEqual(len(list((out / "frames").glob("f*.png"))), 14)   # one picture per second
+            self.assertEqual(len(list(out.glob("sheet-*.jpg"))), 2)            # 12 + 2
+            data = json.loads((out / "review.json").read_text())
+            self.assertTrue(any("रुकी" in f for f in data["flags"]))            # 7 s of one grey picture
+            self.assertTrue(any("काला" in f for f in data["flags"]))
+            self.assertFalse(ok)                                               # flags → never a machine pass
+            self.assertEqual(asked, ["ours", "abc123XYZ"])
+            md = (out / "review.md").read_text()
+            self.assertIn("youtu.be/abc123XYZ", md)
+            self.assertIn("हमारी 9.0 / 10", md)
+
+    def test_clean_video_with_good_score_passes_and_low_score_does_not(self):
+        with TemporaryDirectory() as d:
+            v = clip(Path(d) / "v.mp4", [("testsrc2", 6)])
+            self.assertTrue(full_review.run(v, Path(d) / "a", key_list=["k"], ours_fn=lambda *a: {"score": "8/10"}))
+            self.assertFalse(full_review.run(v, Path(d) / "b", key_list=["k"], ours_fn=lambda *a: {"score": 6}))
+            self.assertFalse(full_review.run(v, Path(d) / "c", key_list=[]))   # no Gemini: never a pass
+
+    def test_prompt_asks_the_owner_questions(self):
+        for k in ("picture_matches_words", "empty_or_boring", "wrong_pictures", "score"):
+            self.assertIn(k, full_review.REVIEW_PROMPT)
+
+
+if __name__ == "__main__":
+    unittest.main()

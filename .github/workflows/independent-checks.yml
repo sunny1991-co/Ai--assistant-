@@ -17,6 +17,12 @@ on:
       - 'studio/katha_catalog.py'
       - '.github/workflows/daily-katha.yml'
       - '.github/workflows/khoj-upload.yml'
+      - '.github/workflows/video-privacy.yml'
+      - '.github/workflows/video-review.yml'
+      - 'studio/full_review.py'
+      - 'studio/test_full_review.py'
+      - '.github/workflows/story-upload.yml'
+      - '.github/workflows/rashifal-morning-upload.yml'
       - 'studio/katha_shorts.py'
       - 'studio/test_katha_shorts.py'
       - 'studio/render.py'
@@ -78,7 +84,7 @@ jobs:
       - run: python studio/test_festivals.py
       - run: cd studio && python test_kahani_topic.py
       - run: cd studio && python test_final_check.py && python test_music_studio.py
-      - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_channel_review.py && python test_video_watch.py && python test_niche_scan.py && python test_youtube_manager.py && python test_daily_katha.py
+      - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_channel_review.py && python test_video_watch.py && python test_full_review.py && python test_niche_scan.py && python test_youtube_manager.py && python test_daily_katha.py
       - run: cd studio && python test_channel_gpu.py
       - run: cd studio && python test_quiz.py
       - run: |

@@ -193,10 +193,10 @@ def initial_privacy(privacy):
     return "private" if privacy == "public" else privacy
 
 
-def publish_public(token, video_id):
+def publish_public(token, video_id, privacy="public"):
     # videos.update replaces the whole status part: a field left out is cleared, so the AI disclosure and the
     # not-for-kids flag are sent again with the new privacy (owner's rule: every upload stays marked as AI).
-    body = json.dumps({"id": video_id, "status": {"privacyStatus": "public", "containsSyntheticMedia": True,
+    body = json.dumps({"id": video_id, "status": {"privacyStatus": privacy, "containsSyntheticMedia": True,
                                                   "selfDeclaredMadeForKids": False}}).encode()
     url = API_URL + "/videos?" + urlencode({"part": "status"})
     with request(url, body, {
@@ -205,8 +205,8 @@ def publish_public(token, video_id):
     }, method="PUT") as response:
         result = json.loads(response.read())
     confirmed = (result.get("status") or {}).get("privacyStatus")
-    if confirmed != "public":
-        raise RuntimeError("YouTube ने Public स्थिति की पुष्टि नहीं की; वीडियो Private ही रखी गई")
+    if confirmed != privacy:
+        raise RuntimeError(f"YouTube ने {privacy} स्थिति की पुष्टि नहीं की")
     return result
 
 
@@ -389,6 +389,14 @@ def main(argv=None):
         ok = thumbnail_only(argv[1], argv[2])
         print("थंबनेल लग गई" if ok else "थंबनेल नहीं लगी")
         return 0 if ok else 1
+    if len(argv) == 3 and argv[0] == "--privacy":
+        # Owner (21 Dec): a video goes public only after it was watched whole, compared and reviewed.
+        video_id, privacy = argv[1], argv[2]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{6,20}", video_id) or privacy not in {"private", "public"}:
+            raise ValueError("उपयोग: --privacy VIDEO_ID private|public")
+        publish_public(access_token(), video_id, privacy)
+        print(f"{video_id}: {privacy}")
+        return 0
     if len(argv) != 1:
         raise SystemExit("उपयोग: youtube_upload.py OUTPUT_DIR")
     out = Path(argv[0])

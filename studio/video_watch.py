@@ -81,11 +81,11 @@ def models_for(key):
     return found or list(MODELS)
 
 
-def ask(part, key_list, models=None, post=None, pause=20):
+def ask(part, key_list, models=None, post=None, pause=20, prompt=None):
     """One video part + PROMPT → dict. Switches key only on quota/rate limits; a missing model tries the next;
     a busy model (503/500) or a timeout is tried once more after a pause, then the next model."""
     post = post or writer._post
-    body = {"contents": [{"role": "user", "parts": [part, {"text": PROMPT}]}],
+    body = {"contents": [{"role": "user", "parts": [part, {"text": prompt or PROMPT}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": 4000, "responseMimeType": "application/json"}}
     last = None
     for key_no, key in enumerate(key_list, 1):

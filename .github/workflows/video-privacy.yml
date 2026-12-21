@@ -1,0 +1,49 @@
+name: "YouTube वीडियो Private / Public"
+# Owner (21 Dec): "phele puri video dekho ... compare karo uske bad review karne k baad use public karo". Uploads stay
+# private; after the whole video was watched, compared and reviewed, this makes it public (or private again). Each
+# channel uses only its own token: sanatan → भजन और भाग्य (YT_TOKEN_OWNER), khoj → सच समझो (YT_REFRESH_TOKEN_KHOJ).
+# The AI label stays on (youtube_upload.publish_public).
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "sanatan या khoj"
+        required: true
+        type: choice
+        options: [sanatan, khoj]
+      video_id:
+        description: "YouTube video ID"
+        required: true
+      privacy:
+        description: "private या public"
+        required: true
+        type: choice
+        options: [private, public]
+permissions:
+  contents: read
+concurrency:
+  group: video-privacy-${{ inputs.video_id }}
+  cancel-in-progress: false
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set privacy
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ inputs.channel == 'khoj' && secrets.YT_REFRESH_TOKEN_KHOJ || secrets.YT_TOKEN_OWNER }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          PRIVACY: ${{ inputs.privacy }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          test -n "$YOUTUBE_REFRESH_TOKEN" || { echo "::error::$CHANNEL token missing"; exit 1; }
+          python studio/youtube_upload.py --privacy "$VIDEO_ID" "$PRIVACY"
+          echo "### $CHANNEL · $VIDEO_ID → $PRIVACY" >> "$GITHUB_STEP_SUMMARY"
