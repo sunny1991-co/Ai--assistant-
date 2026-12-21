@@ -62,10 +62,15 @@ Write in simple Hindi. Theirs: {theirs}
 Ours: {ours}"""
 
 
+OWNER_KEYS = ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_PARV", "GEMINI_API_KEY_2_PARV",
+              "GEMINI_API_KEY_KAHANI", "GEMINI_API_KEY_2_KAHANI", "GEMINI_API_KEY_QUIZ")
+
+
 def keys():
-    """The owner's three keys (owner, 21 Dec: "3 key hai"), in order. Never printed."""
+    """All the owner's own keys (owner, 21 Dec: "3 key hai", "sabhi key add ki hai"), in order; never the wife's
+    (_SANATAN), the mother's (_KHOJ) or _MAKEOVER. Exam Adda's key last. Never printed."""
     out = []
-    for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"):
+    for name in OWNER_KEYS:
         v = (os.environ.get(name) or "").strip()
         if v and v not in out:
             out.append(v)

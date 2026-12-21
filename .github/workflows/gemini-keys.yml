@@ -1,0 +1,33 @@
+name: "Gemini keys: कौन-सी भरी है"
+# Owner (21 Dec): "Tum check karo mene sabhi key add ki hai". Read-only: which Gemini secrets are set, which are the
+# same key, and which Gemini accepts (models.list, no generation quota). Never prints a key.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_PARV: ${{ secrets.GEMINI_API_KEY_PARV }}
+          GEMINI_API_KEY_2_PARV: ${{ secrets.GEMINI_API_KEY_2_PARV }}
+          GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
+          GEMINI_API_KEY_2_KAHANI: ${{ secrets.GEMINI_API_KEY_2_KAHANI }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_2_SANATAN: ${{ secrets.GEMINI_API_KEY_2_SANATAN }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_2_KHOJ: ${{ secrets.GEMINI_API_KEY_2_KHOJ }}
+          GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
+          GEMINI_API_KEY_2_MAKEOVER: ${{ secrets.GEMINI_API_KEY_2_MAKEOVER }}
+        run: python studio/gemini_keys.py | tee -a "$GITHUB_STEP_SUMMARY"

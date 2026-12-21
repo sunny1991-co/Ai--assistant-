@@ -92,5 +92,26 @@ class ThreeKeysTest(unittest.TestCase):
             self.assertEqual(vw.keys(), ["a"])
 
 
+class AllOwnerKeysTest(unittest.TestCase):
+    def test_owner_keys_in_order_family_never(self):
+        from unittest.mock import patch
+        env = {"GEMINI_API_KEY": "a", "GEMINI_API_KEY_2": "a", "GEMINI_API_KEY_PARV": "p", "GEMINI_API_KEY_QUIZ": "q",
+               "GEMINI_API_KEY_KAHANI": "k", "GEMINI_API_KEY_SANATAN": "wife", "GEMINI_API_KEY_KHOJ": "mother"}
+        with patch.dict("os.environ", env, clear=True):
+            self.assertEqual(vw.keys(), ["a", "p", "k", "q"])
+
+    def test_key_report_never_prints_a_key(self):
+        import gemini_keys
+        secret = "AIzaFAKE-1234567890-SECRET"
+        lines = gemini_keys.report({"GEMINI_API_KEY": secret, "GEMINI_API_KEY_PARV": secret, "GEMINI_API_KEY_2": "other"},
+                                   check=lambda k: "ठीक")
+        text = "\n".join(lines)
+        self.assertNotIn(secret, text)
+        self.assertNotIn("FAKE", text)
+        self.assertIn("GEMINI_API_KEY_PARV: भरी — वही key जो GEMINI_API_KEY", text)
+        self.assertIn("GEMINI_API_KEY_3: खाली", text)
+        self.assertIn("अलग-अलग keys: 2", text)
+
+
 if __name__ == "__main__":
     unittest.main()

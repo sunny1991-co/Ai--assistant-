@@ -53,6 +53,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_PARV: ${{ secrets.GEMINI_API_KEY_PARV }}
+          GEMINI_API_KEY_2_PARV: ${{ secrets.GEMINI_API_KEY_2_PARV }}
+          GEMINI_API_KEY_KAHANI: ${{ secrets.GEMINI_API_KEY_KAHANI }}
+          GEMINI_API_KEY_2_KAHANI: ${{ secrets.GEMINI_API_KEY_2_KAHANI }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           [[ "$TAG" =~ ^[a-z0-9-]{3,100}$ ]] || { echo "::error::tag ठीक नहीं"; exit 1; }
