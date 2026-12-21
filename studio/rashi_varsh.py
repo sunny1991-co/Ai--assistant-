@@ -132,7 +132,9 @@ fear, no guarantees, no money or health advice, no numbers that are not above. F
 about the biggest change of the year. End with one simple traditional उपाय and ask viewers to comment their sign.
 title and short_title: the same, at most 60 characters, starting with "{sign} राशि {year}" then a hook (e.g.
 "{sign} राशि {year}: शनि का बड़ा बदलाव कब?"), no hashtags. Image prompts: the zodiac symbol of {sign} and calm
-Indian devotional skies, no text."""
+Indian devotional skies, no text. NO HUMAN-ANIMAL MIX: never draw the sign's animal as a person's head or body
+part (21 Dec: a man with a bull's head); people stay fully human, and the sign appears only as a small glowing
+glyph or symbol in the background."""
 
 
 WORDS = (80, 115)   # spoken Hindi words the Short may have (about 40–52 s with the local voice)

@@ -265,3 +265,26 @@ class CheckBeforeUploadTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoHybridAndMonkeyFaceTest(unittest.TestCase):
+    """21 Dec: the varsh Short drew a man with a bull's head; a Hanuman close-up drew a human child."""
+
+    def test_varsh_pictures_forbid_human_animal_mix(self):
+        rules = rashi_varsh.RULES
+        self.assertIn("NO HUMAN-ANIMAL MIX", rules)
+        self.assertIn("glyph", rules)
+
+    def test_hanuman_action_names_the_monkey_face_and_no_seed_is_sent(self):
+        import bal_hanuman, media
+        from unittest import mock
+        for day in (f"2026-12-{n}" for n in range(20, 30)):
+            for shot, text in zip(bal_hanuman.scene(day)[2], bal_hanuman.prompts(day)):
+                if "{c}" in shot:
+                    head = text[:text.index(bal_hanuman.CHAR)]
+                    self.assertIn("monkey face", head, text)
+        seen = {}
+        with mock.patch.object(media, "make_images", lambda *a, **k: seen.update(k) or (_ for _ in ()).throw(StopIteration)):
+            with self.assertRaises(StopIteration):
+                bal_hanuman.make("2026-12-21", "/tmp/claude-0/s/149384196579/scratchpad/bh-out")
+        self.assertNotIn("extra", seen)

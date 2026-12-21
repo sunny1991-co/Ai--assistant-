@@ -31,6 +31,9 @@ COMMENT = "कमेंट में लिखें: जय श्री रा
 # face each shot (a monkey, then a human child). Now the action comes first, then this short fixed tag, every
 # picture is a wide shot unless the shot says close-up, and one seed per day keeps the look the same.
 NAME = "Bal Hanuman"
+# 21 Dec: with only the name in the action, flux drew a plain human child in the close-ups; the action now names
+# the monkey face itself. Cloudflare's flux-1-schnell refuses a "seed" (HTTP 400), so none is sent.
+ACTOR = "Bal Hanuman (a baby monkey with a monkey face and a curled tail)"
 CHAR = ("Bal Hanuman is a baby monkey god: monkey face, round monkey ears, long curled monkey tail, golden-orange fur, "
         "red dhoti, small golden crown, the same character in every picture")
 MOTHER = "mother Anjana (a gentle mother in a red and gold saree)"
@@ -134,7 +137,7 @@ def topic(day):
 
 def prompt(shot):
     """One shot as a picture prompt: the framing and the action first, then the fixed character tag."""
-    text = shot.format(c=NAME).replace("mother Anjana", MOTHER)
+    text = shot.format(c=ACTOR).replace("mother Anjana", MOTHER)
     framing = "" if text.startswith("close-up") else WIDE
     return framing + text + (". " + CHAR if "{c}" in shot else "")
 
@@ -245,8 +248,7 @@ def make(day, out, work=None, pictures=None):
     work.mkdir(parents=True, exist_ok=True)
     hook, blessing, _ = scene(day)
     lines = [{"image": p} for p in prompts(day)]
-    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA,
-                                                  extra={"seed": seed(day)})))(work, lines)
+    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
     images = [media.image_file(str(work), line["image"]) for line in lines]
     secs = timings(len(images))
     top, end = overlay(work / "top.png", blessing), overlay(work / "end.png", blessing, end=True)
