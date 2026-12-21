@@ -718,7 +718,7 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
     out = os.path.join(folder(day), "out")
     os.makedirs(out, exist_ok=True)
     when = hindi_date(day)
-    made, failed = {}, {}
+    made, failed, checks = {}, {}, {}
     import copy
     shown = copy.deepcopy(quiz)                   # pictures are attached only for drawing, never saved
     found = pictures(shown, log_, make_images)
@@ -741,8 +741,14 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
                 found_old = pictures({"sets": {"old": qs}}, log_, make_images)
                 for q in qs:
                     q["picture"] = found_old.get(q.get("image"))
+            if sub != "ca":                     # every question of a topic shows the topic's photo (21 Dec: the
+                pics = {q.get("topic"): q["picture"] for q in qs if q.get("picture")}   # extra ones had none)
+                for q in qs:
+                    if not q.get("picture") and pics.get(q.get("topic")):
+                        q["picture"] = pics[q["topic"]]
             quiz_video.LAST.clear()
             quiz_video.make(kind, qs, os.path.join(out, name), CACHE, when, voices=voices, log=log_, seed=f"{day}-{name}")
+            checks[name] = quiz_video.LAST.get("qa") or []
             qs = quiz_video.LAST.get("questions") or qs     # a Short cut to 3 minutes lists only what it shows
             picture = next((q["picture"] for q in qs if q.get("picture")), None)
             if label and picture:
@@ -755,6 +761,7 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
         except Exception as e:  # noqa: BLE001 — one failed video never costs the others
             failed[name] = f"{type(e).__name__}: {e}"[:300]
             log_(f"{name}: failed ({failed[name]})")
+    report_checks(day, made, failed, checks)
     if not made:
         raise RuntimeError("; ".join(f"{k}: {v}" for k, v in failed.items()) or "nothing to make")
     write(os.path.join(out, "youtube.txt"), youtube_text(quiz, made))
@@ -762,6 +769,18 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
     save(quiz)
     log_(f"quiz {day}: made {', '.join(made)}" + (f"; failed {', '.join(failed)}" if failed else ""))
     return made, failed
+
+
+def report_checks(day, made, failed, checks):
+    """Each video's check (voice, photo, signs on screen) at the end of the day's review.md, which the daily report
+    reads; the sound and picture checks of final_check.py follow before the release."""
+    rows = [f"- ✔ {n}" if not checks.get(n) else f"- ⚠ {n}: " + "; ".join(checks[n]) for n in made]
+    rows += [f"- ✖ {n}: नहीं बनी, अपलोड नहीं होगी ({why})" for n, why in failed.items()]
+    if not rows:
+        return
+    path = os.path.join(folder(day), "review.md")
+    with open(path, "a", encoding="utf-8") as f:
+        f.write("\n\n## वीडियो की जाँच (आवाज़, फ़ोटो, स्क्रीन के निशान)\n\n" + "\n".join(rows) + "\n")
 
 
 def cmd_preview(day, out, make_images=None, log_=log, extra=None):

@@ -61,11 +61,20 @@ PERCENT_TRICK = {5: "10% निकालकर उसका आधा", 10: "ब
                  50: "बस आधा", 75: "4 से भाग, फिर 3 गुना"}
 
 
+# 21 Dec: a topic class asks 15 questions of one topic, and one form fifteen times ("एक वस्तु ... विक्रय मूल्य?")
+# was dull. Each topic now has a few forms, each with its quick trick.
 def m_percent(rng):
     p = rng.choice([5, 10, 50, 15, 20, 25, 30, 40, 75])
     n = rng.randrange(20, 200) * (100 // __import__("math").gcd(p, 100))
     a = n * p // 100
     ten = n / 10
+    form = rng.choice(["of", "what", "whole"])
+    if form == "what":                      # a is what per cent of n
+        return _mcq(rng, "math", f"{a}, {n} का कितना प्रतिशत है?", f"{p}%", [f"{x}%" for x in (p + 5, p * 2, abs(p - 5) or 1, p + 10)],
+                    f"ट्रिक: {a} ÷ {n} को 100 से गुणा कीजिए: ({a} × 100) ÷ {n} = {p}%")
+    if form == "whole":                     # p % of a number is a: the number
+        return _mcq(rng, "math", f"किसी संख्या का {p}% {a} है। वह संख्या क्या है?", n, _near(rng, n, max(5, n // 5)),
+                    f"ट्रिक: {p}% = {a}, तो 1% = {a} ÷ {p}, और 100% = {a} × 100 ÷ {p} = {n}")
     how = {5: f"10% = {_f(ten)}, आधा = {a}", 10: f"{n} ÷ 10 = {a}", 20: f"{n} ÷ 5 = {a}", 25: f"{n} ÷ 4 = {a}", 50: f"{n} का आधा = {a}",
            15: f"10% = {_f(ten)}, 5% = {_f(ten / 2)}, कुल {a}", 30: f"10% = {_f(ten)}, × 3 = {a}",
            40: f"10% = {_f(ten)}, × 4 = {a}", 75: f"{n} ÷ 4 = {n // 4}, × 3 = {a}"}[p]
@@ -76,10 +85,25 @@ def m_percent(rng):
 def m_profit(rng):
     cp = rng.randrange(2, 40) * 100
     p = rng.choice([10, 20, 25, 30, 40, 50])
-    sp = cp + cp * p // 100
+    gain = cp * p // 100
+    sp = cp + gain
+    form = rng.choice(["sp", "rate", "loss", "cp"])
+    if form == "rate":                      # cost and selling price given: the profit per cent
+        return _mcq(rng, "math", f"एक वस्तु {cp} रुपये में खरीदी और {sp} रुपये में बेची गई। लाभ प्रतिशत क्या है?", f"{p}%",
+                    [f"{x}%" for x in (p + 5, p * 2, p - 5, p + 10)],
+                    f"ट्रिक: लाभ = {sp} − {cp} = {gain}; लाभ% = {gain} × 100 ÷ {cp} = {p}%")
+    if form == "loss":                      # sold at a loss: the selling price
+        q = cp - gain
+        return _mcq(rng, "math", f"एक वस्तु {cp} रुपये में खरीदी गई और {p}% हानि पर बेची गई। विक्रय मूल्य कितना है?", q,
+                    [sp, cp - p, q - cp * 5 // 100], f"ट्रिक: हर 100 पर {p} हानि; {cp} में {cp // 100} सौ हैं, तो हानि "
+                    f"{cp // 100} × {p} = {gain}। {cp} − {gain} = {q}")
+    if form == "cp":                        # selling price and profit given: the cost price
+        return _mcq(rng, "math", f"एक वस्तु {p}% लाभ पर {sp} रुपये में बेची गई। उसका क्रय मूल्य कितना था?", cp,
+                    [sp - p, sp - sp * p // 100, cp + 100], f"ट्रिक: क्रय मूल्य 100 मानें, तो विक्रय मूल्य {100 + p}; "
+                    f"{sp} ÷ {100 + p} × 100 = {cp}")
     return _mcq(rng, "math", f"एक वस्तु {cp} रुपये में खरीदी गई और {p}% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
-                sp, [cp - cp * p // 100, cp + p, sp + cp * 5 // 100], f"ट्रिक: हर 100 पर {p} लाभ; {cp} में {cp // 100} सौ हैं, तो लाभ {cp // 100} × {p} = {sp - cp}। "
-                f"{cp} + {sp - cp} = {sp}")
+                sp, [cp - gain, cp + p, sp + cp * 5 // 100], f"ट्रिक: हर 100 पर {p} लाभ; {cp} में {cp // 100} सौ हैं, तो लाभ {cp // 100} × {p} = {gain}। "
+                f"{cp} + {gain} = {sp}")
 
 
 def m_interest(rng):
@@ -87,12 +111,27 @@ def m_interest(rng):
     r = rng.choice([4, 5, 6, 8, 10, 12])
     t = rng.choice([2, 3, 4, 5])
     si = pr * r * t // 100
+    year = pr * r // 100
+    form = rng.choice(["si", "amount", "rate"])
+    if form == "amount":                    # the amount (principal plus interest)
+        return _mcq(rng, "math", f"{pr} रुपये {r}% वार्षिक साधारण ब्याज पर {t} वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+                    pr + si, [si, pr + year, pr + si + year],
+                    f"ट्रिक: एक साल का ब्याज = {pr // 100} × {r} = {year}; {t} साल का = {si}; मिश्रधन = {pr} + {si} = {pr + si}")
+    if form == "rate":                      # interest given: the rate
+        return _mcq(rng, "math", f"{pr} रुपये पर {t} वर्ष का साधारण ब्याज {si} रुपये है। वार्षिक ब्याज दर क्या है?", f"{r}%",
+                    [f"{x}%" for x in (r + 1, r + 2, r - 1, r * 2)],
+                    f"ट्रिक: एक साल का ब्याज = {si} ÷ {t} = {year}; दर = {year} × 100 ÷ {pr} = {r}%")
     return _mcq(rng, "math", f"{pr} रुपये पर {r}% वार्षिक दर से {t} वर्ष का साधारण ब्याज कितना होगा?", si,
-                [pr * r // 100, si + pr * r // 100, si - pr * r // 100 if t > 2 else si * 2],
-                f"ट्रिक: एक साल का ब्याज = {pr // 100} × {r} = {pr * r // 100}; {t} साल का = {pr * r // 100} × {t} = {si}")
+                [year, si + year, si - year if t > 2 else si * 2],
+                f"ट्रिक: एक साल का ब्याज = {pr // 100} × {r} = {year}; {t} साल का = {year} × {t} = {si}")
 
 
 def m_average(rng):
+    if rng.random() < .3:                   # the average of the first n natural numbers
+        n = rng.choice([9, 11, 15, 19, 21, 25, 31, 41, 49, 51, 99])
+        avg = (n + 1) // 2
+        return _mcq(rng, "math", f"पहली {n} प्राकृतिक संख्याओं का औसत क्या है?", avg, [n // 2, avg + 1, n],
+                    f"ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = ({n} + 1) ÷ 2 = {avg}")
     k = rng.choice([4, 5])
     avg = rng.randrange(12, 90)
     nums = [avg + d for d in rng.sample(range(-10, 11), k - 1)]
@@ -114,6 +153,18 @@ def m_train(rng):
     ms = v * 5 // 18
     t = rng.randrange(6, 25)
     length = ms * t
+    form = rng.choice(["pole", "platform", "speed"])
+    if form == "platform":                  # train and platform: both lengths
+        plat = ms * rng.randrange(5, 20)
+        tt = (length + plat) // ms
+        return _mcq(rng, "math", f"{length} मीटर लंबी ट्रेन {v} किमी/घंटा की चाल से {plat} मीटर लंबे प्लेटफॉर्म को कितने सेकंड "
+                    f"में पार करेगी?", tt, [length // ms, plat // ms, tt + 3],
+                    f"ट्रिक: {v} ÷ 18 × 5 = {ms} मीटर/सेकंड; दूरी = ट्रेन + प्लेटफॉर्म = {length + plat} मीटर; "
+                    f"{length + plat} ÷ {ms} = {tt} सेकंड")
+    if form == "speed":                     # length and time given: the speed in km/h
+        return _mcq(rng, "math", f"{length} मीटर लंबी ट्रेन एक खंभे को {t} सेकंड में पार करती है। उसकी चाल किमी/घंटा में कितनी है?",
+                    v, [ms, v + 18, v - 18 if v > 36 else v + 36],
+                    f"ट्रिक: {length} ÷ {t} = {ms} मीटर/सेकंड; किमी/घंटा के लिए × 18 ÷ 5: {ms} × 18 ÷ 5 = {v}")
     return _mcq(rng, "math", f"{length} मीटर लंबी ट्रेन {v} किमी/घंटा की चाल से एक खंभे को कितने सेकंड में पार करेगी?",
                 t, _near(rng, t, 4), f"ट्रिक: {v} ÷ 18 = {v // 18}, × 5 = {ms} मीटर/सेकंड; खंभे के लिए दूरी = ट्रेन की लंबाई; "
                 f"{length} ÷ {ms} = {t} सेकंड")
@@ -123,6 +174,11 @@ def m_work(rng):
     a, b = rng.choice([(12, 24), (10, 15), (20, 30), (6, 12), (15, 30), (12, 36), (18, 9), (24, 12), (40, 60), (21, 42)])
     t = a * b // (a + b)
     lcm = a * b // __import__("math").gcd(a, b)
+    if rng.random() < .4:                   # together and B given: A alone
+        return _mcq(rng, "math", f"A और B मिलकर एक काम {t} दिन में करते हैं। B अकेला उसे {b} दिन में करता है। A अकेला कितने दिन में करेगा?",
+                    a, [b - t, a + 2 if a + 2 != b else a + 3, (a + b) // 2 if (a + b) // 2 not in (a, b) else a * 2],
+                    f"ट्रिक: कुल काम = {lcm} इकाई; मिलकर रोज़ {lcm // t}, B रोज़ {lcm // b}, तो A रोज़ {lcm // t - lcm // b}; "
+                    f"{lcm} ÷ {lcm // a} = {a} दिन")
     return _mcq(rng, "math", f"A किसी काम को {a} दिन में और B {b} दिन में करता है। दोनों मिलकर वह काम कितने दिन में करेंगे?",
                 t, [(a + b) // 2, abs(a - b) or t + 2, t + 2],
                 f"ट्रिक: कुल काम = {a} और {b} का LCM = {lcm} इकाई; A रोज़ {lcm // a}, B रोज़ {lcm // b}, मिलकर "
@@ -131,25 +187,45 @@ def m_work(rng):
 
 def m_ratio(rng):
     x, y = rng.choice([(2, 3), (3, 5), (1, 4), (3, 4), (2, 5), (4, 5), (5, 7)])
-    total = (x + y) * rng.randrange(20, 200)
-    share = total * x // (x + y)
+    part = rng.randrange(20, 200)
+    total = (x + y) * part
+    share, other = x * part, y * part
+    form = rng.choice(["a", "b", "total"])
+    if form == "b":
+        return _mcq(rng, "math", f"{total} रुपये को A और B में {x}:{y} के अनुपात में बाँटा गया। B को कितने रुपये मिलेंगे?",
+                    other, [share, part, other + part],
+                    f"ट्रिक: कुल हिस्से {x} + {y} = {x + y}; एक हिस्सा = {total} ÷ {x + y} = {part}; B के {y} हिस्से = {other}")
+    if form == "total":                     # A's share given: the whole sum
+        return _mcq(rng, "math", f"कुछ रुपये A और B में {x}:{y} के अनुपात में बाँटे गए। A को {share} रुपये मिले। कुल रकम कितनी थी?",
+                    total, [share + y, other, total + part],
+                    f"ट्रिक: A के {x} हिस्से = {share}, तो एक हिस्सा = {part}; कुल {x + y} हिस्से = {total}")
     return _mcq(rng, "math", f"{total} रुपये को A और B में {x}:{y} के अनुपात में बाँटा गया। A को कितने रुपये मिलेंगे?",
-                share, [total * y // (x + y), total // (x + y), share + total // (x + y)],
-                f"ट्रिक: कुल हिस्से {x} + {y} = {x + y}; एक हिस्सा = {total} ÷ {x + y} = {total // (x + y)}; "
+                share, [other, part, share + part],
+                f"ट्रिक: कुल हिस्से {x} + {y} = {x + y}; एक हिस्सा = {total} ÷ {x + y} = {part}; "
                 f"A के {x} हिस्से = {share}")
 
 
 def m_lcm(rng):
     import math
     a, b = rng.sample([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24, 25, 30], 2)
-    lcm = a * b // math.gcd(a, b)
+    lcm, hcf = a * b // math.gcd(a, b), math.gcd(a, b)
+    if rng.random() < .4 and hcf > 1:       # the HCF
+        return _mcq(rng, "math", f"{a} और {b} का महत्तम समापवर्तक (HCF) क्या है?", hcf, [lcm, 1, hcf * 2, hcf + 1],
+                    f"ट्रिक: छोटी संख्या {min(a, b)} के भाजक बड़े से छोटे क्रम में देखिए; जो {max(a, b)} को भी काटे, वही HCF: {hcf}")
     return _mcq(rng, "math", f"{a} और {b} का लघुत्तम समापवर्त्य (LCM) क्या है?", lcm,
-                [a * b if a * b != lcm else lcm * 2, math.gcd(a, b), lcm + max(a, b)],
+                [a * b if a * b != lcm else lcm * 2, hcf, lcm + max(a, b)],
                 f"ट्रिक: बड़ी संख्या {max(a, b)} का पहाड़ा देखिए; जो पहली संख्या {min(a, b)} से भी कटे, "
                 f"वही LCM: {lcm}")
 
 
 def m_simplify(rng):
+    if rng.random() < .4:                   # two products: a × b − c × d
+        a, b, c, d = rng.randrange(11, 26), rng.randrange(5, 13), rng.randrange(3, 10), rng.randrange(3, 10)
+        if c * d >= a * b - 5:                 # the answer stays a plain positive number
+            a += 10
+        v = a * b - c * d
+        return _mcq(rng, "math", f"{a} × {b} − {c} × {d} = ?", v, [a * b + c * d, (a * b - c) * d, v + 10],
+                    f"ट्रिक: BODMAS, पहले दोनों गुणा: {a} × {b} = {a * b}, {c} × {d} = {c * d}; फिर {a * b} − {c * d} = {v}")
     a, b, c, d = rng.randrange(6, 26), rng.randrange(3, 13), rng.randrange(20, 200), rng.randrange(2, 10)
     e = d * rng.randrange(3, 20)
     v = a * b + c - e // d
@@ -158,6 +234,11 @@ def m_simplify(rng):
 
 
 def m_square(rng):
+    if rng.random() < .35:                  # the square of a number ending in 5
+        t = rng.randrange(1, 10)
+        n = t * 10 + 5
+        return _mcq(rng, "math", f"{n} का वर्ग क्या है?", n * n, [n * n - 100, n * n + 100, t * (t + 1) * 10 + 25],
+                    f"ट्रिक: 5 पर ख़त्म होने वाली संख्या: {t} × {t + 1} = {t * (t + 1)}, आगे 25 लगाइए: {n * n}")
     n = rng.randrange(11, 40)
     sq, lo = n * n, n // 10 * 10
     if n % 10 in (0, 5):
@@ -294,7 +375,7 @@ REASONING = (r_series, r_letters, r_code, r_direction, r_odd, r_position, r_age)
 # Owner (19 Dec): "gs ka jo bhi topic ho uske sambhavit MCQ usi video m" — one topic per video, its likely exam
 # questions together. Each topic: (Hindi name, English prompt for its one clear 3D picture).
 COMPUTED_TOPICS = {
-    "m_percent": ("प्रतिशत", "3D render of a round pizza cut into equal slices on a wooden table"),
+    "m_percent": ("प्रतिशत", "3D render of a ten by ten grid of small square wooden tiles on a desk, a quarter of the tiles painted blue"),
     "m_profit": ("लाभ और हानि", "3D render of a small Indian shop counter full of goods and a cash box"),
     "m_interest": ("साधारण ब्याज", "3D render of stacks of coins with a small green plant growing from them"),
     "m_average": ("औसत", "3D render of a row of glasses filled with water to different levels"),

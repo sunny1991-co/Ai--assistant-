@@ -872,12 +872,62 @@ def quiz_voices(cache_dir, lines, log=print):
                                faster=SWARA_PACE, pitch=SWARA_PITCH)
 
 
+# ---------------- checks before a video goes out (owner, 21 Dec: "voice khrab ho ya background ya kuch aur sab
+# check karo") ----------------
+def voice_problems(spoken, vf):
+    """Spoken lines whose sound does not fit their words: cut short or empty (TTS hiccup), or far too long (stuck)."""
+    bad = []
+    for k, (line, (path, _)) in enumerate(zip(spoken, vf)):
+        chars = len(re.sub(r"\s+", "", line["text"]))
+        try:
+            sec = len(read_wav(path)) / R
+        except Exception:  # noqa: BLE001 — an unreadable file is a broken line
+            sec = 0.0
+        if sec < .25 + chars / 45 or sec > 2.5 + chars / 4:
+            bad.append((k, round(sec, 1), line["text"][:50]))
+    return bad
+
+
+def dropped_signs(text):
+    """Characters of on-screen text that no font draws (they would silently vanish, like the minus did)."""
+    from render import runs
+    kept = "".join(r for _, r in runs(text))
+    return sorted({ch for ch in text if ch not in kept and not ch.isspace() and ord(ch) < 0x1F000
+                   and not 0x2600 <= ord(ch) <= 0x27BF and not 0xFE00 <= ord(ch) <= 0xFE0F})
+
+
+def screen_problems(questions):
+    """Soft problems of what the video shows: no topic photo at all, signs that would not be drawn."""
+    out = []
+    if not any(q.get("picture") for q in questions):
+        out.append("background photo नहीं बनी (सादा डिज़ाइन)")
+    texts = [q.get("q", "") for q in questions] + [o for q in questions for o in q.get("options", [])]
+    texts += [q.get("explain", "") or "" for q in questions] + [f for q in questions for f in q.get("lesson") or []]
+    signs = sorted({ch for t in texts for ch in dropped_signs(t)})
+    if signs:
+        out.append("ये निशान स्क्रीन पर नहीं दिखेंगे: " + " ".join(signs))
+    return out
+
+
 def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print, seed=""):
     """questions of one subject (Short) or mixed (long). Returns seconds."""
     subject = questions[0]["subject"] if len({q["subject"] for q in questions}) == 1 else "mix"
     title_subject = mcq_bank.SUBJECTS[subject][0]
     spoken = lines_for(questions, kind, title_subject, seed)
     vf = (voices or (lambda ls: quiz_voices(cache_dir, ls, log)))(spoken)
+    bad = voice_problems(spoken, vf)
+    if bad and not voices:                     # once more: the broken lines' cached sound is made again
+        log(f"{os.path.basename(out_mp4)}: voice of {len(bad)} line(s) looks broken, made again")
+        for k, _, _ in bad:
+            try:
+                os.remove(vf[k][0])
+            except OSError:
+                pass
+        vf = quiz_voices(cache_dir, spoken, log)
+        bad = voice_problems(spoken, vf)
+    if bad:                                    # a video with a broken voice never goes out
+        raise RuntimeError("आवाज़ ख़राब: " + "; ".join(f"लाइन {k + 1} ({sec} s): {t}" for k, sec, t in bad[:3]))
+    LAST["qa"] = screen_problems(questions)
     tmp = tempfile.mkdtemp(prefix="quiz_")
     shots, audio, talk = [], [], []
 

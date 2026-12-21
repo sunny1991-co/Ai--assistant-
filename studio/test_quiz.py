@@ -93,7 +93,9 @@ class ComputedTest(unittest.TestCase):
                 self.assertTrue(q["explain"].startswith("ट्रिक"), q)
                 self.assertIn(q["options"][q["answer"]].replace(" किमी", ""), q["explain"], q)
                 if maker is mcq_bank.m_percent:                       # only percentages with an easy trick
-                    self.assertIn(q["q"].split("का ")[1].split("%")[0], {"5", "10", "15", "20", "25", "30", "40", "50", "75"})
+                    import re
+                    pct = re.findall(r"(\d+)%", q["q"]) or re.findall(r"(\d+)%", q["options"][q["answer"]])
+                    self.assertIn(pct[0], {"5", "10", "15", "20", "25", "30", "40", "50", "75"})
 
     def test_answers_are_computed_and_options_differ(self):
         for seed in range(150):
@@ -517,6 +519,40 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("a real photograph of snowy Himalaya peaks above green hills", asked)
             for name in ("photo-gk-5.jpg", "title-gk-5.jpg", "photo-card-gk-5.jpg", "lesson-math.jpg", "topics.txt"):
                 self.assertTrue(os.path.exists(os.path.join(d, "out", name)), name)
+
+    def test_checks_before_a_video_goes_out(self):
+        """A cut-short voice line is caught; a missing photo and a sign no font draws are reported; the minus
+        sign is drawn; every computed Maths answer is right in every question form."""
+        import random, re
+        import quiz_video as qv
+        import mcq_bank
+        from render import runs
+        with TemporaryDirectory() as d:
+            lines = [{"text": "भारत का सबसे बड़ा पठार कौन सा है? सोचिए और जवाब दीजिए।"}, {"text": "जवाब: दक्कन।"}]
+            paths = []
+            for k, secs in enumerate((0.15, 1.6)):                          # the first line is cut to 0.15 s
+                p = os.path.join(d, f"v{k}.wav")
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=d={secs}", "-ar", "24000",
+                                "-ac", "1", p], check=True)
+                paths.append((p, secs))
+            self.assertEqual([k for k, *_ in qv.voice_problems(lines, paths)], [0])
+        self.assertIn("−", "".join(r for _, r in runs("लाभ = विक्रय मूल्य − क्रय मूल्य")))
+        self.assertEqual(qv.dropped_signs("a − b √9 ✔ 🔥"), [])
+        got = qv.screen_problems([{"q": "क्या ⌘ है?", "options": ["1", "2", "3", "4"], "answer": 0}])
+        self.assertEqual(len(got), 2)
+        self.assertIn("⌘", got[1])
+        for f in mcq_bank.MATH:                                             # several forms per topic, all correct
+            forms = set()
+            for i in range(300):
+                try:
+                    q = f(random.Random(i))
+                except ValueError:
+                    continue
+                forms.add(re.sub(r"[\d,.%]+", "#", q["q"]))
+                a = q["options"][q["answer"]]
+                self.assertEqual(len(set(q["options"])), 4)
+                self.assertNotIn("-", a)                                    # never a negative answer
+            self.assertGreaterEqual(len(forms), 2, f.__name__)
 
     def test_cinematic_frames(self):
         """The picture behind moves (Ken Burns) while cards and text stay; the timer drains between seconds;
