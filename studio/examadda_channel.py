@@ -404,6 +404,10 @@ def main(argv):
         setup(token, channel_id)
         for f, vid in (a.split("=", 1) for a in argv[1:]):     # earlier uploads: file=video_id
             add_to_playlist(token, f, vid)
+    elif argv[:1] == ["hide"]:                  # hide videoId ... (failed the review: private, not deleted)
+        for vid in argv[1:]:
+            youtube_upload.publish_public(token, vid, "private")
+            print(f"{vid}: private")
     elif argv[:1] == ["report"]:
         print(report(token, channel_id, argv[1] if len(argv) > 1 else None))
     return 0

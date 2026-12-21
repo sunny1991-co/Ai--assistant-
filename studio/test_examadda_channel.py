@@ -138,6 +138,14 @@ class ChannelTest(unittest.TestCase):
         self.assertIn("retry in 51s", md)
         self.assertIn("Do not reproduce", ch.WATCH)
 
+    def test_hide_makes_failed_videos_private(self):
+        pub = unittest.mock.Mock()
+        with unittest.mock.patch.object(ch, "channel_token", return_value=("t", "c")), \
+             unittest.mock.patch.object(ch.youtube_upload, "publish_public", pub):
+            self.assertEqual(ch.main(["hide", "AAA", "BBB"]), 0)
+        self.assertEqual(pub.call_args_list, [unittest.mock.call("t", "AAA", "private"),
+                                              unittest.mock.call("t", "BBB", "private")])
+
 
 if __name__ == "__main__":
     unittest.main()

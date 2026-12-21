@@ -33,6 +33,9 @@ on:
       setup:
         description: "चैनल पेज (विवरण, कीवर्ड, बैनर) फिर से: yes, या पुरानी वीडियो प्लेलिस्ट में: file=videoId,…"
         required: false
+      hide:
+        description: "जाँच में फ़ेल हुई पहले से अपलोड वीडियो private करें: videoId,…"
+        required: false
   schedule:
     - cron: '43 15 * * *'        # 21:13 IST: the day's report
 permissions:
@@ -122,6 +125,11 @@ jobs:
         env:
           SETUP: ${{ inputs.setup }}
         run: python studio/examadda_channel.py setup $(echo "$SETUP" | tr ',' ' ' | sed 's/^yes$//')
+      - name: Hide videos that failed the review
+        if: inputs.hide != ''
+        env:
+          HIDE: ${{ inputs.hide }}
+        run: python studio/examadda_channel.py hide $(echo "$HIDE" | tr ',' ' ')
       - name: Report
         run: |
           python studio/examadda_channel.py report studio/quiz/channel-stats.csv > studio/quiz/channel-report.md
