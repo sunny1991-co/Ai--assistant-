@@ -10,6 +10,9 @@ from tempfile import TemporaryDirectory
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+# the videos are drawn frame by frame (zoom, swipe, smooth timer); 10 fps keeps this suite as quick as it was, the
+# real videos are 30 fps
+os.environ.setdefault("QUIZ_FPS", "10")
 import current_affairs as ca  # noqa: E402
 import mcq_bank  # noqa: E402
 
@@ -514,6 +517,51 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("a real photograph of snowy Himalaya peaks above green hills", asked)
             for name in ("photo-gk-5.jpg", "title-gk-5.jpg", "photo-card-gk-5.jpg", "lesson-math.jpg", "topics.txt"):
                 self.assertTrue(os.path.exists(os.path.join(d, "out", name)), name)
+
+    def test_cinematic_frames(self):
+        """The picture behind moves (Ken Burns) while cards and text stay; the timer drains between seconds;
+        a swipe pushes the last shot out; the whoosh and the answer hit are real sounds."""
+        import numpy as np
+        import quiz_video as qv
+        from PIL import Image
+        with TemporaryDirectory() as d:
+            pic = os.path.join(d, "p.jpg")
+            Image.effect_noise((800, 800), 80).convert("RGB").save(pic)
+            q = {"subject": "gk", "topic": "पर्वत", "picture": pic, "lesson": ["हिमालय सबसे ऊँचा है।"],
+                 "q": "सबसे ऊँचा पर्वत?", "options": ["एवरेस्ट", "K2", "कंचनजंगा", "नंदा देवी"], "answer": 0}
+            img = qv.lesson_frame("long", q, "हिमालय सबसे ऊँचा है।", 1, 1)
+            bg = qv._BG.pop("last")
+            a, b = os.path.join(d, "a.png"), os.path.join(d, "b.png")
+            img.save(a)
+            bg.save(b)
+            shot = (a, 3.0, "in", None, None, b)
+            n = 3 * qv.FPS
+            first, end = (np.asarray(qv.frame_at(shot, 0, f, n), int) for f in (0, n - 1))
+            drawn = np.asarray(img, int)
+            card = np.abs(drawn - np.asarray(bg, int)).max(axis=2) > 0
+            self.assertTrue(card.any() and (first == drawn).all())             # starts as drawn
+            self.assertGreater(np.abs(first - end)[~card].mean(), 3)            # the picture behind moves
+            self.assertEqual(np.abs(first - end)[card].max(), 0)                # the cards and text do not
+
+            t = qv.question_frame("long", q, 1, 1, "timer", 5, 5)
+            t.save(a)
+            tick = (a, 1.0, None, None, ("long", 5, 5), None)
+            ring = [np.asarray(qv.frame_at(tick, 1, f, qv.FPS), int) for f in (0, qv.FPS // 2)]
+            moved = np.abs(ring[0] - ring[1]).max(axis=2) > 0
+            self.assertTrue((ring[0] == np.asarray(t, int)).all())
+            ys, xs = np.nonzero(moved)
+            self.assertTrue(moved.any() and xs.min() > 1920 - 400 and ys.max() < 600)   # only the ring changed
+
+            red = Image.new("RGB", t.size, (255, 0, 0))
+            swipe = (a, 1.0, None, "swipe", None, None)
+            mid = np.asarray(qv.frame_at(swipe, 2, int(qv.TRANS * qv.FPS / 2), qv.FPS, last=red), int)
+            self.assertTrue((mid[:, 5] == (255, 0, 0)).all())                    # the old shot on the left ...
+            self.assertFalse((mid[:, -5] == (255, 0, 0)).all())                  # ... the new one coming in
+            self.assertTrue(qv.still(swipe, qv.FPS - 1) and not qv.still(swipe, 0))
+        self.assertGreater(np.abs(qv.whoosh()).max(), .1)
+        self.assertGreater(np.abs(qv.impact()).max(), .2)
+        s = np.zeros(qv.R, np.float32)
+        self.assertEqual(len(qv.over(s, qv.whoosh())), qv.R)                     # a sound laid over keeps the length
 
     def test_top30_short_fits_in_three_minutes(self):
         import quiz_video
