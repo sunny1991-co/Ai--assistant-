@@ -272,17 +272,18 @@ def hook_line(p):
     # owner: "shuruaat mein hi curiosity lao jo log rukein" — the day's question comes first (the same one that is on
     # screen), then a line to keep watching, then the greeting and the sky; the video answers the question.
     nak, q = p["nakshatra"], headline(p)[2]
-    greet = GREETINGS[turn(p, len(GREETINGS))]
-    facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(g=greet, nak=nak, tithi=tithi, sky=sky)
+    # 21 Dec (owner: "puri video dekho"): the opening ran 13 s of a still chart before the first sign; now only the
+    # question, a keep line and one short sky fact (no greeting, the tithi stays on the card) — about 6 s.
+    facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(nak=nak, sky=sky)
     if p["parv"]:   # the parv is named first, whatever the way
-        facts = f"{greet} आज {p['parv_name']}! " + facts[len(greet):].lstrip().removeprefix("आज ")
+        facts = f"आज {p['parv_name']}, {nak} नक्षत्र!"
     text = f"{q} {KEEP[turn(p, len(KEEP))]} {facts}"
     return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
 
 KEEP = ("जवाब इसी वीडियो में।", "रुकिए, सब बताएँगे।", "आखिर तक देखिए।")
-FACT_WAYS = ("{g} आज {nak} नक्षत्र, {tithi}… और {sky}!",
-             "{g} आज {tithi} है, {nak} नक्षत्र… और {sky}!",
-             "{g} आज आसमान में {sky}, {nak} नक्षत्र, {tithi}!")
+FACT_WAYS = ("आज {nak} नक्षत्र, और {sky}!",
+             "आज {nak} नक्षत्र… {sky}!",
+             "आज आसमान में {sky}, {nak} नक्षत्र!")
 
 def close_line(p):
     """The close names the signs the moon favours most today (both rules good), then the invitation."""
