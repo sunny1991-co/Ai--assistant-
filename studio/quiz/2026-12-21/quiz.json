@@ -1,0 +1,672 @@
+{
+ "date": "2026-12-21",
+ "state": "pending",
+ "sets": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2000 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "2200",
+     "2010",
+     "2300",
+     "1800"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 2000 में 20 सौ हैं, तो लाभ 20 × 10 = 200। 2000 + 200 = 2200",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 3800 रुपये में खरीदी गई और 40% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "5510",
+     "3840",
+     "2280",
+     "5320"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 40 लाभ; 3800 में 38 सौ हैं, तो लाभ 38 × 40 = 1520। 3800 + 1520 = 5320",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 3400 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "3060",
+     "3740",
+     "3410",
+     "3910"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 3400 में 34 सौ हैं, तो लाभ 34 × 10 = 340। 3400 + 340 = 3740",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 3500 रुपये में खरीदी गई और 30% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "4725",
+     "2450",
+     "3530",
+     "4550"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 30 लाभ; 3500 में 35 सौ हैं, तो लाभ 35 × 30 = 1050। 3500 + 1050 = 4550",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 800 रुपये में खरीदी गई और 50% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1200",
+     "850",
+     "400",
+     "1240"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 50 लाभ; 800 में 8 सौ हैं, तो लाभ 8 × 50 = 400। 800 + 400 = 1200",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? B, F, J, N, ?",
+    "options": [
+     "Q",
+     "S",
+     "R",
+     "T"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: B 2, F 6, J 10, N 14; हर बार 4 जुड़ रहा है, तो 18 यानी R",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? A, E, I, M, ?",
+    "options": [
+     "P",
+     "R",
+     "S",
+     "Q"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: A 1, E 5, I 9, M 13; हर बार 4 जुड़ रहा है, तो 17 यानी Q",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? C, F, I, L, ?",
+    "options": [
+     "O",
+     "N",
+     "Q",
+     "P"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: C 3, F 6, I 9, L 12; हर बार 3 जुड़ रहा है, तो 15 यानी O",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? H, K, N, Q, ?",
+    "options": [
+     "U",
+     "T",
+     "S",
+     "V"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: H 8, K 11, N 14, Q 17; हर बार 3 जुड़ रहा है, तो 20 यानी T",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? E, G, I, K, ?",
+    "options": [
+     "L",
+     "O",
+     "N",
+     "M"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: E 5, G 7, I 9, K 11; हर बार 2 जुड़ रहा है, तो 13 यानी M",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   }
+  ]
+ },
+ "notes": [
+  "करंट अफेयर्स नहीं बने: ApiError",
+  "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "सामान्य ज्ञान नहीं बने: ApiError",
+  "कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "कंप्यूटर नहीं बने: ApiError",
+  "विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "विज्ञान नहीं बने: ApiError"
+ ],
+ "topics": {
+  "math": {
+   "name": "लाभ और हानि",
+   "key": "m_profit",
+   "image": "3D render of a small Indian shop counter full of goods and a cash box",
+   "lesson": [
+    "लाभ = विक्रय मूल्य − क्रय मूल्य, और हानि = क्रय मूल्य − विक्रय मूल्य।",
+    "लाभ या हानि का प्रतिशत हमेशा क्रय मूल्य पर निकलता है।",
+    "लाभ प्रतिशत = लाभ × 100 ÷ क्रय मूल्य।",
+    "क्रय मूल्य 100 मानें, तो 20 प्रतिशत लाभ पर विक्रय मूल्य 120, और 20 प्रतिशत हानि पर 80 होगा।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "लाभ और हानि का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  },
+  "reasoning": {
+   "name": "अक्षर श्रृंखला",
+   "key": "r_letters",
+   "image": "3D render of colourful wooden toy blocks lined up in a row on a table",
+   "lesson": [
+    "अक्षर श्रृंखला में हर अक्षर को उसकी जगह की संख्या में बदलें: A 1, B 2, और Z 26।",
+    "फिर संख्याओं की तरह अंतर देखें, जैसे हर बार 2 आगे या 3 पीछे।",
+    "Z के बाद गिनती फिर से A से शुरू होती है।"
+   ],
+   "easy": [
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "अक्षर श्रृंखला का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  }
+ },
+ "more": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2300 रुपये में खरीदी गई और 20% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "2760",
+     "2875",
+     "2320",
+     "1840"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 20 लाभ; 2300 में 23 सौ हैं, तो लाभ 23 × 20 = 460। 2300 + 460 = 2760",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 400 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "360",
+     "460",
+     "410",
+     "440"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 400 में 4 सौ हैं, तो लाभ 4 × 10 = 40। 400 + 40 = 440",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 1100 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1110",
+     "990",
+     "1210",
+     "1265"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 1100 में 11 सौ हैं, तो लाभ 11 × 10 = 110। 1100 + 110 = 1210",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 800 रुपये में खरीदी गई और 30% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1080",
+     "560",
+     "830",
+     "1040"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 30 लाभ; 800 में 8 सौ हैं, तो लाभ 8 × 30 = 240। 800 + 240 = 1040",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 200 रुपये में खरीदी गई और 30% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "260",
+     "270",
+     "140",
+     "230"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 30 लाभ; 200 में 2 सौ हैं, तो लाभ 2 × 30 = 60। 200 + 60 = 260",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 3800 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "4180",
+     "3420",
+     "3810",
+     "4370"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 3800 में 38 सौ हैं, तो लाभ 38 × 10 = 380। 3800 + 380 = 4180",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2900 रुपये में खरीदी गई और 50% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "4350",
+     "2950",
+     "1450",
+     "4495"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 50 लाभ; 2900 में 29 सौ हैं, तो लाभ 29 × 50 = 1450। 2900 + 1450 = 4350",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 1400 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1540",
+     "1610",
+     "1410",
+     "1260"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 1400 में 14 सौ हैं, तो लाभ 14 × 10 = 140। 1400 + 140 = 1540",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2400 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "2410",
+     "2160",
+     "2640",
+     "2760"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 2400 में 24 सौ हैं, तो लाभ 24 × 10 = 240। 2400 + 240 = 2640",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 1800 रुपये में खरीदी गई और 40% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1080",
+     "1840",
+     "2610",
+     "2520"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 40 लाभ; 1800 में 18 सौ हैं, तो लाभ 18 × 40 = 720। 1800 + 720 = 2520",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 1300 रुपये में खरीदी गई और 10% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1495",
+     "1430",
+     "1170",
+     "1310"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: हर 100 पर 10 लाभ; 1300 में 13 सौ हैं, तो लाभ 13 × 10 = 130। 1300 + 130 = 1430",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2500 रुपये में खरीदी गई और 25% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "2525",
+     "3125",
+     "1875",
+     "3250"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: हर 100 पर 25 लाभ; 2500 में 25 सौ हैं, तो लाभ 25 × 25 = 625। 2500 + 625 = 3125",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 300 रुपये में खरीदी गई और 25% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "375",
+     "325",
+     "390",
+     "225"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: हर 100 पर 25 लाभ; 300 में 3 सौ हैं, तो लाभ 3 × 25 = 75। 300 + 75 = 375",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 900 रुपये में खरीदी गई और 20% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "920",
+     "1125",
+     "720",
+     "1080"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: हर 100 पर 20 लाभ; 900 में 9 सौ हैं, तो लाभ 9 × 20 = 180। 900 + 180 = 1080",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   },
+   {
+    "subject": "math",
+    "q": "एक वस्तु 2100 रुपये में खरीदी गई और 20% लाभ पर बेची गई। विक्रय मूल्य कितना है?",
+    "options": [
+     "1680",
+     "2120",
+     "2520",
+     "2625"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: हर 100 पर 20 लाभ; 2100 में 21 सौ हैं, तो लाभ 21 × 20 = 420। 2100 + 420 = 2520",
+    "topic": "लाभ और हानि",
+    "image": "3D render of a small Indian shop counter full of goods and a cash box"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? G, I, K, M, ?",
+    "options": [
+     "N",
+     "O",
+     "Q",
+     "P"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: G 7, I 9, K 11, M 13; हर बार 2 जुड़ रहा है, तो 15 यानी O",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? D, G, J, M, ?",
+    "options": [
+     "O",
+     "P",
+     "Q",
+     "R"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: D 4, G 7, J 10, M 13; हर बार 3 जुड़ रहा है, तो 16 यानी P",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? E, I, M, Q, ?",
+    "options": [
+     "V",
+     "U",
+     "W",
+     "T"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: E 5, I 9, M 13, Q 17; हर बार 4 जुड़ रहा है, तो 21 यानी U",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? P, R, T, V, ?",
+    "options": [
+     "Z",
+     "X",
+     "Y",
+     "W"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: P 16, R 18, T 20, V 22; हर बार 2 जुड़ रहा है, तो 24 यानी X",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? I, L, O, R, ?",
+    "options": [
+     "T",
+     "V",
+     "W",
+     "U"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: I 9, L 12, O 15, R 18; हर बार 3 जुड़ रहा है, तो 21 यानी U",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? N, P, R, T, ?",
+    "options": [
+     "X",
+     "U",
+     "W",
+     "V"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: N 14, P 16, R 18, T 20; हर बार 2 जुड़ रहा है, तो 22 यानी V",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? C, G, K, O, ?",
+    "options": [
+     "R",
+     "U",
+     "S",
+     "T"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: C 3, G 7, K 11, O 15; हर बार 4 जुड़ रहा है, तो 19 यानी S",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? I, K, M, O, ?",
+    "options": [
+     "R",
+     "Q",
+     "S",
+     "P"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: I 9, K 11, M 13, O 15; हर बार 2 जुड़ रहा है, तो 17 यानी Q",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? D, H, L, P, ?",
+    "options": [
+     "U",
+     "T",
+     "V",
+     "S"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: D 4, H 8, L 12, P 16; हर बार 4 जुड़ रहा है, तो 20 यानी T",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? L, N, P, R, ?",
+    "options": [
+     "T",
+     "S",
+     "V",
+     "U"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: L 12, N 14, P 16, R 18; हर बार 2 जुड़ रहा है, तो 20 यानी T",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? C, E, G, I, ?",
+    "options": [
+     "M",
+     "L",
+     "K",
+     "J"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: C 3, E 5, G 7, I 9; हर बार 2 जुड़ रहा है, तो 11 यानी K",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? F, J, N, R, ?",
+    "options": [
+     "W",
+     "U",
+     "X",
+     "V"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: F 6, J 10, N 14, R 18; हर बार 4 जुड़ रहा है, तो 22 यानी V",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? E, H, K, N, ?",
+    "options": [
+     "S",
+     "P",
+     "R",
+     "Q"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: E 5, H 8, K 11, N 14; हर बार 3 जुड़ रहा है, तो 17 यानी Q",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? B, D, F, H, ?",
+    "options": [
+     "K",
+     "J",
+     "L",
+     "I"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: B 2, D 4, F 6, H 8; हर बार 2 जुड़ रहा है, तो 10 यानी J",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "श्रृंखला में अगला अक्षर क्या होगा? G, J, M, P, ?",
+    "options": [
+     "U",
+     "T",
+     "R",
+     "S"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: अक्षरों को नंबर बनाइए: G 7, J 10, M 13, P 16; हर बार 3 जुड़ रहा है, तो 19 यानी S",
+    "topic": "अक्षर श्रृंखला",
+    "image": "3D render of colourful wooden toy blocks lined up in a row on a table"
+   }
+  ]
+ },
+ "news": {
+  "feeds": [
+   "✔ PIB: 20",
+   "✔ PIB हिंदी: 20",
+   "✔ RBI: 2",
+   "✔ The Hindu: 60",
+   "✔ The Hindu: 42",
+   "✔ The Hindu: 24",
+   "✖ Indian Express: HTTPError",
+   "✔ BBC: 18",
+   "✔ BBC हिंदी: 18",
+   "✔ Google News: 21",
+   "✔ Google News: 29",
+   "✔ Google News: 4"
+  ],
+  "held_back": [
+   {
+    "title": "At major Beirut rally, Hezbollah chief says protest movement has ‘no limits’",
+    "why": "review"
+   },
+   {
+    "title": "Jordan executes nine people convicted in church attack",
+    "why": "review"
+   }
+  ],
+  "searches": [
+   "आज तक",
+   "संसद",
+   "విద్యుత్తు",
+   "appl containers ipo",
+   "sagar defence engineering",
+   "വൈദ്യുതി",
+   "suzlon share",
+   "मुख्यमंत्री कमल योजना",
+   "belrise share",
+   "ರಾಜ್ಕುಮಾರ್",
+   "current affairs today",
+   "current affairs today in hindi",
+   "current affairs today in india",
+   "current affairs today in english",
+   "current affairs today pdf"
+  ]
+ }
+}
