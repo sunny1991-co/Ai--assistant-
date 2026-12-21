@@ -143,6 +143,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
           GEMINI_API_KEY_2_SANATAN: ${{ secrets.GEMINI_API_KEY_2_SANATAN }}

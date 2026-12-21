@@ -63,9 +63,9 @@ Ours: {ours}"""
 
 
 def keys():
-    """The owner's common key first, then the owner's backup. Never printed."""
+    """The owner's three keys (owner, 21 Dec: "3 key hai"), in order. Never printed."""
     out = []
-    for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2"):
+    for name in ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3"):
         v = (os.environ.get(name) or "").strip()
         if v and v not in out:
             out.append(v)

@@ -83,5 +83,14 @@ class VideoWatch(unittest.TestCase):
         self.assertEqual(vw.run("/nonexistent", None, key_list=[]), {})
 
 
+class ThreeKeysTest(unittest.TestCase):
+    def test_all_three_owner_keys_in_order_without_repeats(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "a", "GEMINI_API_KEY_2": "b", "GEMINI_API_KEY_3": "c"}, clear=True):
+            self.assertEqual(vw.keys(), ["a", "b", "c"])
+        with patch.dict("os.environ", {"GEMINI_API_KEY": "a", "GEMINI_API_KEY_3": "a"}, clear=True):
+            self.assertEqual(vw.keys(), ["a"])
+
+
 if __name__ == "__main__":
     unittest.main()
