@@ -925,6 +925,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
         profile = "katha" if series_spec else channel
         if fmt == "short" and channel == "sanatan" and katha_shorts.rules_for(topic):
             profile = "katha-short"   # owner (20 Dec): the story Shorts spoke 1.8 words a second; top channels ~2.5
+        if fmt == "short" and channel == "sanatan" and rashi_varsh.rules_for(topic):
+            profile = "katha-short"   # 21 Dec: the varsh Short came out 61.6 s at the "sanatan" pace (limit 55.5 s)
         if channel == "makeover":
             # Do not silently revert to the rejected robotic local voice.
             import makeover_voice

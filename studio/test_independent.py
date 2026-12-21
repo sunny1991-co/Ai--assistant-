@@ -2267,5 +2267,14 @@ class CinematicLookTest(unittest.TestCase):
                                        capture_output=True, text=True).stdout)
             self.assertAlmostEqual(sec, I.DUST_SECONDS, delta=0.1)
 
+
+class VarshPaceTest(unittest.TestCase):
+    def test_varsh_short_speaks_at_the_story_pace(self):
+        import independent
+        src = open(independent.__file__, encoding="utf-8").read()
+        self.assertIn('rashi_varsh.rules_for(topic):\n            profile = "katha-short"', src)
+        wf = open(Path(independent.__file__).parent.parent / ".github/workflows/daily-katha.yml", encoding="utf-8").read()
+        self.assertIn("pip install -q pyswisseph numpy pillow", wf)
+
 if __name__=="__main__":
     unittest.main()
