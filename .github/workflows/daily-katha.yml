@@ -171,6 +171,9 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN || secrets.SARVAM_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN || secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN || secrets.CF_API_TOKEN }}
+          # owner (21 Dec): when the wife's free picture limit is used up, the common account (allowed for Katha, 16 Dec)
+          CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
         run: |
           if [ "${{ matrix.kind }}" = hanuman ]; then

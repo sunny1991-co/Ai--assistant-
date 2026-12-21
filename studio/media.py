@@ -27,7 +27,13 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE, extra=None):
     """extra: more request fields (e.g. {"seed": n} so a set of pictures shares one look). If Cloudflare refuses
     them (HTTP 400), the pictures are made without them; a picture never fails because of an extra field."""
     extra = dict(extra or {})
-    acc, tok = os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN")
+    # Owner (21 Dec, "key 3 lagi hai"): the channel's own Cloudflare account first, then a second one the same
+    # channel may use (CF_ACCOUNT_ID_2 / CF_API_TOKEN_2) when the first one's free daily picture limit is used up.
+    accounts = [(os.environ.get("CF_ACCOUNT_ID"), os.environ.get("CF_API_TOKEN"))]
+    second = (os.environ.get("CF_ACCOUNT_ID_2"), os.environ.get("CF_API_TOKEN_2"))
+    if all(second) and second != accounts[0]:
+        accounts.append(second)
+    acc, tok = accounts.pop(0)
     os.makedirs(os.path.join(topic_dir, "img"), exist_ok=True)
     todo = []
     for l in lines:
@@ -55,6 +61,10 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE, extra=None):
                     extra = {}
                     continue
                 if e.code == 429 or "neurons" in msg or "limit" in msg.lower():
+                    if accounts:
+                        acc, tok = accounts.pop(0)
+                        log(f"picture {n}: Cloudflare free limit used up on this account; the next account takes over")
+                        continue
                     limits.note("cloudflare", "used-up", f"{n - 1} of {len(todo)} pictures made")
                     raise RuntimeError("Cloudflare daily free picture limit is used up. Run again tomorrow: finished pictures are kept.")
                 log(f"picture {n} error {e.code}: {msg}")
