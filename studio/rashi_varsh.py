@@ -131,10 +131,10 @@ in the year (give the months above). Say once that it is by ज्योति�
 fear, no guarantees, no money or health advice, no numbers that are not above. First line: a hook for {sign} राशि
 about the biggest change of the year. End with one simple traditional उपाय and ask viewers to comment their sign.
 title and short_title: the same, at most 60 characters, starting with "{sign} राशि {year}" then a hook (e.g.
-"{sign} राशि {year}: शनि का बड़ा बदलाव कब?"), no hashtags. Image prompts: the zodiac symbol of {sign} and calm
-Indian devotional skies, no text. NO HUMAN-ANIMAL MIX: never draw the sign's animal as a person's head or body
-part (21 Dec: a man with a bull's head); people stay fully human, and the sign appears only as a small glowing
-glyph or symbol in the background."""
+"{sign} राशि {year}: शनि का बड़ा बदलाव कब?"), no hashtags. Image prompts: calm Indian devotional scenes, skies,
+temples, diyas, no text. NO HUMAN-ANIMAL MIX: never draw the sign's animal as a person's head or body part (21 Dec:
+a man with a bull's head); people stay fully human. NO ZODIAC GLYPHS OR SYMBOLS: the picture model draws the
+wrong sign (21 Dec: the Aries ram on a वृषभ Short); the sign is named only in the words."""
 
 
 WORDS = (80, 115)   # spoken Hindi words the Short may have (about 40–52 s with the local voice)
