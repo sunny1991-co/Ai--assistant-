@@ -17,6 +17,10 @@ on:
         description: "तुलना के लिए मिलती-जुलती बड़ी public वीडियो का YouTube ID (खाली भी चलेगा)"
         required: false
         default: ''
+      query:
+        description: "मिलती-जुलती वीडियो खोजने के शब्द (खाली: हमारी youtube.txt का शीर्षक)"
+        required: false
+        default: ''
       kind:
         description: "कथा / राशिफल / सच / हनुमान / वर्ष"
         required: false
@@ -36,6 +40,7 @@ jobs:
       FILE: ${{ inputs.file }}
       COMPARE: ${{ inputs.compare }}
       KIND: ${{ inputs.kind }}
+      QUERY: ${{ inputs.query }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +52,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           [[ "$TAG" =~ ^[a-z0-9-]{3,100}$ ]] || { echo "::error::tag ठीक नहीं"; exit 1; }
           [[ "$FILE" =~ ^(short|lucky|long)\.mp4$ ]] || { echo "::error::file ठीक नहीं"; exit 1; }
@@ -54,8 +60,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q pillow
           IN="$RUNNER_TEMP/in"; OUT="$RUNNER_TEMP/review"; mkdir -p "$IN"
-          gh release download "$TAG" -D "$IN" -p "$FILE"
-          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release download "$TAG" -D "$IN" -p "$FILE" -p youtube.txt || gh release download "$TAG" -D "$IN" -p "$FILE"
+          if [ -z "$QUERY" ] && [ -f "$IN/youtube.txt" ]; then
+            QUERY=$(cd studio && python -c "import full_review,sys; print(full_review.query_from(sys.argv[1]))" "$IN/youtube.txt")
+          fi
+          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --query "$QUERY" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           BASE="${FILE%.mp4}"
           for f in "$OUT"/review.md "$OUT"/review.json "$OUT"/sheet-*.jpg; do cp "$f" "$RUNNER_TEMP/$BASE-$(basename "$f")"; done
           gh release upload "$TAG" "$RUNNER_TEMP/$BASE"-review.md "$RUNNER_TEMP/$BASE"-review.json "$RUNNER_TEMP/$BASE"-sheet-*.jpg --clobber
