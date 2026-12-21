@@ -129,7 +129,7 @@ jobs:
         run: |
           DAY=$(TZ=Asia/Kolkata date +%F)
           echo "day=$DAY" >> "$GITHUB_OUTPUT"
-          pip install -q pyswisseph
+          pip install -q pyswisseph numpy pillow      # vrat_poster's topic imports festival_scene (numpy, PIL)
           TOPIC=$(PYTHONPATH=studio python studio/${{ matrix.module }}.py topic "$DAY")
           echo "topic=$TOPIC" >> "$GITHUB_OUTPUT"
           if [ -z "$TOPIC" ]; then
