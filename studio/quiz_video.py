@@ -953,10 +953,10 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro,
          fx="out", into="fade")
-    if kind == "short" and sum(s_[1] for s_ in shots) > RAPID_MAX:
+    if kind == "short" and sum(s_[1] for s_ in shots) > (RAPID_MAX if subject == "ca" else TOPIC_SHORT_MAX):
         smaller = shorter(questions)
         if smaller:                            # a Short is at most 3 minutes: one fact (then one question) less
-            log(f"{os.path.basename(out_mp4)}: {sum(s_[1] for s_ in shots):.0f} s is too long for a Short, shorter")
+            log(f"{os.path.basename(out_mp4)}: {sum(s_[1] for s_ in shots):.0f} s is too long for this Short, shorter")
             shutil.rmtree(tmp, ignore_errors=True)
             return make(kind, smaller, out_mp4, cache_dir, date_text, voices=voices, log=log, seed=seed)
     LAST["questions"] = questions            # what the video really shows (the description lists these)
@@ -978,6 +978,8 @@ def shorter(questions):
 
 
 RAPID_MAX = 176.0                        # a Short is at most 3 minutes; final_check allows 179.5
+TOPIC_SHORT_MAX = 59.0                   # 21 Dec: the topic Short in under a minute (the winners run 20-35 s);
+                                         # the 5-news Short keeps its 5 stories (owner: "Ek Short mein 5 khabrein")
 
 
 def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, shot, shots, audio, talk, tmp, seed,
@@ -991,10 +993,10 @@ def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, 
     per = [len(a) / R + len(ding) / R + .35 for a in answers]
     think = RAPID_THINK
     total = lambda k, th: len(intro) / R + sum(per[:k]) + k * th + outro_len
-    if total(len(questions), think) > RAPID_MAX:
+    if total(len(questions), think) > TOPIC_SHORT_MAX:
         think = 2
     keep = len(questions)
-    while keep > 10 and total(keep, think) > RAPID_MAX:
+    while keep > 5 and total(keep, think) > TOPIC_SHORT_MAX:
         keep -= 1
     del questions[keep:]
     shot(title_card(kind, subject, keep, date_text, picture=questions[0].get("picture"),
