@@ -100,6 +100,14 @@ class AllOwnerKeysTest(unittest.TestCase):
         with patch.dict("os.environ", env, clear=True):
             self.assertEqual(vw.keys(), ["a", "p", "k", "q"])
 
+    def test_channel_person_keys_first_then_common(self):
+        from unittest.mock import patch
+        env = {"GEMINI_API_KEY": "a", "GEMINI_API_KEY_QUIZ": "q", "GEMINI_API_KEY_SANATAN": "wife", "GEMINI_API_KEY_KHOJ": "mother"}
+        with patch.dict("os.environ", env, clear=True):
+            self.assertEqual(vw.keys("sanatan"), ["wife", "a", "q"])
+            self.assertEqual(vw.keys("khoj"), ["mother", "a", "q"])
+            self.assertEqual(vw.keys(), ["a", "q"])
+
     def test_key_report_never_prints_a_key(self):
         import gemini_keys
         secret = "AIzaFAKE-1234567890-SECRET"
