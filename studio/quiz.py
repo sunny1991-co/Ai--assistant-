@@ -783,12 +783,13 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
         except Exception as e:  # noqa: BLE001 — one failed video never costs the others
             failed[name] = f"{type(e).__name__}: {e}"[:300]
             log_(f"{name}: failed ({failed[name]})")
-    report_checks(day, made, failed, checks)
     if not made:
+        report_checks(day, made, failed, checks)
         raise RuntimeError("; ".join(f"{k}: {v}" for k, v in failed.items()) or "nothing to make")
     write(os.path.join(out, "youtube.txt"), youtube_text(quiz, made))
     quiz["state"] = "made"
     save(quiz)
+    report_checks(day, made, failed, checks)        # after save(): save() writes review.md afresh
     log_(f"quiz {day}: made {', '.join(made)}" + (f"; failed {', '.join(failed)}" if failed else ""))
     return made, failed
 
