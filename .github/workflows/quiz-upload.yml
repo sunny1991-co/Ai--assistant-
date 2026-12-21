@@ -1,9 +1,12 @@
 name: "Quiz 3: upload to Exam Adda"
 run-name: "Quiz 3: ${{ inputs.date || 'today' }} ${{ inputs.videos || github.event_name }} (${{ inputs.privacy || 'public' }})"
 # Owner (20 Dec): "Tum channel manage kr rahe ... jaisi videos chale wo bnao, views or subscription badhao, mjhe
-# report do". The Exam Adda channel (@examaddahindi) only: the token's channel is checked first. After "Quiz 2"
-# makes the day's videos they are uploaded at once, each set to go public at its hour (examadda_channel.SLOTS);
-# every evening the channel's numbers are written to studio/quiz/channel-report.md and channel-stats.csv.
+# report do". The Exam Adda channel (@examaddahindi) only: the token's channel is checked first.
+# Owner (21 Dec): "koi bhi video public karne se phele khud puri ache se check karoge, dusre channel se compare
+# karo, tab public karoge". So "Quiz 2" no longer starts the upload: the day's videos wait in the release until the
+# review (studio/channel/REVIEW.md) has looked at every video and passed it; it then runs this with videos=<names>
+# (or auto), each set to go public at its hour (examadda_channel.SLOTS). Every evening the channel's numbers are
+# written to studio/quiz/channel-report.md and channel-stats.csv.
 on:
   workflow_dispatch:
     inputs:
@@ -30,9 +33,6 @@ on:
       setup:
         description: "चैनल पेज (विवरण, कीवर्ड, बैनर) फिर से: yes, या पुरानी वीडियो प्लेलिस्ट में: file=videoId,…"
         required: false
-  workflow_run:
-    workflows: ["Quiz 2: approve and make"]
-    types: [completed]
   schedule:
     - cron: '43 15 * * *'        # 21:13 IST: the day's report
 permissions:
@@ -42,7 +42,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -50,7 +49,7 @@ jobs:
       YOUTUBE_CLIENT_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
       SECRET_2: ${{ secrets.YT_EXAMADDA_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN }}
-      VIDEOS: ${{ github.event_name == 'workflow_run' && 'auto' || inputs.videos }}
+      VIDEOS: ${{ inputs.videos }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
