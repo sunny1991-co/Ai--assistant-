@@ -1,0 +1,47 @@
+# Review before a video goes public
+
+Owner's rule (21 Dec 2026): "koi bhi video public karne se phele khud puri ache se check karoge, dusre ese channel se
+compare karo, jab tumhe lagega ki haan puri video sahi hai … tab puri check kar k public karoge".
+
+So Quiz 2 only makes the videos and puts them in the release `quiz-<date>`. Nothing is uploaded until a reviewer has
+looked at every video with this list. Quiz 3 (`quiz-upload.yml`) runs only by hand, with the names that passed.
+
+## How
+
+1. Download the day's release: `gh release download quiz-<date> -p '*.mp4' -p 'review.md' -D <dir>`.
+2. `python studio/review_sheet.py <dir> <out>`: whole-video contact sheet, the first 3 s large with the Shorts
+   overlay zones in red, and the final_check measures, in `<out>/review.json`.
+3. Look at every sheet (every frame of it, not a sample) and read `review.md` (questions, answers and the
+   "## वीडियो की जाँच" section).
+4. Every point below must be yes. One no means the video does not go out.
+5. Upload: dispatch `quiz-upload.yml` with `date=<date>` and `videos=<names that passed>` (at most 5 a day).
+6. For a no: fix the cause in the code by a PR (prompt, layout, check), then remake the day (dispatch `quiz-approve.yml`
+   for that date) and review again. Never upload a video that failed, and never upload "to fix later".
+
+## The list
+
+Picture
+- [ ] The background fits the topic (a train for train questions, a mountain for mountains) and is calm: one subject,
+      no crowded shelves, no clutter that fights the text.
+- [ ] No garbled AI text or fake letters/logos anywhere in the picture (e.g. "CAIS" on a box). If there is, change the
+      prompt so the picture has no writing, and remake.
+- [ ] Every line of text is readable on a phone: strong contrast, not over a busy part of the picture.
+- [ ] Shorts: no text or answer in the red zones (top bar, bottom caption area, right buttons).
+- [ ] Signs and numbers are right and visible (−, ×, ÷, %, ², ₹); no empty boxes.
+- [ ] Every question has its picture (no plain frames in the middle), and no question is repeated.
+
+Sound
+- [ ] The "## वीडियो की जाँच" section of review.md says nothing about the voice; final_check passed (no silence, no
+      clipping, loudness about −14 to −18 LUFS).
+- [ ] Listen to the hook and one answer: natural voice, no cut words, music under the voice.
+
+Content
+- [ ] Every answer is right (count the maths again; GK facts from the notes, no invented exam/year tags).
+- [ ] Hook in the first 3 s: the question or the promise is on screen and spoken at once.
+- [ ] Length like the winning videos: a Short 20–59 s; a long video 6–15 min with a timer of 5 s a question
+      (maths/reasoning 10 s).
+- [ ] Title in the series format, no clickbait beyond what the video gives.
+
+Compare
+- [ ] Put the hook sheet beside the competitors' Shorts described in `competitors.md` and `how-they-make-it.md`:
+      is ours as clear and as quick to read? If ours looks worse, it does not go out.

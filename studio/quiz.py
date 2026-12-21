@@ -342,7 +342,8 @@ def topic_name(quiz, sub):
 # topic itself (the mountains for "पर्वत और पठार"), not a cartoon. Made by AI, so never a real person or a fake event.
 PHOTO = ("Realistic high-resolution photograph, true-to-life, natural daylight, sharp focus, the subject large and "
          "clear in the centre, bright natural colours, simple uncluttered background, no cartoon, no illustration, "
-         "no recognisable person, no text, no letters, no words, no logos, no flags, no maps, ")
+         "no recognisable person, no text, no letters, no words, no logos, no flags, no maps, plain unbranded objects with "
+         "blank labels, few objects, ")
 
 
 def photo(prompt):

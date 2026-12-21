@@ -89,13 +89,15 @@ jobs:
           OUT="studio/quiz/$DAY/out"
           python3 studio/final_check.py "$OUT" --drop-bad --short-max 179.5
           TAG="quiz-$DAY"
-          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg "$OUT"/youtube.txt 2>/dev/null)
+          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg "$OUT"/youtube.txt "studio/quiz/$DAY/review.md" 2>/dev/null)
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Quiz: $DAY" --notes "MCQ Shorts, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट ($DAY)।" --latest=false
           gh release upload "$TAG" $FILES --clobber
           {
             echo "## ✅ क्विज़ वीडियो तैयार: $DAY"
             echo ""
             echo "📥 डाउनलोड: https://github.com/${{ github.repository }}/releases/tag/$TAG"
+            echo ""
+            echo "⏸️ अपलोड अपने-आप नहीं: हर वीडियो studio/channel/REVIEW.md से जाँच के बाद ही Quiz 3 से जाती है।"
             echo ""
             for f in $FILES; do echo "- $(basename "$f")"; done
             echo ""

@@ -376,7 +376,7 @@ REASONING = (r_series, r_letters, r_code, r_direction, r_odd, r_position, r_age)
 # questions together. Each topic: (Hindi name, English prompt for its one clear 3D picture).
 COMPUTED_TOPICS = {
     "m_percent": ("प्रतिशत", "3D render of a ten by ten grid of small square wooden tiles on a desk, a quarter of the tiles painted blue"),
-    "m_profit": ("लाभ और हानि", "3D render of a small Indian shop counter full of goods and a cash box"),
+    "m_profit": ("लाभ और हानि", "3D render of a brass weighing scale and a few fresh vegetables on a clean wooden shop counter"),
     "m_interest": ("साधारण ब्याज", "3D render of stacks of coins with a small green plant growing from them"),
     "m_average": ("औसत", "3D render of a row of glasses filled with water to different levels"),
     "m_train": ("चाल, समय और दूरी", "3D render of a fast Indian passenger train passing a signal pole on a track"),
@@ -550,7 +550,7 @@ SYLLABUS["gk"] += tuple([
     ("भारत की झीलें", "Lakes of India", "3D render of a calm blue lake surrounded by hills"),
     ("भारत में कृषि और फसलें", "Agriculture and crops of India", "3D render of golden wheat fields and green rice fields under a clear sky"),
     ("खनिज और ऊर्जा संसाधन", "Minerals and energy resources of India", "3D render of coal and iron ore pieces beside a small mining cart"),
-    ("भारत के बंदरगाह", "Major ports of India", "3D render of a busy sea port with cargo ships and containers"),
+    ("भारत के बंदरगाह", "Major ports of India", "3D render of one large cargo ship at a calm sea port at sunrise"),
     ("भारत के पड़ोसी देश", "Neighbouring countries of India and borders", "3D render of high mountain border land with snow peaks"),
     ("विश्व की नदियाँ और मरुस्थल", "Major rivers and deserts of the world", "3D render of sand dunes in a vast desert at sunset"),
     ("पृथ्वी की आंतरिक संरचना", "Interior of the Earth and earthquakes", "3D render cross-section of the Earth showing crust, mantle and core layers"),
@@ -678,7 +678,7 @@ STATE_GK = (
     ("आंध्र प्रदेश", "Andhra Pradesh", ("3D render of an ancient Buddhist stupa ruin on a hill",
                                          "3D render of a wide river delta with green rice fields",
                                          "3D render of a hand painted kalamkari cloth with natural colours")),
-    ("तेलंगाना", "Telangana", ("3D render of an old four arched stone monument in a busy square",
+    ("तेलंगाना", "Telangana", ("3D render of an old four arched stone monument in an open square",
                                "3D render of a rocky plateau with a large lake",
                                "3D render of colourful handwoven ikat silk fabric")),
     ("गोवा", "Goa", ("3D render of an old white church with a red tiled roof",

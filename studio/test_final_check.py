@@ -73,5 +73,27 @@ class FinalCheckTest(unittest.TestCase):
                          (1.5, 1))
 
 
+class ReviewSheetTest(unittest.TestCase):
+    def test_every_video_gets_a_whole_sheet_a_hook_sheet_and_the_checks(self):
+        import review_sheet
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp, "in"), Path(tmp, "out")
+            src.mkdir()
+            make(src / "short-gk.mp4", size="540x960", seconds=6)
+            make(src / "long-gk.mp4", size="960x540", seconds=17)
+            review_sheet.main([str(src), str(out)])
+            rows = {r["video"]: r for r in json.loads((out / "review.json").read_text(encoding="utf-8"))}
+            self.assertEqual(set(rows), {"short-gk.mp4", "long-gk.mp4"})
+            self.assertTrue(rows["short-gk.mp4"]["short"])
+            self.assertFalse(rows["long-gk.mp4"]["short"])
+            for row in rows.values():
+                self.assertIn(row["passed"], (True, False))
+                for key in ("whole", "hook"):
+                    self.assertGreater(Image.open(row[key]).width, 300)
+            hook = Image.open(rows["short-gk.mp4"]["hook"]).convert("RGB")
+            self.assertEqual(hook.getpixel((1, 1)), (255, 0, 0))  # overlay zones are marked
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -245,10 +245,13 @@ def cover(path, W, H):
 def background(W, H, accent, picture=None):
     """The topic's 3D picture behind everything (only a light shade, so it stays clear), else the plain design."""
     if picture and os.path.exists(picture):
-        img = cover(picture, W, H).convert("RGBA")
+        # 21 Dec (owner's screenshot): a busy photo behind the title made the text hard to read. Behind text the
+        # photo is softly blurred and a little darker (the topic still shows); the photo card shows it sharp.
+        from PIL import ImageFilter
+        img = cover(picture, W, H).filter(ImageFilter.GaussianBlur(W / 110)).convert("RGBA")
         shade = np.zeros((H, 1, 4), np.uint8)
         y = np.linspace(0, 1, H)
-        shade[:, 0, 3] = (70 + 70 * np.maximum(0, 1 - y / .18) + 60 * np.maximum(0, (y - .8) / .2)).astype(np.uint8)
+        shade[:, 0, 3] = (110 + 60 * np.maximum(0, 1 - y / .18) + 60 * np.maximum(0, (y - .8) / .2)).astype(np.uint8)
         shade[:, 0, :3] = (10, 15, 40)
         img.alpha_composite(Image.fromarray(shade.repeat(W, axis=1), "RGBA"))
         img = vignette(img.convert("RGB"))       # RGB: see below
