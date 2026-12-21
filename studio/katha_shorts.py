@@ -54,7 +54,11 @@ simple, warm Hindi; say once that it comes from {source}; never present traditio
 verses or quotations. First line: a moving hook that makes the viewer stay (the bhakta's trouble or a question),
 not a greeting. Build to the emotional turning point, then end with the one-line lesson and, as the very last line, ask the
 viewer to write «{comment}» in the comments (e.g. "अगर आपको भी प्रभु पर ऐसा भरोसा है, तो कमेंट में लिखिए {comment}।");
-never ask them to subscribe. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. title and short_title:
+never ask them to subscribe. Use 6–8 distinct image prompts, each repeated verbatim in consecutive scenes. SAME FACE IN EVERY
+SHOT: first fix one English visual description for each main character (age, build, face, hair, clothing and its colours,
+e.g. "Karmabai, a frail elderly widow, silver hair in a low bun, round kind face, plain white cotton saree with a thin red
+border") and copy it word for word into every image prompt where that character appears; vary the shot size (wide,
+medium, close-up on the face or hands) and the camera angle like a film, never the character's look. title and short_title:
 the same title, at most 60 characters: the bhakta or the deity in the first words, then a curiosity hook that the
 story truly answers, best as a question or with a strong feeling word (e.g. "केवट ने प्रभु राम को नाव में क्यों नहीं
 बैठाया?", "सुदामा की पोटली देख क्यों रो पड़े श्रीकृष्ण?"); never a false or frightening claim, no date, no hashtags. Return short scenes only; long must be empty."""
