@@ -374,7 +374,7 @@ class EndToEndTest(unittest.TestCase):
         finally:
             quiz.CLASSES_A_DAY = old
         top = ("", "gk", jobs2["short-top30.mp4"])
-        self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("gk", 30, True))
+        self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("gk", quiz.TOP30_MAX, True))
         kind, sub, plan = jobs["long-reasoning.mp4"]
         self.assertEqual((kind, sub, len(plan)), ("long", "reasoning", 15))
         self.assertEqual({x["subject"] for x in plan}, {"reasoning"})                  # never two topics together
@@ -389,7 +389,7 @@ class EndToEndTest(unittest.TestCase):
         text = quiz.youtube_text(day, {n: (sub, qs) for n, (_, sub, qs) in jobs.items()})
         self.assertIn("शीर्षक: gk टॉपिक 🔥 पूरा टॉपिक आसान भाषा में + 15 ज़रूरी सवाल", text)   # one topic per class
         top_text = quiz.youtube_text(two, {"short-top30.mp4": ("gk", jobs2["short-top30.mp4"])})
-        self.assertIn("शीर्षक: Top 30 GK Questions 🔥 | सामान्य ज्ञान के 30 ज़रूरी सवाल", top_text)
+        self.assertIn("शीर्षक: Top 8 GK Questions 🔥 Part-1 | सामान्य ज्ञान के 8 ज़रूरी सवाल", top_text)
         self.assertTrue(all(len(l) <= 100 + 15 for l in text.splitlines() if "शीर्षक:" in l))
         with TemporaryDirectory() as d:                                                # an exam within a week
             old, quiz.ROOT = quiz.ROOT, d
@@ -563,13 +563,17 @@ class EndToEndTest(unittest.TestCase):
         s = np.zeros(qv.R, np.float32)
         self.assertEqual(len(qv.over(s, qv.whoosh())), qv.R)                     # a sound laid over keeps the length
 
-    def test_top30_short_fits_in_three_minutes(self):
+    def test_quick_quiz_series_part(self):
+        import quiz
+        self.assertEqual([quiz.series_part(d) for d in ("2026-12-20", "2026-12-21", "2026-12-30")], [1, 1, 10])
+
+    def test_quick_quiz_short_fits_in_a_minute(self):
         import quiz_video
         qs = [{"subject": "science", "q": f"प्रश्न {k}: मानव शरीर की सबसे बड़ी ग्रंथि कौन सी है?",
-               "options": ["यकृत", "अग्न्याशय", "थायरॉइड", "पीयूष"], "answer": 0} for k in range(30)]
+               "options": ["यकृत", "अग्न्याशय", "थायरॉइड", "पीयूष"], "answer": 0} for k in range(8)]
         qs[0]["rapid"] = True
         lines = quiz_video.lines_for(qs, "short", "विज्ञान", "x")
-        self.assertEqual(len(lines), 32)                         # intro, an answer each, outro
+        self.assertEqual(len(lines), 10)                         # intro, an answer each, outro
         self.assertEqual(lines[1]["text"], "जवाब: यकृत।")
         with TemporaryDirectory() as d:
             def voices(ls):
@@ -583,8 +587,8 @@ class EndToEndTest(unittest.TestCase):
                 return out
             out = os.path.join(d, "short-top30.mp4")
             secs = quiz_video.make("short", qs, out, d, "21 दिसंबर", voices=voices, log=lambda *a: None)
-            self.assertLessEqual(secs, quiz_video.RAPID_MAX + 0.5)
-            self.assertGreaterEqual(len(qs), 20)                  # most questions kept (the list is the shown one)
+            self.assertLessEqual(secs, quiz_video.TOPIC_SHORT_MAX + 0.5)          # under a minute, like the winners
+            self.assertGreaterEqual(len(qs), 6)                   # most questions kept (the list is the shown one)
             check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), d, "--short-max", "179.5"],
                                    capture_output=True, text=True)
             self.assertEqual(check.returncode, 0, check.stdout + check.stderr)

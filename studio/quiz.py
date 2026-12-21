@@ -386,7 +386,8 @@ def youtube_text(quiz, made):
         headline = (qs[0].get("headline") or "").strip() if sub == "ca" and len(qs) == 1 else ""
         exam = qs[0].get("exam")
         if qs[0].get("rapid"):                             # Top 30: what the most-watched Shorts are called
-            title = fit_title(f"Top {len(qs)} {SEARCH_EN[sub]} Questions 🔥", f"{subject} के {len(qs)} ज़रूरी सवाल",
+            title = fit_title(f"Top {len(qs)} {SEARCH_EN[sub]} Questions 🔥 Part-{series_part(quiz.get('date'))}",
+                              f"{subject} के {len(qs)} ज़रूरी सवाल",
                               "current affairs in hindi" if sub == "ca" else "gk in hindi", "SSC, Railway",
                               limit=TITLE_MAX - 9)
         elif qs[0].get("day_plan"):                        # the day's full class: its GK topic first
@@ -470,12 +471,21 @@ def youtube_text(quiz, made):
     return "\n\n".join(blocks) + "\n"
 
 
-# Owner (20 Dec), after a look at the channels that win (vidIQ): fewer, bigger videos. Per day 4 Shorts — a Top 30
-# (2.5–3 minutes of quick questions, the most-watched Short format), one curious Short (subjects in turn), the 5-news
+# Owner (20 Dec), after a look at the channels that win (vidIQ): fewer, bigger videos. Per day 4 Shorts — a quick quiz
+# (since 21 Dec about 8 questions in under a minute, see TOP30_MAX), one curious Short (subjects in turn), the 5-news
 # Short and the day's top news — and ONE long class of 20–30 minutes with every topic (5-minute videos do not win).
 CURIOUS = ("gk", "science", "computer", "math", "reasoning")      # the curious Short, one subject a day in turn
 TOP30 = ("science", "gk", "computer", "ca")                      # the Top 30, one subject a day in turn
-TOP30_MAX, TOP30_MIN = 30, 20
+# 21 Dec, our numbers against theirs: the GK Shorts that win run 20-35 s and come as a numbered series
+# ("... | Part-N"); our 3-minute Top 30 was swiped away. Now about 8 quick questions in under a minute.
+TOP30_MAX, TOP30_MIN = 8, 6
+SERIES_START = "2026-12-21"                                       # Part 1 of the quick-quiz series
+
+
+def series_part(day):
+    """The quick-quiz Short's part number: one a day from SERIES_START."""
+    from datetime import date
+    return max(1, (date.fromisoformat(day) - date.fromisoformat(SERIES_START)).days + 1) if day else 1
 
 
 def turn(day, subjects, have):
@@ -504,8 +514,8 @@ def saved_days(before=None, states=("approved", "made")):
 
 
 def top30(quiz):
-    """The day's Top 30 questions of the day's subject: today's (the video's and the website's), then the newest
-    earlier days', short answers first (Swara says each answer in a second or two). [] with fewer than 20."""
+    """The day's quick questions (TOP30_MAX, the "Top 30" Short) of the day's subject: today's (the video's and the website's), then the newest
+    earlier days', short answers first (each answer said in a second or two). [] with fewer than TOP30_MIN."""
     have = [k for k in TOP30 if quiz["sets"].get(k)]
     sub = turn(quiz.get("date"), TOP30, have)
     if not sub:
