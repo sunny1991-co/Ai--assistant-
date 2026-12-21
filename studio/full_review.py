@@ -107,6 +107,43 @@ def sheets(files, out):
     return made
 
 
+def pick_similar(query, now=None, get=None, videos=None, days=60, max_seconds=180):
+    """The most-watched (views per day) public Short of the last `days` days for `query`, Hindi, India.
+    Public YouTube Data API (YOUTUBE_API_KEY): one search (100 units) + one videos read. Returns (id, title) or None."""
+    import datetime
+    import channel_review as cr
+    get, videos = get or cr.get, videos or cr.videos
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    after = (now - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    found = get("search", {"part": "snippet", "q": query, "type": "video", "videoDuration": "short", "regionCode": "IN",
+                           "relevanceLanguage": "hi", "publishedAfter": after, "order": "viewCount", "maxResults": 15})
+    ids = [i["id"]["videoId"] for i in found.get("items", []) if i.get("id", {}).get("videoId")]
+    best = None
+    for v in videos(ids) if ids else []:
+        if not 0 < v["seconds"] <= max_seconds:
+            continue
+        age = max((now - datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00"))).days, 1)
+        rate = v["views"] / age
+        if best is None or rate > best[0]:
+            best = (rate, v["id"], v["title"])
+    return (best[1], best[2]) if best else None
+
+
+def query_from(youtube_txt):
+    """Our title without hashtags, emoji and the channel tail: what a viewer would search."""
+    import re
+    title = ""
+    for line in Path(youtube_txt).read_text(encoding="utf-8").splitlines():
+        if "शीर्षक" in line and ":" in line:
+            title = line.split(":", 1)[1]
+            if line.startswith("Short"):
+                break
+    title = re.sub(r"#\S+", " ", title)
+    title = title.split("|")[0]
+    title = re.sub(r"[^\w\s\u0900-\u097F]", " ", title)
+    return " ".join(title.split())[:80]
+
+
 def watch_ours(video, key_list):
     import video_watch as vw
     f = vw.upload(video, key_list[0])
@@ -188,8 +225,19 @@ def main(argv=None):
     ap.add_argument("out")
     ap.add_argument("--compare", default="")
     ap.add_argument("--kind", default="")
+    ap.add_argument("--query", default="", help="search for a similar top video when --compare is empty")
     a = ap.parse_args(argv)
-    ok = run(a.video, a.out, a.compare or None, a.kind)
+    compare = a.compare
+    if not compare and a.query:
+        try:
+            picked = pick_similar(a.query)
+        except Exception as e:  # noqa: BLE001 — the review still runs without a comparison
+            print("similar video search failed:", type(e).__name__)
+            picked = None
+        if picked:
+            compare = picked[0]
+            print(f"compare with: {picked[0]} — {picked[1]}")
+    ok = run(a.video, a.out, compare or None, a.kind)
     print(Path(a.out, "review.md").read_text(encoding="utf-8"))
     print("machine pass" if ok else "NOT ready for public")
     return 0

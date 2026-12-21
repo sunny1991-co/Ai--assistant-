@@ -56,5 +56,31 @@ class FullReviewTest(unittest.TestCase):
             self.assertIn(k, full_review.REVIEW_PROMPT)
 
 
+class PickSimilarTest(unittest.TestCase):
+    def test_highest_views_per_day_short_wins(self):
+        import datetime
+        now = datetime.datetime(2026, 12, 21, tzinfo=datetime.timezone.utc)
+        calls = []
+
+        def get(path, params):
+            calls.append((path, params))
+            return {"items": [{"id": {"videoId": x}} for x in ("old", "new", "long")]}
+
+        def videos(ids):
+            return [dict(id="old", title="a", views=100000, seconds=50, published="2026-10-22T00:00:00Z"),   # 2000/day
+                    dict(id="new", title="b", views=30000, seconds=40, published="2026-12-11T00:00:00Z"),    # 3000/day
+                    dict(id="long", title="c", views=900000, seconds=600, published="2026-12-20T00:00:00Z")]
+        self.assertEqual(full_review.pick_similar("करमाबाई खिचड़ी", now, get, videos), ("new", "b"))
+        p = calls[0][1]
+        self.assertEqual((p["regionCode"], p["videoDuration"], p["order"]), ("IN", "short", "viewCount"))
+
+    def test_query_from_title(self):
+        with TemporaryDirectory() as d:
+            f = Path(d) / "youtube.txt"
+            f.write_text("शीर्षक: लंबा\nShort का शीर्षक: करमाबाई की खिचड़ी: जगन्नाथ जी ने क्यों खाई? | Krishna Katha #Shorts\n",
+                         encoding="utf-8")
+            self.assertEqual(full_review.query_from(f), "करमाबाई की खिचड़ी जगन्नाथ जी ने क्यों खाई")
+
+
 if __name__ == "__main__":
     unittest.main()
