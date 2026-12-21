@@ -27,11 +27,14 @@ def _find(names):
 
 FONT_H = _find(["NotoSansDevanagari-Bold.ttf", "NotoSansDevanagari-Bold.otf", "NotoSansDevanagari*wght*.ttf", "noto-sans-devanagari-devanagari-700-normal.woff"])
 FONT_L = _find(["NotoSans-Bold.ttf", "DejaVuSans-Bold.ttf", "noto-sans-devanagari-latin-700-normal.woff"]) or FONT_H
+# maths signs and arrows (− √ ≈ ≤ ≥ → ∠ ...) are not in Noto Sans: they were dropped, so "लाभ = विक्रय मूल्य −
+# क्रय मूल्य" showed without its minus. DejaVu has them.
+FONT_M = _find(["DejaVuSans-Bold.ttf"])
 _fc = {}
 
 def F(kind, n):
     if (kind, n) not in _fc:
-        path = FONT_H if kind == "h" else FONT_L
+        path = FONT_H if kind == "h" else FONT_M if kind == "m" else FONT_L
         if not path:
             raise RuntimeError("Hindi font not found: install fonts-noto-core (or set KHOJ_FONT_DIR).")
         f = ImageFont.truetype(path, n, layout_engine=ImageFont.Layout.RAQM)
@@ -47,9 +50,12 @@ def runs(t):
     out, cur, ck = [], "", None
     for ch in t:
         o = ord(ch)
-        if o >= 0x2190 or 0xFE00 <= o <= 0xFE0F:  # emoji and symbols the fonts do not have
+        if 0x2190 <= o <= 0x22FF and FONT_M:      # arrows and maths signs: the DejaVu font
+            k = "m"
+        elif o >= 0x2190 or 0xFE00 <= o <= 0xFE0F:  # emoji and symbols the fonts do not have
             continue
-        k = "h" if ("ऀ" <= ch <= "ॿ" or ch in "‌‍") else ("h" if ch == " " and ck == "h" else "l")
+        else:
+            k = "h" if ("ऀ" <= ch <= "ॿ" or ch in "‌‍") else ("h" if ch == " " and ck == "h" else "l")
         if ck is None or k == ck:
             cur += ch; ck = k
         else:
@@ -63,7 +69,8 @@ def tw(d, t, n):
 
 def tdraw(d, x, y, t, n, fill, stroke=0, sfill=(0, 0, 0)):
     for k, r in runs(t):
-        d.text((x, y), r, font=F(k, n), fill=fill, stroke_width=stroke, stroke_fill=sfill)
+        dy = F("l", n).getmetrics()[0] - F("m", n).getmetrics()[0] if k == "m" else 0   # same baseline as the text
+        d.text((x, y + dy), r, font=F(k, n), fill=fill, stroke_width=stroke, stroke_fill=sfill)
         x += d.textlength(r, font=F(k, n))
 
 def wrap(d, t, n, width):
