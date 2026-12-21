@@ -12,6 +12,10 @@ on:
         type: choice
         options: [ram, krishna]
         default: ram
+      remake:
+        description: "दोबारा बनाएँ: नया नाम (जैसे v2) — release tag <tag>-<day>-v2; खाली = आज का सामान्य"
+        required: false
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -126,16 +130,21 @@ jobs:
           python-version: '3.12'
       - name: Today's story (once a day)
         id: day
+        env:
+          REMAKE: ${{ inputs.remake }}
         run: |
           DAY=$(TZ=Asia/Kolkata date +%F)
           echo "day=$DAY" >> "$GITHUB_OUTPUT"
           pip install -q pyswisseph numpy pillow      # vrat_poster's topic imports festival_scene (numpy, PIL)
           TOPIC=$(PYTHONPATH=studio python studio/${{ matrix.module }}.py topic "$DAY")
           echo "topic=$TOPIC" >> "$GITHUB_OUTPUT"
+          [[ -z "$REMAKE" || "$REMAKE" =~ ^v[0-9]{1,2}$ ]] || { echo "::error::remake सिर्फ़ v2, v3 …"; exit 1; }
+          TAG="${{ matrix.tag }}-$DAY${REMAKE:+-$REMAKE}"      # a remake gets its own tag: nothing is deleted
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           if [ -z "$TOPIC" ]; then
             echo "::notice::आज ${{ matrix.kind }} Short का दिन नहीं"; echo "todo=false" >> "$GITHUB_OUTPUT"
-          elif gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/${{ matrix.tag }}-$DAY" >/dev/null 2>&1; then
-            echo "::notice::आज की ${{ matrix.kind }} Short पहले ही बन चुकी है"; echo "todo=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "::notice::आज की ${{ matrix.kind }} Short ($TAG) पहले ही बन चुकी है"; echo "todo=false" >> "$GITHUB_OUTPUT"
           else
             echo "todo=true" >> "$GITHUB_OUTPUT"
           fi
@@ -178,21 +187,6 @@ jobs:
         run: |
           OUT="$RUNNER_TEMP/story-output"
           python3 studio/final_check.py "$OUT" --short-max ${{ matrix.max }}   # master workflow QC; Katha Shorts up to 179 s
-          gh release create "${{ matrix.tag }}-${{ steps.day.outputs.day }}" "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
-      - name: Upload the Short to YouTube (QC के बाद public)
-        # owner (20 Dec): "upload karo daily". On for the formats checked so far (Katha Short, vrat poster);
-        # Bal Hanuman and the varsh Short join after their first outputs with the 20 Dec fixes are checked.
-        # At most 5 uploads a day across both channels (youtube_upload.DAILY_CAP, the shared 10,000-unit quota).
-        if: steps.day.outputs.todo == 'true' && (matrix.kind == 'katha' || matrix.kind == 'poster')
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YT_TOKEN_OWNER }}
-          YOUTUBE_PRIVACY_STATUS: public
-          YOUTUBE_DAILY_CAP: '5'
-          YOUTUBE_VIDEO_FILE: short.mp4
-        run: |
-          test -n "$YOUTUBE_CLIENT_ID" && test -n "$YOUTUBE_CLIENT_SECRET" && test -n "$YOUTUBE_REFRESH_TOKEN" || {
-            echo "::error::YouTube OAuth secrets missing"; exit 1;
-          }
-          python studio/youtube_upload.py "$RUNNER_TEMP/story-output"
+          gh release create "${{ steps.day.outputs.tag }}" "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
+      # Owner (21 Dec): "videos bnane or dalne ki jimmedari tumhari hai, best videos chahiye". The Short is only made
+      # here; it goes to YouTube after it was looked at (frames, faces, movement, captions, title): story-upload.yml.

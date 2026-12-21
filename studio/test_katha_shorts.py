@@ -239,5 +239,29 @@ class EkadashiVratKathaTest(unittest.TestCase):
         rules = k.rules_for(k.PREFIX + name)
         self.assertIn("लुम्पक", rules); self.assertIn("पद्म पुराण", rules); self.assertIn("never promise results", rules)
 
+
+class CheckBeforeUploadTest(unittest.TestCase):
+    def test_rules_fix_one_look_per_character(self):
+        import katha_shorts as k
+        r = k.rules_for(k.PREFIX + "केवट")
+        self.assertIn("SAME FACE IN EVERY", r); self.assertIn("word for word", r)
+
+    def test_daily_katha_makes_only_and_story_upload_checks(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parent.parent / ".github/workflows"
+        daily = (root / "daily-katha.yml").read_text(encoding="utf-8")
+        self.assertNotIn("youtube_upload.py", daily.split("  story-short:")[1])
+        self.assertIn('TAG="${{ matrix.tag }}-$DAY${REMAKE:+-$REMAKE}"', daily)
+        self.assertIn('gh release create "${{ steps.day.outputs.tag }}"', daily)
+        up = (root / "story-upload.yml").read_text(encoding="utf-8")
+        for part in ("final_check.py", "YT_TOKEN_OWNER", "YOUTUBE_DAILY_CAP: '5'", "yt-done/$TAG", "(-v[0-9]{1,2})?$"):
+            self.assertIn(part, up)
+        import re
+        pat = re.search(r'\[\[ "\$TAG" =~ (\S+) \]\]', up).group(1)
+        for ok in ("katha-short-2026-12-21-v2", "hanuman-short-2026-12-22"):
+            self.assertTrue(re.fullmatch(pat, ok))
+        for bad in ("katha-short-2026-12-21;rm", "other-2026-12-21"):
+            self.assertFalse(re.fullmatch(pat, bad))
+
 if __name__ == "__main__":
     unittest.main()
