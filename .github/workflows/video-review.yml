@@ -60,11 +60,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q pillow
           IN="$RUNNER_TEMP/in"; OUT="$RUNNER_TEMP/review"; mkdir -p "$IN"
-          gh release download "$TAG" -D "$IN" -p "$FILE" -p youtube.txt || gh release download "$TAG" -D "$IN" -p "$FILE"
+          gh release download "$TAG" -D "$IN" -p "$FILE"
+          gh release download "$TAG" -D "$IN" -p youtube.txt || true
+          gh release download "$TAG" -D "$IN" -p script.json || true
           if [ -z "$QUERY" ] && [ -f "$IN/youtube.txt" ]; then
             QUERY=$(cd studio && python -c "import full_review,sys; print(full_review.query_from(sys.argv[1]))" "$IN/youtube.txt")
           fi
-          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --query "$QUERY" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
+          python studio/full_review.py "$IN/$FILE" "$OUT" --compare "$COMPARE" --query "$QUERY" --script "$IN/script.json" --kind "$KIND" | tee -a "$GITHUB_STEP_SUMMARY"
           BASE="${FILE%.mp4}"
           for f in "$OUT"/review.md "$OUT"/review.json "$OUT"/sheet-*.jpg; do cp "$f" "$RUNNER_TEMP/$BASE-$(basename "$f")"; done
           gh release upload "$TAG" "$RUNNER_TEMP/$BASE"-review.md "$RUNNER_TEMP/$BASE"-review.json "$RUNNER_TEMP/$BASE"-sheet-*.jpg --clobber

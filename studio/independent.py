@@ -151,7 +151,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError("Missing or oversized continuity anchor")
         p["continuity"] = anchor.strip()
-    for key, low, high in (("short", 12, 22) if story else ("short", 5, 8), ("long", 24, 36)):
+    for key, low, high in (("short", 16, 24) if story else ("short", 5, 8), ("long", 24, 36)):
         if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
         lines = p.get(key)
@@ -178,7 +178,13 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 raise ValueError(f"varsh short narration length outside bounds: {words}")
             continue
         if story and key == "short":
-            if not 200 <= words <= 360:   # 1–3 minutes of narration (owner, 19 Dec), under the 179 s Shorts limit
+            distinct = len({l["image"].strip().lower() for l in lines})
+            if distinct < len(lines) - 1:   # owner (21 Dec): a new picture every scene, never one held 10–17 s
+                if not _length_retry:
+                    print(f"Story Short has {distinct} pictures for {len(lines)} scenes; one bounded editorial retry.", flush=True)
+                    return plan(channel, topic, which, series_spec, _length_retry=True)
+                raise ValueError(f"story short needs a new picture per scene: {distinct}/{len(lines)}")
+            if not 190 <= words <= 290:   # 75–110 s of narration (owner, 21 Dec: shorter, a picture every 4–6 s)
                 if not _length_retry:
                     print(f"Story Short length {words} rejected; one bounded editorial retry.", flush=True)
                     return plan(channel, topic, which, series_spec, _length_retry=True)
