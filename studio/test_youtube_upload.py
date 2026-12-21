@@ -318,8 +318,17 @@ class ThumbnailOnlyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             youtube_upload.thumbnail_only("bad id", "x.jpg")
 
-if __name__ == "__main__":
-    unittest.main()
+class PrivacyCommandTests(unittest.TestCase):
+    def test_sets_private_with_the_ai_label(self):
+        with patch.object(youtube_upload, "access_token", return_value="t"), \
+             patch.object(youtube_upload, "publish_public") as pp:
+            self.assertEqual(youtube_upload.main(["--privacy", "PCLk3OqbgJ0", "private"]), 0)
+        pp.assert_called_once_with("t", "PCLk3OqbgJ0", "private")
+
+    def test_rejects_bad_input(self):
+        for argv in (["--privacy", "bad id", "private"], ["--privacy", "PCLk3OqbgJ0", "unlisted"]):
+            with self.assertRaises(ValueError):
+                youtube_upload.main(argv)
 
 
 class PublishAtTest(unittest.TestCase):
@@ -332,3 +341,7 @@ class PublishAtTest(unittest.TestCase):
             self.assertEqual(youtube_upload.publish_at(), "")
         with patch.dict(os.environ, {"YOUTUBE_PUBLISH_AT": ""}):
             self.assertEqual(youtube_upload.publish_at(), "")
+
+
+if __name__ == "__main__":
+    unittest.main()
