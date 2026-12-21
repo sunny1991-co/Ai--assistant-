@@ -1,17 +1,14 @@
 ## Exam Adda रिपोर्ट (2026-12-21)
 
-- पिछली रिपोर्ट (2026-12-20) से: सब्सक्राइबर **+1**, व्यूज़ **-372**, नई वीडियो +0
-- सब्सक्राइबर: **5** (मोनेटाइज़ के लिए 1,000; बाक़ी 995)
-- कुल व्यूज़: **32**
-- वीडियो: 3
+- पिछली रिपोर्ट (2026-12-20) से: सब्सक्राइबर **+2**, व्यूज़ **-364**, नई वीडियो +2
+- सब्सक्राइबर: **6** (मोनेटाइज़ के लिए 1,000; बाक़ी 994)
+- कुल व्यूज़: **40**
+- वीडियो: 5
 
 | वीडियो | व्यूज़ | लाइक | कमेंट |
 |---|---|---|---|
-| [Top 8 Current Affairs Questions 🔥 Part-1 #Shorts](https://youtu.be/Iv8TkOhG9Oc) | 0 | 0 | 1 |
-| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/XpxO8cZE6gc) | 0 | 0 | 1 |
-| [लाभ और हानि का सवाल 10 सेकंड में? ये ट्रिक देखिए! · लाभ और ह](https://youtu.be/UmLEtRmi98k) | 0 | 0 | 0 |
-| [अक्षर श्रृंखला 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सव](https://youtu.be/hmv3p1ATXbY) | 0 | 0 | 0 |
-| [लाभ और हानि 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल](https://youtu.be/YYfBG01BMVQ) | 0 | 0 | 0 |
-| [प्रतिशत का सवाल 10 सेकंड में? ये ट्रिक देखिए! · प्रतिशत · Ma](https://youtu.be/-hGf5wd9cCs) | 13 | 3 | 1 |
-| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 16 | 3 | 1 |
-| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 10 | 3 | 1 |
+| [अक्षर श्रृंखला 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सव](https://youtu.be/hmv3p1ATXbY) | 6 | 2 | 0 |
+| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/XpxO8cZE6gc) | 11 | 2 | 1 |
+| [Top 8 Current Affairs Questions 🔥 Part-1 #Shorts](https://youtu.be/Iv8TkOhG9Oc) | 461 | 2 | 1 |
+| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 23 | 3 | 1 |
+| [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 13 | 3 | 1 |
