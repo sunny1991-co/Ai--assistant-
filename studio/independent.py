@@ -324,6 +324,48 @@ def dust_clip(folder, width, height, fps=25):
     return dst
 
 
+DEPTH_SHOT_SECONDS = 3.0
+
+
+def depth_move(image, frames, fps, width, height, index, folder):
+    """Owner (21 Dec): "har video m huggingface se kuch movement lao". A real camera move on the picture: Depth
+    Anything V2 Small (Hugging Face, Apache-2.0, CPU) gives near and far, and depth_camera warps every frame with
+    parallax (dolly, orbit, crane, push to the face), a new move every ~3 s. None when the model is not there."""
+    try:
+        import depth_camera
+        if not depth_camera.available():
+            return None
+        from PIL import Image
+        img = Image.open(image).convert("RGB")
+        dmap = depth_camera.depth(img)
+    except Exception as exc:  # noqa: BLE001 — the plain camera takes over, a video never stops for this
+        print(f"Depth camera off for this scene: {type(exc).__name__}", flush=True)
+        return None
+    dst = Path(folder) / f"depth-{Path(image).stem}-{index}-{frames}-{width}x{height}.mp4"
+    if dst.exists():
+        return dst
+    n = max(1, round(frames / fps / DEPTH_SHOT_SECONDS))
+    per = math.ceil(frames / n)
+    proc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                             "-s", f"{width}x{height}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "fast",
+                             "-crf", "17", "-pix_fmt", "yuv420p", str(dst)], stdin=subprocess.PIPE)
+    try:
+        for k in range(n):
+            count = min(per, frames - k * per)
+            if count <= 0:
+                break
+            shot = depth_camera.Shot(img, (width, height), depth_camera.shot_for(index * 3 + k), dmap)
+            for f in range(count):
+                proc.stdin.write(shot.frame(f / max(1, count - 1)).tobytes())
+    finally:
+        proc.stdin.close()
+        proc.wait()
+    if proc.returncode != 0:
+        dst.unlink(missing_ok=True)
+        return None
+    return dst
+
+
 def make_scene(image, audio, duration, dst, width, height, text="", channel="makeover", index=0, previous=None, last=False):
     # Scale to fill, then animate a gentle camera move; no character overlays.
     fps = 15 if channel == "chapter" else 25
@@ -347,6 +389,11 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
             vf = (f"scale={uw}:{uh}:force_original_aspect_ratio=increase,"
               f"crop={uw}:{uh},zoompan=z='{zoom}':"
               f"x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s={width}x{height}:fps={fps},format=yuv420p")
+    src = image
+    if cinematic(channel, width, height):
+        moved = depth_move(image, frames, fps, width, height, index, Path(dst).parent)
+        if moved:
+            src, vf = str(moved), "setpts=PTS-STARTPTS,format=yuv420p"
     subtitle_filter = ""
     if text:
         captions = Path(dst).with_suffix(".ass")
@@ -379,12 +426,12 @@ def make_scene(image, audio, duration, dst, width, height, text="", channel="mak
             dust = dust_clip(Path(dst).parent, width, height, fps)
             graph = (f"[0:v]{old_vf}[old];[1:v]{vf}[new];[old][new]blend=all_expr='{mix}':shortest=1,{GRADE}[g];"
                      f"[3:v]format=rgba[d];[g][d]overlay=0:0:shortest=0,format=yuv420p{subtitle_filter}[v]")
-            inputs = ["-i", previous, "-i", image, "-i", audio, "-stream_loop", "-1", "-i", str(dust),
+            inputs = ["-i", previous, "-i", src, "-i", audio, "-stream_loop", "-1", "-i", str(dust),
                       "-filter_complex_threads", "2", "-filter_complex", graph, "-map", "[v]", "-map", "2:a"]
     elif cinematic(channel, width, height):
         dust = dust_clip(Path(dst).parent, width, height, fps)
         graph = (f"[0:v]{vf},{GRADE}[g];[2:v]format=rgba[d];[g][d]overlay=0:0:shortest=0,format=yuv420p{subtitle_filter}[v]")
-        inputs = ["-i", image, "-i", audio, "-stream_loop", "-1", "-i", str(dust), "-filter_complex_threads", "2",
+        inputs = ["-i", src, "-i", audio, "-stream_loop", "-1", "-i", str(dust), "-filter_complex_threads", "2",
                   "-filter_complex", graph, "-map", "[v]", "-map", "1:a"]
     else:
         inputs = ["-i", image, "-i", audio, "-filter_threads", "2", "-vf", vf + subtitle_filter, "-map", "0:v", "-map", "1:a"]
