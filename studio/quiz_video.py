@@ -251,7 +251,9 @@ def background(W, H, accent, picture=None):
         shade[:, 0, 3] = (70 + 70 * np.maximum(0, 1 - y / .18) + 60 * np.maximum(0, (y - .8) / .2)).astype(np.uint8)
         shade[:, 0, :3] = (10, 15, 40)
         img.alpha_composite(Image.fromarray(shade.repeat(W, axis=1), "RGBA"))
-        return img.convert("RGB")       # RGB: see below
+        img = vignette(img.convert("RGB"))       # RGB: see below
+        _BG["last"] = img.copy()
+        return img
     top, bottom = np.array(NAVY[0], float), np.array(NAVY[1], float)
     y = np.linspace(0, 1, H)[:, None, None]
     im = (top * (1 - y) + bottom * y).repeat(W, axis=1).astype(np.uint8)
@@ -264,7 +266,25 @@ def background(W, H, accent, picture=None):
     for y in range(24, H, 56):                     # a soft dotted "notebook" pattern
         for x in range(24 + (28 if (y // 56) % 2 else 0), W, 56):
             d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=(255, 255, 255, 22))
+    img = vignette(img)
+    _BG["last"] = img.copy()
     return img
+
+
+_BG = {}            # the last background drawn: the video zooms only this layer, the cards and text stay still
+
+
+_VIGNETTE = {}
+
+
+def vignette(img, edge=.78):
+    """Cinematic soft dark edges (what the winning channels' screens have); the centre stays as it was."""
+    W, H = img.size
+    if (W, H) not in _VIGNETTE:
+        y, x = np.ogrid[-1:1:H * 1j, -1:1:W * 1j]
+        r = np.clip((np.sqrt(x * x + y * y) / math.sqrt(2) - .45) / .55, 0, 1)
+        _VIGNETTE[W, H] = (1 - (1 - edge) * r * r)[..., None].astype(np.float32)
+    return Image.fromarray((np.asarray(img, np.float32) * _VIGNETTE[W, H]).astype(np.uint8), "RGB")
 
 
 def fit_text(d, text, width, size, max_lines, min_size=26):
@@ -350,6 +370,24 @@ def ticker(d, W, H, kind, date_text, source):
     tdraw(d, lw + 24, y0 + (h - s * 1.4) / 2, text, s, NEWS_INK)
 
 
+def timer_ring(d, kind, left, frac):
+    """The countdown ring; the video redraws it every frame so it drains smoothly between the seconds."""
+    W, _ = SIZE[kind]
+    if kind == "short":                    # top centre, between the brand and the subject chip
+        cx, cy, r = W / 2, 110, 88
+    else:
+        cx, cy, r = W - 200, 345, 150
+    frac = max(0.0, frac)
+    color = GREEN if frac > .5 else GOLD if frac > .25 else (230, 57, 70)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255))
+    e, f = r * .09, r * .27
+    if frac > 0:
+        d.pieslice((cx - r + e, cy - r + e, cx + r - e, cy + r - e), -90, -90 + 360 * frac, fill=color)
+    d.ellipse((cx - r + f, cy - r + f, cx + r - f, cy + r - f), fill=WHITE)
+    num, ns = str(left), 110 if kind == "long" else 80
+    tdraw(d, cx - tw(d, num, ns) / 2, cy - ns * .73, num, ns, INK)
+
+
 def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     """state: "ask" (options), "timer" (with the countdown), "answer" (right option green + why).
     Current Affairs questions get the newsroom look (newspaper card, category stamp, news strip, headline)."""
@@ -401,18 +439,7 @@ def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
     boxes = option_boxes(W, H, kind)
     below = boxes[-1][3] + 50
     if state == "timer":
-        if kind == "short":                    # top centre, between the brand and the subject chip
-            cx, cy, r = W / 2, 110, 88
-        else:
-            cx, cy, r = W - 200, 345, 150
-        frac = left / total
-        color = GREEN if frac > .5 else GOLD if frac > .25 else (230, 57, 70)
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 235))
-        e, f = r * .09, r * .27
-        d.pieslice((cx - r + e, cy - r + e, cx + r - e, cy + r - e), -90, -90 + 360 * frac, fill=color)
-        d.ellipse((cx - r + f, cy - r + f, cx + r - f, cy + r - f), fill=WHITE)
-        num, ns = str(left), 110 if kind == "long" else 80
-        tdraw(d, cx - tw(d, num, ns) / 2, cy - ns * .73, num, ns, INK)
+        timer_ring(d, kind, left, left / total)
         hint = "कमेंट में अपना जवाब लिखें"
         hs = 44 if kind == "short" else 34
         hy = below - 20 if kind == "short" else H - (130 if news else 70)
@@ -747,6 +774,48 @@ def news_sting():
     return out
 
 
+_SFX = {}
+
+
+def whoosh(sec=.42, vol=.2, low=250, high=3200):
+    """Our own swipe sound: noise through a filter that opens and closes (made here, nothing copied)."""
+    key = (sec, vol, low, high)
+    if key not in _SFX:
+        n = int(sec * R)
+        noise = np.random.default_rng(7).standard_normal(n).astype(np.float32)
+        t = np.linspace(0, 1, n)
+        bell = np.sin(np.pi * t) ** 2
+        cut = low + (high - low) * bell
+        a = 1 - np.exp(-2 * math.pi * cut / R)
+        out, y = np.empty(n, np.float32), 0.0
+        for k in range(n):
+            y += a[k] * (noise[k] - y)
+            out[k] = y
+        out *= bell / (np.abs(out).max() + 1e-6) * vol
+        _SFX[key] = out
+    return _SFX[key]
+
+
+def impact():
+    """A soft low hit with a bright ping for the answer reveal."""
+    return tone(58, .7, .42, 5) + np.concatenate([tone(116, .35, .18, 9), silence(.35)])
+
+
+def heartbeat():
+    """Lub-dub under the countdown tick: the tension the quiz channels build while you think."""
+    lub, dub = tone(52, .16, .3, 22), tone(46, .16, .22, 24)
+    return np.concatenate([lub, silence(.08), dub, silence(1 - .4)])
+
+
+def over(sound, sfx, at=0):
+    """sfx laid over the start of sound (the length stays the same)."""
+    out = sound.copy()
+    k = min(len(out) - at, len(sfx))
+    if k > 0:
+        out[at:at + k] += sfx[:k]
+    return out
+
+
 CHORDS = ((261.63, 329.63, 392.0), (196.0, 246.94, 293.66), (220.0, 261.63, 329.63), (174.61, 220.0, 261.63))   # C G Am F
 
 
@@ -812,10 +881,23 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     tmp = tempfile.mkdtemp(prefix="quiz_")
     shots, audio, talk = [], [], []
 
-    def shot(img, sec, sound, voice=True):
+    def shot(img, sec, sound, voice=True, fx=None, into=None, ring=None):
+        """fx: "in"/"out" (slow Ken Burns zoom on the picture), "pop" (answer punch-in with a flash);
+        into: "swipe" (push in from the right, with a whoosh) or "fade"; ring: (kind, left, total) for the timer."""
         p = os.path.join(tmp, f"{len(shots):04d}.png")
         img.save(p)
-        shots.append((p, sec))
+        bg = _BG.pop("last", None)
+        bg_path = None
+        if bg is not None and fx in ("in", "out"):
+            bg_path = p[:-4] + "-bg.png"
+            bg.save(bg_path)
+        if into == "swipe":
+            sound = over(sound, whoosh())
+        elif into == "fade":
+            sound = over(sound, whoosh(.5, .09, 200, 1400))
+        if fx == "pop":
+            sound = over(sound, impact())
+        shots.append((p, sec, fx, into, ring, bg_path))
         audio.append(sound)
         talk.append(np.full(len(sound), 1.0 if voice else 0.0, np.float32))
 
@@ -839,38 +921,42 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     shot(title_card(kind, subject, len(questions), date_text, topic=one_topic or (questions[0].get("category") if news_one else None),
                     picture=cover_picture, hook=h["q"] if h else None, heading=heading,
                     special=special_card(questions, date_text)), len(intro) / R,
-         intro)
+         intro, fx="in")
     shown_picture = None
     for i, q in enumerate(questions):
         if q.get("picture") and q["picture"] != shown_picture and not (i == 0 and one_topic):
             sound = news_sting() if q["subject"] == "ca" else np.concatenate([tone(523, .2, .2, 9), tone(784, .35, .2, 6)])
             sound = np.concatenate([sound, silence(max(0.0, 1.4 - len(sound) / R))])
-            shot(picture_card(kind, q, i + 1, len(questions), date_text), len(sound) / R, sound, voice=False)
+            shot(picture_card(kind, q, i + 1, len(questions), date_text), len(sound) / R, sound, voice=False,
+                 fx="in", into="swipe")
         shown_picture = q.get("picture") or shown_picture
         m = len(lesson_of(q, kind))
         for j, (_, card_text, simple, label) in enumerate(lesson_steps(q, kind), 1):   # first the knowledge
             a = voiced(0.7)
             if j == 1 or label:
                 a = np.concatenate([tone(660, .16, .16, 8), tone(990, .3, .16, 5), a])
-            shot(lesson_frame(kind, q, card_text, j, m, easy=simple, label=label), len(a) / R, a)
+            shot(lesson_frame(kind, q, card_text, j, m, easy=simple, label=label), len(a) / R, a,
+                 fx="in" if j % 2 else "out", into="swipe" if j == 1 else "fade")
         a = voiced(0.3)
         if q["subject"] == "ca" and not q.get("picture"):
             a = np.concatenate([news_sting(), a])
-        shot(question_frame(kind, q, i + 1, len(questions), "ask", date_text=date_text), len(a) / R, a)
+        shot(question_frame(kind, q, i + 1, len(questions), "ask", date_text=date_text), len(a) / R, a,
+             fx="out", into="swipe")
         t = think_time(kind, q["subject"])
         for left in range(t, 0, -1):
-            tick = np.concatenate([tone(1100 if left > 3 else 1500, .09, .22, 30), silence(.91)])
+            tick = np.concatenate([tone(1100 if left > 3 else 1500, .09, .22, 30), silence(.91)]) + heartbeat()
             shot(question_frame(kind, q, i + 1, len(questions), "timer", left, t, date_text=date_text), 1.0, tick,
-                 voice=False)
+                 voice=False, ring=(kind, left, t))
         a = np.concatenate([tone(880, .18, .28, 10), tone(1320, .35, .25, 6), voiced(0.9)])
-        shot(question_frame(kind, q, i + 1, len(questions), "answer", date_text=date_text), len(a) / R, a)
+        shot(question_frame(kind, q, i + 1, len(questions), "answer", date_text=date_text), len(a) / R, a, fx="pop")
     outro = voiced(1.2)
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
-    shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro)
-    if kind == "short" and sum(sec for _, sec in shots) > RAPID_MAX:
+    shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro,
+         fx="out", into="fade")
+    if kind == "short" and sum(s_[1] for s_ in shots) > RAPID_MAX:
         smaller = shorter(questions)
         if smaller:                            # a Short is at most 3 minutes: one fact (then one question) less
-            log(f"{os.path.basename(out_mp4)}: {sum(sec for _, sec in shots):.0f} s is too long for a Short, shorter")
+            log(f"{os.path.basename(out_mp4)}: {sum(s_[1] for s_ in shots):.0f} s is too long for a Short, shorter")
             shutil.rmtree(tmp, ignore_errors=True)
             return make(kind, smaller, out_mp4, cache_dir, date_text, voices=voices, log=log, seed=seed)
     LAST["questions"] = questions            # what the video really shows (the description lists these)
@@ -912,16 +998,126 @@ def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, 
         keep -= 1
     del questions[keep:]
     shot(title_card(kind, subject, keep, date_text, picture=questions[0].get("picture"),
-                    special=special_card(questions, date_text)), len(intro) / R, intro)
+                    special=special_card(questions, date_text)), len(intro) / R, intro, fx="in")
     for i, q in enumerate(questions):
         for left in range(think, 0, -1):
             tick = np.concatenate([tone(1100 if left > 1 else 1500, .09, .22, 30), silence(.91)])
-            shot(question_frame(kind, q, i + 1, keep, "timer", left, think, date_text=date_text), 1.0, tick, voice=False)
+            shot(question_frame(kind, q, i + 1, keep, "timer", left, think, date_text=date_text), 1.0, tick, voice=False,
+                 into="swipe" if left == think else None, ring=(kind, left, think))
         a = np.concatenate([ding, answers[i], silence(.35)])
-        shot(question_frame(kind, q, i + 1, keep, "answer", date_text=date_text), len(a) / R, a)
+        shot(question_frame(kind, q, i + 1, keep, "answer", date_text=date_text), len(a) / R, a, fx="pop")
     outro = np.concatenate([read_wav(vf[-1][0]), silence(1.2)])
-    shot(title_card(kind, subject, keep, date_text, outro=True, picture=questions[0].get("picture")), len(outro) / R, outro)
+    shot(title_card(kind, subject, keep, date_text, outro=True, picture=questions[0].get("picture")), len(outro) / R, outro,
+         fx="out", into="fade")
     return render(shots, audio, talk, tmp, seed, out_mp4, questions, log)
+
+
+FPS = int(os.environ.get("QUIZ_FPS") or 30)
+MOVE = .06          # Ken Burns: a whole frame zooms 6 % over a shot ...
+MOVE_BG = .12       # ... a picture behind still cards and text, 12 %
+TRANS = .3          # swipe / fade length (seconds)
+POP = .3            # answer punch-in length
+
+
+def ease(t):
+    return t * t * (3 - 2 * t)
+
+
+def zoomed(img, scale, dx=0.0, dy=0.0):
+    """img zoomed by scale about its centre, shifted by dx, dy (fractions of the free margin); sub-pixel smooth."""
+    if scale <= 1.0005 and not dx and not dy:
+        return img
+    W, H = img.size
+    a = 1 / scale
+    mx, my = W * (1 - a) / 2, H * (1 - a) / 2
+    x0, y0 = mx * (1 + dx), my * (1 + dy)
+    return img.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + W * a, y0 + H * a))   # 2× faster than a transform
+
+
+_SHOT = {}          # per process: the shot being drawn (its picture, background layer and mask)
+
+
+def _load(shot, k):
+    if _SHOT.get("k") != k:
+        p, sec, fx, into, ring, bg_path = shot
+        base = Image.open(p).convert("RGB")
+        layer = None
+        if bg_path:                   # zoom the picture behind; the cards and text (whatever differs from it) stay
+            from PIL import ImageFilter
+            bg = Image.open(bg_path).convert("RGB")
+            diff = np.abs(np.asarray(base, np.int16) - np.asarray(bg, np.int16)).max(axis=2) > 0
+            layer = (bg, Image.fromarray((diff * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(3)))
+        _SHOT.clear()
+        _SHOT.update(k=k, base=base, layer=layer)
+    return _SHOT["base"], _SHOT["layer"]
+
+
+def frame_at(shot, k, f, n, last=None):
+    """Frame f (of n) of shot number k; last: the previous shot's last frame (for a swipe or fade)."""
+    p, sec, fx, into, ring, bg_path = shot
+    base, layer = _load(shot, k)
+    W, H = base.size
+    drift = ((-.5, -.3), (.5, -.3), (-.4, .4), (.4, .4))[k % 4]       # each shot drifts its own way
+    t = f / FPS
+    u = f / max(1, n - 1)
+
+    def move(img, scale, dx, dy):
+        if layer is None:
+            return zoomed(img, 1 + (scale - 1) * MOVE / MOVE_BG, dx, dy)
+        return Image.composite(img, zoomed(layer[0], scale, dx, dy), layer[1])
+
+    img = base
+    if ring:
+        img = base.copy()
+        kind, left, total = ring
+        timer_ring(ImageDraw.Draw(img), kind, left, (left - min(t, 1.0)) / total)
+    if fx == "in":
+        img = move(img, 1 + MOVE_BG * ease(u), drift[0] * ease(u), drift[1] * ease(u))
+    elif fx == "out":
+        img = move(img, 1 + MOVE_BG * (1 - ease(u)), drift[0] * (1 - ease(u)), drift[1] * (1 - ease(u)))
+    elif fx == "pop" and t < POP:
+        v = 1 - (1 - t / POP) ** 3
+        img = zoomed(img, 1 + .05 * (1 - v))
+        if t < .15:                                                    # a quick light flash
+            img = Image.blend(img, Image.new("RGB", (W, H), WHITE), .35 * (1 - t / .15))
+    if into and last is not None and t < TRANS:
+        v = ease(t / TRANS)
+        if into == "swipe":
+            frame = Image.new("RGB", (W, H))
+            off = int(round(W * v))
+            frame.paste(last, (-off, 0))
+            frame.paste(img, (W - off, 0))
+            img = frame
+        else:
+            img = Image.blend(last, img, v)
+    return img
+
+
+def still(shot, f):
+    """True when frame f of the shot is the shot's plain picture (nothing moves): sent once, repeated."""
+    p, sec, fx, into, ring, bg_path = shot
+    t = f / FPS
+    return not ring and fx not in ("in", "out") and not (fx == "pop" and t < POP) and not (into and t < TRANS)
+
+
+_JOB = {}
+
+
+def _chunk(job):
+    """Frames f0..f1 of shot k as [(repeat, rgb bytes)]; runs in a worker process."""
+    k, f0, f1 = job
+    shots, counts = _JOB["shots"], _JOB["counts"]
+    last = None
+    if shots[k][3] and k and f0 < TRANS * FPS:
+        last = frame_at(shots[k - 1], k - 1, counts[k - 1] - 1, counts[k - 1])
+        _SHOT.clear()
+    out = []
+    for f in range(f0, f1):
+        if out and still(shots[k], f) and still(shots[k], f - 1) and f > f0:
+            out[-1][0] += 1
+            continue
+        out.append([1, frame_at(shots[k], k, f, counts[k], last).tobytes()])
+    return out
 
 
 def render(shots, audio, talk, tmp, seed, out_mp4, questions, log):
@@ -932,15 +1128,34 @@ def render(shots, audio, talk, tmp, seed, out_mp4, questions, log):
     with wave.open(wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(R)
         w.writeframes((np.clip(mix, -1, 1) * 32000).astype(np.int16).tobytes())
-    lst = os.path.join(tmp, "list.txt")
-    with open(lst, "w") as f:
-        for p, sec in shots:
-            f.write(f"file '{p}'\nduration {sec:.3f}\n")
-        f.write(f"file '{shots[-1][0]}'\n")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav,
-                    "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-crf", "22",
-                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k",
-                    "-movflags", "+faststart", "-shortest", out_mp4], check=True)
+    W, H = Image.open(shots[0][0]).size
+    counts, start = [], 0.0                  # the frame count follows the sound, with no drift
+    for sh in shots:
+        counts.append(round((start + sh[1]) * FPS) - round(start * FPS))
+        start += sh[1]
+    jobs = [(k, f, min(f + 12, n)) for k, n in enumerate(counts) for f in range(0, n, 12)]
+    # every frame is made here (zoom, swipe, smooth timer), a few processes at once, and piped to ffmpeg
+    enc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                            "-r", str(FPS), "-i", "-", "-i", wav, "-vf", "format=yuv420p", "-c:v", "libx264",
+                            "-preset", "veryfast", "-crf", "21", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000",
+                            "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", out_mp4],
+                           stdin=subprocess.PIPE)
+    _JOB.update(shots=shots, counts=counts)
+    import multiprocessing as mp
+    workers = max(1, min(3, (os.cpu_count() or 2) - 1))
+    try:
+        with mp.get_context("fork").Pool(workers) as pool:
+            for part in pool.imap(_chunk, jobs, chunksize=1):
+                for repeat, data in part:
+                    for _ in range(repeat):
+                        enc.stdin.write(data)
+        enc.stdin.close()
+    except BrokenPipeError:
+        pass
+    finally:
+        _JOB.clear()
+    if enc.wait():
+        raise subprocess.CalledProcessError(enc.returncode, "ffmpeg")
     seconds = len(mix) / R
     log(f"{os.path.basename(out_mp4)}: {len(questions)} questions, {seconds:.0f} s")
     return seconds
