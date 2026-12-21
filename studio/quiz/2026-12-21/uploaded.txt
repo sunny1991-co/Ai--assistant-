@@ -1,3 +1,5 @@
 long-math.mp4
 long-reasoning.mp4
 short-math.mp4
+short-ca.mp4
+short-top30.mp4

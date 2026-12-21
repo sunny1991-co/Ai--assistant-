@@ -1,3 +1,5 @@
 - long-math.mp4: https://youtu.be/YYfBG01BMVQ · लाभ और हानि 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · 2026-12-21T15:30:00Z
 - long-reasoning.mp4: https://youtu.be/hmv3p1ATXbY · अक्षर श्रृंखला 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · 2026-12-21T10:30:00Z
 - short-math.mp4: https://youtu.be/UmLEtRmi98k · लाभ और हानि का सवाल 10 सेकंड में? ये ट्रिक देखिए! | लाभ और हानि #Shorts · 2026-12-21T12:30:00Z
+- short-ca.mp4: https://youtu.be/XpxO8cZE6gc · करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 | Current Affairs 2026 #Shorts (भाग 2) · public
+- short-top30.mp4: https://youtu.be/Iv8TkOhG9Oc · Top 8 Current Affairs Questions 🔥 Part-1 #Shorts · public
