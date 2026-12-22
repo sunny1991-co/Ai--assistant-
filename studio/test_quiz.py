@@ -795,23 +795,27 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_sarvam_voice_with_swara_when_it_has_no_credit(monkeypatch):
+def test_only_the_owners_sarvam_voice_never_swara(monkeypatch):
+    """22 Dec: with Sarvam out of credit the videos went out in the Swara voice. Now they are not made."""
     import media
+    import pytest
     import quiz_video
     calls = []
     monkeypatch.setenv("SARVAM_API_KEY", "x")
-    monkeypatch.setenv("QUIZ_VOICE", "Priya")
-    monkeypatch.setattr(quiz_video, "_sarvam_off", [])
+    monkeypatch.delenv("QUIZ_VOICE", raising=False)
     monkeypatch.setattr(media, "make_voices", lambda d, ls, speaker, log: calls.append(("sarvam", speaker)) or ["s"])
-    monkeypatch.setattr(media, "madhur_voices", lambda d, ls, **k: calls.append(("swara", k["voice"])) or ["m"])
+    monkeypatch.setattr(media, "madhur_voices", lambda d, ls, **k: calls.append(("swara", k.get("voice"))) or ["m"])
     assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["s"]
 
     def broke(*a, **k):
         raise RuntimeError("SARVAM_UNAVAILABLE: HTTP 402")
     monkeypatch.setattr(media, "make_voices", broke)
-    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]
-    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}]) == ["m"]   # the rest of the run stays on Swara
-    assert calls == [("sarvam", "priya"), ("swara", media.SWARA), ("swara", media.SWARA)]
+    with pytest.raises(RuntimeError, match="क्रेडिट"):
+        quiz_video.quiz_voices("/tmp", [{"text": "a"}])
+    monkeypatch.delenv("SARVAM_API_KEY")
+    with pytest.raises(RuntimeError, match="SARVAM_API_KEY"):
+        quiz_video.quiz_voices("/tmp", [{"text": "a"}])
+    assert calls == [("sarvam", "simran")]
 
 
 def test_a_long_title_is_cut_at_a_word():

@@ -18,6 +18,12 @@ looked at every video with this list. Quiz 3 (`quiz-upload.yml`) runs only by ha
 6. For a no: fix the cause in the code by a PR (prompt, layout, check), then remake the day (dispatch `quiz-approve.yml`
    for that date) and review again. Never upload a video that failed, and never upload "to fix later".
 
+## Limits (owner, 22 Dec)
+
+"Jitni limit mili hui hai uske hisab se video bnao, limit khatm ho jaaye to us din mat bnao." Make only what the
+day's limits allow (Sarvam credit, Gemini, Cloudflare, YouTube 5 uploads). When a limit is reached, stop for that
+day: no remake, no other voice, no rerun until the limit renews.
+
 ## The list
 
 Picture
@@ -31,6 +37,8 @@ Picture
 - [ ] Every question has its picture (no plain frames in the middle), and no question is repeated.
 
 Sound
+- [ ] The voice is the owner's Sarvam Simran voice, never Microsoft Swara (22 Dec: Sarvam ran out of credit and
+      Swara went out). Check the Quiz 2 log: no line "voice (Microsoft Swara)", and listen to the first seconds.
 - [ ] The "## वीडियो की जाँच" section of review.md says nothing about the voice; final_check passed (no silence, no
       clipping, loudness about −14 to −18 LUFS).
 - [ ] Listen to the hook and one answer: natural voice, no cut words, music under the voice.
