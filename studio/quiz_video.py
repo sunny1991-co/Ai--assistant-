@@ -195,8 +195,7 @@ def lines_for(questions, kind, subject_name, seed=""):
         if h:                                  # a Short: the curious question alone, then straight in
             first = h["q"] + (" जवाब इसी वीडियो में है। " if h.get("a") else " ") + (first if kind == "long" else "")
     if subject_name == mcq_bank.SUBJECTS["ca"][0] and n == 1 and hook_of(questions[0], kind):
-        first = (f"आज की बड़ी ख़बर, {questions[0].get('category') or 'देश'} से: {questions[0]['hook']['q']} "
-                 f"इस पर परीक्षा में सवाल आ सकता है। {t} सेकंड में जवाब दीजिए!")
+        first = f"आज की बड़ी ख़बर: {questions[0]['hook']['q']} {t} सेकंड में जवाब दीजिए!"
     out = [{"text": say(first), "mood": "happy"}]
     last_topic = None
     think = answer = None
@@ -224,7 +223,9 @@ def lines_for(questions, kind, subject_name, seed=""):
             lead = ("तो सवाल ये है।" if n == 1 else
                     (f"{NEWS_ORDINAL[i]} ख़बर" if i < len(NEWS_ORDINAL) else "अगली ख़बर") + f", {q.get('category') or 'देश'} से।")
         think = rng.choice([x for x in THINK if x != think])
-        out.append({"text": say(f"{lead} {q['q']} {think}"), "mood": "normal"})
+        # 22 Dec: a Short does not read the question out (it is on screen, as in the winning Shorts and our Top 8);
+        # read out, one question took about 35 s and the Shorts were left with a single question
+        out.append({"text": say(f"{lead} {think}" if kind == "short" else f"{lead} {q['q']} {think}"), "mood": "normal"})
         answer = rng.choice([x for x in ANSWER if x != answer])
         said = answer.format(L=mcq_bank.LETTERS[q["answer"]], a=q["options"][q["answer"]])
         extra = rng.choice(HALF) if kind == "long" and n >= 10 and i == n // 2 - 1 else ""
@@ -236,6 +237,8 @@ def lines_for(questions, kind, subject_name, seed=""):
             source = (q.get("source") or {}).get("name")
             if source:
                 why += f" ये जानकारी {source} से है।"
+            if kind == "short":                # the news line and its source stay on screen
+                why = ""
         out.append({"text": say(f"{said} {why} {extra}"), "mood": "happy"})
     out.append({"text": SHORT_OUTRO if kind == "short" else rng.choice(OUTRO) + SITE_SAY, "mood": "happy"})
     return out
