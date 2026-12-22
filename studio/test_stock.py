@@ -53,7 +53,7 @@ class GroqTest(unittest.TestCase):
         def ok(req, timeout=30):
             assert req.get_header("Authorization") == "Bearer GQ"
             return io.BytesIO(b'{"data": [{"id": "a"}, {"id": "b"}]}')
-        self.assertEqual(stock.check_groq("GQ", ok), "GROQ_API_KEY: भरी — ठीक (2 मॉडल)")
+        self.assertEqual(stock.check_groq("GQ", ok), "GROQ_API_KEY: भरी — ठीक (2 मॉडल: a, b)")
         def bad(req, timeout=30):
             raise urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b"invalid key GQ"))
         self.assertNotIn("GQ ", stock.check_groq("GQ", bad) + " ")
