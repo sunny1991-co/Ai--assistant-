@@ -1,14 +1,15 @@
-## Exam Adda रिपोर्ट (2026-12-21)
+## Exam Adda रिपोर्ट (2026-12-22)
 
-- पिछली रिपोर्ट (2026-12-20) से: सब्सक्राइबर **+2**, व्यूज़ **-364**, नई वीडियो +2
+- पिछली रिपोर्ट (2026-12-21) से: सब्सक्राइबर **+0**, व्यूज़ **+0**, नई वीडियो +0
 - सब्सक्राइबर: **6** (मोनेटाइज़ के लिए 1,000; बाक़ी 994)
 - कुल व्यूज़: **40**
 - वीडियो: 5
 
 | वीडियो | व्यूज़ | लाइक | कमेंट |
 |---|---|---|---|
+| [साधारण ब्याज 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल](https://youtu.be/_1yKltNBF60) | 0 | 0 | 1 |
 | [अक्षर श्रृंखला 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सव](https://youtu.be/hmv3p1ATXbY) | 6 | 2 | 0 |
 | [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/XpxO8cZE6gc) | 11 | 2 | 1 |
-| [Top 8 Current Affairs Questions 🔥 Part-1 #Shorts](https://youtu.be/Iv8TkOhG9Oc) | 461 | 2 | 1 |
-| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 23 | 3 | 1 |
+| [Top 8 Current Affairs Questions 🔥 Part-1 #Shorts](https://youtu.be/Iv8TkOhG9Oc) | 468 | 2 | 1 |
+| [प्रतिशत 🔥 + आज के 2 और टॉपिक, 15 सवाल · GK Questions in Hind](https://youtu.be/ckR1ngxNKfk) | 28 | 3 | 1 |
 | [करंट अफेयर्स: 4 सवाल, जवाब दो! 🔥 · Current Affairs 2026 #Sho](https://youtu.be/sxoWBJgCcvw) | 13 | 3 | 1 |

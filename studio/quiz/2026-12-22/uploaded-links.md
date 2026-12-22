@@ -1,0 +1,2 @@
+- long-math.mp4: https://youtu.be/_1yKltNBF60 · साधारण ब्याज 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · public
+- long-reasoning.mp4: https://youtu.be/BePYUGv4gFM · कोडिंग-डिकोडिंग 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · public
