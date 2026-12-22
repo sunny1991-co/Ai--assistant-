@@ -114,6 +114,35 @@ class ComputedTest(unittest.TestCase):
         q = mcq_bank.r_code(random.Random(2))
         self.assertIn(q["options"][q["answer"]], q["explain"])
 
+    def test_a_reasoning_class_mixes_its_question_forms(self):
+        """22 Dec: the letter-series class had 15 questions of one form; each topic now has several."""
+        for maker in (mcq_bank.r_letters, mcq_bank.r_position, mcq_bank.r_code, mcq_bank.r_direction,
+                      mcq_bank.r_age):
+            import random
+            rng, starts = random.Random(5), set()
+            for _ in range(200):
+                try:
+                    q = maker(rng)
+                    starts.add(__import__("re").sub(r"[A-Z0-9,;:.()×÷+−= ]+", " ", q["q"] + q["explain"]))
+                except ValueError:
+                    pass
+            forms = 3 if maker in (mcq_bank.r_letters, mcq_bank.r_position) else 2
+            self.assertGreaterEqual(len(starts), forms, maker.__name__)
+
+    def test_new_reasoning_forms_by_hand(self):
+        import random
+        for seed in range(400):
+            try:
+                q = mcq_bank.r_position(random.Random(seed))
+            except ValueError:
+                continue
+            a = q["options"][q["answer"]]
+            if "विपरीत" in q["q"]:
+                self.assertEqual(ord(a) - 64 + ord(q["q"].split("में ")[1][0]) - 64, 27)
+            elif "दाएँ से" in q["q"]:
+                n = int(q["q"].split("दाएँ से ")[1].split("वाँ")[0])
+                self.assertEqual(a, chr(91 - n))
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
