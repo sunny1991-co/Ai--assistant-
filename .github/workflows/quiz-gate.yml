@@ -1,0 +1,35 @@
+name: "Quiz 2b: Gemini check of a day's videos (the owner's 4 questions)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "YYYY-MM-DD (release quiz-<date>)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check every video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ inputs.date }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+        run: |
+          mkdir -p gate
+          gh release download "quiz-$DAY" --pattern "*.mp4" --pattern "review.md" --dir gate
+          mv gate/review.md review.md
+          python3 studio/video_gate.py gate review.md
+          gh release upload "quiz-$DAY" gate/gate.json review.md --clobber
+          cat gate/gate.json >> "$GITHUB_STEP_SUMMARY"

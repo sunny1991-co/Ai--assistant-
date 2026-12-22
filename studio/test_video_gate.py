@@ -39,5 +39,26 @@ class GateTest(unittest.TestCase):
             self.assertIn("पब्लिक नहीं होगी", text)
 
 
+    def test_every_key_is_tried(self):
+        import video_watch
+        tried = []
+        old = (video_watch.upload, video_watch.ask, video_watch.forget, video_watch.models_for)
+        try:
+            video_watch.upload = lambda v, k: {"uri": k, "name": k}
+            video_watch.models_for = lambda k: ["m"]
+            video_watch.forget = lambda f, k: None
+
+            def ask(part, keys, models=None, prompt=None):
+                tried.append(keys[0])
+                if keys[0] == "one":
+                    raise RuntimeError("Gemini quota/key: 429")
+                return GOOD
+            video_watch.ask = ask
+            self.assertEqual(video_gate.judge(Path("short-x.mp4"), ["one", "two"]), GOOD)
+            self.assertEqual(tried, ["one", "two"])
+        finally:
+            video_watch.upload, video_watch.ask, video_watch.forget, video_watch.models_for = old
+
+
 if __name__ == "__main__":
     unittest.main()

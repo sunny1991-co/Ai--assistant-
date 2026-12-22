@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import video_watch  # noqa: E402
+import writer  # noqa: E402
 
 PASS_SCORE = 8
 GAP = 30                 # seconds between videos (free tier: tokens per minute)
@@ -56,12 +57,24 @@ def judge(video, key_list, watch_file=None):
     kind = "Short (vertical)" if video.name.startswith("short") else "long video"
     if watch_file:
         return watch_file(video, kind)
-    f = video_watch.upload(video, key_list[0])
-    try:
-        return video_watch.ask({"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}, key_list[:1],
-                               prompt=PROMPT.format(kind=kind))
-    finally:
-        video_watch.forget(f, key_list[0])
+    # 22 Dec trial: only the first key and its one model were asked, and its daily quota was used up. Now every
+    # key in turn (a file uploaded with one key is readable only with that key), each with several models.
+    last = None
+    for key in key_list:
+        models = list(dict.fromkeys(video_watch.models_for(key) + list(writer.QUOTA_MODELS)))
+        try:
+            f = video_watch.upload(video, key)
+        except Exception as exc:  # noqa: BLE001 — the next key
+            last = exc
+            continue
+        try:
+            return video_watch.ask({"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}, [key],
+                                   models=models, prompt=PROMPT.format(kind=kind))
+        except Exception as exc:  # noqa: BLE001 — quota or busy on this key: the next key
+            last = exc
+        finally:
+            video_watch.forget(f, key)
+    raise last or RuntimeError("no Gemini key")
 
 
 def markdown(results):
