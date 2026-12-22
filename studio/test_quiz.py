@@ -286,11 +286,18 @@ class WrittenTest(unittest.TestCase):
         q = {"subject": "ca", "q": "RBI ने रेपो दर कितनी रखी?", "options": ["5%", "5.25%", "6%", "4%"], "answer": 1,
              "explain": "रेपो दर 5.25% रही। (स्रोत: Reuters)", "source": {"name": "Reuters", "url": "u"},
              "category": "अर्थव्यवस्था", "headline": "RBI ने रेपो दर 5.25% पर बरकरार रखी"}
-        lines = quiz_video.lines_for([q, dict(q, headline="")], "short", "करंट अफेयर्स", "x")
+        lines = quiz_video.lines_for([q, dict(q, headline="")], "long", "करंट अफेयर्स", "x")
         self.assertIn("पहली ख़बर, अर्थव्यवस्था से", lines[1]["text"])
+        self.assertIn(q["q"], lines[1]["text"])
         self.assertIn("ख़बर ये है", lines[2]["text"])
         self.assertIn("ये जानकारी Reuters से है", lines[2]["text"])
         self.assertNotIn("(स्रोत", lines[4]["text"])
+        # 22 Dec: a Short keeps the question and the news line on screen and says only the lead and the answer
+        short = quiz_video.lines_for([q, dict(q, headline="")], "short", "करंट अफेयर्स", "x")
+        self.assertIn("पहली ख़बर, अर्थव्यवस्था से", short[1]["text"])
+        self.assertNotIn(q["q"], short[1]["text"])
+        self.assertIn("5.25%", short[2]["text"])
+        self.assertNotIn("Reuters", short[2]["text"])
         for kind in ("short", "long"):
             for state in ("ask", "timer", "answer"):
                 img = quiz_video.question_frame(kind, q, 1, 3, state, 3, 5, date_text="19 दिसंबर 2026")
