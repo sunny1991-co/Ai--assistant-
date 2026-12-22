@@ -455,6 +455,9 @@ class StudioTests(unittest.TestCase):
                 self.assertEqual(list(rashifal._proofread(data, sleep=lambda s: None)), ["मेष"])
             with patch.object(writer, "groq", side_effect=RuntimeError("down")):      # unread is never "fine"
                 self.assertIsNone(rashifal._proofread(data, sleep=lambda s: None))
+        with patch.dict(os.environ, {"GROQ_API_KEY": "K"}), patch.object(rashifal, "_GROQ_DOWN", True):
+            self.assertIsNone(rashifal._proofread(data, sleep=lambda s: None))      # 23 Dec v6: skipped is unread
+        self.assertIn("'बस … से बचना' बोलचाल का सही", asked[0])
         self.assertIn("बस बिना जरूरत के बाधा से बचना।", asked[0])
         with patch.dict(os.environ, {"GROQ_API_KEY": ""}):
             self.assertEqual(rashifal._proofread(data), {})          # no free editor: never the paid writer
