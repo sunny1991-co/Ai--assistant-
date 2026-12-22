@@ -861,28 +861,27 @@ def bed(samples, seed=0, bpm=96):
 
 
 # ---------------- one video ----------------
-SWARA_PACE = -16          # the free fallback: Swara slower (about -4 %) and a little brighter, more like a teacher
+SWARA_PACE = -16          # 22 Dec: no longer used by the quiz (owner wants only Sarvam Simran); kept for other tools
 SWARA_PITCH = "+3Hz"
 
 
 SARVAM_SPEAKER = "simran"  # owner (20 Dec): "sarvam chunno ... Simran wali le lo" — Sarvam bulbul:v3
-_sarvam_off = []          # Sarvam said no (credit, limit, key): the rest of the run uses Swara
 
 
 def quiz_voices(cache_dir, lines, log=print):
-    """Sarvam (natural Indian voice) when its key is set; Swara (free Microsoft voice) without it, or when Sarvam
-    has no credit. One video never mixes the two."""
+    """Always the owner's Sarvam Simran voice. 22 Dec: Sarvam ran out of credit (HTTP 402) and the quiz silently
+    used the Microsoft Swara voice; the owner heard an AI voice on YouTube ("jab Maine tumhen bataya tha ki mujhe
+    yah voice pasand hai to use video mein voice kyon nahin hai"). Now no Sarvam means no video: the error names
+    the cause and the video is left out (review.md says why), never made in another voice."""
     speaker = (os.environ.get("QUIZ_VOICE") or SARVAM_SPEAKER).strip().lower()
-    if os.environ.get("SARVAM_API_KEY") and not _sarvam_off:
-        try:
-            return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
-        except RuntimeError as e:
-            if "SARVAM_UNAVAILABLE" not in str(e):
-                raise
-            _sarvam_off.append(str(e))
-            log(f"Sarvam voice unavailable ({e}): Swara for the rest of the run")
-    return media.madhur_voices(os.path.join(cache_dir, "voice"), lines, log=log, voice=media.SWARA,
-                               faster=SWARA_PACE, pitch=SWARA_PITCH)
+    if not os.environ.get("SARVAM_API_KEY"):
+        raise RuntimeError("आवाज़: SARVAM_API_KEY नहीं है, Simran की आवाज़ के बिना वीडियो नहीं बनेगी")
+    try:
+        return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
+    except RuntimeError as e:
+        if "SARVAM_UNAVAILABLE" in str(e):
+            raise RuntimeError(f"आवाज़: Sarvam नहीं चला ({e}; 402 = क्रेडिट ख़त्म), Simran के बिना वीडियो नहीं बनेगी") from e
+        raise
 
 
 # ---------------- checks before a video goes out (owner, 21 Dec: "voice khrab ho ya background ya kuch aur sab
