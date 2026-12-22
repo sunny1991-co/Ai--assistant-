@@ -119,6 +119,17 @@ class AllOwnerKeysTest(unittest.TestCase):
         self.assertIn("GEMINI_API_KEY_PARV: भरी — वही key जो GEMINI_API_KEY", text)
         self.assertIn("GEMINI_API_KEY_3: खाली", text)
         self.assertIn("अलग-अलग keys: 2", text)
+        self.assertIn("GEMINI_API_KEY [owner]: भरी — ठीक", text)
+
+    def test_limit_check_reads_429_and_never_prints_a_key(self):
+        import io, urllib.error, gemini_keys
+        secret = "AIzaFAKE-LIMIT-SECRET"
+        def busy(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {}, io.BytesIO(b""))
+        said = gemini_keys.limit_left(secret, opener=busy)
+        self.assertIn("खत्म", said); self.assertNotIn("FAKE", said)
+        ok = gemini_keys.limit_left(secret, opener=lambda req, timeout: io.BytesIO(b"{}"))
+        self.assertEqual(ok, "आज की सीमा बाकी")
 
 
 if __name__ == "__main__":

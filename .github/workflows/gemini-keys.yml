@@ -1,6 +1,6 @@
-name: "Gemini keys: कौन-सी भरी है"
+name: "Gemini keys: कौन-सी भरी है, सीमा बाकी?"
 # Owner (21 Dec): "Tum check karo mene sabhi key add ki hai". Read-only: which Gemini secrets are set, which are the
-# same key, and which Gemini accepts (models.list, no generation quota). Never prints a key.
+# same key, which Gemini accepts, and whether today's limit is left (one 1-token request each). Never prints a key.
 on:
   workflow_dispatch:
 permissions:
