@@ -103,6 +103,10 @@ INTRO = {
 NEWS_INTRO = ("नमस्ते दोस्तों! आज की {n} बड़ी ख़बरें, और उन पर सवाल। हर सवाल पर {t} सेकंड, तो ध्यान से सुनिए!",
               "ख़बरें तो हम सब पढ़ते हैं... पर याद कितनी रहती हैं? चलिए देखते हैं! आज की {n} ख़बरें, {t}-{t} सेकंड में।",
               "आज की वो {n} ख़बरें, जिन पर परीक्षा में सवाल बन सकता है। सवाल देखिए, और {t} सेकंड में जवाब दीजिए।")
+# 22 Dec: a Short says only the dare and the bye. The 66 s Maths Short spent 12 s on the class-style intro and 14 s
+# on the outro, so only 1 question was left in it.
+SHORT_NEWS_INTRO = ("आज की {n} ख़बरें, हर सवाल पर {t} सेकंड। जवाब दीजिए!", "आज की ख़बरों से {n} सवाल, {t} सेकंड हर सवाल पर!")
+SHORT_OUTRO = "कितने सही हुए? कमेंट में लिखिए, और रोज़ के सवालों के लिए सब्सक्राइब कीजिए!"
 NEWS_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं")
 THINK = ("सोचिए...", "आपका जवाब क्या है?", "जल्दी बताइए!", "कमेंट में लिखिए, आपका जवाब?", "टाइम शुरू!")
 ANSWER = ("सही जवाब है... {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना था, तो बिल्कुल सही! {a}।",
@@ -163,7 +167,8 @@ def lines_for(questions, kind, subject_name, seed=""):
     n, t = len(questions), think_time(kind, questions[0]["subject"])
     which = ("करंट अफेयर्स, जी के, कंप्यूटर, विज्ञान, गणित और रीज़निंग के" if subject_name == mcq_bank.SUBJECTS["mix"][0]
              else f"{subject_name} के")
-    intro = NEWS_INTRO if subject_name == mcq_bank.SUBJECTS["ca"][0] else INTRO[kind]
+    intro = ((SHORT_NEWS_INTRO if kind == "short" else NEWS_INTRO) if subject_name == mcq_bank.SUBJECTS["ca"][0]
+             else INTRO[kind])
     topics = {q.get("topic") for q in questions}
     first = rng.choice(intro).format(n=n, which=which, t=t)
     if questions[0].get("marathon"):           # Sunday: the week's topics in one revision video
@@ -184,9 +189,11 @@ def lines_for(questions, kind, subject_name, seed=""):
         if lesson_of(questions[0], kind):
             first = (f"आज का टॉपिक है, {questions[0]['topic']}। पहले इसकी ज़रूरी बातें आराम से समझते हैं, "
                      f"फिर इन्हीं पर {n} सवाल करेंगे, हर सवाल पर {t} सेकंड।")
+        if kind == "short":
+            first = f"{questions[0]['topic']}: {n} सवाल, हर सवाल पर {t} सेकंड!"
         h = hook_of(questions[0], kind)
-        if h:
-            first = h["q"] + (" जवाब इसी वीडियो में है, अंत तक देखिए। " if h.get("a") else " ") + first
+        if h:                                  # a Short: the curious question alone, then straight in
+            first = h["q"] + (" जवाब इसी वीडियो में है। " if h.get("a") else " ") + (first if kind == "long" else "")
     if subject_name == mcq_bank.SUBJECTS["ca"][0] and n == 1 and hook_of(questions[0], kind):
         first = (f"आज की बड़ी ख़बर, {questions[0].get('category') or 'देश'} से: {questions[0]['hook']['q']} "
                  f"इस पर परीक्षा में सवाल आ सकता है। {t} सेकंड में जवाब दीजिए!")
@@ -230,7 +237,7 @@ def lines_for(questions, kind, subject_name, seed=""):
             if source:
                 why += f" ये जानकारी {source} से है।"
         out.append({"text": say(f"{said} {why} {extra}"), "mood": "happy"})
-    out.append({"text": rng.choice(OUTRO) + SITE_SAY, "mood": "happy"})
+    out.append({"text": SHORT_OUTRO if kind == "short" else rng.choice(OUTRO) + SITE_SAY, "mood": "happy"})
     return out
 
 

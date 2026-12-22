@@ -445,7 +445,8 @@ def youtube_text(quiz, made):
             names = [t for t in (topic_name(quiz, k) for k in ORDER) if t]
             title = f"आज के {len(qs)} ज़रूरी सवाल | {', '.join(names[:3])} | {day}"
         elif sub == "ca":
-            title = fit_title(f"आज की {len(qs)} बड़ी ख़बरें, सवालों में", f"Current Affairs Today", day)
+            head = "आज की बड़ी ख़बर पर सवाल" if len(qs) == 1 else f"आज की {len(qs)} बड़ी ख़बरें, सवालों में"
+            title = fit_title(head, f"Current Affairs Today", day)
         else:
             title = (f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway" if topic
                      else f"{subject} के {len(qs)} सवाल | {day}")
@@ -666,9 +667,11 @@ def video_jobs(quiz):
     sub = topic_sub if topic_sub in made else turn(quiz.get("date"), CURIOUS, made)   # the class's main lines
     if sub:
         jobs.append((f"short-{sub}.mp4", "short", sub, made[sub]))
-    if "ca" in made:
-        jobs.append(("short-ca.mp4", "short", "ca", made["ca"]))
     ca = quiz["sets"].get("ca", [])
+    if "ca" in made:
+        # 22 Dec: the news Short and the top-news Short both showed only ca[0]; the news Short now starts after it
+        rest = [q for q in made["ca"] if not ca or q["q"] != ca[0]["q"]]
+        jobs.append(("short-ca.mp4", "short", "ca", rest or made["ca"]))
     if ca:
         one = dict(ca[0])
         headline = (one.get("headline") or "").strip().rstrip("।.")
