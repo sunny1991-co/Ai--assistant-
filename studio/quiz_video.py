@@ -1006,7 +1006,7 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro,
          fx="out", into="fade")
-    if kind == "short" and sum(s_[1] for s_ in shots) > (RAPID_MAX if subject == "ca" else TOPIC_SHORT_MAX):
+    if kind == "short" and sum(s_[1] for s_ in shots) > TOPIC_SHORT_MAX:
         smaller = shorter(questions)
         if smaller:                            # a Short is at most 3 minutes: one fact (then one question) less
             log(f"{os.path.basename(out_mp4)}: {sum(s_[1] for s_ in shots):.0f} s is too long for this Short, shorter")
@@ -1031,8 +1031,9 @@ def shorter(questions):
 
 
 RAPID_MAX = 176.0                        # a Short is at most 3 minutes; final_check allows 179.5
-TOPIC_SHORT_MAX = 59.0                   # 21 Dec: the topic Short in under a minute (the winners run 20-35 s);
-                                         # the 5-news Short keeps its 5 stories (owner: "Ek Short mein 5 khabrein")
+TOPIC_SHORT_MAX = 59.0                   # 21 Dec: the topic Short in under a minute (the winners run 20-35 s).
+# 22 Dec: the news Short too. On 21 Dec the 4-news Short (147 s) got 11 views, the 52 s "Top 8" Short 461; the
+# winners' median is 54 s. So the news Short keeps as many stories as fit in a minute.
 
 
 def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, shot, shots, audio, talk, tmp, seed,
