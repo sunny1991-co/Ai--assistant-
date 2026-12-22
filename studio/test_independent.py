@@ -491,6 +491,13 @@ class StudioTests(unittest.TestCase):
         self.assertEqual((calls, waits), (["a", "a"], [13.5]))
         self.assertIsNone(writer.groq_wait(writer.ApiError("429 tokens per day (TPD)", 429)))
         self.assertIsNone(writer.groq_wait(OSError("x")))
+        bodies = []
+        def empty_then_ok(url, body, headers):          # 23 Dec v8: gpt-oss thought away every token
+            bodies.append(body)
+            return {"choices": [{"message": {"content": "" if len(bodies) == 1 else "ok"}}]}
+        self.assertEqual(writer.groq("p", "K", post=empty_then_ok, models=["openai/gpt-oss-120b"], sleep=waits.append),
+                         ("ok", "openai/gpt-oss-120b"))
+        self.assertEqual((bodies[0]["reasoning_effort"], bodies[0]["include_reasoning"]), ("low", False))
 
     def test_year_rashifal_in_the_3d_look(self):
         # owner (22 Dec): "rashifal 2027 banao" — no drawn people (faces changed), no picture held over 3.5 s

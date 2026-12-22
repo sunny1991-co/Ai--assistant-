@@ -300,7 +300,8 @@ def sarvam(prompt, key):
 GROQ = "https://api.groq.com/openai/v1"
 # Preferred first; only models the key's /models list shows are used (22 Dec: owner's free key, 11 models)
 GROQ_PREFER = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct-0905",
-               "moonshotai/kimi-k2-instruct", "qwen/qwen3-32b")
+               "moonshotai/kimi-k2-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct", "qwen/qwen3-32b",
+               "openai/gpt-oss-20b", "meta-llama/llama-4-scout-17b-16e-instruct")
 GROQ_UA = "Mozilla/5.0 (compatible; SahayakStudio/1.0)"
 
 
@@ -335,19 +336,22 @@ def groq(prompt, key, post=None, models=None, sleep=None):
     models = models if models is not None else groq_models(key)
     if not models:
         raise RuntimeError("Groq: none of the preferred models is available")
+    print("Groq models: " + ", ".join(models), flush=True)
     last = None
     for model in models:
         for attempt in (1, 2):
             try:
-                d = post(f"{GROQ}/chat/completions",
-                         {"model": model, "messages": [{"role": "user", "content": prompt}],
-                          "temperature": 0.6, "max_tokens": 4000},
-                         {"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
+                body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.6, "max_tokens": 6000}
+                if model.startswith("openai/gpt-oss"):   # 23 Dec v8: its thinking used every token, the answer was empty
+                    body.update(reasoning_effort="low", include_reasoning=False)
+                d = post(f"{GROQ}/chat/completions", body, {"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
                 text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
                 if text.strip():
                     return text, model
                 last = RuntimeError(f"empty reply from {model}")
-                break
+                print(f"Groq {model}: empty reply" + (", asking once more" if attempt == 1 else ""), flush=True)
+                continue
             except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
                 last = exc
                 print(f"Groq {model} failed: {str(exc)[:200]}", flush=True)

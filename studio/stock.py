@@ -178,12 +178,13 @@ def check_groq(key=None, opener=urllib.request.urlopen):
     req = urllib.request.Request(GROQ_MODELS, headers={"Authorization": f"Bearer {key}", "User-Agent": USER_AGENT})
     try:
         with opener(req, timeout=30) as r:
-            n = len(json.load(r).get("data", []))
+            ids = sorted(m.get("id", "") for m in json.load(r).get("data", []))
+            n = len(ids)
     except urllib.error.HTTPError as exc:
         return f"GROQ_API_KEY: भरी — काम नहीं कर रही (HTTP {exc.code}: {_why(exc, key)})"
     except Exception as exc:  # noqa: BLE001
         return f"GROQ_API_KEY: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
-    return f"GROQ_API_KEY: भरी — ठीक ({n} मॉडल)"
+    return f"GROQ_API_KEY: भरी — ठीक ({n} मॉडल: {', '.join(ids)})"
 
 
 def check_one(name, key, opener=urllib.request.urlopen):
