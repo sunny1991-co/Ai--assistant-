@@ -36,4 +36,5 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
           FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python studio/stock.py check | tee -a "$GITHUB_STEP_SUMMARY"
