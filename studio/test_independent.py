@@ -407,6 +407,14 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ["wheel", "sign", "wheel"])
         self.assertTrue(all(len(sw) == 2 for _, sw in calls))                          # 7.5 s → three pictures
 
+    def test_year_short_script_shows_its_picture_changes(self):
+        import full_review, rashi_varsh
+        p = {"short": [{"image": f"@s-{i}", "text": "मेष राशि 2027 का सबसे बड़ा बदलाव जून में शनि के पहले भाव में प्रवेश से आएगा।"} for i in range(8)]}
+        self.assertNotEqual(full_review.holds({"short": [dict(x) for x in p["short"][:1]] * 1}, 30), [])
+        independent.varsh_marks(p)
+        self.assertEqual(full_review.holds(p, 51.3), [])
+        self.assertIn("मान्यता है कि", rashi_varsh.RULES)
+
     def test_bridges_keep_people_listening_and_go_first_when_time_is_tight(self):
         # owner: "log dhyan se sunen shuru se last tak" — two true bridges in the full Short, none in the lucky one
         import bhakti_voice, panchang, rashifal
