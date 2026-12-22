@@ -938,14 +938,22 @@ CA_CATEGORIES = ("राष्ट्रीय", "अंतरराष्ट्�
                  "खेल", "पुरस्कार", "नियुक्ति", "रिपोर्ट-रैंकिंग")
 
 
-def _ask_json(ask, prompt):
+def _ask_json(ask, prompt, key=None):
+    """Gemini's JSON reply as a dict. 22 Dec: a reply that is a bare list (the Computer questions came as [...])
+    is taken as the list the prompt asked for under `key`, instead of failing with AttributeError."""
     text = ask(prompt)
     text = re.sub(r"```(?:json)?", "", text or "").strip()
     try:
-        return json.loads(text)
+        got = json.loads(text)
     except ValueError:
         m = re.search(r"\{.*\}", text, re.S)
-        return json.loads(m.group(0)) if m else {}
+        try:
+            got = json.loads(m.group(0)) if m else {}
+        except ValueError:
+            got = {}
+    if isinstance(got, list):
+        return {key: got} if key else {}
+    return got if isinstance(got, dict) else {}
 
 
 def _shape(q, subject):
@@ -971,7 +979,7 @@ def blind_check(ask, questions):
     items = "\n".join(f"{i + 1}. {q['q']} | " + " | ".join(f"{k}) {o}" for k, o in enumerate(q["options"]))
                       + (f" | Source: {q['evidence']}" if q.get("evidence") else "")
                       for i, q in enumerate(questions))
-    got = _ask_json(ask, CHECK.format(items=items)).get("answers", [])
+    got = _ask_json(ask, CHECK.format(items=items), "answers").get("answers", [])
     keep = []
     for q, a in zip(questions, got):
         try:
@@ -992,7 +1000,7 @@ def written(subject, n, ask, used=(), topic=None, taught=()):
                  "of the same topic are fine too):\n" + "\n".join(f"- {f}" for f in taught))
     for _ in range(2):
         raw = _ask_json(ask, WRITE.format(n=n + 3, topic=what,
-                                          used="; ".join(list(used)[-80:] + [q["q"] for q in out]) or "none"))
+                                          used="; ".join(list(used)[-80:] + [q["q"] for q in out]) or "none"), "questions")
         fresh = [q for q in (_shape(x, subject) for x in raw.get("questions", [])) if q]
         fresh = [q for q in fresh if q["q"] not in used and q["q"] not in {x["q"] for x in out}]
         out += blind_check(ask, fresh)
@@ -1070,7 +1078,7 @@ def lesson_plus(ask, topic, k=LESSON_FACTS):
         intro = ""
     if intro:                                   # checked like a fact: the last item
         items.append(f"{len(items) + 1}. {str(raw.get('intro_en') or intro)}")
-    ok = _ask_json(ask, FACT_CHECK.format(items="\n".join(items))).get("ok", [])
+    ok = _ask_json(ask, FACT_CHECK.format(items="\n".join(items)), "ok").get("ok", [])
     good = [(hi, easy) for (hi, easy, en), y in zip(facts, ok) if y is True][:k]
     if len(good) < 4:
         return none
@@ -1094,7 +1102,7 @@ def current(stories, n, ask):
     if not stories:
         return []
     listed = "\n".join(f"[{i + 1}] ({', '.join(s['publishers'][:3])}) {s['text'][:700]}" for i, s in enumerate(stories[:25]))
-    raw = _ask_json(ask, CA_WRITE.format(stories=listed, n=n + 3, categories=", ".join(CA_CATEGORIES)))
+    raw = _ask_json(ask, CA_WRITE.format(stories=listed, n=n + 3, categories=", ".join(CA_CATEGORIES)), "questions")
     out, used = [], set()
     for x in raw.get("questions", []):
         q = _shape(x, "ca")

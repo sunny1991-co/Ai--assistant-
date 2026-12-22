@@ -143,6 +143,12 @@ class ComputedTest(unittest.TestCase):
                 n = int(q["q"].split("दाएँ से ")[1].split("वाँ")[0])
                 self.assertEqual(a, chr(91 - n))
 
+    def test_a_bare_list_reply_is_read_as_the_asked_list(self):
+        reply = '[{"q": "x", "options": ["a", "b", "c", "d"], "answer": 0}]'
+        self.assertEqual(mcq_bank._ask_json(lambda p: reply, "p", "questions")["questions"][0]["q"], "x")
+        self.assertEqual(mcq_bank._ask_json(lambda p: reply, "p"), {})
+        self.assertEqual(mcq_bank._ask_json(lambda p: "not json", "p", "ok"), {})
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
