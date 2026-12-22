@@ -852,6 +852,30 @@ def test_the_second_sarvam_key_when_the_first_has_no_credit(monkeypatch):
     assert "SARVAM_API_KEY" not in os.environ
 
 
+def test_quiz_uses_the_second_gemini_key_when_the_first_has_no_quota(monkeypatch):
+    import quiz
+    import writer
+    monkeypatch.setenv("GEMINI_API_KEY", "one")
+    monkeypatch.setenv("GEMINI_API_KEY_2", "two")
+    monkeypatch.delenv("GEMINI_API_KEY_3", raising=False)
+    used = []
+
+    def plain(prompt, key, **k):
+        used.append(key)
+        if key == "one":
+            raise RuntimeError("Gemini quota/key error: 429")
+        return "ok", "m"
+    monkeypatch.setattr(writer, "gemini_plain", plain)
+    assert quiz.gemini()("p") == "ok" and used == ["one", "two"]
+
+    def broken(prompt, key, **k):
+        raise ValueError("bad JSON")
+    monkeypatch.setattr(writer, "gemini_plain", broken)
+    import pytest
+    with pytest.raises(ValueError):
+        quiz.gemini()("p")
+
+
 def test_a_long_title_is_cut_at_a_word():
     import quiz
     t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",
