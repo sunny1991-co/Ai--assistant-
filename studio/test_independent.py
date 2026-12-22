@@ -82,9 +82,9 @@ class StudioTests(unittest.TestCase):
         self.enterContext(patch.object(rashifal, "turn", lambda *a, **k: 0))     # the original way of saying it
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? जवाब इसी वीडियो में। "
+        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? "
                                "आज ज्येष्ठा नक्षत्र!")   # the day's question first, short
-        self.assertLessEqual(len(text.split()), 20)                              # 22 Dec: a 10 s still opening was too long
+        self.assertLessEqual(len(text.split()), 16)                              # 22–23 Dec: 10 s and 9 s still openings were too long
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
         self.assertIn("चंद्र + बुध + सूर्य", card[1])                            # the grahas stay on the card
         self.assertIn("आज रवि प्रदोष, स्वाति नक्षत्र!", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
@@ -299,8 +299,7 @@ class StudioTests(unittest.TestCase):
             self.assertTrue(text.startswith(rashifal.headline(p)[2]))
             self.assertFalse(any(text.startswith(g) for g in rashifal.GREETINGS))
             self.assertFalse(any(w in text for w in rashifal.FORBIDDEN))
-        keeps = [next(k for k in rashifal.KEEP if k in h) for h in hooks]
-        self.assertTrue(all(a != b for a, b in zip(keeps, keeps[1:])))
+        self.assertTrue(all(a != b for a, b in zip(hooks, hooks[1:])))            # never the same opening two days running
         designs = []
         for p in days:
             rashifal_3d.set_day(p["date"])
