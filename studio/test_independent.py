@@ -461,6 +461,18 @@ class StudioTests(unittest.TestCase):
         self.assertIn("बस बिना जरूरत के बाधा से बचना।", asked[0])
         with patch.dict(os.environ, {"GROQ_API_KEY": ""}):
             self.assertEqual(rashifal._proofread(data), {})          # no free editor: never the paid writer
+        # the editor's own correction is taken; a bare complaint goes to one rewrite, then is read again
+        answers = iter([{"वृषभ": {"khas": "मेहनत से तरक्की संभव है", "bache": "अति उत्साह"}, "मेष": "संपादक: अर्थ साफ़ नहीं"}, {}])
+        rewrite = {"rashi": {"मेष": [{"khas": "नए विचारों से आय संभव है", "bache": "अचानक ख़र्च"}]}}
+        with patch.object(rashifal, "_proofread", side_effect=lambda d: next(answers)), \
+             patch.object(rashifal, "_ask", return_value=rewrite):
+            out = rashifal._edit(json.loads(json.dumps(data, ensure_ascii=False)))
+        self.assertEqual((out["rashi"]["वृषभ"]["bache"], out["rashi"]["मेष"]["bache"]), ("अति उत्साह", "अचानक ख़र्च"))
+        with patch.object(rashifal, "_proofread", return_value={"मेष": "संपादक: ग़लत"}), \
+             patch.object(rashifal, "_ask", return_value={"rashi": {}}), self.assertRaises(ValueError):
+            rashifal._edit(json.loads(json.dumps(data, ensure_ascii=False)))
+        with patch.object(rashifal, "_proofread", return_value=None), self.assertRaises(ValueError):
+            rashifal._edit(data)
         fix = {"rashi": {"मेष": [{"khas": "नए विचारों से आय संभव है", "bache": "अचानक ख़र्च"}]}}
         with patch.object(rashifal, "_ask", return_value=fix):
             out = rashifal._repair(data, extra={"मेष": "संपादक: अर्थ साफ़ नहीं"})
