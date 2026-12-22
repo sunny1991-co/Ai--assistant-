@@ -1,18 +1,18 @@
 {
- "updated": "2026-12-22T15:06+05:30",
+ "updated": "2026-12-22T22:46+05:30",
  "services": {
   "kaggle": {
    "state": "ok",
    "detail": "0 of 12 clips (sent early)",
-   "at": "2026-12-22T08:52:28Z",
-   "run": 51008994203,
+   "at": "2026-12-22T14:50:29Z",
+   "run": 51077922077,
    "video": "sanatan · दैनिक राशिफल 2026-12-23"
   },
   "gemini": {
    "state": "ok",
    "detail": "Pandit voice available",
-   "at": "2026-12-22T08:52:28Z",
-   "run": 51008994203,
+   "at": "2026-12-22T14:50:29Z",
+   "run": 51077922077,
    "video": "sanatan · दैनिक राशिफल 2026-12-23"
   },
   "cloudflare": {
