@@ -18,6 +18,7 @@ VIDEOS = "https://pixabay.com/api/videos/"
 PHOTOS = "https://pixabay.com/api/"
 
 
+USER_AGENT = "Mozilla/5.0 (compatible; SachSamjhoStudio/1.0)"
 NAMES = ("PIXABAY_API_KEY", "PIXABAY_API_KEY_2")   # owner (22 Dec): a second key in case the first stops
 
 
@@ -31,7 +32,9 @@ def _one(url, params, key, opener, sleep):
     q = urllib.parse.urlencode(dict(params, key=key))
     for attempt in range(2):
         try:
-            with opener(f"{url}?{q}", timeout=30) as r:
+            # 22 Dec: both keys got 403 — Pixabay's front door refuses Python's default "Python-urllib" client name
+            req = urllib.request.Request(f"{url}?{q}", headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+            with opener(req, timeout=30) as r:
                 return json.load(r)
         except urllib.error.HTTPError as exc:
             if exc.code != 429 or attempt:
@@ -125,6 +128,45 @@ def clips_for(lines, imgs, folder, have=None, key=None, opener=urllib.request.ur
     return have
 
 
+def _why(exc, key):
+    """The first words of the server's answer, with any key removed (never printed)."""
+    try:
+        text = exc.read().decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001
+        return ""
+    import re
+    text = re.sub(r"<[^>]+>", " ", text).replace(key, "***") if key else text
+    return " ".join(text.split())[:120]
+
+
+FREESOUND = "https://freesound.org/apiv2/search/text/"
+
+
+def sounds(query, key=None, opener=urllib.request.urlopen, n=5):
+    """[(page url, preview mp3 url, seconds)] of CC0 (public domain) Freesound effects for a query."""
+    key = key or os.environ["FREESOUND_API_KEY"]
+    q = urllib.parse.urlencode({"query": query, "filter": 'license:"Creative Commons 0"', "page_size": n,
+                                "fields": "url,previews,duration", "token": key})
+    req = urllib.request.Request(f"{FREESOUND}?{q}", headers={"User-Agent": USER_AGENT})
+    with opener(req, timeout=30) as r:
+        data = json.load(r)
+    return [(x.get("url", ""), (x.get("previews") or {}).get("preview-hq-mp3", ""), x.get("duration", 0))
+            for x in data.get("results", [])]
+
+
+def check_freesound(key=None, opener=urllib.request.urlopen):
+    key = key if key is not None else os.environ.get("FREESOUND_API_KEY", "")
+    if not key:
+        return "FREESOUND_API_KEY: खाली"
+    try:
+        found = sounds("temple bell", key, opener)
+    except urllib.error.HTTPError as exc:
+        return f"FREESOUND_API_KEY: भरी — काम नहीं कर रही (HTTP {exc.code}: {_why(exc, key)})"
+    except Exception as exc:  # noqa: BLE001
+        return f"FREESOUND_API_KEY: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
+    return f"FREESOUND_API_KEY: भरी — ठीक ({len(found)} CC0 आवाज़ें मिलीं)"
+
+
 def check_one(name, key, opener=urllib.request.urlopen):
     """A short line about one key, never the key itself."""
     if not key:
@@ -132,7 +174,7 @@ def check_one(name, key, opener=urllib.request.urlopen):
     try:
         found = videos("sky clouds", key, per_page=3, opener=opener)
     except urllib.error.HTTPError as exc:
-        return f"{name}: भरी — काम नहीं कर रही (HTTP {exc.code})"
+        return f"{name}: भरी — काम नहीं कर रही (HTTP {exc.code}: {_why(exc, key)})"
     except Exception as exc:  # noqa: BLE001
         return f"{name}: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
     return f"{name}: भरी — ठीक ({len(found)} वीडियो मिले)"
@@ -141,7 +183,7 @@ def check_one(name, key, opener=urllib.request.urlopen):
 def check(key=None, opener=urllib.request.urlopen):
     if key is not None:
         return check_one(NAMES[0], key, opener)
-    return "\n".join(check_one(n, os.environ.get(n, ""), opener) for n in NAMES)
+    return "\n".join([check_one(n, os.environ.get(n, ""), opener) for n in NAMES] + [check_freesound(opener=opener)])
 
 
 if __name__ == "__main__":
