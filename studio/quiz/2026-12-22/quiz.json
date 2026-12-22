@@ -1,0 +1,668 @@
+{
+ "date": "2026-12-22",
+ "state": "pending",
+ "sets": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "4000 रुपये पर 8% वार्षिक दर से 3 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "640",
+     "1280",
+     "320",
+     "960"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: एक साल का ब्याज = 40 × 8 = 320; 3 साल का = 320 × 3 = 960",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "15500 रुपये पर 4 वर्ष का साधारण ब्याज 6200 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "9%",
+     "10%",
+     "11%",
+     "12%"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक साल का ब्याज = 6200 ÷ 4 = 1550; दर = 1550 × 100 ÷ 15500 = 10%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "13000 रुपये 4% वार्षिक साधारण ब्याज पर 2 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "14040",
+     "14560",
+     "13520",
+     "1040"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: एक साल का ब्याज = 130 × 4 = 520; 2 साल का = 1040; मिश्रधन = 13000 + 1040 = 14040",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "7000 रुपये 10% वार्षिक साधारण ब्याज पर 3 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "7700",
+     "9100",
+     "2100",
+     "9800"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक साल का ब्याज = 70 × 10 = 700; 3 साल का = 2100; मिश्रधन = 7000 + 2100 = 9100",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "1500 रुपये 12% वार्षिक साधारण ब्याज पर 5 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "2580",
+     "2400",
+     "1680",
+     "900"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक साल का ब्याज = 15 × 12 = 180; 5 साल का = 900; मिश्रधन = 1500 + 900 = 2400",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में BALL को DCNN लिखा जाता है, तो TREE को क्या लिखा जाएगा?",
+    "options": [
+     "WUHH",
+     "RPCC",
+     "GGTV",
+     "VTGG"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: B से D, यानी 2 आगे। T से 2 आगे V, तो वही विकल्प: VTGG",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में LAMP को ODPS लिखा जाता है, तो CAT को क्या लिखा जाएगा?",
+    "options": [
+     "FDW",
+     "WDF",
+     "GEX",
+     "ZXQ"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: L से O, यानी 3 आगे। C से 3 आगे F, तो वही विकल्प: FDW",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में MILK को OKNM लिखा जाता है, तो STAR को क्या लिखा जाएगा?",
+    "options": [
+     "QRYP",
+     "VWDU",
+     "UVCT",
+     "TCVU"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: M से O, यानी 2 आगे। S से 2 आगे U, तो वही विकल्प: UVCT",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में FISH को GJTI लिखा जाता है, तो DESK को क्या लिखा जाएगा?",
+    "options": [
+     "FGUM",
+     "CDRJ",
+     "EFTL",
+     "LTFE"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: F से G, यानी 1 आगे। D से 1 आगे E, तो वही विकल्प: EFTL",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में FISH को GJTI लिखा जाता है, तो RAIN को क्या लिखा जाएगा?",
+    "options": [
+     "TCKP",
+     "QZHM",
+     "OJBS",
+     "SBJO"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: F से G, यानी 1 आगे। R से 1 आगे S, तो वही विकल्प: SBJO",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   }
+  ]
+ },
+ "notes": [
+  "करंट अफेयर्स नहीं बने: ApiError",
+  "सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "सामान्य ज्ञान नहीं बने: ApiError",
+  "कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "कंप्यूटर नहीं बने: ApiError",
+  "विज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।",
+  "विज्ञान नहीं बने: ApiError"
+ ],
+ "topics": {
+  "math": {
+   "name": "साधारण ब्याज",
+   "key": "m_interest",
+   "image": "3D render of stacks of coins with a small green plant growing from them",
+   "lesson": [
+    "साधारण ब्याज = मूलधन × दर × समय ÷ 100।",
+    "मिश्रधन = मूलधन + ब्याज।",
+    "दर प्रति वर्ष होती है, इसलिए समय वर्षों में लें; महीने दिए हों तो 12 से भाग दें।",
+    "साधारण ब्याज में हर साल का ब्याज बराबर रहता है।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "साधारण ब्याज का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  },
+  "reasoning": {
+   "name": "कोडिंग-डिकोडिंग",
+   "key": "r_code",
+   "image": "3D render of an old metal padlock and a brass key on a wooden table",
+   "lesson": [
+    "कोडिंग में देखें कि हर अक्षर वर्णमाला में कितने स्थान आगे या पीछे खिसका है।",
+    "पहले दिए उदाहरण से नियम निकालें, फिर वही नियम नए शब्द पर लगाएँ।",
+    "कभी शब्द उल्टा लिखा जाता है, या अक्षर उल्टी वर्णमाला से बदलते हैं: A का Z, B का Y।"
+   ],
+   "easy": [
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "कोडिंग-डिकोडिंग का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  }
+ },
+ "more": {
+  "math": [
+   {
+    "subject": "math",
+    "q": "19000 रुपये 10% वार्षिक साधारण ब्याज पर 2 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "3800",
+     "20900",
+     "22800",
+     "24700"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 190 × 10 = 1900; 2 साल का = 3800; मिश्रधन = 19000 + 3800 = 22800",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "15500 रुपये पर 4 वर्ष का साधारण ब्याज 3100 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "4%",
+     "6%",
+     "7%",
+     "5%"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: एक साल का ब्याज = 3100 ÷ 4 = 775; दर = 775 × 100 ÷ 15500 = 5%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "3500 रुपये पर 6% वार्षिक दर से 5 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "1260",
+     "210",
+     "1050",
+     "840"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 35 × 6 = 210; 5 साल का = 210 × 5 = 1050",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "9000 रुपये पर 8% वार्षिक दर से 2 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "2880",
+     "1440",
+     "2160",
+     "720"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक साल का ब्याज = 90 × 8 = 720; 2 साल का = 720 × 2 = 1440",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "9000 रुपये पर 5% वार्षिक दर से 4 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "1350",
+     "450",
+     "1800",
+     "2250"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 90 × 5 = 450; 4 साल का = 450 × 4 = 1800",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "5500 रुपये पर 5% वार्षिक दर से 3 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "275",
+     "1100",
+     "825",
+     "550"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 55 × 5 = 275; 3 साल का = 275 × 3 = 825",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "3500 रुपये पर 4 वर्ष का साधारण ब्याज 560 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "3%",
+     "5%",
+     "4%",
+     "6%"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 560 ÷ 4 = 140; दर = 140 × 100 ÷ 3500 = 4%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "15000 रुपये 4% वार्षिक साधारण ब्याज पर 2 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "1200",
+     "15600",
+     "16800",
+     "16200"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: एक साल का ब्याज = 150 × 4 = 600; 2 साल का = 1200; मिश्रधन = 15000 + 1200 = 16200",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "13000 रुपये पर 12% वार्षिक दर से 2 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "3120",
+     "1560",
+     "4680",
+     "6240"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: एक साल का ब्याज = 130 × 12 = 1560; 2 साल का = 1560 × 2 = 3120",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "14000 रुपये पर 2 वर्ष का साधारण ब्याज 2240 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "10%",
+     "7%",
+     "9%",
+     "8%"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: एक साल का ब्याज = 2240 ÷ 2 = 1120; दर = 1120 × 100 ÷ 14000 = 8%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "11000 रुपये पर 4% वार्षिक दर से 4 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "1320",
+     "1760",
+     "440",
+     "2200"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक साल का ब्याज = 110 × 4 = 440; 4 साल का = 440 × 4 = 1760",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "10000 रुपये 5% वार्षिक साधारण ब्याज पर 4 वर्ष के लिए दिए गए। कुल मिश्रधन कितना होगा?",
+    "options": [
+     "12000",
+     "10500",
+     "2000",
+     "12500"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: एक साल का ब्याज = 100 × 5 = 500; 4 साल का = 2000; मिश्रधन = 10000 + 2000 = 12000",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "6000 रुपये पर 10% वार्षिक दर से 2 वर्ष का साधारण ब्याज कितना होगा?",
+    "options": [
+     "1800",
+     "2400",
+     "600",
+     "1200"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: एक साल का ब्याज = 60 × 10 = 600; 2 साल का = 600 × 2 = 1200",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "14500 रुपये पर 5 वर्ष का साधारण ब्याज 4350 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "8%",
+     "5%",
+     "6%",
+     "7%"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 4350 ÷ 5 = 870; दर = 870 × 100 ÷ 14500 = 6%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   },
+   {
+    "subject": "math",
+    "q": "3500 रुपये पर 4 वर्ष का साधारण ब्याज 1680 रुपये है। वार्षिक ब्याज दर क्या है?",
+    "options": [
+     "13%",
+     "11%",
+     "12%",
+     "14%"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक साल का ब्याज = 1680 ÷ 4 = 420; दर = 420 × 100 ÷ 3500 = 12%",
+    "topic": "साधारण ब्याज",
+    "image": "3D render of stacks of coins with a small green plant growing from them"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में RAIN को SBJO लिखा जाता है, तो SUN को क्या लिखा जाएगा?",
+    "options": [
+     "OVT",
+     "RTM",
+     "TVO",
+     "UWP"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: R से S, यानी 1 आगे। S से 1 आगे T, तो वही विकल्प: TVO",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में CAT को DBU लिखा जाता है, तो MILK को क्या लिखा जाएगा?",
+    "options": [
+     "OKNM",
+     "NJML",
+     "LHKJ",
+     "LMJN"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: C से D, यानी 1 आगे। M से 1 आगे N, तो वही विकल्प: NJML",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में SUN को UWP लिखा जाता है, तो TREE को क्या लिखा जाएगा?",
+    "options": [
+     "RPCC",
+     "VTGG",
+     "WUHH",
+     "GGTV"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: S से U, यानी 2 आगे। T से 2 आगे V, तो वही विकल्प: VTGG",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में TREE को WUHH लिखा जाता है, तो CAT को क्या लिखा जाएगा?",
+    "options": [
+     "ZXQ",
+     "GEX",
+     "WDF",
+     "FDW"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: T से W, यानी 3 आगे। C से 3 आगे F, तो वही विकल्प: FDW",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में ROSE को TQUG लिखा जाता है, तो PEN को क्या लिखा जाएगा?",
+    "options": [
+     "PGR",
+     "RGP",
+     "SHQ",
+     "NCL"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: R से T, यानी 2 आगे। P से 2 आगे R, तो वही विकल्प: RGP",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में RAIN को UDLQ लिखा जाता है, तो MILK को क्या लिखा जाएगा?",
+    "options": [
+     "NOLP",
+     "PLON",
+     "QMPO",
+     "JFIH"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: R से U, यानी 3 आगे। M से 3 आगे P, तो वही विकल्प: PLON",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में RAIN को SBJO लिखा जाता है, तो STAR को क्या लिखा जाएगा?",
+    "options": [
+     "UVCT",
+     "TUBS",
+     "SBUT",
+     "RSZQ"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: R से S, यानी 1 आगे। S से 1 आगे T, तो वही विकल्प: TUBS",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में STAR को TUBS लिखा जाता है, तो CAT को क्या लिखा जाएगा?",
+    "options": [
+     "BZS",
+     "UBD",
+     "DBU",
+     "ECV"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: S से T, यानी 1 आगे। C से 1 आगे D, तो वही विकल्प: DBU",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में TREE को USFF लिखा जाता है, तो STAR को क्या लिखा जाएगा?",
+    "options": [
+     "UVCT",
+     "TUBS",
+     "RSZQ",
+     "SBUT"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: T से U, यानी 1 आगे। S से 1 आगे T, तो वही विकल्प: TUBS",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में TREE को WUHH लिखा जाता है, तो STAR को क्या लिखा जाएगा?",
+    "options": [
+     "UDWV",
+     "VWDU",
+     "WXEV",
+     "PQXO"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: T से W, यानी 3 आगे। S से 3 आगे V, तो वही विकल्प: VWDU",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में STAR को VWDU लिखा जाता है, तो ROSE को क्या लिखा जाएगा?",
+    "options": [
+     "HVRU",
+     "URVH",
+     "OLPB",
+     "VSWI"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: S से V, यानी 3 आगे। R से 3 आगे U, तो वही विकल्प: URVH",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में TREE को VTGG लिखा जाता है, तो ROSE को क्या लिखा जाएगा?",
+    "options": [
+     "GUQT",
+     "PMQC",
+     "URVH",
+     "TQUG"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: T से V, यानी 2 आगे। R से 2 आगे T, तो वही विकल्प: TQUG",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में FISH को GJTI लिखा जाता है, तो TREE को क्या लिखा जाएगा?",
+    "options": [
+     "SQDD",
+     "USFF",
+     "VTGG",
+     "FFSU"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: F से G, यानी 1 आगे। T से 1 आगे U, तो वही विकल्प: USFF",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में SUN को UWP लिखा जाता है, तो ROSE को क्या लिखा जाएगा?",
+    "options": [
+     "URVH",
+     "TQUG",
+     "GUQT",
+     "PMQC"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: S से U, यानी 2 आगे। R से 2 आगे T, तो वही विकल्प: TQUG",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   },
+   {
+    "subject": "reasoning",
+    "q": "यदि किसी कोड भाषा में PEN को RGP लिखा जाता है, तो BALL को क्या लिखा जाएगा?",
+    "options": [
+     "NNCD",
+     "DCNN",
+     "EDOO",
+     "ZYJJ"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सिर्फ़ पहला अक्षर देखिए: P से R, यानी 2 आगे। B से 2 आगे D, तो वही विकल्प: DCNN",
+    "topic": "कोडिंग-डिकोडिंग",
+    "image": "3D render of an old metal padlock and a brass key on a wooden table"
+   }
+  ]
+ },
+ "news": {
+  "feeds": [
+   "✔ PIB: 20",
+   "✔ PIB हिंदी: 20",
+   "✔ RBI: 10",
+   "✔ The Hindu: 60",
+   "✔ The Hindu: 36",
+   "✔ The Hindu: 39",
+   "✖ Indian Express: HTTPError",
+   "✔ BBC: 32",
+   "✔ BBC हिंदी: 19",
+   "✔ Google News: 19",
+   "✔ Google News: 36",
+   "✔ Google News: 1"
+  ],
+  "held_back": [
+   {
+    "title": "Kuwait intercepts missile attack as Iran’s Guards say targeted U.S. Patriot system",
+    "why": "review"
+   }
+  ],
+  "searches": [
+   "ஹெராயின்",
+   "मध्य प्रदेश सरकार",
+   "चोलापुर",
+   "out",
+   "ব্রাত্য বসু",
+   "cat result 2026",
+   "idbi bank",
+   "australian cricket team",
+   "शेयर बाज़ार",
+   "jammu and kashmir",
+   "current affairs today",
+   "current affairs today in hindi",
+   "current affairs today in india",
+   "current affairs today in english",
+   "current affairs today pdf"
+  ]
+ }
+}
