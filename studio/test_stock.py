@@ -48,6 +48,18 @@ class FreesoundTest(unittest.TestCase):
         self.assertNotIn("FSKEY", line)
 
 
+class GroqTest(unittest.TestCase):
+    def test_groq_check(self):
+        def ok(req, timeout=30):
+            assert req.get_header("Authorization") == "Bearer GQ"
+            return io.BytesIO(b'{"data": [{"id": "a"}, {"id": "b"}]}')
+        self.assertEqual(stock.check_groq("GQ", ok), "GROQ_API_KEY: भरी — ठीक (2 मॉडल)")
+        def bad(req, timeout=30):
+            raise urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b"invalid key GQ"))
+        self.assertNotIn("GQ ", stock.check_groq("GQ", bad) + " ")
+        self.assertEqual(stock.check_groq(""), "GROQ_API_KEY: खाली")
+
+
 class RateTest(unittest.TestCase):
     def test_429_waits_a_minute_once(self):
         calls, waits = [], []

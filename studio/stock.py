@@ -167,6 +167,25 @@ def check_freesound(key=None, opener=urllib.request.urlopen):
     return f"FREESOUND_API_KEY: भरी — ठीक ({len(found)} CC0 आवाज़ें मिलीं)"
 
 
+GROQ_MODELS = "https://api.groq.com/openai/v1/models"
+
+
+def check_groq(key=None, opener=urllib.request.urlopen):
+    """Owner (22 Dec): a free Groq key for script writing, so Gemini's daily limit is kept for watching videos."""
+    key = key if key is not None else os.environ.get("GROQ_API_KEY", "")
+    if not key:
+        return "GROQ_API_KEY: खाली"
+    req = urllib.request.Request(GROQ_MODELS, headers={"Authorization": f"Bearer {key}", "User-Agent": USER_AGENT})
+    try:
+        with opener(req, timeout=30) as r:
+            n = len(json.load(r).get("data", []))
+    except urllib.error.HTTPError as exc:
+        return f"GROQ_API_KEY: भरी — काम नहीं कर रही (HTTP {exc.code}: {_why(exc, key)})"
+    except Exception as exc:  # noqa: BLE001
+        return f"GROQ_API_KEY: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
+    return f"GROQ_API_KEY: भरी — ठीक ({n} मॉडल)"
+
+
 def check_one(name, key, opener=urllib.request.urlopen):
     """A short line about one key, never the key itself."""
     if not key:
@@ -183,7 +202,7 @@ def check_one(name, key, opener=urllib.request.urlopen):
 def check(key=None, opener=urllib.request.urlopen):
     if key is not None:
         return check_one(NAMES[0], key, opener)
-    return "\n".join([check_one(n, os.environ.get(n, ""), opener) for n in NAMES] + [check_freesound(opener=opener)])
+    return "\n".join([check_one(n, os.environ.get(n, ""), opener) for n in NAMES] + [check_freesound(opener=opener), check_groq(opener=opener)])
 
 
 if __name__ == "__main__":
