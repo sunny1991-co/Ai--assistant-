@@ -316,27 +316,46 @@ def groq_models(key, get=None):
     return [m for m in GROQ_PREFER if m in have]
 
 
-def groq(prompt, key, post=None, models=None):
+def groq_wait(exc):
+    """Seconds Groq asks to wait after a per-minute limit (429 'try again in 12.3s'), at most 65; None otherwise."""
+    if getattr(exc, "code", None) != 429 or "per day" in str(exc):
+        return None
+    m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", str(exc))
+    return min(65.0, (int(m.group(1) or 0) * 60 + float(m.group(2)) if m else 30.0) + 1)
+
+
+def groq(prompt, key, post=None, models=None, sleep=None):
     """Owner (22 Dec): scripts are written with the free Groq key, so Gemini's daily limit is kept for watching
-    and comparing the finished videos. Returns (text, model); the next model is tried on any error."""
+    and comparing the finished videos. Returns (text, model); the next model is tried on any error.
+    23 Dec: a per-minute token limit (429) is waited out once instead of dropping to a weaker writer."""
     post = post or (lambda url, body, headers: _post(url, body, headers, timeout=180))
+    if sleep is None:
+        import time
+        sleep = time.sleep
     models = models if models is not None else groq_models(key)
     if not models:
         raise RuntimeError("Groq: none of the preferred models is available")
     last = None
     for model in models:
-        try:
-            d = post(f"{GROQ}/chat/completions",
-                     {"model": model, "messages": [{"role": "user", "content": prompt}],
-                      "temperature": 0.7, "max_tokens": 8000},
-                     {"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
-            text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-            if text.strip():
-                return text, model
-            last = RuntimeError(f"empty reply from {model}")
-        except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
-            last = exc
-            print(f"Groq {model} failed: {str(exc)[:200]}", flush=True)
+        for attempt in (1, 2):
+            try:
+                d = post(f"{GROQ}/chat/completions",
+                         {"model": model, "messages": [{"role": "user", "content": prompt}],
+                          "temperature": 0.6, "max_tokens": 4000},
+                         {"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
+                text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                if text.strip():
+                    return text, model
+                last = RuntimeError(f"empty reply from {model}")
+                break
+            except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
+                last = exc
+                print(f"Groq {model} failed: {str(exc)[:200]}", flush=True)
+                wait = groq_wait(exc) if attempt == 1 else None
+                if wait is None:
+                    break
+                print(f"Groq per-minute limit: waiting {wait:.0f} s", flush=True)
+                sleep(wait)
     raise RuntimeError(f"Groq unavailable: {last}")
 
 
