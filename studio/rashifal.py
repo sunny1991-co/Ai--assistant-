@@ -387,6 +387,7 @@ def _hindi(value, low, high):
             and not re.search(r"[A-Za-z0-9]", value) and not any(w in value for w in FORBIDDEN))
 
 KHAS_WORDS, BACHE_WORDS = (3, 9), (1, 6)
+_GROQ_DOWN = False
 _GEMINI_DOWN = False   # set once Gemini is out for this run, so later calls go straight to the backup
 CALLS = []             # [(writer, raw reply)] for this run: saved by the workflow, never asked again
 
@@ -403,7 +404,19 @@ def _keep(who, raw):
 def _ask(prompt):
     """One AI call: Gemini (one request, no search); if its quota is used up, Cloudflare once; Sarvam last.
     No waiting loops — every call spends the free daily quota."""
-    global _GEMINI_DOWN
+    global _GEMINI_DOWN, _GROQ_DOWN
+    gq = os.environ.get("GROQ_API_KEY")
+    if gq and not _GROQ_DOWN:          # owner (22 Dec): Groq writes; Gemini's limit is kept for watching videos
+        try:
+            raw, model = writer.groq(prompt, gq)
+            _keep(f"Groq {model}", raw)
+            print(f"Rashifal written by Groq ({model})", flush=True)
+            return _json_rashi(raw)
+        except ValueError:
+            raise
+        except (RuntimeError, OSError) as exc:
+            _GROQ_DOWN = True
+            print(f"Groq unavailable ({str(exc)[:80]}); trying Gemini", flush=True)
     key = os.environ.get("GEMINI_API_KEY")
     if key and not _GEMINI_DOWN:
         for attempt in (1, 2):

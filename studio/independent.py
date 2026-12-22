@@ -129,7 +129,21 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
     elif which == "long":
         prompt += "\nGenerate long scenes only; short must be an empty list."
     g, s = os.getenv("GEMINI_API_KEY"), os.getenv("SARVAM_API_KEY")
-    if g:
+    raw = None
+    gq = os.getenv("GROQ_API_KEY")
+    if gq and channel == "sanatan":      # owner (22 Dec): Groq writes; Gemini's limit is kept for watching videos
+        try:
+            raw, model = writer.groq(prompt, gq)
+            sources = []
+            print(f"Script written by Groq ({model})", flush=True)
+            if not isinstance(writer._json_from(raw), dict):
+                raise ValueError("Groq reply is not a JSON object")
+        except (RuntimeError, OSError, ValueError) as exc:
+            print(f"Groq unavailable ({str(exc)[:80]}); trying Gemini", flush=True)
+            raw = None
+    if raw is not None:
+        pass
+    elif g:
         try:
             raw, sources, _ = writer.gemini(prompt, g)
         except Exception:
