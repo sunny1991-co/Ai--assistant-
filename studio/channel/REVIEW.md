@@ -18,6 +18,14 @@ looked at every video with this list. Quiz 3 (`quiz-upload.yml`) runs only by ha
 6. For a no: fix the cause in the code by a PR (prompt, layout, check), then remake the day (dispatch `quiz-approve.yml`
    for that date) and review again. Never upload a video that failed, and never upload "to fix later".
 
+## The owner's four questions (22 Dec) — every one yes, or the video stays private
+
+1. Awaaz saaf hai? Koi atakna ya kata shabd to nahi? (Sarvam Simran, listened to, review.md voice check clean)
+2. Background sahi hai? Koi galat ya bigdi tasveer to nahi? (every sheet frame looked at)
+3. Top video se compare karne par barabar ya behtar, Gemini score 8 se upar (gate.json / review.md "4 सवाल"
+   section, made by studio/video_gate.py in Quiz 2), aur saari kamiyan theek?
+4. Kya ye chalegi? Compare it with the day's closest winner; write in the 8 PM update what is better and what not.
+
 ## Limits (owner, 22 Dec)
 
 "Jitni limit mili hui hai uske hisab se video bnao, limit khatm ho jaaye to us din mat bnao." Make only what the

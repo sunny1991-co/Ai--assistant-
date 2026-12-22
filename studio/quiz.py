@@ -3,8 +3,8 @@ in between.
 
     python studio/quiz.py daily [YYYY-MM-DD]          → studio/quiz/<date>/quiz.json + review.md (state: pending)
     python studio/quiz.py approve|reject YYYY-MM-DD    → the owner's decision
-    python studio/quiz.py make YYYY-MM-DD              → studio/quiz/<date>/out/: short-top30.mp4, short-<subject>.mp4,
-                                                          short-ca.mp4, short-ca-1.mp4, long-<subject>.mp4 (Sundays
+    python studio/quiz.py make YYYY-MM-DD              → studio/quiz/<date>/out/: short-<subject>.mp4 (quick quizzes),
+                                                          long-<subject>.mp4 (Sundays
                                                           long-marathon.mp4, the 1st long-ca-month.mp4), thumbnails,
                                                           youtube.txt (only after approval)
 
@@ -507,7 +507,8 @@ CURIOUS = ("gk", "science", "computer", "math", "reasoning")      # the curious 
 TOP30 = ("science", "gk", "computer", "ca")                      # the Top 30, one subject a day in turn
 # 21 Dec, our numbers against theirs: the GK Shorts that win run 20-35 s and come as a numbered series
 # ("... | Part-N"); our 3-minute Top 30 was swiped away. Now about 8 quick questions in under a minute.
-TOP30_MAX, TOP30_MIN = 8, 6
+TOP30_MAX, TOP30_MIN = 12, 6     # 22 Dec, owner: "shorts mein jyada se jyada sawal, time 2-3 second"; the video
+                                 # keeps as many as fit in a minute
 SERIES_START = "2026-12-21"                                       # Part 1 of the quick-quiz series
 
 
@@ -543,12 +544,15 @@ def saved_days(before=None, states=("approved", "made")):
 
 
 def top30(quiz):
-    """The day's quick questions (TOP30_MAX, the "Top 30" Short) of the day's subject: today's (the video's and the website's), then the newest
-    earlier days', short answers first (each answer said in a second or two). [] with fewer than TOP30_MIN."""
+    """The day's quick questions (TOP30_MAX, the "Top 30" Short) of the day's subject in turn."""
     have = [k for k in TOP30 if quiz["sets"].get(k)]
     sub = turn(quiz.get("date"), TOP30, have)
-    if not sub:
-        return []
+    return rapid_of(quiz, sub) if sub else []
+
+
+def rapid_of(quiz, sub):
+    """Quick questions of one subject for a Short: today's (the video's and the website's), then the newest earlier
+    days', short answers first (each answer said in a second or two). [] with fewer than TOP30_MIN."""
     pool = quiz["sets"].get(sub, []) + quiz.get("more", {}).get(sub, [])
     for q in saved_days(before=quiz.get("date")):
         pool += q.get("sets", {}).get(sub, []) + q.get("more", {}).get(sub, [])
@@ -663,25 +667,18 @@ def video_jobs(quiz):
     up to three one-topic long classes (the first is the curious Short's topic; no Top 30 then); on Sundays the week's marathon, on the 1st last month's news."""
     jobs = []
     classes = topic_classes(quiz)
-    # about 5 uploads a day: the news Short, the curious Short and the classes come first, the Top 30 if room is left
-    rapid = top30(quiz) if len(classes) + 3 <= UPLOADS_A_DAY else []
-    if rapid:
-        jobs.append(("short-top30.mp4", "short", rapid[0]["subject"], rapid))
-    made = shorts(quiz)
-    topic_sub = classes[0][0] if classes else None
-    sub = topic_sub if topic_sub in made else turn(quiz.get("date"), CURIOUS, made)   # the class's main lines
-    if sub:
-        jobs.append((f"short-{sub}.mp4", "short", sub, made[sub]))
-    ca = quiz["sets"].get("ca", [])
-    if "ca" in made:
-        # 22 Dec: the news Short and the top-news Short both showed only ca[0]; the news Short now starts after it
-        rest = [q for q in made["ca"] if not ca or q["q"] != ca[0]["q"]]
-        jobs.append(("short-ca.mp4", "short", "ca", rest or made["ca"]))
-    if ca:
-        one = dict(ca[0])
-        headline = (one.get("headline") or "").strip().rstrip("।.")
-        one["hook"] = {"q": (headline or f"{one.get('category') or 'देश'} की ये ख़बर") + "।", "a": ""}
-        jobs.append(("short-ca-1.mp4", "short", "ca", [one]))
+    # 22 Dec, owner: "shorts video mein bhi jyada se jyada sawal rakho ... time kam 2 3 second ka hi aur sawal jyada".
+    # Every Short is a quick quiz like our Top 8 (52 s, 8 questions, our best video): the class's subject first,
+    # then the news, then the day's turn; as many Shorts as the 5 uploads a day leave room for.
+    room = max(2, UPLOADS_A_DAY - len(classes))
+    order = [classes[0][0]] if classes else []
+    order += ["ca"] + [s_ for s_ in TOP30 + CURIOUS if s_ != "ca"]
+    for sub in dict.fromkeys(order):
+        if len([j for j in jobs if j[1] == "short"]) >= room:
+            break
+        qs = rapid_of(quiz, sub) if quiz["sets"].get(sub) else []
+        if qs:
+            jobs.append((f"short-{sub}.mp4", "short", sub, qs))
     for class_sub, lesson_qs in classes:
         jobs.append((f"long-{class_sub}.mp4", "long", class_sub, lesson_qs))
     week = marathon(quiz["date"]) if quiz.get("date") else []

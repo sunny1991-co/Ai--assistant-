@@ -162,12 +162,17 @@ class ComputedTest(unittest.TestCase):
         ca = dict(q, subject="ca", topic=None, hook=None)
         self.assertNotIn("नमस्ते", quiz_video.lines_for([ca, dict(ca)], "short", mcq_bank.SUBJECTS["ca"][0], "d")[0]["text"])
 
-    def test_the_two_news_shorts_never_show_the_same_story(self):
+    def test_every_short_is_a_quick_quiz(self):
+        """22 Dec, owner: "shorts mein jyada se jyada sawal, time 2-3 second": one news Short of many stories, never
+        a Short of one or two questions."""
         import quiz as qz
-        ca = [{"q": f"ख़बर {i}?", "subject": "ca", "options": ["a", "b", "c", "d"], "answer": 0} for i in range(4)]
+        ca = [{"q": f"ख़बर {i}?", "subject": "ca", "options": ["a", "b", "c", "d"], "answer": 0} for i in range(14)]
         jobs = {name: qs for name, _, _, qs in qz.video_jobs({"date": "2026-12-22", "sets": {"ca": ca}})}
-        self.assertEqual([q["q"] for q in jobs["short-ca-1.mp4"]], ["ख़बर 0?"])
-        self.assertNotIn("ख़बर 0?", [q["q"] for q in jobs["short-ca.mp4"]])
+        self.assertEqual(set(jobs), {"short-ca.mp4"})
+        self.assertEqual(len(jobs["short-ca.mp4"]), qz.TOP30_MAX)
+        self.assertTrue(jobs["short-ca.mp4"][0]["rapid"])
+        few = {name for name, *_ in qz.video_jobs({"date": "2020-01-01", "sets": {"ca": ca[:3]}})}   # no earlier days
+        self.assertEqual(few, set())
 
     def test_a_short_gives_up_facts_before_questions(self):
         import quiz_video
@@ -417,7 +422,7 @@ class EndToEndTest(unittest.TestCase):
             self.assertEqual(failed, {})
             with open(os.path.join(d, "quiz", "2026-12-19", "review.md"), encoding="utf-8") as f:
                 self.assertIn("## वीडियो की जाँच", f.read())                 # each video's check stays in the review
-            self.assertEqual(set(made), {"short-reasoning.mp4", "long-reasoning.mp4", "long-math.mp4"})   # the Short,
+            self.assertEqual(set(made), {"short-reasoning.mp4", "short-math.mp4", "long-reasoning.mp4", "long-math.mp4"})
             # its topic's class, and the next subject with a lesson as a class of its own (up to 3 a day)
             out = os.path.join(d, "quiz", "2026-12-19", "out")
             check = subprocess.run([sys.executable, os.path.join(HERE, "final_check.py"), out, "--short-max", "179.5"],
@@ -432,8 +437,7 @@ class EndToEndTest(unittest.TestCase):
             self.assertIn("AI आवाज़", meta["description"])
             self.assertIn("https://smartfile-tools.pages.dev/hi/tools/mock-test/", meta["description"])
             self.assertIn("#ExamAdda", meta["description"])
-            self.assertIn("और सवाल", meta["description"])
-            self.assertIn("का सवाल 10 सेकंड में? ये ट्रिक देखिए! |", text)          # the hook is the Short's title
+            self.assertIn("Reasoning Questions 🔥 Part-", meta["title"])               # 22 Dec: a quick quiz
             self.assertTrue(os.path.exists(os.path.join(out, "thumbnail-long-reasoning.jpg")))
             meta = youtube_upload.parse_metadata(text, "long-reasoning.mp4")
             self.assertIn(made_topics["reasoning"], meta["title"])         # one topic, by name
@@ -459,19 +463,20 @@ class EndToEndTest(unittest.TestCase):
         jobs = {name: (kind, sub, qs) for name, kind, sub, qs in quiz.video_jobs(day)}
         # "suru m din m 2 ya 3 topics pr videos": two classes, subjects in turn from the curious Short's, which
         # leaves room for the Top 30 Short (about 5 uploads a day)
-        self.assertEqual(set(jobs), {"short-top30.mp4", "short-reasoning.mp4", "short-ca.mp4", "short-ca-1.mp4",
+        # 22 Dec: every Short a quick quiz (the class's subject, the news, the day's next subject), 5 uploads a day
+        self.assertEqual(set(jobs), {"short-reasoning.mp4", "short-ca.mp4", "short-science.mp4",
                                      "long-reasoning.mp4", "long-gk.mp4"})
         two = dict(day, topics={s: day["topics"][s] for s in ("reasoning", "gk")})
         jobs2 = {name: qs for name, _, _, qs in quiz.video_jobs(two)}
         self.assertEqual({n for n in jobs2 if n.startswith("long-")}, {"long-reasoning.mp4", "long-gk.mp4"})
         old = quiz.CLASSES_A_DAY
-        try:                                                                         # three classes: no Top 30
+        try:                                                                         # three classes: two Shorts
             quiz.CLASSES_A_DAY = 3
-            self.assertNotIn("short-top30.mp4", {n for n, *_ in quiz.video_jobs(day)})
+            self.assertEqual(len([n for n, *_ in quiz.video_jobs(day) if n.startswith("short")]), 2)
         finally:
             quiz.CLASSES_A_DAY = old
-        top = ("", "gk", jobs2["short-top30.mp4"])
-        self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("gk", quiz.TOP30_MAX, True))
+        top = jobs["short-science.mp4"]
+        self.assertEqual((top[1], len(top[2]), top[2][0]["rapid"]), ("science", quiz.TOP30_MAX, True))
         kind, sub, plan = jobs["long-reasoning.mp4"]
         self.assertEqual((kind, sub, len(plan)), ("long", "reasoning", 15))
         self.assertEqual({x["subject"] for x in plan}, {"reasoning"})                  # never two topics together
@@ -479,14 +484,13 @@ class EndToEndTest(unittest.TestCase):
         no_lesson = dict(day, topics={"gk": {"lesson": ["तथ्य"]}})
         self.assertEqual(quiz.topic_class(no_lesson)[0], "gk")        # a subject without a lesson is passed over
         self.assertEqual(quiz.turn("2026-12-20", quiz.CURIOUS, quiz.CURIOUS), "gk")      # the next day: the next one
-        self.assertEqual(jobs["short-ca-1.mp4"][2][0]["hook"]["q"], "ख़बर 0।")
         self.assertNotIn("hook", day["sets"]["ca"][0])                                 # the saved quiz is untouched
         self.assertNotIn("rapid", day["more"]["gk"][0])
-        self.assertEqual(len(jobs["short-ca.mp4"][2]), 4)       # the news Short: the other stories (22 Dec: no repeat)
+        self.assertEqual(len(jobs["short-ca.mp4"][2]), quiz.TOP30_MAX)                 # the news Short: many stories
         text = quiz.youtube_text(day, {n: (sub, qs) for n, (_, sub, qs) in jobs.items()})
         self.assertIn("शीर्षक: gk टॉपिक 🔥 पूरा टॉपिक आसान भाषा में + 15 ज़रूरी सवाल", text)   # one topic per class
-        top_text = quiz.youtube_text(two, {"short-top30.mp4": ("gk", jobs2["short-top30.mp4"])})
-        self.assertIn("शीर्षक: Top 8 GK Questions 🔥 Part-1 | सामान्य ज्ञान के 8 ज़रूरी सवाल", top_text)
+        top_text = quiz.youtube_text(day, {"short-science.mp4": ("science", top[2])})
+        self.assertIn(f"शीर्षक: Top {quiz.TOP30_MAX} Science Questions 🔥 Part-1", top_text)
         self.assertTrue(all(len(l) <= 100 + 15 for l in text.splitlines() if "शीर्षक:" in l))
         with TemporaryDirectory() as d:                                                # an exam within a week
             old, quiz.ROOT = quiz.ROOT, d
@@ -518,7 +522,8 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(quiz.thumb_name("short-ca-3.mp4"), "thumbnail-ca-3.jpg")
         self.assertEqual(quiz.thumb_name("short-math.mp4"), "thumbnail-math.jpg")
         import quiz_video
-        lines = quiz_video.lines_for(jobs["short-ca-1.mp4"][2], "short", mcq_bank.SUBJECTS["ca"][0], "x")
+        one = dict(day["sets"]["ca"][0], hook={"q": "ख़बर 0।", "a": ""})
+        lines = quiz_video.lines_for([one], "short", mcq_bank.SUBJECTS["ca"][0], "x")
         self.assertTrue(lines[0]["text"].startswith("आज की बड़ी ख़बर"))
         self.assertIn("ख़बर 0", lines[0]["text"])
         self.assertTrue(lines[1]["text"].startswith("तो सवाल ये है"))
