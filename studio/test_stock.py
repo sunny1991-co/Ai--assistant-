@@ -28,5 +28,46 @@ class StockTest(unittest.TestCase):
             self.assertNotIn("SECRETKEY", line)
 
 
+class MatchTest(unittest.TestCase):
+    def hits(self, by_query):
+        def opener(url, timeout=30):
+            import urllib.parse
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
+            return io.BytesIO(json.dumps({"hits": by_query.get(q, [])}).encode())
+        return opener
+
+    def test_words_drop_framing(self):
+        self.assertEqual(stock.words("Aerial view of the monolithic Kailasa Temple at Ellora, cinematic close-up"),
+                         ["monolithic", "kailasa", "temple", "ellora"])
+
+    def test_a_hit_must_share_a_word(self):
+        hit = lambda tags, d=10: {"pageURL": "p", "duration": d, "tags": tags, "videos": {"medium": {"url": "u", "width": 1280, "height": 720}}}
+        opener = self.hits({"monolithic kailasa temple ellora": [hit("car, road")],
+                            "monolithic kailasa temple": [hit("temple, india", 2), hit("stone temple, india")]})
+        self.assertEqual(stock.match("Aerial view of the monolithic Kailasa Temple at Ellora", "K", opener),
+                         ("p", "u", 1280, 720, 10))          # the car is skipped, the 2 s clip too
+        self.assertIsNone(stock.match("Aerial view of a red car", "K", self.hits({})))
+
+    def test_clips_for_keeps_gpu_clips_and_writes_credits(self):
+        import tempfile, os
+        hit = {"pageURL": "https://pixabay.com/v/1", "duration": 9, "tags": "sky, clouds",
+               "videos": {"medium": {"url": "https://cdn/1.mp4", "width": 1280, "height": 720}}}
+        opener = self.hits({"blue sky clouds": [hit], "blue sky": [hit]})
+        with tempfile.TemporaryDirectory() as t:
+            fetch = lambda url, dst: open(dst, "wb").write(b"x" * 30_000)
+            got = stock.clips_for([{"image": "blue sky with clouds"}, {"image": "anything"}], ["a.jpg", "b.jpg"],
+                                  os.path.join(t, "stock"), have={"b.jpg": "gpu.mp4"}, key="K", opener=opener,
+                                  fetch=fetch, log=lambda *a: None)
+            self.assertEqual(got["b.jpg"], "gpu.mp4")
+            self.assertTrue(got["a.jpg"].endswith("stock-01.mp4"))
+            self.assertIn("pixabay.com/v/1", open(os.path.join(t, "stock", "credits.txt")).read())
+            self.assertEqual(stock.clips_for([{"image": "x"}], ["a.jpg"], t, key=""), {})   # no key: nothing changes
+
+    def test_render_lets_a_stock_clip_fill_its_picture(self):
+        import os, render
+        self.assertEqual(render.clip_share(os.path.join("w", "stock", "short", "stock-01.mp4")), 1.0)
+        self.assertEqual(render.clip_share(os.path.join("w", "gpu", "khoji-1.mp4")), .6)
+
+
 if __name__ == "__main__":
     unittest.main()

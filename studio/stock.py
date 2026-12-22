@@ -24,17 +24,79 @@ def _get(url, params, key, opener=urllib.request.urlopen):
         return json.load(r)
 
 
-def videos(query, key=None, per_page=10, opener=urllib.request.urlopen):
-    """[(page url, best mp4 url, width, height, seconds)] for a search, vertical-friendly sizes first."""
+def videos(query, key=None, per_page=10, opener=urllib.request.urlopen, tags=False):
+    """[(page url, best mp4 url, width, height, seconds)] for a search (with tags=True, the hit's tags as a 6th item)."""
     key = key or os.environ["PIXABAY_API_KEY"]
     data = _get(VIDEOS, {"q": query, "per_page": per_page, "safesearch": "true"}, key, opener)
     out = []
     for hit in data.get("hits", []):
         files = hit.get("videos", {})
-        best = next((files[s] for s in ("large", "medium", "small") if files.get(s, {}).get("url")), None)
+        best = next((files[s] for s in ("medium", "large", "small") if files.get(s, {}).get("url")), None)   # 720p is enough, quick
         if best:
-            out.append((hit.get("pageURL", ""), best["url"], best.get("width", 0), best.get("height", 0), hit.get("duration", 0)))
+            row = (hit.get("pageURL", ""), best["url"], best.get("width", 0), best.get("height", 0), hit.get("duration", 0))
+            out.append(row + (hit.get("tags", ""),) if tags else row)
     return out
+
+
+# words that say how a picture is framed, never what is in it: a search on them finds anything
+FRAMING = set("""a an the of in on at to and with from by for into over under its their his her this that showing shown
+view views shot shots close up closeup wide aerial top side front back angle cinematic illustration style realistic photo
+photograph detailed scene image picture background foreground soft warm light lighting golden hour portrait vertical
+composition essential subject centered centred camera high low macro slow motion beautiful""".split())
+
+
+def words(prompt):
+    """The content words of an English picture prompt, in order (no framing words, no duplicates)."""
+    import re
+    out = []
+    for w in re.findall(r"[a-z]+", prompt.lower()):
+        if len(w) > 2 and w not in FRAMING and w not in out:
+            out.append(w)
+    return out
+
+
+def match(prompt, key=None, opener=urllib.request.urlopen, min_seconds=4):
+    """The best clip for a picture prompt, or None. Searches its first 4, then 3, then 2 content words, and keeps a hit
+    only when its own tags share a content word with the prompt (21–22 Dec: wrong pictures are worse than none)."""
+    w = words(prompt)
+    for n in (4, 3, 2):
+        if len(w) < n:
+            continue
+        for row in videos(" ".join(w[:n]), key, per_page=10, opener=opener, tags=True):
+            hit_words = set(words(row[5].replace(",", " ")))
+            if row[4] >= min_seconds and hit_words & set(w[:n]):
+                return row[:5]
+    return None
+
+
+def clips_for(lines, imgs, folder, have=None, key=None, opener=urllib.request.urlopen, fetch=None, log=print):
+    """{picture path: clip path} of real stock footage for the pictures without a GPU clip; never stops a video."""
+    have = dict(have or {})
+    key = key if key is not None else os.environ.get("PIXABAY_API_KEY", "")
+    if not key:
+        return have
+    os.makedirs(folder, exist_ok=True)
+    fetch = fetch or (lambda url, dst: urllib.request.urlretrieve(url, dst))
+    credits = []
+    for k, (line, img) in enumerate(zip(lines, imgs)):
+        if img in have or not line.get("image"):
+            continue
+        try:
+            row = match(line["image"], key, opener)
+            if not row:
+                continue
+            dst = os.path.join(folder, f"stock-{k + 1:02d}.mp4")
+            fetch(row[1], dst)
+            if os.path.getsize(dst) > 20_000:
+                have[img] = dst
+                credits.append(row[0])
+        except Exception as exc:  # noqa: BLE001
+            log(f"stock clip {k + 1}: skipped ({type(exc).__name__})")
+    log(f"Pixabay clips: {len(credits)}")
+    if credits:
+        with open(os.path.join(folder, "credits.txt"), "w", encoding="utf-8") as f:
+            f.write("Pixabay (Pixabay Content License):\n" + "\n".join(dict.fromkeys(credits)) + "\n")
+    return have
 
 
 def check(key=None, opener=urllib.request.urlopen):

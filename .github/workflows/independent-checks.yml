@@ -20,6 +20,7 @@ on:
       - '.github/workflows/video-privacy.yml'
       - '.github/workflows/video-review.yml'
       - '.github/workflows/gemini-keys.yml'
+      - '.github/workflows/khoj-video.yml'
       - 'studio/gemini_keys.py'
       - 'studio/stock.py'
       - 'studio/test_stock.py'
