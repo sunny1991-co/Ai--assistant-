@@ -1,4 +1,4 @@
-# क्विज़ 22 दिसंबर 2026  ·  स्थिति: approved
+# क्विज़ 22 दिसंबर 2026  ·  स्थिति: made
 
 - ⚠ करंट अफेयर्स नहीं बने: ApiError
 - ⚠ सामान्य ज्ञान: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।
@@ -161,3 +161,10 @@
 
 ## स्रोत (feeds)
 ✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 10  ✔ The Hindu: 60  ✔ The Hindu: 36  ✔ The Hindu: 39  ✖ Indian Express: HTTPError  ✔ BBC: 32  ✔ BBC हिंदी: 19  ✔ Google News: 19  ✔ Google News: 36  ✔ Google News: 1
+
+
+## वीडियो की जाँच (आवाज़, फ़ोटो, स्क्रीन के निशान)
+
+- ✔ short-math.mp4
+- ✔ long-math.mp4
+- ✔ long-reasoning.mp4
