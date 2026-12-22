@@ -205,9 +205,14 @@ def gemini(prompt, key):
 
 
 PLAIN_MODELS = ("gemini-flash-latest", "gemini-2.5-flash")
+# 22 Dec: each model has its own free daily limit. Quiz 1 stopped at the first model's 429 and the day lost its
+# CA/GK/Computer/Science questions; with these models a quota error moves to the next model of the same key first.
+QUOTA_MODELS = ("gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite")
 
-def gemini_plain(prompt, key, models=PLAIN_MODELS):
-    """One request per model; rotate to the backup key only on quota/rate-limit errors."""
+
+def gemini_plain(prompt, key, models=PLAIN_MODELS, next_model_on_quota=False):
+    """One request per model; rotate to the backup key only on quota/rate-limit errors (with
+    next_model_on_quota, first to the key's next model, whose daily limit is separate)."""
     keys = _gemini_keys(key)
     if not keys:
         raise RuntimeError("Gemini API key nahi mili")
@@ -224,9 +229,12 @@ def gemini_plain(prompt, key, models=PLAIN_MODELS):
                 print(f"Gemini key {key_no}, {model}: {e.code}", flush=True)
                 if _quota_error(e):
                     quota_hit = True
+                    if next_model_on_quota:
+                        print(f"Gemini key {key_no}, {model}: limit reached; next model", flush=True)
+                        continue
                     print(f"Gemini key {key_no} quota reached; switching to backup key", flush=True)
                     break
-                if e.code == 404:
+                if e.code == 404 or (next_model_on_quota and e.code == 503):
                     continue
                 raise
             c = (d.get("candidates") or [{}])[0]

@@ -161,7 +161,7 @@ def gemini():
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key:
         return None
-    return lambda prompt: writer.gemini_plain(prompt, key)[0]
+    return lambda prompt: writer.gemini_plain(prompt, key, models=writer.QUOTA_MODELS, next_model_on_quota=True)[0]
 
 
 def build(day, ask=None, news=None):

@@ -28,7 +28,8 @@ jobs:
       - name: Write today's questions
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
           DAY: ${{ inputs.date }}
         run: python studio/quiz.py daily $DAY
       - name: Save to the repository
