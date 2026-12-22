@@ -33,8 +33,10 @@ on:
         default: ''
 permissions:
   contents: write
+# One run per video at a time; reviews of different videos run side by side (22 Dec: a single group cancelled
+# the queued Hanuman and Varsh reviews).
 concurrency:
-  group: video-review
+  group: video-review-${{ inputs.tag }}-${{ inputs.file }}
   cancel-in-progress: false
 jobs:
   review:
