@@ -278,7 +278,9 @@ def hook_line(p):
     if p["parv"]:   # the parv is named first, whatever the way
         facts = f"आज {p['parv_name']}, {nak} नक्षत्र!"
     # 23 Dec full watch: with the keep line it still ran 9 s; the question already makes people wait for their sign.
-    text = f"{q} {facts}"
+    # 23 Dec (Groq) full watch: question + nakshatra still held the ॐ card 7 s. Only the question is spoken now (about
+    # 4 s); the nakshatra, tithi and grahas are on the card, and the card turns into the graha wheel halfway.
+    text = f"{q} आज {p['parv_name']}!" if p["parv"] else q
     return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
 
 FACT_WAYS = ("आज {nak} नक्षत्र!",
@@ -287,7 +289,8 @@ FACT_WAYS = ("आज {nak} नक्षत्र!",
 
 def close_line(p):
     """The close names the signs the moon favours most today (both rules good), then the invitation."""
-    best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[0] == "शुभ"]
+    # 23 Dec full watch: the close named 4 signs while the lucky Short named 3 — both now name lucky_signs(p)
+    best = [s for s in SIGNS if s in lucky_signs(p)]
     if not best:
         best = [s for s in SIGNS if balance(p["houses"][s], p["moon_sign"])[1]]
     way = turn(p, 2)
@@ -726,7 +729,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
                            text=f"{lead} {other}, भाग {NUMBER[1 if n == 1 else 0]} में। {tail}" if many else close, slot=FLOOR["end"]))
         for i, x in enumerate(scenes):
             x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
-            if x["kind"] in ("sign", "end"):   # owner (22 Dec): no picture over 8 s — the sign's graha / another design
+            if x["kind"] in ("sign", "end", "hook"):   # owner (22 Dec): no picture over 8 s; 23 Dec: the opening changes too
                 x.update(image2=f"@{key}-{i}-two", switches=switch_shares(x))
             if x.get("short_text"):
                 x["short_text"] = say(x["short_text"])
@@ -754,14 +757,16 @@ def lucky_signs(p):
 
 # 22 Dec full watch: the lucky Short opened on 9 s of a still chart; now a question of about 3 s, then the first sign
 # (the moon's sign stays on the card).
-LUCKY_WAYS = ("{what} कौन-सी? {q}",
-              "आज सिर्फ़ {count} पर ख़ास कृपा… {q}",
-              "{what}! {q}")
+# 23 Dec full watch: still 6 s on one card — now about 3 s; the question stays on screen, not spoken.
+LUCKY_WAYS = ("{what} कौन-सी?",
+              "आज किन {count} पर ख़ास कृपा?",
+              "{what}!")
 # Owner (20 Dec): end on a comment call ("कमेंट में जय श्री राम / राधे राधे"), not "सब्सक्राइब करें".
 # owner (22 Dec) + review: the lucky Short's call screen was 8 s (28–36 s); one short line keeps it near 3.5 s
-LUCKY_END = ("बाकी राशियाँ पूरी वीडियो में। कमेंट करें, {jay}!",
-             "पूरा हाल पूरी वीडियो में। लिखिए, {jay}!",
-             "बाकी सब पूरी वीडियो में। कमेंट में, {jay}!")
+# 23 Dec full watch: the call still held 6 s (a 5.5 s line) — now one short line; the screen carries the rest.
+LUCKY_END = ("कमेंट करें, {jay}!",
+             "कमेंट में लिखें, {jay}!",
+             "कमेंट कीजिए — {jay}!")
 LUCKY_END_SLOT = 3.5
 
 def comment_jay(p):
@@ -791,7 +796,7 @@ def english_line(day):
 def lucky_part(out, p, signs, head, basis):
     """Owner: a short daily Short, "आज की 3 भाग्यशाली राशियाँ", that sends viewers to the full video.
     No Short on a day without a "शुभ" sign."""
-    best = lucky_signs(p)
+    best = [s for s in SIGNS if s in lucky_signs(p)]
     if not best:
         return
     n = len(best)
@@ -808,6 +813,8 @@ def lucky_part(out, p, signs, head, basis):
                        text=LUCKY_END[turn(p, len(LUCKY_END))].format(jay=comment_jay(p))))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
+        if x["kind"] == "hook":       # 23 Dec: the opening card turns into the graha wheel halfway
+            x.update(image2=f"@lucky-{i}-two", switches=switch_shares(x))
     title = f"{shown} | आज का राशिफल {p['label']} | Aaj Ka Rashifal"
     desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']}: {s['sky']}। ख़ास: {s['khas']}। उपाय: {s['upay']}।"
                                        for s in scenes if s["kind"] == "sign")
@@ -960,6 +967,7 @@ def date_row(label, vaar, nak=None):
     return f"{vaar} | {label}" + (f" | {nak} नक्षत्र" if nak else "")
 
 GOOD, CARE = "#7ee08a", "#ffb74d"
+BACHE_PX, UPAY_PX = (50, 36), (48, 34)     # (size, smallest when a long line must shrink)
 
 def sign_overlay_parts(scene, label, vaar):
     """The sign's text in the order the voice reaches it (owner: graha → ख़ास → बचें → उपाय) — each an RGBA layer:
@@ -973,33 +981,34 @@ def sign_overlay_parts(scene, label, vaar):
     d = ImageDraw.Draw(base, "RGBA")
     row, size = _fit(d, date_row(label, vaar, scene.get("nak")), 40, 860, 1, 28)
     _ctext(d, 190, row[0], size, "#ffe3a3", 3)
-    _ctext(d, 1130, scene["sign"] + " राशि", 104, "white", 6)
+    _ctext(d, 1090, scene["sign"] + " राशि", 104, "white", 6)
     sky = Image.new("RGBA", (1080, 1920))
     d = ImageDraw.Draw(sky, "RGBA")
-    d.rounded_rectangle((60, 1195, 940, 1320), 30, fill=(12, 10, 40, 215), outline=(255, 205, 110, 200), width=2)
+    d.rounded_rectangle((60, 1155, 940, 1280), 30, fill=(12, 10, 40, 215), outline=(255, 205, 110, 200), width=2)
     items = [(t, GOOD if ok else CARE) for t, ok in scene["strip"]]
     f = _font(36)
     widths = [d.textlength(t, font=f) for t, _ in items]
     x = CX - (sum(widths) + 44 * len(items) + 30 * (len(items) - 1)) / 2
     for (t, col), w in zip(items, widths):
-        d.ellipse((x, 1222, x + 28, 1250), fill=col, outline="white", width=2)
-        _text(d, (x + 44 + w / 2, 1236), t, 36, "white", 2)
+        d.ellipse((x, 1182, x + 28, 1210), fill=col, outline="white", width=2)
+        _text(d, (x + 44 + w / 2, 1196), t, 36, "white", 2)
         x += 44 + w + 30
-    _ctext(d, 1287, "संतुलन: " + scene["balance"], 38, "#ffe3a3", 2)
+    _ctext(d, 1247, "संतुलन: " + scene["balance"], 38, "#ffe3a3", 2)
     khas = Image.new("RGBA", (1080, 1920))
     d = ImageDraw.Draw(khas, "RGBA")
-    d.rounded_rectangle((60, 1338, 940, 1446), 30, fill=(20, 8, 40, 210), outline=(126, 224, 138, 220), width=3)
+    d.rounded_rectangle((60, 1296, 940, 1404), 30, fill=(20, 8, 40, 210), outline=(126, 224, 138, 220), width=3)
     rows, size = _fit(d, "ख़ास: " + scene["khas"], 46, 830, 2, 34)
     for k, l in enumerate(rows):
-        _ctext(d, 1392 + (k - (len(rows) - 1) / 2) * (size + 10), l, size, "#f2fff0", 2)
+        _ctext(d, 1350 + (k - (len(rows) - 1) / 2) * (size + 10), l, size, "#f2fff0", 2)
     bache = Image.new("RGBA", (1080, 1920))
     d = ImageDraw.Draw(bache, "RGBA")
-    b, bs = _fit(d, "बचें: " + scene["bache"], 40, 860, 1, 28)
-    _ctext(d, 1478, b[0], bs, CARE, 2)
+    # 23 Dec full watch: 40/38 px बचें/उपाय were hard to read on a phone
+    b, bs = _fit(d, "बचें: " + scene["bache"], BACHE_PX[0], 860, 1, BACHE_PX[1])
+    _ctext(d, 1446, b[0], bs, CARE, 2)
     upay = Image.new("RGBA", (1080, 1920))
     d = ImageDraw.Draw(upay, "RGBA")
-    up, us = _fit(d, "उपाय: " + scene["upay"], 38, 860, 1, 26)
-    _ctext(d, 1526, up[0], us, "#ffe3a3", 2)
+    up, us = _fit(d, "उपाय: " + scene["upay"], UPAY_PX[0], 860, 1, UPAY_PX[1])
+    _ctext(d, 1506, up[0], us, "#ffe3a3", 2)
     return [("base", base), ("sky", sky), ("khas", khas), ("bache", bache), ("upay", upay)]
 
 PICTURE_CHARS = 80   # about 7 s of voice: a sign longer than this changes picture again (a bridge makes it longer)

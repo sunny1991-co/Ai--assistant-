@@ -82,12 +82,11 @@ class StudioTests(unittest.TestCase):
         self.enterContext(patch.object(rashifal, "turn", lambda *a, **k: 0))     # the original way of saying it
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
-        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? "
-                               "आज ज्येष्ठा नक्षत्र!")   # the day's question first, short
+        self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है?")   # 23 Dec: only the question; the nakshatra is on the card
         self.assertLessEqual(len(text.split()), 16)                              # 22–23 Dec: 10 s and 9 s still openings were too long
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
         self.assertIn("चंद्र + बुध + सूर्य", card[1])                            # the grahas stay on the card
-        self.assertIn("आज रवि प्रदोष, स्वाति नक्षत्र!", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
+        self.assertIn("आज रवि प्रदोष!", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
         self.assertEqual(rashifal.graha_line("कर्क", h["कर्क"], p["with_moon"]), "आपका स्वामी चंद्रमा पाँचवें भाव में")
@@ -136,7 +135,7 @@ class StudioTests(unittest.TestCase):
         lucky = edition["lucky"]
         best = [x["file"] and x["signs"] for x in edition["parts"] if x.get("lucky")][0]
         self.assertTrue(1 <= len(best) <= 3)
-        self.assertEqual(best, rashifal.lucky_signs(rashifal.writer_prompt("2026-12-06")[0]))
+        self.assertEqual(sorted(best), sorted(rashifal.lucky_signs(rashifal.writer_prompt("2026-12-06")[0])))   # 23 Dec: the same signs
         self.assertEqual([s["kind"] for s in lucky], ["hook"] + ["sign"] * len(best) + ["end"])
         self.assertEqual([s["sign"] for s in lucky if s["kind"] == "sign"], best)
         for s in lucky[1:-1]:
@@ -153,7 +152,7 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(rashifal.missing_glyphs(text), [], text)      # every card text can be drawn
         self.assertEqual([s["sign"] for s in one if s["kind"] == "sign"], rashifal.SIGNS)
         self.assertNotIn("भाग एक", one[0]["text"] + one[-1]["text"])
-        self.assertIn("आज रवि प्रदोष,", one[0]["text"]); self.assertIn("स्वाति नक्षत्र", one[0]["text"])
+        self.assertIn("आज रवि प्रदोष!", one[0]["text"]); self.assertEqual(one[0]["title"], "स्वाति नक्षत्र")   # 23 Dec: nakshatra on the card
         mesh = one[1]
         self.assertEqual(mesh["spoken"][1:3], ["सुबह में नई खुशी मिल सकती है,", "बस सुबह की जल्दबाज़ी से बचना।"])
         self.assertEqual(mesh["spoken"][3], f"उपाय है {rashifal.upay_for('मेष', __import__('datetime').date(2026, 12, 6))}।")
@@ -293,7 +292,7 @@ class StudioTests(unittest.TestCase):
         days = [panchang.compute(f"2026-12-{d:02d}") for d in range(10, 15)]
         hooks = [rashifal.hook_line(p)[0] for p in days]
         for p, text in zip(days, hooks):
-            self.assertIn(p["nakshatra"] + " नक्षत्र", text)
+            self.assertEqual(rashifal.hook_line(p)[1][0], p["nakshatra"] + " नक्षत्र")   # 23 Dec: on the card, not spoken
             self.assertIn(rashifal.headline(p)[2], text)
         for p, text in zip(days, hooks):                                           # curiosity first, never a greeting
             self.assertTrue(text.startswith(rashifal.headline(p)[2]))
@@ -389,6 +388,37 @@ class StudioTests(unittest.TestCase):
                 self.assertEqual(lucky[-1]["slot"], rashifal.LUCKY_END_SLOT)
                 self.assertLessEqual(len(lucky[-1]["text"].split()), 10)   # about 3.5 s even with a three-word jaykara
                 self.assertNotIn("image2", lucky[1])
+
+    def test_short_opening_short_end_same_signs_bigger_text(self):
+        # 23 Dec full watch: ॐ card 7 s / 6 s at the start, a 6 s lucky end, 4 signs vs 3, small बचें/उपाय
+        import rashifal
+        ex = rashifal.example()
+        for day in ("2026-12-15", "2026-12-23"):
+            with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+                 patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+                out = rashifal.plan(day)
+            p = rashifal.panchang.compute(rashifal.date.fromisoformat(day))
+            hook = out["short"][0]
+            self.assertLessEqual(len(hook["text"]), 60, day)
+            self.assertTrue(hook.get("switches") and hook["image2"] != hook["image"], day)
+            lucky = out.get("lucky") or []
+            if lucky:
+                self.assertLessEqual(len(lucky[0]["text"]), 40, day)
+                self.assertTrue(lucky[0].get("switches"), day)
+                end_row = out["short"][-1]["rows"][0]
+                same = [s for s in rashifal.SIGNS if s in rashifal.lucky_signs(p)]
+                self.assertEqual(end_row, "आज ख़ास: " + rashifal._join(same), day)
+                self.assertEqual(sorted(x["sign"] for x in lucky if x["kind"] == "sign"), sorted(same), day)
+        for line in rashifal.LUCKY_END:
+            self.assertLessEqual(len(line.replace("{jay}", "").split()), 5)
+        self.assertGreaterEqual(rashifal.BACHE_PX[1], 36)
+        self.assertGreaterEqual(rashifal.UPAY_PX[1], 34)
+        sign = next(x for x in out["short"] if x["kind"] == "sign")
+        layers = dict(rashifal.sign_overlay_parts(dict(sign, upay="ॐ नमो भगवते वासुदेवाय का जप", bache="अनावश्यक बहस से"), "23 दिसंबर 2026", "बुधवार"))
+        for name in ("khas", "bache", "upay"):
+            box = layers[name].getchannel("A").getbbox()
+            self.assertLessEqual(box[3], 1545, name)
+        self.assertLess(layers["khas"].getchannel("A").getbbox()[3], layers["bache"].getchannel("A").getbbox()[1] + 4)
 
     def test_year_rashifal_in_the_3d_look(self):
         # owner (22 Dec): "rashifal 2027 banao" — no drawn people (faces changed), no picture held over 3.5 s
