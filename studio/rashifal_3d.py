@@ -547,10 +547,15 @@ class DepthArt:
         im.putalpha(self.mask)
         return im
 
-def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None, clip=None):
+SWITCH_FADE = 0.5           # seconds the sign's second picture takes to fade in
+BIG_R = (230, 170)          # the ruling graha as the second picture: plain / ringed
+
+def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0.0, move=None, clip=None, switches=()):
     """One sign: artwork with its own camera move, the shared sky (stars, smoke, particles, near bokeh) flowing on the
     video clock t0 + t, the ruling graha turning in 3D in the upper right, and text revealed with the voice.
-    overlay: an RGBA image, or [(layer, start seconds)]. Exactly seconds × 30 frames."""
+    switches (seconds): there the picture changes, in turn, to a second one (the ruling graha large in the centre over
+    its glow and the turning chakra) and back (owner, 22 Dec: one picture held 10–16 s on every sign). overlay: an RGBA image, or [(layer, start seconds)].
+    Exactly seconds × 30 frames."""
     glow, art_rgba, art_at = _art_parts(art, c1, c2) if art else (background(c1, c2, graha, index).convert("RGBA"), None, None)
     try:
         moving = ClipArt(clip) if clip and art_rgba is not None else None
@@ -572,9 +577,44 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
     texts = _reveals(overlay)
     starts = [r.start for r in texts]
     frames = round(seconds * FPS30)
+    big = second_glow = None
+    switches = [x for x in (switches or ()) if 0 < x < seconds]
+    if switches:
+        big = Planet(graha, radius=BIG_R[1] if LOOK[graha].get("ring") else BIG_R[0], seed=index + 3)
+        big_ring = rings(big)
+        second_glow = background(c1, c2, graha, index + 5).convert("RGBA")
+        br = int(big.r * 2.6)
+        big_halo = Image.new("RGBA", (2 * br, 2 * br))
+        ImageDraw.Draw(big_halo).ellipse((br * .25, br * .25, br * 1.75, br * 1.75),
+                                         fill=tuple(int(v) for v in _rgb(LOOK[graha]["glow"])) + (110,))
+        big_halo = big_halo.filter(ImageFilter.GaussianBlur(br * .22))
+    BIG_AT = (540, 720)
+
+    def second(t):
+        """The second picture: the ruling graha large and turning, its glow, and the chakra turning behind it."""
+        layer = second_glow.copy()
+        turning = chakra_frame(wheel, t, index)
+        layer.alpha_composite(turning, (CHAKRA_AT[0] - CHAKRA // 2, CHAKRA_AT[1] - CHAKRA // 2))
+        layer.alpha_composite(big_halo, (BIG_AT[0] - big_halo.width // 2, BIG_AT[1] - big_halo.height // 2))
+        if big_ring:
+            layer.alpha_composite(big_ring[0], (BIG_AT[0] - big_ring[0].width // 2, BIG_AT[1] - big_ring[0].height // 2))
+        layer.alpha_composite(big.frame(t, SPIN), (BIG_AT[0] - big.size // 2, BIG_AT[1] - big.size // 2))
+        if big_ring:
+            layer.alpha_composite(big_ring[1], (BIG_AT[0] - big_ring[1].width // 2, BIG_AT[1] - big_ring[1].height // 2))
+        return _camera(layer.convert("RGB"), t, seconds, "dolly-in", _punch(t, starts)).convert("RGBA")
 
     def make(t):
         g = t0 + t
+        passed = [x for x in switches if x <= t]
+        on_second = len(passed) % 2 == 1                   # pictures alternate: artwork, graha, artwork...
+        k = min(1.0, (t - passed[-1]) / SWITCH_FADE) if passed else 1.0
+        now, before = (second, first) if on_second else (first, second)
+        if k >= 1.0:
+            return finish(now(t), t, g, small=not on_second)
+        im = Image.blend(before(t), now(t), k)
+        return finish(im, t, g, small=True)
+
+    def first(t):
         layer = glow.copy()
         turning = chakra_frame(wheel, t, index)
         at = (CHAKRA_AT[0] - CHAKRA // 2, CHAKRA_AT[1] - CHAKRA // 2)
@@ -584,10 +624,18 @@ def sign_segment(art, c1, c2, graha, overlay, audio, seconds, dst, index=0, t0=0
             faint = turning.copy()
             faint.putalpha(turning.getchannel("A").point(lambda v: int(v * .32)))
             layer.alpha_composite(faint, at)        # a soft glow of the chakra over the artwork too
-        im = _camera(layer.convert("RGB"), t, seconds, move, _punch(t, starts), _beat(t, seconds)).convert("RGBA")
+        return _camera(layer.convert("RGB"), t, seconds, move, _punch(t, starts), _beat(t, seconds)).convert("RGBA")
+
+    def finish(im, t, g, small=True):
         sx, sy, sm = _sky(g)
         im.alpha_composite(sky["stars"].crop((sx, sy, sx + W, sy + H)))
         im.alpha_composite(sky["smoke"].crop((0, sm, W, sm + H)))
+        if not small:      # the second picture is the graha itself: no small one in the corner
+            sky["parts"].draw(im, g)
+            sky["bokeh"](im, g)
+            for r in texts:
+                r.draw(im, t)
+            return _flash(im.convert("RGB"), t, seconds)
         pc = planet_center(t)
         im.alpha_composite(halo, (pc[0] - halo.width // 2, pc[1] - halo.height // 2))
         mx, my, front_moon = moon_position(planet, pc, t, index)
@@ -829,15 +877,22 @@ def wheel_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
     sky["bokeh"](im, g)
     return im
 
-def wheel_segment(overlay, audio, seconds, dst, t0=0.0, grahas=(), index=0):
+def wheel_segment(overlay, audio, seconds, dst, t0=0.0, grahas=(), index=0, switches=()):
     """Hook (index 0) and close (index 1): the zodiac wheel turning, the sun spinning, the moon and today's grahas
-    circling it, the shared sky flowing, and the text revealed with the voice. Exactly seconds × 30 frames."""
+    circling it, the shared sky flowing, and the text revealed with the voice. switches (seconds): there the scene
+    changes to another design and back. Exactly seconds × 30 frames."""
     texts = _reveals(overlay)
     orbiters = _orbiters(grahas)
     frames = round(seconds * FPS30)
+    switches = [x for x in (switches or ()) if 0 < x < seconds]
 
     def make(t):
-        im = day_frame(t, t0, grahas, index, orbiters)
+        passed = [x for x in switches if x <= t]
+        other = len(passed) % 2 == 1
+        im = day_frame(t, t0, grahas, index, orbiters, other=other)
+        k = min(1.0, (t - passed[-1]) / SWITCH_FADE) if passed else 1.0
+        if k < 1.0:
+            im = Image.blend(day_frame(t, t0, grahas, index, orbiters, other=not other), im, k)
         for r in texts:
             r.draw(im, t)
         return _flash(im.convert("RGB"), t, seconds)
@@ -1154,9 +1209,14 @@ def _frame_layer():
     _WHEEL["frame"] = im
     return im
 
-def day_frame(t, t0=0.0, grahas=(), index=0, orbiters=None):
-    """The opening / close scene in today's design (the wheel when no date is set), in the gold frame."""
+OTHER_DESIGN = {"wheel": "planets"}   # the close's second picture: another design than today's (owner, 22 Dec)
+
+def day_frame(t, t0=0.0, grahas=(), index=0, orbiters=None, other=False):
+    """The opening / close scene in today's design (the wheel when no date is set), in the gold frame.
+    other: a different design, for a second picture part-way through a long close."""
     kind = design()
+    if other:
+        kind = OTHER_DESIGN.get(kind, "wheel")
     if kind == "wheel":
         im = wheel_frame(t, t0, grahas, index, orbiters)
     else:

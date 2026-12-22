@@ -586,7 +586,7 @@ def fit_slots(lines, seconds, fps=30, max_seconds=None):
     would pass MAX_SECONDS, only the signs are shortened in proportion (the voice speeds up at most 8 %).
     Changes line["slot"] in place and returns the slots."""
     MAX_SECONDS = max_seconds or globals()["MAX_SECONDS"]
-    need = [max(FLOOR[l["kind"]], s + BREATH) for l, s in zip(lines, seconds)]
+    need = [max(l.get("floor", FLOOR[l["kind"]]), s + BREATH) for l, s in zip(lines, seconds)]   # a line may carry its own floor
     signs = [i for i, l in enumerate(lines) if l["kind"] == "sign"]
     if sum(need) > MAX_SECONDS:            # too long: only the signs give time, in proportion
         rest = sum(n for i, n in enumerate(need) if i not in signs)
@@ -713,6 +713,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
                            text=f"{lead} {other}, भाग {NUMBER[1 if n == 1 else 0]} में। {tail}" if many else close, slot=FLOOR["end"]))
         for i, x in enumerate(scenes):
             x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
+            if x["kind"] in ("sign", "end"):   # owner (22 Dec): no picture over 8 s — the sign's graha / another design
+                x.update(image2=f"@{key}-{i}-two", switches=switch_shares(x))
             if x.get("short_text"):
                 x["short_text"] = say(x["short_text"])
         title = (f"आज का राशिफल {p['label']} भाग {n} ({span}) | {p['nakshatra']} नक्षत्र" if many else
@@ -743,9 +745,11 @@ LUCKY_WAYS = ("{what} कौन-सी? {q}",
               "आज सिर्फ़ {count} पर ख़ास कृपा… {q}",
               "{what}! {q}")
 # Owner (20 Dec): end on a comment call ("कमेंट में जय श्री राम / राधे राधे"), not "सब्सक्राइब करें".
-LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। कमेंट में लिखिए, {jay}!",
-             "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और कमेंट में {jay} ज़रूर लिखिए!",
-             "अपनी राशि का पूरा हाल जानना है? आज की पूरी वीडियो देखिए, और कमेंट में लिखिए {jay}!")
+# owner (22 Dec) + review: the lucky Short's call screen was 8 s (28–36 s); one short line keeps it near 3.5 s
+LUCKY_END = ("बाकी राशियाँ पूरी वीडियो में। कमेंट करें, {jay}!",
+             "पूरा हाल पूरी वीडियो में। लिखिए, {jay}!",
+             "बाकी सब पूरी वीडियो में। कमेंट में, {jay}!")
+LUCKY_END_SLOT = 3.5
 
 def comment_jay(p):
     """The one jaykara viewers are asked to comment: the parv's, else the day's main one (e.g. "जय श्री हरि")."""
@@ -787,7 +791,7 @@ def lucky_part(out, p, signs, head, basis):
                                                                      count=f"{NUMBER[n - 1]} राशियों" if n > 1 else "एक राशि"))]
     scenes += [brief(signs[s]) for s in best]
     scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?",
-                       rows=["आज की पूरी वीडियो में", "कमेंट में लिखें:", comment_jay(p) + "!"], slot=FLOOR["end"],
+                       rows=["आज की पूरी वीडियो में", "कमेंट में लिखें:", comment_jay(p) + "!"], slot=LUCKY_END_SLOT, floor=LUCKY_END_SLOT,
                        text=LUCKY_END[turn(p, len(LUCKY_END))].format(jay=comment_jay(p))))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
@@ -984,6 +988,14 @@ def sign_overlay_parts(scene, label, vaar):
     up, us = _fit(d, "उपाय: " + scene["upay"], 38, 860, 1, 26)
     _ctext(d, 1526, up[0], us, "#ffe3a3", 2)
     return [("base", base), ("sky", sky), ("khas", khas), ("bache", bache), ("upay", upay)]
+
+PICTURE_CHARS = 80   # about 7 s of voice: a sign longer than this changes picture again (a bridge makes it longer)
+
+def switch_shares(scene):
+    """Where the sign changes picture, as shares of its spoken text: equal pieces of at most about 7 s, at least two
+    (owner, 22 Dec: one picture held 10–16 s). The pictures alternate: the sign's artwork, its graha, the artwork..."""
+    n = max(2, math.ceil(len(scene["text"]) / PICTURE_CHARS))
+    return [round(k / n, 3) for k in range(1, n)]
 
 def reveal_times(scene, spoken):
     """When each layer appears: at the start of the spoken part it belongs to (by its share of the text)."""

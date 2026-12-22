@@ -98,13 +98,18 @@ def holds(script, seconds, max_hold=MAX_HOLD):
     t = 0.0
     for l, w in zip(lines, words):
         sec = seconds * w / total
-        if l.get("image") == image:
-            run += sec
-        else:
-            if image is not None and run > max_hold:
-                found.append(f"{start:.0f}–{start + run:.0f}s: एक ही तस्वीर {run:.0f} सेकंड")
-            image, start, run = l.get("image"), t, sec
-        t += sec
+        cuts = [0.0] + [x for x in (l.get("switches") or []) if 0 < x < 1] + [1.0] if l.get("image2") else [0.0, 1.0]
+        # a line that changes picture part-way alternates its two pictures
+        parts = [((l.get("image"), l.get("image2"))[k % 2] if l.get("image2") else l.get("image"), sec * (b - a))
+                 for k, (a, b) in enumerate(zip(cuts, cuts[1:]))]
+        for img, part in parts:
+            if img == image:
+                run += part
+            else:
+                if image is not None and run > max_hold:
+                    found.append(f"{start:.0f}–{start + run:.0f}s: एक ही तस्वीर {run:.0f} सेकंड")
+                image, start, run = img, t, part
+            t += part
     if image is not None and run > max_hold:
         found.append(f"{start:.0f}–{start + run:.0f}s: एक ही तस्वीर {run:.0f} सेकंड")
     return found
