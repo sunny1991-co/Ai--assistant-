@@ -435,7 +435,10 @@ class StudioTests(unittest.TestCase):
         for good in ("विवादों में उलझने", "अधिक अधिकार जताने", "किसी घटना से"):
             self.assertIsNone(rashifal._bache_problem(good), good)
         self.assertEqual(rashifal.whole_khas("लाभ का अवसर मिल सकता।"), "लाभ का अवसर मिल सकता है")
-        self.assertEqual(rashifal.whole_khas("तरक्की संभव"), "तरक्की संभव")
+        self.assertEqual(rashifal.whole_khas("तरक्की संभव"), "तरक्की संभव है")
+        self.assertEqual(rashifal.whole_khas("धर्मिक कार्यों में सहयोग की संभावना"), "धार्मिक कार्यों में सहयोग की संभावना है")
+        for bad in ("बिना संवाद के", "बिना समझौते के"):        # 23 Dec v5
+            self.assertIsNotNone(rashifal._bache_problem(bad), bad)
 
     def test_hindi_editor_reads_before_voicing(self):
         import rashifal
@@ -449,9 +452,9 @@ class StudioTests(unittest.TestCase):
                               ensure_ascii=False), "m"
         with patch.dict(os.environ, {"GROQ_API_KEY": "K"}), patch.object(rashifal, "_GROQ_DOWN", False):
             with patch.object(writer, "groq", side_effect=groq):
-                self.assertEqual(list(rashifal._proofread(data)), ["मेष"])
-            with patch.object(writer, "groq", side_effect=RuntimeError("down")):
-                self.assertEqual(rashifal._proofread(data), {})
+                self.assertEqual(list(rashifal._proofread(data, sleep=lambda s: None)), ["मेष"])
+            with patch.object(writer, "groq", side_effect=RuntimeError("down")):      # unread is never "fine"
+                self.assertIsNone(rashifal._proofread(data, sleep=lambda s: None))
         self.assertIn("बस बिना जरूरत के बाधा से बचना।", asked[0])
         with patch.dict(os.environ, {"GROQ_API_KEY": ""}):
             self.assertEqual(rashifal._proofread(data), {})          # no free editor: never the paid writer
