@@ -149,6 +149,19 @@ class ComputedTest(unittest.TestCase):
         self.assertEqual(mcq_bank._ask_json(lambda p: reply, "p"), {})
         self.assertEqual(mcq_bank._ask_json(lambda p: "not json", "p", "ok"), {})
 
+    def test_a_short_has_a_quick_start_and_a_quick_end(self):
+        """22 Dec: the Maths Short spent 26 s on its intro and outro, which left 1 question in it."""
+        import quiz_video
+        q = dict(mcq_bank.computed("math", 1, "2026-12-22")[0], topic="साधारण ब्याज", lesson=["अ।", "ब।"],
+                 hook={"q": "ये सवाल 10 सेकंड में?", "a": "ट्रिक से"})
+        short = quiz_video.lines_for([q, dict(q)], "short", "गणित", "d")
+        long_ = quiz_video.lines_for([q, dict(q)], "long", "गणित", "d")
+        self.assertLess(len(short[0]["text"]), 60)
+        self.assertEqual(short[-1]["text"], quiz_video.SHORT_OUTRO)
+        self.assertGreater(len(long_[0]["text"]), len(short[0]["text"]) + 40)
+        ca = dict(q, subject="ca", topic=None, hook=None)
+        self.assertNotIn("नमस्ते", quiz_video.lines_for([ca, dict(ca)], "short", mcq_bank.SUBJECTS["ca"][0], "d")[0]["text"])
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
@@ -233,7 +246,7 @@ class WrittenTest(unittest.TestCase):
         qs[0]["lesson"] = list(mcq_bank.COMPUTED_LESSONS["m_train"])
         lines = quiz_video.lines_for(qs, "short", "गणित", "x")
         self.assertEqual(len(lines), 2 + 3 + 2 * 3)                    # a Short: its 3 main lines, then 3 questions
-        self.assertIn("पहले इसकी ज़रूरी बातें", lines[0]["text"])
+        self.assertEqual(lines[0]["text"], "चाल, समय और दूरी: 3 सवाल, हर सवाल पर 5 सेकंड!")   # 22 Dec: quick start
         self.assertTrue(lines[1]["text"].startswith("सबसे पहले, ये समझिए:"))
         self.assertIn("5 बटा 18", lines[2]["text"])
         self.assertTrue(lines[3]["text"].startswith("और आख़िरी बात:"))
