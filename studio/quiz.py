@@ -334,6 +334,11 @@ def long_order(quiz):
     return [q for sub in ORDER for q in quiz["sets"].get(sub, [])]
 
 
+def of_questions(name, n):
+    """"साधारण ब्याज के 3 ज़रूरी सवाल", but "साधारण ब्याज का ज़रूरी सवाल" for one (22 Dec: "के 1 ज़रूरी सवाल")."""
+    return f"{name} का ज़रूरी सवाल" if n == 1 else f"{name} के {n} ज़रूरी सवाल"
+
+
 def topic_name(quiz, sub):
     return quiz.get("topics", {}).get(sub, {}).get("name", "")
 
@@ -435,7 +440,7 @@ def youtube_text(quiz, made):
             elif lesson:
                 title = f"{topic} 🔥 पूरा टॉपिक आसान भाषा में + {len(qs)} ज़रूरी सवाल | SSC, Railway, Police"
             else:
-                title = f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway, Police"
+                title = f"{of_questions(topic, len(qs))} 🔥 | {subject} | SSC, Railway, Police"
             if exam:                                       # an exam within days: say it first
                 title = fit_title(f"{exam} से पहले Last Minute Revision 🔥", title.split(" | ")[0].replace(" 🔥", ""),
                                   "SSC, Railway, Police")
@@ -448,8 +453,8 @@ def youtube_text(quiz, made):
             head = "आज की बड़ी ख़बर पर सवाल" if len(qs) == 1 else f"आज की {len(qs)} बड़ी ख़बरें, सवालों में"
             title = fit_title(head, f"Current Affairs Today", day)
         else:
-            title = (f"{topic} के {len(qs)} ज़रूरी सवाल 🔥 | {subject} | SSC, Railway" if topic
-                     else f"{subject} के {len(qs)} सवाल | {day}")
+            title = (f"{of_questions(topic, len(qs))} 🔥 | {subject} | SSC, Railway" if topic
+                     else f"{of_questions(subject, len(qs))} | {day}")
         sources = []
         for q in qs:
             s = q.get("source") or {}

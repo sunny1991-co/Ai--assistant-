@@ -179,6 +179,11 @@ class ComputedTest(unittest.TestCase):
             qs = quiz_video.shorter(qs)
         self.assertEqual(steps, [(4, 3), (4, 2), (4, 1), (3, 1), (2, 1), (2, 0), (1, 0)])
 
+    def test_a_title_for_one_question_reads_right(self):
+        import quiz
+        self.assertEqual(quiz.of_questions("साधारण ब्याज", 1), "साधारण ब्याज का ज़रूरी सवाल")
+        self.assertEqual(quiz.of_questions("साधारण ब्याज", 3), "साधारण ब्याज के 3 ज़रूरी सवाल")
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
