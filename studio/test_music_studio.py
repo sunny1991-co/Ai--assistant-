@@ -319,6 +319,30 @@ class GeminiKeyFailoverTest(unittest.TestCase):
         self.assertIn("key=primary", calls[0])
         self.assertIn("key=backup", calls[1])
 
+    def test_quiz_tries_the_next_model_before_the_backup_key(self):
+        import writer
+        calls = []
+        def post(url, body, headers, timeout=300):
+            calls.append(url)
+            if "m1:" in url or "m2:" in url:
+                raise writer.ApiError("RESOURCE_EXHAUSTED quota exceeded", 429)
+            return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), patch.object(writer, "_post", side_effect=post):
+            answer, model = writer.gemini_plain("p", "primary", models=("m1", "m2", "m3"), next_model_on_quota=True)
+        self.assertEqual((answer, model), ("ok", "m3"))
+        self.assertTrue(all("key=primary" in u for u in calls))
+        calls.clear()
+        def all_out(url, body, headers, timeout=300):
+            calls.append(url)
+            if "key=primary" in url:
+                raise writer.ApiError("RESOURCE_EXHAUSTED quota exceeded", 429)
+            return {"candidates": [{"content": {"parts": [{"text": "backup"}]}}]}
+        writer._GEMINI_ACTIVE_KEY = None
+        with patch.dict("os.environ", {"GEMINI_API_KEY_2": "backup"}, clear=True), patch.object(writer, "_post", side_effect=all_out):
+            answer, _ = writer.gemini_plain("p", "primary", models=("m1", "m2"), next_model_on_quota=True)
+        self.assertEqual(answer, "backup")
+        self.assertEqual(len(calls), 3)
+
     def test_owner_common_key_is_last_backup_behind_channel_keys(self):
         import writer
         env = {"GEMINI_API_KEY": "wife", "GEMINI_API_KEY_2": "wife2", "GEMINI_API_KEY_3": "owner"}
