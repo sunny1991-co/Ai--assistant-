@@ -18,10 +18,18 @@ VIDEOS = "https://pixabay.com/api/videos/"
 PHOTOS = "https://pixabay.com/api/"
 
 
-def _get(url, params, key, opener=urllib.request.urlopen):
+def _get(url, params, key, opener=urllib.request.urlopen, sleep=None):
+    """Pixabay allows about 100 requests a minute per key, with no daily cap: on 429 wait a minute and try once more."""
+    import time
     q = urllib.parse.urlencode(dict(params, key=key))
-    with opener(f"{url}?{q}", timeout=30) as r:
-        return json.load(r)
+    for attempt in range(2):
+        try:
+            with opener(f"{url}?{q}", timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt:
+                raise
+            (sleep or time.sleep)(61)
 
 
 def videos(query, key=None, per_page=10, opener=urllib.request.urlopen, tags=False):

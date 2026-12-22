@@ -28,6 +28,18 @@ class StockTest(unittest.TestCase):
             self.assertNotIn("SECRETKEY", line)
 
 
+class RateTest(unittest.TestCase):
+    def test_429_waits_a_minute_once(self):
+        calls, waits = [], []
+        def opener(url, timeout=30):
+            calls.append(url)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError("u", 429, "too many", {}, None)
+            return io.BytesIO(b'{"hits": []}')
+        self.assertEqual(stock._get(stock.VIDEOS, {"q": "sky"}, "K", opener, sleep=waits.append), {"hits": []})
+        self.assertEqual((len(calls), waits), (2, [61]))
+
+
 class MatchTest(unittest.TestCase):
     def hits(self, by_query):
         def opener(url, timeout=30):
