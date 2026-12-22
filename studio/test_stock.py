@@ -2,11 +2,16 @@ import io, json, unittest, urllib.error
 import stock
 
 
+def url_of(req):
+    return req if isinstance(req, str) else req.full_url
+
+
 def opener_for(payload=None, error=None):
-    def opener(url, timeout=30):
+    def opener(req, timeout=30):
+        url = url_of(req)
         if error:
             raise error
-        assert "key=SECRETKEY" in url
+        assert "key=SECRETKEY" in url and req.get_header("User-agent", "").startswith("Mozilla/5.0")
         return io.BytesIO(json.dumps(payload).encode())
     return opener
 
@@ -28,11 +33,26 @@ class StockTest(unittest.TestCase):
             self.assertNotIn("SECRETKEY", line)
 
 
+class FreesoundTest(unittest.TestCase):
+    def test_cc0_only_and_key_never_printed(self):
+        def opener(req, timeout=30):
+            assert 'Creative+Commons+0' in req.full_url and "token=FSKEY" in req.full_url
+            return io.BytesIO(json.dumps({"results": [{"url": "https://freesound.org/s/1/", "duration": 2.5,
+                                                       "previews": {"preview-hq-mp3": "https://cdn/1.mp3"}}]}).encode())
+        self.assertEqual(stock.sounds("bell", "FSKEY", opener), [("https://freesound.org/s/1/", "https://cdn/1.mp3", 2.5)])
+        self.assertIn("ठीक", stock.check_freesound("FSKEY", opener))
+        def bad(req, timeout=30):
+            raise urllib.error.HTTPError("u", 401, "no", {}, io.BytesIO(b'{"detail": "Invalid token FSKEY"}'))
+        line = stock.check_freesound("FSKEY", bad)
+        self.assertIn("401", line)
+        self.assertNotIn("FSKEY", line)
+
+
 class RateTest(unittest.TestCase):
     def test_429_waits_a_minute_once(self):
         calls, waits = [], []
-        def opener(url, timeout=30):
-            calls.append(url)
+        def opener(req, timeout=30):
+            calls.append(url_of(req))
             if len(calls) == 1:
                 raise urllib.error.HTTPError("u", 429, "too many", {}, None)
             return io.BytesIO(b'{"hits": []}')
@@ -43,7 +63,8 @@ class RateTest(unittest.TestCase):
 class SecondKeyTest(unittest.TestCase):
     def test_second_key_only_when_the_first_is_refused(self):
         seen = []
-        def opener(url, timeout=30):
+        def opener(req, timeout=30):
+            url = url_of(req)
             seen.append("key=A" in url)
             if "key=A" in url:
                 raise urllib.error.HTTPError("u", 403, "no", {}, None)
@@ -56,9 +77,9 @@ class SecondKeyTest(unittest.TestCase):
 
 class MatchTest(unittest.TestCase):
     def hits(self, by_query):
-        def opener(url, timeout=30):
+        def opener(req, timeout=30):
             import urllib.parse
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["q"][0]
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(url_of(req)).query)["q"][0]
             return io.BytesIO(json.dumps({"hits": by_query.get(q, [])}).encode())
         return opener
 
