@@ -297,6 +297,49 @@ def sarvam(prompt, key):
     return m.get("content") or "", []
 
 
+GROQ = "https://api.groq.com/openai/v1"
+# Preferred first; only models the key's /models list shows are used (22 Dec: owner's free key, 11 models)
+GROQ_PREFER = ("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct-0905",
+               "moonshotai/kimi-k2-instruct", "qwen/qwen3-32b")
+GROQ_UA = "Mozilla/5.0 (compatible; SahayakStudio/1.0)"
+
+
+def groq_models(key, get=None):
+    """The preferred chat models this key can use, best first."""
+    if get is None:
+        def get(url):
+            import urllib.request
+            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+    have = {m.get("id") for m in get(f"{GROQ}/models").get("data", [])}
+    return [m for m in GROQ_PREFER if m in have]
+
+
+def groq(prompt, key, post=None, models=None):
+    """Owner (22 Dec): scripts are written with the free Groq key, so Gemini's daily limit is kept for watching
+    and comparing the finished videos. Returns (text, model); the next model is tried on any error."""
+    post = post or (lambda url, body, headers: _post(url, body, headers, timeout=180))
+    models = models if models is not None else groq_models(key)
+    if not models:
+        raise RuntimeError("Groq: none of the preferred models is available")
+    last = None
+    for model in models:
+        try:
+            d = post(f"{GROQ}/chat/completions",
+                     {"model": model, "messages": [{"role": "user", "content": prompt}],
+                      "temperature": 0.7, "max_tokens": 8000},
+                     {"Authorization": f"Bearer {key}", "User-Agent": GROQ_UA})
+            text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+            if text.strip():
+                return text, model
+            last = RuntimeError(f"empty reply from {model}")
+        except (ApiError, OSError, KeyError, IndexError, ValueError) as exc:
+            last = exc
+            print(f"Groq {model} failed: {str(exc)[:200]}", flush=True)
+    raise RuntimeError(f"Groq unavailable: {last}")
+
+
 CF_TEXT_MODELS = ("@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/meta/llama-3.1-8b-instruct")
 
 def cloudflare(prompt, account, token):

@@ -407,6 +407,37 @@ class StudioTests(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ["wheel", "sign", "wheel"])
         self.assertTrue(all(len(sw) == 2 for _, sw in calls))                          # 7.5 s → three pictures
 
+    def test_groq_writes_first_and_falls_through(self):
+        import writer, rashifal
+        have = {"data": [{"id": "llama-3.3-70b-versatile"}, {"id": "whisper-large-v3"}, {"id": "openai/gpt-oss-120b"}]}
+        self.assertEqual(writer.groq_models("K", get=lambda url: have), ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"])
+        calls = []
+        def post(url, body, headers):
+            calls.append(body["model"])
+            assert headers["Authorization"] == "Bearer K" and url.endswith("/chat/completions")
+            if body["model"] == "a":
+                raise OSError("busy")
+            return {"choices": [{"message": {"content": '{"ok": 1}'}}]}
+        self.assertEqual(writer.groq("p", "K", post=post, models=["a", "b"]), ('{"ok": 1}', "b"))
+        self.assertEqual(calls, ["a", "b"])
+        with self.assertRaises(RuntimeError):
+            writer.groq("p", "K", post=post, models=[])
+        # Rashifal asks Groq before Gemini when the key is there
+        old = (writer.groq, writer.gemini_plain, os.environ.get("GROQ_API_KEY"), rashifal._GROQ_DOWN, rashifal._GEMINI_DOWN)
+        try:
+            os.environ["GROQ_API_KEY"] = "K"
+            rashifal._GROQ_DOWN = rashifal._GEMINI_DOWN = False
+            writer.groq = lambda prompt, key: ('{"मेष": "x"}', "m")
+            writer.gemini_plain = lambda *a, **k: self.fail("Gemini must not be asked when Groq answers")
+            self.assertIn("मेष", json.dumps(rashifal._ask("p"), ensure_ascii=False))
+        finally:
+            writer.groq, writer.gemini_plain = old[0], old[1]
+            rashifal._GROQ_DOWN, rashifal._GEMINI_DOWN = old[3], old[4]
+            if old[2] is None:
+                os.environ.pop("GROQ_API_KEY", None)
+            else:
+                os.environ["GROQ_API_KEY"] = old[2]
+
     def test_year_short_script_shows_its_picture_changes(self):
         import full_review, rashi_varsh
         p = {"short": [{"image": f"@s-{i}", "text": "मेष राशि 2027 का सबसे बड़ा बदलाव जून में शनि के पहले भाव में प्रवेश से आएगा।"} for i in range(8)]}
