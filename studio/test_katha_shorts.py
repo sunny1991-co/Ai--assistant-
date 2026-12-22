@@ -281,6 +281,15 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class FaceAnchorsTest(unittest.TestCase):
+    def test_rules_ask_for_unchanging_anchors(self):
+        # 22 Dec full watch: the devotee's face changed between shots although the description was repeated
+        import katha_shorts
+        rules = " ".join(katha_shorts.RULES.split())
+        for need in ("ANCHORS", "tilak", "turban", "rudraksha mala", "short black beard", "copy it word for word"):
+            self.assertIn(need, rules)
+
+
 class NoHybridAndMonkeyFaceTest(unittest.TestCase):
     """21 Dec: the varsh Short drew a man with a bull's head; a Hanuman close-up drew a human child."""
 

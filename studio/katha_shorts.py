@@ -62,7 +62,11 @@ stirring khichdi in a pot, Lord Jagannath eating khichdi from her hands, tears o
 just standing or looking; no two scenes share an image prompt. SAME FACE IN EVERY
 SHOT: first fix one English visual description for each main character (age, build, face, hair, clothing and its colours,
 e.g. "Karmabai, a frail elderly widow, silver hair in a low bun, round kind face, plain white cotton saree with a thin red
-border") and copy it word for word into every image prompt where that character appears; vary the shot size (wide,
+border") and copy it word for word into every image prompt where that character appears. The picture model keeps
+bold, unusual marks better than a face (22 Dec: the devotee's beard and hair changed shot to shot), so give each main
+character 2-3 ANCHORS that never change: a head-cloth or turban of one named colour (or plainly "bare head, short
+grey hair"), a specific tilak (e.g. "red U-shaped tilak"), and one fixed ornament or prop (e.g. "rudraksha mala",
+"brass lota"); state hair and beard length plainly (e.g. "short black beard"); vary the shot size (wide,
 medium, close-up on the face or hands) and the camera angle like a film, never the character's look. title and short_title:
 the same title, at most 60 characters: the bhakta or the deity in the first words, then a curiosity hook that the
 story truly answers, best as a question or with a strong feeling word (e.g. "केवट ने प्रभु राम को नाव में क्यों नहीं
