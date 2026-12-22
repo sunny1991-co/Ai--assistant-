@@ -418,6 +418,17 @@ def _ask(prompt):
         except ValueError:
             raise
         except (RuntimeError, OSError) as exc:
+            if "per minute" in str(exc) or "TPM" in str(exc):    # 23 Dec v6: a minute's wait, not a weaker writer
+                print(f"Groq minute limit; waiting {PROOF_WAIT} s and asking once more", flush=True)
+                import time
+                time.sleep(PROOF_WAIT)
+                try:
+                    raw, model = writer.groq(prompt, gq)
+                    _keep(f"Groq {model}", raw)
+                    print(f"Rashifal written by Groq ({model})", flush=True)
+                    return _json_rashi(raw)
+                except (RuntimeError, OSError) as again:
+                    exc = again
             _GROQ_DOWN = True
             print(f"Groq unavailable ({str(exc)[:80]}); trying Gemini", flush=True)
     key = os.environ.get("GEMINI_API_KEY")
@@ -688,13 +699,18 @@ def _proofread(data, sleep=None):
     ask = ("आप हिंदी के संपादक हैं। नीचे हर राशि के दो बोले जाने वाले वाक्य हैं। हर एक को जाँचिए: "
            "(1) व्याकरण और वर्तनी शुद्ध, बोलचाल में स्वाभाविक? (2) अर्थ साफ़ है — पहला वाक्य एक अच्छी संभावना बताए, "
            "और 'बचना' वाली चीज़ सचमुच कोई बुरी आदत या जोखिम हो (बचत, धैर्य, मेहनत जैसी अच्छी चीज़ नहीं)? "
-           "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए। "
+           "ध्यान दें: 'बस … से बचना' बोलचाल का सही और जानबूझकर रखा गया रूप है (दोस्त से बात जैसा) — इस पर न टोकें; "
+           "पहला वाक्य '… संभव है' जैसा छोटा वाक्य हो सकता है। "
+           "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए: ग़लत विभक्ति (जैसे 'के से'), ग़लत वर्तनी, बेमतलब बात। "
            "केवल JSON: {\"rashi\": {राशि: \"ठीक\" या \"<एक पंक्ति में ग़लती>\"}}।\n"
            + "\n".join(f"- {k}: {t}" for k, t in lines.items()))
     key = os.environ.get("GROQ_API_KEY")
-    if not key or _GROQ_DOWN:      # the editor is the free Groq model only; never the paid Sarvam
-        print("Proofread skipped (Groq not available)", flush=True)
+    if not key:                    # the editor is the free Groq model only; never the paid Sarvam
+        print("Proofread skipped (no Groq key)", flush=True)
         return {}
+    if _GROQ_DOWN:                 # 23 Dec v6: a key that stopped answering is "unread", never "fine"
+        print("Proofread impossible (Groq stopped answering)", flush=True)
+        return None
     if sleep is None:
         import time
         sleep = time.sleep
