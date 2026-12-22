@@ -468,11 +468,12 @@ class StudioTests(unittest.TestCase):
              patch.object(rashifal, "_ask", return_value=rewrite):
             out = rashifal._edit(json.loads(json.dumps(data, ensure_ascii=False)))
         self.assertEqual((out["rashi"]["वृषभ"]["bache"], out["rashi"]["मेष"]["bache"]), ("अति उत्साह", "अचानक ख़र्च"))
+        # 23 Dec v9: still flagged or unread → the video is still made, the lines are marked for the reviewer
         with patch.object(rashifal, "_proofread", return_value={"मेष": "संपादक: ग़लत"}), \
-             patch.object(rashifal, "_ask", return_value={"rashi": {}}), self.assertRaises(ValueError):
-            rashifal._edit(json.loads(json.dumps(data, ensure_ascii=False)))
-        with patch.object(rashifal, "_proofread", return_value=None), self.assertRaises(ValueError):
-            rashifal._edit(data)
+             patch.object(rashifal, "_ask", return_value={"rashi": {}}):
+            self.assertIn("मेष", rashifal._edit(json.loads(json.dumps(data, ensure_ascii=False)))["rashi"])
+        with patch.object(rashifal, "_proofread", return_value=None):
+            self.assertIs(rashifal._edit(data), data)
         fix = {"rashi": {"मेष": [{"khas": "नए विचारों से आय संभव है", "bache": "अचानक ख़र्च"}]}}
         with patch.object(rashifal, "_ask", return_value=fix):
             out = rashifal._repair(data, extra={"मेष": "संपादक: अर्थ साफ़ नहीं"})

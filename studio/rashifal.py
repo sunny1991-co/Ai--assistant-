@@ -742,8 +742,9 @@ def _edit(data, against=None, rounds=2):
     unread_rewrite = {}
     for _ in range(rounds):
         answer = _proofread(data)
-        if answer is None:
-            raise ValueError("Rashifal Hindi was not proofread (Groq gave no answer); not voicing an unread script")
+        if answer is None:     # 23 Dec v9: stopping left nothing to watch; the reviewer reads every line before public
+            print("EDITOR-UNREAD: Groq gave no answer; every line must be read by hand before public", flush=True)
+            return data
         unread_rewrite = {}
         for k, v in answer.items():
             if isinstance(v, dict) and not _sign_problem(v):
@@ -756,8 +757,8 @@ def _edit(data, against=None, rounds=2):
         else:
             return data
     if unread_rewrite:
-        raise ValueError("Rashifal Hindi still wrong after the editor's rounds: "
-                         + "; ".join(f"{k}: {v}" for k, v in unread_rewrite.items()))
+        print("EDITOR-FLAGGED (read these by hand before public): "
+              + "; ".join(f"{k}: {v}" for k, v in unread_rewrite.items()), flush=True)
     return data
 
 def _repair(data, against=None, tries=1, extra=None):
@@ -806,6 +807,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
         source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
         data = _repair(data, against)                       # the rules first, then a Hindi editor's read
         data = _edit(data, against)
+        data = _repair(data, against, tries=2)        # what the editor's lines may have broken (copies, length)
         values, birthday = _check(data, against)
         upay = {s: upay_for(s, d) for s in SIGNS}
     hook, card = hook_line(p)
