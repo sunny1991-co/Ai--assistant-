@@ -77,5 +77,14 @@
   "demand": "मंदिर कैसे बनाया जाता है",
   "which": "short",
   "state": "made"
+ },
+ {
+  "date": "2026-12-23",
+  "slug": "",
+  "topic": "ट्रेन की पटरियों पर पत्थर क्यों बिछाए जाते हैं?",
+  "category": "रोज़मर्रा के रहस्य",
+  "demand": "क्यों होता है ऐसा",
+  "state": "failed",
+  "why": "AI ne script poori nahi likhi (JSON nahi mila). Dobara chalaiye."
  }
 ]
