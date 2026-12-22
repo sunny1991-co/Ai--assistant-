@@ -156,12 +156,30 @@ def used_questions(days=90, skip=None):
     return out
 
 
+def gemini_keys():
+    """The owner's own Gemini keys in order (22 Dec: "dusri key a gai hai to iska istemal karo")."""
+    names = ("GEMINI_API_KEY", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3")
+    return [k for k in dict.fromkeys((os.environ.get(n) or "").strip() for n in names) if k]
+
+
 def gemini():
+    """Every key in turn: the next key only when one has used up its quota (all its models)."""
     import writer
-    key = os.environ.get("GEMINI_API_KEY", "")
-    if not key:
+    keys = gemini_keys()
+    if not keys:
         return None
-    return lambda prompt: writer.gemini_plain(prompt, key, models=writer.QUOTA_MODELS, next_model_on_quota=True)[0]
+
+    def ask(prompt):
+        last = None
+        for key in keys:
+            try:
+                return writer.gemini_plain(prompt, key, models=writer.QUOTA_MODELS, next_model_on_quota=True)[0]
+            except Exception as e:  # noqa: BLE001
+                if not (writer._quota_error(e) or "quota" in str(e).lower() or "429" in str(e) or "503" in str(e)):
+                    raise
+                last = e
+        raise last
+    return ask
 
 
 def build(day, ask=None, news=None):
