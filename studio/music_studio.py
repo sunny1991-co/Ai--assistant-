@@ -133,8 +133,17 @@ try:
         call(llm.initialize, checkpoint_dir=str(pathlib.Path.cwd() / "checkpoints"), lm_model_path="LM_NAME",
              backend="pt", device="cuda", offload_to_cpu=True)
         result["lm_backend"] = "pt"
+    def to_float32():
+        """22 Dec: Kaggle's T4 (pre-Ampere) runs ACE-Step in float16 and gave "NaN or Inf latents"; its own message
+        says the fix is float32. Every model the handler holds is turned to float32 and the handler's dtype with it."""
+        for name, value in list(vars(dit).items()):
+            if isinstance(value, torch.nn.Module):
+                setattr(dit, name, value.float())
+        dit.dtype = torch.float32
+        result["dtype"] = "float32"
     res = None
-    for language in (job["language"], "unknown"):     # "unknown": the planner detects the language from the lyrics
+    tries = [job["language"], "unknown"]
+    for language in tries:     # "unknown": the planner detects the language from the lyrics
         params = GenerationParams(caption=job["caption"], lyrics=job["lyrics"], duration=job["duration"],
                                   vocal_language=language, inference_steps=8, shift=3.0)
         config = GenerationConfig(batch_size=1, audio_format="mp3")
@@ -142,11 +151,17 @@ try:
             res = generate_music(dit, llm, params, config, save_dir=str(pathlib.Path.cwd() / "songs"))
         except Exception as exc:
             result.setdefault("tries", []).append([language, repr(exc)[:300]])
+            if "NaN" in repr(exc) and result.get("dtype") != "float32":
+                to_float32()
+                tries.insert(tries.index(language) + 1, language)
             continue
         result["vocal_language"] = language
         if res is not None and res.success and res.audios:
             break
         result.setdefault("tries", []).append([language, str(res.error)[:300]])
+        if "NaN" in str(res.error) and result.get("dtype") != "float32":
+            to_float32()
+            tries.insert(tries.index(language) + 1, language)     # the same language again, now in float32
     if res is not None and res.success and res.audios:
         a = res.audios[0]
         result.update(ok=True, path=a["path"], key=a.get("key"), seed=(a.get("params") or {}).get("seed"))
