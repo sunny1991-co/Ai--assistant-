@@ -390,6 +390,23 @@ class StudioTests(unittest.TestCase):
                 self.assertLessEqual(len(lucky[-1]["text"].split()), 10)   # about 3.5 s even with a three-word jaykara
                 self.assertNotIn("image2", lucky[1])
 
+    def test_year_rashifal_in_the_3d_look(self):
+        # owner (22 Dec): "rashifal 2027 banao" — no drawn people (faces changed), no picture held over 3.5 s
+        self.assertEqual(independent.varsh_sign("वर्ष राशिफल: कर्क 2027"), ("कर्क", "2027"))
+        self.assertEqual(independent.varsh_sign("मासिक राशिफल: मेष जनवरी 2027"), ("मेष", "2027"))
+        self.assertEqual(independent.varsh_graha("मार्च से शनि और फिर गुरु", "कर्क"), "शनि")
+        self.assertEqual(independent.varsh_graha("राहु का असर", "कर्क"), "चंद्र")      # no 3D राहु: the sign's lord
+        layer = independent.varsh_layer("कर्क राशि वालों, 2027 में आपकी किस्मत का सबसे बड़ा मोड़ कब आएगा?", "कर्क", "2027")
+        box = layer.getchannel("A").getbbox()
+        self.assertTrue(160 <= box[1] and box[3] <= 1545, box)                        # inside the Shorts safe zone
+        calls = []
+        with patch("rashifal_3d.wheel_segment", side_effect=lambda *a, **k: calls.append(("wheel", k["switches"]))), \
+             patch("rashifal_3d.sign_segment", side_effect=lambda *a, **k: calls.append(("sign", k["switches"]))):
+            for i in range(3):
+                independent.varsh_clip({"text": "शनि का असर"}, "a.wav", 7.5, "c.mp4", i, 3, "कर्क", "2027", 0.0)
+        self.assertEqual([c[0] for c in calls], ["wheel", "sign", "wheel"])
+        self.assertTrue(all(len(sw) == 2 for _, sw in calls))                          # 7.5 s → three pictures
+
     def test_bridges_keep_people_listening_and_go_first_when_time_is_tight(self):
         # owner: "log dhyan se sunen shuru se last tak" — two true bridges in the full Short, none in the lucky one
         import bhakti_voice, panchang, rashifal
