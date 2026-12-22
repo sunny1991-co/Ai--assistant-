@@ -21,6 +21,8 @@ on:
       - '.github/workflows/video-review.yml'
       - '.github/workflows/gemini-keys.yml'
       - 'studio/gemini_keys.py'
+      - 'studio/stock.py'
+      - 'studio/test_stock.py'
       - 'studio/full_review.py'
       - 'studio/test_full_review.py'
       - '.github/workflows/story-upload.yml'
@@ -86,7 +88,7 @@ jobs:
       - run: python studio/test_festivals.py
       - run: cd studio && python test_kahani_topic.py
       - run: cd studio && python test_final_check.py && python test_music_studio.py
-      - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_channel_review.py && python test_video_watch.py && python test_full_review.py && python test_niche_scan.py && python test_youtube_manager.py && python test_daily_katha.py
+      - run: cd studio && python test_youtube_upload.py && python test_yt_title.py && python test_katha_shorts.py && python test_channel_review.py && python test_video_watch.py && python test_full_review.py && python test_niche_scan.py && python test_youtube_manager.py && python test_daily_katha.py && python test_stock.py
       - run: cd studio && python test_channel_gpu.py
       - run: cd studio && python test_quiz.py
       - run: |

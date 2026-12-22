@@ -31,3 +31,7 @@ jobs:
           GEMINI_API_KEY_MAKEOVER: ${{ secrets.GEMINI_API_KEY_MAKEOVER }}
           GEMINI_API_KEY_2_MAKEOVER: ${{ secrets.GEMINI_API_KEY_2_MAKEOVER }}
         run: python studio/gemini_keys.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Pixabay key (free stock footage for सच समझो)
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python studio/stock.py check | tee -a "$GITHUB_STEP_SUMMARY"
