@@ -429,6 +429,50 @@ class StudioTests(unittest.TestCase):
             self.assertIsNone(rashifal._bache_problem(good), good)
         ex = rashifal.example()
         self.assertTrue(all(rashifal._bache_problem(ex["rashi"][s]["bache"]) is None for s in rashifal.SIGNS))
+        # 23 Dec v4 (Gemini 4/10): "धीरे बढ़ से बचें", "विवादों में उलझना से बचें"; khas cut short before "है"
+        for bad in ("धीरे बढ़", "परिवारिक विवादों में उलझना", "अत्यधिक बचत की कोशिश"):
+            self.assertIsNotNone(rashifal._bache_problem(bad), bad)
+        for good in ("विवादों में उलझने", "अधिक अधिकार जताने", "किसी घटना से"):
+            self.assertIsNone(rashifal._bache_problem(good), good)
+        self.assertEqual(rashifal.whole_khas("लाभ का अवसर मिल सकता।"), "लाभ का अवसर मिल सकता है")
+        self.assertEqual(rashifal.whole_khas("तरक्की संभव"), "तरक्की संभव")
+
+    def test_hindi_editor_reads_before_voicing(self):
+        import rashifal
+        data = {"rashi": {s: {"khas": "मित्रों से लाभ मिल सकता है", "bache": "कड़वी बातें"} for s in rashifal.SIGNS}}
+        data["rashi"]["मेष"]["bache"] = "बिना जरूरत के बाधा"
+        import writer
+        asked = []
+        def groq(prompt, key):
+            asked.append(prompt)
+            return json.dumps({"rashi": {s: ("अर्थ साफ़ नहीं" if s == "मेष" else "ठीक") for s in rashifal.SIGNS}},
+                              ensure_ascii=False), "m"
+        with patch.dict(os.environ, {"GROQ_API_KEY": "K"}), patch.object(rashifal, "_GROQ_DOWN", False):
+            with patch.object(writer, "groq", side_effect=groq):
+                self.assertEqual(list(rashifal._proofread(data)), ["मेष"])
+            with patch.object(writer, "groq", side_effect=RuntimeError("down")):
+                self.assertEqual(rashifal._proofread(data), {})
+        self.assertIn("बस बिना जरूरत के बाधा से बचना।", asked[0])
+        with patch.dict(os.environ, {"GROQ_API_KEY": ""}):
+            self.assertEqual(rashifal._proofread(data), {})          # no free editor: never the paid writer
+        fix = {"rashi": {"मेष": [{"khas": "नए विचारों से आय संभव है", "bache": "अचानक ख़र्च"}]}}
+        with patch.object(rashifal, "_ask", return_value=fix):
+            out = rashifal._repair(data, extra={"मेष": "संपादक: अर्थ साफ़ नहीं"})
+        self.assertEqual(out["rashi"]["मेष"]["bache"], "अचानक ख़र्च")
+
+    def test_groq_waits_out_a_minute_limit_once(self):
+        import writer
+        waits, calls = [], []
+        def post(url, body, headers):
+            calls.append(body["model"])
+            if len(calls) == 1:
+                raise writer.ApiError('api.groq.com error 429: {"error":{"message":"Rate limit ... tokens per minute (TPM): '
+                                      'Limit 8000, Used 6519. Please try again in 12.5s."}}', 429)
+            return {"choices": [{"message": {"content": "ok"}}]}
+        self.assertEqual(writer.groq("p", "K", post=post, models=["a", "b"], sleep=waits.append), ("ok", "a"))
+        self.assertEqual((calls, waits), (["a", "a"], [13.5]))
+        self.assertIsNone(writer.groq_wait(writer.ApiError("429 tokens per day (TPD)", 429)))
+        self.assertIsNone(writer.groq_wait(OSError("x")))
 
     def test_year_rashifal_in_the_3d_look(self):
         # owner (22 Dec): "rashifal 2027 banao" — no drawn people (faces changed), no picture held over 3.5 s

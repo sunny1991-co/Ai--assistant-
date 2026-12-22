@@ -506,13 +506,20 @@ def _sign_problem(v):
 # 23 Dec (Groq) review: "बचें: समय का सदुपयोग", "बचें: संतुलन बनाए रखें", spoken "ऋण से दूर रहें से बचना".
 # बचें is read as "बस … से बचना", so it must name a thing to stay away from, with no verb and nothing good.
 BACHE_VERBS = {"रखें", "करें", "रहें", "दें", "लें", "बचें", "बचना", "रखना", "करना", "रहना", "रखो", "करो", "रहो",
-               "बनाएं", "बनाएँ", "बनाए", "जाएं", "जाएँ", "दूर", "न", "ना", "मत"}
+               "बनाएं", "बनाएँ", "बनाए", "जाएं", "जाएँ", "दूर", "न", "ना", "मत", "बढ़", "बढ़ें", "चलें", "सोचें", "कोशिश"}
+# 23 Dec v4 review (Gemini): "धीरे बढ़ से बचें", "विवादों में उलझना से बचें" — a bare verb or a "-ना" verb before "से"
+# is wrong Hindi ("उलझने से" is right); a one-word "बचें" was the worst offender.
+BACHE_NOUN_NA = {"घटना", "रचना", "सूचना", "योजना", "तुलना", "आलोचना", "वंचना", "कल्पना", "भावना", "प्रार्थना", "चेतना", "संभावना"}
 BACHE_GOOD = ("सदुपयोग", "धैर्य", "सकारात्मक", "सावधानी")     # whole words that are good advice, never a thing to avoid
 
 def _bache_problem(text):
     words = [w.strip("।.,!") for w in text.split()]
     verbs = [w for w in words if w in BACHE_VERBS]
     good = [w for w in BACHE_GOOD if w in words] if words and words[-1] != "से" else []   # "धैर्य की कमी से" is fine
+    last = words[-2] if len(words) > 1 and words[-1] == "से" else (words[-1] if words else "")
+    if last.endswith("ना") and last not in BACHE_NOUN_NA:
+        return (f"bache ('{text}') '{last}' पर ख़त्म है; '… से बचना' में यह ग़लत हिंदी बनती है "
+                f"— '{last[:-2]}ने' जैसा रूप या संज्ञा लिखिए (जैसे 'विवादों में उलझने', 'जल्दबाज़ी')")
     if verbs or good:
         return (f"bache ('{text}') में {'क्रिया/निषेध (' + ', '.join(verbs) + ')' if verbs else 'अच्छी बात (' + ', '.join(good) + ')'}; "
                 "bache सिर्फ़ उस चीज़ का नाम हो जिससे बचना है, बिना क्रिया के — जैसे 'जल्दबाज़ी', 'कड़वी बातें', 'उधार का लेन-देन'")
@@ -543,6 +550,11 @@ def _check(data, previous=None):
     if not _hindi(birthday, 4, 8) or any(_words(birthday) == _words(o) for o in old):
         birthday = None
     return values, birthday
+
+def whole_khas(text):
+    """23 Dec v4: "लाभ का अवसर मिल सकता" was spoken without its "है" — finish a sentence the writer cut short."""
+    text = text.strip().rstrip("।.")
+    return text + " है" if re.search(r"(?:सकता|सकती|सकते|रहा|रही|रहे)$", text) else text
 
 def _end(x):
     return x.strip().rstrip("।.!?") + "।"
@@ -592,7 +604,7 @@ def writer_prompt(day, previous=None):
               "rashi में ठीक ये बारह हिंदी कुंजियाँ: " + ", ".join(SIGNS) + "। "
               "khas = आज क्या ख़ास हो सकता है, उसी राशि के भाव पर आधारित, 4–8 शब्द, एक ठोस, अपनापन भरी बात "
               "(जैसे 'कोई पुराना दोस्त किस्मत की चाबी बन सकता है'), संभावना की भाषा ('सकता है', 'संभव', 'योग') — पक्का वादा नहीं; "
-              "bache = आज किससे बचें, 2–5 शब्द (जैसे 'अचानक फ़ैसलों से'); "
+              "bache = आज किस बुरी आदत या जोखिम से बचें, 2–5 शब्द, बिना क्रिया के (जैसे 'अचानक फ़ैसलों से', 'विवादों में उलझने', 'कड़वी बातें'); वाक्य '… से बचना' बनकर शुद्ध हिंदी लगे; "
               "हर राशि की बात अलग, कोई दो एक जैसी नहीं; राशि का नाम, अंक या अंग्रेज़ी मत लिखिए। "
               f"birthday = आज जिनका जन्मदिन है उनके लिए 4–7 शब्दों का प्रेमपूर्ण शुभ संदेश, विषय: {theme}; कोई भविष्यवाणी नहीं। "
               "मना है: डर, अशुभ, बीमारी की भविष्यवाणी, रत्न, दवा-इलाज, निवेश या कानूनी सलाह, पैसे या नतीजे का पक्का वादा।"
@@ -654,15 +666,48 @@ def _bad_signs(data, against=None):
         bad[s] = "पक्के वादे जैसी भाषा; 'सकता है', 'संभव है' या 'योग' जैसे संभावना के शब्द लिखिए"
     return bad
 
-def _repair(data, against=None, tries=1):
-    """Ask the writer to rewrite only the signs that break a rule (three options each), and merge them in."""
+def _proofread(data):
+    """23 Dec v4 (Gemini scored 4/10 for "धीरे बढ़ से बचें", "बिना जरूरत के बाधा से बचना"): before anything is
+    voiced, the writer reads each sign's two spoken sentences as a Hindi editor would. Returns {sign: why} for the
+    ones that are wrong Hindi or make no sense; an answer that cannot be read flags nothing (the rules still apply)."""
+    values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
+    lines = {s: f"{whole_khas(str(v.get('khas', '')))}। बस {bache_spoken(str(v.get('bache', '')).strip().rstrip('।.'))}।"
+             for s, v in values.items() if s in SIGNS and isinstance(v, dict)}
+    if not lines:
+        return {}
+    ask = ("आप हिंदी के संपादक हैं। नीचे हर राशि के दो बोले जाने वाले वाक्य हैं। हर एक को जाँचिए: "
+           "(1) व्याकरण शुद्ध और बोलचाल में स्वाभाविक है? (2) अर्थ साफ़ है — पहला वाक्य एक अच्छी संभावना बताए, "
+           "और 'बचना' वाली चीज़ सचमुच कोई बुरी आदत या जोखिम हो (बचत, धैर्य, मेहनत जैसी अच्छी चीज़ नहीं)? "
+           "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए। "
+           "केवल JSON: {\"rashi\": {राशि: \"ठीक\" या \"<एक पंक्ति में ग़लती>\"}}।\n"
+           + "\n".join(f"- {k}: {t}" for k, t in lines.items()))
+    key = os.environ.get("GROQ_API_KEY")
+    if not key or _GROQ_DOWN:      # the editor is the free Groq model only; never the paid Sarvam
+        print("Proofread skipped (Groq not available)", flush=True)
+        return {}
+    try:
+        raw, model = writer.groq(ask, key)
+        _keep(f"Groq {model} (proofread)", raw)
+        answer = _json_rashi(raw).get("rashi") or {}
+    except (ValueError, RuntimeError, OSError) as exc:
+        print(f"Proofread failed ({str(exc)[:120]})", flush=True)
+        return {}
+    bad = {k: f"संपादक: {str(v).strip()[:160]}" for k, v in answer.items()
+           if k in lines and isinstance(v, str) and v.strip() and not v.strip().startswith("ठीक")}
+    if bad:
+        print("Proofread flagged " + "; ".join(f"{k}: {v}" for k, v in bad.items()), flush=True)
+    return bad
+
+def _repair(data, against=None, tries=1, extra=None):
+    """Ask the writer to rewrite only the signs that break a rule (three options each), and merge them in.
+    ``extra`` adds signs the proofread flagged; their new options must pass the rules too."""
     for _ in range(tries):
-        bad = _bad_signs(data, against)
+        bad = {**(extra or {}), **_bad_signs(data, against)}
         if not bad or not isinstance(data.get("rashi"), dict) or not data["rashi"]:
             return data
         print("Rewriting " + "; ".join(f"{k}: {why}" for k, why in bad.items()), flush=True)
         ask = ("इन राशियों के khas और bache दोबारा लिखिए (बाक़ी सब वैसा ही रहेगा): khas 4–8 शब्द, संभावना की भाषा "
-               "('सकता है', 'संभव है'); bache 2–5 शब्द; कोई अंक, अंग्रेज़ी, डर या पक्का वादा नहीं। "
+               "('सकता है', 'संभव है'), पूरा वाक्य; bache 2–5 शब्द, किसी बुरी आदत या जोखिम का नाम, बिना क्रिया के ('… से बचना' बनकर शुद्ध हिंदी); कोई अंक, अंग्रेज़ी, डर या पक्का वादा नहीं। "
                "हर राशि के लिए तीन विकल्प। केवल JSON: {\"rashi\": {राशि: [{\"khas\": ..., \"bache\": ...}, ...]}}।\n"
                + "\n".join(f"- {k} (समस्या: {why}): {_reading(data['rashi'].get(k) or {})}" for k, why in bad.items()))
         try:
@@ -697,7 +742,15 @@ def _plan(p, d, theme, prompt, ranges, previous):
         except ValueError:           # a reply without JSON: ask once more, it is the only way forward
             data = _ask(prompt + "\nकेवल JSON लौटाइए, कोई और पाठ नहीं।")
         source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
-        values, birthday = _check(_repair(data, against), against)   # at most one repair call
+        data = _repair(data, against)                       # the rules first, then a Hindi editor's read
+        flagged = _proofread(data)
+        if flagged:
+            data = _repair(data, against, extra=flagged)
+            again = {k: v for k, v in _proofread(data).items() if k in flagged}
+            if again:   # owner (22 Dec): "koi bhi galti bardasht nahin" — never voice a sentence still marked wrong
+                raise ValueError("Rashifal Hindi still wrong after one rewrite: "
+                                 + "; ".join(f"{k}: {v}" for k, v in again.items()))
+        values, birthday = _check(data, against)
         upay = {s: upay_for(s, d) for s in SIGNS}
     hook, card = hook_line(p)
     close, best = close_line(p)
@@ -707,7 +760,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
         v, h = values[sign], p["houses"][sign]
         sky = graha_line(sign, h, p["with_moon"])
         items, label = strip(h, p["moon_sign"])
-        khas, bache = v["khas"].strip().rstrip("।."), v["bache"].strip().rstrip("।.")
+        khas, bache = whole_khas(v["khas"]), v["bache"].strip().rstrip("।.")
         # owner: casual, like talking to a friend — "मेष वालों, … बस … से बचना। उपाय है …" (one flowing sentence: "उपाय?" sounded abrupt) (a comma, not "!", keeps it in 179 s)
         parts = SIGN_WAYS[turn(d, len(SIGN_WAYS), SIGNS.index(sign))](sign, sky_short(sign, h), khas, bache, upay[sign])
         if sign in best:
