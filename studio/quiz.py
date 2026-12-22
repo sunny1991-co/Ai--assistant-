@@ -507,6 +507,7 @@ CURIOUS = ("gk", "science", "computer", "math", "reasoning")      # the curious 
 TOP30 = ("science", "gk", "computer", "ca")                      # the Top 30, one subject a day in turn
 # 21 Dec, our numbers against theirs: the GK Shorts that win run 20-35 s and come as a numbered series
 # ("... | Part-N"); our 3-minute Top 30 was swiped away. Now about 8 quick questions in under a minute.
+CA_RAPID_MIN = 4                 # the news Short: today's stories only, at least 4
 TOP30_MAX, TOP30_MIN = 12, 6     # 22 Dec, owner: "shorts mein jyada se jyada sawal, time 2-3 second"; the video
                                  # keeps as many as fit in a minute
 SERIES_START = "2026-12-21"                                       # Part 1 of the quick-quiz series
@@ -554,15 +555,23 @@ def rapid_of(quiz, sub):
     """Quick questions of one subject for a Short: today's (the video's and the website's), then the newest earlier
     days', short answers first (each answer said in a second or two). [] with fewer than TOP30_MIN."""
     pool = quiz["sets"].get(sub, []) + quiz.get("more", {}).get(sub, [])
-    for q in saved_days(before=quiz.get("date")):
-        pool += q.get("sets", {}).get(sub, []) + q.get("more", {}).get(sub, [])
+    # 22 Dec trial: older days' news showed under today's date on the card; the news Short keeps today's only
+    if sub != "ca":
+        for q in saved_days(before=quiz.get("date")):
+            pool += q.get("sets", {}).get(sub, []) + q.get("more", {}).get(sub, [])
     seen, out = set(), []
     for q in sorted(pool, key=lambda q: len(q["options"][q["answer"]]) > 25):      # stable: newest first otherwise
-        if q["q"] not in seen and len(q.get("options", [])) == 4:
-            seen.add(q["q"])
-            out.append(dict(q, subject=sub))
+        if len(q.get("options", [])) != 4:
+            continue
+        # 22 Dec trial: "CAT को क्या लिखा जाएगा?" twice, both FDW; one question per answer and per asked word
+        asked = q["q"].rsplit(" तो ", 1)[-1].strip() if " तो " in q["q"] else q["q"]
+        marks = {("q", q["q"]), ("a", str(q["options"][q["answer"]]).strip()), ("asked", asked)}
+        if marks & seen:
+            continue
+        seen |= marks
+        out.append(dict(q, subject=sub))
     out = out[:TOP30_MAX]
-    if len(out) < TOP30_MIN:
+    if len(out) < (CA_RAPID_MIN if sub == "ca" else TOP30_MIN):
         return []
     for q in out:
         q.pop("lesson", None), q.pop("hook", None), q.pop("easy", None), q.pop("intro", None)

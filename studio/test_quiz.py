@@ -166,13 +166,21 @@ class ComputedTest(unittest.TestCase):
         """22 Dec, owner: "shorts mein jyada se jyada sawal, time 2-3 second": one news Short of many stories, never
         a Short of one or two questions."""
         import quiz as qz
-        ca = [{"q": f"ख़बर {i}?", "subject": "ca", "options": ["a", "b", "c", "d"], "answer": 0} for i in range(14)]
+        ca = [{"q": f"ख़बर {i}?", "subject": "ca", "options": [f"a{i}", "b", "c", "d"], "answer": 0} for i in range(14)]
         jobs = {name: qs for name, _, _, qs in qz.video_jobs({"date": "2026-12-22", "sets": {"ca": ca}})}
         self.assertEqual(set(jobs), {"short-ca.mp4"})
         self.assertEqual(len(jobs["short-ca.mp4"]), qz.TOP30_MAX)
         self.assertTrue(jobs["short-ca.mp4"][0]["rapid"])
-        few = {name for name, *_ in qz.video_jobs({"date": "2020-01-01", "sets": {"ca": ca[:3]}})}   # no earlier days
+        few = {name for name, *_ in qz.video_jobs({"date": "2026-12-22", "sets": {"ca": ca[:3]}})}   # today's only
         self.assertEqual(few, set())
+        code = lambda w, a: {"q": f"यदि किसी कोड भाषा में X{w} को Y लिखा जाता है, तो {w} को क्या लिखा जाएगा?",
+                             "subject": "reasoning", "options": [a, "b", "c", "d"], "answer": 0}
+        qs = [code("CAT", "FDW"), dict(code("CAT", "FDW"), q="यदि LAMP को ODPS, तो CAT को क्या लिखा जाएगा?"),
+              code("SUN", "VXQ"), code("TREE", "FDW")] + [code(f"W{i}", f"A{i}") for i in range(6)]
+        got = qz.rapid_of({"date": "2020-01-01", "sets": {"reasoning": qs}}, "reasoning")
+        answers = [q["options"][q["answer"]] for q in got]
+        self.assertEqual(len(answers), len(set(answers)))
+        self.assertEqual(len(got), 8)
 
     def test_a_short_gives_up_facts_before_questions(self):
         import quiz_video
@@ -455,7 +463,7 @@ class EndToEndTest(unittest.TestCase):
         5-news Short, the top news Short; and "ek ek alag topic bnao, ek sath nahi": one long class of ONE topic,
         the curious Short's, its whole lesson then up to 15 of its questions."""
         import quiz
-        q = lambda s, k: {"subject": s, "q": f"{s} {k}?", "options": ["a", "b", "c", "d"], "answer": 0,
+        q = lambda s, k: {"subject": s, "q": f"{s} {k}?", "options": [f"{s}{k}", "b", "c", "d"], "answer": 0,
                           "headline": f"ख़बर {k}" if s == "ca" else ""}
         day = {"date": "2026-12-19", "sets": {s: [q(s, k) for k in range(5)] for s in quiz.ORDER},
                "more": {s: [q(s, k) for k in range(5, 30)] for s in quiz.ORDER},
