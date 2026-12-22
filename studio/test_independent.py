@@ -83,9 +83,10 @@ class StudioTests(unittest.TestCase):
         p = panchang.compute("2026-12-09")
         text, card = rashifal.hook_line(p)
         self.assertEqual(text, "आज सिर्फ़ 3 राशियों पर चंद्रमा मेहरबान, क्या आपकी राशि इनमें है? जवाब इसी वीडियो में। "
-                               "आज ज्येष्ठा नक्षत्र, और वृश्चिक में चंद्र, बुध, सूर्य एक साथ!")   # the day's question first, short
-        self.assertLessEqual(len(text.split()), 28)                              # 21 Dec: a 13 s opening was too long
+                               "आज ज्येष्ठा नक्षत्र!")   # the day's question first, short
+        self.assertLessEqual(len(text.split()), 20)                              # 22 Dec: a 10 s still opening was too long
         self.assertEqual(card[0], "ज्येष्ठा नक्षत्र")
+        self.assertIn("चंद्र + बुध + सूर्य", card[1])                            # the grahas stay on the card
         self.assertIn("आज रवि प्रदोष, स्वाति नक्षत्र!", rashifal.hook_line(panchang.compute("2026-12-06"))[0])
         h = p["houses"]
         self.assertEqual(rashifal.graha_line("मेष", h["मेष"], p["with_moon"]), "चंद्रमा आठवें भाव में, स्वामी मंगल पाँचवें में")
