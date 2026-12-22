@@ -234,6 +234,9 @@ def make_format(fmt, s, d, out):
         dst = os.path.join(out, filename)
         if clips is None:
             clips = clips_wait()
+            # owner (22 Dec): real footage like the top channels — free Pixabay clips for the pictures the GPU missed
+            import stock
+            clips = stock.clips_for(lines, imgs, os.path.join(d, "stock", fmt), have=clips, log=log)
         total, _ = render.render(fmt, narration, vf, shown, dst, CACHE, sources, title, log, language=language,
                                  clips=clips)
         log(f"{fmt} {language}: done {total:.0f} s → {dst}")

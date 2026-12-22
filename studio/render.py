@@ -311,6 +311,11 @@ def framing(im, j):
     return im.resize((w, h), Image.BILINEAR, box=(x, y, x + cw, y + ch))
 
 
+def clip_share(clip):
+    """How much of a picture's time its clip may fill: a real stock clip (stock.py) the whole time, a GPU clip 60 %."""
+    return 1.0 if os.sep + "stock" + os.sep in clip else .6
+
+
 def scene(path, ri, T, run):
     """What the panel shows at time T for this run of lines on one picture (in the Short: cut every 2-3 s)."""
     im = _scene(path, ri, T, run)
@@ -319,7 +324,7 @@ def scene(path, ri, T, run):
     t, span = T - run[1], max(1.0, run[2] - run[1])
     clip = G.get("clips", {}).get(path)
     if clip and clip in _clips:                           # real motion first: cut only the still part after it
-        cd = min(_clips[clip].seconds() * SLOW, span * .6)
+        cd = min(_clips[clip].seconds() * SLOW, span * clip_share(clip))
         if t < cd + FADE:
             return im
         t, span = t - cd - FADE, max(1.0, span - cd - FADE)
@@ -334,7 +339,7 @@ def _scene(path, ri, T, run):
         if clip not in _clips:
             _clips[clip] = _Clip(clip)
         c = _clips[clip]
-        cd = min(c.seconds() * SLOW, span * .6)
+        cd = min(c.seconds() * SLOW, span * clip_share(clip))
         size = (G["L"]["PW"], G["L"]["PH"])
         if t < cd:
             im = c.at(t / SLOW, size)
