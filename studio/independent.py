@@ -472,6 +472,56 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
         "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-threads", "2",
         "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k", dst)
 
+# owner (22 Dec): "rashifal 2027 banao" — the year Shorts in the daily Rashifal's 3D look (the review of 22 Dec: drawn
+# people changed faces and pictures stayed 9–10 s). Each scene: the sign's approved artwork and the graha the words name,
+# alternating about every 3.5 s, or the turning zodiac design for the first and last scene; the words as a caption.
+VARSH_PIECE = 3.5
+VARSH_GRAHAS = ("शनि", "गुरु", "मंगल", "शुक्र", "बुध", "सूर्य", "चंद्र")
+
+
+def varsh_sign(topic):
+    rest = topic[len(rashi_varsh.PREFIX):] if topic.startswith(rashi_varsh.PREFIX) else topic[len(rashi_varsh.MONTH_PREFIX):]
+    return rest.split()[0], rest.split()[-1]
+
+
+def varsh_graha(text, sign):
+    """The graha the scene's words name first (राहु–केतु have no 3D look: the sign's lord), else the sign's lord."""
+    import panchang
+    found = [(text.find(g), g) for g in VARSH_GRAHAS if g in text]
+    return min(found)[1] if found else panchang.LORD[rashifal.SIGNS.index(sign)]
+
+
+def varsh_layer(text, sign, year):
+    """The caption: one dark box low in the Shorts safe zone, "{sign} राशि {year}" in gold, then the spoken words."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (1080, 1920))
+    d = ImageDraw.Draw(im, "RGBA")
+    rows, size = rashifal._fit(d, text, 52, 860, 4, 36)
+    gap = size + 16
+    top = 1250
+    bottom = top + 70 + len(rows) * gap
+    d.rounded_rectangle((50, top - 60, 1030, bottom), 34, fill=(8, 6, 30, 200), outline=(255, 205, 110, 200), width=3)
+    rashifal._ctext(d, top, f"{sign} राशि {year}", 60, "#ffe3a3", 4)
+    for k, row in enumerate(rows):
+        rashifal._ctext(d, top + 80 + k * gap, row, size, "white", 3)
+    return im
+
+
+def varsh_clip(line, audio, duration, clip, i, n, sign, year, t0):
+    import math
+    import rashifal_3d
+    import rashifal_art
+    layer = [(varsh_layer(line["text"], sign, year), 0.0)]
+    pieces = max(1, math.ceil(duration / VARSH_PIECE))
+    switches = [duration * k / pieces for k in range(1, pieces)]
+    if i in (0, n - 1):
+        return rashifal_3d.wheel_segment(layer, audio, duration, clip, t0=t0, index=0 if i == 0 else 1, switches=switches)
+    c1, c2 = rashifal.COLORS[sign]
+    index = rashifal.SIGNS.index(sign)
+    return rashifal_3d.sign_segment(rashifal_art.asset(sign), c1, c2, varsh_graha(line["text"], sign), layer, audio, duration,
+                                    clip, index=index, t0=t0, move=rashifal_3d.MOVE_ORDER[(index + i) % 12], switches=switches)
+
+
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
@@ -967,12 +1017,24 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     providers = ImageProviders(0) if series_spec else ImageProviders()
     if series_spec and series_spec.get("series") == "ram":
         style = katha_catalog.RAM_STYLE
+    varsh3d = channel == "sanatan" and bool(rashi_varsh.rules_for(topic))
+    if varsh3d:
+        import datetime as _dt
+        import rashifal_3d
+        rashifal_3d.set_day(_dt.date.today().isoformat())
     for fmt, w, h in formats:
         ram = bool(series_spec and series_spec.get("series") == "ram")
         lines = [dict(line, image=(line["image"].rstrip(". ") + ". " + continuity if ram else continuity + ". " + line["image"]) + (". Wide-angle lens from the far corner, camera pulled far back and slightly elevated, the complete room floor to ceiling and wall to wall with space around it, never a close-up of one object; essentials near the centre." if channel == "makeover" and not subject else (". Camera pulled back several metres, three-quarter view, full subject head-to-toe or wheel-to-wheel with space around it, essentials near the centre, fixed camera and framing." if subject else ". Portrait composition, essential subject centered." if fmt == "short" else ". Wide landscape composition, essential subject centered."))) for line in p[fmt]]
         if preview:
             lines = preview[fmt]
             preview_editions.install_images(subject or channel, work)
+        elif varsh3d:   # the sign's approved artwork stands in for every scene (thumbnail and the 3D scenes)
+            import shutil
+            import rashifal_art
+            for line in lines:
+                dest = Path(media.image_file(str(work), line["image"]))
+                dest.parent.mkdir(exist_ok=True)
+                shutil.copyfile(rashifal_art.asset(varsh_sign(topic)[0]), dest)
         elif not series_spec:
             staged = (makeover_stages.build_chain(work, p, fmt, lines, style) or makeover_stages.build(work, p, fmt, lines, style, providers)) if channel == "makeover" and not subject else None
             if staged:
@@ -1043,9 +1105,16 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
             extra += HUM_SECONDS
         if hum:
             clips.append(hum_clip(media.image_file(str(work), lines[0]["image"]), work, work / f"{fmt}-intro.mp4", w, h, "chapter"))
+        t0 = 0.0
         for i, (line, (audio, duration)) in enumerate(zip(lines, voices)):
             clip = work / f"{fmt}-{i:03d}.mp4"
             current = media.image_file(str(work), line["image"])
+            if varsh3d and fmt == "short":
+                varsh_clip(line, audio, duration, clip, i, len(lines), *varsh_sign(topic), t0)
+                t0 += duration
+                previous = current
+                clips.append(clip)
+                continue
             # Makeover uses the original photograph directly; fixed contain/pad in make_scene preserves every edge.
             make_scene(current, audio, duration, clip, w, h, "" if daily else line["text"], "chapter" if series_spec else profile, i, previous, last=i == len(lines) - 1)
             previous = current
