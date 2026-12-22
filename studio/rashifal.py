@@ -498,6 +498,24 @@ def _sign_problem(v):
             if re.search(r"[A-Za-z0-9]", text):
                 return f"{field} में अंग्रेज़ी अक्षर या अंक है; केवल हिंदी शब्द"
             return f"{field} में {len(text.split())} शब्द हैं; चाहिए {low}–{high} हिंदी शब्द"
+    why = _bache_problem(str(v.get("bache", "")))
+    if why:
+        return why
+    return None
+
+# 23 Dec (Groq) review: "बचें: समय का सदुपयोग", "बचें: संतुलन बनाए रखें", spoken "ऋण से दूर रहें से बचना".
+# बचें is read as "बस … से बचना", so it must name a thing to stay away from, with no verb and nothing good.
+BACHE_VERBS = {"रखें", "करें", "रहें", "दें", "लें", "बचें", "बचना", "रखना", "करना", "रहना", "रखो", "करो", "रहो",
+               "बनाएं", "बनाएँ", "बनाए", "जाएं", "जाएँ", "दूर", "न", "ना", "मत"}
+BACHE_GOOD = ("सदुपयोग", "धैर्य", "सकारात्मक", "सावधानी")     # whole words that are good advice, never a thing to avoid
+
+def _bache_problem(text):
+    words = [w.strip("।.,!") for w in text.split()]
+    verbs = [w for w in words if w in BACHE_VERBS]
+    good = [w for w in BACHE_GOOD if w in words] if words and words[-1] != "से" else []   # "धैर्य की कमी से" is fine
+    if verbs or good:
+        return (f"bache ('{text}') में {'क्रिया/निषेध (' + ', '.join(verbs) + ')' if verbs else 'अच्छी बात (' + ', '.join(good) + ')'}; "
+                "bache सिर्फ़ उस चीज़ का नाम हो जिससे बचना है, बिना क्रिया के — जैसे 'जल्दबाज़ी', 'कड़वी बातें', 'उधार का लेन-देन'")
     return None
 
 def _check(data, previous=None):

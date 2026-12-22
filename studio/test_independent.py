@@ -420,6 +420,16 @@ class StudioTests(unittest.TestCase):
             self.assertLessEqual(box[3], 1545, name)
         self.assertLess(layers["khas"].getchannel("A").getbbox()[3], layers["bache"].getchannel("A").getbbox()[1] + 4)
 
+    def test_bache_names_a_thing_to_avoid(self):
+        # 23 Dec (Groq) review: bache with verbs or good advice became "… रहें से बचना" / "बचें: समय का सदुपयोग"
+        import rashifal
+        for bad in ("समय का सदुपयोग", "संतुलन बनाए रखें", "धैर्य", "अतिरिक्त ऋण से दूर रहें", "अधिक भरोसे से बचें", "बहस न करें"):
+            self.assertIsNotNone(rashifal._bache_problem(bad), bad)
+        for good in ("जल्दबाज़ी", "कड़वी बातें", "अनावश्यक बहस से", "उधार का लेन-देन", "अधीर निर्णय से", "झूठी सलाह से", "मेहनत की जल्दबाज़ी से", "ध्यान भटकने से"):
+            self.assertIsNone(rashifal._bache_problem(good), good)
+        ex = rashifal.example()
+        self.assertTrue(all(rashifal._bache_problem(ex["rashi"][s]["bache"]) is None for s in rashifal.SIGNS))
+
     def test_year_rashifal_in_the_3d_look(self):
         # owner (22 Dec): "rashifal 2027 banao" — no drawn people (faces changed), no picture held over 3.5 s
         self.assertEqual(independent.varsh_sign("वर्ष राशिफल: कर्क 2027"), ("कर्क", "2027"))
