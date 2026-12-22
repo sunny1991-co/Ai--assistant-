@@ -702,7 +702,9 @@ def _proofread(data, sleep=None):
            "ध्यान दें: 'बस … से बचना' बोलचाल का सही और जानबूझकर रखा गया रूप है (दोस्त से बात जैसा) — इस पर न टोकें; "
            "पहला वाक्य '… संभव है' जैसा छोटा वाक्य हो सकता है। "
            "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए: ग़लत विभक्ति (जैसे 'के से'), ग़लत वर्तनी, बेमतलब बात। "
-           "केवल JSON: {\"rashi\": {राशि: \"ठीक\" या \"<एक पंक्ति में ग़लती>\"}}।\n"
+           "ठीक हो तो \"ठीक\"; ग़लत हो तो उसी अर्थ का सुधरा रूप {\"khas\": ..., \"bache\": ...} दीजिए — khas 4–8 शब्द, "
+           "संभावना की भाषा ('सकता है', 'संभव है'); bache 2–5 शब्द, बुरी आदत या जोखिम का नाम, बिना क्रिया के। "
+           "केवल JSON: {\"rashi\": {राशि: \"ठीक\" या {\"khas\": ..., \"bache\": ...}}}।\n"
            + "\n".join(f"- {k}: {t}" for k, t in lines.items()))
     key = os.environ.get("GROQ_API_KEY")
     if not key:                    # the editor is the free Groq model only; never the paid Sarvam
@@ -726,11 +728,37 @@ def _proofread(data, sleep=None):
             print(f"Proofread failed ({str(exc)[:120]})", flush=True)
     if answer is None:
         return None
-    bad = {k: f"संपादक: {str(v).strip()[:160]}" for k, v in answer.items()
-           if k in lines and isinstance(v, str) and v.strip() and not v.strip().startswith("ठीक")}
+    bad = {k: (v if isinstance(v, dict) else f"संपादक: {str(v).strip()[:160]}") for k, v in answer.items()
+           if k in lines and (isinstance(v, dict) or (isinstance(v, str) and v.strip() and not v.strip().startswith("ठीक")))}
     if bad:
         print("Proofread flagged " + "; ".join(f"{k}: {v}" for k, v in bad.items()), flush=True)
     return bad
+
+def _edit(data, against=None, rounds=2):
+    """23 Dec v7: the editor gives its own corrected lines, not only a complaint ("अति उत्साह" → "अतिउत्साह" had stopped
+    the run). A correction that passes the rules is taken as it is (the editor wrote it); a bare complaint, or a
+    correction that breaks a rule, goes to one rewrite. Unread (None) stops the run, and so does a rewrite the
+    editor never got to read (owner, 22 Dec: "koi bhi galti bardasht nahin")."""
+    unread_rewrite = {}
+    for _ in range(rounds):
+        answer = _proofread(data)
+        if answer is None:
+            raise ValueError("Rashifal Hindi was not proofread (Groq gave no answer); not voicing an unread script")
+        unread_rewrite = {}
+        for k, v in answer.items():
+            if isinstance(v, dict) and not _sign_problem(v):
+                data["rashi"][k] = {"khas": str(v["khas"]).strip(), "bache": str(v["bache"]).strip()}
+                print(f"Editor corrected {k}: {data['rashi'][k]}", flush=True)
+            else:
+                unread_rewrite[k] = v if isinstance(v, str) else f"संपादक का सुधार नियम तोड़ता है: {_sign_problem(v)}"
+        if unread_rewrite:
+            data = _repair(data, against, extra=unread_rewrite)
+        else:
+            return data
+    if unread_rewrite:
+        raise ValueError("Rashifal Hindi still wrong after the editor's rounds: "
+                         + "; ".join(f"{k}: {v}" for k, v in unread_rewrite.items()))
+    return data
 
 def _repair(data, against=None, tries=1, extra=None):
     """Ask the writer to rewrite only the signs that break a rule (three options each), and merge them in.
@@ -777,17 +805,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
             data = _ask(prompt + "\nकेवल JSON लौटाइए, कोई और पाठ नहीं।")
         source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
         data = _repair(data, against)                       # the rules first, then a Hindi editor's read
-        flagged = _proofread(data)
-        if flagged is None:
-            raise ValueError("Rashifal Hindi was not proofread (Groq gave no answer); not voicing an unread script")
-        if flagged:
-            data = _repair(data, against, extra=flagged)
-            again = _proofread(data)
-            if again is None:
-                raise ValueError("Rashifal rewrite was not proofread (Groq gave no answer); not voicing an unread script")
-            if again:   # owner (22 Dec): "koi bhi galti bardasht nahin" — never voice a sentence still marked wrong
-                raise ValueError("Rashifal Hindi still wrong after one rewrite: "
-                                 + "; ".join(f"{k}: {v}" for k, v in again.items()))
+        data = _edit(data, against)
         values, birthday = _check(data, against)
         upay = {s: upay_for(s, d) for s in SIGNS}
     hook, card = hook_line(p)
