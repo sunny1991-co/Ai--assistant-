@@ -517,6 +517,9 @@ def _bache_problem(text):
     verbs = [w for w in words if w in BACHE_VERBS]
     good = [w for w in BACHE_GOOD if w in words] if words and words[-1] != "से" else []   # "धैर्य की कमी से" is fine
     last = words[-2] if len(words) > 1 and words[-1] == "से" else (words[-1] if words else "")
+    if last in {"के", "की", "का", "में", "पर", "को", "बिना", "और"}:     # 23 Dec v5: "बिना संवाद के से बचना"
+        return (f"bache ('{text}') '{last}' पर अधूरा छूटा है; '… से बचना' में यह ग़लत हिंदी बनती है "
+                "— पूरी चीज़ का नाम लिखिए (जैसे 'बिना सोचे फ़ैसले', 'अनबन')")
     if last.endswith("ना") and last not in BACHE_NOUN_NA:
         return (f"bache ('{text}') '{last}' पर ख़त्म है; '… से बचना' में यह ग़लत हिंदी बनती है "
                 f"— '{last[:-2]}ने' जैसा रूप या संज्ञा लिखिए (जैसे 'विवादों में उलझने', 'जल्दबाज़ी')")
@@ -554,7 +557,11 @@ def _check(data, previous=None):
 def whole_khas(text):
     """23 Dec v4: "लाभ का अवसर मिल सकता" was spoken without its "है" — finish a sentence the writer cut short."""
     text = text.strip().rstrip("।.")
-    return text + " है" if re.search(r"(?:सकता|सकती|सकते|रहा|रही|रहे)$", text) else text
+    for wrong, right in SPELL.items():
+        text = re.sub(rf"(?<![\u0900-\u097F]){wrong}(?![\u0900-\u097F])", right, text)
+    return text + " है" if re.search(r"(?:सकता|सकती|सकते|रहा|रही|रहे|संभव|संभावना)$", text) else text
+
+SPELL = {"धर्मिक": "धार्मिक", "परिवारिक": "पारिवारिक", "आर्थीक": "आर्थिक"}   # 23 Dec: words the writer misspelt
 
 def _end(x):
     return x.strip().rstrip("।.!?") + "।"
@@ -666,17 +673,20 @@ def _bad_signs(data, against=None):
         bad[s] = "पक्के वादे जैसी भाषा; 'सकता है', 'संभव है' या 'योग' जैसे संभावना के शब्द लिखिए"
     return bad
 
-def _proofread(data):
+PROOF_WAIT = 61    # seconds: Groq's free per-minute token limit starts afresh before each editor's read
+
+def _proofread(data, sleep=None):
     """23 Dec v4 (Gemini scored 4/10 for "धीरे बढ़ से बचें", "बिना जरूरत के बाधा से बचना"): before anything is
     voiced, the writer reads each sign's two spoken sentences as a Hindi editor would. Returns {sign: why} for the
-    ones that are wrong Hindi or make no sense; an answer that cannot be read flags nothing (the rules still apply)."""
+    ones that are wrong Hindi or make no sense. No Groq key: {} (nothing to ask). Groq there but no readable answer
+    after two tries: None — the caller stops, since an unread script is never voiced (23 Dec v5 slipped through)."""
     values = data.get("rashi") if isinstance(data.get("rashi"), dict) else {}
     lines = {s: f"{whole_khas(str(v.get('khas', '')))}। बस {bache_spoken(str(v.get('bache', '')).strip().rstrip('।.'))}।"
              for s, v in values.items() if s in SIGNS and isinstance(v, dict)}
     if not lines:
         return {}
     ask = ("आप हिंदी के संपादक हैं। नीचे हर राशि के दो बोले जाने वाले वाक्य हैं। हर एक को जाँचिए: "
-           "(1) व्याकरण शुद्ध और बोलचाल में स्वाभाविक है? (2) अर्थ साफ़ है — पहला वाक्य एक अच्छी संभावना बताए, "
+           "(1) व्याकरण और वर्तनी शुद्ध, बोलचाल में स्वाभाविक? (2) अर्थ साफ़ है — पहला वाक्य एक अच्छी संभावना बताए, "
            "और 'बचना' वाली चीज़ सचमुच कोई बुरी आदत या जोखिम हो (बचत, धैर्य, मेहनत जैसी अच्छी चीज़ नहीं)? "
            "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए। "
            "केवल JSON: {\"rashi\": {राशि: \"ठीक\" या \"<एक पंक्ति में ग़लती>\"}}।\n"
@@ -685,13 +695,21 @@ def _proofread(data):
     if not key or _GROQ_DOWN:      # the editor is the free Groq model only; never the paid Sarvam
         print("Proofread skipped (Groq not available)", flush=True)
         return {}
-    try:
-        raw, model = writer.groq(ask, key)
-        _keep(f"Groq {model} (proofread)", raw)
-        answer = _json_rashi(raw).get("rashi") or {}
-    except (ValueError, RuntimeError, OSError) as exc:
-        print(f"Proofread failed ({str(exc)[:120]})", flush=True)
-        return {}
+    if sleep is None:
+        import time
+        sleep = time.sleep
+    answer = None
+    for attempt in (1, 2):
+        sleep(PROOF_WAIT)
+        try:
+            raw, model = writer.groq(ask, key)
+            _keep(f"Groq {model} (proofread)", raw)
+            answer = _json_rashi(raw).get("rashi") or {}
+            break
+        except (ValueError, RuntimeError, OSError) as exc:
+            print(f"Proofread failed ({str(exc)[:120]})", flush=True)
+    if answer is None:
+        return None
     bad = {k: f"संपादक: {str(v).strip()[:160]}" for k, v in answer.items()
            if k in lines and isinstance(v, str) and v.strip() and not v.strip().startswith("ठीक")}
     if bad:
@@ -744,9 +762,13 @@ def _plan(p, d, theme, prompt, ranges, previous):
         source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
         data = _repair(data, against)                       # the rules first, then a Hindi editor's read
         flagged = _proofread(data)
+        if flagged is None:
+            raise ValueError("Rashifal Hindi was not proofread (Groq gave no answer); not voicing an unread script")
         if flagged:
             data = _repair(data, against, extra=flagged)
-            again = {k: v for k, v in _proofread(data).items() if k in flagged}
+            again = _proofread(data)
+            if again is None:
+                raise ValueError("Rashifal rewrite was not proofread (Groq gave no answer); not voicing an unread script")
             if again:   # owner (22 Dec): "koi bhi galti bardasht nahin" — never voice a sentence still marked wrong
                 raise ValueError("Rashifal Hindi still wrong after one rewrite: "
                                  + "; ".join(f"{k}: {v}" for k, v in again.items()))
