@@ -162,6 +162,13 @@ class ComputedTest(unittest.TestCase):
         ca = dict(q, subject="ca", topic=None, hook=None)
         self.assertNotIn("नमस्ते", quiz_video.lines_for([ca, dict(ca)], "short", mcq_bank.SUBJECTS["ca"][0], "d")[0]["text"])
 
+    def test_the_two_news_shorts_never_show_the_same_story(self):
+        import quiz as qz
+        ca = [{"q": f"ख़बर {i}?", "subject": "ca", "options": ["a", "b", "c", "d"], "answer": 0} for i in range(4)]
+        jobs = {name: qs for name, _, _, qs in qz.video_jobs({"date": "2026-12-22", "sets": {"ca": ca}})}
+        self.assertEqual([q["q"] for q in jobs["short-ca-1.mp4"]], ["ख़बर 0?"])
+        self.assertNotIn("ख़बर 0?", [q["q"] for q in jobs["short-ca.mp4"]])
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))
@@ -453,7 +460,7 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(jobs["short-ca-1.mp4"][2][0]["hook"]["q"], "ख़बर 0।")
         self.assertNotIn("hook", day["sets"]["ca"][0])                                 # the saved quiz is untouched
         self.assertNotIn("rapid", day["more"]["gk"][0])
-        self.assertEqual(len(jobs["short-ca.mp4"][2]), 5)                              # and the 5-news Short stays
+        self.assertEqual(len(jobs["short-ca.mp4"][2]), 4)       # the news Short: the other stories (22 Dec: no repeat)
         text = quiz.youtube_text(day, {n: (sub, qs) for n, (_, sub, qs) in jobs.items()})
         self.assertIn("शीर्षक: gk टॉपिक 🔥 पूरा टॉपिक आसान भाषा में + 15 ज़रूरी सवाल", text)   # one topic per class
         top_text = quiz.youtube_text(two, {"short-top30.mp4": ("gk", jobs2["short-top30.mp4"])})
