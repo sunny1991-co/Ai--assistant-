@@ -1,4 +1,4 @@
-# क्विज़ 22 दिसंबर 2026  ·  स्थिति: made
+# क्विज़ 22 दिसंबर 2026  ·  स्थिति: approved
 
 - ⚠ सामान्य ज्ञान: वेबसाइट के और सवाल नहीं बने (ApiError)।
 - ⚠ कंप्यूटर: टॉपिक की जानकारी नहीं बनी (ApiError), सिर्फ़ सवाल होंगे।
@@ -233,12 +233,3 @@ sam elliott, mallikarjun kharge, ren vs six, ಕ್ರಿಕೆಟ್, स्म
 
 ## स्रोत (feeds)
 ✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 10  ✔ The Hindu: 60  ✔ The Hindu: 39  ✔ The Hindu: 39  ✔ Indian Express: 44  ✔ BBC: 35  ✔ BBC हिंदी: 20  ✔ Google News: 24  ✔ Google News: 39  ✔ Google News: 3
-
-
-## वीडियो की जाँच (आवाज़, फ़ोटो, स्क्रीन के निशान)
-
-- ✔ short-math.mp4
-- ✔ short-ca.mp4
-- ✔ short-ca-1.mp4
-- ✔ long-math.mp4
-- ✔ long-reasoning.mp4
