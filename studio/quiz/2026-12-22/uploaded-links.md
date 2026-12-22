@@ -1,2 +1,4 @@
 - long-math.mp4: https://youtu.be/_1yKltNBF60 · साधारण ब्याज 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · public
 - long-reasoning.mp4: https://youtu.be/BePYUGv4gFM · कोडिंग-डिकोडिंग 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · public
+- short-ca.mp4: https://youtu.be/WY1g0VgmW94 · करंट अफेयर्स: 2 सवाल, जवाब दो! 🔥 | Current Affairs 2026 #Shorts · public
+- short-ca-1.mp4: https://youtu.be/f_aVx87vfYM · करंट अफेयर्स: 1 सवाल, जवाब दो! 🔥 | Current Affairs 2026 #Shorts · public
