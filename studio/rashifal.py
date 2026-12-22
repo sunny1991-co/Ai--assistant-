@@ -54,7 +54,7 @@ FORBIDDEN += ("ज़रूर मिलेगा", "जरूर मिले�
 # Seconds: every part takes the time its voice needs (plus a breath), never less than its floor; the whole Short
 # stays at most 179 s, under the 3-minute Shorts limit.
 FLOOR = dict(hook=4.0, sign=7.0, birthday=5.0, end=6.0)
-VOICE_MAX = dict(hook=13.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
+VOICE_MAX = dict(hook=7.0, sign=19.0, birthday=7.0, end=15.0)   # longer than this, the rests between words get shorter
 LUCKY_MAX = 55.0        # owner (15 Dec): "koi bhi short video 50 second se jyada na ho", then: "50 -55 sec tak koi dikkat nahi"
 LUCKY_ORDER = (11, 10, 1, 3, 6, 7)   # moon house from the sign: gain, work, self first
 MAX_SECONDS = 179.0     # owner: "बस wapas rakho aur 179 sec kar do" — just under the 3-minute Shorts limit
@@ -265,25 +265,25 @@ def hook_line(p):
     """The opening (owner: nakshatra, tithi and the grahas, not only the moon), from the computed panchang."""
     tithi = f"{p['paksha'].replace(' पक्ष', '')} {p['tithi']}"
     if p["with_moon"]:
-        sky = f"{p['moon_sign']} में चंद्र, " + ", ".join(p["with_moon"]) + " एक साथ"
         card_sky = "चंद्र + " + " + ".join(p["with_moon"]) + f" — {p['moon_sign']} में"
     else:
-        sky, card_sky = f"चंद्रमा {p['moon_sign']} राशि में", f"चंद्रमा {p['moon_sign']} राशि में"
+        card_sky = f"चंद्रमा {p['moon_sign']} राशि में"
     # owner: "shuruaat mein hi curiosity lao jo log rukein" — the day's question comes first (the same one that is on
     # screen), then a line to keep watching, then the greeting and the sky; the video answers the question.
     nak, q = p["nakshatra"], headline(p)[2]
-    # 21 Dec (owner: "puri video dekho"): the opening ran 13 s of a still chart before the first sign; now only the
-    # question, a keep line and one short sky fact (no greeting, the tithi stays on the card) — about 6 s.
-    facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(nak=nak, sky=sky)
+    # 21 Dec (owner: "puri video dekho"): the opening ran 13 s of a still chart before the first sign; 22 Dec full
+    # watch: still 10 s. Now only the question, a keep line and the nakshatra are spoken (about 5 s); the tithi and
+    # the grahas stay on the card, which is on screen while it is said.
+    facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(nak=nak)
     if p["parv"]:   # the parv is named first, whatever the way
         facts = f"आज {p['parv_name']}, {nak} नक्षत्र!"
     text = f"{q} {KEEP[turn(p, len(KEEP))]} {facts}"
     return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
 
 KEEP = ("जवाब इसी वीडियो में।", "रुकिए, सब बताएँगे।", "आखिर तक देखिए।")
-FACT_WAYS = ("आज {nak} नक्षत्र, और {sky}!",
-             "आज {nak} नक्षत्र… {sky}!",
-             "आज आसमान में {sky}, {nak} नक्षत्र!")
+FACT_WAYS = ("आज {nak} नक्षत्र!",
+             "आज है {nak} नक्षत्र!",
+             "और आज {nak} नक्षत्र!")
 
 def close_line(p):
     """The close names the signs the moon favours most today (both rules good), then the invitation."""
@@ -737,9 +737,11 @@ def lucky_signs(p):
     best.sort(key=lambda s: LUCKY_ORDER.index(p["houses"][s]["moon_house"]))
     return best[:3]
 
-LUCKY_WAYS = ("{what} कौन-सी? {q} चंद्रमा आज {moon} में है, देखिए!",
-              "आज सिर्फ़ {count} पर चंद्रमा की ख़ास कृपा… {q} चंद्रमा आज {moon} में है।",
-              "क्या आज आपकी किस्मत चमक सकती है? {what} — चंद्रमा आज {moon} में, देखिए!")
+# 22 Dec full watch: the lucky Short opened on 9 s of a still chart; now a question of about 3 s, then the first sign
+# (the moon's sign stays on the card).
+LUCKY_WAYS = ("{what} कौन-सी? {q}",
+              "आज सिर्फ़ {count} पर ख़ास कृपा… {q}",
+              "{what}! {q}")
 # Owner (20 Dec): end on a comment call ("कमेंट में जय श्री राम / राधे राधे"), not "सब्सक्राइब करें".
 LUCKY_END = ("बाकी राशियों का पूरा हाल, आज की पूरी वीडियो में। कमेंट में लिखिए, {jay}!",
              "बाकी सब राशियों का हाल पूरी वीडियो में देखिए, और कमेंट में {jay} ज़रूर लिखिए!",
