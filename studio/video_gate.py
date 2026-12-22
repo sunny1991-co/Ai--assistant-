@@ -100,7 +100,8 @@ def run(out_dir, review_md=None, key_list=None, watch_file=None, gap=GAP):
     out_dir = Path(out_dir)
     key_list = key_list if key_list is not None else video_watch.keys()
     results = {}
-    for n, video in enumerate(sorted(out_dir.glob("*.mp4"))):
+    # Shorts first (cheaper; the free quota may end before the long videos)
+    for n, video in enumerate(sorted(out_dir.glob("*.mp4"), key=lambda v: (not v.name.startswith("short"), v.name))):
         if not key_list and not watch_file:
             results[video.name] = {"error": "Gemini key नहीं", "passed": False}
             continue
