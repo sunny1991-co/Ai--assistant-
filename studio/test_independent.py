@@ -372,6 +372,24 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(new, 0)
         self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
 
+    def test_no_picture_held_over_8s_and_a_short_lucky_end(self):
+        # owner (22 Dec): every sign sat on one picture for 9–16 s; each sign now changes to its graha part-way
+        import full_review, panchang, rashifal
+        ex = rashifal.example()
+        for day in ("2026-12-15", "2026-12-23"):
+            with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+                 patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+                out = rashifal.plan(day)
+            signs = [x for x in out["short"] if x["kind"] == "sign"]
+            self.assertTrue(all(x["image2"] != x["image"] and x["switches"] and len(x["text"]) / (len(x["switches"]) + 1) <= rashifal.PICTURE_CHARS for x in signs), day)
+            self.assertEqual(full_review.holds(out, rashifal.MAX_SECONDS), [], day)
+            self.assertNotEqual(full_review.holds({"short": [dict(x, image2=None) for x in out["short"]]}, rashifal.MAX_SECONDS), [])
+            lucky = out.get("lucky") or []
+            if lucky:
+                self.assertEqual(lucky[-1]["slot"], rashifal.LUCKY_END_SLOT)
+                self.assertLessEqual(len(lucky[-1]["text"].split()), 10)   # about 3.5 s even with a three-word jaykara
+                self.assertNotIn("image2", lucky[1])
+
     def test_bridges_keep_people_listening_and_go_first_when_time_is_tight(self):
         # owner: "log dhyan se sunen shuru se last tak" — two true bridges in the full Short, none in the lucky one
         import bhakti_voice, panchang, rashifal

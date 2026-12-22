@@ -475,7 +475,7 @@ def make_pan_scene(image, audio, duration, dst, width, height, text, index, prev
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v31-om-centre"  # 23 Dec: no keep line, ॐ at the centre (v30: 4 s opening); one Short, solar-system cards: never reuse older plans or cards
+        key[0] = "rashifal-v32-graha-second-picture"  # 23 Dec: no keep line, ॐ at the centre (v30: 4 s opening); one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
@@ -874,8 +874,11 @@ def produce_daily(p, work, out, channel, topic):
                 if not lucky:
                     moves.append(move)
                 report[-1]["camera"] = move
+                # owner (22 Dec): no picture over 8 s — cut the sign's whole slot into its pieces
+                switches = [x * line["slot"] for x in line.get("switches") or ()] if not line.get("brief") else []
                 rashifal_3d.sign_segment(art[line["sign"]], c1, c2, line["graha"], overlay, audio, line["slot"], clip,
-                                         index=index, t0=t0, move=move, clip=gpu_clips.get(line["sign"]))
+                                         index=index, t0=t0, move=move, clip=gpu_clips.get(line["sign"]), switches=switches)
+                report[-1]["picture_changes"] = [round(x, 2) for x in switches]
                 report[-1]["gpu_clip"] = line["sign"] in gpu_clips
             elif line["kind"] == "birthday":
                 layers = dict(rashifal.birthday_parts(line, info["label"], info["vaar"]))
@@ -885,7 +888,8 @@ def produce_daily(p, work, out, channel, topic):
             else:   # hook and close: the turning zodiac wheel (owner: motion, less deity imagery)
                 overlay = [(layer, share * spoken) for layer, share in rashifal.wheel_parts(line, info["label"], info["vaar"])]
                 rashifal_3d.wheel_segment(overlay, audio, line["slot"], clip, t0=t0, grahas=info.get("with_moon") or (),
-                                          index=0 if line["kind"] == "hook" else 1)
+                                          index=0 if line["kind"] == "hook" else 1,
+                                          switches=[x * line["slot"] for x in line.get("switches") or ()])
             clips.append(clip)
             t0 += line["slot"]
         manifest = work / f"{key}.txt"
