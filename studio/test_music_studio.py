@@ -60,6 +60,9 @@ class MusicStudioTest(unittest.TestCase):
         ns = {}
         exec(src.split("\nimport inspect", 1)[0], ns)                 # the constants at the top
         compile(ns["SING"], "sing", "exec")
+        # 22 Dec: float16 NaN on Kaggle's T4 — the same language is tried again in float32, once
+        self.assertIn("to_float32()", ns["SING"])
+        self.assertIn('"NaN" in str(res.error)', ns["SING"])
         self.assertEqual(ns["LYRICS"], GOOD); self.assertEqual(ns["DURATION"], 150.0)
         self.assertIn('uv_bin, "sync"', src); self.assertIn("acestep-download", src)
         self.assertIn("ACE-Step/ACE-Step-1.5", src)
