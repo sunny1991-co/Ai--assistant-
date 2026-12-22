@@ -85,11 +85,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ steps.day.outputs.day }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
         run: |
           OUT="studio/quiz/$DAY/out"
           python3 studio/final_check.py "$OUT" --drop-bad --short-max 179.5
+          # owner, 22 Dec: four questions before public (voice, background, as good as the top videos with
+          # score 8+, will it work); Gemini watches each video, the answers go into review.md
+          python3 studio/video_gate.py "$OUT" "studio/quiz/$DAY/review.md" || echo "gate could not run"
+          [ -f "$OUT/gate.json" ] && cp "$OUT/gate.json" "studio/quiz/$DAY/gate.json"
           TAG="quiz-$DAY"
-          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg "$OUT"/youtube.txt "studio/quiz/$DAY/review.md" 2>/dev/null)
+          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail*.jpg "$OUT"/youtube.txt "studio/quiz/$DAY/review.md" "$OUT/gate.json" 2>/dev/null)
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Quiz: $DAY" --notes "MCQ Shorts, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट ($DAY)।" --latest=false
           gh release upload "$TAG" $FILES --clobber
           {
