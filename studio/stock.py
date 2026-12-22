@@ -18,7 +18,14 @@ VIDEOS = "https://pixabay.com/api/videos/"
 PHOTOS = "https://pixabay.com/api/"
 
 
-def _get(url, params, key, opener=urllib.request.urlopen, sleep=None):
+NAMES = ("PIXABAY_API_KEY", "PIXABAY_API_KEY_2")   # owner (22 Dec): a second key in case the first stops
+
+
+def keys():
+    return [os.environ[n] for n in NAMES if os.environ.get(n)]
+
+
+def _one(url, params, key, opener, sleep):
     """Pixabay allows about 100 requests a minute per key, with no daily cap: on 429 wait a minute and try once more."""
     import time
     q = urllib.parse.urlencode(dict(params, key=key))
@@ -32,9 +39,20 @@ def _get(url, params, key, opener=urllib.request.urlopen, sleep=None):
             (sleep or time.sleep)(61)
 
 
+def _get(url, params, key, opener=urllib.request.urlopen, sleep=None):
+    """key: one key or a list; the next key is used only when one is refused (401/403) or still limited (429)."""
+    tried = [key] if isinstance(key, str) else list(key)
+    for k, one in enumerate(tried):
+        try:
+            return _one(url, params, one, opener, sleep)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (401, 403, 429) or k == len(tried) - 1:
+                raise
+
+
 def videos(query, key=None, per_page=10, opener=urllib.request.urlopen, tags=False):
     """[(page url, best mp4 url, width, height, seconds)] for a search (with tags=True, the hit's tags as a 6th item)."""
-    key = key or os.environ["PIXABAY_API_KEY"]
+    key = key or keys()
     data = _get(VIDEOS, {"q": query, "per_page": per_page, "safesearch": "true"}, key, opener)
     out = []
     for hit in data.get("hits", []):
@@ -80,7 +98,7 @@ def match(prompt, key=None, opener=urllib.request.urlopen, min_seconds=4):
 def clips_for(lines, imgs, folder, have=None, key=None, opener=urllib.request.urlopen, fetch=None, log=print):
     """{picture path: clip path} of real stock footage for the pictures without a GPU clip; never stops a video."""
     have = dict(have or {})
-    key = key if key is not None else os.environ.get("PIXABAY_API_KEY", "")
+    key = key if key is not None else keys()
     if not key:
         return have
     os.makedirs(folder, exist_ok=True)
@@ -107,18 +125,23 @@ def clips_for(lines, imgs, folder, have=None, key=None, opener=urllib.request.ur
     return have
 
 
-def check(key=None, opener=urllib.request.urlopen):
-    """A short line about the key, never the key itself."""
-    key = key if key is not None else os.environ.get("PIXABAY_API_KEY", "")
+def check_one(name, key, opener=urllib.request.urlopen):
+    """A short line about one key, never the key itself."""
     if not key:
-        return "PIXABAY_API_KEY: खाली"
+        return f"{name}: खाली"
     try:
         found = videos("sky clouds", key, per_page=3, opener=opener)
     except urllib.error.HTTPError as exc:
-        return f"PIXABAY_API_KEY: भरी — काम नहीं कर रही (HTTP {exc.code})"
+        return f"{name}: भरी — काम नहीं कर रही (HTTP {exc.code})"
     except Exception as exc:  # noqa: BLE001
-        return f"PIXABAY_API_KEY: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
-    return f"PIXABAY_API_KEY: भरी — ठीक ({len(found)} वीडियो मिले)"
+        return f"{name}: भरी — जाँच नहीं हो पाई ({type(exc).__name__})"
+    return f"{name}: भरी — ठीक ({len(found)} वीडियो मिले)"
+
+
+def check(key=None, opener=urllib.request.urlopen):
+    if key is not None:
+        return check_one(NAMES[0], key, opener)
+    return "\n".join(check_one(n, os.environ.get(n, ""), opener) for n in NAMES)
 
 
 if __name__ == "__main__":

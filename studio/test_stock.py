@@ -40,6 +40,20 @@ class RateTest(unittest.TestCase):
         self.assertEqual((len(calls), waits), (2, [61]))
 
 
+class SecondKeyTest(unittest.TestCase):
+    def test_second_key_only_when_the_first_is_refused(self):
+        seen = []
+        def opener(url, timeout=30):
+            seen.append("key=A" in url)
+            if "key=A" in url:
+                raise urllib.error.HTTPError("u", 403, "no", {}, None)
+            return io.BytesIO(b'{"hits": []}')
+        self.assertEqual(stock._get(stock.VIDEOS, {"q": "sky"}, ["A", "B"], opener), {"hits": []})
+        self.assertEqual(seen, [True, False])
+        with self.assertRaises(urllib.error.HTTPError):
+            stock._get(stock.VIDEOS, {"q": "sky"}, ["A"], opener)
+
+
 class MatchTest(unittest.TestCase):
     def hits(self, by_query):
         def opener(url, timeout=30):

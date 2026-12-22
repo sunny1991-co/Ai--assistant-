@@ -66,6 +66,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # owner (22 Dec): free real stock footage (stock.py)
+          PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           python studio/khoj.py make "$SLUG" "$WHICH"

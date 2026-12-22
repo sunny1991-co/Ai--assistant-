@@ -34,4 +34,5 @@ jobs:
       - name: Pixabay key (free stock footage for सच समझो)
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
         run: python studio/stock.py check | tee -a "$GITHUB_STEP_SUMMARY"
