@@ -1114,13 +1114,15 @@ def _mandala_layers():
         x, y = 450 + 438 * math.cos(a), 450 + 438 * math.sin(a)
         d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 226, 150, 220))
     centre = Image.new("RGBA", (W, H))
-    rashifal._medallion(centre, SIGN_SYMBOLS[rashifal.SIGNS.index(p["moon_sign"])], 540, 830, rad=120, size=150)
+    # 23 Dec review: the moon rashi's glyph alone at the centre of the opening and closing cards made other signs feel
+    # left out ("सिर्फ़ वृषभ का चिह्न"); ॐ belongs to every viewer.
+    rashifal._medallion(centre, "ॐ", 540, 830, rad=120, size=130, font=rashifal.FONT)
     glow = outer.filter(ImageFilter.GaussianBlur(14))
     _DESIGN["mandala"] = dict(outer=outer, inner=inner, dots=dots, centre=centre, glow=glow)
     return _DESIGN["mandala"]
 
 def mandala_frame(t, g, index):
-    """A golden lotus mandala turning (two rings, opposite ways) round today's moon rashi."""
+    """A golden lotus mandala turning (two rings, opposite ways) round ॐ."""
     L = _mandala_layers()
     im = _backdrop(t, g, index)
     at = (540 - 450, 830 - 450)

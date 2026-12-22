@@ -277,10 +277,10 @@ def hook_line(p):
     facts = FACT_WAYS[turn(p, len(FACT_WAYS))].format(nak=nak)
     if p["parv"]:   # the parv is named first, whatever the way
         facts = f"आज {p['parv_name']}, {nak} नक्षत्र!"
-    text = f"{q} {KEEP[turn(p, len(KEEP))]} {facts}"
+    # 23 Dec full watch: with the keep line it still ran 9 s; the question already makes people wait for their sign.
+    text = f"{q} {facts}"
     return text, (f"{nak} नक्षत्र", f"{tithi} | {card_sky}")
 
-KEEP = ("जवाब इसी वीडियो में।", "रुकिए, सब बताएँगे।", "आखिर तक देखिए।")
 FACT_WAYS = ("आज {nak} नक्षत्र!",
              "आज है {nak} नक्षत्र!",
              "और आज {nak} नक्षत्र!")
@@ -877,8 +877,8 @@ def _base(c1, c2, seed, kind="sign"):
         im.alpha_composite(_sphere(size * 2, color), (int(x - size), int(y - size)))
     return im.convert("RGB")
 
-def _medallion(im, symbol, cx, cy, rad=185, size=250):
-    """The sign's symbol, large, in a glowing golden disc at the centre of the solar system."""
+def _medallion(im, symbol, cx, cy, rad=185, size=250, font=SYMBOL_FONT):
+    """The sign's symbol (or ॐ, with font=FONT), large, in a glowing golden disc at the centre of the solar system."""
     glow = Image.new("RGBA", im.size)
     ImageDraw.Draw(glow).ellipse((cx - rad - 40, cy - rad - 40, cx + rad + 40, cy + rad + 40), fill=(255, 200, 90, 150))
     im.paste(glow.filter(ImageFilter.GaussianBlur(35)), (0, 0), glow.filter(ImageFilter.GaussianBlur(35)))
@@ -887,7 +887,7 @@ def _medallion(im, symbol, cx, cy, rad=185, size=250):
     d = ImageDraw.Draw(im, "RGBA")
     d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), outline=(255, 245, 210, 255), width=6)
     d.ellipse((cx - rad + 18, cy - rad + 18, cx + rad - 18, cy + rad - 18), outline=(120, 50, 0, 200), width=3)
-    d.text((cx, cy + 8 * size / 250), symbol, font=ImageFont.truetype(SYMBOL_FONT, size), fill="#5a1a00", anchor="mm",
+    d.text((cx, cy + 8 * size / 250), symbol, font=ImageFont.truetype(font, size), fill="#5a1a00", anchor="mm",
            stroke_width=4, stroke_fill="#fff1c9")
 
 def _text(d, xy, s, size, fill="white", stroke=0):
