@@ -823,6 +823,27 @@ def test_only_the_owners_sarvam_voice_never_swara(monkeypatch):
     assert calls == [("sarvam", "simran")]
 
 
+def test_the_second_sarvam_key_when_the_first_has_no_credit(monkeypatch):
+    import media
+    import os
+    import quiz_video
+    used = []
+    monkeypatch.setenv("SARVAM_API_KEY", "one")
+    monkeypatch.setenv("SARVAM_API_KEY_2", "two")
+
+    def voices(d, ls, speaker, log):
+        used.append(os.environ["SARVAM_API_KEY"])
+        if os.environ["SARVAM_API_KEY"] == "one":
+            raise RuntimeError("SARVAM_UNAVAILABLE: HTTP 402")
+        return ["s"]
+    monkeypatch.setattr(media, "make_voices", voices)
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}], log=lambda *a: None) == ["s"]
+    assert used == ["one", "two"] and os.environ["SARVAM_API_KEY"] == "one"
+    monkeypatch.delenv("SARVAM_API_KEY")
+    assert quiz_video.quiz_voices("/tmp", [{"text": "a"}], log=lambda *a: None) == ["s"]
+    assert "SARVAM_API_KEY" not in os.environ
+
+
 def test_a_long_title_is_cut_at_a_word():
     import quiz
     t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",

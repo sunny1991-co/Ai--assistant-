@@ -874,14 +874,29 @@ def quiz_voices(cache_dir, lines, log=print):
     yah voice pasand hai to use video mein voice kyon nahin hai"). Now no Sarvam means no video: the error names
     the cause and the video is left out (review.md says why), never made in another voice."""
     speaker = (os.environ.get("QUIZ_VOICE") or SARVAM_SPEAKER).strip().lower()
-    if not os.environ.get("SARVAM_API_KEY"):
+    # 22 Dec, owner: his brother, who runs the channel with him, gives a second Sarvam key (SARVAM_API_KEY_2): the
+    # same Simran voice, used only when the first key's credit is used up
+    keys_ = [k for k in dict.fromkeys([(os.environ.get("SARVAM_API_KEY") or "").strip(),
+                                       (os.environ.get("SARVAM_API_KEY_2") or "").strip()]) if k]
+    if not keys_:
         raise RuntimeError("आवाज़: SARVAM_API_KEY नहीं है, Simran की आवाज़ के बिना वीडियो नहीं बनेगी")
+    first, last = os.environ.get("SARVAM_API_KEY"), None
     try:
-        return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
-    except RuntimeError as e:
-        if "SARVAM_UNAVAILABLE" in str(e):
-            raise RuntimeError(f"आवाज़: Sarvam नहीं चला ({e}; 402 = क्रेडिट ख़त्म), Simran के बिना वीडियो नहीं बनेगी") from e
-        raise
+        for n, key in enumerate(keys_, 1):
+            os.environ["SARVAM_API_KEY"] = key
+            try:
+                return media.make_voices(os.path.join(cache_dir, "voice", "sarvam"), lines, speaker=speaker, log=log)
+            except RuntimeError as e:
+                if "SARVAM_UNAVAILABLE" not in str(e):
+                    raise
+                last = e
+                log(f"Sarvam key {n}: {e}" + (", next key" if n < len(keys_) else ""))
+    finally:
+        if first is None:
+            os.environ.pop("SARVAM_API_KEY", None)
+        else:
+            os.environ["SARVAM_API_KEY"] = first
+    raise RuntimeError(f"आवाज़: Sarvam नहीं चला ({last}; 402 = क्रेडिट ख़त्म), Simran के बिना वीडियो नहीं बनेगी") from last
 
 
 # ---------------- checks before a video goes out (owner, 21 Dec: "voice khrab ho ya background ya kuch aur sab
