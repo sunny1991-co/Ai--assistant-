@@ -324,7 +324,8 @@ def r_letters(rng):
                 + f"; हर बार {step} जुड़ रहा है, तो {ord(ans) - 64} यानी {ans}")
 
 
-WORDS = ("CAT", "DOG", "SUN", "PEN", "BOOK", "TREE", "MILK", "RAIN", "FISH", "BALL", "STAR", "LAMP", "DESK", "ROSE")
+WORDS = ("CAT", "DOG", "SUN", "PEN", "BOOK", "TREE", "MILK", "RAIN", "FISH", "BALL", "STAR", "LAMP", "DESK", "ROSE",
+         "BAG", "CUP", "BUS", "MAP", "KING", "GOLD", "SHIP", "HAND", "BIRD", "DOOR", "NOTE", "FARM", "WIND", "COLD")
 
 
 def r_code(rng):
@@ -336,15 +337,18 @@ def r_code(rng):
         return _mcq(rng, "reasoning", f"यदि {a} को {code(a)} लिखा जाता है, तो {b} को क्या लिखा जाएगा?", ans, wrong,
                     f"ट्रिक: हर अक्षर की वर्णमाला में जगह लिखिए: "
                     + ", ".join(f"{c} {ord(c) - 64}" for c in b) + f", तो {ans}")
-    k = rng.choice([1, 2, 3])
+    # 22 Dec: the class was all "+1/+2/+3"; now letters also go back
+    k = rng.choice([1, 2, 3, -1, -2])
     enc = lambda w: "".join(chr((ord(c) - 65 + k) % 26 + 65) for c in w)
     a, b = rng.sample(WORDS, 2)
     ans = enc(b)
-    wrong = ["".join(chr((ord(c) - 65 + k + 1) % 26 + 65) for c in b),
+    near = k + 1 if k > 0 else k - 1         # one step too far (never the plain word for k = -1)
+    wrong = ["".join(chr((ord(c) - 65 + near) % 26 + 65) for c in b),
              "".join(chr((ord(c) - 65 - k) % 26 + 65) for c in b), ans[::-1]]
+    step = f"{abs(k)} {'आगे' if k > 0 else 'पीछे'}"
     return _mcq(rng, "reasoning", f"यदि किसी कोड भाषा में {a} को {enc(a)} लिखा जाता है, तो {b} को क्या लिखा जाएगा?",
-                ans, wrong, f"ट्रिक: सिर्फ़ पहला अक्षर देखिए: {a[0]} से {enc(a)[0]}, यानी {k} आगे। "
-                f"{b[0]} से {k} आगे {ans[0]}, तो वही विकल्प: {ans}")
+                ans, wrong, f"ट्रिक: सिर्फ़ पहला अक्षर देखिए: {a[0]} से {enc(a)[0]}, यानी {step}। "
+                f"{b[0]} से {step} {ans[0]}, तो वही विकल्प: {ans}")
 
 
 TURN_RIGHT = {"उत्तर": "पूर्व", "पूर्व": "दक्षिण", "दक्षिण": "पश्चिम", "पश्चिम": "उत्तर"}
@@ -882,8 +886,11 @@ def computed(subject, n, seed, maker=None):
         except ValueError:
             continue
         key = (q["q"], tuple(sorted(q["options"])))
-        if key not in seen and len(set(q["options"])) == 4:
-            seen.add(key)
+        # 22 Dec: "तो STAR को क्या लिखा जाएगा?" three times in one class; one question per asked part and answer
+        asked = ("asked", q["q"].rsplit(" तो ", 1)[-1]) if " तो " in q["q"] else ("asked", q["q"])
+        right = ("answer", maker.__name__, str(q["options"][q["answer"]]))
+        if key not in seen and asked not in seen and right not in seen and len(set(q["options"])) == 4:
+            seen |= {key, asked, right}
             q["topic"], q["image"] = COMPUTED_TOPICS[maker.__name__]
             out.append(q)
     return out
