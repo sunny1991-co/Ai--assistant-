@@ -353,3 +353,26 @@ Notes on format only, for making our own videos better. Nothing here is copied i
     "code": 429,
     "message": "You exceeded your current quota, please check your plan and billing det)
 
+
+## Teacher channels vs faceless quiz channels (22 Dec, from competitors.md, YouTube Data API)
+
+Teacher channels (Vidyagram, Gagan Pratap Maths, SelectionWay, Rojgar with Ankit, Utkarsh):
+- Long classes of 2-11 hours: "Complete Maths Revision", "Top 100 / 205 Most Important Questions", "Maha Marathon".
+- The teacher's name and the exam with its year in the title ("RRB NTPC 2026 Maths · ... · By Aditya Sir").
+- Series: "Day-1 · 20 दिन में Selection", "Chapter 01", "Mission Star Series" bring viewers back the next day.
+- How they teach: the rule on the board, why it works, one solved example step by step, the short trick, then
+  previous-year-style questions. Published mostly at 21:00, 16:00 and 20:00 IST.
+- Views come from big subscriber bases (1-20 M); a new channel cannot copy the 5-hour format yet.
+
+Faceless quiz channels (General Knowledge 5k subs, Smart World gk 16k, SAGAR GK POINT 35k):
+- 3-8 min "comment your right answers" quizzes and 20-35 s "Top 50 ... Part-N" Shorts get 20k-670k views a day
+  with small channels: the format, not the teacher, carries them. This is where we can win now.
+
+Mock tests: the teacher channels send viewers to their app; faceless channels ask for the score in the comments.
+We do both: the score in the comments and the free mock test on the website.
+
+Videos per keyword: on a topic the teachers post one long class and several Shorts; a keyword like "RRB NTPC 2026
+Maths" carries many videos a week across channels.
+
+What we take now: Shorts as quick quizzes of 9-12 questions (done 22 Dec); next, the long class as a series
+("Day-N") with the exam and year in the title when the exam is in the owner's exams.json, and one weekly Top 100.
