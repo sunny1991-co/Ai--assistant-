@@ -169,6 +169,16 @@ class ComputedTest(unittest.TestCase):
         self.assertEqual([q["q"] for q in jobs["short-ca-1.mp4"]], ["ख़बर 0?"])
         self.assertNotIn("ख़बर 0?", [q["q"] for q in jobs["short-ca.mp4"]])
 
+    def test_a_short_gives_up_facts_before_questions(self):
+        import quiz_video
+        qs = [dict(q) for q in mcq_bank.computed("math", 4, "2026-12-22")]
+        qs[0]["lesson"] = ["अ।", "ब।", "स।"]
+        steps = []
+        while qs:
+            steps.append((len(qs), len(quiz_video.lesson_of(qs[0], "short"))))
+            qs = quiz_video.shorter(qs)
+        self.assertEqual(steps, [(4, 3), (4, 2), (4, 1), (3, 1), (2, 1), (2, 0), (1, 0)])
+
     def test_same_day_same_questions(self):
         self.assertEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-19"))
         self.assertNotEqual(mcq_bank.computed("math", 5, "2026-12-19"), mcq_bank.computed("math", 5, "2026-12-20"))

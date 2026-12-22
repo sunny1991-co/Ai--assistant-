@@ -1030,12 +1030,18 @@ LAST = {}
 
 
 def shorter(questions):
-    """The same Short with one lesson fact less (while a topic keeps 2), else one question less; None at the end."""
+    """The same Short with one lesson fact less (down to 1), else one question less (down to 2), else no lesson,
+    else one question less; None at the end. 22 Dec: keeping 2 facts left the Maths Short with 1 question."""
     qs = [dict(q) for q in questions]
     q = max(qs, key=lambda q: len(lesson_of(q, "short")))
     facts = lesson_of(q, "short")
-    if len(facts) > 2:
+    if len(facts) > 1:
         q["lesson"] = facts[:-1]
+        return qs
+    if len(qs) > 2:
+        return qs[:-1]
+    if facts:
+        q["lesson"] = []
         return qs
     return qs[:-1] if len(qs) > 1 else None
 
