@@ -129,7 +129,9 @@ these computed sidereal (Lahiri) planet positions for {year}, counted from {sign
 Explain in simple Hindi what these mean by traditional Vedic astrology for work, money, family and health, and when
 in the year (give the months above). Say once that it is by ज्योतिषीय मान्यता, a general reading by moon sign. No
 fear, no guarantees, no money or health advice, no numbers that are not above. First line: a hook for {sign} राशि
-about the biggest change of the year. End with one simple traditional उपाय and ask viewers to comment their sign.
+about the biggest change of the year. End with one simple traditional उपाय, said as a belief ("मान्यता है कि शनिवार को हनुमान चालीसा पढ़ने से
+मन को शांति मिलती है"), never as a promise ("…से शनि दोष कम होगा" is a guarantee: 22 Dec review), and ask
+viewers to comment their sign.
 title and short_title: the same, at most 60 characters, starting with "{sign} राशि {year}" then a hook (e.g.
 "{sign} राशि {year}: शनि का बड़ा बदलाव कब?"), no hashtags. Image prompts: calm Indian devotional scenes, skies,
 temples, diyas, no text. NO HUMAN-ANIMAL MIX: never draw the sign's animal as a person's head or body part (21 Dec:

@@ -491,6 +491,16 @@ def varsh_graha(text, sign):
     return min(found)[1] if found else panchang.LORD[rashifal.SIGNS.index(sign)]
 
 
+def varsh_marks(p):
+    """script.json tells the review where each year-Short scene changes picture (it alternates about every 3.5 s,
+    about 40 characters of voice), so its hold check reads the video as it is (22 Dec: a false 9 s flag)."""
+    import math
+    for line in p.get("short") or []:
+        n = max(1, math.ceil(len(line.get("text", "")) / 40))
+        if n > 1:
+            line.update(image2=line["image"] + "-two", switches=[round(k / n, 3) for k in range(1, n)])
+
+
 def varsh_layer(text, sign, year):
     """The caption: one dark box low in the Shorts safe zone, "{sign} राशि {year}" in gold, then the spoken words."""
     from PIL import Image, ImageDraw
@@ -1002,6 +1012,8 @@ def produce(channel, topic, out, which="both", cache_root=None, series_spec=None
     continuity = p.get("continuity", "")
     if not isinstance(continuity, str) or not continuity.strip() or len(continuity) > 600:
         raise ValueError("Missing or oversized continuity anchor")
+    if channel == "sanatan" and rashi_varsh.rules_for(topic):
+        varsh_marks(p)
     payload = json.dumps(p, ensure_ascii=False, indent=2)
     temp_script = script.with_suffix(".tmp")
     temp_script.write_text(payload, encoding="utf-8")
