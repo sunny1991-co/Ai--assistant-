@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-22T22:46+05:30",
+ "updated": "2026-12-23T04:00+05:30",
  "services": {
+  "gemini": {
+   "state": "ok",
+   "detail": "Pandit voice made",
+   "at": "2026-12-22T21:58:16Z",
+   "run": 51174690244,
+   "video": "sanatan · दैनिक राशिफल 2026-12-23"
+  },
   "kaggle": {
    "state": "ok",
    "detail": "0 of 12 clips (sent early)",
-   "at": "2026-12-22T14:50:29Z",
-   "run": 51077922077,
-   "video": "sanatan · दैनिक राशिफल 2026-12-23"
-  },
-  "gemini": {
-   "state": "ok",
-   "detail": "Pandit voice available",
-   "at": "2026-12-22T14:50:29Z",
-   "run": 51077922077,
+   "at": "2026-12-22T21:58:16Z",
+   "run": 51174690244,
    "video": "sanatan · दैनिक राशिफल 2026-12-23"
   },
   "cloudflare": {
    "state": "ok",
-   "detail": "1 pictures made",
-   "at": "2026-12-22T07:53:04Z",
-   "run": 51002789350,
-   "video": "Daily Katha Series"
+   "detail": "12 pictures made",
+   "at": "2026-12-22T20:33:03Z",
+   "run": 51162035723,
+   "video": "sanatan · दैनिक राशिफल"
   }
  },
  "watchdog": []
