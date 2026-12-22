@@ -281,6 +281,39 @@ def r_series(rng):
 
 
 def r_letters(rng):
+    """22 Dec: four forms (forward, backward, two letters a term, growing gaps), so a class is not 15 alike."""
+    form = rng.choice(["fwd", "back", "pair", "grow"])
+    num = lambda c: f"{c} {ord(c) - 64}"
+    if form == "back":
+        step = rng.randrange(2, 5)
+        start = rng.randrange(step * 5, 26)
+        s = [chr(65 + start - step * i) for i in range(5)]
+        ans = s[-1]
+        wrong = [chr(ord(ans) + k) for k in (-1, 1, 2) if "A" <= chr(ord(ans) + k) <= "Z"]
+        return _mcq(rng, "reasoning", f"श्रृंखला में अगला अक्षर क्या होगा? {', '.join(s[:-1])}, ?", ans,
+                    wrong + ["Z", "A", "M"], "ट्रिक: अक्षरों को नंबर बनाइए: " + ", ".join(map(num, s[:-1]))
+                    + f"; हर बार {step} घट रहा है, तो {ord(ans) - 64} यानी {ans}")
+    if form == "pair":
+        step = rng.randrange(1, 4)
+        start = rng.randrange(0, 26 - step * 4 - 1)
+        s = [chr(65 + start + step * i) + chr(66 + start + step * i) for i in range(5)]
+        ans = s[-1]
+        f, l = ord(ans[0]) - 64, ord(ans[1]) - 64
+        wrong = [ans[0] + chr(ord(ans[1]) + 1), chr(ord(ans[0]) - 1) + ans[0], ans[1] + chr(ord(ans[1]) + 1)]
+        return _mcq(rng, "reasoning", f"श्रृंखला में अगला पद क्या होगा? {', '.join(s[:-1])}, ?", ans, wrong,
+                    f"ट्रिक: सिर्फ़ पहला अक्षर देखिए: हर बार {step} आगे, तो {f} यानी {ans[0]}; दूसरा अक्षर उसके "
+                    f"ठीक बाद का {ans[1]}, इसलिए {ans}")
+    if form == "grow":
+        start = rng.randrange(0, 10)
+        pos = [start]
+        for i in range(1, 5):
+            pos.append(pos[-1] + i)
+        s = [chr(65 + p_) for p_ in pos]
+        ans = s[-1]
+        wrong = [chr(ord(ans) + k) for k in (-1, 1, -2)]
+        return _mcq(rng, "reasoning", f"श्रृंखला में अगला अक्षर क्या होगा? {', '.join(s[:-1])}, ?", ans, wrong,
+                    "ट्रिक: अक्षरों को नंबर बनाइए: " + ", ".join(map(num, s[:-1]))
+                    + f"; अंतर 1, 2, 3 बढ़ रहा है, अगला 4: {ord(ans) - 64} यानी {ans}")
     step = rng.randrange(2, 5)
     start = rng.randrange(0, 26 - step * 5)
     s = [chr(65 + start + step * i) for i in range(5)]
@@ -295,6 +328,14 @@ WORDS = ("CAT", "DOG", "SUN", "PEN", "BOOK", "TREE", "MILK", "RAIN", "FISH", "BA
 
 
 def r_code(rng):
+    if rng.random() < .35:                   # number code: each letter by its place in the alphabet
+        a, b = rng.sample([w for w in WORDS if len(w) == 3], 2)
+        code = lambda w: "".join(str(ord(c) - 64) for c in w)
+        ans = code(b)
+        wrong = [code(b[::-1]), "".join(str(ord(c) - 63) for c in b), "".join(str(ord(c) - 65) for c in b)]
+        return _mcq(rng, "reasoning", f"यदि {a} को {code(a)} लिखा जाता है, तो {b} को क्या लिखा जाएगा?", ans, wrong,
+                    f"ट्रिक: हर अक्षर की वर्णमाला में जगह लिखिए: "
+                    + ", ".join(f"{c} {ord(c) - 64}" for c in b) + f", तो {ans}")
     k = rng.choice([1, 2, 3])
     enc = lambda w: "".join(chr((ord(c) - 65 + k) % 26 + 65) for c in w)
     a, b = rng.sample(WORDS, 2)
@@ -306,7 +347,21 @@ def r_code(rng):
                 f"{b[0]} से {k} आगे {ans[0]}, तो वही विकल्प: {ans}")
 
 
+TURN_RIGHT = {"उत्तर": "पूर्व", "पूर्व": "दक्षिण", "दक्षिण": "पश्चिम", "पश्चिम": "उत्तर"}
+
+
 def r_direction(rng):
+    if rng.random() < .4:                    # which way does he face now?
+        face = rng.choice(list(TURN_RIGHT))
+        turns = rng.sample(["दाएँ", "बाएँ", "दाएँ", "बाएँ"], 2) + [rng.choice(["दाएँ", "बाएँ"])]
+        d = face
+        for t in turns:
+            d = TURN_RIGHT[d] if t == "दाएँ" else next(k for k, v in TURN_RIGHT.items() if v == d)
+        net = sum(1 if t == "दाएँ" else -1 for t in turns)
+        side = f"{net} बार दाएँ" if net > 0 else f"{-net} बार बाएँ" if net < 0 else "कोई मोड़ नहीं"
+        return _mcq(rng, "reasoning", f"सीमा का मुँह {face} की ओर है। वह {turns[0]} मुड़ती है, फिर {turns[1]}, फिर "
+                    f"{turns[2]}। अब उसका मुँह किस दिशा में है?", d, [x for x in TURN_RIGHT if x != d],
+                    f"ट्रिक: एक दाएँ और एक बाएँ कट जाते हैं; बचा {side}। {face} से वही: {d}")
     a, b, c = rng.choice([(3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17), (9, 12, 15)])
     first, turn = rng.choice([("उत्तर", "दाएँ"), ("दक्षिण", "बाएँ"), ("पूर्व", "बाएँ"), ("पश्चिम", "दाएँ")])
     return _mcq(rng, "reasoning", f"राम {first} दिशा में {a} किमी चलता है, फिर {turn} मुड़कर {b} किमी चलता है। "
@@ -351,6 +406,20 @@ def _ejoty(n, ans):
 
 
 def r_position(rng):
+    form = rng.choice(["left", "right", "opposite"])
+    if form == "right":                      # n-th from the right = (27 − n)-th from the left
+        n = rng.randrange(5, 22)
+        m = 27 - n
+        ans = chr(64 + m)
+        return _mcq(rng, "reasoning", f"अंग्रेज़ी वर्णमाला में दाएँ से {n}वाँ अक्षर कौन-सा है?", ans,
+                    [chr(63 + m), chr(65 + m), chr(64 + n) if n != m else "Z"],
+                    f"ट्रिक: दाएँ से {n}वाँ = बाएँ से 27 − {n} = {m}वाँ। " + _ejoty(m, ans))
+    if form == "opposite":                   # opposite letter: positions add up to 27
+        n = rng.randrange(2, 13)
+        c, ans = chr(64 + n), chr(91 - n)
+        return _mcq(rng, "reasoning", f"वर्णमाला में {c} का विपरीत अक्षर कौन-सा है? (जैसे A का Z)", ans,
+                    [chr(90 - n), chr(92 - n), chr(64 + n + 1)],
+                    f"ट्रिक: विपरीत अक्षरों के स्थान का जोड़ 27 होता है: {c} {n}, तो 27 − {n} = {27 - n} यानी {ans}")
     n = rng.randrange(5, 22)
     ans = chr(64 + n)
     return _mcq(rng, "reasoning", f"अंग्रेज़ी वर्णमाला में बाएँ से {n}वाँ अक्षर कौन-सा है?", ans,
@@ -359,6 +428,13 @@ def r_position(rng):
 
 
 def r_age(rng):
+    if rng.random() < .45:                   # two ages from their sum and difference
+        b = rng.randrange(6, 30)
+        d = rng.randrange(2, 12)
+        a, total = b + d, 2 * b + d
+        return _mcq(rng, "reasoning", f"A और B की आयु का योग {total} वर्ष है और A, B से {d} वर्ष बड़ा है। "
+                    f"A की आयु क्या है?", a, [b, a + d, total // 2 + d + 1],
+                    f"ट्रिक: बड़ा = (योग + अंतर) ÷ 2 = ({total} + {d}) ÷ 2 = {a} वर्ष")
     son = rng.randrange(5, 15)
     k = rng.choice([3, 4])
     years = rng.choice([4, 5, 6])
@@ -442,13 +518,16 @@ COMPUTED_LESSONS = {
                  "कभी दो श्रृंखलाएँ बारी-बारी चलती हैं; तब एक छोड़कर एक संख्या देखें।"),
     "r_letters": ("अक्षर श्रृंखला में हर अक्षर को उसकी जगह की संख्या में बदलें: A 1, B 2, और Z 26।",
                   "फिर संख्याओं की तरह अंतर देखें, जैसे हर बार 2 आगे या 3 पीछे।",
-                  "Z के बाद गिनती फिर से A से शुरू होती है।"),
+                  "Z के बाद गिनती फिर से A से शुरू होती है।",
+                  "दो अक्षरों के पद (AB, CD) में सिर्फ़ पहला अक्षर देखें; अंतर बढ़ता हो (1, 2, 3) तो अगला अंतर एक ज़्यादा।"),
     "r_code": ("कोडिंग में देखें कि हर अक्षर वर्णमाला में कितने स्थान आगे या पीछे खिसका है।",
                "पहले दिए उदाहरण से नियम निकालें, फिर वही नियम नए शब्द पर लगाएँ।",
-               "कभी शब्द उल्टा लिखा जाता है, या अक्षर उल्टी वर्णमाला से बदलते हैं: A का Z, B का Y।"),
+               "कभी शब्द उल्टा लिखा जाता है, या अक्षर उल्टी वर्णमाला से बदलते हैं: A का Z, B का Y।",
+               "संख्या कोड में हर अक्षर अपनी जगह की संख्या बनता है: CAT = 3, 1, 20 यानी 3120।"),
     "r_direction": ("चार मुख्य दिशाएँ हैं: उत्तर, पूर्व, दक्षिण, पश्चिम। उत्तर की ओर मुँह हो तो दाएँ हाथ पर पूर्व होता है।",
                     "दाएँ मुड़ना यानी घड़ी की सुई की दिशा में 90 अंश घूमना, बाएँ मुड़ना यानी उल्टी दिशा में।",
                     "सबसे आसान तरीका: काग़ज़ पर हर कदम का छोटा नक्शा बनाते चलें।",
+                    "मुँह की दिशा पूछी हो, तो एक दाएँ और एक बाएँ मोड़ आपस में कट जाते हैं; बचे मोड़ ही गिनें।",
                     "सीधी दूरी के लिए पाइथागोरस: कर्ण का वर्ग = लंब का वर्ग + आधार का वर्ग।"),
     "r_odd": ("विषम चुनें में देखें कि तीन संख्याओं में कौन सा गुण एक जैसा है, जो चौथी में नहीं।",
               "आम गुण हैं: सम या विषम, अभाज्य, पूर्ण वर्ग, या किसी संख्या का गुणज होना।",
@@ -456,11 +535,13 @@ COMPUTED_LESSONS = {
               "अभाज्य संख्या सिर्फ़ 1 और ख़ुद से कटती है: 2, 3, 5, 7, 11, 13।"),
     "r_position": ("वर्णमाला में A का स्थान 1, M का 13 और Z का 26 है।",
                    "उल्टे क्रम में स्थान = 27 − सीधा स्थान। जैसे C सीधे क्रम में 3 और उल्टे में 24।",
-                   "याद रखने का तरीका EJOTY: E 5, J 10, O 15, T 20, Y 25।"),
+                   "याद रखने का तरीका EJOTY: E 5, J 10, O 15, T 20, Y 25।",
+                   "विपरीत अक्षर (A-Z, B-Y) के स्थानों का जोड़ हमेशा 27 होता है।"),
     "r_age": ("आयु के सवालों में अभी की आयु x मान लें।",
               "n साल बाद हर व्यक्ति की आयु n बढ़ती है, और n साल पहले n कम होती है।",
               "दो लोगों की आयु का अंतर कभी नहीं बदलता।",
-              "अनुपात दिया हो, तो आयु 3x और 4x जैसी मान लें।"),
+              "अनुपात दिया हो, तो आयु 3x और 4x जैसी मान लें।",
+              "योग और अंतर दिया हो, तो बड़े की आयु = (योग + अंतर) ÷ 2।"),
 }
 SYLLABUS = {
     "gk": (("मौलिक अधिकार", "Fundamental Rights in the Indian Constitution",
