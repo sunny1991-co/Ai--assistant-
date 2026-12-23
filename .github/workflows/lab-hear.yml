@@ -1,0 +1,16 @@
+name: Lab · listening to a lab Short (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/*.mp3']
+permissions:
+  contents: read
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+        run: python3 studio/lab/hear.py studio/lab/kumbh.mp3
