@@ -1,4 +1,4 @@
-# क्विज़ 23 दिसंबर 2026  ·  स्थिति: approved
+# क्विज़ 23 दिसंबर 2026  ·  स्थिति: made
 
 - ⚠ सामान्य ज्ञान: वेबसाइट के और सवाल नहीं बने (TimeoutError)।
 
@@ -324,3 +324,20 @@
 
 ## स्रोत (feeds)
 ✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 10  ✔ The Hindu: 60  ✔ The Hindu: 40  ✔ The Hindu: 39  ✔ Indian Express: 37  ✔ BBC: 29  ✔ BBC हिंदी: 17  ✔ Google News: 21  ✔ Google News: 40  ✔ Google News: 5
+
+
+## वीडियो की जाँच (आवाज़, फ़ोटो, स्क्रीन के निशान)
+
+- ✔ short-math.mp4
+- ✔ short-ca.mp4
+- ✔ short-science.mp4
+- ✔ long-math.mp4
+- ✔ long-reasoning.mp4
+
+## पब्लिक से पहले 4 सवाल (Gemini जाँच)
+
+- ❌ short-ca.mp4: जाँच नहीं हो पाई (RuntimeError: Gemini quota/key: 429), इसलिए पब्लिक नहीं होगी
+- ❌ short-math.mp4: जाँच नहीं हो पाई (RuntimeError: Gemini quota/key: 429), इसलिए पब्लिक नहीं होगी
+- ❌ short-science.mp4: जाँच नहीं हो पाई (RuntimeError: Gemini quota/key: 429), इसलिए पब्लिक नहीं होगी
+- ❌ long-math.mp4: जाँच नहीं हो पाई (RuntimeError: Gemini quota/key: 429), इसलिए पब्लिक नहीं होगी
+- ❌ long-reasoning.mp4: जाँच नहीं हो पाई (RuntimeError: Gemini quota/key: 429), इसलिए पब्लिक नहीं होगी
