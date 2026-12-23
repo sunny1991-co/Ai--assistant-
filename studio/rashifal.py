@@ -463,10 +463,14 @@ def _ask(prompt):
     _keep("Sarvam", raw)
     return _json_rashi(raw)
 
+PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "—", "\u00a0": " ",
+                       "\u202f": " ", "\u200b": "", "\u2018": "'", "\u2019": "'", "\u201c": "'", "\u201d": "'"})
+
 def _json_rashi(text):
     """The JSON object holding the readings, even with extra text or ``` fences around it."""
     import json
     text = re.sub(r"<think>.*?</think>|```(?:json)?", "", text or "", flags=re.S)
+    text = text.translate(PLAIN)        # 23 Dec v10: gpt-oss wrote "छोटे‑छोटे" (U+2011), missing from the card font
     dec = json.JSONDecoder()
     for variant in (text, re.sub(r",\s*([}\]])", r"\1", text)):
         for m in re.finditer(r"\{", variant):
