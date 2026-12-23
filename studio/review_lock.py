@@ -64,7 +64,8 @@ def require(video, video_id=None):
     try:
         record = json.loads(pass_file(video).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        raise NotReviewed(f"{Path(video).name}: समीक्षा का पास नहीं मिला, इसलिए public नहीं होगी") from None
+        raise NotReviewed(f"{Path(video).name}: समीक्षा का पास नहीं मिला, इसलिए public नहीं होगी। "
+                          "पूरी वीडियो देखकर workflow को passes= दें (studio/channel/REVIEW.md, studio/review_lock.py)") from None
     lacks = missing(record)
     if record.get("sha256") != sha(video):
         lacks.append("the file changed after its review")

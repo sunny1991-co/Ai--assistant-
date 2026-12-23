@@ -15,7 +15,6 @@ a score of at least PASS_SCORE. Only the owner's own Gemini keys are used.
 from __future__ import annotations
 
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -34,33 +33,15 @@ WINNERS = """What the winning Hindi exam-prep videos do (YouTube data, Dec 2026)
   then practice questions with a timer; 15-120 min; topic + "trick"/"one shot" in the title.
 - Calm, sharp backgrounds that fit the topic; no garbled AI letters or broken pictures."""
 
-# 23 Dec (owner: "har video puri dekhoge, hamare jaise channel se tulna karoge"): the same gate for the other two channels.
-# GATE_CHANNEL=sanatan|khoj picks whose winners the video is held against; empty = Exam Adda.
-CHANNELS = {
-    "sanatan": ("Hindi devotional (bhakti) channel", """What the winning Hindi bhakti and rashifal Shorts do (YouTube data, Dec 2026):
-- 3D Bal Hanuman scenes of 11-26 s: every shot really moves, a new shot every 2-4 s, one emotional moment; a child's
-  voice or song, or music only (both are correct there), the same face, crown and clothes in every shot.
-- Rashifal: 23-60 s, the promise in the first second, one clear line at a time, large text, a warm natural voice.
-- Respectful pictures: right hands, faces and deity attributes; nothing against the scriptures."""),
-    "khoj": ("Hindi curiosity and facts channel", """What the winning Hindi fact Shorts do (YouTube data, Dec 2026):
-- 30-70 s; the surprising question or picture in the first 2 s; the picture shows exactly the thing being spoken about;
-  a new moving shot every 2-3 s; a lively natural voice; one clear answer that a viewer can repeat.
-- Every fact is right and can be checked; bright, clear pictures; no garbled letters or fake documents."""),
-}
-
-
 def prompt(kind):
-    about, winners = CHANNELS.get(os.environ.get("GATE_CHANNEL", ""), ("Hindi exam-prep quiz", WINNERS))
-    import winners as seen_winners
-    seen = seen_winners.standard(os.environ.get("GATE_CHANNEL") or "quiz")
-    if seen:
-        winners += "\n\nWhat was really seen when these winners were watched:\n" + seen
-    return winners + PROMPT.format(kind=kind, about=about)
+    import winners
+    seen = winners.standard("quiz")            # what was really seen in the winning videos (winners.py)
+    return WINNERS + ("\n\nWhat was seen when such winners were watched:\n" + seen if seen else "") + PROMPT.format(kind=kind)
 
 
 PROMPT = """
 
-Watch this video from our channel (a {about}, {kind}) to the end, and answer as a strict reviewer.
+Watch this video from our channel (a Hindi exam-prep quiz, {kind}) to the end, and answer as a strict reviewer.
 Reply with JSON only:
 {{"voice_ok": true/false, "voice_note": "Hindi voice clear? any stutter, cut word, robotic or AI-sounding line, wrong
 pronunciation (with the second)",

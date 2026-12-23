@@ -14,7 +14,8 @@ unse achhi hai ya nahi. Achhi hai to public karoge, nahi to us par aur achhi vid
 The reviewer does this for every video of भजन और भाग्य, सच समझो and Exam Adda, without asking the owner each time:
 
 1. Watch the whole video: frames from start to end, at least 2 a second, not a sample.
-2. Sound: nobody here can listen, so `video_gate.py` (Gemini) must have heard it, and final_check must be clean. Not
+2. Sound: nobody here can listen, so Gemini must have heard it (भजन और भाग्य and सच समझो: `video-review.yml` with that channel's
+   key; Exam Adda: `video_gate.py`), once per finished video, and final_check must be clean. Not
    heard means not public.
 3. Facts, names, dates and scripture: checked against a real source, with the link kept in the review.
 4. Side by side with the closest winner of a channel like ours, same topic and length, not older than 30 days.

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -189,6 +190,14 @@ def patient(fn, tries=GEMINI_TRIES, pause=GEMINI_PAUSE, sleep=None):
             sleep(pause)
 
 
+def our_prompt():
+    """The review, held against what was really seen in the winners of this channel's kind (winners.py, 23 Dec)."""
+    import winners
+    seen = winners.standard(os.environ.get("KEYS_OF") or "")
+    return REVIEW_PROMPT + ("\n\nHold it against these winning videos of similar channels (voice, background, motion, "
+                            "writing); say in \"fix\" where it is weaker:\n" + seen if seen else "")
+
+
 def watch_ours(video, key_list):
     import video_watch as vw
     last = None
@@ -196,7 +205,7 @@ def watch_ours(video, key_list):
         f = vw.upload(video, key)
         try:
             return patient(lambda: vw.ask({"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}, [key],
-                                          prompt=REVIEW_PROMPT))
+                                          prompt=our_prompt()))
         except Exception as e:  # noqa: BLE001 — the next key
             last = e
         finally:
