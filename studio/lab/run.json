@@ -1,94 +1,41 @@
 {
  "tag": "lab-hanuman-diya",
- "pictures": [
-  {
-   "name": "s1c",
-   "seed": 5,
-   "model": "black-forest-labs/flux-2-klein-9b",
-   "refs": [
-    "sheet-0"
-   ],
-   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same golden crown, same red dhoti. Close shot at night in a violent rainstorm: the baby monkey, wearing his golden crown, hunches forward and curls both furry hands around a small clay diya with a tiny orange flame bending in the wind, worried anxious eyes looking down at the flame, wet fur, wind-blown leaves and rain, dark blue forest, the flame lights his face warm orange. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  },
-  {
-   "name": "s1d",
-   "seed": 6,
-   "model": "black-forest-labs/flux-2-klein-4b",
-   "refs": [
-    "sheet-0"
-   ],
-   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same golden crown, same red dhoti. Close shot at night in a violent rainstorm: the baby monkey, wearing his golden crown, hunches forward and curls both furry hands around a small clay diya with a tiny orange flame bending in the wind, worried anxious eyes looking down at the flame, wet fur, wind-blown leaves and rain, dark blue forest, the flame lights his face warm orange. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  },
-  {
-   "name": "s3c",
-   "seed": 7,
-   "model": "black-forest-labs/flux-2-klein-4b",
-   "prompt": "Extreme close-up at night in heavy rain: one small clay diya with a cotton wick and a tiny orange flame bent sideways by strong wind, almost going out, standing on a wet dark stone step, raindrops splashing, dark blue light. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  },
-  {
-   "name": "s6c",
-   "seed": 8,
-   "model": "black-forest-labs/flux-2-klein-9b",
-   "refs": [
-    "sheet-0"
-   ],
-   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same golden crown, same red dhoti. Medium close-up in warm golden divine light: an adult's open hand with soft sky-blue skin and a golden bangle gently cups the side of the baby monkey's cheek from the right, palm open, fingers relaxed and together, tender loving touch like a father. The baby monkey leans his cheek into the palm, looking up with shining tearful happy eyes and a loving smile, hands folded in namaste. Only the hand and forearm of the adult are visible, coming from the right edge. Blurred golden diya lights behind. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  },
-  {
-   "name": "s6d",
-   "seed": 9,
-   "model": "black-forest-labs/flux-2-klein-4b",
-   "refs": [
-    "sheet-0"
-   ],
-   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same golden crown, same red dhoti. Medium close-up in warm golden divine light: an adult's open hand with soft sky-blue skin and a golden bangle gently cups the side of the baby monkey's cheek from the right, palm open, fingers relaxed and together, tender loving touch like a father. The baby monkey leans his cheek into the palm, looking up with shining tearful happy eyes and a loving smile, hands folded in namaste. Only the hand and forearm of the adult are visible, coming from the right edge. Blurred golden diya lights behind. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  },
-  {
-   "name": "s6e",
-   "seed": 10,
-   "model": "black-forest-labs/flux-2-klein-4b",
-   "refs": [
-    "sheet-0"
-   ],
-   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same golden crown, same red dhoti. Medium shot in warm golden divine light, side view: the baby monkey stands with folded hands and eyes closed in bliss, head slightly bowed, no crown on his head, soft golden-brown hair. An adult's open hand with soft sky-blue skin and a golden bangle rests lightly with a flat palm on top of his head in blessing, fingers together and relaxed. Only the hand and forearm of the adult are visible, coming from the upper right. Blurred golden diya lights behind. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
-  }
- ],
  "clips": [
   {
-   "name": "c2",
-   "image": "s2b",
+   "name": "c1",
+   "image": "s1c",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 42,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, mouth open",
-   "prompt": "Heavy rain falls and wind shakes the leaves. The baby monkey leans further over the small clay lamp and moves both hands around the flame to shield it, his tail curls, the flame flickers and bends in the wind. Slow camera push in. 3D animated film, smooth natural motion, high quality."
+   "seed": 7,
+   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
+   "prompt": "Strong wind and heavy rain. The flame bends and flickers in the wind; the baby monkey anxiously pulls the lamp closer to his chest and leans over it to protect the flame, his wet fur and tail move in the wind, leaves fly past. Slow camera push in towards his face. 3D animated film, smooth natural motion, high quality."
   },
   {
-   "name": "c4",
+   "name": "c4b",
    "image": "s4b",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 42,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, mouth open",
-   "prompt": "The baby monkey prays with folded hands in the rain, his lips tremble slightly, a tear rolls down his cheek, his chest rises with a deep breath, he bows his head a little. Rain falls. Slow camera push in. 3D animated film, smooth natural motion, high quality."
+   "seed": 11,
+   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
+   "prompt": "The baby monkey keeps his eyes closed and his mouth closed the whole time, praying quietly and almost still with folded hands. He breathes softly, one tear slides down his cheek. Rain falls around him. Very slow camera push in. The crown stays the same. 3D animated film, smooth natural motion, high quality."
   },
   {
-   "name": "c5",
-   "image": "s5a",
-   "seconds": 4.0,
-   "steps": 6,
-   "seed": 42,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, mouth open",
-   "prompt": "Golden light grows brighter out of the arch, diya flames flicker and sparks rise. The baby monkey slowly walks forward up the steps towards the light, his tail swaying. Camera slowly rises and follows. 3D animated film, smooth natural motion, high quality."
-  },
-  {
-   "name": "c3",
-   "image": "s3b",
+   "name": "c3b",
+   "image": "s3c",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 42,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, mouth open",
-   "prompt": "The white smoke curls upward from the wick and is blown away by the wind, raindrops fall and splash on the wet stone. Slow camera push in. 3D animated film, smooth natural motion, high quality."
+   "seed": 7,
+   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
+   "prompt": "A strong gust of wind blows the small flame sideways, the flame shrinks and goes out completely, leaving only white smoke curling up from the wick. The scene turns dark blue. Raindrops splash. 3D animated film, smooth natural motion, high quality."
+  },
+  {
+   "name": "c6",
+   "image": "s6c",
+   "seconds": 4.0,
+   "steps": 6,
+   "seed": 7,
+   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
+   "prompt": "The gentle blue hand softly strokes the baby monkey's cheek. The baby monkey slowly closes his eyes with a happy smile and leans his face into the palm, a tear of joy rolls down, folded hands. Diya flames flicker in the golden background. Slow camera push in. 3D animated film, smooth natural motion, high quality."
   }
  ]
 }
