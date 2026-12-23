@@ -2,7 +2,7 @@ name: Lab · the diya Short, checked before YouTube (one video, asked for by the
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: [studio/lab/diya/short.mp4]
+    paths: [studio/lab/diya/hear.py]
 permissions:
   contents: read
 jobs:
@@ -16,9 +16,7 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow
       - run: python studio/final_check.py studio/lab/diya --short-max 25.5
-      - if: always()
-        env:
+      - env:
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
-          GEMINI_API_KEY_2_SANATAN: ${{ secrets.GEMINI_API_KEY_2_SANATAN }}
           KEYS_OF: sanatan
-        run: python studio/full_review.py studio/lab/diya/short.mp4 "$RUNNER_TEMP/review" --compare g6wsToWj0Xg --kind हनुमान --channel sanatan
+        run: python studio/lab/diya/hear.py
