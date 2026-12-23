@@ -1,0 +1,59 @@
+name: "Sabhi keys: kaun-si chal rahi hai"
+# Owner (23 Dec): every key we need must work. One table for the three channels; never prints a key.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/all_keys.py, .github/workflows/all-keys.yml]
+permissions:
+  contents: read
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q huggingface_hub 'kaggle>=1.8.0' six
+      - name: Check
+        env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          CF_ACCOUNT_ID_SANATAN: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN_SANATAN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          HF_TOKEN_SANATAN: ${{ secrets.HF_TOKEN_SANATAN }}
+          KAGGLE_USERNAME_SANATAN: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_SANATAN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          SARVAM_API_KEY_KHOJ: ${{ secrets.SARVAM_API_KEY_KHOJ }}
+          CF_ACCOUNT_ID_KHOJ: ${{ secrets.CF_ACCOUNT_ID_KHOJ }}
+          CF_API_TOKEN_KHOJ: ${{ secrets.CF_API_TOKEN_KHOJ }}
+          HF_TOKEN_KHOJ: ${{ secrets.HF_TOKEN_KHOJ }}
+          KAGGLE_USERNAME_KHOJ: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          KAGGLE_API_TOKEN_KHOJ: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+          SARVAM_API_KEY_QUIZ: ${{ secrets.SARVAM_API_KEY_QUIZ }}
+          CF_ACCOUNT_ID_QUIZ: ${{ secrets.CF_ACCOUNT_ID_QUIZ }}
+          CF_API_TOKEN_QUIZ: ${{ secrets.CF_API_TOKEN_QUIZ }}
+          HF_TOKEN_QUIZ: ${{ secrets.HF_TOKEN_QUIZ }}
+          KAGGLE_USERNAME_QUIZ: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
+          KAGGLE_API_TOKEN_QUIZ: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          SARVAM_API_KEY_QUIZ_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          set -o pipefail
+          python studio/all_keys.py | tee -a "$GITHUB_STEP_SUMMARY"
