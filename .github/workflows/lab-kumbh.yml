@@ -14,16 +14,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - run: pip install -q pillow numpy "huggingface_hub>=0.31,<2"
       - env:
           GH_TOKEN: ${{ github.token }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN }}
-          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
           CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
         run: |
           python studio/lab/kumbh.py "$RUNNER_TEMP/g"
-          cd "$RUNNER_TEMP/g" && tar cf kumbh.tar $(ls | grep -E "^[kv]-") && gh release upload lab-channels kumbh.tar --clobber -R "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP/g" && tar cf kumbhb.tar $(ls | grep -E "^[kv]-") && gh release upload lab-channels kumbhb.tar --clobber -R "$GITHUB_REPOSITORY"

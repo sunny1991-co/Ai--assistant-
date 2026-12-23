@@ -1,64 +1,71 @@
-"""Test only: the first "one sign, next 7 days" Short (Kumbh, 25-31 Dec 2026): pictures and voice (never YouTube).  python studio/lab/kumbh.py OUT"""
-import io, os, sys, shutil
+"""Test only: a livelier script for the Kumbh Short: five voices, heard and compared, and three new pictures.  python studio/lab/kumbh.py OUT"""
+import base64, io, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PIL import Image
-import makeover_stages, media
+import makeover_stages, media, video_watch
 
-A = Path(__file__).resolve().parents[1] / "assets"
-LOOK = (" Photorealistic cinematic film still, shot on a large-format camera, rich deep blue and warm gold colours, volumetric light, fine detail, natural skin, "
-        "vertical composition, the subject in the upper middle of the frame, the lower third calm and dark, nothing important in the top tenth. No text, no letters, no numbers, no logos.")
+LINES = [("कुंभ वालों! सोमवार को, आसमान में कुछ ऐसा हो रहा है, जो सीधा आपके लिए है!", 1.08),
+         ("कल से शुरू हो रहा है आपका नया हफ़्ता! और चंद्रमा और गुरु, आ रहे हैं एक साथ, आपके रिश्तों के घर में!", 1.08),
+         ("कोई रूठा है? कोई बात अटकी है? तो सोमवार को, पहला फ़ोन आप कीजिए!", 1.04),
+         ("लेकिन! बुधवार और गुरुवार को, एक ग़लती मत करना...", 1.0),
+         ("गुस्से में हाँ, और जल्दी में ना... दोनों मत बोलना!", 1.0),
+         ("और शनिवार शाम, पीपल के नीचे, एक दीपक। बस, इतना सा उपाय!", 1.04),
+         ("कुंभ वाले हैं? तो पूरे जोश से लिखिए, हर हर महादेव!", 1.06)]
+SPEAKERS = ("shubh", "kabir", "aditya", "ishita", "priya")
+LOOK = (" Photorealistic cinematic film still, rich deep blue and warm gold colours, volumetric light, natural skin, vertical composition, the face in the upper middle of the frame, "
+        "the lower third calm and dark, nothing important in the top tenth. No text, no letters, no numbers, no logos.")
 MAN = "a handsome Indian man of thirty with short black hair and a light beard, in a simple indigo kurta, "
-SHOTS = [
-    ("A powerful Indian water bearer with long dark hair and an indigo dhoti stands on a mountain rock at night and tilts one large golden clay pot; glowing blue water full of tiny stars "
-     "pours from the pot down into the sky. Low angle, huge Milky Way behind.", None),
-    ("The bright full moon rises over an ancient Indian temple on a river ghat, its light a silver road on the calm water, a few floating oil lamps, deep blue evening.", None),
-    ("Deep space: the large bright moon and beside it the giant planet Jupiter with its brown and cream cloud bands, very close together, golden light glowing between them, stars behind.", None),
-    ("Medium shot: " + MAN + "laughs with joy and shakes hands with an older Indian man in a cream kurta, in a warm sunlit courtyard of an old haveli, marigold garlands behind.", None),
-    ("Medium shot: " + MAN + "stands alone and thoughtful, his hand on his chin, at a fork of two misty forest paths at dusk, a thin crescent moon in the grey-blue sky.", None),
-    ("Close view: two hands place one small burning clay oil lamp at the foot of a huge old peepal tree with red sacred threads around its trunk, evening, warm light on the bark, fireflies.", None),
-    ("Lord Shiva exactly as in the reference picture, sitting in meditation on the rock with the trident, now at night under a sky full of stars, soft blue light, golden glow behind his head.", "shiv-ref.jpg")]
-LINES = ["कुंभ राशि वालों! कल से शुरू हो रहे सात दिनों में, एक दिन बहुत ख़ास है।",
-         "वो दिन है, अट्ठाईस दिसंबर, सोमवार।",
-         "उस दिन चंद्रमा और गुरु, दोनों साथ होंगे, आपके सातवें भाव में।",
-         "रिश्तों और साझेदारी में, अच्छी ख़बर मिल सकती है।",
-         "बस, तीस और इकतीस दिसंबर को, जल्दबाज़ी में कोई फ़ैसला मत लेना।",
-         "उपाय भी आसान है। शनिवार की शाम, पीपल के नीचे सरसों के तेल का दीपक।",
-         "कुंभ राशि वाले हैं, तो कमेंट में लिखिए, हर हर महादेव!"]
+PICS = {"a": "Dramatic close-up of a powerful Indian water bearer with long dark hair blowing in the wind, looking straight into the camera with bright intense eyes that reflect stars, one golden clay pot on his shoulder "
+             "with glowing blue starry water spilling over its edge, huge Milky Way behind.",
+        "b": "Medium shot: " + MAN + "sits by a window at golden evening light, holds a mobile phone to his ear and breaks into a big relieved happy smile, eyes wet with joy, a small brass lamp on the sill.",
+        "c": "Medium close shot: " + MAN + "frowning and angry, holds a mobile phone in front of him, his thumb just above the screen, hesitating, dark room, cold blue light from the phone on his face, rain on the window behind."}
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 
 
-def draw(job):
-    i, k = job
-    text, ref = SHOTS[i]
-    accounts = [(os.environ[a], os.environ[b]) for a, b in (("CF_ACCOUNT_ID", "CF_API_TOKEN"), ("CF_ACCOUNT_ID_2", "CF_API_TOKEN_2")) if os.environ.get(a)]
-    for n in range(3):
-        try:
-            form = {"prompt": text + LOOK, "width": "768", "height": "1344", "seed": str(8100 + 97 * i + 13 * k)}
-            if ref:
-                form["input_image_0"] = (A / ref).read_bytes()
-            Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(out / f"k-{i}-{k}.jpg", quality=95)
-            print("picture", i, k, "ok", flush=True); return
-        except Exception as exc:  # noqa: BLE001
-            print("picture", i, k, str(exc)[:120], flush=True)
-            if "429" in str(exc) and len(accounts) > 1:
-                os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"] = accounts[1]
+def speak(job):
+    sp, i = job
+    text, pace = LINES[i]
+    body = {"text": text, "target_language_code": "hi-IN", "speaker": sp, "model": "bulbul:v3", "pace": pace, "temperature": 0.85, "speech_sample_rate": 24000}
+    d = media._post("https://api.sarvam.ai/text-to-speech", body, {"api-subscription-key": os.environ["SARVAM_API_KEY"]})
+    (out / f"v-{sp}-{i}.wav").write_bytes(base64.b64decode(d["audios"][0]))
 
 
-for speaker in ("ishita", "shubh"):
+parts, names = [], []
+for sp in SPEAKERS:
     try:
-        for i, (f, _) in enumerate(media.make_voices(str(out / "raw" / speaker), [{"text": t, "mood": "wow" if i in (0, 3, 6) else "normal"} for i, t in enumerate(LINES)], speaker=speaker)):
-            shutil.copy(f, out / f"v-{speaker}-{i}.wav")
-        print("voice", speaker, "ok", flush=True)
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(speak, [(sp, i) for i in range(len(LINES))]))
+        (out / "l.txt").write_text("".join(f"file '{out.resolve()}/v-{sp}-{i}.wav'\n" for i in range(len(LINES))))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", out / "l.txt", "-b:a", "64k", out / f"v-{sp}.mp3"], check=True)
+        parts += [{"text": f"Voice {sp}:"}, {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode((out / f"v-{sp}.mp3").read_bytes()).decode()}}]; names.append(sp)
+        print("voice", sp, "ok", flush=True)
     except Exception as exc:  # noqa: BLE001
-        print("voice", speaker, str(exc)[:160], flush=True)
-draw((0, 0))                    # finds the account that still has something left today
-with ThreadPoolExecutor(3) as pool:
-    list(pool.map(draw, [(i, 0) for i in range(1, 7)]))
-try:
-    from huggingface_hub import HfApi
-    for name in ("HF_TOKEN_CHANNEL", "HF_TOKEN"):
-        q = HfApi(token=os.environ[name]).get_zero_gpu_quota(); print(name, "seconds left", q.remaining, flush=True)
-except Exception as exc:  # noqa: BLE001
-    print("quota", type(exc).__name__)
+        print("voice", sp, str(exc)[:200], flush=True)
+
+
+def draw(k):
+    for _ in range(3):
+        try:
+            form = {"prompt": PICS[k] + LOOK, "width": "768", "height": "1344", "seed": str(6200 + ord(k))}
+            Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(out / f"k-{k}.jpg", quality=95)
+            print("picture", k, "ok", flush=True); return
+        except Exception as exc:  # noqa: BLE001
+            print("picture", k, str(exc)[:110], flush=True)
+            if "429" in str(exc):
+                os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"] = os.environ["CF_ACCOUNT_ID_2"], os.environ["CF_API_TOKEN_2"]
+
+
+for k in PICS:
+    draw(k)
+ask = ("These voices read the same lines of a Hindi horoscope YouTube Short. A viewer must stop scrolling in the first second. Listen to each fully. Answer JSON only: {\"voices\": {\"<name>\": "
+       "{\"energy\": 0-10, \"natural\": 0-10, \"like_a_friend_talking\": 0-10, \"stops_scrolling\": 0-10, \"bad_words\": \"mispronounced or cut words with the line\"}}, \"best\": \"<name>\", \"why\": \"one line\"}. Names: ")
+
+
+def post(url, body, headers, timeout=200):
+    body["contents"][0]["parts"] = parts + [{"text": ask + ", ".join(names)}]
+    return video_watch.writer._post(url, body, headers, timeout=timeout)
+
+
+print("HEARD", json.dumps(video_watch.ask(parts[1], video_watch.keys("sanatan")[:1], models=("gemini-flash-lite-latest",), post=post, prompt=ask), ensure_ascii=False))
