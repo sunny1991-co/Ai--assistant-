@@ -242,7 +242,10 @@ def thumbs(token, out, pairs):
 # what the most-watched Hindi exam-prep videos of the last month look like, from public YouTube data (search.list
 # is 100 quota units a call, so RESEARCH_QUERIES stays short).
 RESEARCH_QUERIES = ("gk quiz hindi", "current affairs today hindi", "maths trick ssc", "reasoning trick ssc",
-                    "science gk hindi", "computer gk hindi", "gk questions shorts")
+                    "science gk hindi", "computer gk hindi", "gk questions shorts",
+                    # 23 Dec, owner: "hamare jaise channels ko observe karo": faceless quiz channels like ours
+                    "current affairs quiz shorts", "maths quiz shorts hindi")
+LIKE_US = 200_000          # "a channel like ours": under this many subscribers (no big teacher brand)
 
 
 def duration_seconds(iso):
@@ -300,6 +303,19 @@ def research(token, out_md, days=30, queries=RESEARCH_QUERIES):
                           f"{r['channel'][:30].replace('|', '·')} ({r['subs']:,}) | "
                           f"[{r['title'][:80].replace('|', '·')}](https://youtu.be/{r['id']}) |")
             md.append("")
+    # 23 Dec, owner: "hamare jaise channels ko observe karo ki vah kis prakar ki a rahe hain aur views a rahe hain
+    # subscribe kar rahe hain log": small channels whose videos win now, and what views each subscriber brings
+    small = sorted((r for r in rows if 0 < r["subs"] < LIKE_US), key=lambda r: -r["per_day"])
+    md += [f"## Channels like ours (under {LIKE_US:,} subscribers): {len(small)} videos", "",
+           "| views/day | length | likes | comments | channel (subs) | title |", "|---|---|---|---|---|---|"]
+    for r in small[:25]:
+        md.append(f"| {r['per_day']:,} | {r['seconds'] // 60}:{r['seconds'] % 60:02d} | {r['likes']:,} | "
+                  f"{r['comments']:,} | {r['channel'][:30].replace('|', '·')} ({r['subs']:,}) | "
+                  f"[{r['title'][:80].replace('|', '·')}](https://youtu.be/{r['id']}) |")
+    md.append("")
+    with open(os.path.splitext(out_md)[0] + ".json", "w", encoding="utf-8") as f:   # for the daily side-by-side
+        json.dump([{k: r[k] for k in ("id", "title", "channel", "subs", "per_day", "seconds", "query")} for r in
+                   sorted(rows, key=lambda r: -r["per_day"])], f, ensure_ascii=False, indent=1)
     # how the winners are built: their chapters (the screenplay) and how their descriptions open
     md += ["## How the top videos are built", "",
            "YouTube's API gives no audio or transcript of other channels' videos; chapters and descriptions show the "
