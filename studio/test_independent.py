@@ -387,7 +387,7 @@ class StudioTests(unittest.TestCase):
             if lucky:
                 self.assertEqual(lucky[-1]["slot"], rashifal.LUCKY_END_SLOT)
                 self.assertLessEqual(len(lucky[-1]["text"].split()), 10)   # about 3.5 s even with a three-word jaykara
-                self.assertNotIn("image2", lucky[1])
+                self.assertEqual(lucky[1]["image2"], "@lucky-1-two")          # 23 Dec v12: the lucky sign shows its graha too
 
     def test_short_opening_short_end_same_signs_bigger_text(self):
         # 23 Dec full watch: ॐ card 7 s / 6 s at the start, a 6 s lucky end, 4 signs vs 3, small बचें/उपाय
@@ -438,6 +438,11 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(got["rashi"]["मेष"]["khas"], "छोटे-छोटे काम आसान")        # 23 Dec v10: card font
         self.assertEqual(rashifal.whole_khas("लाभ का अवसर मिल सकता।"), "लाभ का अवसर मिल सकता है")
         self.assertEqual(rashifal.bache_spoken("बिना कारण झगड़ा"), "बिना कारण झगड़े से बचना")      # 23 Dec v11
+        for bookish in ({"khas": "विवेचनशील विचारों से समाधान संभव है", "bache": "जल्दबाज़ी"},
+                        {"khas": "मेहनत से लाभ संभव है", "bache": "असंगतता"}):          # 23 Dec v12
+            self.assertIn("कठिन", rashifal._sign_problem(bookish))
+        ex = rashifal.example()
+        self.assertTrue(all(rashifal._sign_problem(ex["rashi"][s]) is None for s in rashifal.SIGNS))
         self.assertEqual(rashifal.bache_spoken("कड़वी बातें", "बचें"), "कड़वी बातों से बचें")
         self.assertEqual(rashifal.bache_spoken("छोटी ग़लतियाँ"), "छोटी ग़लतियों से बचना")
         self.assertEqual(rashifal.bache_spoken("अचानक फ़ैसलों से"), "अचानक फ़ैसलों से बचना")
