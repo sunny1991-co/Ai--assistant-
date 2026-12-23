@@ -822,7 +822,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
         v, h = values[sign], p["houses"][sign]
         sky = graha_line(sign, h, p["with_moon"])
         items, label = strip(h, p["moon_sign"])
-        khas, bache = whole_khas(v["khas"]), v["bache"].strip().rstrip("।.")
+        khas, bache = whole_khas(v["khas"].translate(PLAIN)), v["bache"].translate(PLAIN).strip().rstrip("।.")
         # owner: casual, like talking to a friend — "मेष वालों, … बस … से बचना। उपाय है …" (one flowing sentence: "उपाय?" sounded abrupt) (a comma, not "!", keeps it in 179 s)
         parts = SIGN_WAYS[turn(d, len(SIGN_WAYS), SIGNS.index(sign))](sign, sky_short(sign, h), khas, bache, upay[sign])
         if sign in best:

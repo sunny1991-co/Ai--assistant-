@@ -549,7 +549,9 @@ def varsh_clip(line, audio, duration, clip, i, n, sign, year, t0):
 def cache_identity(channel, topic, which):
     key = ["independent-v10-one-thing-at-a-time" if channel == "makeover" else "independent-v4", channel, topic.strip(), which]
     if topic.strip().startswith(rashifal.PREFIX):
-        key[0] = "rashifal-v38-editor-corrects"  # 23 Dec: v33 plan had verb-बचें lines; no keep line, ॐ at the centre (v30: 4 s opening); one Short, solar-system cards: never reuse older plans or cards
+        # 23 Dec: a fix in the writer once re-used the old plan because this name was not changed by hand;
+        # the writer's own code is now part of the name, so any change to rashifal.py writes the plan afresh
+        key[0] = "rashifal-v39-" + hashlib.sha256(Path(rashifal.__file__).read_bytes()).hexdigest()[:12]  # 23 Dec: v33 plan had verb-बचें lines; no keep line, ॐ at the centre (v30: 4 s opening); one Short, solar-system cards: never reuse older plans or cards
     if lifestyle_subject(channel, topic):
         key.append(lifestyle_subject(channel, topic))
     return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
