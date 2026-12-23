@@ -1,4 +1,4 @@
-import os, sys, unittest, unittest.mock
+import json, os, sys, unittest, unittest.mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 import examadda_channel as ch
@@ -97,12 +97,16 @@ class ChannelTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(ch, "api", fake):
             rows = ch.research("t", os.path.join(d, "c.md"), queries=("x", "y"))
             md = open(os.path.join(d, "c.md"), encoding="utf-8").read()
+            listed = json.load(open(os.path.join(d, "c.json"), encoding="utf-8"))
+        self.assertEqual([r["id"] for r in listed], ["b", "a"])
         self.assertEqual(len(rows), 2)                     # a video found by two queries counts once
         self.assertEqual(ch.duration_seconds("PT1H2M3S"), 3723)
         self.assertIn("## Shorts (≤ 3 min): 1 videos", md)
         self.assertIn("| 5,000 | 50,000 | 62:03 | Other (900) |", md)
         self.assertIn("GK · Short", md)
         self.assertIn("chapters: Intro → Topic samjhiye → Questions", md)
+        self.assertIn("## Channels like ours (under 200,000 subscribers): 2 videos", md)
+        self.assertTrue(md.index("| 5,000 | 62:03 |") < md.index("| 100 | 0:45 |"))
 
     def test_watch_notes_each_video_and_survives_one_that_fails(self):
         import tempfile
