@@ -96,6 +96,8 @@ def main(run, out, old):
     def log(text):
         print(text, flush=True)
         lines.append(text)
+    for f in Path(__file__).parent.glob("*.png"):      # a start picture kept in the repository (a clip's last frame)
+        shutil.copyfile(f, old / f.name)
     for job in run.get("pictures", []):
         try:
             picture(job, out, old)

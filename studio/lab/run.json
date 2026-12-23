@@ -2,40 +2,22 @@
  "tag": "lab-hanuman-diya",
  "clips": [
   {
-   "name": "c1",
-   "image": "s1c",
+   "name": "c4c",
+   "image": "s4end",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 7,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
-   "prompt": "Strong wind and heavy rain. The flame bends and flickers in the wind; the baby monkey anxiously pulls the lamp closer to his chest and leans over it to protect the flame, his wet fur and tail move in the wind, leaves fly past. Slow camera push in towards his face. 3D animated film, smooth natural motion, high quality."
+   "seed": 3,
+   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, wide open mouth, changing crown, green eyes, blue eyes",
+   "prompt": "The rain stops. Warm bright golden light slowly rises from the front and spreads over the baby monkey's face, turning the cold blue night into warm gold. He gently opens his big amber-brown eyes and looks ahead with wonder and a small closed-mouth smile, hands still folded, golden light reflecting in his eyes, golden sparkles float. The crown stays the same. Static camera. 3D animated film, smooth natural motion, high quality."
   },
   {
-   "name": "c4b",
-   "image": "s4b",
+   "name": "c4d",
+   "image": "s4end",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 11,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
-   "prompt": "The baby monkey keeps his eyes closed and his mouth closed the whole time, praying quietly and almost still with folded hands. He breathes softly, one tear slides down his cheek. Rain falls around him. Very slow camera push in. The crown stays the same. 3D animated film, smooth natural motion, high quality."
-  },
-  {
-   "name": "c3b",
-   "image": "s3c",
-   "seconds": 3.0,
-   "steps": 6,
-   "seed": 7,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
-   "prompt": "A strong gust of wind blows the small flame sideways, the flame shrinks and goes out completely, leaving only white smoke curling up from the wick. The scene turns dark blue. Raindrops splash. 3D animated film, smooth natural motion, high quality."
-  },
-  {
-   "name": "c6",
-   "image": "s6c",
-   "seconds": 4.0,
-   "steps": 6,
-   "seed": 7,
-   "negative": "static, still image, flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, open mouth, changing crown",
-   "prompt": "The gentle blue hand softly strokes the baby monkey's cheek. The baby monkey slowly closes his eyes with a happy smile and leans his face into the palm, a tear of joy rolls down, folded hands. Diya flames flicker in the golden background. Slow camera push in. 3D animated film, smooth natural motion, high quality."
+   "seed": 21,
+   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, wide open mouth, changing crown, green eyes, blue eyes",
+   "prompt": "The rain stops. Warm bright golden light slowly rises from the front and spreads over the baby monkey's face, turning the cold blue night into warm gold. He gently opens his big amber-brown eyes and looks ahead with wonder and a small closed-mouth smile, hands still folded, golden light reflecting in his eyes, golden sparkles float. The crown stays the same. Static camera. 3D animated film, smooth natural motion, high quality."
   }
  ]
 }
