@@ -56,3 +56,4 @@ def main(channel, day, out):
 
 if __name__ == "__main__":
     main(*sys.argv[1:4])
+# 23 Dec, pictures again: poses and camera angles

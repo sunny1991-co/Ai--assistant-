@@ -56,6 +56,10 @@ PLACES = ("a high green Himalayan mountain at sunrise with clouds below", "a cos
           "a Himalayan peak above the clouds at sunrise")
 BEHIND = " The background is {p}, rich and detailed, filling the whole frame, never the plain backdrop of the reference image."
 ALIVE = ("Anjana", "monk", "sparrow", "calf", "birds", "cow")
+# The model also copied the reference's pose (standing, hands folded) into every shot: the action and the camera differ now.
+POSE = " Take only his looks from the reference, not his pose: he is in a new, lively pose doing exactly this action{hands}, seen {angle}."
+ANGLES = ("in a three-quarter view from the left", "from a low angle, close to him", "from the side", "in a three-quarter view from the right",
+          "in a close shot of head and shoulders", "in a wide shot from a little above", "in a medium shot from the front")
 EMPTY = " An empty, peaceful place: no animal, no person, no creature anywhere in the picture."
 # Cloudflare gives 10,000 free neurons a day. The 9b model takes about 1,500 a picture (6 pictures empty the day, as on
 # 23 Dec); the 4b keeps the same face for about 200, so the day's seven leave most of the limit to the other videos.
@@ -244,10 +248,12 @@ def moving_shot(clip, seconds, text_png, dst):
          "-c:v", "libx264", "-preset", "fast", "-crf", "19", dst)
 
 
-def picture_prompt(shot, place=PLACES[0]):
+def picture_prompt(shot, place=PLACES[0], angle=ANGLES[0]):
     """(prompt, needs the reference picture) for FLUX.2."""
     text = shot.format(c="the baby monkey Bal Hanuman").replace("mother Anjana", MOTHER)
     return ((SAME if "{c}" in shot else "") + text[0].upper() + text[1:] + "."
+            + (POSE.format(angle="close up" if shot.startswith("close-up") else angle,
+                           hands="" if "hands" in shot or "bow" in shot else ", his hands not folded") if "{c}" in shot else "")
             + BEHIND.format(p=place).replace(", never the plain backdrop of the reference image" if "{c}" not in shot else "\0", "")
             + ("" if "{c}" in shot or any(w in shot for w in ALIVE) else EMPTY) + LOOK), "{c}" in shot
 
@@ -261,7 +267,7 @@ def same_face_pictures(work, day, draw=None):
     draw = draw or makeover_stages._cf
     made = []
     for i, shot in enumerate(scene(day)[2]):
-        text, needs = picture_prompt(shot, PLACES[date.fromisoformat(day).toordinal() % len(SCENES)])
+        text, needs = picture_prompt(shot, PLACES[date.fromisoformat(day).toordinal() % len(SCENES)], ANGLES[i])
         form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i) % 2_000_000_000)}
         if needs:
             form["input_image_0"] = REFERENCE.read_bytes()
