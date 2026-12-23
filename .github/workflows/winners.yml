@@ -1,0 +1,33 @@
+name: "Milte-julte channels ki videos dekho"
+# Owner (23 Dec): first watch how the winning channels like ours make their videos, then make ours. Gemini watches public
+# YouTube videos; nothing is downloaded or uploaded. The notes go to the prerelease lab-winners for the review.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/winners.py]
+permissions:
+  contents: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [sanatan, khoj, quiz]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY_SANATAN: ${{ matrix.channel == 'sanatan' && secrets.GEMINI_API_KEY_SANATAN || '' }}
+          GEMINI_API_KEY_KHOJ: ${{ matrix.channel == 'khoj' && secrets.GEMINI_API_KEY_KHOJ || '' }}
+          GEMINI_API_KEY_QUIZ: ${{ matrix.channel == 'quiz' && secrets.GEMINI_API_KEY_QUIZ || '' }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+        run: |
+          python studio/winners.py "${{ matrix.channel }}" "$RUNNER_TEMP/out"
+          gh release view lab-winners >/dev/null 2>&1 || gh release create lab-winners --prerelease --target "$GITHUB_SHA" --title "lab-winners (notes)" --notes "Notes on public videos, for the review." || true
+          gh release upload lab-winners "$RUNNER_TEMP"/out/*.json --clobber
