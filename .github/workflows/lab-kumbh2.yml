@@ -1,0 +1,30 @@
+name: Lab · motion for the weekly one-sign Rashifal Short (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/kumbh2.py]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow numpy gradio_client "huggingface_hub>=0.31,<2"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null; mkdir -p "$RUNNER_TEMP/g"; gh release download lab-channels -p kumbh.tar -D "$RUNNER_TEMP/g"; tar xf "$RUNNER_TEMP/g/kumbh.tar" -C "$RUNNER_TEMP/g"
+          python studio/lab/kumbh2.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf kumbh2.tar k-2-[12].jpg $(ls -d clips) && gh release upload lab-channels kumbh2.tar --clobber -R "$GITHUB_REPOSITORY"
