@@ -6,23 +6,26 @@ from PIL import Image
 import makeover_stages
 
 MODEL = "black-forest-labs/flux-2-klein-4b"
-LOOK = (" High-end 3D animated feature film still, very detailed, soft cinematic light with depth, reverent and beautiful, vertical "
-        "composition, the face sharp and in the centre of the frame, nothing important in the top fifth. No text, no letters, no logos.")
-GANESH = ("Bal Ganesh, the Hindu god Ganesha as an adorable little child: one elephant head with large soft ears and a gently curved trunk, "
-          "big kind brown eyes, two small white tusks of which his right one is broken short, a red tilak on the forehead, a small ornate golden crown "
-          "with a red gem, chubby child's body with exactly two arms, warm light-golden skin, yellow silk dhoti with a red sash, gold necklace, ")
-SHIV = ("Lord Shiva, the Hindu god, a calm handsome ageless man with a serene compassionate face, smooth fair-blue skin, blue throat, a closed vertical third eye "
-        "in the middle of the forehead between three horizontal lines of white ash, long dark matted hair tied in a high topknot with a thin silver crescent moon "
-        "on it and a small stream of the river Ganga flowing from it, one cobra resting around his neck, rudraksha bead necklaces, tiger skin garment, exactly two arms, ")
+LOOK = (" Breathtaking 3D animated feature film still in the style of a big-budget Indian mythological film, extremely detailed skin, cloth and jewellery, "
+        "volumetric golden light, rich depth, divine glow around the head, reverent and majestic, vertical composition, the face sharp and in the centre, "
+        "nothing important in the top fifth. No text, no letters, no logos.")
+GANESH = ("Little Lord Ganesha as a baby elephant child: a completely real baby elephant's head covered in soft wrinkled light grey-pink elephant skin, no human face, "
+          "no human nose, no hair, no eyebrows, a long curved elephant trunk, wide elephant ears with gold ornaments, wise gentle dark eyes, only a single ivory tusk on one side "
+          "of the trunk and no tusk at all on the other side, three red and white lines of sandalwood paste on the forehead, a tall finely carved golden crown with rubies, "
+          "a chubby child's body with exactly two arms, rich yellow silk dhoti with gold border, red silk shawl, layered gold and pearl necklaces, ")
+SHIV = ("Lord Shiva, majestic and compassionate, a noble ageless Indian face, luminous pale blue skin, darker blue throat, a closed vertical eye in the middle of the forehead "
+        "across three horizontal white ash lines, very long thick matted dreadlocks piled in a high knot and falling over the shoulders, a glowing thin crescent moon in the hair, "
+        "a live cobra with a raised hood coiled around his neck, rudraksha bead garlands, a striped orange and black Bengal tiger skin with long black stripes (no spots) over one shoulder, "
+        "exactly two arms, ")
 SHOTS = {
-    "ganesh": (GANESH + "smiling sweetly and holding one modak sweet in his two small hands, a tiny brown mouse beside his feet looking up, in a flower-filled temple courtyard at golden sunrise.",
-               GANESH + "sitting cross-legged on a red cushion with a brass plate of modaks in front of him, the tiny brown mouse next to the plate, many oil lamps glowing in an old stone temple behind.",
-               GANESH + "close portrait from the chest up, looking at the camera with a loving smile, marigold garlands and soft warm lamps blurred behind him.",
-               GANESH + "bending down to offer a modak to the tiny brown mouse, green Himalayan forest with sun rays behind."),
-    "shiv": (SHIV + "eyes half closed in meditation, close portrait from the chest up, snowy Mount Kailash under a starry blue night behind him.",
-             SHIV + "sitting cross-legged in deep meditation on a rock, hands resting on his knees, a tall trident with a small damru drum tied to it standing in the ground beside him, snowy Mount Kailash at golden sunrise.",
-             SHIV + "looking down with a gentle loving smile, soft blue and golden light on his face, close portrait, snowflakes floating, mountains blurred behind.",
-             SHIV + "standing in moonlight before snowy Mount Kailash, one hand raised in blessing with the open palm to the camera, the other holding a tall trident."),
+    "ganesh": (GANESH + "close portrait from the chest up, smiling with closed lips, warm oil lamps and marigold garlands softly blurred in an old temple behind.",
+               GANESH + "sitting cross-legged on a red velvet cushion, one hand on his knee, the other holding up a white modak dumpling, a tiny mouse beside a brass plate of white modak dumplings, carved temple with hundreds of oil lamps.",
+               GANESH + "kneeling and giving a white modak dumpling to a tiny brown mouse on the ground, Himalayan forest at sunrise, sun rays, flowers.",
+               GANESH + "standing on the steps of a temple at golden sunrise, holding a white modak dumpling in one hand, flower petals falling."),
+    "shiv": (SHIV + "eyes closed in deep meditation, close portrait from the chest up, snowy Mount Kailash under a starry night and a blue-golden aura behind.",
+             SHIV + "sitting cross-legged in deep meditation on a high rock, hands resting on the knees, a tall golden trident with a small two-sided damru drum tied to it standing beside him, vast Mount Kailash at golden sunrise, clouds below.",
+             SHIV + "looking down with half-open eyes and a soft loving smile like a father, close portrait from the chest up, snowflakes floating, warm golden light on one side of the face.",
+             SHIV + "seen from the waist up in moonlight before Mount Kailash, his right hand raised in blessing with the open palm to the camera, five clear fingers."),
 }
 
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -30,7 +33,7 @@ for god, texts in SHOTS.items():
     for i, text in enumerate(texts, 1):
         for _ in range(3):
             try:
-                form = {"prompt": text + LOOK, "width": "768", "height": "1344", "seed": str(4100 + 37 * i)}
+                form = {"prompt": text + LOOK, "width": "768", "height": "1344", "seed": str(5200 + 41 * i)}
                 Image.open(io.BytesIO(makeover_stages._cf(MODEL, form=form))).convert("RGB").save(out / f"god-{god}-{i}.jpg", quality=95)
                 print(god, i, "ok", flush=True); break
             except Exception as exc:  # noqa: BLE001
