@@ -15,6 +15,7 @@ a score of at least PASS_SCORE. Only the owner's own Gemini keys are used.
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -33,15 +34,35 @@ WINNERS = """What the winning Hindi exam-prep videos do (YouTube data, Dec 2026)
   then practice questions with a timer; 15-120 min; topic + "trick"/"one shot" in the title.
 - Calm, sharp backgrounds that fit the topic; no garbled AI letters or broken pictures."""
 
-PROMPT = WINNERS + """
+# 23 Dec (owner: "har video puri dekhoge, hamare jaise channel se tulna karoge"): the same gate for the other two channels.
+# GATE_CHANNEL=sanatan|khoj picks whose winners the video is held against; empty = Exam Adda.
+CHANNELS = {
+    "sanatan": ("Hindi devotional (bhakti) channel", """What the winning Hindi bhakti and rashifal Shorts do (YouTube data, Dec 2026):
+- 3D Bal Hanuman scenes of 11-26 s: every shot really moves, a new shot every 2-4 s, one emotional moment, music only
+  (no voice is correct there), the same face, crown and clothes in every shot.
+- Rashifal: 23-60 s, the promise in the first second, one clear line at a time, large text, a warm natural voice.
+- Respectful pictures: right hands, faces and deity attributes; nothing against the scriptures."""),
+    "khoj": ("Hindi curiosity and facts channel", """What the winning Hindi fact Shorts do (YouTube data, Dec 2026):
+- 30-70 s; the surprising question or picture in the first 2 s; the picture shows exactly the thing being spoken about;
+  a new moving shot every 2-3 s; a lively natural voice; one clear answer that a viewer can repeat.
+- Every fact is right and can be checked; bright, clear pictures; no garbled letters or fake documents."""),
+}
 
-Watch this video from our channel (a Hindi exam-prep quiz, {kind}) to the end, and answer as a strict reviewer.
+
+def prompt(kind):
+    about, winners = CHANNELS.get(os.environ.get("GATE_CHANNEL", ""), ("Hindi exam-prep quiz", WINNERS))
+    return winners + PROMPT.format(kind=kind, about=about)
+
+
+PROMPT = """
+
+Watch this video from our channel (a {about}, {kind}) to the end, and answer as a strict reviewer.
 Reply with JSON only:
 {{"voice_ok": true/false, "voice_note": "Hindi voice clear? any stutter, cut word, robotic or AI-sounding line, wrong
 pronunciation (with the second)",
  "picture_ok": true/false, "picture_note": "background fits the topic? any wrong, garbled or broken picture, fake
 letters, unreadable text (with the second)",
- "answers_ok": true/false, "answers_note": "any answer that looks wrong",
+ "answers_ok": true/false, "answers_note": "any answer or stated fact that looks wrong",
  "score": 0-10 (against the winning videos above: 8 = as good as them),
  "as_good_as_winners": true/false, "weaker_than_winners": ["each thing that is weaker, short"],
  "will_it_work": true/false, "why": "one line", "fix_first": ["what to change before it goes public"]}}"""
@@ -69,7 +90,7 @@ def judge(video, key_list, watch_file=None):
             continue
         try:
             return video_watch.ask({"file_data": {"mime_type": "video/mp4", "file_uri": f["uri"]}}, [key],
-                                   models=models, prompt=PROMPT.format(kind=kind))
+                                   models=models, prompt=prompt(kind))
         except Exception as exc:  # noqa: BLE001 — quota or busy on this key: the next key
             last = exc
         finally:

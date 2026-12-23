@@ -210,9 +210,14 @@ jobs:
         if: steps.day.outputs.todo == 'true'
         env:
           TOPIC: ${{ steps.day.outputs.topic }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY }}
         run: |
           OUT="$RUNNER_TEMP/story-output"
           python3 studio/final_check.py "$OUT" --short-max ${{ matrix.max }}   # master workflow QC; Katha Shorts up to 179 s
-          gh release create "${{ steps.day.outputs.tag }}" "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
+          # owner (23 Dec): watched against the winners of channels like ours; the answers go beside the video for the review
+          GATE_CHANNEL=sanatan python3 studio/video_gate.py "$OUT" "$OUT/review.md" || echo "gate could not run"
+          gh release create "${{ steps.day.outputs.tag }}" $(ls "$OUT/review.md" "$OUT/gate.json" 2>/dev/null) "$OUT/short.mp4" "$OUT/"thumbnail*.jpg "$OUT/youtube.txt" "$OUT/script.json" --title "sanatan: $TOPIC" --notes "AI-generated draft." --latest=false
       # Owner (21 Dec): "videos bnane or dalne ki jimmedari tumhari hai, best videos chahiye". The Short is only made
       # here; it goes to YouTube after it was looked at (frames, faces, movement, captions, title): story-upload.yml.

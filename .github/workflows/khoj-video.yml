@@ -94,11 +94,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SLUG: ${{ inputs.slug }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY }}
         run: |
           OUT="studio/topics/$SLUG/out"
           python3 studio/final_check.py "$OUT" --drop-bad --short-max 179.5   # master workflow QC: a bad video is held back, the good one goes out
+          # owner (23 Dec): watched against the winners of channels like ours; the answers go beside the video for the review
+          GATE_CHANNEL=khoj python3 studio/video_gate.py "$OUT" "$OUT/review.md" || echo "gate could not run"
           TAG="khoj-$SLUG"
-          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail.jpg "$OUT"/youtube.txt 2>/dev/null)
+          FILES=$(ls "$OUT"/*.mp4 "$OUT"/thumbnail.jpg "$OUT"/youtube.txt "$OUT"/review.md "$OUT"/gate.json 2>/dev/null)
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Khoj: $SLUG" --notes "सच समझो: $SLUG — Short, लंबी वीडियो, थंबनेल और YouTube टेक्स्ट।" --latest=false
           gh release upload "$TAG" $FILES --clobber
           URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"

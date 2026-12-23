@@ -6,6 +6,23 @@ compare karo, jab tumhe lagega ki haan puri video sahi hai … tab puri check ka
 So Quiz 2 only makes the videos and puts them in the release `quiz-<date>`. Nothing is uploaded until a reviewer has
 looked at every video with this list. Quiz 3 (`quiz-upload.yml`) runs only by hand, with the names that passed.
 
+## Owner's rule for all three channels (23 Dec)
+
+"Jaise hi koi video banegi, tum pehle use puri video ko dekhoge, phir hamare jaise channel se tulna karoge ki hamari
+unse achhi hai ya nahi. Achhi hai to public karoge, nahi to us par aur achhi video ke liye kaam karoge."
+
+The reviewer does this for every video of भजन और भाग्य, सच समझो and Exam Adda, without asking the owner each time:
+
+1. Watch the whole video: frames from start to end, at least 2 a second, not a sample.
+2. Sound: nobody here can listen, so `video_gate.py` (Gemini) must have heard it, and final_check must be clean. Not
+   heard means not public.
+3. Facts, names, dates and scripture: checked against a real source, with the link kept in the review.
+4. Side by side with the closest winner of a channel like ours, same topic and length, not older than 30 days.
+5. Better or equal, and all of the above yes → public. Otherwise fix the cause and make it again; never "later".
+6. Tell the owner every day what went public, what was held back and why.
+
+A Gemini score alone never decides: on 23 Dec it passed a Short with broken letters at 8/10.
+
 ## How
 
 1. Download the day's release: `gh release download quiz-<date> -p '*.mp4' -p 'review.md' -D <dir>`.
