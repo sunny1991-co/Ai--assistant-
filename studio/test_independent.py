@@ -499,6 +499,14 @@ class StudioTests(unittest.TestCase):
         with patch.object(Path, "read_bytes", return_value=b"changed writer"):
             self.assertNotEqual(independent.cache_identity("sanatan", topic, "short"), one)
 
+    def test_copy_reason_shows_the_sentence_to_avoid(self):
+        import rashifal
+        v = {"khas": "मित्रों के साथ लाभ का योग बन सकता है", "bache": "कड़वी बातें"}
+        data = {"rashi": {s: dict(v, khas=f"{s} में नए काम से लाभ संभव है {i}") for i, s in enumerate(rashifal.SIGNS)}}
+        data["rashi"]["मीन"] = v
+        bad = rashifal._bad_signs(data, {"मीन": [rashifal._reading(v)]})
+        self.assertIn("मित्रों के साथ लाभ", bad["मीन"])                 # 23 Dec v13: the writer sees what not to repeat
+
     def test_groq_waits_out_a_minute_limit_once(self):
         import writer
         waits, calls = [], []

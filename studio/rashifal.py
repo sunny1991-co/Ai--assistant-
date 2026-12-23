@@ -699,9 +699,10 @@ def _bad_signs(data, against=None):
     bad = {s: why for s in SIGNS if (why := _sign_problem(values.get(s)))}
     for s in SIGNS:
         v = values.get(s)
-        if s not in bad and isinstance(v, dict) and any(
-                _words(t) and len(_words(_reading(v)) & _words(t)) / len(_words(t)) >= .6 for t in (against or {}).get(s, [])):
-            bad[s] = "कल के या नमूने के वाक्य से बहुत मिलता है; बिल्कुल नया लिखिए"
+        close = [t for t in (against or {}).get(s, []) if isinstance(v, dict)
+                 and _words(t) and len(_words(_reading(v)) & _words(t)) / len(_words(t)) >= .6]
+        if s not in bad and close:     # 23 Dec v13: the writer was never shown what not to repeat, and wrote it again
+            bad[s] = f"कल के या नमूने के वाक्य से बहुत मिलता है; बिल्कुल नए शब्द लिखिए, इससे अलग: '{close[0][:90]}'"
     soft_total = sum(1 for s in SIGNS if isinstance(values.get(s), dict) and any(m in str(values[s].get("khas", "")) for m in SOFT))
     hard = [s for s in SIGNS if s not in bad and isinstance(values.get(s), dict) and not any(m in str(values[s].get("khas", "")) for m in SOFT)]
     for s in hard[:max(0, 9 - soft_total)]:
@@ -833,7 +834,7 @@ def _plan(p, d, theme, prompt, ranges, previous):
         source = ", ".join(dict.fromkeys(w for w, _ in CALLS)) or "ai"
         data = _repair(data, against)                       # the rules first, then a Hindi editor's read
         data = _edit(data, against)
-        data = _repair(data, against, tries=2)        # what the editor's lines may have broken (copies, length)
+        data = _repair(data, against, tries=3)        # what the editor's lines may have broken (copies, length)
         values, birthday = _check(data, against)
         upay = {s: upay_for(s, d) for s in SIGNS}
     hook, card = hook_line(p)
