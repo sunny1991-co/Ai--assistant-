@@ -4,7 +4,7 @@ on:
     branches: [claude/optimistic-pascal-fet9la]
     paths: [studio/lab/channels.py]
 permissions:
-  contents: read
+  contents: write
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{c: sanatan}]   # quiz and khoj passed on 23 Dec
+        include: [{c: sanatan}, {c: quiz}, {c: khoj}]
     env:
       CF_ACCOUNT_ID: ${{ matrix.c == 'sanatan' && secrets.CF_ACCOUNT_ID_SANATAN || matrix.c == 'quiz' && secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID_KHOJ }}
       CF_API_TOKEN: ${{ matrix.c == 'sanatan' && secrets.CF_API_TOKEN_SANATAN || matrix.c == 'quiz' && secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN_KHOJ }}
@@ -30,8 +30,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
           pip install -q numpy pillow soundfile gradio_client huggingface_hub
       - run: python studio/lab/channels.py ${{ matrix.c }} 2026-12-23 "$RUNNER_TEMP/out"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: channels-${{ matrix.c }}
-          path: ${{ runner.temp }}/out
-          retention-days: 7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view lab-channels >/dev/null 2>&1 || gh release create lab-channels --prerelease --target "$GITHUB_SHA" --title "lab-channels (test)" --notes "Test files, not finished videos."
+          gh release upload lab-channels "$RUNNER_TEMP"/out/* --clobber

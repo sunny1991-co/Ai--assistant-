@@ -24,7 +24,7 @@ def main(channel, day, out):
             for x in qs:
                 if found.get(x.get("image")):
                     x["picture"] = found[x["image"]]
-        jobs = [j for j in quiz.video_jobs(q) if j[1] == "short"][:2]
+        jobs = [j for j in quiz.video_jobs(q) if j[1] == "short"][:1]
         quiz.moving_openings(jobs)
         for name, _, _, qs in jobs:
             if qs[0].get("clip"):
@@ -35,7 +35,7 @@ def main(channel, day, out):
         d = HERE / "topics" / slug
         lines = scriptmd.parse((d / "script.md").read_text(encoding="utf-8"))["short"]
         imgs = [media.image_file(str(d), line["image"]) for line in lines]
-        clips = khoj.start_clips(str(out / "work"), lines, imgs, minutes=12, pictures=2)()
+        clips = khoj.start_clips(str(out / "work"), lines, imgs, minutes=12, pictures=1)()
         for n, c in enumerate(clips.values()):
             shutil.copy(c, out / f"khoj-{n}.mp4")
     shutil.rmtree(out / "work", ignore_errors=True)
