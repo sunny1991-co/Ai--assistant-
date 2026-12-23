@@ -1,0 +1,119 @@
+{
+ "tag": "lab-hanuman-diya",
+ "pictures": [
+  {
+   "name": "sheet-0",
+   "seed": 11,
+   "model": "black-forest-labs/flux-2-klein-9b",
+   "prompt": "High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition. Full body character portrait of Bal Hanuman, an adorable toddler monkey god: soft golden-brown fur, round cream-coloured monkey face with big expressive amber eyes, small round ears, red vertical tilak on the forehead, small golden crown, thin gold necklace, red dhoti with gold border, long curled tail. He stands facing the camera with a gentle innocent smile, hands folded in namaste, plain warm grey studio background, whole body from crown to feet visible, two arms, two legs, one tail."
+  },
+  {
+   "name": "sheet-1",
+   "seed": 29,
+   "model": "black-forest-labs/flux-2-klein-9b",
+   "prompt": "High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition. Full body character portrait of Bal Hanuman, an adorable toddler monkey god: soft golden-brown fur, round cream-coloured monkey face with big expressive amber eyes, small round ears, red vertical tilak on the forehead, small golden crown, thin gold necklace, red dhoti with gold border, long curled tail. He stands facing the camera with a gentle innocent smile, hands folded in namaste, plain warm grey studio background, whole body from crown to feet visible, two arms, two legs, one tail."
+  },
+  {
+   "name": "s1a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Extreme close-up at night in a rainstorm: two small furry golden-brown monkey hands cup a small clay diya oil lamp with a tiny orange flame, protecting it from wind and rain. Raindrops, wet stone step, dark blue stormy background, the flame lights the little fingers from inside. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s1b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Extreme close-up at night in a rainstorm: two small furry golden-brown monkey hands cup a small clay diya oil lamp with a tiny orange flame, protecting it from wind and rain. Raindrops, wet stone step, dark blue stormy background, the flame lights the little fingers from inside. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s2a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Night rainstorm in a forest. The baby monkey kneels on wet stone steps, seen from the side in a medium-wide shot, bending his whole body over a small lit clay diya to shield it from wind and rain, worried face lit warm orange by the flame. Behind him a small ancient stone shrine with an arch, dark and unlit. Heavy rain, blue moonlight. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s2b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Night rainstorm in a forest. The baby monkey kneels on wet stone steps, seen from the side in a medium-wide shot, bending his whole body over a small lit clay diya to shield it from wind and rain, worried face lit warm orange by the flame. Behind him a small ancient stone shrine with an arch, dark and unlit. Heavy rain, blue moonlight. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s3a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "prompt": "Close-up at night in rain: a small clay diya on wet stone whose flame has just gone out, a thin curl of white smoke rising from the black wick, dark blue light, raindrops splashing around. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s3b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "prompt": "Close-up at night in rain: a small clay diya on wet stone whose flame has just gone out, a thin curl of white smoke rising from the black wick, dark blue light, raindrops splashing around. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s4a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Close-up portrait at night in rain: the baby monkey with wet fur, eyes closed, a tear on his cheek, small hands folded in prayer under his chin, cool blue moonlight, dark blurred stone shrine behind him. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s4b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Close-up portrait at night in rain: the baby monkey with wet fur, eyes closed, a tear on his cheek, small hands folded in prayer under his chin, cool blue moonlight, dark blurred stone shrine behind him. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s5a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Wide shot at night: hundreds of small clay diyas glow with bright golden flames on the steps of an ancient stone shrine, golden divine light shines out of the arch, golden sparks float in the air. The baby monkey stands in the middle of the steps seen from behind in three-quarter view, looking at the light in wonder, rain has stopped. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s5b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Wide shot at night: hundreds of small clay diyas glow with bright golden flames on the steps of an ancient stone shrine, golden divine light shines out of the arch, golden sparks float in the air. The baby monkey stands in the middle of the steps seen from behind in three-quarter view, looking at the light in wonder, rain has stopped. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s6a",
+   "seed": 101,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Medium close-up, warm golden divine light: a large gentle adult hand with sky-blue skin and a golden bracelet reaches down from the top of the picture and rests softly on the head of the baby monkey, in blessing. The baby monkey looks up with shining happy eyes and a loving smile, hands folded. Blurred golden diya lights behind. Only the hand and forearm of the adult are visible. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  },
+  {
+   "name": "s6b",
+   "seed": 202,
+   "model": "black-forest-labs/flux-2-klein-4b",
+   "refs": [
+    "sheet-0"
+   ],
+   "prompt": "The character is exactly the baby monkey from the reference image: same face, same fur colour, same crown, same red dhoti. Medium close-up, warm golden divine light: a large gentle adult hand with sky-blue skin and a golden bracelet reaches down from the top of the picture and rests softly on the head of the baby monkey, in blessing. The baby monkey looks up with shining happy eyes and a loving smile, hands folded. Blurred golden diya lights behind. Only the hand and forearm of the adult are visible. High-end 3D animated feature film still, Pixar-quality render, soft fur detail, cinematic lighting, vertical composition."
+  }
+ ]
+}
