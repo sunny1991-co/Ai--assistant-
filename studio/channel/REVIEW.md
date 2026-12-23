@@ -21,6 +21,17 @@ The reviewer does this for every video of भजन और भाग्य, स�
 5. Better or equal, and all of the above yes → public. Otherwise fix the cause and make it again; never "later".
 6. Tell the owner every day what went public, what was held back and why.
 
+### The order of every day (owner, 23 Dec)
+
+1. **Keys**: `all-keys.yml` (06:10 IST) says which key works and what is left. A dead key is told to the owner the same day.
+2. **Winners**: `winners.yml` when `studio/channel/winners/<channel>.json` is older than 14 days: voice, background, writing,
+   motion and shot length of the videos that win now. The gate holds ours against these notes.
+3. **Make**: one try. `review_lock.py attempt` stops a fourth make of the same video in a day.
+4. **Repair, not remake**: Hanuman `redo: 3,5` makes only those shots again; voices and pictures of Khoj and Quiz are cached.
+5. **Review**: the list above, then `review_lock.py pass VIDEO checks.json`, and the pass goes on the release beside the video.
+6. **Public**: `video-privacy.yml` (with tag and file) or `quiz-upload.yml`. Both refuse a video without its pass, a pass with
+   any "no", and a file that changed after its review.
+
 A Gemini score alone never decides: on 23 Dec it passed a Short with broken letters at 8/10.
 
 ## How
