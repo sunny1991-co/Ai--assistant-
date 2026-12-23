@@ -35,7 +35,7 @@ One no here means the video is not better than the winner, so it does not go pub
 4. The end really answers the question. No false suspense, no fear, no promise that cannot be kept.
 5. Rashifal: begin with something that happens in ordinary life, so the viewer says "this happens to me". Never the same opening,
    order or advice as that channel's last 7 Rashifal videos ("day three …" every time is a no); look first at what channels like ours posted this week,
-   learn the form, never copy the words. The days and planets come from the calculated sky.
+   learn the form, never copy the words. Take the next way from `rashifal-styles.md` and write it there. The days and planets come from the calculated sky.
 6. Rashifal: the name letters of the sign large on the screen (from `panchang.NAME_LETTERS`), for people who do not know their sign.
 
 ### The order of every day (owner, 23 Dec)

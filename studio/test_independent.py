@@ -2133,6 +2133,10 @@ class FreeLimitsWatchdogTest(unittest.TestCase):
                 return {"workflow_runs": [{"id": 9, "status": "completed"}]}
             return [] if path.startswith("/releases") else {"workflow_runs": []}
         done = watchdog.start_missing(get, self.ist("2026-12-15", "20:00"))
+        self.assertEqual([x["did"] for x in done], ["पर्व 2026-12-17"])     # owner, 24 Dec: no daily Rashifal any more
+        posts.clear()
+        with mock.patch.object(watchdog, "DAILY_RASHIFAL", True):
+            done = watchdog.start_missing(get, self.ist("2026-12-15", "20:00"))
         self.assertEqual(posts, [
             ("/actions/workflows/independent-studios.yml/dispatches",
              {"ref": "main", "inputs": {"channel": "sanatan", "topic": "दैनिक राशिफल 2026-12-16", "which": "short"}}),

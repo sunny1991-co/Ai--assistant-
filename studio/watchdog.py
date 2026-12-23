@@ -28,6 +28,7 @@ WATCHED = ("independent-studios.yml", "khoj-video.yml", "festival-videos.yml", "
            "kahani-series.yml", "daily-katha.yml")
 ACTIVE = ("queued", "in_progress", "waiting", "requested", "pending")
 MAX_RASHIFAL_RUNS = 4
+DAILY_RASHIFAL = False        # owner, 24 Dec: one sign for a whole week took its place
 RASHIFAL_FROM, RASHIFAL_LAST, MORNING_UNTIL = dt.time(17, 15), dt.time(20, 45), dt.time(9, 0)
 KHOJ_FROM, FESTIVAL_FROM = dt.time(19, 0), dt.time(8, 30)
 
@@ -115,7 +116,7 @@ def start_missing(get, now):
         done.append({"at": now.astimezone(IST).isoformat(timespec="minutes"), "did": did, "why": why})
         print(f"watchdog: started {did} — {why}", flush=True)
 
-    day = rashifal_day(now)
+    day = rashifal_day(now) if DAILY_RASHIFAL else None
     if day is not None:
         since = dt.datetime.combine(day - dt.timedelta(days=1), dt.time(10, 0), UTC)
         mine = [r for r in runs(get, "independent-studios.yml", since) if is_rashifal(r, day)]

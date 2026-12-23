@@ -5,9 +5,7 @@ name: "sanatan · राशिफल Short सुबह YouTube पर"
 # (final_check.py) and uploaded with the AI label and the pinned comment (youtube_upload.py, at most 5 uploads a
 # day). A Short already uploaded is skipped (tags yt-done/rashifal-full-<date>, yt-done/rashifal-lucky-<date>).
 on:
-  schedule:
-    - cron: '45 23 * * *'        # 05:15 IST (GitHub may start it later)
-    - cron: '45 1 * * *'         # 07:15 IST backup if the first was dropped
+  # Stopped 24 Dec (owner): one sign for a whole week, posted the day before, takes the place of the daily Rashifal. By hand only.
   workflow_dispatch:
     inputs:
       day:

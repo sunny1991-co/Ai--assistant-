@@ -4,12 +4,7 @@ on:
   push:
     branches: [main]
     paths: ['studio/daily-edition-request.txt']
-  schedule:
-    # Owner: next day's Rashifal in the app by 18:00 IST, with 20:00 IST as the last check (no morning run).
-    # A later run skips the date once it is made.
-    - cron: '31 10 * * *'       # 16:01 IST — makes tomorrow's Rashifal
-    - cron: '31 11 * * *'       # 17:01 IST — backup if GitHub delayed or dropped the first
-    - cron: '31 14 * * *'       # 20:01 IST — last check
+  # The daily Rashifal is stopped (owner, 24 Dec): one sign for a whole week takes its place. By hand only.
   workflow_call:
     inputs:
       category: {type: string, required: false}
