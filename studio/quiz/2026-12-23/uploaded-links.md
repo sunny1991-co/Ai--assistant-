@@ -1,0 +1,2 @@
+- long-math.mp4: https://youtu.be/EswOx_cGwtQ · औसत 🔥 सेकंडों में हल करने की ट्रिक + 15 ज़रूरी सवाल · public
+- long-reasoning.mp4: https://youtu.be/OOaGAYhIM5g · दिशा ज्ञान 🔥 सेकंडों में हल करने की ट्रिक + 9 ज़रूरी सवाल · public
