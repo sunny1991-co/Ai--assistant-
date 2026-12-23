@@ -89,16 +89,44 @@ def hf_clip_error(exc):
     return next((w for w in ("quota", "exceeded", "timeout", "queue", "GPU task aborted") if w.lower() in text.lower()), "")
 
 
+def check_key(token, others, log):
+    """Is the key saved, valid, free, and a different account from the others? Never prints a name or a key."""
+    from huggingface_hub import HfApi
+    if not token:
+        log("key: not saved")
+        return
+    if token != token.strip():
+        log("key: has a space or line break around it")
+    try:
+        me = HfApi(token=token.strip()).whoami()
+    except Exception as exc:  # noqa: BLE001
+        log(f"key: refused by Hugging Face ({type(exc).__name__})")
+        return
+    log(f"key: valid; free account without card: {me.get('isPro') is False and me.get('canPay') is False}; "
+        f"email verified: {me.get('emailVerified')}")
+    names = set()
+    for t in filter(None, others):
+        try:
+            names.add(HfApi(token=t).whoami().get("name"))
+        except Exception:  # noqa: BLE001
+            log("another channel's key could not be compared")
+    log(f"its own account, not one of the other channels': {me.get('name') not in names}")
+
+
 def main(run, out, old):
     run, out, old = json.loads(Path(run).read_text(encoding="utf-8")), Path(out), Path(old)
     lines = []
-    if run.get("channel") == "khoj":                  # each channel works with its own person's accounts
+    others = [os.environ.get(n, "") for n in ("HF_TOKEN_CHANNEL", "KHOJ_HF_TOKEN_CHANNEL", "HF_TOKEN")]
+    if run.get("channel") in ("khoj", "quiz"):        # each channel works with its own person's accounts
         for name in ("CF_ACCOUNT_ID", "CF_API_TOKEN", "HF_TOKEN_CHANNEL"):
-            os.environ[name] = os.environ.get("KHOJ_" + name, "")
+            os.environ[name] = os.environ.get(f"{run['channel'].upper()}_{name}", "")
 
     def log(text):
         print(text, flush=True)
         lines.append(text)
+    if run.get("only_own"):                           # a key test: this channel's key alone, no common account
+        os.environ["HF_TOKEN"] = ""
+        check_key(os.environ.get("HF_TOKEN_CHANNEL", ""), others, log)
     for f in Path(__file__).parent.glob("*.png"):      # a start picture kept in the repository (a clip's last frame)
         shutil.copyfile(f, old / f.name)
     for job in run.get("pictures", []):
