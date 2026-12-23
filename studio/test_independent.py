@@ -1069,6 +1069,13 @@ class StudioTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"continuity anchor"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
+    def test_daily_anchor_is_fitted_not_fatal(self):
+        long = "Same old sage with white beard and saffron robe. " * 20
+        out = independent.fit_anchor(long, "sanatan")
+        self.assertLessEqual(len(out), 600)
+        self.assertTrue(out.endswith("."))
+        self.assertIn("same face", independent.fit_anchor(None, "sanatan"))
+        self.assertEqual(independent.fit_anchor(" short anchor ", "sanatan"), "short anchor")
     def test_curated_ram_opening_and_timing(self):
         from katha_catalog import specification
         spec=specification("ram",1)

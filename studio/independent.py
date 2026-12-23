@@ -67,6 +67,22 @@ def repeats_previous(ending, scenes, n=8):
             return True
     return False
 
+DEFAULT_ANCHOR = {"sanatan": "Consistent traditional Indian devotional illustration, warm golden temple light; every character keeps "
+                             "the same face, age, skin tone, hair and costume in every scene; same village and temple setting.",
+                  "makeover": "Same room, same windows, doors and ceiling, fixed camera position and lens, natural daylight."}
+
+def fit_anchor(anchor, channel):
+    """The continuity anchor within 600 characters: an over-long one is cut at its last full sentence (or word),
+    a missing one becomes the channel's plain default, so one sloppy writer reply never stops the day's video."""
+    anchor = anchor.strip() if isinstance(anchor, str) else ""
+    if not anchor:
+        return DEFAULT_ANCHOR.get(channel, DEFAULT_ANCHOR["sanatan"])
+    if len(anchor) <= 600:
+        return anchor
+    cut = anchor[:600]
+    end = max(cut.rfind(". "), cut.rfind("; "))
+    return (cut[:end + 1] if end > 200 else cut.rsplit(" ", 1)[0]).strip()
+
 def plan(channel, topic, which="both", series_spec=None, _length_retry=False):
     brand, _, guide = BRANDS[channel]
     prompt = f"""Create an ORIGINAL Hindi YouTube production plan for {brand}, topic: {topic!r}.
@@ -165,6 +181,12 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                 return plan(channel, topic, which, series_spec, _length_retry=True)
             raise ValueError("Missing or oversized continuity anchor")
         p["continuity"] = anchor.strip()
+    else:     # 23 Dec: a daily Katha stopped on a missing/over-long anchor after the one retry was spent on scene count
+        anchor = p.get("continuity")
+        if (not isinstance(anchor, str) or not anchor.strip()) and not _length_retry:
+            print("Continuity anchor missing; one bounded editorial retry.", flush=True)
+            return plan(channel, topic, which, series_spec, _length_retry=True)
+        p["continuity"] = fit_anchor(anchor, channel)
     for key, low, high in (("short", 16, 24) if story else ("short", 5, 8), ("long", 24, 36)):
         if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
