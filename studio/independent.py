@@ -951,7 +951,7 @@ def produce_daily(p, work, out, channel, topic):
                     moves.append(move)
                 report[-1]["camera"] = move
                 # owner (22 Dec): no picture over 8 s — cut the sign's whole slot into its pieces
-                switches = [x * line["slot"] for x in line.get("switches") or ()] if not line.get("brief") else []
+                switches = [x * line["slot"] for x in line.get("switches") or ()]   # lucky signs too (23 Dec v12)
                 rashifal_3d.sign_segment(art[line["sign"]], c1, c2, line["graha"], overlay, audio, line["slot"], clip,
                                          index=index, t0=t0, move=move, clip=gpu_clips.get(line["sign"]), switches=switches)
                 report[-1]["picture_changes"] = [round(x, 2) for x in switches]

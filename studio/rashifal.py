@@ -527,6 +527,9 @@ def _sign_problem(v):
             if re.search(r"[A-Za-z0-9]", text):
                 return f"{field} में अंग्रेज़ी अक्षर या अंक है; केवल हिंदी शब्द"
             return f"{field} में {len(text.split())} शब्द हैं; चाहिए {low}–{high} हिंदी शब्द"
+    hard = [w for w in HARD_WORDS if w in f"{v.get('khas', '')} {v.get('bache', '')}"]
+    if hard:     # 23 Dec v12: "विवेचनशील", "असंगतता", "आडंबर" — bookish words a viewer does not catch at speaking speed
+        return f"कठिन किताबी शब्द ({', '.join(hard)}); बोलचाल के आम शब्द लिखिए जो हर दर्शक तुरंत समझे"
     why = _bache_problem(str(v.get("bache", "")))
     if why:
         return why
@@ -540,6 +543,9 @@ BACHE_VERBS = {"रखें", "करें", "रहें", "दें", "ल
 # is wrong Hindi ("उलझने से" is right); a one-word "बचें" was the worst offender.
 BACHE_NOUN_NA = {"घटना", "रचना", "सूचना", "योजना", "तुलना", "आलोचना", "वंचना", "कल्पना", "भावना", "प्रार्थना", "चेतना", "संभावना"}
 BACHE_GOOD = ("सदुपयोग", "धैर्य", "सकारात्मक", "सावधानी")     # whole words that are good advice, never a thing to avoid
+
+HARD_WORDS = ("विवेचन", "असंगत", "आत्मनिरीक्षण", "सृजनात्मक", "आडंबर", "पदस्थापना", "विश्लेषण", "अनुकूलता", "प्रतिकूल",
+              "संवेदनशीलता", "उथलपुथल", "परिपक्व", "अवलोकन", "दृष्टिकोण", "परिश्रमशील")
 
 def _bache_problem(text):
     words = [w.strip("।.,!") for w in text.split()]
@@ -719,6 +725,7 @@ def _proofread(data, sleep=None):
            "और 'बचना' वाली चीज़ सचमुच कोई बुरी आदत या जोखिम हो (बचत, धैर्य, मेहनत जैसी अच्छी चीज़ नहीं)? "
            "ध्यान दें: 'बस … से बचना' बोलचाल का सही और जानबूझकर रखा गया रूप है (दोस्त से बात जैसा) — इस पर न टोकें; "
            "पहला वाक्य '… संभव है' जैसा छोटा वाक्य हो सकता है। "
+           "ख़ास में किसी बुरी चीज़ से अच्छा फल न बताया जाए (जैसे 'अस्थिर मन से अवसर खुल सकते हैं' — ग़लत अर्थ)। "
            "कठिन या दफ़्तरी शब्द (जैसे 'पदस्थापना') ग़लती माने जाएँ — गाँव-शहर का हर दर्शक तुरंत समझे, ऐसे आम शब्द चाहिए। "
            "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए: ग़लत विभक्ति (जैसे 'के से'), ग़लत वर्तनी, बेमतलब बात। "
            "ठीक हो तो \"ठीक\"; ग़लत हो तो उसी अर्थ का सुधरा रूप {\"khas\": ..., \"bache\": ...} दीजिए — khas 4–8 शब्द, "
@@ -961,7 +968,7 @@ def lucky_part(out, p, signs, head, basis):
                        text=LUCKY_END[turn(p, len(LUCKY_END))].format(jay=comment_jay(p))))
     for i, x in enumerate(scenes):
         x.update(image=f"@lucky-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
-        if x["kind"] == "hook":       # 23 Dec: the opening card turns into the graha wheel halfway
+        if x["kind"] in ("hook", "sign"):   # 23 Dec: the opening turns into the wheel; v12: each sign 8 s on one picture → its graha too
             x.update(image2=f"@lucky-{i}-two", switches=switch_shares(x))
     title = f"{shown} | आज का राशिफल {p['label']} | Aaj Ka Rashifal"
     desc = (head + "\n\n" + "\n".join(f"{SYMBOLS[s['sign']]} {s['sign']}: {s['sky']}। ख़ास: {s['khas']}। उपाय: {s['upay']}।"
