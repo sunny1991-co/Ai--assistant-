@@ -46,6 +46,11 @@ jobs:
         with:
           path: ~/.cache/sanatan-depth
           key: khoj-depth-anything-v2-small-v1
+      - name: At most three makes of one video a day (free limits)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLUG: ${{ inputs.slug }}
+        run: python3 studio/review_lock.py attempt "khoj-$SLUG"
       - name: Make the videos
         id: make
         env:

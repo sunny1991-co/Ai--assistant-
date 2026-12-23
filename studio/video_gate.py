@@ -51,6 +51,10 @@ CHANNELS = {
 
 def prompt(kind):
     about, winners = CHANNELS.get(os.environ.get("GATE_CHANNEL", ""), ("Hindi exam-prep quiz", WINNERS))
+    import winners as seen_winners
+    seen = seen_winners.standard(os.environ.get("GATE_CHANNEL") or "quiz")
+    if seen:
+        winners += "\n\nWhat was really seen when these winners were watched:\n" + seen
     return winners + PROMPT.format(kind=kind, about=about)
 
 

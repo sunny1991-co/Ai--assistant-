@@ -2481,6 +2481,13 @@ class Dec20ThreeChangesTest(unittest.TestCase):
             self.assertEqual(len(images), 7)
             self.assertEqual([r for a, r in asked if a == "two"], ["{c}" in s for s in bal_hanuman.scene(day)[2]])
             self.assertEqual(list(bal_hanuman.moving(images, day, d, run)), [0])
+            asked.clear()                                    # a repair of shot 2: one picture, no clip made twice
+            bal_hanuman.forget(d, "2")
+            self.assertEqual(bal_hanuman.same_face_pictures(d, day, draw=draw), images)
+            self.assertEqual(len(asked), 1)
+            again = []
+            bal_hanuman.moving(images, day, d, lambda jobs, out, deadline: again.extend(j[0] for j in jobs))
+            self.assertNotIn("hanuman-0", again)
             text = bal_hanuman.overlay(Path(d) / "t.png", "जय हनुमान")
             bal_hanuman.moving_shot(Path(d) / "gpu" / "hanuman-0.mp4", 1.2, text, Path(d) / "s.mp4")
             size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-count_frames", "-show_entries",

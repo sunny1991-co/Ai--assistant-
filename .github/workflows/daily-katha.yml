@@ -20,6 +20,10 @@ on:
         description: "सिर्फ़ यह Short (remake के लिए); खाली = सब"
         required: false
         default: ''
+      redo:
+        description: "हनुमान Short: सिर्फ़ ये दृश्य दोबारा (जैसे 3,5); बाकी पहले वाले ही रहेंगे"
+        required: false
+        default: ''
       day:
         description: "किस दिन का (YYYY-MM-DD, सिर्फ़ remake के साथ; जैसे 2026-12-20 = मेष 2027); खाली = आज"
         required: false
@@ -180,6 +184,16 @@ jobs:
         with:
           path: ~/.cache/sanatan-depth
           key: khoj-depth-anything-v2-small-v1
+      - name: At most three makes of one video a day (free limits)
+        if: steps.day.outputs.todo == 'true'
+        run: python3 studio/review_lock.py attempt "${{ matrix.tag }}-${{ steps.day.outputs.day }}"
+      - name: Finished shots of an earlier try (only the bad ones are made again)
+        if: steps.day.outputs.todo == 'true' && matrix.kind == 'hanuman'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/story-output-work
+          key: hanuman-parts-${{ steps.day.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hanuman-parts-${{ steps.day.outputs.day }}-
       - name: Make the Short
         if: steps.day.outputs.todo == 'true'
         env:
@@ -198,6 +212,8 @@ jobs:
           # 23 Dec: the channel's own free GPU makes the Bal Hanuman shots move; at most a share of the common one after it
           HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          REDO: ${{ inputs.redo }}
+          TRY: ${{ inputs.redo && github.run_number || '0' }}
         run: |
           if [ "${{ matrix.kind }}" = hanuman ]; then
             python studio/bal_hanuman.py make "${{ steps.day.outputs.day }}" "$RUNNER_TEMP/story-output"
@@ -206,6 +222,12 @@ jobs:
           else
             python studio/independent.py sanatan "$TOPIC" "$RUNNER_TEMP/story-output" --which short
           fi
+      - name: Keep the finished shots
+        if: always() && steps.day.outputs.todo == 'true' && matrix.kind == 'hanuman'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/story-output-work
+          key: hanuman-parts-${{ steps.day.outputs.day }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check and keep the package
         if: steps.day.outputs.todo == 'true'
         env:

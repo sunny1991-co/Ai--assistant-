@@ -1,6 +1,8 @@
 name: "Sabhi keys: kaun-si chal rahi hai"
 # Owner (23 Dec): every key we need must work. One table for the three channels; never prints a key.
 on:
+  schedule:
+    - cron: '40 0 * * *'         # 06:10 IST, before the day's videos: which key works and how much is left
   workflow_dispatch:
   push:
     branches: [claude/optimistic-pascal-fet9la]

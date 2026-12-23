@@ -19,6 +19,14 @@ on:
         required: true
         type: choice
         options: [private, public]
+      tag:
+        description: "public के लिए ज़रूरी: release tag, जिसमें वीडियो और उसका पास (pass-<file>.json) है"
+        required: false
+        default: ''
+      file:
+        description: "release की वीडियो फ़ाइल"
+        required: false
+        default: short.mp4
 permissions:
   contents: read
 concurrency:
@@ -35,8 +43,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: The reviewed video and its pass
+        if: inputs.privacy == 'public'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          FILE: ${{ inputs.file }}
+        run: |
+          [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.mp4$ ]] || { echo "::error::public के लिए tag और file चाहिए"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/reviewed"
+          gh release download "$TAG" -D "$RUNNER_TEMP/reviewed" -p "$FILE" -p "pass-$FILE.json"
       - name: Set privacy
         env:
+          REVIEW_VIDEO: ${{ runner.temp }}/reviewed/${{ inputs.file }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ inputs.channel == 'khoj' && secrets.YT_REFRESH_TOKEN_KHOJ || secrets.YT_TOKEN_OWNER }}

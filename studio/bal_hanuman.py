@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -268,12 +269,15 @@ def same_face_pictures(work, day, draw=None):
     made = []
     for i, shot in enumerate(scene(day)[2]):
         text, needs = picture_prompt(shot, PLACES[date.fromisoformat(day).toordinal() % len(SCENES)], ANGLES[i])
-        form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i) % 2_000_000_000)}
+        form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i + 7919 * int(os.environ.get("TRY") or 0)) % 2_000_000_000)}
         if needs:
             form["input_image_0"] = REFERENCE.read_bytes()
+        dst = Path(work) / f"face-{i}.jpg"
+        if dst.exists():             # kept from an earlier try: only the shots named in REDO are made again
+            made.append(str(dst))
+            continue
         for _ in range(3):
             try:
-                dst = Path(work) / f"face-{i}.jpg"
                 Image.open(io.BytesIO(draw(MODEL, form=form))).convert("RGB").save(dst, quality=94)
                 made.append(str(dst))
                 break
@@ -288,6 +292,14 @@ def same_face_pictures(work, day, draw=None):
     return made
 
 
+def forget(work, redo):
+    """REDO="3,5": shots 3 and 5 are made again; every other picture and clip of an earlier try is used again, so a
+    repair costs one or two shots of the free limits, not seven."""
+    for n in re.findall(r"\d+", redo or ""):
+        for f in (Path(work) / f"face-{int(n) - 1}.jpg", Path(work) / "gpu" / f"hanuman-{int(n) - 1}.mp4"):
+            f.unlink(missing_ok=True)
+
+
 def moving(images, day, work, run=None):
     """{shot number: clip path} from the free GPUs; {} when they give nothing. The opening and the closing shot come
     first, so the free limit goes where it matters."""
@@ -298,12 +310,16 @@ def moving(images, day, work, run=None):
         shots = scene(day)[2]
         order = list(dict.fromkeys([0, len(images) - 1, *range(len(images))]))
         jobs = []
+        folder = Path(work) / "gpu"
         for i in order:
+            if (folder / f"hanuman-{i}.mp4").exists():
+                continue
             buf = io.BytesIO()
             ImageOps.fit(Image.open(images[i]).convert("RGB"), (480, 832), Image.LANCZOS).save(buf, "JPEG", quality=93)
             jobs.append((f"hanuman-{i}", buf.getvalue(), shots[i].format(c="the baby monkey").replace("mother Anjana", MOTHER) + MOTION))
-        folder, deadline = Path(work) / "gpu", time.monotonic() + CLIP_MINUTES * 60
-        (run or (lambda j, o, d: gpu_pool.run(j, o, d, found=gpu_pool.providers(size=(480, 832), only=("huggingface",)))))(jobs, folder, deadline)
+        deadline = time.monotonic() + CLIP_MINUTES * 60
+        if jobs:
+            (run or (lambda j, o, d: gpu_pool.run(j, o, d, found=gpu_pool.providers(size=(480, 832), only=("huggingface",)))))(jobs, folder, deadline)
         return {i: folder / f"hanuman-{i}.mp4" for i in order if (folder / f"hanuman-{i}.mp4").exists()}
     except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
         print(f"clips: {type(exc).__name__}", flush=True)
@@ -350,11 +366,13 @@ def make(day, out, work=None, pictures=None, run=None):
     work.mkdir(parents=True, exist_ok=True)
     hook, blessing, _ = scene(day)
     lines = [{"image": p} for p in prompts(day)]
+    forget(work, os.environ.get("REDO"))
     images = [] if pictures else same_face_pictures(work, day)
+    clips_in = work if images else work / "old"        # clips of the older pictures never mix with the same-face ones
     if not images:
         (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
         images = [media.image_file(str(work), line["image"]) for line in lines]
-    clip = moving(images, day, work, run) if run or not pictures else {}
+    clip = moving(images, day, clips_in, run) if run or not pictures else {}
     print(f"moving shots: {len(clip)} of {len(images)}", flush=True)
     secs = timings(len(images))
     top, end = overlay(work / "top.png", blessing), overlay(work / "end.png", blessing, end=True)

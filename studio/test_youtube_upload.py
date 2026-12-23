@@ -157,6 +157,7 @@ class UploadTests(unittest.TestCase):
             (out / "final-check.json").write_text('{"ok": true}', encoding="utf-8")
             Image.new("RGB", (1080, 1920)).save(out / "thumbnail.jpg")
             with patch.dict("os.environ", {"YOUTUBE_PRIVACY_STATUS": "public", "YOUTUBE_VIDEO_FILE": "short.mp4"}), \
+                    patch.object(youtube_upload.review_lock, "require"), \
                     patch.object(youtube_upload, "reserve_slot", return_value="yt-quota/x/1"), \
                     patch.object(youtube_upload, "access_token", return_value="t"), \
                     patch.object(youtube_upload, "unique_title", side_effect=lambda t, x: x), \

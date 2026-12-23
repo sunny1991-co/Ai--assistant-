@@ -13,8 +13,10 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 try:
+    import review_lock
     import yt_title
 except ModuleNotFoundError:        # imported as studio.youtube_upload (tests/test_youtube_thumbnail.py)
+    from studio import review_lock
     from studio import yt_title
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -394,6 +396,8 @@ def main(argv=None):
         video_id, privacy = argv[1], argv[2]
         if not re.fullmatch(r"[A-Za-z0-9_-]{6,20}", video_id) or privacy not in {"private", "public"}:
             raise ValueError("उपयोग: --privacy VIDEO_ID private|public")
+        if privacy == "public":
+            review_lock.require(os.environ.get("REVIEW_VIDEO") or "none.mp4", video_id)     # 23 Dec: a written pass, always
         publish_public(access_token(), video_id, privacy)
         print(f"{video_id}: {privacy}")
         return 0
@@ -403,6 +407,8 @@ def main(argv=None):
     video = Path(os.environ.get("YOUTUBE_VIDEO_FILE", "short.mp4"))
     if not video.is_absolute():
         video = out / video
+    if os.environ.get("YOUTUBE_PRIVACY_STATUS", "private").strip().lower() != "private":
+        review_lock.require(video)         # owner (23 Dec): nothing public (or unlisted) before its whole review
     metadata_file = out / "youtube.txt"
     if not video.is_file() or video.stat().st_size == 0:
         raise FileNotFoundError(f"जाँच किया हुआ वीडियो नहीं मिला: {video}")
