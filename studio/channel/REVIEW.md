@@ -22,6 +22,22 @@ The reviewer does this for every video of भजन और भाग्य, स�
 5. Better or equal, and all of the above yes → public. Otherwise fix the cause and make it again; never "later".
 6. Tell the owner every day what went public, what was held back and why.
 
+### Curiosity and something new, in every video of all three channels (owner, 23 Dec)
+
+"Koi bhi video banao, usmein curiosity, jigyasa ki is video mein kya hone wala hai, yah jarur … shuruaat damdaar ho."
+"Roz yahi mat kah dena … hamesha naya, latest … aisi common baatein jo logon ke saath ghatit hoti hain, ki lage yah to hamare saath hota hai."
+
+One no here means the video is not better than the winner, so it does not go public:
+
+1. First 2 seconds: the strongest line or picture. No greeting, no introduction.
+2. An open question the viewer wants answered, and the answer not at once.
+3. A new turn or fact every 5 to 7 seconds.
+4. The end really answers the question. No false suspense, no fear, no promise that cannot be kept.
+5. Rashifal: begin with something that happens in ordinary life, so the viewer says "this happens to me". Never the same opening,
+   order or advice as that channel's last 7 Rashifal videos ("day three …" every time is a no); look first at what channels like ours posted this week,
+   learn the form, never copy the words. The days and planets come from the calculated sky.
+6. Rashifal: the name letters of the sign large on the screen (from `panchang.NAME_LETTERS`), for people who do not know their sign.
+
 ### The order of every day (owner, 23 Dec)
 
 1. **Keys**: `all-keys.yml` (06:10 IST) says which key works and what is left. A dead key is told to the owner the same day.
