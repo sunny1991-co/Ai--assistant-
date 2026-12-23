@@ -33,6 +33,19 @@ The reviewer does this for every video of भजन और भाग्य, स�
 6. **Public**: `video-privacy.yml` (with tag, file and passes) or `quiz-upload.yml` (with passes). Both refuse a video without its pass, a pass with
    any "no", and a file that changed after its review.
 
+The pass (input `passes` of both workflows). A check is true only when it was really done and the answer is yes:
+
+```json
+{"short.mp4": {"sha256": "<sha256sum of the release file that was watched>",
+  "video_id": "<id of the private upload; only for video-privacy.yml>",
+  "compared_with": "<11-character YouTube id of the winner>",
+  "checks": {"watched_whole": true, "sound_heard": true, "background_ok": true, "text_ok": true,
+             "facts_ok": true, "better_than_winner": true, "title_ok": true}}}
+```
+
+`video-privacy.yml` also needs `tag` (the release) and `file`. Making a video private needs no pass.
+A Hanuman Short with bad shots: `daily-katha.yml` with `only=hanuman`, `remake=v2`, `redo=3,5`.
+
 A Gemini score alone never decides: on 23 Dec it passed a Short with broken letters at 8/10.
 
 ## How
