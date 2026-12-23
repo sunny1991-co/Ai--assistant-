@@ -892,6 +892,19 @@ def test_no_broken_script_no_giveaway_no_same_answer_twice():
     assert len(got) == 7
 
 
+def test_the_class_solves_its_first_question_together_and_asks_for_shares():
+    """23 Dec, side by side with a teacher's class and a winning Short."""
+    import quiz_video
+    qs = [dict(q) for q in mcq_bank.computed("math", 12, "2026-12-24", maker="m_average")]
+    qs[0]["lesson"] = ["औसत बराबर योग भाग गिनती।"]
+    lines = [l["text"] for l in quiz_video.lines_for(qs, "long", "गणित", "x")]
+    first = next(i for i, t in enumerate(lines) if "पहला सवाल हम साथ में हल करते हैं" in t)
+    assert lines[first + 1].count("स्टेप बाय स्टेप") == 1 and lines[first + 1].endswith("सवालों में लगाइए।")
+    assert sum("स्टेप बाय स्टेप" in t for t in lines) == 1                 # only the first one
+    assert any("शेयर" in t or "भेजिए" in t for t in lines)                  # the half-way push
+    assert "भेजिए" in quiz_video.RAPID_OUTRO and "भेजिए" in quiz_video.SHORT_OUTRO
+
+
 def test_a_long_title_is_cut_at_a_word():
     import quiz
     t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",

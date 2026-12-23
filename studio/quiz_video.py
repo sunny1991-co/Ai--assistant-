@@ -106,12 +106,13 @@ NEWS_INTRO = ("नमस्ते दोस्तों! आज की {n} ब�
 # 22 Dec: a Short says only the dare and the bye. The 66 s Maths Short spent 12 s on the class-style intro and 14 s
 # on the outro, so only 1 question was left in it.
 SHORT_NEWS_INTRO = ("आज की {n} ख़बरें, हर सवाल पर {t} सेकंड। जवाब दीजिए!", "आज की ख़बरों से {n} सवाल, {t} सेकंड हर सवाल पर!")
-SHORT_OUTRO = "कितने सही हुए? कमेंट में लिखिए, और रोज़ के सवालों के लिए सब्सक्राइब कीजिए!"
+SHORT_OUTRO = "कितने सही हुए? कमेंट में लिखिए, और दोस्तों को भेजिए! रोज़ के सवालों के लिए सब्सक्राइब कीजिए।"
 NEWS_ORDINAL = ("पहली", "दूसरी", "तीसरी", "चौथी", "पाँचवीं")
 THINK = ("सोचिए...", "आपका जवाब क्या है?", "जल्दी बताइए!", "कमेंट में लिखिए, आपका जवाब?", "टाइम शुरू!")
 ANSWER = ("सही जवाब है... {L}, {a}।", "जवाब है {L}, {a}।", "अगर आपने {L} चुना था, तो बिल्कुल सही! {a}।",
           "हाँ जी, सही जवाब है {L}, यानी {a}।", "देखिए, जवाब है {L}... {a}।")
-HALF = ("शाबाश! आधे सवाल हो गए, बस ऐसे ही चलते रहिए।", "बहुत बढ़िया! अब बचे हुए आधे सवाल करते हैं।")
+HALF = ("शाबाश! आधे सवाल हो गए। अब तक कितने सही हुए? कमेंट में लिखिए, और अपने स्टडी ग्रुप में ये वीडियो भेजिए।",
+        "बहुत बढ़िया! आधे सवाल हो गए। अपना स्कोर कमेंट में लिखते जाइए, और दोस्तों को भी साथ में पढ़ाइए, वीडियो शेयर करके।")
 FACT_LEAD = ("सबसे पहले, ये समझिए", "अब अगली बात", "इसके साथ ये भी जान लीजिए", "अब ध्यान दीजिए", "एक और काम की बात",
              "अब आगे बढ़ते हैं", "ये भी याद रखिए", "अब ज़रा इसे देखिए", "और सुनिए", "अब एक और बात", "ये भी समझ लीजिए")
 SITE = "smartfile-tools.pages.dev"            # Exam Adda website: the free mock test (owner: both links easy to find)
@@ -123,9 +124,10 @@ OUTRO = ("तो बताइए, आपके कितने जवाब स�
 
 
 RAPID_THINK = 3                          # Top 30: seconds per question (what the winning Shorts do)
-RAPID_INTRO = ("{which} के टॉप सवाल! हर सवाल पर बस {t} सेकंड। अपना स्कोर गिनते रहिए... चलिए, शुरू करते हैं!",
-               "{which} के सबसे ज़रूरी सवाल, एकदम फटाफट! हर सवाल पर {t} सेकंड। तैयार हैं?")
-RAPID_OUTRO = "कितने सही हुए? कमेंट में स्कोर लिखिए! पूरा मॉक टेस्ट, लिंक डिस्क्रिप्शन में सबसे ऊपर।"
+RAPID_INTRO = ("{which} के टॉप सवाल! हर सवाल पर {t} सेकंड, स्कोर गिनिए!",
+               "{which}, एकदम फटाफट! {t} सेकंड, जवाब दीजिए!")
+# 23 Dec: the winners ask for comments and shares with a push; we only asked for the score
+RAPID_OUTRO = "कितने सही हुए? कमेंट में स्कोर लिखिए, और जिस दोस्त का पेपर आने वाला है, उसे ये वीडियो भेजिए!"
 
 
 def special_card(questions, date_text):
@@ -215,7 +217,8 @@ def lines_for(questions, kind, subject_name, seed=""):
                     spoken = f"अब बात करते हैं, {q['topic']} की। {intro_of(q)}पहले ज़रूरी बातें समझते हैं। {spoken}"
                 # owner (20 Dec): "topic ka describe ache se karo ... thoda fast": the teaching is a little quicker
                 out.append({"text": say(spoken), "mood": "teach" if kind == "long" else "normal"})
-            lead = "चलिए, अब इन्हीं पर सवाल करते हैं। " + lead
+            lead = ("चलिए, पहला सवाल हम साथ में हल करते हैं। " if kind == "long" and q.get("explain") and not news
+                    else "चलिए, अब इन्हीं पर सवाल करते हैं। ") + lead
         elif new_topic:
             lead = f"अब टॉपिक है, {q['topic']}। " + lead          # the long video goes topic by topic
         last_topic = q.get("topic")
@@ -230,6 +233,10 @@ def lines_for(questions, kind, subject_name, seed=""):
         said = answer.format(L=mcq_bank.LETTERS[q["answer"]], a=q["options"][q["answer"]])
         extra = rng.choice(HALF) if kind == "long" and n >= 10 and i == n // 2 - 1 else ""
         why = q.get("explain", "")
+        if kind == "long" and not news and facts and why:
+            # 23 Dec, against a teacher's class: the teacher solves one question on the board step by step
+            why = ("देखिए, स्टेप बाय स्टेप: " + re.sub(r"^ट्रिक:\s*", "", why).rstrip("।. ")
+                   + "। यही तरीका आगे के सवालों में लगाइए।")
         if news:
             why = re.sub(r"\s*\(स्रोत:[^)]*\)\s*", " ", why).strip()
             if q.get("headline"):
@@ -1083,8 +1090,10 @@ def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, 
     while keep > 5 and total(keep, think) > TOPIC_SHORT_MAX:
         keep -= 1
     del questions[keep:]
-    shot(title_card(kind, subject, keep, date_text, picture=questions[0].get("picture"),
-                    special=special_card(questions, date_text)), len(intro) / R, intro, fx="in")
+    # 23 Dec, side-by-side with the winning Short: their first second is the question, ours was a title card.
+    # Now question 1 is on screen from the first frame while the short intro is said.
+    shot(question_frame(kind, questions[0], 1, keep, "timer", think, think, date_text=date_text), len(intro) / R,
+         intro, fx="in")
     for i, q in enumerate(questions):
         for left in range(think, 0, -1):
             tick = np.concatenate([tone(1100 if left > 1 else 1500, .09, .22, 30), silence(.91)])
