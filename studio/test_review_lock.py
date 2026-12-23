@@ -19,22 +19,26 @@ class ReviewLockTest(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.video = Path(self.dir.name) / "short.mp4"
         self.video.write_bytes(b"video")
+        self.good = dict(GOOD, sha256=lock.sha(self.video))
 
     def test_every_check_must_be_yes(self):
         for k in lock.CHECKS:
             with self.assertRaises(lock.NotReviewed):
-                lock.write(self.video, dict(GOOD, checks=dict(GOOD["checks"], **{k: False})))
+                lock.write(self.video, dict(self.good, checks=dict(GOOD["checks"], **{k: False})))
         with self.assertRaises(lock.NotReviewed):
-            lock.write(self.video, dict(GOOD, compared_with=""))
+            lock.write(self.video, dict(self.good, compared_with=""))
 
     def test_only_the_reviewed_file_and_upload_pass(self):
         with self.assertRaises(lock.NotReviewed):
             lock.require(self.video)
-        lock.write(self.video, GOOD)
+        with patch.dict(os.environ, {"PASSES": json.dumps({"short.mp4": self.good})}):
+            lock.main(["passes", self.dir.name])
         lock.require(self.video, "PCLk3OqbgJ0")
         with self.assertRaises(lock.NotReviewed):
             lock.require(self.video, "AAAAAAAAAAA")
         self.video.write_bytes(b"changed")
+        with self.assertRaises(lock.NotReviewed):
+            lock.write(self.video, self.good)
         with self.assertRaises(lock.NotReviewed):
             lock.require(self.video)
 
@@ -57,7 +61,7 @@ class ReviewLockTest(unittest.TestCase):
                 with self.assertRaises(lock.NotReviewed):
                     youtube_upload.main(["--privacy", "PCLk3OqbgJ0", "public"])
                 pp.assert_not_called()
-                lock.write(self.video, GOOD)
+                lock.write(self.video, self.good)
                 youtube_upload.main(["--privacy", "PCLk3OqbgJ0", "public"])
             pp.assert_called_once_with("t", "PCLk3OqbgJ0", "public")
             with patch.dict(os.environ, {"REVIEW_VIDEO": ""}), self.assertRaises(lock.NotReviewed):

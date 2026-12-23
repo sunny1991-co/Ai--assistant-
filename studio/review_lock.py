@@ -1,9 +1,10 @@
 """Nothing goes public without a written pass, and no video eats the day's limits (owner, 23 Dec: "har video ki ek-ek cheez
 tum khud dekhoge upload karne se pehle … ek hi video baar-baar banane mein saari limit khatm na ho jaaye").
 
-The pass is pass-<file>.json beside the video on its release, written by the reviewer after watching the whole video:
-    python studio/review_lock.py pass VIDEO checks.json          → pass-<file>.json (refuses while any check is not yes)
-It names the exact file (sha256): a video changed after its review needs a new review.
+The reviewer, after watching the whole video, gives the workflow that publishes it a pass for each file:
+    PASSES='{"short.mp4": {"sha256": "…", "video_id": "…", "compared_with": "…", "checks": {"watched_whole": true, …}}}'
+    python studio/review_lock.py passes DIR                      → DIR/pass-<file>.json (refuses while any check is not yes)
+The sha256 is of the file that was watched: a video changed after its review needs a new review.
 
     python studio/review_lock.py attempt KEY [MAX]               → stops when this video was already made MAX times today
 """
@@ -51,8 +52,10 @@ def write(video, record):
     lacks = missing(record)
     if lacks:
         raise NotReviewed("not passed: " + ", ".join(lacks))
+    if record.get("sha256") != sha(video):
+        raise NotReviewed(f"{Path(video).name}: this is not the file that was reviewed")
     dst = pass_file(video)
-    dst.write_text(json.dumps(dict(record, file=Path(video).name, sha256=sha(video)), ensure_ascii=False, indent=1), encoding="utf-8")
+    dst.write_text(json.dumps(dict(record, file=Path(video).name), ensure_ascii=False, indent=1), encoding="utf-8")
     return dst
 
 
@@ -87,8 +90,11 @@ def attempt(key, most=MAX_TRIES, gh=None, day=None):
 
 
 def main(argv):
-    if len(argv) == 3 and argv[0] == "pass":
-        print(write(argv[1], json.loads(Path(argv[2]).read_text(encoding="utf-8"))))
+    if len(argv) == 2 and argv[0] == "passes":
+        for name, record in json.loads(os.environ.get("PASSES") or "{}").items():
+            if not re.fullmatch(r"[A-Za-z0-9._-]+\.mp4", name):
+                raise NotReviewed(f"bad file name: {name!r}")
+            print(write(Path(argv[1]) / name, record).name)
     elif len(argv) in (2, 3) and argv[0] == "attempt":
         n = attempt(argv[1], int(argv[2]) if len(argv) == 3 else MAX_TRIES)
         if n is None:

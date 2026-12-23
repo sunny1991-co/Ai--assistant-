@@ -28,8 +28,8 @@ The reviewer does this for every video of भजन और भाग्य, स�
    motion and shot length of the videos that win now. The gate holds ours against these notes.
 3. **Make**: one try. `review_lock.py attempt` stops a fourth make of the same video in a day.
 4. **Repair, not remake**: Hanuman `redo: 3,5` makes only those shots again; voices and pictures of Khoj and Quiz are cached.
-5. **Review**: the list above, then `review_lock.py pass VIDEO checks.json`, and the pass goes on the release beside the video.
-6. **Public**: `video-privacy.yml` (with tag and file) or `quiz-upload.yml`. Both refuse a video without its pass, a pass with
+5. **Review**: the list above, then the pass (`review_lock.py`): the sha256 of the watched file, the winner it was held against, every check.
+6. **Public**: `video-privacy.yml` (with tag, file and passes) or `quiz-upload.yml` (with passes). Both refuse a video without its pass, a pass with
    any "no", and a file that changed after its review.
 
 A Gemini score alone never decides: on 23 Dec it passed a Short with broken letters at 8/10.

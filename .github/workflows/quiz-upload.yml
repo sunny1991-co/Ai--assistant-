@@ -21,6 +21,10 @@ on:
         type: choice
         options: [public, unlisted, private]
         default: public
+      passes:
+        description: "public के लिए ज़रूरी: समीक्षा का पास (JSON; review_lock.py): file → sha256, video_id, compared_with, checks"
+        required: false
+        default: ''
       research:
         description: "दूसरे चैनलों की सबसे चलने वाली वीडियो देखें (yes) → studio/channel/competitors.md"
         required: false
@@ -99,8 +103,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}               # youtube_upload counts the day's uploads with git tags
           YOUTUBE_QUOTA_POOL: examadda                # its own Google project: its own 10,000 units a day
           DAY: ${{ steps.day.outputs.day }}
+          PASSES: ${{ inputs.passes }}                # owner (23 Dec): no video without its whole review
         run: |
           OUT="$RUNNER_TEMP/out"
+          python3 studio/review_lock.py passes "$OUT"
           DONE="studio/quiz/$DAY/uploaded.txt"; touch "$DONE"
           if [ "$VIDEOS" = auto ]; then
             python studio/examadda_channel.py plan "$DAY" "$OUT" > "$RUNNER_TEMP/plan.txt"

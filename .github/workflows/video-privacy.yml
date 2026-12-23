@@ -20,13 +20,17 @@ on:
         type: choice
         options: [private, public]
       tag:
-        description: "public के लिए ज़रूरी: release tag, जिसमें वीडियो और उसका पास (pass-<file>.json) है"
+        description: "public के लिए ज़रूरी: release tag, जिसमें जाँची हुई वीडियो है"
         required: false
         default: ''
       file:
         description: "release की वीडियो फ़ाइल"
         required: false
         default: short.mp4
+      passes:
+        description: "public के लिए ज़रूरी: समीक्षा का पास (JSON; review_lock.py): file → sha256, video_id, compared_with, checks"
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -49,10 +53,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           FILE: ${{ inputs.file }}
+          PASSES: ${{ inputs.passes }}
         run: |
           [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ && "$FILE" =~ ^[A-Za-z0-9._-]+\.mp4$ ]] || { echo "::error::public के लिए tag और file चाहिए"; exit 1; }
           mkdir -p "$RUNNER_TEMP/reviewed"
-          gh release download "$TAG" -D "$RUNNER_TEMP/reviewed" -p "$FILE" -p "pass-$FILE.json"
+          gh release download "$TAG" -D "$RUNNER_TEMP/reviewed" -p "$FILE"
+          python studio/review_lock.py passes "$RUNNER_TEMP/reviewed"
       - name: Set privacy
         env:
           REVIEW_VIDEO: ${{ runner.temp }}/reviewed/${{ inputs.file }}

@@ -81,3 +81,4 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     own = video_watch.keys(name if name != "quiz" else None)
     (folder / f"winners-{name}.json").write_text(json.dumps(watch(name, own), ensure_ascii=False, indent=1), encoding="utf-8")
+# 23 Dec: notes are read from the log
