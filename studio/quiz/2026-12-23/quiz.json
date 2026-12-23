@@ -1,0 +1,1310 @@
+{
+ "date": "2026-12-23",
+ "state": "pending",
+ "sets": {
+  "ca": [
+   {
+    "subject": "ca",
+    "q": "यूक्रेन ने किस नई घरेलू रूप से निर्मित बैलिस्टिक मिसाइल का उपयोग करके रूसी लक्ष्य पर पहली सफल स्ट्राइक का दावा किया है?",
+    "options": [
+     "Starship",
+     "Patriot",
+     "FP-7",
+     "FP-9"
+    ],
+    "answer": 2,
+    "explain": "यूक्रेन ने FP-7 बैलिस्टिक मिसाइल का उपयोग करके रूसी लक्ष्य पर पहली सफल स्ट्राइक का दावा किया है। (स्रोत: The Times of India)",
+    "source": {
+     "name": "The Hindu",
+     "url": "https://www.thehindu.com/news/international/zelenskyy-claims-first-successful-strike-on-a-russian-target-using-a-ukrainian-ballistic-missile/article71846424.ece"
+    },
+    "evidence": "Zelenskyy shares video of '100% effective' FP-7 missile strike on Russian target",
+    "category": "रक्षा",
+    "topic": "रक्षा",
+    "image": "A sleek modern ballistic missile pointing towards the sky in a test facility",
+    "headline": "यूक्रेन ने FP-7 बैलिस्टिक मिसाइल से रूसी लक्ष्य पर किया सफल हमला"
+   },
+   {
+    "subject": "ca",
+    "q": "भारतीय रिजर्व बैंक (RBI) ने नियंत्रण कार्यों (Control Functions) पर जारी मसौदा निर्देशों की समीक्षा के बाद किसे जारी किया है?",
+    "options": [
+     "Liquidity Guidelines",
+     "Monetary Policy",
+     "Draft Directions",
+     "Amendment Directions"
+    ],
+    "answer": 3,
+    "explain": "भारतीय रिजर्व बैंक ने नियंत्रण कार्यों पर संशोधन निर्देश (Amendment Directions) जारी किए हैं। (स्रोत: RBI)",
+    "source": {
+     "name": "RBI",
+     "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64236"
+    },
+    "evidence": "Accordingly, the Reserve Bank has today issued the following Amendment Directions",
+    "category": "अर्थव्यवस्था",
+    "topic": "अर्थव्यवस्था",
+    "image": "A grand classical central bank building facade with stone pillars",
+    "headline": ""
+   },
+   {
+    "subject": "ca",
+    "q": "किस एयरोस्पेस कंपनी ने स्पेसएक्स स्टारशिप के परीक्षण उड़ान में पैड पर रॉकेट के दोनों चरणों को पुनर्प्राप्त करने की ऐतिहासिक सफलता हासिल की है?",
+    "options": [
+     "SpaceX",
+     "NASA",
+     "ISRO",
+     "Blue Origin"
+    ],
+    "answer": 0,
+    "explain": "स्पेसएक्स ने स्टारशिप रॉकेट का ऐतिहासिक डबल कैच पूरा किया है। (स्रोत: The Hindu)",
+    "source": {
+     "name": "The Hindu",
+     "url": "https://www.thehindu.com/sci-tech/science/spacex-starship-blasts-off-on-a-test-flight-redo-aiming-for-a-double-catch-back-at-the-pad/article71842846.ece"
+    },
+    "evidence": "SpaceX makes historic double catch of Starship rocket",
+    "category": "अंतरिक्ष",
+    "topic": "अंतरिक्ष",
+    "image": "A massive silver rocket launching into the starry sky with bright flames",
+    "headline": ""
+   },
+   {
+    "subject": "ca",
+    "q": "अमेरिका ने किस देश को 12 अरब डॉलर की बैलिस्टिक चेतावनी प्रणाली (ballistic warning system) की संभावित बिक्री को मंजूरी दी है?",
+    "options": [
+     "Iran",
+     "Yemen",
+     "Saudi Arabia",
+     "Israel"
+    ],
+    "answer": 2,
+    "explain": "अमेरिका ने सऊदी अरब को 12 अरब डॉलर की बैलिस्टिक चेतावनी प्रणाली की बिक्री को मंजूरी दी है। (स्रोत: Al Jazeera)",
+    "source": {
+     "name": "The Hindu",
+     "url": "https://www.thehindu.com/news/international/us-approves-possible-defence-package-sale-to-saudi-arabia/article71846142.ece"
+    },
+    "evidence": "US approves $12bn ballistic warning system sale to Saudi Arabia",
+    "category": "अंतरराष्ट्रीय",
+    "topic": "अंतरराष्ट्रीय",
+    "image": "Advanced radar and defense communication system equipment in a desert landscape",
+    "headline": ""
+   }
+  ],
+  "gk": [
+   {
+    "subject": "gk",
+    "q": "बिहार का शोक (Sorrow of Bihar) किस नदी को कहा जाता है?",
+    "options": [
+     "सोम",
+     "गंडक",
+     "गंगा",
+     "कोसी"
+    ],
+    "answer": 3,
+    "explain": "कोसी नदी अपने मार्ग बदलने के लिए कुख्यात है और बिहार में भारी बाढ़ लाती है।",
+    "topic": "बिहार: भूगोल और नदियाँ",
+    "image": "3D render of a wide river with sand banks and green fields"
+   },
+   {
+    "subject": "gk",
+    "q": "बिहार राज्य का कुल भौगोलिक क्षेत्रफल कितना है?",
+    "options": [
+     "84,163 वर्ग किलोमीटर",
+     "74,163 वर्ग किलोमीटर",
+     "1,02,163 वर्ग किलोमीटर",
+     "94,163 वर्ग किलोमीटर"
+    ],
+    "answer": 3,
+    "explain": "बिहार का कुल क्षेत्रफल 94,163 वर्ग किलोमीटर है, जो भारत के कुल क्षेत्रफल का लगभग 2.86% है।",
+    "topic": "बिहार: भूगोल और नदियाँ",
+    "image": "3D render of a wide river with sand banks and green fields"
+   },
+   {
+    "subject": "gk",
+    "q": "बिहार में सर्वाधिक वर्षा किस जिले में होती है?",
+    "options": [
+     "पटना",
+     "गया",
+     "किशनगंज",
+     "मधुबनी"
+    ],
+    "answer": 2,
+    "explain": "किशनगंज जिला बिहार के उत्तर-पूर्व में स्थित है और यहाँ बंगाल की खाड़ी के मानसूน से सबसे अधिक वर्षा होती है।",
+    "topic": "बिहार: भूगोल और नदियाँ",
+    "image": "3D render of a wide river with sand banks and green fields"
+   },
+   {
+    "subject": "gk",
+    "q": "बिहार का एकमात्र राष्ट्रीय उद्यान (National Park) कौन सा है?",
+    "options": [
+     "काजीरंगा राष्ट्रीय उद्यान",
+     "वाल्मीकि राष्ट्रीय उद्यान",
+     "हजारीबाग राष्ट्रीय उद्यान",
+     "बेतला राष्ट्रीय उद्यान"
+    ],
+    "answer": 1,
+    "explain": "वाल्मीकि राष्ट्रीय उद्यान पश्चिम चंपारण जिले में स्थित है और यह बिहार का एकमात्र राष्ट्रीय उद्यान है।",
+    "topic": "बिहार: भूगोल और नदियाँ",
+    "image": "3D render of a wide river with sand banks and green fields"
+   },
+   {
+    "subject": "gk",
+    "q": "बिहार के किस जिले में 'सोमेश्वर की पहाड़ी' स्थित है?",
+    "options": [
+     "रोहतास",
+     "पश्चिम चंपारण",
+     "गया",
+     "कैमूर"
+    ],
+    "answer": 1,
+    "explain": "सोमेश्वर श्रेणी पश्चिम चंपारण जिले के उत्तर में स्थित है और यह शिवालिक पर्वत श्रेणी का हिस्सा है।",
+    "topic": "बिहार: भूगोल और नदियाँ",
+    "image": "3D render of a wide river with sand banks and green fields"
+   }
+  ],
+  "computer": [
+   {
+    "subject": "computer",
+    "q": "डिजिटल इंडिया की शुरुआत किस वर्ष की गई थी?",
+    "options": [
+     "2014",
+     "2016",
+     "2015",
+     "2018"
+    ],
+    "answer": 2,
+    "explain": "डिजिटल इंडिया की शुरुआत देश को डिजिटल रूप से सशक्त बनाने के लिए साल 2015 में की गई थी।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "ई-गवर्नेंस (e-Governance) का मुख्य उद्देश्य क्या है?",
+    "options": [
+     "इंटरनेट बंद करना",
+     "कागज का उपयोग बढ़ाना",
+     "सरकारी सेवाओं को नागरिकों तक आसानी से पहुँचाना",
+     "केवल निजी कंपनियों को बढ़ावा देना"
+    ],
+    "answer": 2,
+    "explain": "ई-गवर्नेंस का अर्थ इंटरनेट और कंप्यूटर के जरिए सरकारी सेवाओं को नागरिकों तक सुलभ बनाना है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UPI (यूनिफाइड पेमेंट इंटरफेस) को किसके द्वारा विकसित किया गया है?",
+    "options": [
+     "भारतीय स्टेट बैंक",
+     "भारतीय रिजर्व बैंक",
+     "नेशनल पेमेंट्स कॉरपोरेशन ऑफ इंडिया (NPCI)",
+     "नीति आयोग"
+    ],
+    "answer": 2,
+    "explain": "UPI को नेशनल पेमेंट्स कॉरपोरेशन ऑफ इंडिया (NPCI) द्वारा विकसित किया गया है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UPI के माध्यम से पैसे भेजने के लिए किसकी आवश्यकता नहीं होती है?",
+    "options": [
+     "UPI पिन",
+     "इंटरनेट कनेक्शन",
+     "बैंक खाता नंबर या आईएफएससी कोड",
+     "मोबाइल नंबर"
+    ],
+    "answer": 2,
+    "explain": "UPI की सबसे बड़ी खासियत यह है कि इसमें पैसे भेजने के लिए बैंक खाता नंबर या आईएफएससी कोड की जरूरत नहीं होती।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "डिजीलॉकर (DigiLocker) क्या है?",
+    "options": [
+     "भारत सरकार का क्लाउड-आधारित डिजिटल दस्तावेज मंच",
+     "एक गेमिंग ऐप",
+     "ऑनलाइन शॉपिंग पोर्टल",
+     "बैंक का एटीएम"
+    ],
+    "answer": 0,
+    "explain": "डिजीलॉकर भारत सरकार का एक क्लाउड-आधारित मंच है जहाँ डिजिटल दस्तावेज सुरक्षित रखे जाते हैं।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   }
+  ],
+  "science": [
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण (Photosynthesis) के दौरान कौन सी गैस मुक्त होती है?",
+    "options": [
+     "नाइट्रोजन",
+     "हाइड्रोजन",
+     "ऑक्सीजन",
+     "कार्बन डाइऑक्साइड"
+    ],
+    "answer": 2,
+    "explain": "प्रकाश संश्लेषण की प्रक्रिया में पौधे ऑक्सीजन गैस बाहर छोड़ते हैं।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में क्लोरोफिल (Chlorophyll) में निम्नलिखित में से कौन सा धातु तत्व पाया जाता है?",
+    "options": [
+     "तांबा",
+     "लोहा",
+     "कैल्शियम",
+     "मैग्नीशियम"
+    ],
+    "answer": 3,
+    "explain": "क्लोरोफिल के अणु के केंद्र में मैग्नीशियम धातु उपस्थित होती है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण की प्रक्रिया सबसे अधिक किस रंग के प्रकाश में होती है?",
+    "options": [
+     "बैंगनी प्रकाश",
+     "लाल प्रकाश",
+     "हरा प्रकाश",
+     "नीला प्रकाश"
+    ],
+    "answer": 1,
+    "explain": "लाल और नीले प्रकाश में प्रकाश संश्लेषण की दर सबसे अधिक होती है, जिसमें लाल प्रकाश सबसे प्रमुख है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में जल और खनिजों का परिवहन किसके द्वारा होता है?",
+    "options": [
+     "जाइलम (Xylem)",
+     "फ्लोएम (Phloem)",
+     "पिथ",
+     "कॉर्टेक्स"
+    ],
+    "answer": 0,
+    "explain": "जाइलम ऊतक पौधों की जड़ों से पानी और खनिज लवणों को पत्तियों तक पहुंचाता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में भोजन (खाद्य पदार्थ) का संवहन किसके माध्यम से होता है?",
+    "options": [
+     "रंध્ર",
+     "केंबियम",
+     "फ्लोएम (Phloem)",
+     "जाइलम (Xylem)"
+    ],
+    "answer": 2,
+    "explain": "फ्लोएम ऊतक पत्तियों द्वारा बनाए गए भोजन को पौधे के विभिन्न भागों में पहुंचाता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   }
+  ],
+  "math": [
+   {
+    "subject": "math",
+    "q": "51, 56, 55, 26 का औसत क्या है?",
+    "options": [
+     "43",
+     "44",
+     "47",
+     "49"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 26 को आधार मानिए; बाकी उससे 25, 30, 29 ज़्यादा, योग 84; 84 ÷ 4 = 21; औसत = 26 + 21 = 47",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "पहली 99 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "50",
+     "51",
+     "99",
+     "49"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (99 + 1) ÷ 2 = 50",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "पहली 11 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "7",
+     "5",
+     "11",
+     "6"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (11 + 1) ÷ 2 = 6",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "77, 74, 82, 75, 102 का औसत क्या है?",
+    "options": [
+     "80",
+     "83",
+     "85",
+     "82"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सबसे छोटी 74 को आधार मानिए; बाकी उससे 3, 8, 1, 28 ज़्यादा, योग 40; 40 ÷ 5 = 8; औसत = 74 + 8 = 82",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "28, 31, 20, 29, 22 का औसत क्या है?",
+    "options": [
+     "27",
+     "28",
+     "26",
+     "29"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 20 को आधार मानिए; बाकी उससे 8, 11, 9, 2 ज़्यादा, योग 30; 30 ÷ 5 = 6; औसत = 20 + 6 = 26",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "राम पूर्व दिशा में 9 किमी चलता है, फिर बाएँ मुड़कर 12 किमी चलता है। अब वह शुरुआत से कितनी दूरी पर है?",
+    "options": [
+     "21 किमी",
+     "15 किमी",
+     "16 किमी",
+     "3 किमी"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 3, 4, 5 की जोड़ी याद रखिए (और 5, 12, 13; 8, 15, 17)। 9 और 12 की सीधी दूरी 15 किमी",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "सीमा का मुँह दक्षिण की ओर है। वह बाएँ मुड़ती है, फिर दाएँ, फिर बाएँ। अब उसका मुँह किस दिशा में है?",
+    "options": [
+     "पश्चिम",
+     "पूर्व",
+     "उत्तर",
+     "दक्षिण"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक दाएँ और एक बाएँ कट जाते हैं; बचा 1 बार बाएँ। दक्षिण से वही: पूर्व",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "सीमा का मुँह पूर्व की ओर है। वह बाएँ मुड़ती है, फिर बाएँ, फिर दाएँ। अब उसका मुँह किस दिशा में है?",
+    "options": [
+     "पूर्व",
+     "दक्षिण",
+     "उत्तर",
+     "पश्चिम"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: एक दाएँ और एक बाएँ कट जाते हैं; बचा 1 बार बाएँ। पूर्व से वही: उत्तर",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "राम पूर्व दिशा में 6 किमी चलता है, फिर बाएँ मुड़कर 8 किमी चलता है। अब वह शुरुआत से कितनी दूरी पर है?",
+    "options": [
+     "11 किमी",
+     "10 किमी",
+     "2 किमी",
+     "14 किमी"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: 3, 4, 5 की जोड़ी याद रखिए (और 5, 12, 13; 8, 15, 17)। 6 और 8 की सीधी दूरी 10 किमी",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "राम दक्षिण दिशा में 8 किमी चलता है, फिर बाएँ मुड़कर 15 किमी चलता है। अब वह शुरुआत से कितनी दूरी पर है?",
+    "options": [
+     "17 किमी",
+     "23 किमी",
+     "18 किमी",
+     "7 किमी"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: 3, 4, 5 की जोड़ी याद रखिए (और 5, 12, 13; 8, 15, 17)। 8 और 15 की सीधी दूरी 17 किमी",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   }
+  ]
+ },
+ "notes": [
+  "सामान्य ज्ञान: वेबसाइट के और सवाल नहीं बने (TimeoutError)।"
+ ],
+ "topics": {
+  "gk": {
+   "name": "बिहार: भूगोल और नदियाँ",
+   "key": "Bihar GK: geography, rivers, climate, forests and resources",
+   "image": "3D render of a wide river with sand banks and green fields",
+   "lesson": [],
+   "easy": [],
+   "hook": null,
+   "intro": ""
+  },
+  "computer": {
+   "name": "डिजिटल इंडिया और ई-गवर्नेंस",
+   "key": "Digital India and e-governance services (UPI, DigiLocker basics)",
+   "image": "3D render of a smartphone showing a payment success tick",
+   "lesson": [
+    "डिजिटल इंडिया की शुरुआत साल 2015 में हुई थी ताकि देश को डिजिटल रूप से सशक्त समाज बनाया जा सके।",
+    "ई-गवर्नेंस का मतलब है सरकारी सेवाओं को नागरिकों तक इंटरनेट और कंप्यूटर के जरिए आसानी से पहुँचाना।",
+    "डिजिटल इंडिया के तीन मुख्य स्तंभ हैं: डिजिटल बुनियादी ढांचा, नागरिकों को डिजिटल सेवाएं और डिजिटल साक्षरता।",
+    "UPI यानी यूनिफाइड पेमेंट इंटरफेस एक ऐसी प्रणाली है जो मोबाइल से तुरंत पैसे भेजने और लेने में मदद करती है।",
+    "UPI को नेशनल पेमेंट्स कॉरपोरेशन ऑफ इंडिया (NPCI) द्वारा विकसित किया गया है।",
+    "UPI की सबसे बड़ी खासियत यह है कि इसमें पैसे भेजने के लिए बैंक खाता नंबर या आईएफएससी कोड की जरूरत नहीं होती।",
+    "डिजीलॉकर (DigiLocker) भारत सरकार का एक क्लाउड-आधारित मंच है जहाँ डिजिटल दस्तावेज रखे जाते हैं।",
+    "डिजीलॉकर में रखे गए डिजिटल दस्तावेज, आईटी अधिनियम के तहत मूल दस्तावेजों के बराबर वैध माने जाते हैं।",
+    "उमंग (UMANG) ऐप सभी सरकारी सेवाओं को एक ही मोबाइल ऐप पर पाने का मुख्य मंच है।",
+    "कॉमन सर्विस सेंटर (CSC) ग्रामीण इलाकों में इंटरनेट और सरकारी सेवाएं उपलब्ध कराने वाले केंद्र हैं।",
+    "राष्ट्रीय ई-गवर्नेंस योजना (NeGP) के तहत देश भर में सरकारी सेवाओं को ऑनलाइन पोर्टल पर लाया गया।",
+    "ई-गवर्नेंस से शासन में पारदर्शिता आती है, भ्रष्टाचार कम होता है और जनता का समय बचता है।"
+   ],
+   "easy": [
+    "सोचिए, जैसे बस्ता भारी करने की जगह हम सारा सामान एक छोटे बैग में रखते हैं, वैसे ही डिजिटल इंडिया देश को ऑनलाइन जोड़ता है।",
+    "जैसे पहले राशन या फॉर्म के लिए लंबी लाइन लगती थी, अब ई-गवर्नेंस से काम घर बैठे फोन पर हो जाता है।",
+    "जैसे मकान बनाने के लिए नींव, दीवार और छत चाहिए, वैसे ही डिजिटल इंडिया इन तीन स्तंभों पर खड़ा है।",
+    "यह बिल्कुल वैसे है जैसे हम दोस्त को चिट्ठी नहीं बल्कि सीधे हाथ में टॉफी थमा देते हैं, वैसे ही पैसे तुरंत ट्रांसफर होते हैं।",
+    "याद रखिए, जैसे स्कूल के सभी खेलों को एक स्पोर्ट्स कमेटी चलाती है, वैसे ही देश के सभी ऑनलाइन लेन-देन को NPCI संभालता है।",
+    "जैसे फोन पर बात करने के लिए पूरा पता नहीं सिर्फ नंबर चाहिए होता है, वैसे ही UPI में सिर्फ वर्चुअल आईडी या QR कोड चाहिए।",
+    "यह आपकी डिजिटल अलमारी की तरह है, जहाँ आपकी मार्कशीट और लाइसेंस हमेशा सुरक्षित और जेब में रहते हैं।",
+    "यानी अगर ट्रैफिक पुलिस मांगे और आप डिजीलॉकर में ड्राइविंग लाइसेंस दिखाएं, तो वह असली कागज जितना ही मान्य है।",
+    "सोचिए एक ही दुकान पर खाने से लेकर कपड़े तक सब मिल जाएं, वैसे ही उमंग ऐप पर पैन कार्ड से लेकर गैस बुकिंग तक सब मिलता है।",
+    "यह गाँव के बच्चों के लिए कंप्यूटर कैफे की तरह है जहाँ से गाँव के लोग भी सरकारी योजनाओं का लाभ ले पाते हैं।",
+    "जैसे किसी बड़े प्रोजेक्ट का ब्लूप्रिंट होता है, वैसे ही NeGP ने तय किया कि कौन-सी सरकारी सेवा ऑनलाइन कैसे जाएगी।",
+    "जब सब कुछ कंप्यूटर पर दर्ज होगा, तो कोई फाइल छुपा नहीं पाएगा और काम बहुत तेजी से होगा।"
+   ],
+   "hook": {
+    "q": "क्या आप बिना कागजी दस्तावेज के अपना मूल प्रमाण पत्र कहीं भी दिखा सकते हैं?",
+    "a": "हाँ, डिजीलॉकर (DigiLocker) के जरिए हम अपने सभी जरूरी दस्तावेज मोबाइल पर सुरक्षित रख सकते हैं और वैध रूप से दिखा सकते हैं।"
+   },
+   "intro": "डिजिटल इंडिया अभियान देश के हर नागरिक को डिजिटल रूप से सशक्त बनाने और सरकारी सेवाओं को ऑनलाइन देने की पहल है। सरकारी परीक्षाओं में इस पर अक्सर सवाल आते हैं।"
+  },
+  "science": {
+   "name": "पौधों में पोषण",
+   "key": "Photosynthesis and plant nutrition",
+   "image": "3D render of a green leaf with sunlight rays and water drops",
+   "lesson": [],
+   "easy": [],
+   "hook": null,
+   "intro": ""
+  },
+  "math": {
+   "name": "औसत",
+   "key": "m_average",
+   "image": "3D render of a row of glasses filled with water to different levels",
+   "lesson": [
+    "औसत = सभी संख्याओं का योग ÷ संख्याओं की गिनती।",
+    "उल्टा सूत्र भी याद रखें: योग = औसत × गिनती।",
+    "हर संख्या में 5 जोड़ें, तो औसत भी ठीक 5 बढ़ जाता है।",
+    "लगातार संख्याओं का औसत = पहली और आख़िरी संख्या का योग ÷ 2।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "औसत का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  },
+  "reasoning": {
+   "name": "दिशा ज्ञान",
+   "key": "r_direction",
+   "image": "3D render of a brass compass on a stone path in a park",
+   "lesson": [
+    "चार मुख्य दिशाएँ हैं: उत्तर, पूर्व, दक्षिण, पश्चिम। उत्तर की ओर मुँह हो तो दाएँ हाथ पर पूर्व होता है।",
+    "दाएँ मुड़ना यानी घड़ी की सुई की दिशा में 90 अंश घूमना, बाएँ मुड़ना यानी उल्टी दिशा में।",
+    "सबसे आसान तरीका: काग़ज़ पर हर कदम का छोटा नक्शा बनाते चलें।",
+    "मुँह की दिशा पूछी हो, तो एक दाएँ और एक बाएँ मोड़ आपस में कट जाते हैं; बचे मोड़ ही गिनें।",
+    "सीधी दूरी के लिए पाइथागोरस: कर्ण का वर्ग = लंब का वर्ग + आधार का वर्ग।"
+   ],
+   "easy": [
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "hook": {
+    "q": "दिशा ज्ञान का सवाल 10 सेकंड में? ये ट्रिक देखिए!",
+    "a": ""
+   },
+   "intro": ""
+  }
+ },
+ "more": {
+  "computer": [
+   {
+    "subject": "computer",
+    "q": "डिजिटल इंडिया कार्यक्रम की शुरुआत भारत में किस वर्ष की गई थी?",
+    "options": [
+     "2012",
+     "2015",
+     "2018",
+     "2020"
+    ],
+    "answer": 1,
+    "explain": "डिजिटल इंडिया की शुरुआत साल 2015 में देश को डिजिटल रूप से सशक्त समाज बनाने के लिए की गई थी।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "निम्नलिखित में से कौन सा डिजिटल इंडिया का एक मुख्य स्तंभ नहीं है?",
+    "options": [
+     "डिजिटल साक्षरता",
+     "डिजिटल बुनियादी ढांचा",
+     "नागरिकों को डिजिटल सेवाएं",
+     "निजी कंपनियों का राष्ट्रीयकरण"
+    ],
+    "answer": 3,
+    "explain": "डिजिटल इंडिया के तीन मुख्य स्तंभ डिजिटल बुनियादी ढांचा, डिजिटल सेवाएं और डिजिटल साक्षरता हैं।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UPI का पूर्ण रूप (Full Form) क्या है?",
+    "options": [
+     "यूनिवर्सल पेमेंट इंस्ट्रूमेंट",
+     "यूजर पेमेंट आइडेंटिटी",
+     "यूनिफाइड पेमेंट इंटरफेस",
+     "यूनाइटेड पेमेंट इंडिया"
+    ],
+    "answer": 2,
+    "explain": "UPI का पूरा नाम यूनिफाइड पेमेंट इंटरफेस है जो मोबाइल से तुरंत भुगतान करने में मदद करता है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UPI प्रणाली को भारत में किसके द्वारा विकसित किया गया है?",
+    "options": [
+     "भारतीय रिजर्व बैंक (RBI)",
+     "भारतीय स्टेट बैंक (SBI)",
+     "Ministry of Finance",
+     "नेशनल पेमेंट्स कॉरपोरेशन ऑफ इंडिया (NPCI)"
+    ],
+    "answer": 3,
+    "explain": "UPI को नेशनल पेमेंट्स कॉरपोरेशन ऑफ इंडिया (NPCI) द्वारा विकसित किया गया है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UPI के माध्यम से पैसे ट्रांसफर करते समय निम्नलिखित में से किसकी आवश्यकता नहीं होती है?",
+    "options": [
+     "मोबाइल नंबर",
+     "वर्चुअल पेमेंट एड्रेस (VPA)",
+     "UPI पिन",
+     "बैंक खाता नंबर और आईएफएससी कोड"
+    ],
+    "answer": 3,
+    "explain": "UPI की सबसे बड़ी खासियत यह है कि इसमें पैसे भेजने के लिए बैंक खाता नंबर या आईएफएससी कोड की जरूरत नहीं होती।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "डिजीलॉकर (DigiLocker) मुख्य रूप से क्या है?",
+    "options": [
+     "भारत सरकार का क्लाउड-आधारित दस्तावेज भंडारण मंच",
+     "बैंकों का डिजिटल लॉकर",
+     "एक सोशल मीडिया ऐप",
+     "एक ऑनलाइन शॉपिंग पोर्टल"
+    ],
+    "answer": 0,
+    "explain": "डिजीलॉकर भारत सरकार का एक क्लाउड-आधारित मंच है जहाँ डिजिटल दस्तावेज रखे जाते हैं।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "UMANG ऐप का मुख्य उद्देश्य क्या है?",
+    "options": [
+     "केवल रेलवे टिकट बुक करना",
+     "ऑनलाइन गेमिंग को बढ़ावा देना",
+     "सभी सरकारी सेवाओं को एक ही मोबाइल ऐप पर उपलब्ध कराना",
+     "मौसम की जानकारी देना"
+    ],
+    "answer": 2,
+    "explain": "उमंग (UMANG) ऐप सभी सरकारी सेवाओं को एक ही मोबाइल ऐप पर पाने का मुख्य मंच है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "कॉमन सर्विस सेंटर (CSC) का मुख्य कार्य क्या है?",
+    "options": [
+     "शहरी इलाकों में बड़े मॉल चलाना",
+     "मोबाइल फोन बेचना",
+     "ग्रामीण इलाकों में इंटरनेट और सरकारी सेवाएं उपलब्ध कराना",
+     "बैंक ऋण माफ करना"
+    ],
+    "answer": 2,
+    "explain": "कॉमन सर्विस सेंटर (CSC) ग्रामीण इलाकों में इंटरनेट और सरकारी सेवाएं उपलब्ध कराने वाले केंद्र हैं।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "राष्ट्रीय ई-गवर्नेंस योजना (NeGP) का मुख्य कार्य क्या था?",
+    "options": [
+     "देश भर में सरकारी सेवाओं को ऑनलाइन पोर्टल पर लाना",
+     "कृषि सब्सिडी सीधे खाते में भेजना",
+     "सड़क निर्माण करना",
+     "नए सरकारी स्कूल खोलना"
+    ],
+    "answer": 0,
+    "explain": "राष्ट्रीय ई-गवर्नेंस योजना (NeGP) के तहत देश भर में सरकारी सेवाओं को ऑनलाइन पोर्टल पर लाया गया।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "ई-गवर्नेंस लागू होने से शासन प्रणाली में क्या सुधार आता है?",
+    "options": [
+     "कागज का उपयोग बढ़ जाता है",
+     "कामकाज की गति धीमी हो जाती है",
+     "जनता का समय अधिक खर्च होता है",
+     "पारदर्शिता आती है और भ्रष्टाचार कम होता है"
+    ],
+    "answer": 3,
+    "explain": "ई-गवर्नेंस से शासन में पारदर्शिता आती है, भ्रष्टाचार कम होता है और जनता का समय बचता है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "डिजिटल इंडिया कार्यक्रम के तहत देश के गांवों को जोड़ने के लिए किस परियोजना पर विशेष जोर दिया गया?",
+    "options": [
+     "रेल टेल",
+     "भारत नेट (BharatNet)",
+     "ई-पंचायत",
+     "डिजिटल विलेज"
+    ],
+    "answer": 1,
+    "explain": "भारत नेट परियोजना के तहत देश की ग्राम पंचायतों को हाई-स्पीड ब्रॉडबैंड इंटरनेट से जोड़ा जा रहा है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "भारत में डिजिटल साक्षरता को बढ़ावा देने के लिए कौन सी प्रमुख योजना चलाई गई थी?",
+    "options": [
+     "सर्व शिक्षा अभियान",
+     "Skill India",
+     "प्रधानमंत्री ग्रामीण डिजिटल साक्षरता अभियान (PMGDISHA)",
+     "बेटी बचाो बेटी पढ़ाओ"
+    ],
+    "answer": 2,
+    "explain": "ग्रामीण क्षेत्रों में डिजिटल साक्षरता बढ़ाने के लिए PMGDISHA जैसी योजनाएं चलाई गई हैं।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "मोबाइल आधारित भुगतान में 'BHIM' ऐप का पूरा नाम क्या है?",
+    "options": [
+     "बैंक होल्डिंग इंडिया मेथड",
+     "भारत इंटरफेस फॉर मनी",
+     "बेस्ट हार्वेस्टिंग इंटरनेट मनी",
+     "बेसिक हेल्प इन मनी"
+    ],
+    "answer": 1,
+    "explain": "BHIM का अर्थ 'भारत इंटरफेस फॉर मनी' है, जो NPCI द्वारा विकसित भुगतान ऐप है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "जीवन प्रमाण (Jeevan Pramaan) पोर्टल किससे संबंधित है?",
+    "options": [
+     "पेंशनभोगियों के लिए डिजिटल लाइफ सर्टिफिकेट",
+     "जन्म प्रमाण पत्र जारी करना",
+     "आय प्रमाण पत्र बनाना",
+     "ड्राइविंग लाइसेंस बनवाना"
+    ],
+    "answer": 0,
+    "explain": "जीवन प्रमाण पेंशनभोगियों के लिए एक बायोमेट्रिक आधारित डिजिटल जीवन प्रमाण पत्र सेवा है।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   },
+   {
+    "subject": "computer",
+    "q": "डिजिटल इंडिया कार्यक्रम की शुरुआत भारत में आधिकारिक तौर पर किस वर्ष की गई थी?",
+    "options": [
+     "2018",
+     "2020",
+     "2015",
+     "2012"
+    ],
+    "answer": 2,
+    "explain": "डिजिटल इंडिया की शुरुआत साल 2015 में देश को डिजिटल रूप से सशक्त बनाने के लिए की गई थी।",
+    "topic": "डिजिटल इंडिया और ई-गवर्नेंस",
+    "image": "3D render of a smartphone showing a payment success tick"
+   }
+  ],
+  "science": [
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण की प्रक्रिया में पौधे कौन सी गैस ग्रहण करते हैं?",
+    "options": [
+     "ऑक्सीजन",
+     "नाइट्रोजन",
+     "हाइड्रोजन",
+     "कार्बन डाइऑक्साइड"
+    ],
+    "answer": 3,
+    "explain": "पौधे प्रकाश संश्लेषण के लिए वायुमंडल से कार्बन डाइऑक्साइड ग्रहण करते हैं।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में प्रकाश संश्लेषण मुख्य रूप से किस अंग में होता है?",
+    "options": [
+     "फूल",
+     "जड़",
+     "पत्ती",
+     "तना"
+    ],
+    "answer": 2,
+    "explain": "पत्तियों में क्लोरोप्लास्ट और क्लोरोफिल होता है, इसलिए यह प्रकाश संश्लेषण का मुख्य अंग है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "क्लोरोफिल अणु के केंद्र में कौन सा धातु आयन मौजूद होता है?",
+    "options": [
+     "लोहा (Iron)",
+     "तांबा",
+     "कैल्शियम",
+     "मैग्नीशियम (Magnesium)"
+    ],
+    "answer": 3,
+    "explain": "क्लोरोफिल की संरचना के केंद्र में मैग्नीशियम धातु पाई जाती है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण के दौरान निकलने वाली ऑक्सीजन गैस कहाँ से आती है?",
+    "options": [
+     "कार्बन डाइऑक्साइड",
+     "जल (Water)",
+     "पत्ता",
+     "हवा"
+    ],
+    "answer": 1,
+    "explain": "प्रकाश संश्लेषण में जल के प्रकाश अपघटन (Photolysis) से ऑक्सीजन गैस मुक्त होती है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "किस रंग के प्रकाश में प्रकाश संश्लेषण की दर सबसे कम होती है?",
+    "options": [
+     "नीला प्रकाश",
+     "बैंगनी प्रकाश",
+     "लाल प्रकाश",
+     "हरा प्रकाश"
+    ],
+    "answer": 3,
+    "explain": "हरे रंग का प्रकाश क्लोरोफिल द्वारा सबसे अधिक परावर्तित होता है, इसलिए इस में संश्लेषण सबसे कम होता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में जाइलम (Xylem) ऊतक का मुख्य कार्य क्या है?",
+    "options": [
+     "भोजन का परिवहन",
+     "ऑक्सीजन का परिवहन",
+     "नाइट्रोजन का स्थिरीकरण",
+     "जल और खनिजों का परिवहन"
+    ],
+    "answer": 3,
+    "explain": "जाइलम जड़ों से जल और घुले हुए खनिजों को पौधों के अन्य भागों तक पहुँचाता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधों में फ्लोएम (Phloem) ऊतक का मुख्य कार्य क्या है?",
+    "options": [
+     "सुरक्षा करना",
+     "जल का परिवहन",
+     "गैसों का आदान-प्रदान",
+     "भोजन (कार्बोहाइड्रेट) का संवहन"
+    ],
+    "answer": 3,
+    "explain": "फ्लोएम पत्तियों द्वारा बनाए गए भोजन को पौधों के विभिन्न भागों में पहुँचाता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पत्तियों की सतह पर पाए जाने वाले छोटे छिद्रों को क्या कहते हैं?",
+    "options": [
+     "वल्कुट",
+     "क्यूटिकल",
+     "लेंटीसेल",
+     "रंध्र (Stomata)"
+    ],
+    "answer": 3,
+    "explain": "स्टोमेटा (रंध्र) के माध्यम से ही पौधे गैसों का आदान-प्रदान करते हैं।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण की प्रकाश रासायनिक अभिक्रिया (Light reaction) कहाँ संपन्न होती है?",
+    "options": [
+     "थाइलाकोइड / ग्रेना (Grana)",
+     "राइबोसोम",
+     "स्ट्रोमा (Stroma)",
+     "माइटोकॉन्ड्रिया"
+    ],
+    "answer": 0,
+    "explain": "प्रकाश अभिक्रिया क्लोरोप्लास्ट के ग्रेना भाग में होती है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "प्रकाश संश्लेषण की अप्रकाशिक अभिक्रिया (Dark reaction) क्लोरोप्लास्ट में कहाँ होती है?",
+    "options": [
+     "स्ट्रोमा (Stroma)",
+     "केंद्रक",
+     "ग्रेना",
+     "झिल्ली"
+    ],
+    "answer": 0,
+    "explain": "अप्रकाशिक अभिक्रिया (केल्विन चक्र) क्लोरोप्लास्ट के स्ट्रोमा भाग में होती है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "निम्नलिखित में से कौन सा एक कीटभक्षी (Insectivorous) पौधा है?",
+    "options": [
+     "अमरबेल (Cuscuta)",
+     "शैवला",
+     "फंगस",
+     "पिचर प्लांट (Nepenthes)"
+    ],
+    "answer": 3,
+    "explain": "पिचर प्लांट (घटपर्णी) नाइट्रोजन की कमी वाली मृदा में उगता है और कीटों का भक्षण करता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "अमरबेल (Cuscuta) किस प्रकार के पोषण का उदाहरण है?",
+    "options": [
+     "परजीवी पोषण (Parasitic nutrition)",
+     "मृतजीवी पोषण",
+     "सहजीवी पोषण",
+     "स्वपोषी पोषण"
+    ],
+    "answer": 0,
+    "explain": "अमरबेल एक पूर्ण परजीवी पौधा है जो अन्य पौधों से तैयार भोजन चूसता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "लाइकेन (Lichen) में कवक और किसके बीच सहजीवी संबंध होता है?",
+    "options": [
+     "जीवाणु",
+     "शैवाल (Algae)",
+     "मॉस",
+     "विषाणु"
+    ],
+    "answer": 1,
+    "explain": "लाइकेन कवक और शैवाल का सहजीवी सहवास है, जिसमें शैवाल भोजन बनाता है और कवक आश्रय देता है।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "मृतजीवी (Saprotroph) पोषण का उदाहरण निम्नलिखित में से कौन सा है?",
+    "options": [
+     "गुलाब",
+     "घास",
+     "मशरूम (कवक)",
+     "आम का पेड़"
+    ],
+    "answer": 2,
+    "explain": "कवक (Fungi) सड़े-गले कार्बनिक पदार्थों से अपना पोषण प्राप्त करते हैं।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   },
+   {
+    "subject": "science",
+    "q": "पौधे वायुमंडल से नाइट्रोजन को किस रूप में ग्रहण करते हैं?",
+    "options": [
+     "नाइट्रेट्स और नाइट्राइट्स",
+     "अमोनिया गैस",
+     "शुद्ध नाइट्रोजन गैस",
+     "कार्बनिक यौगिक"
+    ],
+    "answer": 0,
+    "explain": "पौधे सीधे नाइट्रोजन गैस का उपयोग नहीं कर सकते, वे इसे मिट्टी से नाइट्रेट्स या अमोनियम के रूप में लेते हैं।",
+    "topic": "पौधों में पोषण",
+    "image": "3D render of a green leaf with sunlight rays and water drops"
+   }
+  ],
+  "math": [
+   {
+    "subject": "math",
+    "q": "पहली 21 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "10",
+     "11",
+     "12",
+     "21"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (21 + 1) ÷ 2 = 11",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "17, 22, 33, 30, 33 का औसत क्या है?",
+    "options": [
+     "30",
+     "27",
+     "26",
+     "31"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सबसे छोटी 17 को आधार मानिए; बाकी उससे 5, 16, 13, 16 ज़्यादा, योग 50; 50 ÷ 5 = 10; औसत = 17 + 10 = 27",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "25, 24, 28, 32, 56 का औसत क्या है?",
+    "options": [
+     "30",
+     "36",
+     "33",
+     "37"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 24 को आधार मानिए; बाकी उससे 1, 4, 8, 32 ज़्यादा, योग 45; 45 ÷ 5 = 9; औसत = 24 + 9 = 33",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "51, 52, 62, 61, 79 का औसत क्या है?",
+    "options": [
+     "65",
+     "57",
+     "61",
+     "62"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 51 को आधार मानिए; बाकी उससे 1, 11, 10, 28 ज़्यादा, योग 50; 50 ÷ 5 = 10; औसत = 51 + 10 = 61",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "पहली 19 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "11",
+     "10",
+     "19",
+     "9"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (19 + 1) ÷ 2 = 10",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "19, 9, 26, 10 का औसत क्या है?",
+    "options": [
+     "13",
+     "16",
+     "14",
+     "20"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सबसे छोटी 9 को आधार मानिए; बाकी उससे 10, 17, 1 ज़्यादा, योग 28; 28 ÷ 4 = 7; औसत = 9 + 7 = 16",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "पहली 25 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "13",
+     "25",
+     "14",
+     "12"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (25 + 1) ÷ 2 = 13",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "79, 71, 70, 84 का औसत क्या है?",
+    "options": [
+     "80",
+     "79",
+     "76",
+     "72"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 70 को आधार मानिए; बाकी उससे 9, 1, 14 ज़्यादा, योग 24; 24 ÷ 4 = 6; औसत = 70 + 6 = 76",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "60, 57, 54, 73, 71 का औसत क्या है?",
+    "options": [
+     "65",
+     "60",
+     "62",
+     "63"
+    ],
+    "answer": 3,
+    "explain": "ट्रिक: सबसे छोटी 54 को आधार मानिए; बाकी उससे 6, 3, 19, 17 ज़्यादा, योग 45; 45 ÷ 5 = 9; औसत = 54 + 9 = 63",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "49, 37, 47, 36, 56 का औसत क्या है?",
+    "options": [
+     "45",
+     "49",
+     "41",
+     "47"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: सबसे छोटी 36 को आधार मानिए; बाकी उससे 13, 1, 11, 20 ज़्यादा, योग 45; 45 ÷ 5 = 9; औसत = 36 + 9 = 45",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "50, 43, 38, 41 का औसत क्या है?",
+    "options": [
+     "46",
+     "47",
+     "43",
+     "45"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 38 को आधार मानिए; बाकी उससे 12, 5, 3 ज़्यादा, योग 20; 20 ÷ 4 = 5; औसत = 38 + 5 = 43",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "पहली 15 प्राकृतिक संख्याओं का औसत क्या है?",
+    "options": [
+     "15",
+     "8",
+     "7",
+     "9"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: पहली n प्राकृतिक संख्याओं का औसत = (n + 1) ÷ 2 = (15 + 1) ÷ 2 = 8",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "34, 25, 31, 38 का औसत क्या है?",
+    "options": [
+     "34",
+     "32",
+     "35",
+     "31"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सबसे छोटी 25 को आधार मानिए; बाकी उससे 9, 6, 13 ज़्यादा, योग 28; 28 ÷ 4 = 7; औसत = 25 + 7 = 32",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "66, 74, 80, 72, 73 का औसत क्या है?",
+    "options": [
+     "70",
+     "73",
+     "72",
+     "74"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: सबसे छोटी 66 को आधार मानिए; बाकी उससे 8, 14, 6, 7 ज़्यादा, योग 35; 35 ÷ 5 = 7; औसत = 66 + 7 = 73",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   },
+   {
+    "subject": "math",
+    "q": "61, 52, 65, 56, 41 का औसत क्या है?",
+    "options": [
+     "51",
+     "52",
+     "55",
+     "59"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: सबसे छोटी 41 को आधार मानिए; बाकी उससे 20, 11, 24, 15 ज़्यादा, योग 70; 70 ÷ 5 = 14; औसत = 41 + 14 = 55",
+    "topic": "औसत",
+    "image": "3D render of a row of glasses filled with water to different levels"
+   }
+  ],
+  "reasoning": [
+   {
+    "subject": "reasoning",
+    "q": "सीमा का मुँह पश्चिम की ओर है। वह दाएँ मुड़ती है, फिर दाएँ, फिर दाएँ। अब उसका मुँह किस दिशा में है?",
+    "options": [
+     "दक्षिण",
+     "पश्चिम",
+     "उत्तर",
+     "पूर्व"
+    ],
+    "answer": 0,
+    "explain": "ट्रिक: एक दाएँ और एक बाएँ कट जाते हैं; बचा 3 बार दाएँ। पश्चिम से वही: दक्षिण",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "राम पश्चिम दिशा में 3 किमी चलता है, फिर दाएँ मुड़कर 4 किमी चलता है। अब वह शुरुआत से कितनी दूरी पर है?",
+    "options": [
+     "6 किमी",
+     "7 किमी",
+     "5 किमी",
+     "1 किमी"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 3, 4, 5 की जोड़ी याद रखिए (और 5, 12, 13; 8, 15, 17)। 3 और 4 की सीधी दूरी 5 किमी",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "सीमा का मुँह दक्षिण की ओर है। वह बाएँ मुड़ती है, फिर दाएँ, फिर दाएँ। अब उसका मुँह किस दिशा में है?",
+    "options": [
+     "उत्तर",
+     "पश्चिम",
+     "दक्षिण",
+     "पूर्व"
+    ],
+    "answer": 1,
+    "explain": "ट्रिक: एक दाएँ और एक बाएँ कट जाते हैं; बचा 1 बार दाएँ। दक्षिण से वही: पश्चिम",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   },
+   {
+    "subject": "reasoning",
+    "q": "राम पूर्व दिशा में 5 किमी चलता है, फिर बाएँ मुड़कर 12 किमी चलता है। अब वह शुरुआत से कितनी दूरी पर है?",
+    "options": [
+     "14 किमी",
+     "7 किमी",
+     "13 किमी",
+     "17 किमी"
+    ],
+    "answer": 2,
+    "explain": "ट्रिक: 3, 4, 5 की जोड़ी याद रखिए (और 5, 12, 13; 8, 15, 17)। 5 और 12 की सीधी दूरी 13 किमी",
+    "topic": "दिशा ज्ञान",
+    "image": "3D render of a brass compass on a stone path in a park"
+   }
+  ]
+ },
+ "news": {
+  "feeds": [
+   "✔ PIB: 20",
+   "✔ PIB हिंदी: 20",
+   "✔ RBI: 10",
+   "✔ The Hindu: 60",
+   "✔ The Hindu: 40",
+   "✔ The Hindu: 39",
+   "✔ Indian Express: 37",
+   "✔ BBC: 29",
+   "✔ BBC हिंदी: 17",
+   "✔ Google News: 21",
+   "✔ Google News: 40",
+   "✔ Google News: 5"
+  ],
+  "held_back": [
+   {
+    "title": "एमओएसजेई, श्रेष्ठ योजना के माध्यम से अनुसूचित जाति के छात्रों के शैक्षिक सशक्तिकरण को मजबूत कर रहा है",
+    "why": "review"
+   },
+   {
+    "title": "संस्कृति सचिव श्री विवेक अग्रवाल ने नई दिल्ली स्थित एनजीएमए में ‘वैन गॉग एंड डच मास्टर्स: विजन्स ऑफ क्लाउड्स एंड ट्रीज’ नामक प्रदर्शनी का उद्घाटन किया",
+    "why": "review"
+   },
+   {
+    "title": "Government agrees to debate on tribal protests in Parliament",
+    "why": "review"
+   },
+   {
+    "title": "Death toll from Serbia's explosives factory blasts climbs to 20",
+    "why": "review"
+   },
+   {
+    "title": "Iran blames U.S. for a rare drone strike in Iraq that killed 3 Iranians and an Iraqi",
+    "why": "review"
+   }
+  ],
+  "searches": [
+   "રાશિ",
+   "ಭಾರತ ಕ್ರಿಕೆಟ್ ನಿಯಂತ್ರಣ ಮಂಡಳಿ",
+   "jahid ahmed hdfc bank exit",
+   "विशाखा",
+   "ઝિમ્બાબ્વે રાષ્ટ્રીય ક્રિકેટ ટીમ",
+   "అభిషేక్ శర్మ",
+   "christmas eve",
+   "uzbekistan vs thailand",
+   "జింబాబ్వే జాతీయ క్రికెట్ జట్టు",
+   "nz cricket team",
+   "current affairs today",
+   "current affairs today in hindi",
+   "current affairs today in india",
+   "current affairs today in english",
+   "current affairs today pdf"
+  ]
+ }
+}
