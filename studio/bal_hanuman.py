@@ -45,8 +45,18 @@ STYLE_EXTRA = ("square picture with the subject in the centre third, warm divine
 # and crown stay the same in all shots and on all days, and every shot is then a real moving clip.
 REFERENCE = HERE / "assets" / "bal-hanuman-ref.png"
 SAME = "The character is exactly the baby monkey from the reference image: same face, same fur, same crown, same red dhoti. "
-LOOK = (" High-end 3D animated feature film still, soft fur detail, cinematic warm light, vertical composition, the subject "
-        "in the centre, nothing important in the top fifth. No text, no letters, no logos.")
+LOOK = (" High-end 3D animated feature film still, cinematic light with depth, vertical composition, the main thing in the "
+        "centre, nothing important in the top fifth. No text, no letters, no logos.")
+# 23 Dec, first real run: he stood before the reference's plain backdrop, and "a small forest shrine" came back with a
+# fox in front of it. So every picture names the day's place, and a shot without him says that nobody is in it.
+PLACES = ("a high green Himalayan mountain at sunrise with clouds below", "a cosy forest hut in ancient India at night",
+          "a lush sunny Indian forest with old banyan trees", "an ancient Indian forest with an old carved stone temple at dusk",
+          "a rainy green Indian forest", "a flowery Himalayan valley with rocky hills", "a dewy Indian meadow at sunrise",
+          "a sandy Indian riverbank with stone ghats in the morning", "a temple garden full of marigold flowers in ancient India",
+          "a Himalayan peak above the clouds at sunrise")
+BEHIND = " The background is {p}, rich and detailed, filling the whole frame, never the plain backdrop of the reference image."
+ALIVE = ("Anjana", "monk", "sparrow", "calf", "birds", "cow")
+EMPTY = " An empty, peaceful place: no animal, no person, no creature anywhere in the picture."
 # Cloudflare gives 10,000 free neurons a day. The 9b model takes about 1,500 a picture (6 pictures empty the day, as on
 # 23 Dec); the 4b keeps the same face for about 200, so the day's seven leave most of the limit to the other videos.
 MODEL = "black-forest-labs/flux-2-klein-4b"
@@ -234,10 +244,12 @@ def moving_shot(clip, seconds, text_png, dst):
          "-c:v", "libx264", "-preset", "fast", "-crf", "19", dst)
 
 
-def picture_prompt(shot):
+def picture_prompt(shot, place=PLACES[0]):
     """(prompt, needs the reference picture) for FLUX.2."""
     text = shot.format(c="the baby monkey Bal Hanuman").replace("mother Anjana", MOTHER)
-    return (SAME if "{c}" in shot else "") + text[0].upper() + text[1:] + "." + LOOK, "{c}" in shot
+    return ((SAME if "{c}" in shot else "") + text[0].upper() + text[1:] + "."
+            + BEHIND.format(p=place).replace(", never the plain backdrop of the reference image" if "{c}" not in shot else "\0", "")
+            + ("" if "{c}" in shot or any(w in shot for w in ALIVE) else EMPTY) + LOOK), "{c}" in shot
 
 
 def same_face_pictures(work, day, draw=None):
@@ -249,7 +261,7 @@ def same_face_pictures(work, day, draw=None):
     draw = draw or makeover_stages._cf
     made = []
     for i, shot in enumerate(scene(day)[2]):
-        text, needs = picture_prompt(shot)
+        text, needs = picture_prompt(shot, PLACES[date.fromisoformat(day).toordinal() % len(SCENES)])
         form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i) % 2_000_000_000)}
         if needs:
             form["input_image_0"] = REFERENCE.read_bytes()

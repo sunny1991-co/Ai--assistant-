@@ -1,6 +1,6 @@
 """The three channels' moving shots once with the real keys (a test: only files, nothing is uploaded to YouTube).
 
-    python studio/lab/channels.py sanatan|quiz|khoj DAY OUT"""
+    python studio/lab/channels.py sanatan|quiz|khoj|pictures DAY OUT"""
 import os
 import shutil
 import sys
@@ -13,7 +13,18 @@ sys.path.insert(0, str(HERE))
 def main(channel, day, out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    if channel == "sanatan":
+    if channel == "pictures":                          # two days' pictures only, to look at before any clip is made
+        import bal_hanuman
+        from PIL import Image
+        for d in day.split(","):
+            work = out / "work" / d
+            work.mkdir(parents=True)
+            got = bal_hanuman.same_face_pictures(work, d)
+            sheet = Image.new("RGB", (280 * max(1, len(got)), 490))
+            for n, f in enumerate(got):
+                sheet.paste(Image.open(f).resize((280, 490)), (280 * n, 0))
+            sheet.save(out / f"pictures-{d}.jpg", quality=88)
+    elif channel == "sanatan":
         import bal_hanuman
         shutil.copy(bal_hanuman.make(day, out / "han", work=out / "work"), out / "hanuman.mp4")
     elif channel == "quiz":
