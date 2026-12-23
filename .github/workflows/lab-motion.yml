@@ -21,6 +21,10 @@ jobs:
       # the channel's own free account first, then the common one (owner, 15 Dec: no rotation through more)
       HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      # Sach Samjho's own accounts, used only when run.json says "channel": "khoj"
+      KHOJ_CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ || secrets.CF_ACCOUNT_ID }}
+      KHOJ_CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ || secrets.CF_API_TOKEN }}
+      KHOJ_HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_KHOJ }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -92,6 +92,9 @@ def hf_clip_error(exc):
 def main(run, out, old):
     run, out, old = json.loads(Path(run).read_text(encoding="utf-8")), Path(out), Path(old)
     lines = []
+    if run.get("channel") == "khoj":                  # each channel works with its own person's accounts
+        for name in ("CF_ACCOUNT_ID", "CF_API_TOKEN", "HF_TOKEN_CHANNEL"):
+            os.environ[name] = os.environ.get("KHOJ_" + name, "")
 
     def log(text):
         print(text, flush=True)
@@ -104,6 +107,14 @@ def main(run, out, old):
             log(f"picture {job['name']}: ok")
         except Exception as exc:  # noqa: BLE001
             log(f"picture {job['name']}: {str(exc)[:220]}")
+    if run.get("quota"):
+        from huggingface_hub import HfApi
+        for n, token in enumerate(hf_clip.tokens(), 1):
+            try:
+                q = HfApi(token=token).get_zero_gpu_quota()
+                log(f"account {n}: {q.remaining:.0f} of {q.base:.0f} free GPU seconds left")
+            except Exception as exc:  # noqa: BLE001
+                log(f"account {n}: quota not readable ({type(exc).__name__})")
     if run.get("clips"):
         clips(run["clips"], out, old, log)
     (out / f"log-{os.environ.get('GITHUB_RUN_ID', 'local')}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

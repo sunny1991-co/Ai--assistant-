@@ -1,23 +1,39 @@
 {
- "tag": "lab-hanuman-diya",
- "clips": [
+ "tag": "lab-sach-gas",
+ "channel": "khoj",
+ "quota": true,
+ "pictures": [
   {
-   "name": "c4c",
-   "image": "s4end",
-   "seconds": 3.0,
-   "steps": 6,
+   "name": "g1",
    "seed": 3,
-   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, wide open mouth, changing crown, green eyes, blue eyes",
-   "prompt": "The rain stops. Warm bright golden light slowly rises from the front and spreads over the baby monkey's face, turning the cold blue night into warm gold. He gently opens his big amber-brown eyes and looks ahead with wonder and a small closed-mouth smile, hands still folded, golden light reflecting in his eyes, golden sparkles float. The crown stays the same. Static camera. 3D animated film, smooth natural motion, high quality."
+   "model": "black-forest-labs/flux-2-klein-9b",
+   "prompt": "Night in a modest Indian home kitchen: a worried Indian woman in a simple cotton saree crouches beside a red LPG gas cylinder under the kitchen counter and reaches her hand to the black regulator knob on top of the cylinder, an orange rubber hose goes up to the two-burner stove. Moonlight from the window, one dim warm lamp. High-end 3D animated explainer film still, realistic materials, clean cinematic lighting, vertical composition, no text, no letters, no logos."
   },
   {
-   "name": "c4d",
-   "image": "s4end",
+   "name": "g2",
+   "seed": 4,
+   "model": "black-forest-labs/flux-2-klein-9b",
+   "prompt": "Clean 3D cutaway cross-section, close-up: the top valve of a red LPG gas cylinder with a black regulator fitted on it, cut in half to show the brass valve body, a spring, a rubber washer and the narrow gas passage, dark blue studio background, technical explainer style. High-end 3D animated explainer film still, realistic materials, clean cinematic lighting, vertical composition, no text, no letters, no logos."
+  }
+ ],
+ "clips": [
+  {
+   "name": "gc1",
+   "image": "g1",
    "seconds": 3.0,
    "steps": 6,
-   "seed": 21,
-   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, watermark, talking, wide open mouth, changing crown, green eyes, blue eyes",
-   "prompt": "The rain stops. Warm bright golden light slowly rises from the front and spreads over the baby monkey's face, turning the cold blue night into warm gold. He gently opens his big amber-brown eyes and looks ahead with wonder and a small closed-mouth smile, hands still folded, golden light reflecting in his eyes, golden sparkles float. The crown stays the same. Static camera. 3D animated film, smooth natural motion, high quality."
+   "seed": 5,
+   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, letters, watermark, talking",
+   "prompt": "The woman reaches out and turns the black regulator knob on the gas cylinder with her fingers, then looks relieved. Slow camera push in. 3D animated film, smooth natural motion, high quality."
+  },
+  {
+   "name": "gc2",
+   "image": "g2",
+   "seconds": 3.0,
+   "steps": 6,
+   "seed": 5,
+   "negative": "flicker, blur, distorted face, morphing, extra fingers, extra limbs, deformed hands, text, letters, watermark, talking",
+   "prompt": "Faint green gas flows slowly up through the narrow passage of the valve, the spring moves down a little. Slow camera orbit. 3D animated film, smooth natural motion, high quality."
   }
  ]
 }
