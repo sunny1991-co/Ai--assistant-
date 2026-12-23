@@ -137,7 +137,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
                        "16–20 Hindi words each (about 290 words); check the count before returning.")
         if _count_retry:     # 23 Dec: the retry still came back at 181 words — the writer undercounts its own words
             prompt += ("\nFINAL TRY: the last answer had far too few words. Every scene must have TWO full Hindi sentences "
-                       "(at least 15 words in all). Total 230–270 words over exactly 16 scenes. Count the words of each scene.")
+                       "(at least 14 words in all). Total 230–270 words over 16–18 scenes. Count the scenes and the words of each scene.")
     if series_spec:
         prompt += "\nSERIAL EPISODE: " + json.dumps(series_spec, ensure_ascii=False) + "\nUse only the specified text and episode subject. Briefly recap the previous episode only if there is one; do not retell it. End exactly at this episode boundary, preview the next subject in one sentence, do not cover it. Retell in your own clear Hindi, no invented dialogue attributed to scripture, no unverified verses or quotations, distinguish devotional tradition from historical fact. Target about 10 minutes at calm narration speed. Write 30 narration scenes with 26–30 whitespace-separated Hindi words per scene (780–900 words total). This replaces the generic long length above. Count the words in text fields only before returning JSON; never exceed 1050 spoken words. Use exactly 10 distinct image prompts, each copied character-for-character into three consecutive scenes. Do not add per-scene wording to repeated prompts. Keep characters consistent, respectful and Indian. REQUIRED top-level continuity: a nonempty English string of 80–350 characters specifying recurring character appearance, costume and illustration style, never a list or object. Return long scenes only, short must be empty. title: an emotional hook about this episode's turning moment, at most 45 Hindi characters, naming the character (e.g. \"सती ने क्यों छोड़ा शिव का साथ?\"), no series name, no part number, no date."
         if series_spec.get("previous_ending"):
@@ -200,7 +200,8 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             print("Continuity anchor missing; one bounded editorial retry.", flush=True)
             return plan(channel, topic, which, series_spec, _length_retry=True)
         p["continuity"] = fit_anchor(anchor, channel)
-    for key, low, high in (("short", 16, 24) if story else ("short", 5, 8), ("long", 24, 36)):
+    # 23 Dec v4: 15 scenes of ~17 words stopped the day's Katha; 14 still gives a new picture every ≤7 s at 250 words
+    for key, low, high in (("short", 14, 24) if story else ("short", 5, 8), ("long", 24, 36)):
         if (which == "short" and key == "long") or (which == "long" and key == "short"):
             continue
         lines = p.get(key)
