@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: [studio/winners.py]
+    paths: [studio/winners.py]   # the prerelease lab-winners exists already
 permissions:
   contents: write
 jobs:
@@ -29,5 +29,5 @@ jobs:
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
         run: |
           python studio/winners.py "${{ matrix.channel }}" "$RUNNER_TEMP/out"
-          gh release view lab-winners >/dev/null 2>&1 || gh release create lab-winners --prerelease --target "$GITHUB_SHA" --title "lab-winners (notes)" --notes "Notes on public videos, for the review." || true
+          cat "$RUNNER_TEMP"/out/*.json          # also in the log, so a failed upload loses nothing
           gh release upload lab-winners "$RUNNER_TEMP"/out/*.json --clobber
