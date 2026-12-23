@@ -27,7 +27,7 @@ WATCH = {
     "khoj": (("IvFyHI31nGE", "इतिहास का रहस्य", 397111), ("uqrgOHA0HyE", "विज्ञान: क्यों", 1292485),
              ("DNFNb5XJ44w", "What if", 799976), ("E0Fd_FjNkgQ", "What if, 31 s", 776881)),
     "quiz": (("8bxLMxU1hHI", "GK सवाल", 155307), ("3rkF3WhKlds", "Maths trick", 131854),
-             ("Rt_pjm8sU5E", "Top 20 GK", 145052), ("bxPQ0U8jASw", "IAS सवाल, 6 s", 367706)),
+             ("Rt_pjm8sU5E", "Top 20 GK", 145052)),
 }
 FIELDS = {
     "first_second": "what is seen and heard in the very first second",
@@ -81,4 +81,3 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     own = video_watch.keys(name if name != "quiz" else None)
     (folder / f"winners-{name}.json").write_text(json.dumps(watch(name, own), ensure_ascii=False, indent=1), encoding="utf-8")
-# 23 Dec: notes are read from the log

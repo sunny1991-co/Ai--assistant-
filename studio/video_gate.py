@@ -38,8 +38,8 @@ WINNERS = """What the winning Hindi exam-prep videos do (YouTube data, Dec 2026)
 # GATE_CHANNEL=sanatan|khoj picks whose winners the video is held against; empty = Exam Adda.
 CHANNELS = {
     "sanatan": ("Hindi devotional (bhakti) channel", """What the winning Hindi bhakti and rashifal Shorts do (YouTube data, Dec 2026):
-- 3D Bal Hanuman scenes of 11-26 s: every shot really moves, a new shot every 2-4 s, one emotional moment, music only
-  (no voice is correct there), the same face, crown and clothes in every shot.
+- 3D Bal Hanuman scenes of 11-26 s: every shot really moves, a new shot every 2-4 s, one emotional moment; a child's
+  voice or song, or music only (both are correct there), the same face, crown and clothes in every shot.
 - Rashifal: 23-60 s, the promise in the first second, one clear line at a time, large text, a warm natural voice.
 - Respectful pictures: right hands, faces and deity attributes; nothing against the scriptures."""),
     "khoj": ("Hindi curiosity and facts channel", """What the winning Hindi fact Shorts do (YouTube data, Dec 2026):

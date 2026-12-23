@@ -4,9 +4,6 @@ name: "Milte-julte channels ki videos dekho"
 # reviewer reads them and keeps them in studio/channel/winners/<channel>.json.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/optimistic-pascal-fet9la]
-    paths: [studio/winners.py]
 permissions:
   contents: read
 jobs:

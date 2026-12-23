@@ -4,9 +4,6 @@ on:
   schedule:
     - cron: '40 0 * * *'         # 06:10 IST, before the day's videos: which key works and how much is left
   workflow_dispatch:
-  push:
-    branches: [claude/optimistic-pascal-fet9la]
-    paths: [studio/all_keys.py, .github/workflows/all-keys.yml]
 permissions:
   contents: read
 jobs:
