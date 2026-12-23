@@ -481,6 +481,14 @@ class StudioTests(unittest.TestCase):
             out = rashifal._repair(data, extra={"मेष": "संपादक: अर्थ साफ़ नहीं"})
         self.assertEqual(out["rashi"]["मेष"]["bache"], "अचानक ख़र्च")
 
+    def test_rashifal_cache_follows_the_writer_code(self):
+        import rashifal
+        from pathlib import Path
+        topic = rashifal.PREFIX + "2026-12-23"
+        one = independent.cache_identity("sanatan", topic, "short")
+        with patch.object(Path, "read_bytes", return_value=b"changed writer"):
+            self.assertNotEqual(independent.cache_identity("sanatan", topic, "short"), one)
+
     def test_groq_waits_out_a_minute_limit_once(self):
         import writer
         waits, calls = [], []
