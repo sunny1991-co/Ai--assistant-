@@ -19,15 +19,7 @@ def hear(path):
     return json.load(urllib.request.urlopen(urllib.request.Request("https://api.sarvam.ai/speech-to-text", body, {**KEY, "Content-Type": f"multipart/form-data; boundary={b}"}), timeout=90))["transcript"]
 
 
-def take(i):
-    text, pace, temp = TAKES[i]
-    try:
-        d = media._post("https://api.sarvam.ai/text-to-speech", {"text": text, "target_language_code": "hi-IN", "speaker": "gokul", "model": "bulbul:v3", "pace": pace, "temperature": temp, "speech_sample_rate": 24000}, KEY)
-        p = out / f"v-take-{i}.wav"; p.write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD {i} | {hear(p)}"
-    except Exception as exc:  # noqa: BLE001
-        return f"HEARD {i} | {type(exc).__name__} {str(exc)[:120]}"
-
-
-with ThreadPoolExecutor(3) as pool:
-    for line in pool.map(take, range(len(TAKES))):
-        print(line, flush=True)
+import subprocess
+MP3 = Path(__file__).with_name("kumbh.mp3")
+for a, d in ((0, 13), (12.8, 14.8), (27.2, 20)):
+    p = out / f"v-part-{int(a)}.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-t", str(d), "-i", MP3, "-ac", "1", "-ar", "16000", p], check=True); print("HEARD", a, "|", hear(p), flush=True)
