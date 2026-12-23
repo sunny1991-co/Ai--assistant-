@@ -127,9 +127,23 @@ def sky_short(sign, h):
         return f"{lord} अपनी राशि में, चंद्र {ORD[mh - 1]}"
     return f"चंद्र {ORD[mh - 1]}, {lord} {ORD[lh - 1]}"
 
+# 23 Dec v11: "बिना कारण झगड़ा से बचना" — a masculine -आ noun takes its -ए form before से ("झगड़े से")
+OBLIQUE = {"झगड़ा": "झगड़े", "धोखा": "धोखे", "पैसा": "पैसे", "ख़र्चा": "ख़र्चे", "खर्चा": "खर्चे", "गुस्सा": "गुस्से",
+           "ग़ुस्सा": "ग़ुस्से", "दिखावा": "दिखावे", "नशा": "नशे", "लफड़ा": "लफड़े", "रवैया": "रवैये", "वादा": "वादे",
+           "सौदा": "सौदे", "मसला": "मसले", "फ़ैसला": "फ़ैसले", "फैसला": "फैसले", "बखेड़ा": "बखेड़े", "पचड़ा": "पचड़े"}
+
 def bache_spoken(bache, verb="बचना"):
     """Casual (owner): "…से बचना", as a friend would say it."""
-    return f"{bache} {verb}" if bache.endswith(" से") else f"{bache} से {verb}"
+    if bache.endswith(" से"):
+        return f"{bache} {verb}"
+    words = bache.split()
+    if words and words[-1] in OBLIQUE:
+        words[-1] = OBLIQUE[words[-1]]
+    elif words and re.search(r"(?:ियाँ|ियां)$", words[-1]):          # ग़लतियाँ → ग़लतियों से
+        words[-1] = re.sub(r"(?:ियाँ|ियां)$", "ियों", words[-1])
+    elif words and re.search(r"[ेै]ं$", words[-1]) and len(words[-1]) > 3:   # बातें, आदतें → बातों, आदतों से
+        words[-1] = words[-1][:-2] + "ों"
+    return f"{' '.join(words)} से {verb}"
 
 # The four spoken parts of a sign (graha → ख़ास → बचें → उपाय), four ways; the screen cards stay the same.
 SIGN_WAYS = (lambda sign, sky, khas, bache, upay: [f"{sign} वालों, {sky}।", f"{khas},", f"बस {bache_spoken(bache)}।", f"उपाय है {upay}।"],
@@ -705,6 +719,7 @@ def _proofread(data, sleep=None):
            "और 'बचना' वाली चीज़ सचमुच कोई बुरी आदत या जोखिम हो (बचत, धैर्य, मेहनत जैसी अच्छी चीज़ नहीं)? "
            "ध्यान दें: 'बस … से बचना' बोलचाल का सही और जानबूझकर रखा गया रूप है (दोस्त से बात जैसा) — इस पर न टोकें; "
            "पहला वाक्य '… संभव है' जैसा छोटा वाक्य हो सकता है। "
+           "कठिन या दफ़्तरी शब्द (जैसे 'पदस्थापना') ग़लती माने जाएँ — गाँव-शहर का हर दर्शक तुरंत समझे, ऐसे आम शब्द चाहिए। "
            "छोटी-मोटी शैली पर नहीं, सिर्फ़ असली ग़लती पर टोकिए: ग़लत विभक्ति (जैसे 'के से'), ग़लत वर्तनी, बेमतलब बात। "
            "ठीक हो तो \"ठीक\"; ग़लत हो तो उसी अर्थ का सुधरा रूप {\"khas\": ..., \"bache\": ...} दीजिए — khas 4–8 शब्द, "
            "संभावना की भाषा ('सकता है', 'संभव है'); bache 2–5 शब्द, बुरी आदत या जोखिम का नाम, बिना क्रिया के। "

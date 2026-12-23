@@ -437,6 +437,11 @@ class StudioTests(unittest.TestCase):
         got = rashifal._json_rashi('{"rashi": {"मेष": {"khas": "छोटे\u2011छोटे काम\u00a0आसान", "bache": "x"}}}')
         self.assertEqual(got["rashi"]["मेष"]["khas"], "छोटे-छोटे काम आसान")        # 23 Dec v10: card font
         self.assertEqual(rashifal.whole_khas("लाभ का अवसर मिल सकता।"), "लाभ का अवसर मिल सकता है")
+        self.assertEqual(rashifal.bache_spoken("बिना कारण झगड़ा"), "बिना कारण झगड़े से बचना")      # 23 Dec v11
+        self.assertEqual(rashifal.bache_spoken("कड़वी बातें", "बचें"), "कड़वी बातों से बचें")
+        self.assertEqual(rashifal.bache_spoken("छोटी ग़लतियाँ"), "छोटी ग़लतियों से बचना")
+        self.assertEqual(rashifal.bache_spoken("अचानक फ़ैसलों से"), "अचानक फ़ैसलों से बचना")
+        self.assertEqual(rashifal.bache_spoken("जल्दबाज़ी"), "जल्दबाज़ी से बचना")
         self.assertEqual(rashifal.whole_khas("तरक्की संभव"), "तरक्की संभव है")
         self.assertEqual(rashifal.whole_khas("धर्मिक कार्यों में सहयोग की संभावना"), "धार्मिक कार्यों में सहयोग की संभावना है")
         for bad in ("बिना संवाद के", "बिना समझौते के"):        # 23 Dec v5
