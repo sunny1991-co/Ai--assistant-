@@ -1,0 +1,28 @@
+name: Voice samples (Simran, a few settings)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make the samples
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
+        run: python3 studio/voice_sample.py samples | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish (release voice-samples)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view voice-samples >/dev/null 2>&1 || gh release create voice-samples --title "Voice samples" --notes "Simran, a few settings" --latest=false
+          gh release upload voice-samples samples/*.wav --clobber

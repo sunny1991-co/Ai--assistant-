@@ -83,7 +83,7 @@ def kind(name, size):
     and short*/lucky*/teaser* must be vertical, so a wrong render never goes out under the wrong name."""
     shape = "vertical" if (size[1] or 0) > (size[0] or 0) else "wide"
     stem = Path(name).stem.lower()
-    named = "wide" if stem.startswith("long") else "vertical" if re.match(r"(short|lucky|teaser)", stem) else shape
+    named = "wide" if stem.startswith("long") else "vertical" if re.match(r"(short|lucky|teaser|rashi)", stem) else shape
     return shape, named == shape
 
 
