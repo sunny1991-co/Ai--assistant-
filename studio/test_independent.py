@@ -1069,6 +1069,12 @@ class StudioTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"continuity anchor"):
                 independent.plan("sanatan",spec["topic"],"long",spec)
             self.assertEqual(ai.call_count,2)
+    def test_writer_text_is_made_plain_for_the_card_font(self):
+        out = independent.plain_text({"short": [{"text": "जनवरी\u2011फ़रवरी में", "image": "a\u00a0b"}], "n": 3})
+        self.assertEqual(out["short"][0]["text"], "जनवरी-फ़रवरी में")
+        self.assertEqual(out["short"][0]["image"], "a b")
+        self.assertEqual(out["n"], 3)
+
     def test_daily_anchor_is_fitted_not_fatal(self):
         long = "Same old sage with white beard and saffron robe. " * 20
         out = independent.fit_anchor(long, "sanatan")

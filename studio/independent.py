@@ -83,7 +83,17 @@ def fit_anchor(anchor, channel):
     end = max(cut.rfind(". "), cut.rfind("; "))
     return (cut[:end + 1] if end > 200 else cut.rsplit(" ", 1)[0]).strip()
 
-def plan(channel, topic, which="both", series_spec=None, _length_retry=False):
+def plain_text(x):
+    """Every string with the look-alike dashes/spaces the card font lacks made plain (23 Dec: Varsh stopped on U+2011)."""
+    if isinstance(x, str):
+        return x.translate(rashifal.PLAIN)
+    if isinstance(x, list):
+        return [plain_text(v) for v in x]
+    if isinstance(x, dict):
+        return {k: plain_text(v) for k, v in x.items()}
+    return x
+
+def plan(channel, topic, which="both", series_spec=None, _length_retry=False, _count_retry=False):
     brand, _, guide = BRANDS[channel]
     prompt = f"""Create an ORIGINAL Hindi YouTube production plan for {brand}, topic: {topic!r}.
 {guide}
@@ -170,7 +180,7 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
         raw, sources = writer.sarvam(prompt, s)
     else:
         raise RuntimeError("Configure GEMINI_API_KEY or SARVAM_API_KEY.")
-    p = writer._json_from(raw)
+    p = plain_text(writer._json_from(raw))
     if not isinstance(p, dict):
         raise ValueError("Invalid script JSON")
     if series_spec:
@@ -195,6 +205,9 @@ Each text is natural spoken Hindi, max 450 characters. Each image is a self-cont
             if (story or varsh) and not _length_retry:
                 print("Story/varsh Short scene count rejected; one bounded editorial retry.", flush=True)
                 return plan(channel, topic, which, series_spec, _length_retry=True)
+            if (story or varsh) and not _count_retry:   # 23 Dec: the length retry came back with a wrong scene count
+                print(f"Scene count {len(lines) if isinstance(lines, list) else '?'} after the length retry; one more try.", flush=True)
+                return plan(channel, topic, which, series_spec, _length_retry=True, _count_retry=True)
             raise ValueError(f"Invalid {key} scene count")
         for line in lines:
             if not isinstance(line, dict) or not isinstance(line.get("text"), str) or not isinstance(line.get("image"), str):

@@ -1071,6 +1071,7 @@ def _medallion(im, symbol, cx, cy, rad=185, size=250, font=SYMBOL_FONT):
            stroke_width=4, stroke_fill="#fff1c9")
 
 def _text(d, xy, s, size, fill="white", stroke=0):
+    s = s.translate(PLAIN)
     bad = missing_glyphs(s)
     if bad:
         raise ValueError(f"Card font lacks {bad!r} in {s!r}")
