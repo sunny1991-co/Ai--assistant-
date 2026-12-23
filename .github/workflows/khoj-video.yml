@@ -33,7 +33,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
           pip install -q numpy pillow "edge-tts>=7.2,<8"    # Microsoft Madhur: Khoji's voice while Sarvam has no credit
           # the realistic look: depth camera (Depth Anything V2 Small, ONNX) and Kaggle real-motion clips
-          pip install -q "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six modal
+          pip install -q "onnxruntime>=1.17,<2" "opencv-python-headless>=4.9,<5" 'kaggle>=1.8.0' six modal gradio_client huggingface_hub
           python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
       - name: Voice cache
         uses: actions/cache/restore@v4
@@ -56,6 +56,7 @@ jobs:
           KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
           KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
           HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_KHOJ }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}               # the common one: at most a share of it (hf_clip.COMMON_SHARE)
           MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}            # paid GPU: only with the owner's monthly approval (gpu_budget.py)
           MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
           MODAL_GPU_USD_PER_HOUR: ${{ vars.MODAL_GPU_USD_PER_HOUR }}

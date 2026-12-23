@@ -172,7 +172,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core libraqm0 espeak-ng
-          pip install pillow opencv-python-headless "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2" onnxruntime
+          pip install pillow opencv-python-headless "kokoro-onnx>=0.4,<0.6" "edge-tts>=7.2,<8" soundfile pyswisseph fonttools numpy "huggingface_hub>=0.31,<2" onnxruntime gradio_client
           python -c "from PIL import features; assert features.check('raqm')"
       - name: Depth camera model cache (Depth Anything V2 Small from Hugging Face)
         if: steps.day.outputs.todo == 'true'
@@ -195,6 +195,9 @@ jobs:
           CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
           INDEPENDENT_HF_TOKEN: ${{ secrets.INDEPENDENT_HF_TOKEN }}
+          # 23 Dec: the channel's own free GPU makes the Bal Hanuman shots move; at most a share of the common one after it
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ "${{ matrix.kind }}" = hanuman ]; then
             python studio/bal_hanuman.py make "${{ steps.day.outputs.day }}" "$RUNNER_TEMP/story-output"

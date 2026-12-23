@@ -53,7 +53,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0 > /dev/null
-          pip install -q numpy pillow "edge-tts>=7.2,<8"
+          pip install -q numpy pillow "edge-tts>=7.2,<8" gradio_client huggingface_hub
           python -c "from PIL import features; assert features.check('raqm'), 'Hindi text shaping (raqm) missing'"
       - name: Voice cache
         if: (inputs.decision || 'approve') == 'approve'
@@ -80,6 +80,8 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
           QUIZ_VOICE: ${{ vars.QUIZ_VOICE }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_QUIZ }}   # Exam Adda's own free GPU account (23 Dec)
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}                # the common one: at most a share of it
         run: python studio/quiz.py make "$DAY"
       - name: Quality check and publish (release page)
         if: (inputs.decision || 'approve') == 'approve' && hashFiles(format('studio/quiz/{0}/out/*.mp4', steps.day.outputs.day)) != ''

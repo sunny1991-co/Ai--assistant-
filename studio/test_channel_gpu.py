@@ -114,9 +114,20 @@ class HuggingFaceAccountsTest(unittest.TestCase):
         with patch.dict(os.environ, {"HF_TOKEN_CHANNEL": "hf_wife", "HF_TOKEN": "hf_owner"}, clear=True):
             self.assertEqual(hf_clip.tokens(), ["hf_wife", "hf_owner"])
             with patch.object(hf_clip, "left", side_effect=lambda t: 3 if t == "hf_wife" else 2):
-                self.assertEqual((hf_clip.token(), hf_clip.capacity()), ("hf_wife", 3))
+                self.assertEqual((hf_clip.plan(), hf_clip.capacity()), ([("hf_wife", 3), ("hf_owner", 2)], 5))
             with patch.object(hf_clip, "left", side_effect=lambda t: 0 if t == "hf_wife" else 2):
-                self.assertEqual((hf_clip.token(), hf_clip.capacity()), ("hf_owner", 2))
+                self.assertEqual((hf_clip.plan(), hf_clip.capacity()), ([("hf_wife", 0), ("hf_owner", 2)], 2))
+            with patch.object(hf_clip, "left", return_value=7):        # never more than a share of the common account
+                self.assertEqual(hf_clip.plan(), [("hf_wife", 7), ("hf_owner", 2)])
+            seen = []
+            def one(account, jobs, out, deadline):
+                seen.append((account, [j[0] for j in jobs]))
+                return {"clips": {j[0]: {"ok": account == "hf_owner" or j[0] == "a"} for j in jobs}}
+            with patch.object(hf_clip, "left", return_value=2), patch.object(hf_clip, "_run", side_effect=one):
+                rep = hf_clip.run([(n, b"", "p") for n in "abc"], "x", 0)
+            self.assertEqual(seen, [("hf_wife", ["a", "b"]), ("hf_owner", ["b", "c"])])   # what one could not make goes on
+            self.assertTrue(rep["ok"] and all(c["ok"] for c in rep["clips"].values()))
+            self.assertLess(hf_clip.need(), hf_clip.CLIP_NEEDS)
 
     def test_common_only(self):
         with patch.dict(os.environ, {"HF_TOKEN": "hf_owner"}, clear=True):

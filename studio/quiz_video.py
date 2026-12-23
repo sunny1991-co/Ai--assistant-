@@ -964,24 +964,27 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
     LAST["qa"] = screen_problems(questions)
     tmp = tempfile.mkdtemp(prefix="quiz_")
     shots, audio, talk = [], [], []
+    moving = {}                                # clip path -> its ready background frames
 
-    def shot(img, sec, sound, voice=True, fx=None, into=None, ring=None):
+    def shot(img, sec, sound, voice=True, fx=None, into=None, ring=None, clip=None):
         """fx: "in"/"out" (slow Ken Burns zoom on the picture), "pop" (answer punch-in with a flash);
         into: "swipe" (push in from the right, with a whoosh) or "fade"; ring: (kind, left, total) for the timer."""
         p = os.path.join(tmp, f"{len(shots):04d}.png")
         img.save(p)
         bg = _BG.pop("last", None)
         bg_path = None
-        if bg is not None and fx in ("in", "out"):
+        if bg is not None and (fx in ("in", "out") or clip):
             bg_path = p[:-4] + "-bg.png"
             bg.save(bg_path)
+            if clip and clip not in moving:
+                moving[clip] = clip_frames(clip, os.path.join(tmp, f"clip-{len(moving)}"), *bg.size)
         if into == "swipe":
             sound = over(sound, whoosh())
         elif into == "fade":
             sound = over(sound, whoosh(.5, .09, 200, 1400))
         if fx == "pop":
             sound = over(sound, impact())
-        shots.append((p, sec, fx, into, ring, bg_path))
+        shots.append((p, sec, fx, into, ring, bg_path, (moving.get(clip) or [], sum(s[1] for s in shots))))
         audio.append(sound)
         talk.append(np.full(len(sound), 1.0 if voice else 0.0, np.float32))
 
@@ -1093,12 +1096,12 @@ def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, 
     # 23 Dec, side-by-side with the winning Short: their first second is the question, ours was a title card.
     # Now question 1 is on screen from the first frame while the short intro is said.
     shot(question_frame(kind, questions[0], 1, keep, "timer", think, think, date_text=date_text), len(intro) / R,
-         intro, fx="in")
+         intro, fx="in", clip=questions[0].get("clip"))
     for i, q in enumerate(questions):
         for left in range(think, 0, -1):
             tick = np.concatenate([tone(1100 if left > 1 else 1500, .09, .22, 30), silence(.91)])
             shot(question_frame(kind, q, i + 1, keep, "timer", left, think, date_text=date_text), 1.0, tick, voice=False,
-                 into="swipe" if left == think else None, ring=(kind, left, think))
+                 into="swipe" if left == think and i else None, ring=(kind, left, think), clip=None if i else q.get("clip"))
         a = np.concatenate([ding, answers[i], silence(.35)])
         shot(question_frame(kind, q, i + 1, keep, "answer", date_text=date_text), len(a) / R, a, fx="pop")
     outro = np.concatenate([read_wav(vf[-1][0]), silence(1.2)])
@@ -1129,12 +1132,32 @@ def zoomed(img, scale, dx=0.0, dy=0.0):
     return img.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + W * a, y0 + H * a))   # 2× faster than a transform
 
 
+CLIP_FPS = 12.8       # a 16 fps clip a little slower, forward then back, so it fills any length without a jump
+
+
+def clip_frames(clip, folder, W, H):
+    """The moving clip behind question 1 as ready background frames: the same soft blur and shade as the photo it was
+    made from (background()), so the text stays as easy to read. [] = the photo stays still."""
+    made = []
+    try:
+        os.makedirs(folder, exist_ok=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", clip, os.path.join(folder, "raw-%03d.jpg")], check=True)
+        for n, raw in enumerate(sorted(f for f in os.listdir(folder) if f.startswith("raw-"))):
+            background(W, H, NAVY[0], os.path.join(folder, raw)).save(os.path.join(folder, f"{n:03d}.jpg"), quality=92)
+            made.append(os.path.join(folder, f"{n:03d}.jpg"))
+    except Exception as exc:  # noqa: BLE001 — a video never fails because of its clip
+        print(f"moving background not used ({type(exc).__name__})", flush=True)
+        made = []
+    _BG.pop("last", None)
+    return made
+
+
 _SHOT = {}          # per process: the shot being drawn (its picture, background layer and mask)
 
 
 def _load(shot, k):
     if _SHOT.get("k") != k:
-        p, sec, fx, into, ring, bg_path = shot
+        p, sec, fx, into, ring, bg_path = shot[:6]
         base = Image.open(p).convert("RGB")
         layer = None
         if bg_path:                   # zoom the picture behind; the cards and text (whatever differs from it) stay
@@ -1149,12 +1172,17 @@ def _load(shot, k):
 
 def frame_at(shot, k, f, n, last=None):
     """Frame f (of n) of shot number k; last: the previous shot's last frame (for a swipe or fade)."""
-    p, sec, fx, into, ring, bg_path = shot
+    p, sec, fx, into, ring, bg_path = shot[:6]
     base, layer = _load(shot, k)
     W, H = base.size
     drift = ((-.5, -.3), (.5, -.3), (-.4, .4), (.4, .4))[k % 4]       # each shot drifts its own way
     t = f / FPS
     u = f / max(1, n - 1)
+
+    clip, since = shot[6] if len(shot) > 6 and layer is not None else ([], 0)
+    if clip:                                   # real motion behind the still cards and text
+        i = int((since + t) * CLIP_FPS) % max(1, 2 * len(clip) - 2)
+        layer = (Image.open(clip[i if i < len(clip) else 2 * len(clip) - 2 - i]).convert("RGB"), layer[1])
 
     def move(img, scale, dx, dy):
         if layer is None:
@@ -1166,6 +1194,8 @@ def frame_at(shot, k, f, n, last=None):
         img = base.copy()
         kind, left, total = ring
         timer_ring(ImageDraw.Draw(img), kind, left, (left - min(t, 1.0)) / total)
+    if clip and fx not in ("in", "out"):
+        img = move(img, 1 + MOVE_BG * .5, 0, 0)
     if fx == "in":
         img = move(img, 1 + MOVE_BG * ease(u), drift[0] * ease(u), drift[1] * ease(u))
     elif fx == "out":
@@ -1190,7 +1220,7 @@ def frame_at(shot, k, f, n, last=None):
 
 def still(shot, f):
     """True when frame f of the shot is the shot's plain picture (nothing moves): sent once, repeated."""
-    p, sec, fx, into, ring, bg_path = shot
+    p, sec, fx, into, ring, bg_path = shot[:6]
     t = f / FPS
     return not ring and fx not in ("in", "out") and not (fx == "pop" and t < POP) and not (into and t < TRANS)
 

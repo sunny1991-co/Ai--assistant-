@@ -730,7 +730,7 @@ class StudioTests(unittest.TestCase):
              patch.object(gpu_pool.gpu_clip, "credentials", return_value=("u", "k")):
             self.assertEqual([p["name"] for p in gpu_pool.providers(size=(576, 576), only=("kaggle",))], ["kaggle"])
         capacity.assert_not_called()                     # HF's quota is not even asked
-        self.assertIn("story", gpu_pool.SKIPPED["huggingface"])
+        self.assertIn("not used", gpu_pool.SKIPPED["huggingface"])
 
     def test_depth_camera_moves_near_things_more_than_far_ones(self):
         # owner: "camera ka angle theek ho, movement achhe se kare, realistic cinematic lage"
@@ -1828,7 +1828,7 @@ class KhojiDailyTest(unittest.TestCase):
                 Path(out, "khoji-2.mp4").write_bytes(b"x" * 5000)
                 return {"state": "done"}
             clips = khoj.start_clips(d, lines, imgs + [imgs[0]], run=run, minutes=1)()
-            self.assertEqual([n for n, _, _ in seen], ["khoji-1", "khoji-2", "khoji-3"])   # three, hook first
+            self.assertEqual([n for n, _, _ in seen], ["khoji-1", "khoji-2", "khoji-3", "khoji-4"])   # hook first
             self.assertTrue(all(ok for _, ok, _ in seen))
             self.assertIn("Realistic natural motion", seen[0][2])
             self.assertEqual(clips, {imgs[1]: os.path.join(d, "gpu", "khoji-2.mp4")})

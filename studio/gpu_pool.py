@@ -6,7 +6,7 @@ the same time with one deadline; a share that cannot finish before the deadline 
 provider could not make are moved to another one while there is time. Never raises.
 
 Providers (each only when its credentials exist):
-  huggingface  ZeroGPU Space, 5 free GPU minutes a day, fast start, ~1 min a clip
+  huggingface  ZeroGPU Space, 5 free GPU minutes a day per account, fast start, ~1 min a clip, ~7 clips
   kaggle       free weekly GPU hours, slow start (~8 min: queue + model load), ~7 min a light clip (see below)
 Modal was removed 12 Dec: its free tier refuses GPUs until a card is added (owner: "abhi card nahi").
 Cloudflare's free Workers AI makes the pictures and writes the script (see kahani.py); it has no video model."""
@@ -34,7 +34,7 @@ def providers(size=(832, 480), only=None):
     found = []
     SKIPPED.clear()
     if only and "huggingface" not in only:
-        SKIPPED["huggingface"] = "kept for the story videos"
+        SKIPPED["huggingface"] = "not used for this video"
     elif not hf_clip.available():
         SKIPPED["huggingface"] = "no HF_TOKEN"
     else:

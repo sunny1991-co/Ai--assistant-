@@ -1,18 +1,26 @@
 """Real-motion clips from Hugging Face's free ZeroGPU (owner: "free GPU provider ho to unhe bhi add karo").
 
 The same guards as hf_zerogpu_benchmark.py: only a free personal account (never paid compute), only while the
-verified free GPU quota covers a clip, only the known Wan 2.2 Space endpoint. Each clip is 4 seconds while the quota easily covers it, else 3. Never raises:
-run() returns a report, so a video is never late or broken because of this."""
+verified free GPU quota covers a clip, only the known Wan 2.2 Space endpoint. Never raises: run() returns a report, so
+a video is never late or broken because of this.
+
+23 Dec (owner: "unki free limit khatm na ho"), measured on the real accounts: a 3 s clip of 480x832 at 6 steps is
+reserved as 39 GPU seconds and really used 27-35, not the 90 assumed before. So an account's 300 free seconds a day make
+about 7 clips instead of 3. A run uses its channel's own account first and then at most COMMON_SHARE of the common one,
+so the three channels can never empty it for each other."""
 import os
+import shutil
 import tempfile
 import time
 from pathlib import Path
 
 import hf_zerogpu_benchmark as hf
 
-SECONDS = 3.0
-LONG, LONG_NEEDS = 4.0, 200   # a 4 s clip when at least 200 free GPU seconds are left today
-NEGATIVE = "flicker, blur, distorted face, extra fingers, deformed hands, text, watermark, cartoon"
+SECONDS, STEPS = 3.0, 6
+CLIP_NEEDS = 40               # GPU seconds the Space reserves for one such clip: need(SECONDS, STEPS)
+KEEP = 5                      # never plan an account down to its last second
+COMMON_SHARE = 100            # most GPU seconds one run takes from the common account when the channel has its own
+NEGATIVE = "flicker, blur, distorted face, extra fingers, deformed hands, extra limbs, morphing, text, watermark"
 
 
 def tokens():
@@ -30,37 +38,56 @@ def available():
     return bool(tokens())
 
 
+def need(seconds=SECONDS, steps=STEPS, w=480, h=832):
+    """GPU seconds the Space reserves for a clip (its own published formula)."""
+    return 10 + steps * 15 * ((1 + round(seconds * 16)) * w * h / (81 * 832 * 624)) ** 1.5
+
+
 def left(token):
-    """How many clips this account's free GPU seconds still cover today (about 90 GPU seconds each); 0 when unknown."""
+    """How many clips this account's free GPU seconds still cover today; 0 when unknown."""
     try:
         from huggingface_hub import HfApi
         quota = HfApi(token=token).get_zero_gpu_quota()
-        return 0 if quota.overquota_used else max(0, int(quota.remaining // 90))
+        return 0 if quota.overquota_used else max(0, int((quota.remaining - KEEP) // CLIP_NEEDS))
     except Exception:  # noqa: BLE001
         return 0
 
 
-def token():
-    """The first account that still has free GPU time today (else the first one)."""
+def plan():
+    """[(account, clips it may make in this run)]: the channel's own account, then its share of the common one."""
     found = tokens()
-    for t in found:
-        if left(t):
-            return t
-    return found[0] if found else None
+    return [(t, min(left(t), COMMON_SHARE // CLIP_NEEDS) if n else left(t)) for n, t in enumerate(found)]
 
 
 def capacity():
-    """How many clips the chosen account's free GPU seconds still cover today; 0 when unknown."""
-    t = token()
-    return left(t) if t else 0
+    """How many clips this run may make on the free GPU seconds left today; 0 when unknown."""
+    return sum(n for _, n in plan())
 
 
 def run(jobs, out, deadline):
     """jobs: [(name, image bytes, prompt)] -> <out>/<name>.mp4 for each clip made before `deadline`
-    (time.monotonic()). Stops at the first guard that fails."""
-    key = token()
-    if not key:
+    (time.monotonic()). What one account cannot make goes to the next in plan()."""
+    accounts = plan()
+    if not accounts:
         return {"ok": False, "state": "no-credentials", "clips": {}}
+    report = {"provider": "huggingface-zerogpu", "space": hf.SPACE, "clips": {}}
+    for account, most in accounts:
+        todo = [j for j in jobs if not report["clips"].get(j[0], {}).get("ok")]
+        if not todo:
+            break
+        if most:
+            got = _run(account, todo[:most], out, deadline)
+            report["clips"].update(got["clips"])
+            report.update({k: got[k] for k in ("error",) if k in got})
+    for name, _, _ in jobs:
+        report["clips"].setdefault(name, {"ok": False, "error": "free GPU quota used up"})
+    report["ok"] = any(c.get("ok") for c in report["clips"].values())
+    report["state"] = "done" if report["ok"] or "error" not in report else "not-ready"
+    return report
+
+
+def _run(key, jobs, out, deadline):
+    """The clips of one free account. Stops at the first guard that fails."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     report = {"provider": "huggingface-zerogpu", "space": hf.SPACE, "clips": {}}
@@ -79,36 +106,22 @@ def run(jobs, out, deadline):
             continue
         try:
             quota = api.get_zero_gpu_quota()
-            hf.ensure_quota(quota)
+            if quota.base <= 0 or quota.overquota_used or quota.remaining < CLIP_NEEDS + KEEP:
+                raise RuntimeError("Insufficient verified free GPU quota; no GPU request")
         except Exception:  # noqa: BLE001
             report["clips"][name] = {"ok": False, "error": "free GPU quota used up"}
             break
-        # a longer clip (more real motion) only while the free quota easily covers it
-        seconds = LONG if quota.remaining >= LONG_NEEDS else SECONDS
         t0 = time.monotonic()
         with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as f:
             f.write(data)
         try:
-            def make(sec):
-                job = client.submit(handle_file(f.name), prompt, 4, NEGATIVE, sec, 1.0, 1.0, 42, False,
-                                    api_name=hf.ENDPOINT)
-                return job.result(timeout=max(30, min(240, deadline - time.monotonic())))
-            try:
-                result = make(seconds)
-            except Exception:  # noqa: BLE001 — the Space may not take 4 s: once more at the known 3 s
-                if seconds == SECONDS or time.monotonic() > deadline - 60:
-                    raise
-                hf.ensure_quota(api.get_zero_gpu_quota())   # still free quota, or no second request
-                seconds = SECONDS
-                result = make(seconds)
+            result = client.submit(handle_file(f.name), prompt, STEPS, NEGATIVE, SECONDS, 1.0, 1.0, 42, False,
+                                   api_name=hf.ENDPOINT).result(timeout=max(30, min(240, deadline - time.monotonic())))
             video = result[0].get("video") if isinstance(result[0], dict) else result[0]
-            Path(video).replace(out / f"{name}.mp4") if Path(video).is_file() else None
-            ok = (out / f"{name}.mp4").exists()
-            report["clips"][name] = {"ok": ok, "seconds": round(time.monotonic() - t0), "clip_seconds": seconds}
+            shutil.copyfile(video, out / f"{name}.mp4")
+            report["clips"][name] = {"ok": True, "seconds": round(time.monotonic() - t0), "clip_seconds": SECONDS}
         except Exception as exc:  # noqa: BLE001
             report["clips"][name] = {"ok": False, "error": type(exc).__name__}
         finally:
             os.unlink(f.name)
-    report["ok"] = any(c.get("ok") for c in report["clips"].values())
-    report["state"] = "done"
     return report

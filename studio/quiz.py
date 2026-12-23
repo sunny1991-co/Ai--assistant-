@@ -391,6 +391,44 @@ def pictures(quiz, log_=log, make=None):
     return {p: f for p, f in found.items() if os.path.exists(f) and os.path.getsize(f) > 1000}
 
 
+CLIPS_A_DAY = 5             # one moving opening per Short; the account's 300 free GPU seconds cover about 7
+CLIP_MOTION = ". Real film, gentle natural movement in the scene, very slow camera push in, stable shapes, no text."
+
+
+def moving_openings(jobs, log_=log, run=None):
+    """23 Dec (owner: Exam Adda's own Hugging Face account): the photo behind each Short's first question moves.
+    Adds q["clip"] to those questions. Clips are kept beside the photos (Actions cache), so one is made only once.
+    Never raises: without a clip the photo keeps its slow zoom."""
+    firsts = [qs[0] for _, kind, _, qs in jobs if kind == "short" and qs and qs[0].get("picture")]
+    clip_of = lambda q: os.path.splitext(q["picture"])[0] + ".mp4"
+    ready = lambda p: os.path.exists(p) and os.path.getsize(p) > 5000
+    try:
+        todo = {clip_of(q): q for q in firsts if not ready(clip_of(q))}
+        if todo:
+            import io
+            import shutil
+            import tempfile
+            import time
+            from PIL import Image, ImageOps
+            import gpu_pool
+            work, jobs_ = tempfile.mkdtemp(prefix="quizclip_"), []
+            for k, q in enumerate(list(todo.values())[:CLIPS_A_DAY]):
+                buf = io.BytesIO()
+                ImageOps.fit(Image.open(q["picture"]).convert("RGB"), (480, 832), Image.LANCZOS).save(buf, "JPEG", quality=93)
+                jobs_.append((f"q{k}", buf.getvalue(), photo(q["image"]) + CLIP_MOTION))
+            (run or (lambda j, o, d: gpu_pool.run(j, o, d, found=gpu_pool.providers(size=(480, 832), only=("huggingface",)))))(
+                jobs_, work, time.monotonic() + 15 * 60)
+            for k, path in enumerate(list(todo)[:CLIPS_A_DAY]):
+                if ready(os.path.join(work, f"q{k}.mp4")):
+                    shutil.move(os.path.join(work, f"q{k}.mp4"), path)
+    except Exception as e:  # noqa: BLE001
+        log_(f"moving openings: stopped ({type(e).__name__})")
+    for q in firsts:
+        if ready(clip_of(q)):
+            q["clip"] = clip_of(q)
+    log_(f"moving openings: {sum(1 for q in firsts if q.get('clip'))} of {len(firsts)} Shorts")
+
+
 # Our website, the same name as the channel (Exam Adda): every description links the mock test of these questions.
 SITE_NAME = "Exam Adda"
 # Our YouTube channel (owner, 20 Dec): the descriptions link it on their second line.
@@ -791,7 +829,9 @@ def cmd_make(day, voices=None, log_=log, make_images=None):
             qs[0]["intro"] = t.get("intro") or ""   # and first says what the topic is
         if qs and t.get("hook") and sub != "ca":
             qs[0]["hook"] = t["hook"]               # a Short opens with a curious question
-    for name, kind, sub, qs in video_jobs(shown):
+    today = video_jobs(shown)
+    moving_openings(today, log_)
+    for name, kind, sub, qs in today:
         try:
             label = special_label(qs)
             if qs[0].get("marathon") or qs[0].get("month"):   # older days' pictures (kept in the art cache)

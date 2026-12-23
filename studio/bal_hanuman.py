@@ -1,8 +1,8 @@
 """Daily Bal Hanuman bhakti Short for भजन और भाग्य (owner, 20 Dec: "Haan teeno banao").
 
 The 20 Dec niche scan: 3D Bal Hanuman Shorts of 11–26 s with music only and a new shot every 2–4 s got 3.5–8.6 lakh
-views a day, even on channels with under 2,500 subscribers. One short wordless scene a day, in turn: 7 pictures of
-about 2.8 s each (Cloudflare, the 3D style), our own synthesized music (a temple bell, ॐ and a bansuri bed from
+views a day, even on channels with under 2,500 subscribers. One short wordless scene a day, in turn: 7 shots of
+about 2.8 s each (Cloudflare pictures, moved by the free Hugging Face GPU), our own synthesized music (a temple bell, ॐ and a bansuri bed from
 music_bed: no recording, no film song), "जय श्री राम" on top and a one-line blessing at the end. No voice.
 
     python studio/bal_hanuman.py topic YYYY-MM-DD      → the day's topic line
@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -40,6 +41,15 @@ MOTHER = "mother Anjana (a gentle mother in a red and gold saree)"
 WIDE = "wide shot, full body, the whole scene and its setting visible, the character small to medium in the frame: "
 STYLE_EXTRA = ("square picture with the subject in the centre third, warm divine golden light, joyful mood, never a face "
                "close-up unless asked, ")
+# 23 Dec (owner: "aisi hi videos bane"): one character portrait goes into every picture as a reference, so the face, fur
+# and crown stay the same in all shots and on all days, and every shot is then a real moving clip.
+REFERENCE = HERE / "assets" / "bal-hanuman-ref.png"
+SAME = "The character is exactly the baby monkey from the reference image: same face, same fur, same crown, same red dhoti. "
+LOOK = (" High-end 3D animated feature film still, soft fur detail, cinematic warm light, vertical composition, the subject "
+        "in the centre, nothing important in the top fifth. No text, no letters, no logos.")
+MODELS = ("black-forest-labs/flux-2-klein-9b", "black-forest-labs/flux-2-klein-4b")
+MOTION = ". Gentle natural movement, slow cinematic camera move, the face, crown and clothes stay the same. 3D animated film, high quality."
+CLIP_MINUTES = 25           # seven clips take about a minute each; one not back by then keeps its camera move
 # (title hook, blessing at the end, 7 shots in order). Wordless moments from the tradition (Ramayana / folk
 # devotion) or gentle everyday scenes of a child's devotion; never a new "fact" or a quotation.
 SCENES = (
@@ -209,6 +219,73 @@ def shot_clip(image, seconds, index, text_png, dst):
          "-c:v", "libx264", "-preset", "fast", "-crf", "19", dst)
 
 
+def moving_shot(clip, seconds, text_png, dst):
+    """One real-motion clip as a vertical shot: 16 fps made smooth, at most a third slower, the last frame held if the
+    shot is longer (the blessing card), then the text layer."""
+    have = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                          str(clip)]))
+    slow = min(1.35, max(1.0, seconds / have))
+    graph = (f"[0:v]setpts=PTS*{slow:.4f},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,"
+             f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},unsharp=5:5:.5,"
+             f"tpad=stop_mode=clone:stop_duration={seconds:.2f},format=rgba[v];[v][1:v]overlay=0:0,format=yuv420p[out]")
+    _run("-i", clip, "-i", text_png, "-filter_complex", graph, "-map", "[out]", "-frames:v", round(seconds * FPS), "-r", FPS,
+         "-c:v", "libx264", "-preset", "fast", "-crf", "19", dst)
+
+
+def picture_prompt(shot):
+    """(prompt, needs the reference picture) for FLUX.2."""
+    text = shot.format(c="the baby monkey Bal Hanuman").replace("mother Anjana", MOTHER)
+    return (SAME if "{c}" in shot else "") + text[0].upper() + text[1:] + "." + LOOK, "{c}" in shot
+
+
+def same_face_pictures(work, day, draw=None):
+    """The day's seven pictures (FLUX.2 on Cloudflare's free limit) with the same character; [] when they cannot all be
+    made, so the caller uses the older pictures."""
+    import io
+    from PIL import Image
+    import makeover_stages
+    draw = draw or makeover_stages._cf
+    made = []
+    for i, shot in enumerate(scene(day)[2]):
+        text, needs = picture_prompt(shot)
+        form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i) % 2_000_000_000)}
+        if needs:
+            form["input_image_0"] = REFERENCE.read_bytes()
+        for model in MODELS:                       # the better one, then the lighter one
+            try:
+                dst = Path(work) / f"face-{i}.jpg"
+                Image.open(io.BytesIO(draw(model, form=form))).convert("RGB").save(dst, quality=94)
+                made.append(str(dst))
+                break
+            except Exception as exc:  # noqa: BLE001
+                print(f"picture {i + 1}: {model.split('/')[-1]} {str(exc)[:140]}", flush=True)
+        else:
+            return []
+    return made
+
+
+def moving(images, day, work, run=None):
+    """{shot number: clip path} from the free GPUs; {} when they give nothing. The opening and the closing shot come
+    first, so the free limit goes where it matters."""
+    import io
+    from PIL import Image, ImageOps
+    try:
+        import gpu_pool
+        shots = scene(day)[2]
+        order = list(dict.fromkeys([0, len(images) - 1, *range(len(images))]))
+        jobs = []
+        for i in order:
+            buf = io.BytesIO()
+            ImageOps.fit(Image.open(images[i]).convert("RGB"), (480, 832), Image.LANCZOS).save(buf, "JPEG", quality=93)
+            jobs.append((f"hanuman-{i}", buf.getvalue(), shots[i].format(c="the baby monkey").replace("mother Anjana", MOTHER) + MOTION))
+        folder, deadline = Path(work) / "gpu", time.monotonic() + CLIP_MINUTES * 60
+        (run or (lambda j, o, d: gpu_pool.run(j, o, d, found=gpu_pool.providers(size=(480, 832), only=("huggingface",)))))(jobs, folder, deadline)
+        return {i: folder / f"hanuman-{i}.mp4" for i in order if (folder / f"hanuman-{i}.mp4").exists()}
+    except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
+        print(f"clips: {type(exc).__name__}", flush=True)
+        return {}
+
+
 def music(path, seconds, seed):
     """Our own sound: a temple bell and ॐ at the start, the bansuri-veena bed (music_bed), a bell at the end."""
     import numpy as np
@@ -239,8 +316,9 @@ def thumbnail(image, hook, dst):
     return dst
 
 
-def make(day, out, work=None, pictures=None):
-    """Make the day's Short. pictures(work_dir, lines) makes the images (default: Cloudflare via media.make_images)."""
+def make(day, out, work=None, pictures=None, run=None):
+    """Make the day's Short. pictures(work_dir, lines) makes the images (default: the same-face pictures, else
+    media.make_images); run: the clip maker (gpu_pool.run), only called for the default pictures or when given."""
     import media
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -248,14 +326,22 @@ def make(day, out, work=None, pictures=None):
     work.mkdir(parents=True, exist_ok=True)
     hook, blessing, _ = scene(day)
     lines = [{"image": p} for p in prompts(day)]
-    (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
-    images = [media.image_file(str(work), line["image"]) for line in lines]
+    images = [] if pictures else same_face_pictures(work, day)
+    if not images:
+        (pictures or (lambda d, ls: media.make_images(str(d), ls, style=media.STYLE + STYLE_EXTRA)))(work, lines)
+        images = [media.image_file(str(work), line["image"]) for line in lines]
+    clip = moving(images, day, work, run) if run or not pictures else {}
+    print(f"moving shots: {len(clip)} of {len(images)}", flush=True)
     secs = timings(len(images))
     top, end = overlay(work / "top.png", blessing), overlay(work / "end.png", blessing, end=True)
     clips = []
     for i, (image, s) in enumerate(zip(images, secs)):
         dst = work / f"shot-{i:02d}.mp4"
-        shot_clip(image, s, i, end if i == len(images) - 1 else top, dst)
+        text = end if i == len(images) - 1 else top
+        if i in clip:
+            moving_shot(clip[i], s, text, dst)
+        else:
+            shot_clip(image, s, i, text, dst)
         clips.append(dst)
     (work / "list.txt").write_text("".join(f"file '{c.resolve()}'\n" for c in clips), encoding="utf-8")
     total = sum(secs)
@@ -267,7 +353,7 @@ def make(day, out, work=None, pictures=None):
     thumbnail(images[0], hook, out / "thumbnail.jpg")
     (out / "youtube.txt").write_text(youtube_text(day), encoding="utf-8")
     (out / "script.json").write_text(json.dumps(dict(day=day, topic=topic(day), seconds=round(total, 1),
-                                                     shots=prompts(day), voice="none (music only)",
+                                                     moving=sorted(clip), shots=prompts(day), voice="none (music only)",
                                                      music="original, synthesized (music_bed)"),
                                                 ensure_ascii=False, indent=1), encoding="utf-8")
     return out / "short.mp4"

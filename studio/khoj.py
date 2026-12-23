@@ -49,7 +49,7 @@ def cmd_script(topic, quick=False):
     return slug
 
 
-CLIP_PICTURES = 3        # Kaggle real motion for the Short's first three pictures (the hook first)
+CLIP_PICTURES = 8        # real motion for the Short's most important pictures (the hook first): Hugging Face ~7, Kaggle the rest
 LONG_CLIP_PICTURES = 4   # the long video (owner: "kaggle se cinematic or realistic"): its first four pictures
 CLIP_MINUTES = 35        # the Short never waits longer for Kaggle; clips not back by then are left out
 CLIP_MOTION = ". Realistic natural motion, slow cinematic camera move, stable shapes, real film."
@@ -66,7 +66,8 @@ def clip_order(lines, imgs):
 
 
 def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, part="short"):
-    """Kaggle only (Hugging Face is kept for the story videos), in the background while the voice is made.
+    """In the background while the voice is made. 23 Dec: the Short also uses the channel's own Hugging Face account
+    (about 7 free clips a day, a minute each); the long video stays on Kaggle, so it never takes the Short's share.
     Returns wait() -> {picture path: clip path} of the clips back in time."""
     import threading
     order = clip_order(lines, imgs)[:pictures]
@@ -88,7 +89,7 @@ def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, 
                 ImageOps.fit(Image.open(p).convert("RGB"), (832, 480), Image.LANCZOS).save(buf, "JPEG", quality=90)
                 jobs.append((f"khoji-{part}-{k + 1}" if part != "short" else f"khoji-{k + 1}", buf.getvalue(), prompt[p] + CLIP_MOTION))
             state["report"] = (run or (lambda j, o, dl: gpu_pool.run(j, o, dl, found=gpu_pool.providers(
-                size=(832, 480), only=("kaggle", "modal") if part == "short" else ("kaggle",)))))(jobs, folder, deadline)
+                size=(832, 480), only=("huggingface", "kaggle", "modal") if part == "short" else ("kaggle",)))))(jobs, folder, deadline)
         except Exception as exc:  # noqa: BLE001 — the Short never fails because of the GPU
             state["report"] = {"state": "error", "error": type(exc).__name__}
     th = threading.Thread(target=go, daemon=True)
@@ -101,7 +102,7 @@ def start_clips(d, lines, imgs, run=None, minutes=None, pictures=CLIP_PICTURES, 
         name = (lambda k: f"khoji-{part}-{k}") if part != "short" else (lambda k: f"khoji-{k}")
         made = {p: os.path.join(folder, name(k + 1) + ".mp4") for k, p in enumerate(order)}
         made = {p: c for p, c in made.items() if os.path.exists(c) and os.path.getsize(c) > 2_000}
-        log(f"Kaggle clips: {len(made)} of {len(order)} ({state.get('report', {}).get('state', 'not in time')})")
+        log(f"GPU clips: {len(made)} of {len(order)} ({state.get('report', {}).get('state', 'not in time')})")
         return made
     return wait
 
