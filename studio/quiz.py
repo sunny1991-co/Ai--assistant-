@@ -583,7 +583,9 @@ def rapid_of(quiz, sub):
             continue
         # 22 Dec trial: "CAT को क्या लिखा जाएगा?" twice, both FDW; one question per answer and per asked word
         asked = q["q"].rsplit(" तो ", 1)[-1].strip() if " तो " in q["q"] else q["q"]
-        marks = {("q", q["q"]), ("a", str(q["options"][q["answer"]]).strip()), ("asked", asked)}
+        # 23 Dec: "मैग्नीशियम" and "मैग्नीशियम (Magnesium)" were the same question twice
+        right = re.sub(r"\s*\(.*?\)", "", str(q["options"][q["answer"]])).strip().lower()
+        marks = {("q", q["q"]), ("a", right), ("asked", asked)}
         if marks & seen:
             continue
         seen |= marks

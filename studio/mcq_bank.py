@@ -915,10 +915,13 @@ Rules:
   No current events, no dates that change, no "latest" or "current" office holders, nothing disputed.
 - Exactly 4 short options, all of the same type, only one correct. English technical terms may stay in English.
 - "explain": one short Hindi sentence that says why the answer is right.
+- The question must never contain or spell out its answer, in any script.
+- Write only Devanagari and English letters (no Gujarati, Bengali or other scripts).
 - Mix easy and medium questions. Never repeat any of these: {used}
 Reply only JSON: {{"questions": [{{"q": "...", "options": ["...", "...", "...", "..."], "answer": 0, "explain": "..."}}]}}"""
 CHECK = """You are a strict examiner. Answer each multiple-choice question below. If a question has no single
-clearly correct option, or two options could be right, answer -1 for it.
+clearly correct option, or two options could be right, or the question itself names or gives away the answer (in
+any script or spelling), answer -1 for it.
 {items}
 Reply only JSON: {{"answers": [index 0-3 or -1, one per question, in order]}}"""
 CA_WRITE = """Today's verified news stories (from official sources or at least two trusted publishers):
@@ -931,6 +934,8 @@ Rules:
   story's text (8-25 words) that contains the answer. Do not add facts from memory.
 - Never about crime, courts, accusations, elections, religion or a disputed political claim.
 - Exactly 4 options of the same type, only one correct; options may use English names.
+- The question must never name the answer, in any script (23 Dec: "स्पेसएक्स स्टारशिप ... किस कंपनी ने?" →
+  SpaceX is a giveaway). Write only Devanagari and English letters.
 - "answer_en": the correct answer as it is written in the evidence (English or Hindi, exactly as there).
 - "explain": one Hindi sentence with the fact, ending with "(स्रोत: <publisher>)".
 - "headline": a short, lively Hindi news headline in your own words (6-14 words), like a TV news strip, that
@@ -963,6 +968,17 @@ def _ask_json(ask, prompt, key=None):
     return got if isinstance(got, dict) else {}
 
 
+# 23 Dec: Gemini wrote "रंध્ર" (Gujarati letters inside a Hindi word); they showed broken on screen
+FOREIGN_SCRIPT = re.compile(r"[\u0980-\u0dff\u0600-\u06ff\u3040-\u9fff]")
+
+
+def gives_away(text, answer):
+    """The question names its own answer (23 Dec: "स्पेसएक्स स्टारशिप ... किस कंपनी ने" → SpaceX)."""
+    words = lambda t: " ".join(re.sub(r"[^\w\u0900-\u097f]+", " ", str(t).lower()).split())
+    a = words(re.sub(r"\(.*?\)", "", answer))
+    return len(a) >= 3 and f" {a} " in f" {words(text)} "
+
+
 def _shape(q, subject):
     try:
         options = [str(o).strip() for o in q["options"]]
@@ -973,6 +989,10 @@ def _shape(q, subject):
     if len(options) != 4 or len(set(o.lower() for o in options)) != 4 or not 0 <= answer < 4 or not text:
         return None
     if any(len(o) > 60 for o in options) or len(text) > 220:
+        return None
+    if any(FOREIGN_SCRIPT.search(t) for t in options + [text, str(q.get("explain", ""))]):
+        return None
+    if gives_away(text, options[answer]) or gives_away(text, str(q.get("answer_en", "") or "")):
         return None
     return {"subject": subject, "q": text, "options": options, "answer": answer,
             "explain": str(q.get("explain", "")).strip()[:200]}

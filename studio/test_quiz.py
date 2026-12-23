@@ -876,6 +876,22 @@ def test_quiz_uses_the_second_gemini_key_when_the_first_has_no_quota(monkeypatch
         quiz.gemini()("p")
 
 
+def test_no_broken_script_no_giveaway_no_same_answer_twice():
+    """23 Dec: "रंध્ર" (Gujarati letters) on screen, "स्पेसएक्स ... किस कंपनी ने?" → SpaceX, and the magnesium question
+    twice in the Science Short."""
+    import quiz
+    assert mcq_bank._shape({"q": "क?", "options": ["रंध્ર", "a", "b", "c"], "answer": 1}, "science") is None
+    assert mcq_bank._shape({"q": "SpaceX के रॉकेट को किस कंपनी ने बनाया?", "options": ["SpaceX", "NASA", "ISRO", "ESA"],
+                            "answer": 0}, "ca") is None
+    assert mcq_bank._shape({"q": "भोजन का संवहन किससे होता है?", "options": ["रंध्र", "केंबियम", "फ्लोएम", "जाइलम"],
+                            "answer": 2}, "science")
+    mg = lambda q, a: {"q": q, "subject": "science", "options": [a, "लोहा", "तांबा", "जस्ता"], "answer": 0}
+    qs = [mg("क्लोरोफिल में कौन सी धातु?", "मैग्नीशियम"), mg("क्लोरोफिल के केंद्र में कौन सी धातु?", "मैग्नीशियम (Magnesium)")]
+    qs += [mg(f"सवाल {i}?", f"उत्तर {i}") for i in range(6)]
+    got = quiz.rapid_of({"date": "2020-01-01", "sets": {"science": qs}}, "science")
+    assert len(got) == 7
+
+
 def test_a_long_title_is_cut_at_a_word():
     import quiz
     t = quiz.fit_title("रक्षा राज्य मंत्री ने रांची में पूर्व सैनिकों के लिए रोजगार मेले का शुभारंभ किया: इस पर सवाल, जवाब दो!",
