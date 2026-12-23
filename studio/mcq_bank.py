@@ -458,7 +458,9 @@ COMPUTED_TOPICS = {
     "m_percent": ("प्रतिशत", "3D render of a ten by ten grid of small square wooden tiles on a desk, a quarter of the tiles painted blue"),
     "m_profit": ("लाभ और हानि", "3D render of a brass weighing scale and a few fresh vegetables on a clean wooden shop counter"),
     "m_interest": ("साधारण ब्याज", "3D render of stacks of coins with a small green plant growing from them"),
-    "m_average": ("औसत", "3D render of a row of glasses filled with water to different levels"),
+    # 23 Dec: the glasses read as drinks ("does not fit a maths quiz"); now a study desk
+    "m_average": ("औसत", "3D render of five stacks of plain wooden blocks of different heights on a clean study desk "
+                          "beside a closed notebook and a pencil"),
     "m_train": ("चाल, समय और दूरी", "3D render of a fast Indian passenger train passing a signal pole on a track"),
     "m_work": ("समय और कार्य", "3D render of two workers building a brick wall together"),
     "m_ratio": ("अनुपात", "3D render of a balance scale with two different stacks of coins"),
