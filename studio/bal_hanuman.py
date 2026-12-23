@@ -47,7 +47,9 @@ REFERENCE = HERE / "assets" / "bal-hanuman-ref.png"
 SAME = "The character is exactly the baby monkey from the reference image: same face, same fur, same crown, same red dhoti. "
 LOOK = (" High-end 3D animated feature film still, soft fur detail, cinematic warm light, vertical composition, the subject "
         "in the centre, nothing important in the top fifth. No text, no letters, no logos.")
-MODELS = ("black-forest-labs/flux-2-klein-9b", "black-forest-labs/flux-2-klein-4b")
+# Cloudflare gives 10,000 free neurons a day. The 9b model takes about 1,500 a picture (6 pictures empty the day, as on
+# 23 Dec); the 4b keeps the same face for about 200, so the day's seven leave most of the limit to the other videos.
+MODEL = "black-forest-labs/flux-2-klein-4b"
 MOTION = ". Gentle natural movement, slow cinematic camera move, the face, crown and clothes stay the same. 3D animated film, high quality."
 CLIP_MINUTES = 25           # seven clips take about a minute each; one not back by then keeps its camera move
 # (title hook, blessing at the end, 7 shots in order). Wordless moments from the tradition (Ramayana / folk
@@ -251,14 +253,18 @@ def same_face_pictures(work, day, draw=None):
         form = {"prompt": text, "width": "768", "height": "1344", "seed": str((seed(day) + i) % 2_000_000_000)}
         if needs:
             form["input_image_0"] = REFERENCE.read_bytes()
-        for model in MODELS:                       # the better one, then the lighter one
+        for _ in range(3):
             try:
                 dst = Path(work) / f"face-{i}.jpg"
-                Image.open(io.BytesIO(draw(model, form=form))).convert("RGB").save(dst, quality=94)
+                Image.open(io.BytesIO(draw(MODEL, form=form))).convert("RGB").save(dst, quality=94)
                 made.append(str(dst))
                 break
             except Exception as exc:  # noqa: BLE001
-                print(f"picture {i + 1}: {model.split('/')[-1]} {str(exc)[:140]}", flush=True)
+                print(f"picture {i + 1}: {str(exc)[:140]}", flush=True)
+                second = [os.environ.get(k) for k in ("CF_ACCOUNT_ID_2", "CF_API_TOKEN_2")]
+                if "429" in str(exc) and all(second) and second[0] != os.environ.get("CF_ACCOUNT_ID"):
+                    print("the common picture account takes over", flush=True)      # allowed for this channel (16 Dec)
+                    os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"] = second
         else:
             return []
     return made

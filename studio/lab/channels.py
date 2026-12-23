@@ -1,4 +1,4 @@
-"""The three channels' moving shots once with the real keys (a test: files only, nothing is uploaded to YouTube).
+"""The three channels' moving shots once with the real keys (a test: only files, nothing is uploaded to YouTube).
 
     python studio/lab/channels.py sanatan|quiz|khoj DAY OUT"""
 import os

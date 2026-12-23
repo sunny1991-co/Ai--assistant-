@@ -12,12 +12,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{c: sanatan}, {c: quiz}, {c: khoj}]
+        include: [{c: sanatan}]   # quiz and khoj passed on 23 Dec
     env:
       CF_ACCOUNT_ID: ${{ matrix.c == 'sanatan' && secrets.CF_ACCOUNT_ID_SANATAN || matrix.c == 'quiz' && secrets.CF_ACCOUNT_ID_QUIZ || secrets.CF_ACCOUNT_ID_KHOJ }}
       CF_API_TOKEN: ${{ matrix.c == 'sanatan' && secrets.CF_API_TOKEN_SANATAN || matrix.c == 'quiz' && secrets.CF_API_TOKEN_QUIZ || secrets.CF_API_TOKEN_KHOJ }}
       HF_TOKEN_CHANNEL: ${{ matrix.c == 'sanatan' && secrets.HF_TOKEN_SANATAN || matrix.c == 'quiz' && secrets.HF_TOKEN_QUIZ || secrets.HF_TOKEN_KHOJ }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
+      CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
       SLUG: ancient-fort-mortar-science
     steps:
       - uses: actions/checkout@v4

@@ -2454,6 +2454,39 @@ class Dec20ThreeChangesTest(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in (Path(d) / "out").iterdir()),
                              ["script.json", "short.mp4", "thumbnail.jpg", "youtube.txt"])
 
+    def test_bal_hanuman_keeps_one_face_and_moves(self):
+        """23 Dec: every picture of him is drawn from the one reference; clips replace the still shots; a used-up
+        picture account hands over to the common one."""
+        import io
+        import bal_hanuman
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (768, 1344), (90, 60, 30)).save(buf, "PNG")
+        day, asked = "2026-12-23", []
+
+        def draw(model, form):
+            asked.append((os.environ["CF_ACCOUNT_ID"], "input_image_0" in form))
+            if os.environ["CF_ACCOUNT_ID"] == "one":
+                raise RuntimeError("HTTP 429: used up")
+            return buf.getvalue()
+
+        def run(jobs, out, deadline):
+            self.assertEqual([j[0] for j in jobs][:3], ["hanuman-0", "hanuman-6", "hanuman-1"])    # opening, closing first
+            os.makedirs(out, exist_ok=True)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=s=96x160:r=16:d=3",
+                            str(Path(out) / "hanuman-0.mp4")], check=True)
+        env = {"CF_ACCOUNT_ID": "one", "CF_API_TOKEN": "t", "CF_ACCOUNT_ID_2": "two", "CF_API_TOKEN_2": "t2"}
+        with TemporaryDirectory() as d, patch.dict(os.environ, env):
+            images = bal_hanuman.same_face_pictures(d, day, draw=draw)
+            self.assertEqual(len(images), 7)
+            self.assertEqual([r for a, r in asked if a == "two"], ["{c}" in s for s in bal_hanuman.scene(day)[2]])
+            self.assertEqual(list(bal_hanuman.moving(images, day, d, run)), [0])
+            text = bal_hanuman.overlay(Path(d) / "t.png", "जय हनुमान")
+            bal_hanuman.moving_shot(Path(d) / "gpu" / "hanuman-0.mp4", 1.2, text, Path(d) / "s.mp4")
+            size = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-count_frames", "-show_entries",
+                                            "stream=width,height,nb_read_frames", "-of", "csv=p=0", str(Path(d) / "s.mp4")])
+            self.assertEqual(size.decode().strip(), "1080,1920,30")
+
 
 
 class ReviewChecksRulesTest(unittest.TestCase):
