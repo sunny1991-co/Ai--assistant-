@@ -27,7 +27,9 @@ jobs:
       matrix:
         include:
           - {key: full, file: short.mp4, thumb: thumbnail.jpg, max: '179.5'}
-          - {key: lucky, file: lucky.mp4, thumb: thumbnail-lucky.jpg, max: '55.5'}
+          # 23 Dec: the 3-lucky Short got 0–32 views; one-sign ≤30 s Shorts win on channels like ours
+          - {key: rashi1, file: rashi1.mp4, thumb: thumbnail-rashi1.jpg, max: '30.5'}
+          - {key: rashi2, file: rashi2.mp4, thumb: thumbnail-rashi2.jpg, max: '30.5'}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

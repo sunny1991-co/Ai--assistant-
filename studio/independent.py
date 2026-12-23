@@ -804,6 +804,8 @@ def rashifal_checks(path, p, lines, voice_report, moves=(), signs=None, birthday
 
 def part_max(p, key):
     """Seconds a Rashifal part may last: the lucky-signs Short 55 s; the full one 179 s as a Short (240 s when WIDE)."""
+    if key.startswith("rashi"):     # one-sign Shorts (23 Dec)
+        return rashifal.RASHI_MAX
     return rashifal.LUCKY_MAX if key == "lucky" else rashifal.LONG_MAX if rashifal.WIDE else rashifal.MAX_SECONDS
 
 def rashifal_voices(work, p, keys, every):
@@ -1033,7 +1035,7 @@ def produce_daily(p, work, out, channel, topic):
                             art=f"new today: {new_art}/12" if new_art else
                                 "owner-approved" if all(rashifal_art.asset(s) for s in rashifal.SIGNS) else "procedural")
         if lucky:
-            thumb = out / "thumbnail-lucky.jpg"
+            thumb = out / ("thumbnail-lucky.jpg" if key == "lucky" else f"thumbnail-{key}.jpg")
             rashifal.draw_thumbnail(thumb, info["label"], info["vaar"], badge=", ".join(part["signs"]),
                                     head=tuple(part["headline"]), day=info["date"])
         else:

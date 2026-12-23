@@ -121,8 +121,8 @@ class StudioTests(unittest.TestCase):
             edition = rashifal.plan("2026-12-06")
         # owner (16 Dec): one full Short, at most 179 s; owner (19 Dec): plus the ≤55 s lucky-signs Short
         self.assertTrue(rashifal.LUCKY)
-        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
-        self.assertEqual([x["file"] for x in plain["parts"]], ["short.mp4"])
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4", "rashi1.mp4", "rashi2.mp4"])
+        self.assertEqual([x["file"] for x in plain["parts"]], ["short.mp4", "rashi1.mp4", "rashi2.mp4"])
         self.assertNotIn("lucky", plain)
         self.assertFalse(rashifal.WIDE)
         self.assertEqual(independent.part_max(plain, "short"), 179.0)
@@ -130,7 +130,7 @@ class StudioTests(unittest.TestCase):
         one = edition["short"]
         self.assertEqual([s["kind"] for s in one], ["hook"] + ["sign"] * 12 + ["birthday", "end"])
         # the lucky Short is still there behind its switch
-        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4"])
+        self.assertEqual([x["file"] for x in edition["parts"]], ["short.mp4", "lucky.mp4", "rashi1.mp4", "rashi2.mp4"])
         # owner: a short "आज की 3 भाग्यशाली राशियाँ" Short beside the full one — only signs both rules call शुभ
         lucky = edition["lucky"]
         best = [x["file"] and x["signs"] for x in edition["parts"] if x.get("lucky")][0]
@@ -370,6 +370,31 @@ class StudioTests(unittest.TestCase):
             art, new = rashifal_art.daily(t, "2026-12-15")
         self.assertEqual(new, 0)
         self.assertEqual(art, {s: rashifal_art.asset(s) for s in rashifal.SIGNS})
+
+    def test_one_sign_shorts(self):
+        # 23 Dec channel review: one-sign 15–25 s Shorts win on channels like ours; two a day, a good and a careful one
+        import rashifal
+        ex = rashifal.example()
+        pairs = []
+        for day in ("2026-12-15", "2026-12-23", "2026-12-24"):
+            with patch.object(rashifal, "_ask", return_value=ex), patch.object(rashifal, "_repair", side_effect=lambda d, a=None, tries=1: d), \
+                 patch.object(rashifal, "_check", side_effect=lambda d, a=None: ({s: d["rashi"][s] for s in rashifal.SIGNS}, "")):
+                out = rashifal.plan(day)
+            parts = {x["key"]: x for x in out["parts"]}
+            self.assertIn("rashi1", parts); self.assertIn("rashi2", parts)
+            pair = [parts["rashi1"]["signs"][0], parts["rashi2"]["signs"][0]]
+            self.assertNotEqual(pair[0], pair[1]); pairs.append(pair)
+            for k in ("rashi1", "rashi2"):
+                scenes, part = out[k], parts[k]
+                self.assertEqual([x["kind"] for x in scenes], ["hook", "sign", "end"])
+                self.assertTrue(part["title"].startswith(part["signs"][0] + " राशि"))
+                self.assertIn(part["signs"][0], scenes[0]["text"])
+                self.assertTrue(scenes[1]["text"].startswith("चंद्र"))       # no "अब मेष…" bridge from the full video
+                self.assertIn("कमेंट", scenes[-1]["text"]); self.assertNotIn("सब्सक्राइब", scenes[-1]["text"])
+                self.assertLessEqual(len(" ".join(x["text"] for x in scenes)), 230)   # about 20 s of voice
+                self.assertTrue(all(x["image"].startswith(f"@{k}-") for x in scenes))
+                self.assertEqual(independent.part_max(out, k), rashifal.RASHI_MAX)
+        self.assertNotEqual(pairs[1], pairs[2])                                # not yesterday's pair
 
     def test_no_picture_held_over_8s_and_a_short_lucky_end(self):
         # owner (22 Dec): every sign sat on one picture for 9–16 s; each sign now changes to its graha part-way

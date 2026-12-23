@@ -900,6 +900,8 @@ def _plan(p, d, theme, prompt, ranges, previous):
                                  description=desc))
     if LUCKY:
         lucky_part(out, p, signs, head, basis)
+    for n, sign in enumerate(rashi_signs(p), 1):
+        rashi_part(out, p, signs, sign, n, basis)
     first = out["parts"][0]
     out.update(title=first["title"], short_title=first["title"], description=first["description"])
     return out
@@ -978,6 +980,50 @@ def lucky_part(out, p, signs, head, basis):
     out["lucky"] = scenes
     out["parts"].append(dict(file="lucky.mp4", key="lucky", lucky=True, title=_cut(title), short_title=_cut(title), signs=best,
                              description=desc, headline=[line1, f"{shown} — {question}"]))
+
+RASHI_MAX = 30.0      # 23 Dec channel review: one-sign 15–25 s Shorts win on small channels (Khushi Motwani, Shakti Shanti)
+CAUTION = ("धैर्य रखें", "सावधानी + साथ", "मन संभालें")
+
+def rashi_signs(p):
+    """Two signs a day for one-sign Shorts: one with a "शुभ" day and one that should be careful (the "सावधान" titles
+    pull viewers), turned with the date so every sign comes up within days and yesterday's pair is not repeated."""
+    labels = {s: balance(p["houses"][s], p["moon_sign"])[0] for s in SIGNS}
+    good = [s for s in SIGNS if labels[s] == "शुभ"] or list(SIGNS)
+    careful = [s for s in SIGNS if labels[s].startswith(CAUTION)] or [s for s in SIGNS if labels[s] != "शुभ"] or list(SIGNS)
+    first = good[turn(p, len(good))]
+    rest = [s for s in careful if s != first] or [s for s in SIGNS if s != first]
+    return [first, rest[turn(p, len(rest), 5)]]
+
+def rashi_part(out, p, signs, sign, n, basis):
+    """One sign's ≤30 s Short: the question with the sign and the date (about 3 s), the whole reading (planets, ख़ास,
+    बचें, उपाय) with its picture changing, and a 3.5 s comment call."""
+    key = f"rashi{n}"
+    good = balance(p["houses"][sign], p["moon_sign"])[0] == "शुभ"
+    question = f"{p['spoken_date']} कैसा रहेगा?" if good else f"{p['spoken_date']} को किस बात से बचें?"
+    line1 = headline(p, previous=False)[0]
+    scenes = [dict(kind="hook", title=f"{sign} राशि", sub=p["label"], head=[line1, f"{sign} राशि — {question}"], bhav="उत्साह",
+                   slot=FLOOR["hook"], text=f"{sign} राशि वालों, {question}")]
+    card = dict(signs[sign])        # the hook already named the sign: the reading starts with its planets
+    spoken = list(card.get("plain_spoken") or card["spoken"])
+    at = spoken[0].find("चंद्र")
+    spoken[0] = spoken[0][at:] if at > 0 else spoken[0]
+    card.update(spoken=spoken, text=" ".join(spoken), bridge=None)
+    scenes.append(card)
+    scenes.append(dict(kind="end", bhav="अपनापन", title="बाकी राशियों का हाल?", rows=["आज की पूरी वीडियो में", "कमेंट में लिखें:",
+                       comment_jay(p) + "!"], slot=LUCKY_END_SLOT, floor=LUCKY_END_SLOT,
+                       text=LUCKY_END[turn(p, len(LUCKY_END), n)].format(jay=comment_jay(p))))
+    for i, x in enumerate(scenes):
+        x.update(image=f"@{key}-{i}", mood="normal", text=say(x["text"]), say_as=say_as(x))
+        if x["kind"] in ("hook", "sign"):
+            x.update(image2=f"@{key}-{i}-two", switches=switch_shares(x))
+    v = signs[sign]
+    title = (f"{sign} राशि वालों, {p['spoken_date']} कैसा रहेगा? 🙏 | आज का राशिफल" if good else
+             f"{sign} राशि वालों, {p['spoken_date']} को किस बात से बचें? | आज का राशिफल")
+    desc = (f"{SYMBOLS[sign]} {sign} राशि — {p['label']}\n{v['sky']}।\nख़ास: {v['khas']}।\nबचें: {v['bache']}।\nउपाय: {v['upay']}।"
+            "\n\nबाकी राशियों का पूरा हाल: आज की पूरी वीडियो देखें।\n\n" + basis)
+    out[key] = scenes
+    out["parts"].append(dict(file=f"{key}.mp4", key=key, lucky=True, rashi=True, title=_cut(title), short_title=_cut(title),
+                             signs=[sign], description=desc, headline=[line1, f"{sign} राशि — {question}"]))
 
 # ---------- cards (1080×1920, pravachan style) ----------
 def _font(n):
