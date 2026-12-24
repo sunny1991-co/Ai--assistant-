@@ -2,7 +2,7 @@ name: Lab · channels like our three, this week (read only)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: ['studio/lab/compete.py']
+    paths: ['studio/lab/compete.py', 'studio/lab/daily/run.txt']
 permissions:
   contents: read
 jobs:

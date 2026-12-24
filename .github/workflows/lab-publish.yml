@@ -1,0 +1,76 @@
+name: A reviewed Short on its own channel (needs a pass; private first, then public)
+# Owner, 24 Dec: every day a better Short on each of the three channels, after the whole review. Starts only when a pass is pushed:
+# studio/lab/pub/<channel>/pass.json, with the sha256 of exactly that short.mp4, the winner it was compared with and the seven checks.
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/pub/*/pass.json']
+permissions:
+  contents: write
+concurrency:
+  group: story-upload
+  cancel-in-progress: false
+jobs:
+  which:
+    runs-on: ubuntu-latest
+    outputs:
+      channels: ${{ steps.w.outputs.channels }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - id: w
+        run: echo "channels=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'studio/lab/pub/*/pass.json' | cut -d/ -f4 | python3 -c 'import sys,json; print(json.dumps([x for x in sys.stdin.read().split() if x in ("sanatan","khoj","quiz")]))')" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: which
+    if: needs.which.outputs.channels != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel: ${{ fromJSON(needs.which.outputs.channels) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DIR: studio/lab/pub/${{ matrix.channel }}
+      YOUTUBE_CLIENT_ID: ${{ matrix.channel == 'quiz' && '565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com' || secrets.YT_UPLOAD_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ matrix.channel == 'quiz' && secrets.EXAMADDA_YT_SECRET || secrets.YT_UPLOAD_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ matrix.channel == 'quiz' && (secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN) || matrix.channel == 'khoj' && secrets.YT_REFRESH_TOKEN_KHOJ || matrix.channel == 'sanatan' && secrets.YT_TOKEN_OWNER || '' }}
+      SECRET_2: ${{ matrix.channel == 'quiz' && secrets.YT_EXAMADDA_CLIENT_SECRET || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow
+      - if: matrix.channel == 'quiz'
+        run: python studio/examadda_channel.py
+      - name: The pass is for exactly this file, and it was never uploaded
+        run: |
+          python - <<'P'
+          import hashlib, json, os, sys
+          sys.path.insert(0, "studio"); import review_lock
+          d = os.environ["DIR"]; p = json.load(open(d + "/pass.json"))["short.mp4"]; h = hashlib.sha256(open(d + "/short.mp4", "rb").read()).hexdigest()
+          lacks = review_lock.missing(p)
+          if lacks or p["sha256"] != h: raise SystemExit(f"no pass: {lacks or 'another file'}")
+          open(os.environ["GITHUB_ENV"], "a").write(f"DONE=yt-done/lab-{h[:16]}\n")
+          P
+      - name: Check again, upload private
+        env:
+          YOUTUBE_PRIVACY_STATUS: private
+          YOUTUBE_DAILY_CAP: '5'
+          YOUTUBE_VIDEO_FILE: short.mp4
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$DONE" >/dev/null 2>&1; then echo "::error::already uploaded"; exit 1; fi
+          python studio/final_check.py "$DIR" --short-max 60
+          python studio/youtube_upload.py "$DIR"
+          test -f "$DIR/youtube-upload-result.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$DONE" -f sha="$GITHUB_SHA" >/dev/null
+          cat "$DIR/youtube-upload-result.json"
+      - name: Public
+        run: |
+          export REVIEW_VIDEO="$DIR/short.mp4"
+          ID=$(python -c "import json,os; print(json.load(open(os.environ['DIR']+'/youtube-upload-result.json'))['video_id'])")
+          export PASSES=$(python -c "import json,os,sys; p=json.load(open(os.environ['DIR']+'/pass.json')); p['short.mp4']['video_id']=sys.argv[1]; print(json.dumps(p))" "$ID")
+          python studio/review_lock.py passes "$DIR"
+          python studio/youtube_upload.py --privacy "$ID" public
+          echo "PUBLISHED ${{ matrix.channel }} https://youtube.com/shorts/$ID"
