@@ -64,7 +64,7 @@ JOBS += [("k4", ["shiv", "parv"], f"Close shot from the side, two heads and shou
 HA = "a cute cartoon hand character like a white-gloved mascot: one big open human hand in a soft orange glove, seen from the palm side, exactly five fingers spread upwards (four fingers and one thumb) like a funny hairdo, a friendly face in the middle of the palm with two big eyes, thick eyebrows and a wide clearly visible closed smiling mouth with dark lip line, a blue wristband with a small collar at the bottom"
 JOBS_HAND = [("c2", [], f"Close shot from the front: {HA}, proud and cheeky, one eyebrow up. Blue-purple glowing background." + C3),
         ("c4", ["brain", "c2"], "Two friends side by side behind a glowing control desk in a round futuristic control room, seen from the chest up: on the left the pink brain character with the captain's cap from image 1, on the right the orange hand character with the face on the palm and five fingers from image 2. They look at each other, closed mouths, friendly rivalry." + C3)]
-JOBS = JOBS_HAND + JOBS
+JOBS = JOBS_HAND
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
