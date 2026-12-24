@@ -6,6 +6,12 @@ F={"p2":{"papa":dict(up=[(196,396),(202,402),(209,411),(218,421),(228,426),(246,
       "beti":dict(up=[(532,652),(541,657),(555,658.4),(569,656),(579,648),(586,643)],chin=677,open=19,eyes=[(562,574,592,604),(523,579,534,601)],head=(575,600,75))},
 "p9":{"papa":dict(up=[(244.5,502),(256,509),(266,515),(278.7,522),(301,525),(314,521)],lo=[(244.5,502),(256,517),(273.6,530),(299,534),(314,532)],chin=568,open=17,rest=.3,eyes=[(253,398,289,432),(329,409,351,435)],head=(290,440,95)),
       "beti":dict(up=[(468.5,548),(475,544.5),(489,546.8),(509,548),(527.5,543),(543,530),(552.5,525)],lo=[(468.5,548),(477.6,571.7),(491,575),(509,574),(530,564),(545.6,541),(553.6,525)],chin=602,open=15,rest=.25,eyes=[(514,447,564,480),(442,452,469,485)],head=(505,500,90))}}
+def quiet(cx,cy,s,eyes): return dict(up=[(cx-5,cy),(cx+5,cy)],chin=cy+20,open=0,eyes=eyes,head=(cx,cy,s))       # a face that only listens: blinks, sways, breathes
+F["p2"]["kid"]=quiet(450,560,60,[(408,539,436,577)])
+F["p3"]={"kid":quiet(285,460,110,[(199,433,257,499),(326,450,380,510)])}
+F["p6"]={"kid":quiet(275,440,85,[(299,377,359,432),(186,435,249,483)])}
+F["p7"]={"papa":quiet(290,290,90,[(243,273,282,302),(320,279,347,308)]),"beti":quiet(500,490,70,[(438,453,474,487),(514,450,553,487)])}
+FLICK={"p4":.07,"p3":.05}                                                                                  # lamp light that trembles
 def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
 def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
 def envelope(x,sr,n,fps=30):
@@ -79,6 +85,9 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
                 b=max([max(0,1-abs(i/fps-t-.09)/.09) for t in bl] or [0]); b=min(1,b*1.35)
                 if b>0:
                     c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-(lid-Y)*.28-1.2,my)
+            slow=np.convolve(tr[0],np.ones(27)/27,"same")[i]; sc=f["head"][2]/75; bw=min(1,slow*1.9)*(.65+.35*np.sin(2*np.pi*.9*T+ph))
+            for bx0,by0,bx1,by1 in f["eyes"]: my+=3.4*sc*bw*np.exp(-((X-(bx0+bx1)/2)/(.75*(bx1-bx0)))**2-((Y-by0+.42*(by1-by0))/(.36*(by1-by0)+2))**2)      # brows rise with the voice
+            cxh,_,sh_=f["head"]; my+=1.5*sc*np.sin(2*np.pi*.27*T+ph)/(1+np.exp(-(Y-f["chin"]-.45*sh_)/(.16*sh_)))*np.exp(-((X-cxh)/(1.7*sh_))**2)      # breath
             mx+=hw*(1.9*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); my+=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-4.2*ga)
             out=cv2.remap(im,(mx*K).astype(np.float32),(my*K).astype(np.float32),cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE)
             if "lo" not in f and op>.4:
@@ -87,5 +96,7 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
                 ins=np.empty(out.shape,np.float32); ins[:]=(18,14,38); tong=np.clip((v-.45)/.35,0,1)*np.exp(-((xx-.55)/.28)**2); ins+=tong[...,None]*(np.array([58,52,128],np.float32)); teeth=(np.clip((.26-v)/.1,0,1)*np.clip((Nx-3.5)/3,0,1)*np.exp(-((xx-.6)/.22)**4)); ins+=teeth[...,None]*np.array([150,170,180],np.float32); ins*=amb
                 out=out*(1-m[...,None])+ins*m[...,None]
             edge=np.minimum(np.minimum(X-X.min(),X.max()-X),np.minimum(Y-Y.min(),Y.max()-Y)); k=np.clip(edge/12,0,1)[...,None]; fr[y0:y1,x0:x1]=fr[y0:y1,x0:x1]*(1-k)+out*k
+        pk=path.split("/")[-1][:-4]
+        if pk in FLICK: a_=FLICK[pk]*(.5*np.sin(2*np.pi*2.7*T)+.3*np.sin(2*np.pi*6.1*T+1)+.3*np.sin(2*np.pi*1.1*T+2)); fr=fr*(1+a_*np.clip(fr[...,2:3]/90,0,1))
         P.stdin.write(np.clip(fr,0,255).astype(np.uint8).tobytes())
     P.stdin.close(); P.wait()

@@ -57,3 +57,4 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - The owner dropped the laddoo Short (24 Dec). Not to be published.
 - खुला पिटारा: icon = pitara-photo-3D-aankhen.jpg (owner's choice, 24 Dec), banner = pitara-banner-3D.jpg.
 - Stories (owner, 24 Dec): the characters speak for themselves, no narrator, and their mouths must move: studio/lab/tools/talk.py opens the mouth with the voice, blinks and sways (needs the mouth line of each face measured once, table F); no GPU, no limit.
+- The owner likes the speaking version of the papa story (24 Dec, 23:00) and wants this style on all three channels.
