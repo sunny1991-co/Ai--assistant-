@@ -27,7 +27,9 @@ KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
 try:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "git+https://github.com/huggingface/diffusers", "transformers>=4.56", "accelerate", "safetensors"], check=True)
+    for pkgs in (["diffusers>=0.37", "transformers>=4.56", "accelerate", "safetensors"],):
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", *pkgs], capture_output=True, text=True)
+        if r.returncode: raise RuntimeError("pip: " + r.stderr[-600:])
     import torch
     from PIL import Image
     from diffusers import Flux2KleinPipeline
