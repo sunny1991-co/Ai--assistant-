@@ -15,4 +15,5 @@ for n, (user, env) in enumerate(gpu_clip.accounts()):
     got = sorted(p.name for p in out.glob("*")); print("HEARD files", got, gpu_clip.hide(r.stderr[-300:], user) if not got else "", flush=True)
     if (out / "report.json").exists(): print("HEARD", (out / "report.json").read_text().replace("\n", "")[:2500])
     for p in out.glob("*.log"): print("HEARD log", gpu_clip.hide(p.read_text()[-1500:], user).replace("\n", " ")); 
-    if got: break
+    if list(out.glob("*.mp4")): break
+    for p in out.glob("*"): p.unlink()
