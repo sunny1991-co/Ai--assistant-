@@ -23,6 +23,7 @@ JOBS = [("haar-2", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo cr
         ("haar-4", ["l4"], HAAR + KEEP), ("haar-6", ["l6"], HAAR + "He is the big one on the left; the small monkeys wear nothing." + KEEP),
         ("haar-7", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-8", ["l8"], HAAR + "The mother hugs him, so only a part of the garland is seen at his neck and shoulder." + KEEP),
         ("haar-7b", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-2b", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo crumbs stay around his mouth." + KEEP)]
+JOBS = [j for j in JOBS if j[0] in ("haar-3", "haar-4", "haar-8")]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -38,7 +39,8 @@ try:
     from diffusers import Flux2KleinPipeline
     import torch.nn.functional as F
     sdpa = F.scaled_dot_product_attention       # a T4 has no saving attention for bfloat16: float16 has (24 Dec: every edit of a picture was lost to this)
-    def light(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
+    def light(query, key, value, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
+        q, k, v = query, key, value
         if q.dtype != torch.bfloat16 or q.shape[-2] < 1500: return sdpa(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kw)
         m = attn_mask.half() if attn_mask is not None and attn_mask.dtype == torch.bfloat16 else attn_mask
         return sdpa(q.contiguous().half(), k.contiguous().half(), v.contiguous().half(), attn_mask=m, dropout_p=dropout_p, is_causal=is_causal, **kw).to(torch.bfloat16)
