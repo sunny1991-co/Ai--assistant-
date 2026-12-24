@@ -3,12 +3,12 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 
 | Time | What |
 |---|---|
-| 09:21 | Look: competitors' fastest videos (all three), how our videos of the last days did, what other tasks already made. Pick today's subjects. |
+| 09:21 | TREND FIRST (owner, 24 Dec: videos by what is running now, for all three channels): studio/lab/themes.py shows the last 7 days by views per hour. The trend chooses the subject, the weekday table is the fallback. Then look: competitors' fastest videos (all three), how our videos of the last days did, what other tasks already made. Pick today's subjects. |
 | 09:45 | Make: voices, pictures, footage for all three at once (Kaggle takes one job at a time: Rashi pictures first, then the story). |
 | 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
 | 12:30 | सच समझो public (one "why") |
 | 14:30 | भजन और भाग्य public (Bal Hanuman, Bal Ganesh, Mahadev or a devotee story) |
-| 16:30 | (Exam Adda: quiz stopped by the owner on 24 Dec, "quiz rok do". Nothing goes up there until the owner has seen the family story sample "Apni Si Kahani" and said yes to the new name) |
+| 16:30 | (Exam Adda: quiz stopped by the owner on 24 Dec, "quiz rok do". Nothing goes up there until the owner has seen the family story sample and renamed the channel to "खुला पिटारा" (name, icon and banner agreed on 24 Dec, studio/lab/pitara)) |
 | 18:00 | भजन और भाग्य public (weekly Rashifal of one sign) |
 | 19:32 | Numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
@@ -53,3 +53,5 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - 24 Dec, what goes (fair sample of ordinary Shorts of small channels, newest first): family story 25% reach 10,000 views and that for four months; quiz 10%; body 2%; one hit character (cat) went from 54% to 2% in three months: never build a channel on one borrowed character. Devotion: Shiv-Parvati-Ganesh at home 26%, Bal Krishna's mischief 24%, Bal Hanuman 17%, "why" of a custom 13%, Shiv's anger 4-10%, fights 10%. Their hits are 11 to 24 s long: ours 15 to 18 s.
 - 24 Dec: no child's voice made by us was accepted (three rounds). Little gods answer without words (bubble, look, sound); an adult tells or the mother speaks.
 - YouTube search has 100 searches a day for all workflows together (new at 13:30 IST): at most 30 a day for looking around.
+- Trend of 24 Dec (about 600 Shorts of 75 small channels, 7 days): Laddu Gopal and Radha quarrelling over a small thing, 9-12 s (8,320 subscribers, 5.3 lakh in 8 hours; five more of 3-32 lakh); Parvati ji's anger 6.4 lakh; everyday winter "why" 17 lakh; family stories 36-46 s 18-20 lakh; village horror up to 27 lakh; Sheru still in the chart (foreign character, not ours).
+- The owner dropped the laddoo Short (24 Dec). Not to be published.
