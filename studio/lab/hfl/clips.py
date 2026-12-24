@@ -9,7 +9,7 @@ out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); here = Path(__f
 want = [int(x) for x in (Path(__file__).parent / "go.txt").read_text().split("\n")[0].split()]
 STILL = " Small calm movement only. The camera stays almost still. Same face, same crown, same hands, nothing appears or disappears."
 SAY = {1: "The mother in the red saree looks at the empty plate, blinks, and slowly turns her head a little in surprise.", 2: "The little monkey god blinks twice and innocently shakes his head a little from side to side: no.",
-       4: "The little monkey god smiles and blinks, the curtain and leaves move softly in the wind.", 6: "The little monkey god smiles and blinks, the small monkey chews the orange laddoo, sunlight flickers through the leaves.",
+       4: "The little monkey god smiles and blinks, the curtain and leaves move softly in the wind.", 6: "The little monkey god keeps looking lovingly at his small friend and keeps feeding him the orange laddoo. The small monkey happily chews with closed eyes the whole time. Nobody looks at the camera. Sunlight flickers through the leaves.",
        7: "The little monkey god blinks his big shining eyes, smiles softly and lifts the round orange laddoo a little.", 8: "The mother and the little monkey god hug, both smile with closed eyes, she strokes his back slowly, golden light flickers."}
 def q():
     r = []
