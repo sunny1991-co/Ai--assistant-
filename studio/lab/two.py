@@ -15,8 +15,8 @@ K = ["लिफ़्ट में शीशा क्यों लगा हो
 Q = ["इस जीव के एक नहीं, तीन दिल होते हैं! और खून, नीला!", "कौन है ये? डॉल्फ़िन, कछुआ, ऑक्टोपस, या मगरमच्छ?",
      "सही जवाब है, ऑक्टोपस! दो दिल गलफड़ों के लिए, और तीसरा, पूरे शरीर के लिए!",
      "अब असली एग्ज़ाम वाला सवाल! इसका खून, किस धातु से नीला है? लोहा, या ताँबा? कमेंट में लिखिए!"]
-CLIPS = {"m1": "bathroom mirror man", "m2": "woman mirror makeup", "m3": "mirror reflection face", "m4": "combing hair", "dolphin": "dolphin", "turtle": "sea turtle", "croc": "crocodile", "copper": "copper wire", "iron": "molten iron",
-         "wh": "wheelchair ramp", "wh2": "disabled wheelchair street", "crowd": "elevator people", "shaft": "elevator shaft", "bored": "bored man phone", "gills": "octopus swimming"}
+CLIPS = {"octo3": "octopus tentacles"}
+Q4 = ["अब असली एग्ज़ाम वाला सवाल! इसके नीले खून में, कौन सी धातु होती है? लोहा, या ताँबा? कमेंट में लिखिए!"] * 2
 
 
 def hear(path, key):
@@ -50,7 +50,7 @@ def clips(job):
 
 
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
-jobs = [("q", i, t, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, t in enumerate(Q)]
+jobs = [("q", i, t, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, t in enumerate(Q4, 4)]
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(5) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
