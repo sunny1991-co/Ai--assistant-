@@ -3,7 +3,8 @@ import datetime, os, re, statistics as st, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import channel_review as cr
+import json, time
+import channel_review as cr, video_watch
 now = datetime.datetime.now(datetime.timezone.utc); iso = lambda d: (now - datetime.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
 # topic: (searches, words of which the title needs one)
 Q = {"body": (["शरीर में क्या होता है shorts", "sharir ke andar kya hota hai 3d"], "शरीर|sharir|sarir|body|पेट|pet |दिल|dil|दिमाग|dimag|brain|kidney|liver|lungs|खाली|khali|खाने|khane|health|blood|खून|नींद|neend"),
@@ -16,27 +17,29 @@ Q = {"body": (["शरीर में क्या होता है shorts",
      "money": (["पैसे की बातें shorts hindi", "finance tips hindi shorts"], "पैसे|paise|money|finance|बैंक|bank|loan|invest|sip|अमीर"), "motivation": (["motivational story hindi shorts ai", "प्रेरक कहानी shorts"], "motivat|प्रेर|सफल|story|कहानी|success"),
      "gk_quiz": (["gk question hindi shorts", "paheli shorts hindi"], "gk|quiz|सवाल|question|पहेली|paheli|riddle"), "bhakti_story": (["krishna story ai animation shorts hindi", "हनुमान जी कहानी shorts"], "कृष्ण|krishna|हनुमान|hanuman|शिव|shiv|राम|ram|भगवान|गणेश"),
      "tech_how": (["कैसे काम करता है 3d animation shorts hindi", "how it works hindi shorts"], "कैसे|kaise|how|works|machine|मशीन|engine"), "sheru_ai_animals": (["sheru bhai shorts", "cat ai story hindi shorts"], "sheru|शेरू|cat|बिल्ली|monkey|बंदर|lion")}
-def job(n):
+ask = ("Watch this whole Short with sound. Strict, concrete. One JSON object only, short values in simple Hindi: \"story\": in 2 lines; \"who\": which characters; \"first_2_seconds\"; \"voice\": narrator or characters talking, how many voices, any child; \"picture\": how much really moves, lips move or not; \"shots\": number; \"why_people_stay\"; \"weakest_thing\"; \"score\": 0-10.")
+S = {"sheru": (["sheru bhai shorts", "शेरू भाई cartoon shorts"], "sheru|शेरू"), "cat_story": (["cat ai story hindi shorts", "billi ki kahani ai shorts"], "cat|बिल्ली|billi"), "family": Q["family_story"], "body": Q["body"]}
+def one(a):
+    n, lo, hi = a
     try:
         ids = []
-        for q in Q[n][0]:
-            tok = None
-            for _ in range(1): ids += [i["id"]["videoId"] for i in cr.get("search", {"part": "id", "q": q, "type": "video", "order": "date", "maxResults": 50, "regionCode": "IN", "relevanceLanguage": "hi", "videoDuration": "short", "publishedAfter": iso(21), "publishedBefore": iso(7)}).get("items", [])]
-        v = [x for x in cr.videos(list(dict.fromkeys(ids))) if x["seconds"] <= 180 and re.search(Q[n][1], x["title"], re.I)]; C = {}; cs = list({x["channel_id"] for x in v})
+        for q in S[n][0][:2 if n != "body" else 1]: ids += [i["id"]["videoId"] for i in cr.get("search", {"part": "id", "q": q, "type": "video", "order": "date", "maxResults": 50, "regionCode": "IN", "relevanceLanguage": "hi", "videoDuration": "short", "publishedAfter": iso(hi), "publishedBefore": iso(lo)}).get("items", [])]
+        v = [x for x in cr.videos(list(dict.fromkeys(ids))) if x["seconds"] <= 180 and re.search(S[n][1], x["title"], re.I)]; subs = {}; cs = list({x["channel_id"] for x in v})
         for k in range(0, len(cs), 50):
-            for c in cr.get("channels", {"part": "statistics,snippet,contentDetails", "id": ",".join(cs[k:k + 50])})["items"]: C[c["id"]] = (int(c["statistics"].get("subscriberCount", 0)), int(c["statistics"]["videoCount"]), c["contentDetails"]["relatedPlaylists"]["uploads"], c["snippet"]["publishedAt"][:7], c["snippet"]["title"])
+            for c in cr.get("channels", {"part": "statistics", "id": ",".join(cs[k:k + 50])})["items"]: subs[c["id"]] = int(c["statistics"].get("subscriberCount", 0))
         one = {}
         for x in v:
-            if x["channel_id"] in C and C[x["channel_id"]][0] < 30000: one.setdefault(x["channel_id"], x)     # one Short a channel
-        w = sorted(x["views"] for x in one.values()); steady = []
-        for cid in list(one)[:22]:                                                                            # how do these channels do usually?
-            try:
-                it = cr.get("playlistItems", {"part": "contentDetails", "playlistId": C[cid][2], "maxResults": 20})["items"]; z = [y["views"] for y in cr.videos([y["contentDetails"]["videoId"] for y in it]) if y["seconds"] <= 180]
-                if len(z) >= 5: steady.append((st.median(z), max(z), C[cid][0], C[cid][4]))
-            except Exception: pass  # noqa: BLE001
-        m = sorted(s[0] for s in steady); pc = lambda t: f"{100 * sum(x >= t for x in w) / max(1, len(w)):.0f}%"
-        return [f"FAIR {n} | channels {len(w)} | median {st.median(w) if w else 0:.0f} | 10k+ {pc(1e4)} | 1lakh+ {pc(1e5)} | steady: usual video of {len(m)} channels: median {st.median(m) if m else 0:.0f}, top quarter {m[-max(1, len(m) // 4)] if m else 0:.0f}, channels usual>=10k {sum(x >= 1e4 for x in m)}/{len(m)}"] + [f"BEST {n} | usual {a:.0f} | max {b} | subs {c} | {d}" for a, b, c, d in sorted(steady, reverse=True)[:3]]
-    except Exception as e: return [f"FAIR {n} {type(e).__name__} {str(e)[:150]}"]  # noqa: BLE001,E701
+            if subs.get(x["channel_id"], 1e9) < 30000: one.setdefault(x["channel_id"], x)
+        w = [x["views"] for x in one.values()]; r = [f"TIME {n} | {lo}-{hi} days ago | channels {len(w)} | median {st.median(w) if w else 0:.0f} | 10k+ {sum(x >= 1e4 for x in w)} | 1lakh+ {sum(x >= 1e5 for x in w)}"]
+        if lo == 7 and n != "body":
+            for x in sorted(one.values(), key=lambda x: -x["views"])[:4]: r.append(f"LIKE {n} | {x['views']} | subs {subs[x['channel_id']]} | {x['seconds']}s | {x['id']} | {x['channel']} | {x['title'][:90]}")
+            for x in sorted(one.values(), key=lambda x: -x["views"])[:2]:
+                for _ in range(2):
+                    try: r.append(f"SAW {n} {x['id']} " + json.dumps(video_watch.ask(video_watch.youtube_part(x["id"]), video_watch.keys("quiz")[:1], models=("gemini-flash-lite-latest",), prompt=ask, pause=3), ensure_ascii=False)); break
+                    except Exception as e: err = f"SAW {n} {type(e).__name__} {str(e)[:80]}"; time.sleep(5)  # noqa: BLE001,E701
+                else: r.append(err)
+        return r
+    except Exception as e: return [f"TIME {n} {type(e).__name__} {str(e)[:120]}"]  # noqa: BLE001,E701
 with ThreadPoolExecutor(8) as p:
-    for o in p.map(job, Q): print("\n".join(o), flush=True)
-print("FAIR units", dict(cr.UNITS))
+    for o in p.map(one, [(n, lo, hi) for n in ("sheru", "cat_story", "family") for lo, hi in ((7, 21), (40, 60), (100, 130))]): print("\n".join(o), flush=True)
+print("TIME units", dict(cr.UNITS))
