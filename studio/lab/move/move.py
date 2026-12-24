@@ -14,8 +14,8 @@ SAY = {1: "The mother in a red saree looks down at the empty plate, then lifts h
        6: "The little monkey god hands a round orange laddoo to the small hungry monkey, who takes it and eats happily, the small monkeys nibble.",
        7: "The little monkey god shyly lifts the round orange laddoo towards the viewer with both hands, blinks his shining eyes and smiles softly.",
        8: "The mother hugs the little monkey god tighter and gently rocks him, she smiles and strokes his head, he snuggles into her, leaves drift in golden light."}
-pics = {int(p.stem.split("-")[-1]): p for p in sorted(here.glob("ladoo-*.jpg"))}
-JOBS = [(str(k), base64.b64encode(gpu_clip.small(p.read_bytes(), 576, 1024)).decode(), SAY[k] + TAIL) for k, p in pics.items()]
+pics = {int(p.stem.split("-")[-1]): p for p in sorted(here.glob("ladoo-*.webp"))}
+JOBS = [(str(k), base64.b64encode(p.read_bytes()).decode(), SAY[k] + TAIL) for k, p in pics.items()]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, threading, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
