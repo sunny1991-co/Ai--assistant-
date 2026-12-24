@@ -28,10 +28,10 @@ try:
     import torch, torch.nn.functional as F
     from PIL import Image
     sdpa = F.scaled_dot_product_attention       # a T4 has no saving attention for bfloat16 (11 GB at once): run it in float16, where it has
-    def light(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
-        if q.dtype != torch.bfloat16 or q.shape[-2] < 1500: return sdpa(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kw)
+    def light(query, key, value, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
+        if query.dtype != torch.bfloat16 or query.shape[-2] < 1500: return sdpa(query, key, value, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kw)
         m = attn_mask.half() if attn_mask is not None and attn_mask.dtype == torch.bfloat16 else attn_mask
-        return sdpa(q.contiguous().half(), k.contiguous().half(), v.contiguous().half(), attn_mask=m, dropout_p=dropout_p, is_causal=is_causal, **kw).to(torch.bfloat16)
+        return sdpa(query.contiguous().half(), key.contiguous().half(), value.contiguous().half(), attn_mask=m, dropout_p=dropout_p, is_causal=is_causal, **kw).to(torch.bfloat16)
     F.scaled_dot_product_attention = light
     from diffusers import LTXConditionPipeline
     from diffusers.pipelines.ltx.pipeline_ltx_condition import LTXVideoCondition
