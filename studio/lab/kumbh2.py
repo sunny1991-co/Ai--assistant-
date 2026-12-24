@@ -9,9 +9,9 @@ D = Path(sys.argv[1]); (D / "clips").mkdir(exist_ok=True)
 LOOK = (" Photorealistic cinematic film still, rich deep blue and warm gold colours, volumetric light, natural skin, correct hands with five fingers, vertical composition, all faces in the upper third of the frame, "
         "the lower half simple and dark. No text, no letters, no numbers, no logos.")
 MAN = "a handsome Indian man of thirty with short black hair and a light beard, in a simple indigo kurta"
-PICS = {"d": "Medium shot in a rainy evening Indian street: " + MAN + " kindly holds one black umbrella over an old Indian man with white hair and white kurta and smiles at him, he himself gets wet in the rain, warm shop lights behind.",
-        "e": "Medium close shot at night: " + MAN + " sits alone in a dark room and holds one single mobile phone to his right ear, his left hand rests on his knee, he waits in vain, deeply sad eyes with a tear, slightly bent head, "
-             "cold blue moonlight from the window, one small warm lamp far behind."}
+PICS = {"m": "Close-up at night: " + MAN + " looks down at one mobile phone that he holds in front of his chest, the soft light of the screen on his face, longing sad eyes, his thumb stops just above the screen and does not touch it, "
+             "dark quiet room, small warm lamp blurred behind.",
+        "n": "Medium shot at night: " + MAN + " sits at a wooden table and turns his face away to the dark window, sad and silent, one mobile phone lies on the table in front of him with a softly glowing blank screen, cold blue moonlight, small warm lamp."}
 
 
 def quota(t):
@@ -38,7 +38,7 @@ for t in accounts:
             except TypeError:
                 c = Client(space, hf_token=t, verbose=False)
             for k, s in todo:
-                r = c.predict(prompt=PICS[k] + LOOK, seed=7300 + ord(k) + s, randomize_seed=False, api_name="/infer", **extra)
+                r = c.predict(prompt=PICS[k] + LOOK, seed=7700 + ord(k) + s, randomize_seed=False, api_name="/infer", **extra)
                 p = r[0] if isinstance(r, (list, tuple)) else r
                 Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(D / "clips" / f"k-{k}{s}.jpg", quality=95)
                 done.add((k, s)); print("picture", k, s, space, "ok", flush=True)

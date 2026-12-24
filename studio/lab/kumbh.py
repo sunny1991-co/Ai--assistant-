@@ -1,25 +1,33 @@
-"""Test only: two new pictures for the Kumbh Short, two tries each.  python studio/lab/kumbh.py OUT"""
-import io, os, sys
+"""Test only: the first line of the Kumbh Short, eight takes, each written down again by speech recognition.  python studio/lab/kumbh.py OUT"""
+import base64, json, os, sys, urllib.request, uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from PIL import Image
-import makeover_stages
+import media
 
-LOOK = (" Photorealistic cinematic film still, rich deep blue and warm gold colours, volumetric light, natural skin, correct hands with five fingers, vertical composition, all faces in the upper third of the frame, "
-        "the lower half simple and dark. No text, no letters, no numbers, no logos.")
-MAN = "a handsome Indian man of thirty with short black hair and a light beard, in a simple indigo kurta"
-PICS = {"d": "Medium shot in a rainy evening Indian street: " + MAN + " kindly holds one black umbrella over an old Indian man with white hair and white kurta and smiles at him, he himself gets wet in the rain, warm shop lights behind.",
-        "e": "Medium close shot at night: " + MAN + " sits alone in a dark room and holds one single mobile phone to his right ear, his left hand rests on his knee, he waits in vain, deeply sad eyes with a tear, slightly bent head, "
-             "cold blue moonlight from the window, one small warm lamp far behind."}
+A = "कुम्भ राशि वालों! आपके फ़ोन में एक नाम है... जिसे आप रोज़ देखते हैं, पर फ़ोन नहीं करते। कौन है वो?"
+B = "कुंभ राशि वालों! आपके फ़ोन में, एक नाम है... जिसे आप रोज़ देखते हैं, पर फ़ोन नहीं करते! कौन है वो?"
+TAKES = [(A, .97, .6), (B, .97, .6), (A, 1.0, .8), (B, 1.0, .8), (A, .94, .7), (B, .94, .5)]
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-for k in PICS:
-    for s in (1, 2):
-        for _ in range(3):
-            try:
-                form = {"prompt": PICS[k] + LOOK, "width": "768", "height": "1344", "seed": str(7300 + ord(k) + s)}
-                Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(out / f"k-{k}{s}.jpg", quality=95)
-                print("picture", k, s, "ok", flush=True); break
-            except Exception as exc:  # noqa: BLE001
-                print("picture", k, str(exc)[:110], flush=True)
-                if "429" in str(exc):
-                    os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"] = os.environ["CF_ACCOUNT_ID_2"], os.environ["CF_API_TOKEN_2"]
+KEY = {"api-subscription-key": os.environ["SARVAM_API_KEY"]}
+
+
+def hear(path):
+    b = uuid.uuid4().hex
+    body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in (("model", "saarika:v2.5"), ("language_code", "hi-IN")))
+    body += f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + path.read_bytes() + f"\r\n--{b}--\r\n".encode()
+    return json.load(urllib.request.urlopen(urllib.request.Request("https://api.sarvam.ai/speech-to-text", body, {**KEY, "Content-Type": f"multipart/form-data; boundary={b}"}), timeout=90))["transcript"]
+
+
+def take(i):
+    text, pace, temp = TAKES[i]
+    try:
+        d = media._post("https://api.sarvam.ai/text-to-speech", {"text": text, "target_language_code": "hi-IN", "speaker": "gokul", "model": "bulbul:v3", "pace": pace, "temperature": temp, "speech_sample_rate": 24000}, KEY)
+        p = out / f"v-take-{i}.wav"; p.write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD {i} | {hear(p)}"
+    except Exception as exc:  # noqa: BLE001
+        return f"HEARD {i} | {type(exc).__name__} {str(exc)[:120]}"
+
+
+with ThreadPoolExecutor(3) as pool:
+    for line in pool.map(take, range(len(TAKES))):
+        print(line, flush=True)
