@@ -1,33 +1,20 @@
 {
- "updated": "2026-12-24T16:28+05:30",
+ "updated": "2026-12-25T04:47+05:30",
  "services": {
-  "cloudflare": {
-   "state": "ok",
-   "detail": "1 pictures made",
-   "at": "2026-12-24T07:39:08Z",
-   "run": 51537547452,
-   "video": "Daily Katha Series"
-  },
-  "gemini": {
-   "state": "ok",
-   "detail": "Pandit voice made",
-   "at": "2026-12-23T16:37:51Z",
-   "run": 51360189483,
-   "video": "sanatan · दैनिक राशिफल 2026-12-24"
-  },
   "kaggle": {
    "state": "ok",
-   "detail": "0 of 12 clips (sent early)",
-   "at": "2026-12-23T16:37:51Z",
-   "run": 51360189483,
-   "video": "sanatan · दैनिक राशिफल 2026-12-24"
+   "detail": "1 of 1 clips in 11 min",
+   "at": "2026-12-24T19:36:51Z",
+   "run": 51651391377,
+   "video": "Khoj 2: mushroom-bina-matti-short (short)"
+  },
+  "cloudflare": {
+   "state": "ok",
+   "detail": "17 pictures made",
+   "at": "2026-12-24T19:36:51Z",
+   "run": 51651391377,
+   "video": "Khoj 2: mushroom-bina-matti-short (short)"
   }
  },
- "watchdog": [
-  {
-   "at": "2026-12-24T09:14+05:30",
-   "did": "पर्व 2026-12-26",
-   "why": "GitHub ने आज का पर्व रन शुरू नहीं किया"
-  }
- ]
+ "watchdog": []
 }
