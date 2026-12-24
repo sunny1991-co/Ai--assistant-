@@ -44,3 +44,6 @@ free ways only; one video may not use up a day's limit: at most two rounds of re
 
 ## Sunday, in the evening report
 Best and worst video of each channel, why, and one thing to do more of and one to stop. Change this table by it.
+
+## Learned
+- 24 Dec: LTX-Video 2B on the free Kaggle GPU: 28 minutes for 8 clips, but faces melt in 6 or 7 of 8. Not for gods or people, at all. Fit at most for landscapes. Motion comes from the Hugging Face way; else a still picture with camera motion.
