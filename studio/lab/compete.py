@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import channel_review as cr, video_watch
 now = datetime.datetime.now(datetime.timezone.utc)
 Q = {"sanatan": ["bal hanuman shorts", "भक्ति कहानी shorts", "साप्ताहिक राशिफल 2027"], "khoj": ["रहस्य shorts hindi", "रोचक तथ्य इतिहास shorts", "ऐसा क्यों होता है shorts"], "quiz": ["gk quiz hindi shorts", "current affairs quiz shorts december 2026", "gk question ssc shorts"]}
-OUR = {"sanatan": dict(mine="YT_TOKEN_OWNER"), "khoj": dict(mine="YT_REFRESH_TOKEN_KHOJ"), "quiz": dict(handle="@examaddahindi")}
+OUR = {"sanatan": dict(mine="YT_TOKEN_OWNER"), "khoj": dict(mine="YT_REFRESH_TOKEN_KHOJ"), "quiz": dict(handle="@khulapitarahindi")}
 def age(v): return max(.5, (now - datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00"))).total_seconds() / 86400)
 def ours(name):
     o = OUR[name]; tok = cr.access_token(os.environ[o["mine"]]) if "mine" in o else None

@@ -8,7 +8,7 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 | 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
 | 12:30 | सच समझो public (one "why") |
 | 14:30 | भजन और भाग्य public (Bal Hanuman, Bal Ganesh, Mahadev or a devotee story) |
-| 16:30 | (Exam Adda: quiz stopped by the owner on 24 Dec, "quiz rok do". Nothing goes up there until the owner has seen the family story sample and renamed the channel to "खुला पिटारा" (name, icon and banner agreed on 24 Dec, studio/lab/pitara)) |
+| 16:30 | खुला पिटारा (channel UC4j5WbHnOIwqDapfiiZAqmg, @khulapitarahindi; renamed by the owner on 24 Dec 23:42, name, icon, banner and text checked): one family story in which the characters speak. No quiz any more. The first story goes public only after the owner's yes. |
 | 18:00 | भजन और भाग्य public (weekly Rashifal of one sign) |
 | 19:32 | Numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
