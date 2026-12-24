@@ -86,5 +86,14 @@
   "demand": "क्यों होता है ऐसा",
   "state": "failed",
   "why": "AI ne script poori nahi likhi (JSON nahi mila). Dobara chalaiye."
+ },
+ {
+  "date": "2026-12-25",
+  "slug": "mushroom-bina-matti-short",
+  "topic": "मशरूम की खेती कैसे होती है और यह बिना मिट्टी के कैसे उगता है?",
+  "category": "खेती",
+  "demand": "मशरूम खेती कैसे होती है",
+  "which": "short",
+  "state": "approved"
  }
 ]
