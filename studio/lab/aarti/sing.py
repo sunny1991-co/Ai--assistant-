@@ -13,7 +13,7 @@ EPIC = CLEAR + "grand cinematic Indian devotional anthem, Maharashtrian dhol tas
 VOICES = ["powerful deep male lead singer, large congregation choir in the refrain, " + EPIC] * 3 + ["powerful soulful female lead singer, large congregation choir in the refrain, " + EPIC] * 3
 if TREND:       # the feel of today's songs with a tune of its own: no song or singer is named, so nothing is imitated
     POP = CLEAR + "modern Indian folk pop devotional song, vocals start immediately, instantly memorable singable hook, acoustic guitar strumming, dholak groove, soft bass, flute fills, emotional and warm, polished studio production"
-    VOICES = ["expressive heartfelt young male lead singer, soft group vocals in the refrain, " + POP] * 3 + ["expressive heartfelt young female lead singer, soft group vocals in the refrain, " + POP] * 3
+    VOICES = ["expressive heartfelt young male lead singer, soft group vocals in the refrain, " + POP] * 4 + ["expressive heartfelt young female lead singer, soft group vocals in the refrain, " + POP] * 4
 def swap(text, a, b):
     assert text.count(a) == 1, a
     return text.replace(a, b)
@@ -32,7 +32,7 @@ ms.KERNEL = swap(ms.KERNEL, line, '''        for n, p in sung.get("more", []):
             if p: shutil.copy(p, out / f"take-{n}.mp3")
 ''' + line)
 rep = gpu_clip.run([("song", b"", VOICES[0])], f"sanatan-{'trend' if TREND else 'aarti'}-{os.environ['GITHUB_RUN_ID']}", out / "kaggle", time.monotonic() + ms.WAIT_MINUTES * 60,
-                   source=ms.kernel_source(VOICES[0], lyrics, 185 if TREND else 195), what="songs")
+                   source=ms.kernel_source(VOICES[0], lyrics, 192 if TREND else 195), what="songs")
 print("HEARD kaggle", rep.get("state"), str(rep.get("error", ""))[:300], rep.get("more_errors"), flush=True)
 raws = sorted((out / "kaggle").glob("song.*")) + sorted((out / "kaggle").glob("take-*.mp3"))
 if not raws:
