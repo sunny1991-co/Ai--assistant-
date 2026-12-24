@@ -32,7 +32,7 @@ ms.KERNEL = swap(ms.KERNEL, line, '''        for n, p in sung.get("more", []):
             if p: shutil.copy(p, out / f"take-{n}.mp3")
 ''' + line)
 rep = gpu_clip.run([("song", b"", VOICES[0])], f"sanatan-{'trend' if TREND else 'aarti'}-{os.environ['GITHUB_RUN_ID']}", out / "kaggle", time.monotonic() + ms.WAIT_MINUTES * 60,
-                   source=ms.kernel_source(VOICES[0], lyrics, 180 if TREND else 195), what="songs")
+                   source=ms.kernel_source(VOICES[0], lyrics, 185 if TREND else 195), what="songs")
 print("HEARD kaggle", rep.get("state"), str(rep.get("error", ""))[:300], rep.get("more_errors"), flush=True)
 raws = sorted((out / "kaggle").glob("song.*")) + sorted((out / "kaggle").glob("take-*.mp3"))
 if not raws:
