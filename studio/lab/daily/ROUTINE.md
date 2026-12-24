@@ -47,3 +47,4 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 
 ## Learned
 - 24 Dec: LTX-Video 2B on the free Kaggle GPU: 28 minutes for 8 clips, but faces melt in 6 or 7 of 8. Not for gods or people, at all. Fit at most for landscapes. Motion comes from the Hugging Face way; else a still picture with camera motion.
+- 24 Dec, voice (owner: "voice abhi bhi AI jaisi lag rahi hai"): the old way made it worse: line by line, breaths cut out, sped up by 5 to 12%. Now the whole script in ONE take, no speeding up, breaths stay. gemini-3.8-flash-tts is free on our keys (studio/lab/natural/voice.py); it read the English direction aloud first (about 27 to 32 s): cut it off and always check the first words. The light model's "how human" marks change with the order of the takes: the owner's ear decides, not the marks.
