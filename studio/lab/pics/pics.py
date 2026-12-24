@@ -23,7 +23,8 @@ JOBS = [("haar-2", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo cr
         ("haar-4", ["l4"], HAAR + KEEP), ("haar-6", ["l6"], HAAR + "He is the big one on the left; the small monkeys wear nothing." + KEEP),
         ("haar-7", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-8", ["l8"], HAAR + "The mother hugs him, so only a part of the garland is seen at his neck and shoulder." + KEEP),
         ("haar-7b", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-2b", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo crumbs stay around his mouth." + KEEP)]
-JOBS = [j for j in JOBS if j[0] in ("haar-3", "haar-4", "haar-8")]
+ns = {}; q = (here.parent / "papa/pics.py").read_text(); exec(q[q.index('END = "'):q.index("def left(t)")], ns)      # the grown lion daughter and her old father
+JOBS = [(n, [r], x) for n, r, x in ns["JOBS"] if n in ("ref2", "p7", "p8", "p9")]; JOBS.insert(1, ("ref2b", JOBS[0][1], JOBS[0][2]))
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -56,7 +57,7 @@ try:
             try: big = pipe(prompt=prompt, height=1344, width=768, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cpu').manual_seed(SEED + n), **kw).images[0]
             except torch.cuda.OutOfMemoryError: pipe.maybe_free_model_hooks(); gc.collect(); torch.cuda.empty_cache(); big = None
             im = big or pipe(prompt=prompt, height=1024, width=576, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(SEED + n), **kw).images[0]
-            im.save(out / (name + ".jpg"), quality=94); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
+            have[name] = im; im.save(out / (name + ".jpg"), quality=94); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
         except Exception as exc:
             pipe.maybe_free_model_hooks(); report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300]}; gc.collect(); torch.cuda.empty_cache()
         (out / "report.json").write_text(json.dumps(report))
@@ -65,7 +66,7 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
-refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
+refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parent / "papa/ref.jpg"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
 refs = {k: v for k, v in refs.items() if any(k in r for _, r, _ in JOBS)}   # Kaggle takes at most 1 MB of source
 assert len(repr(refs)) < 950000, len(repr(refs))
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
