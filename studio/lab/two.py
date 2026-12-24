@@ -1,22 +1,22 @@
-"""Test only: voice takes and free real footage (Pixabay) for a सच समझो Short (lift mirror) and an Exam Adda Short (three hearts).  python studio/lab/two.py OUT"""
+"""Test only: voice takes and free real footage (Pixabay) for a सच समझो Short (airplane window) and an Exam Adda Short (the bird that flies backwards).  python studio/lab/two.py OUT"""
 import base64, json, os, sys, urllib.request, uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import media, stock
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-K = ["लिफ़्ट में शीशा क्यों लगा होता है? बाल ठीक करने के लिए? असली वजह जानकर, हैरान रह जाओगे!",
-     "पहली वजह, आपका दिमाग! खुद को देखते-देखते, इंतज़ार छोटा लगने लगता है।",
-     "दूसरी वजह, डर! शीशे से वही छोटा डिब्बा, बड़ा दिखता है... और घुटन कम लगती है।",
-     "पर तीसरी वजह, सबसे ज़रूरी है! और ज़्यादातर लोग, इसे जानते ही नहीं।",
-     "सोचिए, कोई व्हीलचेयर पर है। छोटी लिफ़्ट में, वो घूम नहीं सकता! उसे उल्टा, पीछे की तरफ़ निकलना पड़ता है।",
-     "तब यही शीशा, उसकी पीछे वाली आँख बन जाता है! यूरोप के लिफ़्ट नियम में भी, ये बात लिखी है।",
-     "तो अगली बार लिफ़्ट में शीशा दिखे, बाल बाद में ठीक करना... पहले ये बात, किसी को बताना!"]
-Q = ["इस जीव के एक नहीं, तीन दिल होते हैं! और खून, नीला!", "कौन है ये? डॉल्फ़िन, कछुआ, ऑक्टोपस, या मगरमच्छ?",
-     "सही जवाब है, ऑक्टोपस! दो दिल गलफड़ों के लिए, और तीसरा, पूरे शरीर के लिए!",
-     "अब असली एग्ज़ाम वाला सवाल! इसका खून, किस धातु से नीला है? लोहा, या ताँबा? कमेंट में लिखिए!"]
-CLIPS = {"octo3": "octopus tentacles"}
-Q4 = ["अब असली एग्ज़ाम वाला सवाल! इसके नीले खून में, कौन सी धातु होती है? लोहा, या ताँबा? कमेंट में लिखिए!"] * 2
+K = ["हवाई जहाज़ की खिड़की में, एक छोटा सा छेद होता है! ग़लती से? नहीं... इसे जानबूझकर बनाया जाता है!",
+     "अगली बार खिड़की के पास बैठो, तो नीचे की तरफ़, ध्यान से देखना।",
+     "असल में वहाँ एक नहीं, तीन परतें होती हैं! और ये छेद होता है, बीच वाली परत में।",
+     "ऊपर आसमान में, बाहर की हवा बहुत पतली होती है। इसलिए अंदर की हवा, खिड़की को बाहर की ओर धकेलती है!",
+     "ये छेद, दबाव को सीधे बाहर वाली परत तक जाने देता है। और बीच वाली परत, बैकअप बनकर तैयार रहती है!",
+     "और एक कमाल! इसी छेद की वजह से, खिड़की पर भाप कम जमती है... तभी बादल इतने साफ़ दिखते हैं!",
+     "अब जो दोस्त हमेशा, खिड़की वाली सीट माँगता है... उससे पूछना, ये छेद क्यों है?"]
+Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
+     "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
+     "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
+CLIPS = {"win": "airplane window", "wing": "airplane wing clouds", "plane": "airplane flying sky", "cabin": "airplane cabin passengers", "clouds": "above the clouds", "takeoff": "airplane takeoff",
+         "fog": "condensation window", "hum": "hummingbird", "humfly": "hummingbird flying", "hawk": "eagle flying", "parrot": "parrot", "pigeon": "pigeon", "ostrich": "ostrich", "emu": "emu bird"}
 
 
 def hear(path, key):
@@ -50,8 +50,8 @@ def clips(job):
 
 
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
-jobs = [("q", i, t, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, t in enumerate(Q4, 4)]
-with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(5) as b:
+jobs = [("k", i, x, KH, 1.05, .7, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)] + [("q", i, x, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, x in enumerate(Q)]
+with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
         print(line, flush=True)
