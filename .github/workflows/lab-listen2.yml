@@ -1,0 +1,17 @@
+name: Lab · which mother and child sound real (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/dialog/t/**']
+permissions:
+  contents: read
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+        run: python3 studio/lab/dialog/judge.py GEMINI_API_KEY_SANATAN studio/lab/dialog/t/*.wav

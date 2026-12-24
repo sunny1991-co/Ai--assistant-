@@ -2,7 +2,7 @@ name: Lab · mother and child in one take (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: ["studio/lab/dialog/**"]
+    paths: ["studio/lab/dialog/say.py"]
 permissions:
   contents: write
 jobs:
