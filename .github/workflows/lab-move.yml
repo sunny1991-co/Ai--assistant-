@@ -2,7 +2,7 @@ name: Lab · motion on the free Kaggle GPU (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: ['studio/lab/move/*.webp']
+    paths: ['studio/lab/move/**']
 permissions:
   contents: write
 concurrency:
