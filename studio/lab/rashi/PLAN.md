@@ -28,13 +28,13 @@ Then again from कुंभ, in the same order.
 
 ## वृषभ, draft (planets by ephem, Lahiri: Moon, Mars, Jupiter in Leo = 4th house on 28 and 29 Dec; Moon in Libra = 6th on 1 and 2 Jan; Venus enters Scorpio = 7th on 1 Jan at about 23:20 IST)
 1. वृषभ राशि वालों! इस हफ्ते, आपकी राशि का मालिक घर बदल रहा है।
-2. कौन? शुक्र! और जाएगा कहाँ? जवाब सुनकर मुस्कुरा देंगे आप।
-3. पर उससे पहले, सोमवार और मंगलवार। चंद्रमा, मंगल और गुरु, तीनों आपके चौथे घर में होंगे। माँ का घर, सुकून का घर।
-4. तो इन दो दिनों में माँ के पास बैठिए। या घर का वो काम पूरा कीजिए, जो कब से टल रहा है।
-5. शुक्रवार को किसी को पैसे देने हों, तो पहले एक रात सोच लीजिए।
-6. और उसी रात, साल की पहली रात... शुक्र पहुँचेगा आपके जीवनसाथी के घर!
-7. उस रात उनके लिए क्या लाएँगे आप? कमेंट में लिखिए। जय माँ लक्ष्मी!
-Check before use: line 5 against line 6 (same day), and that no line is like a Mesh or Kumbh line (the partner's house is also in Mesh: change one).
+2. कौन? अरे, शुक्र! और जाएगा कहाँ? वो भी बताऊँगा... सुनकर मुस्कुरा देंगे आप।
+3. पर पहले, सोमवार और मंगल की बात। चंद्रमा, मंगल और बृहस्पति, तीनों आपके चौथे घर में बैठेंगे। माँ का घर, चैन का घर।
+4. तो माँ के पास दो घड़ी बैठ लीजिए। और घर का वो काम निपटा दीजिए, जो कब से टल रहा है।
+5. हाँ, शनिवार को किसी को उधार देना हो... तो एक बार सोच लीजिएगा।
+6. और शुक्र? साल की पहली रात, वो पहुँचेगा आपके सातवें घर में। यानी घरवाली का, घरवाले का घर!
+7. तो उस रात, उनके लिए क्या लाएँगे आप? नीचे बता दीजिए। खुश रहिए! जय माँ लक्ष्मी!
+Voice: 25 Dec after 13:30 IST (the free count of the voice model starts again then), Iapetus, at most 3 takes. Builder: tools/mesh3.py as the pattern.
 
 वृषभ pictures seen on 24 Dec: good b, c, d, e, g, h. Remake once: a (it is our moon with craters; wanted a bright star-like Venus), f (moon is missing), i (Lakshmi ji needs four hands, one in blessing).
 Openings used: Mesh has हरि ॐ + "ज़रा ध्यान दीजिए": not again in वृषभ.

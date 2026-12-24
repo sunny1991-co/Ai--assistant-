@@ -17,15 +17,9 @@ L = "Indian boondi laddoo sweet, a golden-orange ball the size of a small fist, 
 PH = " Photorealistic cinematic film still, vertical composition, Indian setting, dramatic warm light, rich colour, face and main subject in the upper half, calm dark lower third, no text, no letters, no watermark."
 M = "an Indian man about thirty five with a moustache and a mustard yellow kurta"
 W = "his wife about thirty in a teal green saree with a red bindi"
-JOBS = [("vrish-a", [], "A radiant glowing white planet Venus floats like a royal traveller between two huge golden palace gates standing among the stars, one gate closing behind it, the other opening with warm light, deep violet night sky." + PH),
-        ("vrish-b", [], "A magnificent white bull with golden horns and a marigold garland stands on a hill at night, a very bright white star shines exactly above its head, village lamps far below." + PH),
-        ("vrish-c", [], "Close-up of " + M + " looking up from his doorway at night, eyes wide with curiosity, soft white starlight on his face, a clay lamp beside him." + PH),
-        ("vrish-d", [], M[0].upper() + M[1:] + " sits on the floor at his old mother's feet in the courtyard of a village house, both laugh over two steel cups of tea, warm morning light, she wears a white and gold saree." + PH),
-        ("vrish-e", [], M[0].upper() + M[1:] + " stands on a small wooden ladder and paints the front door of his own house bright blue, happy, his old mother in a white and gold saree watches from the step, morning sun." + PH),
-        ("vrish-f", [], "Three heavenly bodies, small red Mars, the giant striped planet Jupiter and a bright moon, glow close together above a cosy small Indian house with a lit window at night." + PH),
-        ("vrish-g", [], M[0].upper() + M[1:] + " at a shop counter holds a few banknotes in his hand and thinks for a moment before giving them, evening lamp light, calm face." + PH),
-        ("vrish-h", [], "At night on a house terrace with strings of small lights: " + M + " gives a small string of jasmine flowers to " + W + ", she smiles shyly in surprise, a very bright white star shines above them." + PH),
-        ("vrish-i", [], "Goddess Lakshmi, fair, serene and smiling, golden crown, red and gold saree, seated on a pink lotus on calm water at night, soft golden glow, two hands in blessing and lotuses in the other two, one bright white star above." + PH)]
+JOBS = [("vrish-a2", [], "One single brilliant star-like point of light with long soft diamond rays, the planet Venus as the evening star, far away in a deep violet night sky, moves from an old closed golden palace gate on the left to an open golden palace gate full of warm light on the right, a fine trail of light behind it. No moon, no large ball." + PH),
+        ("vrish-f2", [], "Night sky above a cosy small Indian house with a lit window: in a row close together a bright round silver-white full moon with grey seas on the left, a small red planet in the middle, a giant striped orange and cream planet Jupiter on the right. Exactly three bodies." + PH),
+        ("vrish-i2", [], "Hindu goddess Lakshmi with exactly four arms: the two upper hands hold pink lotus flowers, the lower right hand is raised in blessing with the open palm, the lower left hand gives golden coins; serene smile, golden crown, red and gold saree, seated on a large pink lotus on calm water at night, soft golden glow around her." + PH)]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -59,7 +53,7 @@ report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_t
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"))}
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
-                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 610\n" + KERNEL, what="pictures")
+                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 733\n" + KERNEL, what="pictures")
 print("HEARD", json.dumps(rep)[:3500], flush=True)
 if not list((out / "k").glob("*.jpg")):
     sys.exit(1)
