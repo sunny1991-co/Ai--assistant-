@@ -1,0 +1,41 @@
+# The daily routine of the three channels (owner, 24 Dec 2026: "teeno channel ke liye ek routine bana lo apne hisaab se")
+All times IST. This file wins over older notes; the scheduled tasks read it first.
+
+| Time | What |
+|---|---|
+| 09:21 | Look: competitors' fastest videos (all three), how our videos of the last days did, what other tasks already made. Pick today's subjects. |
+| 09:45 | Make: voices, pictures, footage for all three at once (Kaggle takes one job at a time: Rashi pictures first, then the story). |
+| 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
+| 12:30 | सच समझो public (one "why") |
+| 14:30 | भजन और भाग्य public (Bal Hanuman, Bal Ganesh, Mahadev or a devotee story) |
+| 16:30 | Exam Adda public (one curious question) |
+| 18:00 | भजन और भाग्य public (weekly Rashifal of one sign) |
+| 19:32 | Numbers, then the one report by 20:00 |
+| after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
+
+A time is a target, never a reason to publish something weak: late or not at all is better.
+
+## Subjects by weekday
+| Day | भजन और भाग्य (story) | सच समझो | Exam Adda |
+|---|---|---|---|
+| Mon | Mahadev | things at home | animals and birds |
+| Tue | Bal Hanuman | travel | India: states, rivers |
+| Wed | Bal Ganesh | the body | science |
+| Thu | a devotee's story | food | history |
+| Fri | Lakshmi ji / Devi | phone and money | space |
+| Sat | Hanuman ji | nature, weather | odd one out / reasoning |
+| Sun | the week's best kind again | the week's best kind again | the week's best kind again |
+
+A parv within two days comes before the table. What worked last week comes before the table too.
+
+## Before anything is public
+1. Whole video watched in frames; every caption read. 2. final_check. 3. Gemini hears it, every word right. 4. Facts from two named sources.
+5. First 2 to 3 seconds make one curious, something is about to happen; never the viewer's faults; no greeting. 6. Compared with a named fast video: equal or better.
+7. Not a subject, sentence, first picture or tune used in the last 30 days.
+
+## Limits
+At most 5 uploads a day per channel in all, with those of other tasks; two Shorts of one channel 2 hours apart; each channel only its own keys;
+free ways only; one video may not use up a day's limit: at most two rounds of remaking, then tomorrow.
+
+## Sunday, in the evening report
+Best and worst video of each channel, why, and one thing to do more of and one to stop. Change this table by it.
