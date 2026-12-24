@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-24T09:14+05:30",
+ "updated": "2026-12-24T16:28+05:30",
  "services": {
+  "cloudflare": {
+   "state": "ok",
+   "detail": "1 pictures made",
+   "at": "2026-12-24T07:39:08Z",
+   "run": 51537547452,
+   "video": "Daily Katha Series"
+  },
   "gemini": {
    "state": "ok",
    "detail": "Pandit voice made",
@@ -14,13 +21,6 @@
    "at": "2026-12-23T16:37:51Z",
    "run": 51360189483,
    "video": "sanatan · दैनिक राशिफल 2026-12-24"
-  },
-  "cloudflare": {
-   "state": "ok",
-   "detail": "7 pictures made",
-   "at": "2026-12-23T13:15:10Z",
-   "run": 51340910799,
-   "video": "Daily Katha Series"
   }
  },
  "watchdog": [
