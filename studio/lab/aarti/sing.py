@@ -5,11 +5,15 @@ from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import gpu_clip, music_studio as ms, video_watch
 here, out = Path(__file__).parent, Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-lyrics = (here / "bol.txt").read_text(encoding="utf-8").strip()
+TREND = os.environ.get('STYLE') == 'trend'
+lyrics = (here / ("bol-trend.txt" if TREND else "bol.txt")).read_text(encoding="utf-8").strip()
 print("HEARD problems", ms.check_lyrics(lyrics), flush=True)
 CLEAR = "clear Hindi pronunciation, every word distinct, steady medium tempo, "
 EPIC = CLEAR + "grand cinematic Indian devotional anthem, Maharashtrian dhol tasha drums, orchestral strings, brass swells, shehnai, conch, temple bells, big joyful refrain, majestic and reverent"
 VOICES = ["powerful deep male lead singer, large congregation choir in the refrain, " + EPIC] * 3 + ["powerful soulful female lead singer, large congregation choir in the refrain, " + EPIC] * 3
+if TREND:       # the feel of today's songs with a tune of its own: no song or singer is named, so nothing is imitated
+    POP = CLEAR + "modern Indian folk pop devotional song, vocals start immediately, instantly memorable singable hook, acoustic guitar strumming, dholak groove, soft bass, flute fills, emotional and warm, polished studio production"
+    VOICES = ["expressive heartfelt young male lead singer, soft group vocals in the refrain, " + POP] * 3 + ["expressive heartfelt young female lead singer, soft group vocals in the refrain, " + POP] * 3
 def swap(text, a, b):
     assert text.count(a) == 1, a
     return text.replace(a, b)
@@ -27,8 +31,8 @@ line = '        report["clips"]["song"] = '
 ms.KERNEL = swap(ms.KERNEL, line, '''        for n, p in sung.get("more", []):
             if p: shutil.copy(p, out / f"take-{n}.mp3")
 ''' + line)
-rep = gpu_clip.run([("song", b"", VOICES[0])], f"sanatan-aarti-{os.environ['GITHUB_RUN_ID']}", out / "kaggle", time.monotonic() + ms.WAIT_MINUTES * 60,
-                   source=ms.kernel_source(VOICES[0], lyrics, 195), what="songs")
+rep = gpu_clip.run([("song", b"", VOICES[0])], f"sanatan-{'trend' if TREND else 'aarti'}-{os.environ['GITHUB_RUN_ID']}", out / "kaggle", time.monotonic() + ms.WAIT_MINUTES * 60,
+                   source=ms.kernel_source(VOICES[0], lyrics, 180 if TREND else 195), what="songs")
 print("HEARD kaggle", rep.get("state"), str(rep.get("error", ""))[:300], rep.get("more_errors"), flush=True)
 raws = sorted((out / "kaggle").glob("song.*")) + sorted((out / "kaggle").glob("take-*.mp3"))
 if not raws:
@@ -39,7 +43,7 @@ ask = ("Listen to this whole sung Hindi aarti. Do not guess from what an aarti u
        "\"unclear_or_wrong_words\": [\"\"], \"noise_or_glitches\": \"\", \"ending\": \"natural or cut\"}")
 for n, raw in enumerate(raws, 1):
     try:
-        f = out / f"aarti-{n}.mp3"
+        f = out / f"{'trend' if TREND else 'aarti'}-{n}.mp3"
         print("HEARD take", n, raw.name, ms.finish(raw, f), flush=True)
         part = {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(f.read_bytes()).decode()}}
         for t in range(3):
