@@ -16,9 +16,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SARVAM_API_KEY_KHOJ: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
           SARVAM_API_KEY_QUIZ: ${{ secrets.SARVAM_API_KEY_QUIZ }}
+          SARVAM_API_KEY_QUIZ_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
         run: |
           python3 studio/lab/two.py "$RUNNER_TEMP/g"
-          cd "$RUNNER_TEMP/g" && for f in c-*.mp4; do ffmpeg -nostdin -v error -y -i "$f" -t 9 -an -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -preset veryfast -crf 21 "s$f" && mv "s$f" "$f" || rm -f "$f" "s$f"; done
+          cd "$RUNNER_TEMP/g" && ls c-*.mp4 | xargs -P4 -I{} sh -c 'f={}; ffmpeg -nostdin -v error -y -i "$f" -t 9 -an -vf "scale=-2:min(1080\,ih)" -c:v libx264 -preset veryfast -crf 21 "s$f" && mv "s$f" "$f" || rm -f "$f" "s$f"'
           tar cf two.tar *.wav *.mp4 && gh release upload lab-channels two.tar --clobber -R "$GITHUB_REPOSITORY"

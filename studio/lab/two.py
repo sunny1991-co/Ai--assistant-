@@ -15,8 +15,8 @@ K = ["लिफ़्ट में शीशा क्यों लगा हो
 Q = ["इस जीव के एक नहीं, तीन दिल होते हैं! और खून, नीला!", "कौन है ये? डॉल्फ़िन, कछुआ, ऑक्टोपस, या मगरमच्छ?",
      "सही जवाब है, ऑक्टोपस! दो दिल गलफड़ों के लिए, और तीसरा, पूरे शरीर के लिए!",
      "अब असली एग्ज़ाम वाला सवाल! इसका खून, किस धातु से नीला है? लोहा, या ताँबा? कमेंट में लिखिए!"]
-CLIPS = {"lift": "elevator", "liftin": "elevator interior", "liftdoor": "elevator doors", "button": "elevator button", "mirror": "man looking mirror", "hair": "man mirror hair", "wait": "people waiting", "clock": "clock time",
-         "wheel": "wheelchair", "wheel2": "wheelchair man", "building": "skyscraper europe", "claus": "claustrophobia", "octo": "octopus", "octo2": "octopus underwater", "ocean": "deep ocean dark", "sea": "underwater blue", "heart": "heart beating", "blue": "blue ink water"}
+CLIPS = {"m1": "bathroom mirror man", "m2": "woman mirror makeup", "m3": "mirror reflection face", "m4": "combing hair", "dolphin": "dolphin", "turtle": "sea turtle", "croc": "crocodile", "copper": "copper wire", "iron": "molten iron",
+         "wh": "wheelchair ramp", "wh2": "disabled wheelchair street", "crowd": "elevator people", "shaft": "elevator shaft", "bored": "bored man phone", "gills": "octopus swimming"}
 
 
 def hear(path, key):
@@ -50,7 +50,7 @@ def clips(job):
 
 
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
-jobs = [("k", i, t, KH, 1.12, .75, "SARVAM_API_KEY_KHOJ") for i, t in enumerate(K)] + [("q", i, t, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ") for i, t in enumerate(Q)]
+jobs = [("q", i, t, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, t in enumerate(Q)]
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(5) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
