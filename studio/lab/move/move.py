@@ -10,9 +10,9 @@ SAY = {1: "The mother in a red saree looks down at the empty plate, then lifts h
        2: "The little monkey god with stuffed cheeks chews quickly, then quickly shakes his head from side to side to say no, his eyes wide and innocent, his ears wiggle.",
        3: "The mother bends forward and wags her pointing finger at the little monkey god's mouth, he looks up at her and touches his mouth with his hand.",
        4: "The little monkey god waves his raised hand towards the window and grins, leaves fly in through the window and the curtain blows in the wind.",
-       5: "The camera glides slowly forward low over the ground along the trail of yellow laddoos towards the sunny forest, leaves and grass sway, dust shines in the sunlight.",
-       6: "The little monkey god hands a yellow laddoo to the small hungry monkey, who takes it and eats happily, the birds hop and the squirrel nibbles.",
-       7: "The little monkey god shyly lifts the yellow laddoo towards the viewer with both hands, blinks his shining eyes and smiles softly.",
+       5: "The camera glides slowly forward low over the ground along the trail of round orange laddoos towards the sunny forest, leaves and grass sway, dust shines in the sunlight.",
+       6: "The little monkey god hands a round orange laddoo to the small hungry monkey, who takes it and eats happily, the small monkeys nibble.",
+       7: "The little monkey god shyly lifts the round orange laddoo towards the viewer with both hands, blinks his shining eyes and smiles softly.",
        8: "The mother hugs the little monkey god tighter and gently rocks him, she smiles and strokes his head, he snuggles into her, leaves drift in golden light."}
 pics = {int(p.stem.split("-")[-1]): p for p in sorted(here.glob("ladoo-*.jpg"))}
 JOBS = [(str(k), base64.b64encode(gpu_clip.small(p.read_bytes(), 576, 1024)).decode(), SAY[k] + TAIL) for k, p in pics.items()]
