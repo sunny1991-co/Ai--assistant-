@@ -36,6 +36,13 @@ try:
     import torch
     from PIL import Image
     from diffusers import Flux2KleinPipeline
+    import torch.nn.functional as F
+    sdpa = F.scaled_dot_product_attention       # a T4 has no saving attention for bfloat16: float16 has (24 Dec: every edit of a picture was lost to this)
+    def light(q, k, v, attn_mask=None, dropout_p=0.0, is_causal=False, **kw):
+        if q.dtype != torch.bfloat16 or q.shape[-2] < 1500: return sdpa(q, k, v, attn_mask=attn_mask, dropout_p=dropout_p, is_causal=is_causal, **kw)
+        m = attn_mask.half() if attn_mask is not None and attn_mask.dtype == torch.bfloat16 else attn_mask
+        return sdpa(q.contiguous().half(), k.contiguous().half(), v.contiguous().half(), attn_mask=m, dropout_p=dropout_p, is_causal=is_causal, **kw).to(torch.bfloat16)
+    F.scaled_dot_product_attention = light
     report["gpu"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
     pipe = Flux2KleinPipeline.from_pretrained("black-forest-labs/FLUX.2-klein-4B", torch_dtype=torch.bfloat16)
     pipe.vae.enable_tiling(); pipe.vae.enable_slicing(); pipe.enable_model_cpu_offload(); report["load_seconds"] = round(time.time() - t0)
@@ -44,7 +51,9 @@ try:
         t1 = time.time()
         try:
             kw = {"image": [have[r] for r in refs]} if refs else {}
-            im = pipe(prompt=prompt, height=1344, width=768, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(SEED + n), **kw).images[0]
+            try: big = pipe(prompt=prompt, height=1344, width=768, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cpu').manual_seed(SEED + n), **kw).images[0]
+            except torch.cuda.OutOfMemoryError: pipe.maybe_free_model_hooks(); gc.collect(); torch.cuda.empty_cache(); big = None
+            im = big or pipe(prompt=prompt, height=1024, width=576, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(SEED + n), **kw).images[0]
             im.save(out / (name + ".jpg"), quality=94); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
         except Exception as exc:
             pipe.maybe_free_model_hooks(); report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300]}; gc.collect(); torch.cuda.empty_cache()
