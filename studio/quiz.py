@@ -607,6 +607,28 @@ def top30(quiz):
     return rapid_of(quiz, sub) if sub else []
 
 
+FILLER = {"निम्नलिखित", "में", "से", "किस", "किसने", "कौन", "सा", "सी", "से", "के", "की", "का", "को", "है", "था", "थी", "थे",
+          "किया", "गया", "जाता", "लिए", "इनमें", "एक", "और", "यह", "सामान्यतः", "सबसे", "उपयुक्त", "मुख्य", "रूप", "प्रयोग",
+          "उपयोग", "होता", "क्या", "किसे", "कहा", "जिससे", "करना", "संभव", "हुआ", "बनाया", "उससे", "भरी", "इनमे"}
+
+
+def _words(text):
+    return {w for w in re.findall(r"[\w.]+", str(text).lower()) if w not in FILLER}
+
+
+def repeats(q, kept):
+    """24 Dec: "MS Word का एक्सटेंशन?" twice (.docx; .doc या .docx) and "इलेक्ट्रॉन की खोज किसने…" twice in one video.
+    True when q asks what one of kept already asks: an answer in common and most of the question's words the same."""
+    right = {a.strip() for a in re.split(r"\s+या\s+|,|/", re.sub(r"\s*\(.*?\)", "", str(q["options"][q["answer"]])).lower())}
+    words = _words(q["q"])
+    for k in kept:
+        theirs = {a.strip() for a in re.split(r"\s+या\s+|,|/", re.sub(r"\s*\(.*?\)", "", str(k["options"][k["answer"]])).lower())}
+        same = _words(k["q"])
+        if right & theirs and words and same and len(words & same) / min(len(words), len(same)) >= .5:
+            return True
+    return False
+
+
 def rapid_of(quiz, sub):
     """Quick questions of one subject for a Short: today's (the video's and the website's), then the newest earlier
     days', short answers first (each answer said in a second or two). [] with fewer than TOP30_MIN."""
@@ -628,7 +650,7 @@ def rapid_of(quiz, sub):
         # 23 Dec: "मैग्नीशियम" and "मैग्नीशियम (Magnesium)" were the same question twice
         right = re.sub(r"\s*\(.*?\)", "", str(q["options"][q["answer"]])).strip().lower()
         marks = {("q", q["q"]), ("a", right), ("asked", asked)}
-        if marks & seen:
+        if marks & seen or repeats(q, out):
             continue
         seen |= marks
         out.append(dict(q, subject=sub))
@@ -673,7 +695,7 @@ def day_plan(quiz):
     return out
 
 
-CLASS_MIN = 5             # fewer questions make no class
+CLASS_MIN = 8             # 24 Dec: a class of 5 questions was 5.5 minutes; the winners' classes run 6 to 15
 CLASS_MAX = 15            # the topic class: its video questions, then the website's, up to 15
 UPLOADS_A_DAY = 5         # Exam Adda's own Google project: 10,000 quota units, about 1,700 an upload
 CLASSES_A_DAY = 2         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"; two leave room for the
@@ -702,7 +724,9 @@ def topic_class(quiz, sub=None):
         return got[0] if got else (None, [])
     qs = [dict(q) for q in quiz["sets"][sub]]
     seen = {q["q"] for q in qs}
-    qs += [dict(q) for q in quiz.get("more", {}).get(sub, []) if q["q"] not in seen]
+    for q in quiz.get("more", {}).get(sub, []):
+        if q["q"] not in seen and not repeats(q, qs):
+            qs.append(dict(q))
     qs = qs[:CLASS_MAX]
     exam = exam_soon(quiz.get("date"))
     if exam:

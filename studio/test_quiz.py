@@ -903,6 +903,17 @@ def test_years_are_said_in_hindi_and_dots_are_a_pause():
     assert v.say("1488 × 5/12 = 620") == "1488 गुणा 5 बटा 12 बराबर 620"
 
 
+def test_the_same_question_in_other_words_is_asked_once():
+    import quiz as qz
+    word = {"q": "माइक्रोसॉफ्ट वर्ड डॉक्यूमेंट के लिए सामान्यतः किस एक्सटेंशन का उपयोग किया जाता है?",
+            "options": [".pptx", ".xlsx", ".docx", ".txt"], "answer": 2}
+    again = {"q": "माइक्रोसॉफ्ट वर्ड डॉक्यूमेंट के लिए निम्नलिखित में से किस एक्सटेंशन का उपयोग किया जाता है?",
+             "options": [".xls या .xlsx", ".doc या .docx", ".ppt", ".txt"], "answer": 1}
+    k1 = {"q": "तुलुव वंश के किस शासक का काल स्वर्णकाल कहा जाता है?", "options": ["a", "b", "कृष्णदेव राय", "d"], "answer": 2}
+    k2 = {"q": "'अमुक्तमाल्यद' ग्रंथ किसने लिखा?", "options": ["कृष्णदेव राय", "x", "y", "z"], "answer": 0}
+    assert qz.repeats(again, [word]) and not qz.repeats(k2, [k1])
+
+
 def test_24_dec_review_finds_are_kept_out():
     """24 Dec review: a Thai letter (empty box), a class of one question."""
     import quiz as qz
@@ -916,7 +927,7 @@ def test_24_dec_review_finds_are_kept_out():
     with mock.patch.object(qz, "saved_days", lambda before=None: []):
         got = qz.rapid_of(quiz, "gk")
     assert got and all("\u0e19" not in q["explain"] for q in got)
-    one = {"date": "2099-01-01", "sets": {"reasoning": good[:1], "gk": good[:5]}, "more": {},
+    one = {"date": "2099-01-01", "sets": {"reasoning": good[:1], "gk": good[:8]}, "more": {},
            "topics": {"reasoning": {"lesson": ["x"]}, "gk": {"lesson": ["y"]}}}
     assert [s_ for s_, _ in qz.topic_classes(one)] == ["gk"]
 
