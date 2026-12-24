@@ -471,7 +471,8 @@ COMPUTED_TOPICS = {
     "r_letters": ("अक्षर श्रृंखला", "3D render of colourful wooden toy blocks lined up in a row on a table"),
     "r_code": ("कोडिंग-डिकोडिंग", "3D render of an old metal padlock and a brass key on a wooden table"),
     "r_direction": ("दिशा ज्ञान", "3D render of a brass compass on a stone path in a park"),
-    "r_odd": ("विषम संख्या चुनें", "3D render of four balloons, three blue and one red, against a clear sky"),
+    # 24 Dec: the balloons looked like a party, not a reasoning question (our review and Gemini)
+    "r_odd": ("विषम संख्या चुनें", "four plain wooden blocks in a row on a tidy study desk, three light and one dark, soft daylight"),
     "r_position": ("वर्णमाला क्रम", "3D render of colourful wooden toy blocks on a shelf"),
     "r_age": ("आयु संबंधी प्रश्न", "3D render of a birthday cake with candles and wrapped gifts on a table"),
 }
