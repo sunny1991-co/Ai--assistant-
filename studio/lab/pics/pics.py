@@ -54,7 +54,7 @@ report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_t
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"))}
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
-                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 520\n" + KERNEL, what="pictures")
+                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 521\n" + KERNEL, what="pictures")
 print("HEARD", json.dumps(rep)[:3500], flush=True)
 if not list((out / "k").glob("*.jpg")):
     sys.exit(1)
