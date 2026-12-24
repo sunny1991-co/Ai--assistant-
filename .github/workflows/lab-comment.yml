@@ -1,0 +1,32 @@
+name: Lab · state and first comment of a published Short
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/comment/list.txt']
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LAB_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+      LAB_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+      SANATAN: ${{ secrets.YT_TOKEN_OWNER }}
+      KHOJ: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+      QUIZ_ID: 565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com
+      QUIZ_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
+      QUIZ: ${{ secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          while read -r ch id; do
+            [ -n "$id" ] || continue
+            case $ch in
+              quiz) export YOUTUBE_CLIENT_ID=$QUIZ_ID YOUTUBE_CLIENT_SECRET=$QUIZ_SECRET YOUTUBE_REFRESH_TOKEN=$QUIZ;;
+              khoj) export YOUTUBE_CLIENT_ID=$LAB_ID YOUTUBE_CLIENT_SECRET=$LAB_SECRET YOUTUBE_REFRESH_TOKEN=$KHOJ;;
+              sanatan) export YOUTUBE_CLIENT_ID=$LAB_ID YOUTUBE_CLIENT_SECRET=$LAB_SECRET YOUTUBE_REFRESH_TOKEN=$SANATAN;;
+              *) continue;;
+            esac
+            python3 studio/lab/comment/after.py "$ch" "$id" "studio/lab/pub/$ch/youtube.txt" || true
+          done < studio/lab/comment/list.txt

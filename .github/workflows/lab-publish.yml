@@ -74,3 +74,4 @@ jobs:
           python studio/review_lock.py passes "$DIR"
           python studio/youtube_upload.py --privacy "$ID" public
           echo "PUBLISHED ${{ matrix.channel }} https://youtube.com/shorts/$ID"
+          python studio/lab/comment/after.py "${{ matrix.channel }}" "$ID" "$DIR/youtube.txt"
