@@ -59,3 +59,5 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - Stories (owner, 24 Dec): the characters speak for themselves, no narrator, and their mouths must move: studio/lab/tools/talk.py opens the mouth with the voice, blinks and sways (needs the mouth line of each face measured once, table F); no GPU, no limit.
 - The owner likes the speaking version of the papa story (24 Dec, 23:00) and wants this style on all three channels.
 - Owner, 24 Dec 23:35: keep looking for new trends, keep improving the videos, make them for all three channels by what runs now, report at 20:00, and check every video completely before any upload.
+- 25 Dec 00:20: three speaking Shorts finished and shown to the owner: krodh (28.5 s), kanha (12.6 s, wordless), dimaag (24.2 s, brain and hand; source in the description: PLOS ONE 2015, pmc PMC4398549). Before upload still: hearing by Gemini, the duel, title and description.
+- Pictures: FLUX counts badly: check every hand (five fingers) and the trishul (three prongs). Big cartoon eyes get a painted lid (talk.py).

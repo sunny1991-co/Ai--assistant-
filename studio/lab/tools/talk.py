@@ -21,6 +21,8 @@ F["k1"]={"shiv":dict(up=[(340,670),(360,668),(375,667),(390,668),(405,667),(420,
 F["k3"]={"parvati":dict(up=[(354,555.5),(372,559),(387,560),(403,561),(422,560),(438,558),(456,554.7)],chin=636,open=21,front=.5,eyes=[(299,433,374,464),(432,433,512,464)],head=(405,510,110))}
 F["k4"]={"shiv":dict(up=[(252,662),(265,662.5),(280,665),(296,669.5)],chin=733,open=11,front=.65,eyes=[(232,545,265,570)],head=(250,620,110)),"parvati":dict(up=[(497,664),(510,658),(525,654),(539,651)],chin=725,open=11,front=.4,eyes=[(526,545,562,577)],head=(545,620,110))}
 F["k6"]={"shiv":dict(up=[(301,579),(307,586),(315,591),(325,594),(333,595)],chin=627,open=9,front=.6,eyes=[],head=(305,555,65))}
+F["c2"]={"ungli":dict(up=[(260,762),(292,791),(326,806),(360,813),(391,814.5),(428.6,811.5),(462.7,803.7),(490,786.6),(512,761)],lo=[(260,762),(282,792),(319.5,814),(360,822.5),(391,824),(428.6,820.7),(462.7,810.5),(490,792),(512,761)],chin=900,open=36,front=.5,eyes=[(235,582,342,693),(432,582,539,693)],head=(388,690,150))}
+F["c4"]={"dimaag":dict(up=[(214,799.5),(235,789),(255.6,780.7),(271,778),(287,777),(302,782),(315,790),(324.5,797)],chin=870,open=32,front=.55,eyes=[(122,628,220,720),(285,624,352,712)],head=(240,720,150)),"ungli":dict(up=[(534,734),(546,746),(566,754),(594,756),(617,749),(633,734)],chin=790,open=14,front=.5,eyes=[(524,659,564,703),(600,659,645,703)],head=(584,695,65))}
 FLICK={"p4":.07,"p3":.05}                                                                                  # lamp light that trembles
 def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
 def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
@@ -91,10 +93,12 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
             below=d>=0; my=np.where(below,Y-sh[None]*fall,my)
             inside=(Y>U[None])&(d<0)&(prof[None]>0)
             if "lo" in f: my=np.where(inside,U[None]+(Y-U[None])*(gap0/np.maximum(new,.01))[None],my)
+            lids=[]
             for bx0,by0,bx1,by1 in f["eyes"]:                                       # upper lid slides down
                 b=max([max(0,1-abs(i/fps-t-.09)/.09) for t in bl] or [0]); b=min(1,b*1.35)
+                if b>0 and by1-by0>60: lids.append((bx0,by0,bx1,by1,b)); continue                                                      # big cartoon eyes get a painted lid
                 if b>0:
-                    c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-(lid-Y)*.28-1.2,my)
+                    c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-np.minimum((lid-Y)*.28,4.5+.0*hh)*(.6 if hh>60 else 1)-(3.5 if hh>60 else 1.2),my)
             slow=np.convolve(tr[0],np.ones(27)/27,"same")[i]; sc=f["head"][2]/75; bw=min(1,slow*1.9)*(.65+.35*np.sin(2*np.pi*.9*T+ph))
             for bx0,by0,bx1,by1 in f["eyes"]: my+=3.4*sc*bw*np.exp(-((X-(bx0+bx1)/2)/(.75*(bx1-bx0)))**2-((Y-by0+.42*(by1-by0))/(.36*(by1-by0)+2))**2)      # brows rise with the voice
             cxh,_,sh_=f["head"]; my+=1.5*sc*np.sin(2*np.pi*.27*T+ph)/(1+np.exp(-(Y-f["chin"]-.45*sh_)/(.16*sh_)))*np.exp(-((X-cxh)/(1.7*sh_))**2)      # breath
@@ -105,6 +109,10 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
                 m=((YY>Ux)&(YY<Ux+Nx)).astype(np.float32); m=cv2.GaussianBlur(m,(0,0),.9*K/2); amb=np.clip(im[int(U.mean()*K)-20:int(U.mean()*K),int(X[0][0]*K)+0:].mean()/110,.35,1.1)
                 ins=np.empty(out.shape,np.float32); ins[:]=(18,14,38); tong=np.clip((v-.45)/.35,0,1)*np.exp(-((xx-.55)/.28)**2); ins+=tong[...,None]*(np.array([58,52,128],np.float32)); teeth=(np.clip((.26-v)/.1,0,1)*np.clip((Nx-3.5)/3,0,1)*np.exp(-((xx-.6)/.22)**4)); ins+=teeth[...,None]*np.array([150,170,180],np.float32); ins*=amb
                 out=out*(1-m[...,None])+ins*m[...,None]
+            for bx0,by0,bx1,by1,b in lids:
+                XX=X+hw*(1.9*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); YY=Y+hw*(1.1*np.sin(2*np.pi*.31*T+ph)-4.2*ga); c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=by1-by0; ell=np.sqrt(np.clip(1-((XX-c)/hx)**2,0,1)); mid=by0+hh/2; r_=hh/2+3; lo_=mid-r_*ell+(2*r_*ell)*(b*(.94+.06*ell)); 
+                col=np.median(im[int((by1+7)*K):int((by1+13)*K),int((c-.25*hx)*K):int((c+.25*hx)*K)].reshape(-1,3),0); vv=np.clip((YY-by0)/hh,0,1); skin=col[None,None]*(.84+.2*np.sin(np.pi*np.clip(vv*.9+.1,0,1))[...,None]-.05*np.abs((XX-c)/hx)[...,None])
+                sm=lambda q:np.clip(q*K/2+.5,0,1); mk=(sm(YY-(mid-r_*ell))*sm(lo_-YY)*(ell>0))[...,None]; out=out*(1-mk)+skin*mk; ls=(np.clip(1.5-np.abs(YY-lo_)/(1.9+1.2*ell),0,1)*(ell>.05))[...,None]; out=out*(1-ls)+np.array([30,24,48],np.float32)*ls
             edge=np.minimum(np.minimum(X-X.min(),X.max()-X),np.minimum(Y-Y.min(),Y.max()-Y)); k=np.clip(edge/12,0,1)[...,None]; fr[y0:y1,x0:x1]=fr[y0:y1,x0:x1]*(1-k)+out*k
         pk=path.split("/")[-1][:-4]
         if pk in FLICK: a_=FLICK[pk]*(.5*np.sin(2*np.pi*2.7*T)+.3*np.sin(2*np.pi*6.1*T+1)+.3*np.sin(2*np.pi*1.1*T+2)); fr=fr*(1+a_*np.clip(fr[...,2:3]/90,0,1))
