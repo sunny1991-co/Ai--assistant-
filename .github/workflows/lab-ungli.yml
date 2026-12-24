@@ -1,0 +1,25 @@
+name: Lab · finger joint voice (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/ungli/say.py]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SARVAM_API_KEY_KHOJ: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
+          SARVAM_API_KEY_QUIZ: ${{ secrets.SARVAM_API_KEY_QUIZ }}
+          SARVAM_API_KEY_QUIZ_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
+        run: |
+          python3 studio/lab/ungli/say.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && ls c-*.mp4 | xargs -P4 -I{} sh -c 'f={}; ffmpeg -nostdin -v error -y -i "$f" -t 9 -an -vf "scale=-2:min(1080\,ih)" -c:v libx264 -preset veryfast -crf 21 "s$f" && mv "s$f" "$f" || rm -f "$f" "s$f"'
+          tar cf ungli.tar *.wav *.mp4 && gh release upload lab-channels ungli.tar --clobber -R "$GITHUB_REPOSITORY"
