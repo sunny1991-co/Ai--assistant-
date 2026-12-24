@@ -28,7 +28,12 @@ A time is a target, never a reason to publish something weak: late or not at all
 
 A parv within two days comes before the table. What worked last week comes before the table too.
 
+## Before a subject is chosen
+Demand first: the most seen Short on that subject (lab-duel prints it as RIVAL). Under 50,000 views on every channel: choose another subject.
+
 ## Before anything is public
+0. The duel (studio/lab/duel.py, owner 24 Dec: "competitor ki videos ko review kar ke, apni videos se compare kar ke, aur puri dekhkar tab dalo"): ours beside the two most seen
+Shorts on the same subject, blind, in both orders. Ours must win or draw every time; write it in studio/lab/duel/results.md; the rival's id is compared_with. Fix what it names if it is cheap to fix.
 1. Whole video watched in frames; every caption read. 2. final_check. 3. Gemini hears it, every word right. 4. Facts from two named sources.
 5. First 2 to 3 seconds make one curious, something is about to happen; never the viewer's faults; no greeting. 6. Compared with a named fast video: equal or better.
 7. Not a subject, sentence, first picture or tune used in the last 30 days.

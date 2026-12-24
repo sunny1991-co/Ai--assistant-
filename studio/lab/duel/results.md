@@ -1,0 +1,17 @@
+# Ours beside the most seen Shorts on the same subject (blind, both orders)
+Use the rival's id as compared_with in the pass (newer than the ids in the scheduled tasks' text).
+
+| Date | Ours | Rival (views) | Total ours : theirs, two orders | Our weak point named |
+|---|---|---|---|---|
+| 24 Dec | कुंभ (kumbh-7) | KE5AsvUNvCg (222,782) | 9:8, 9:6 | text and pictures change fast |
+| 24 Dec | कुंभ | doLX-K4S4mY (201,593) | 9:7, 8:6 | more feeling in the voice |
+| 24 Dec | मेष (mesh-6) | fwKXqQrlEGA (313,209) | 9:8, 8:6 | ending a little sudden |
+| 24 Dec | मेष | w6sNYTch2G8 (150,665) | 9:7, 8:6 | screen a little full |
+| 24 Dec | खिड़की (win-3) | Nler0xcrWis (33,970) | 9:7, 8:7 | opening could be more dramatic |
+| 24 Dec | खिड़की | KVY6eNM1aZs (27,160) | 9:7, 9:7 | same |
+| 24 Dec | पक्षी (hum-3) | IvtFKicGNMQ (4,563) | 8:6, 9:7 | blurred picture at the start |
+| 24 Dec | पक्षी | wbUzl_GpmTE (2,159) | 7:6, 8:6 | same |
+
+A model's vote says the video is well made, not that it will be seen: the rashifal rivals have a real, trusted face and 1000s of regular viewers.
+Demand differs a lot: one sign's week 120,000 to 313,000 views; the window 34,000 at most; the backwards bird 4,563 at most, on any channel, ever.
+So from now on: first look how much the best video on a subject was seen, then make it. Exam Adda: no more subjects whose best is under 50,000.
