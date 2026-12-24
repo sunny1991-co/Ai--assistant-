@@ -1,0 +1,89 @@
+"""reel.py NAME OUT [PICDIR]: builds one of three Shorts (krodh, ungli, kanha) from takes, pictures p/N.jpg (or clips/N.mp4), own music and sounds."""
+import sys,subprocess,os,numpy as np,soundfile as sf
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+S="/tmp/claude-0/s/645502887385/scratchpad/"; sys.path[:0]=[S+"tools","/home/user/Ai--assistant-/studio"]
+import sfx,music_bed as mb
+NAME,OUT=sys.argv[1:3]; P=sys.argv[3] if len(sys.argv)>3 else "p"; SR=48000; FPS=30; rng=np.random.default_rng(5)
+def wav(f):
+    subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-af",f"aresample={SR},highpass=f=65","-ac","1","tmp.wav"],check=True); return sf.read("tmp.wav")[0]
+tone=lambda f,s,d,h=(1,.3,.1),a=.006:(lambda t:sum(g*np.sin(2*np.pi*f*(k+1)*t) for k,g in enumerate(h))*np.exp(-t*d)*np.minimum(1,t/a))(np.arange(int(s*SR))/SR)
+def flute(f,s): x=mb._flute(rng,f,s,.5); return np.interp(np.arange(int(len(x)*SR/mb.RATE))*mb.RATE/SR,np.arange(len(x)),x)
+def boom(s=1.8,f=48): t=np.arange(int(s*SR))/SR; return np.sin(2*np.pi*np.cumsum(f*(1+2.2*np.exp(-t*24)))/SR)*np.exp(-t*3)
+def crack(): t=np.arange(int(.12*SR))/SR; return (rng.standard_normal(len(t))*np.exp(-t*260)+.9*np.sin(2*np.pi*1500*t)*np.exp(-t*120)+.7*np.sin(2*np.pi*420*t)*np.exp(-t*70))
+def pop(): t=np.arange(int(.18*SR))/SR; return np.sin(2*np.pi*np.cumsum(350+900*np.minimum(1,t/.06))/SR)*np.exp(-t*22)
+def whoosh(s=.5): x=sfx.bp(sfx.n(s),300,3500); return x*np.sin(np.pi*np.arange(len(x))/len(x))**2
+fxs=[]; add=lambda s,t,g:fxs.append((s,t,g)); segs=[]; END=None; warm=False
+if NAME=="krodh":                                    # (start, end in the take, silence before it)
+    x=wav("krodh-1.wav"); CUT=[(.33,3.86,.55),(4.55,6.6,.35),(7.13,11.72,.25),(12.43,13.42,.3),(13.75,17.05,.3),(17.79,18.93,1.25),(19.6,20.98,.25),(24.48,26.42,1.0),(27.73,30.5,.45)]
+    A=[]; t=0
+    for a,b,g in CUT: t+=g; A.append(t); segs.append((x[int(a*SR):int(b*SR)],t)); t+=b-a
+    D=t+2.1; U=lambda k,o=0:A[k]+o
+    CAP=[(U(0),U(0,1.45),"मेरा त्रिशूल...",0),(U(0,1.45),U(1,-.1),"किसने उठाया?",1),(U(1),U(2,-.1),"पहले आवाज़ नीची कीजिए, स्वामी",0),(U(2),U(2,1.05),"देवी!",1),(U(2,1.05),U(2,2.7),"मेरे त्रिशूल को",0),(U(2,2.7),U(3,-.1),"हाथ लगाने का साहस किसका हुआ?",0),(U(3),U(4,-.05),"आपके बेटे का",1),
+         (U(4),U(4,1.45),"और डाँटने से पहले...",0),(U(4,1.45),U(4,3.5),"ज़रा पीछे तो देखिए",1),(U(5),U(6),"एक चूहे को...",0),(U(6),U(6,1.8),"ठंड से बचाने के लिए...",1),(U(7),U(8),"जहाँ इतनी दया हो...",0),(U(8),U(8,2.95),"वहाँ मेरा क्रोध कैसे टिकेगा!",1),(U(8,2.95),D,"जहाँ दया, वहीं महादेव",1)]
+    SH=[(0,"k1",(1.28,1.5),.5,.3),(U(0,1.45),"k2",(1.0,1.14),.5,.35),(U(1,-.12),"k3",(1.0,1.14),.5,.3),(U(2,-.1),"k1",(1.0,1.2),.5,.3),(U(2,2.7),"k4",(1.0,1.12),.5,.3),(U(3,-.1),"k3",(1.4,1.52),.5,.18),(U(4,1.45),"k4",(1.35,1.42),.1,.2),(U(5,-1.0),"k5",(1.0,1.2),.5,.45),(U(6,.2),"k5",(1.5,1.7),.55,.62),(U(7,-.6),"k6",(1.0,1.16),.5,.35),(U(8,2.3),"k7",(1.12,1.0),.5,.35)]
+    add(sfx.thunder(),.0,.75); add(boom(),.05,.6); add(sfx.thunder(),U(2,-.1),.65); add(boom(),U(2),.6); add(boom(),U(3),.4); w=sfx.wind(12)
+    for k in range(2): add(w*np.linspace(1,1-.0*k,len(w))[:,None]*(np.arange(len(w))<max(1,(U(5,-1.0)-k*11)*SR))[:,None] if U(5,-1.0)>k*11 else w[:1],k*11,.22)
+    t=.3
+    while t<U(5,-1.2): add(tone(65.4,1.2,3.2,(1,.5,.35,.2)),t,.16); add(tone(98 if int(t/.9)%4==3 else 65.4,.7,5,(1,.5,.3)),t+.45,.09); t+=.9
+    add(sfx.bell(5,f=392),U(5,-1.0),.28); t=U(5,-.7)
+    for f,d in ((523.3,.8),(587.3,.5),(659.3,1.2),(784,.8),(659.3,.7),(587.3,.7),(523.3,1.4),(659.3,.7),(784,.9),(880,1.4),(784,1.0),(1046.5,2.2)):
+        if t<D-.6: add(flute(f,d*1.35),t,.10); add(tone(f/4,2.2,1.6),t,.05); t+=d
+    add(sfx.shimmer(3),U(8,2.2),.3)
+elif NAME=="ungli":
+    CUTS=[[(0,.98),(1.36,2.32),(2.8,3.55),(3.9,4.8)],[(0,2.05)],[(0,3.0),(3.33,3.74),(4.08,4.83)],[(0,6.45)],[(0,1.64),(1.98,4.24)],[(0,.9),(1.26,2.42),(2.64,4.05)],[(0,3.35)]]; A=[]; t=.05
+    for i,c in enumerate(CUTS):
+        x=wav(f"v-k-shubh-{i}.wav"); row=[]
+        for j,(a,b) in enumerate(c):
+            t+=(.42 if (i,j)==(0,1) else .16) if j else (.0 if i==0 else .2); row.append(t); segs.append((x[int(a*SR):int(b*SR)],t)); t+=b-a
+        A.append(row)
+    D=t+.9; U=lambda i,j=0,o=0:A[i][j]+o; ck=U(0,1,-.27); bub=U(3,0,5.3)
+    CAP=[(0,ck,"उँगली चटकाई...",0),(ck,U(0,2,-.05),"चट! ये आवाज़ आई",1),(U(0,2),U(1,0,-.05),"पर ये हड्डी की नहीं है!",1),(U(1),U(2,0,-.05),"चलो, उँगली के अंदर",0),(U(2),U(2,0,1.45),"यहाँ दो हड्डियाँ मिलती हैं",0),(U(2,0,1.45),U(2,1),"बीच में भरा होता है",0),(U(2,1),U(3,0,-.05),"एक चिकना पानी",1),
+         (U(3),U(3,0,1.7),"उँगली खिंचती है",0),(U(3,0,1.7),U(3,0,3.2),"हड्डियाँ थोड़ी दूर होती हैं",0),(U(3,0,3.2),U(3,0,4.7),"और पानी में अचानक...",0),(U(3,0,4.7),U(4,0,-.05),"गैस का बुलबुला!",1),(U(4),U(4,1),"MRI में देखा गया",0),(U(4,1),U(5,0,-.05),"आवाज़ ठीक उसी पल आती है",1),(U(5),U(5,2),"इसीलिए तुरंत दोबारा नहीं चटकती",0),(U(5,2),U(6,0,-.05),"करीब 20 मिनट लग सकते हैं",1),(U(6),U(6,0,2.6),"तुम्हारी कौन सी उँगली?",1),(U(6,0,2.6),D,"कमेंट में बताओ",0)]
+    SH=[(0,"b1",(1.0,1.1),.5,.45),(ck,"b1",(1.5,1.6),.5,.45),(U(0,2,-.1),"b2",(1.0,1.12),.5,.4),(U(1,0,.6),"b2",(1.3,2.7),.45,.3),(U(2,0,-.05),"b3",(1.0,1.15),.5,.5),(U(2,1,-.05),"b3",(1.55,1.75),.5,.5),(U(3,0,-.05),"b3",(1.15,1.0),.5,.5),(bub-.35,"b4",(1.0,1.18),.5,.5),(U(4,0,-.05),"b5",(1.0,1.12),.5,.4),(U(4,1,-.05),"b4",(1.45,1.6),.5,.5),(U(5,0,-.05),"b1",(1.05,1.15),.5,.45),(U(5,2,-.05),"b2",(1.12,1.2),.5,.4),(U(6,0,-.05),"b1",(1.25,1.0),.5,.45)]
+    add(crack(),ck,1.5); add(boom(1.),ck,.3); add(whoosh(.9),U(1,0,.6),.5); add(pop(),bub-.3,.8); add(crack(),bub-.3,.5); add(sfx.shimmer(2),bub-.2,.15); add(crack(),U(4,1,.05),1.1); add(crack(),U(6,0,2.3),.8)
+    for s in SH[2:]: add(whoosh(.35),s[0]-.15,.12)
+    t=0; k=0; N=[110,110,130.8,98]
+    while t<D-.4:
+        f=N[(k//8)%4]; add(tone(f,.5,7,(1,.4,.2)),t,.10); 
+        if k%2: add(tone(f*(4 if k%4==1 else 6),.4,11,(1,.2)),t,.045)
+        t+=.27; k+=1
+else:
+    D=12.6; t2,t3,t4=2.9,5.3,8.2
+    CAP=[(0.0,1.45,"सर्दी में खिंचा-तानी!",0),(1.45,t2,"कान्हा! रज़ाई छोड़ो!",1),(t2,t3,"पकड़ सको तो पकड़ लो!",1),(t3,t3+1.4,"राधा रूठ गईं...",0),(t3+1.4,t4,"अब क्या करें कान्हा?",0),(t4,t4+2.1,"चलो, आधी-आधी!",1),(t4+2.1,D,"कमेंट में लिखो: राधे राधे",0)]
+    SH=[(0,"g1",(1.0,1.12),.5,.4),(1.45,"g1",(1.3,1.36),.5,.36),(t2,"g2",(1.0,1.18),.5,.4),(t3,"g3",(1.0,1.1),.5,.4),(t3+1.4,"g3",(1.3,1.42),.5,.35),(t4,"g4",(1.22,1.0),.5,.4)]
+    G=[392,440,493.9,587.3,659.3,784]; t=0; k=0
+    mel=[(784,.24),(659.3,.24),(784,.24),(880,.48),(784,.24),(659.3,.24),(587.3,.48),(659.3,.24),(784,.24)]
+    while t<t3-.1: f,d=mel[k%len(mel)]; add(flute(f,d*1.5),t,.22); add(tone(f/2,.3,12,(1,.4)),t,.10); t+=d; k+=1
+    t=0
+    while t<t3-.1: add(tone(98,.3,14,(1,.5)),t,.22); add(crack()*.5,t+.24,.12); t+=.48
+    t=t3+.1
+    for f in (587.3,523.3,493.9,440): add(flute(f,.95),t,.18); t+=.62
+    add(sfx.wind(3),t3,.12); t=t4
+    for f,d in ((587.3,.4),(659.3,.4),(784,.8),(880,.4),(784,.4),(987.8,1.2),(784,1.4)): add(flute(f,d*1.5),t,.2); add(tone(f/4,2,2),t,.12); t+=d
+    add(whoosh(.5),1.4,.3); add(whoosh(.7),t2-.1,.5); add(sfx.shimmer(3),t4,.35); add(sfx.bell(4,f=784),t4,.12)
+D=round(D*FPS)/FPS; n=int(D*SR); T=[max(0,round(s[0]*FPS)/FPS) for s in SH]+[D]; assert all(b-a>.3 for a,b in zip(T,T[1:])),T; print("seconds",round(D,2),[round(t,1) for t in T])
+F=[f for f in subprocess.check_output(["fc-list",":lang=hi","file"],text=True).replace(": ","").split("\n") if "Devanagari-Bold" in f][0]
+def text(t,y,size,fill):
+    im=Image.new("RGBA",(1080,1920)); f=ImageFont.truetype(F,size,layout_engine=ImageFont.Layout.RAQM); d=ImageDraw.Draw(im)
+    while d.textlength(t,font=f)>940: size-=3; f=ImageFont.truetype(F,size,layout_engine=ImageFont.Layout.RAQM)
+    X=540-d.textlength(t,font=f)/2; ImageDraw.Draw(im).text((X,y+6),t,font=f,fill=(0,0,0,220),stroke_width=16,stroke_fill=(0,0,0,220)); im=im.filter(ImageFilter.GaussianBlur(12)); ImageDraw.Draw(im).text((X,y),t,font=f,fill=fill,stroke_width=7,stroke_fill=(20,10,5,255)); return im
+layers=[]
+for i,(a,b,c,g) in enumerate(CAP): text(c,1350,116 if g else 100,(255,214,90,255) if g else (255,255,255,255)).save(f"c{i}.png"); layers.append((f"c{i}.png",a,min(b,D)))
+def shot(i):
+    _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"
+    if os.path.exists(clip) and max(z0,z1)<1.25: L=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip])); src=["-i",clip]; pre=f"setpts=PTS*{max(1,fr/FPS/L)+.02},minterpolate=fps=30:mi_mode=blend,"; d=1
+    else: src=["-i",f"{P}/{p}.jpg"]; pre=""; d=fr
+    sh=f"+18*sin(on*2.3)*exp(-on/7)" if (NAME=="krodh" and i in(0,3,5)) or (NAME=="ungli" and i in(1,7,9)) else ""
+    subprocess.run(["ffmpeg","-v","error","-y",*src,"-vf",pre+f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}{sh}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.45,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","16","-preset","veryfast","-pix_fmt","yuv420p",f"s{i}.mp4"],check=True)
+with ThreadPoolExecutor(3) as p: list(p.map(shot,range(len(SH))))
+fx=np.zeros((n,2)); vo=np.zeros(n)
+for s,t,g in fxs: s=np.stack([s,s],1) if s.ndim==1 else s; i=int(max(0,t)*SR); s=s[:max(0,n-i)]; fx[i:i+len(s)]+=s*g
+k=int(.008*SR)
+for s,t in segs: s=s.copy(); s[:k]*=np.linspace(0,1,k); s[-k:]*=np.linspace(1,0,k); i=int(t*SR); s=s[:max(0,n-i)]; vo[i:i+len(s)]+=s
+if segs: vo=vo/(np.sqrt(np.mean(vo[np.abs(vo)>.02]**2))+1e-9)*.14
+sm=np.convolve(np.abs(vo),np.ones(4800)/4800,"same"); m=fx*(1-.5*np.clip(sm/.05,0,1))[:,None]+vo[:,None]; m=np.tanh(m*1.4)/1.4; q=int(.5*SR); m[-q:]*=np.linspace(1,0,q)[:,None]; sf.write("mix.wav",m,SR)
+open("l.txt","w").write("".join(f"file 's{i}.mp4'\n" for i in range(len(SH)))); subprocess.run("ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy v.mp4",shell=True,check=True)
+cmd=["ffmpeg","-v","error","-y","-i","v.mp4","-i","mix.wav"]; fc=[]; cur="0:v"
+for i,(f,a,b) in enumerate(layers): cmd+=["-i",f]; fc.append(f"[{cur}][{i+2}:v]overlay=enable='between(t,{a:.3f},{b-.001:.3f})'[o{i}]"); cur=f"o{i}"
+fc.append("[1:a]loudnorm=I=-15:TP=-1.5:LRA=11,aresample=48000[a]"); cmd+=["-filter_complex",";".join(fc),"-map",f"[{cur}]","-map","[a]","-c:v","libx264","-crf","19","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart","-t",f"{D:.3f}",OUT]; subprocess.run(cmd,check=True)
