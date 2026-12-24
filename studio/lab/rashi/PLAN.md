@@ -13,7 +13,7 @@ aur doosri rashifal wali videos se daily seekhna aur changes karna."
 |---|---|---|---|---|---|
 | 24 Dec | कुंभ | 25 to 31 Dec | one day not to waste, which one? | pause before the day | https://youtube.com/shorts/eEbD6W4WcsE |
 | 25 Dec | मेष | 26 Dec to 1 Jan | look at the sky on Monday night, why? | shorter (35 s), three planets one can really see | |
-| 26 Dec | वृषभ | 27 Dec to 2 Jan | | | |
+| 26 Dec | वृषभ | 27 Dec to 2 Jan | the lord of your sign moves house this week, where to? | one natural voice take; the answer (the partner's house) only at the end | |
 | 27 Dec | मिथुन | 28 Dec to 3 Jan | | | |
 | 28 Dec | कर्क | 29 Dec to 4 Jan | | | |
 | 29 Dec | सिंह | 30 Dec to 5 Jan | | | |
@@ -25,3 +25,13 @@ aur doosri rashifal wali videos se daily seekhna aur changes karna."
 | 4 Jan | मीन | 5 to 11 Jan | | | |
 
 Then again from कुंभ, in the same order.
+
+## वृषभ, draft (planets by ephem, Lahiri: Moon, Mars, Jupiter in Leo = 4th house on 28 and 29 Dec; Moon in Libra = 6th on 1 and 2 Jan; Venus enters Scorpio = 7th on 1 Jan at about 23:20 IST)
+1. वृषभ राशि वालों! इस हफ्ते, आपकी राशि का मालिक घर बदल रहा है।
+2. कौन? शुक्र! और जाएगा कहाँ? जवाब सुनकर मुस्कुरा देंगे आप।
+3. पर उससे पहले, सोमवार और मंगलवार। चंद्रमा, मंगल और गुरु, तीनों आपके चौथे घर में होंगे। माँ का घर, सुकून का घर।
+4. तो इन दो दिनों में माँ के पास बैठिए। या घर का वो काम पूरा कीजिए, जो कब से टल रहा है।
+5. शुक्रवार को किसी को पैसे देने हों, तो पहले एक रात सोच लीजिए।
+6. और उसी रात, साल की पहली रात... शुक्र पहुँचेगा आपके जीवनसाथी के घर!
+7. उस रात उनके लिए क्या लाएँगे आप? कमेंट में लिखिए। जय माँ लक्ष्मी!
+Check before use: line 5 against line 6 (same day), and that no line is like a Mesh or Kumbh line (the partner's house is also in Mesh: change one).
