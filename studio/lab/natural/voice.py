@@ -33,4 +33,4 @@ def sarvam(job):
         (out / f"{J['name']}-s-{sp}.wav").write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD sarvam {sp} ok"
     except Exception as e: return f"HEARD sarvam {sp} {type(e).__name__} {str(e)[:120]}"  # noqa: BLE001,E701
 with ThreadPoolExecutor(3) as p: print("\n".join(p.map(sarvam, [tuple(x) for x in J.get("sarvam", [["gokul", 1.0, .9]])])), flush=True)
-with ThreadPoolExecutor(1) as p: print("\n".join(p.map(google, J.get("voices", ["Charon", "Algieba", "Sadaltager"]))), flush=True)
+with ThreadPoolExecutor(3) as p: print("\n".join(p.map(google, J.get("voices", ["Charon", "Algieba", "Sadaltager"]))), flush=True)

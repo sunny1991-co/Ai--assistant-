@@ -19,4 +19,5 @@ jobs:
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
         run: |
           python3 studio/lab/natural/voice.py "$RUNNER_TEMP/g"
+          python3 studio/lab/natural/judge.py GEMINI_API_KEY_SANATAN "$RUNNER_TEMP"/g/*.wav
           cd "$RUNNER_TEMP/g" && tar cf natural.tar *.wav && gh release upload lab-channels natural.tar --clobber -R "$GITHUB_REPOSITORY"
