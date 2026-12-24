@@ -3,7 +3,7 @@ import base64, json, os, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import video_watch, writer
-files = sys.argv[2:]; ASK = ('Several voices say the same Hindi text. Judge like a strict Indian listener who hates AI voices. Answer one JSON object: "takes": {"<letter>": {"human": 1-10, "sounds_ai_because": short with seconds, "wrong_words": list with seconds, "too_slow_or_fast": short}}, "most_human": letter, "order": letters best first.')
+files = sys.argv[2:]; ASK = ('Several voices say the same Hindi text. Judge like a strict Indian listener who hates AI voices: rhythm, breath, feeling, natural Hindi accent. Answer one JSON object: "takes": {"<letter>": {"heard": every word exactly as spoken from the very first sound, also English or extra words, "human": 1-10, "sounds_ai_because": short with seconds, "wrong_words": list with seconds, "too_slow_or_fast": short}}, "most_human": letter, "order": letters best first.')
 def part(f): 
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-ac", "1", "-b:a", "64k", f + ".mp3"], check=True); return {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(Path(f + ".mp3").read_bytes()).decode()}}
 for turn, fs in enumerate((files, files[::-1])):
