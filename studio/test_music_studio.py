@@ -322,6 +322,23 @@ class GeminiKeyFailoverTest(unittest.TestCase):
         self.assertIn("key=primary", calls[0])
         self.assertIn("key=backup", calls[1])
 
+    def test_light_model_answers_when_the_asked_one_is_out_or_busy(self):
+        import writer
+        for code in (429, 503):
+            calls = []
+            def post(url, body, headers, timeout=300):
+                calls.append(url)
+                if "flash-lite" not in url:
+                    raise writer.ApiError("busy", code)
+                return {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+            writer._GEMINI_ACTIVE_KEY = None
+            with patch.dict("os.environ", {}, clear=True), patch.object(writer, "_post", side_effect=post):
+                self.assertEqual(writer.gemini_plain("p", "k"), ("ok", "gemini-flash-lite-latest"))
+        with patch.dict("os.environ", {}, clear=True), patch.object(writer, "_post", side_effect=writer.ApiError("bad key", 400)) as sent:
+            with self.assertRaises(writer.ApiError):
+                writer.gemini_plain("p", "k")
+        self.assertEqual(sent.call_count, 1)
+
     def test_quiz_tries_the_next_model_before_the_backup_key(self):
         import writer
         calls = []

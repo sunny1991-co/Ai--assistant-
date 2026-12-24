@@ -238,7 +238,7 @@ class StudioTests(unittest.TestCase):
             rashifal._ask("x"); rashifal._ask("y")
         self.assertEqual((gm.call_count, nap.call_count), (1, 0))
         rashifal._GEMINI_DOWN = False
-        # Gemini for Rashifal: one request, no Google Search, a 429 is raised at once
+        # Gemini for Rashifal: one request, no Google Search; a 429 on the asked and the light model is raised at once
         ok = {"candidates": [{"content": {"parts": [{"text": self.daily_reply()}]}}]}
         with patch.object(rashifal.writer, "_post", return_value=ok) as post:
             text, model = rashifal.writer.gemini_plain("x", "k")
@@ -246,7 +246,8 @@ class StudioTests(unittest.TestCase):
         with patch.object(rashifal.writer, "_post", side_effect=rashifal.writer.ApiError("429", 429)) as post:
             with self.assertRaises(rashifal.writer.ApiError):
                 rashifal.writer.gemini_plain("x", "k")
-        self.assertEqual(post.call_count, 1)
+        # 24 Dec: the light model has its own free limit, so it is asked once before the 429 is raised
+        self.assertEqual(["flash-lite" in c.args[0] for c in post.call_args_list], [False, True])
 
     def test_style_example_is_attached_and_never_copied(self):
         # owner: "ek script bnao aur use gemini m attached kr dena" — the hand-written day guides the style

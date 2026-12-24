@@ -210,7 +210,28 @@ PLAIN_MODELS = ("gemini-flash-latest", "gemini-2.5-flash")
 QUOTA_MODELS = ("gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite")
 
 
+LITE_MODEL = "gemini-flash-lite-latest"
+
+
 def gemini_plain(prompt, key, models=PLAIN_MODELS, next_model_on_quota=False):
+    """The asked models first; when they are out of quota or busy, the light model, whose free daily limit is its own.
+
+    24 Dec: a festival video stopped because gemini-flash-latest had no requests left on any key, while the light
+    model still answered on every key."""
+    try:
+        return _gemini_plain(prompt, key, models, next_model_on_quota)
+    except (ApiError, RuntimeError) as first:
+        busy = isinstance(first, ApiError) and (_quota_error(first) or first.code == 404 or first.code >= 500)
+        if not busy or LITE_MODEL in models:
+            raise
+        print(f"Gemini: asked models not free now ({first.code}); trying {LITE_MODEL}", flush=True)
+        try:
+            return _gemini_plain(prompt, key, (LITE_MODEL,), next_model_on_quota)
+        except (ApiError, RuntimeError):
+            raise first
+
+
+def _gemini_plain(prompt, key, models=PLAIN_MODELS, next_model_on_quota=False):
     """One request per model; rotate to the backup key only on quota/rate-limit errors (with
     next_model_on_quota, first to the key's next model, whose daily limit is separate)."""
     keys = _gemini_keys(key)
