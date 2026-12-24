@@ -55,3 +55,4 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - YouTube search has 100 searches a day for all workflows together (new at 13:30 IST): at most 30 a day for looking around.
 - Trend of 24 Dec (about 600 Shorts of 75 small channels, 7 days): Laddu Gopal and Radha quarrelling over a small thing, 9-12 s (8,320 subscribers, 5.3 lakh in 8 hours; five more of 3-32 lakh); Parvati ji's anger 6.4 lakh; everyday winter "why" 17 lakh; family stories 36-46 s 18-20 lakh; village horror up to 27 lakh; Sheru still in the chart (foreign character, not ours).
 - The owner dropped the laddoo Short (24 Dec). Not to be published.
+- खुला पिटारा: icon = pitara-photo-3D-aankhen.jpg (owner's choice, 24 Dec), banner = pitara-banner-3D.jpg.
