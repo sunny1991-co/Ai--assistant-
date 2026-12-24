@@ -19,11 +19,11 @@ def take(job):
     i, n, pace, temp = job
     try:
         d = media._post("https://api.sarvam.ai/text-to-speech", {"text": LINES[i], "target_language_code": "hi-IN", "speaker": "gokul", "model": "bulbul:v3", "pace": pace, "temperature": temp, "speech_sample_rate": 24000}, KEY)
-        p = out / f"v-m{i}-{n}.wav"; p.write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD {i}-{n} | {hear(p)}"
+        p = out / f"v-{i}-{n}.wav"; p.write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD {i}-{n} | {hear(p)}"
     except Exception as exc:  # noqa: BLE001
         return f"HEARD {i}-{n} | {type(exc).__name__} {str(exc)[:120]}"
 
 
 with ThreadPoolExecutor(3) as pool:
-    for line in pool.map(take, [(i, n, p, t) for i in range(len(LINES)) for n, p, t in ((1, 1.0, .7), (2, 1.04, .85))]):
+    for line in pool.map(take, [(i, n, p, t) for i in LINES for n, p, t in ((1, 1.0, .7), (2, 1.04, .85))]):
         print(line, flush=True)
