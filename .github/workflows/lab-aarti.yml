@@ -31,4 +31,4 @@ jobs:
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
           python studio/lab/aarti/sing.py "$PWD/m/studio" "$RUNNER_TEMP/a"
-          cd "$RUNNER_TEMP/a" && gh release upload lab-channels aarti.mp3 --clobber -R "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP/a" && gh release upload lab-channels aarti-*.mp3 --clobber -R "$GITHUB_REPOSITORY"
