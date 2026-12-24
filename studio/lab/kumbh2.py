@@ -1,21 +1,26 @@
-"""Test only: which free Spaces draw pictures, with their inputs (nothing is drawn).  python studio/lab/kumbh2.py DIR"""
-import os, sys
+"""Test only: real free seconds left, and two pictures with a reference face from the FLUX.2 klein Space.  python studio/lab/kumbh2.py DIR"""
+import os, sys, time
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from huggingface_hub import HfApi
-from gradio_client import Client
+from gradio_client import Client, handle_file
+from PIL import Image
+import bal_hanuman as bh, hf_clip
 D = Path(sys.argv[1]); (D / "clips").mkdir(exist_ok=True); (D / "clips" / "x").write_text("x")
-t = os.environ["HF_TOKEN"]; api = HfApi(token=t)
-for s in ("black-forest-labs/FLUX.2-klein-4B", "black-forest-labs/FLUX.2-klein-9B", "black-forest-labs/FLUX.1-Kontext-Dev", "black-forest-labs/FLUX.1-schnell", "Tongyi-MAI/Z-Image-Turbo", "Qwen/Qwen-Image-Edit-2511", "mrfakename/Z-Image-Turbo"):
+acc = hf_clip.tokens()
+def q(t):
     try:
-        i = api.space_info(s); print("picture space", s, i.runtime.stage, i.runtime.hardware, (i.card_data or {}).get("license"), flush=True)
-        for n, e in Client(s, token=t, verbose=False).view_api(print_info=False, return_format="dict")["named_endpoints"].items():
-            if len(e["parameters"]) > 2:
-                print("picture  ", n, [(p["parameter_name"], p["python_type"]["type"][:28], p.get("parameter_default")) for p in e["parameters"]], flush=True)
-    except Exception as exc:  # noqa: BLE001
-        print("picture space", s, type(exc).__name__, str(exc)[:90].replace("\n", " "), flush=True)
-try:
-    q = api.get_zero_gpu_quota(); print("quota", q, flush=True)
-except Exception as exc:  # noqa: BLE001
-    print("quota", type(exc).__name__, str(exc)[:100])
-print("quota names", [x for x in dir(HfApi) if "quota" in x])
-import huggingface_hub; print("quota hub", huggingface_hub.__version__)
+        x = HfApi(token=t).get_zero_gpu_quota(); return (x.base, x.remaining, x.overquota_used, str(getattr(x, "reset_at", getattr(x, "resets_at", ""))))
+    except Exception as e:  # noqa: BLE001
+        return type(e).__name__, str(e)[:80]
+print("quota", [q(t) for t in acc], "clips", hf_clip.plan(), flush=True) if False else print("quota", [q(t) for t in acc], "clips", [n for _, n in hf_clip.plan()], flush=True)
+text, needs = bh.picture_prompt(bh.scene("2026-12-25")[2][1], bh.PLACES[3], bh.ANGLES[1])
+for n, t in enumerate(acc[::-1]):
+    for k, refs in (("ref", [{"image": handle_file(str(bh.REFERENCE)), "caption": None}]), ("plain", [])):
+        a, t0 = q(t), time.time()
+        try:
+            r = Client("black-forest-labs/FLUX.2-klein-4B", token=t, verbose=False).predict(prompt=text, input_images=refs, mode_choice="Distilled (4 steps)", seed=77, randomize_seed=False, width=768, height=1344,
+                                                                                         num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
+            p = r[0]; Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(D / "clips" / f"k-{n}-{k}.jpg", quality=94); print("picture", n, k, "ok", round(time.time() - t0), "s", a, "->", q(t), flush=True)
+        except Exception as e:  # noqa: BLE001
+            print("picture", n, k, type(e).__name__, str(e)[:200].replace("\n", " "), a, "->", q(t), flush=True)

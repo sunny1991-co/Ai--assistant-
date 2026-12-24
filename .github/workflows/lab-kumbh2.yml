@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q pillow numpy gradio_client "huggingface_hub>=0.31,<2"
+      - run: pip install -q pillow numpy gradio_client "huggingface_hub>=2.3,<3"
       - env:
           GH_TOKEN: ${{ github.token }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
