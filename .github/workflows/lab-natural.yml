@@ -1,0 +1,22 @@
+name: Lab · a natural voice, whole script in one take (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ["studio/lab/natural/**"]
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q pillow numpy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+        run: |
+          python3 studio/lab/natural/voice.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf natural.tar *.wav && gh release upload lab-channels natural.tar --clobber -R "$GITHUB_REPOSITORY"
