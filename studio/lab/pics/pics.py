@@ -14,13 +14,11 @@ HUT = " The place is a cosy mud-walled kitchen in ancient India with brass pots,
 H = "the baby monkey god on the left of image 1 (same face, fur, golden crown, red dhoti)"
 A = "the mother on the right of image 1 (same face, same red and gold saree)"
 L = "Indian boondi laddoo sweet, a golden-orange ball the size of a small fist, pressed together from hundreds of tiny shiny gram-flour pearls, bumpy, with pistachio slivers"
-JOBS = [("ladoo-1", ["anjana"], "The mother from image 1 (same face, same red and gold saree) holds a big empty brass plate with only crumbs on it and stares at it with a shocked open mouth and wide eyes, funny expression." + HUT + FILM),
-        ("ladoo-3", ["both"], f"One scene with two characters: {A} stands with a hand on her hip, bends down and points at the mouth of {H}, who is small, only as tall as her waist, looks up at her, sweet crumbs around his mouth. She holds back a smile." + HUT + FILM),
-        ("ladoo-8", ["both"], f"One scene with two characters: {A} kneels in a sunny forest and tenderly hugs {H}, her eyes are wet with happy tears, he smiles with closed eyes, little monkeys behind them, golden light." + FILM),
-        ("ladoo-5", [], f"A trail of sweets on a forest path: each one is an {L}. They lead from the open door of a small mud hut into a sunny green forest, seen from low above the ground, the nearest sweet sharp in front, a few crumbs beside it, nobody in the picture." + FILM),
-        ("ladoo-6", ["ref"], f"In a sunny forest the baby monkey god from image 1 (same face, fur, golden crown, red dhoti) kneels and gives a sweet to a thin little hungry baby monkey without clothes or crown. The sweet is an {L}. Two more small baby monkeys and a squirrel around them eat such sweets happily, a leaf plate with sweets on the ground." + FILM),
-        ("ladoo-7", ["ref"], f"Close shot of the baby monkey god from image 1 (same face, fur, golden crown, red dhoti) in a sunny forest, looking up shyly with shining moist eyes, holding out one sweet in both little hands to the viewer. The sweet is an {L}." + FILM),
-        ("mesh-k", ["ref"], "The same monkey god as in image 1 grown up: strong and noble Hanuman ji, the same gentle face with human-like kind eyes, soft golden fur, golden crown, tail curving behind him, a big golden mace on his shoulder, one hand raised in blessing, saffron dhoti, flower garland, golden halo, glowing saffron sky at dawn." + FILM)]
+PH = " Photorealistic cinematic film still, vertical composition, Indian setting, dramatic warm light, rich colour, face and main subject in the upper half, calm dark lower third, no text, no letters, no watermark."
+JOBS = [("mesh-l", [], "Seen from behind and a little below: an Indian man about thirty with short hair in a dark red shirt stands on a village rooftop at night and looks up in wonder at three huge glowing heavenly bodies close together in the sky: small red Mars, the giant striped planet Jupiter and a bright full moon, golden light falls on him." + PH),
+        ("mesh-m", [], "An Indian father about thirty with short hair and light beard in a dark red shirt sits beside his little daughter of about eight at a wooden table, she writes in a notebook with a big happy smile, an oil lamp and books, warm golden evening light." + PH),
+        ("mesh-n", [], "An Indian man about thirty with short hair and light beard in a dark red shirt lifts the shutter of his own small new shop in the early morning, proud hopeful smile, a marigold garland on the door, golden sunrise light streaming in." + PH),
+        ("mesh-o", [], "New Year's night on a balcony: an Indian man about thirty with short hair and light beard in a dark red shirt laughs warmly while he talks on the phone, big colourful fireworks over the city behind him." + PH)]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -54,7 +52,7 @@ report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_t
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"))}
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
-                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 521\n" + KERNEL, what="pictures")
+                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 540\n" + KERNEL, what="pictures")
 print("HEARD", json.dumps(rep)[:3500], flush=True)
 if not list((out / "k").glob("*.jpg")):
     sys.exit(1)
