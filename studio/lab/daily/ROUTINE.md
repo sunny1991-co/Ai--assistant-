@@ -8,7 +8,7 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 | 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
 | 12:30 | सच समझो public (one "why") |
 | 14:30 | भजन और भाग्य public (Bal Hanuman, Bal Ganesh, Mahadev or a devotee story) |
-| 16:30 | Exam Adda public (one curious question) |
+| 16:30 | (Exam Adda: quiz stopped by the owner on 24 Dec, "quiz rok do". Nothing goes up there until the owner has seen the family story sample "Apni Si Kahani" and said yes to the new name) |
 | 18:00 | भजन और भाग्य public (weekly Rashifal of one sign) |
 | 19:32 | Numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
@@ -49,3 +49,7 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - 24 Dec: LTX-Video 2B on the free Kaggle GPU: 28 minutes for 8 clips, but faces melt in 6 or 7 of 8. Not for gods or people, at all. Fit at most for landscapes. Motion comes from the Hugging Face way; else a still picture with camera motion.
 - 24 Dec, voice (owner: "voice abhi bhi AI jaisi lag rahi hai"): the old way made it worse: line by line, breaths cut out, sped up by 5 to 12%. Now the whole script in ONE take, no speeding up, breaths stay. gemini-3.8-flash-tts is free on our keys (studio/lab/natural/voice.py); it read the English direction aloud first (about 27 to 32 s): cut it off and always check the first words. The light model's "how human" marks change with the order of the takes: the owner's ear decides, not the marks.
 - 24 Dec, THE VOICE of भजन और भाग्य Rashifal, chosen by the owner after nine: "Pandit ji 3" = Google gemini-3.8-flash-tts, voice Iapetus, with the pandit profile in studio/lab/natural/say.json (AUDIO PROFILE / SCENE / DIRECTOR'S NOTES / TRANSCRIPT: this form is not read aloud). Condition of the owner: no word may sound like AI. So: spoken words only (not आरंभ, विराजेंगे, नए विचार, कमेंट में लिखिए; but शुरू, होंगे, नई सोच, नीचे लिख दीजिए), two or three takes, judge.py words_that_sound_like_AI in both orders, take the one nearest to the chosen take in pitch (median about 132 to 136 Hz), and only the full model, not flash-lite. Captions from word times (tools/words.py, HF_HUB_DISABLE_XET=1), builder tools/mesh3.py. Daily free limit of this model is small: at most 3 takes a video.
+
+- 24 Dec, what goes (fair sample of ordinary Shorts of small channels, newest first): family story 25% reach 10,000 views and that for four months; quiz 10%; body 2%; one hit character (cat) went from 54% to 2% in three months: never build a channel on one borrowed character. Devotion: Shiv-Parvati-Ganesh at home 26%, Bal Krishna's mischief 24%, Bal Hanuman 17%, "why" of a custom 13%, Shiv's anger 4-10%, fights 10%. Their hits are 11 to 24 s long: ours 15 to 18 s.
+- 24 Dec: no child's voice made by us was accepted (three rounds). Little gods answer without words (bubble, look, sound); an adult tells or the mother speaks.
+- YouTube search has 100 searches a day for all workflows together (new at 13:30 IST): at most 30 a day for looking around.
