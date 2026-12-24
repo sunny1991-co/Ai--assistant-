@@ -727,7 +727,15 @@ def topic_class(quiz, sub=None):
     for q in quiz.get("more", {}).get(sub, []):
         if q["q"] not in seen and not repeats(q, qs):
             qs.append(dict(q))
-    qs = qs[:CLASS_MAX]
+    left, qs = qs[CLASS_MAX:], qs[:CLASS_MAX]
+    # 24 Dec, our classes beside the winners (Jic Study, Kundan Classes, AB Theory): they end on one question left
+    # unsolved, "comment में बताओ". The class ends on a question it did not solve: the first one left over
+    homework = next((q for q in left + quiz["sets"].get(sub, []) if q["q"] not in {x["q"] for x in qs}
+                     and not repeats(q, qs)), None)
+    if homework is None and len(qs) > CLASS_MIN:     # none left over: the class keeps one question for it
+        homework = qs.pop()
+    if qs and homework:
+        qs[-1]["homework"] = dict(homework)
     exam = exam_soon(quiz.get("date"))
     if exam:
         qs[0]["exam"] = exam

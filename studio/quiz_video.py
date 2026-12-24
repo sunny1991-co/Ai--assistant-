@@ -270,6 +270,10 @@ def lines_for(questions, kind, subject_name, seed=""):
             if kind == "short":                # the news line and its source stay on screen
                 why = ""
         out.append({"text": say(f"{said} {why} {extra}"), "mood": "happy"})
+    if kind == "long" and questions[-1].get("homework"):
+        hw = questions[-1]["homework"]
+        out.append({"text": say(f"और अब आपका होमवर्क। {hw['q']} इसका जवाब हम नहीं बताएँगे, आप कमेंट में लिखिए, "
+                                "देखते हैं कितने लोग सही लिखते हैं!"), "mood": "happy"})
     out.append({"text": SHORT_OUTRO if kind == "short" else rng.choice(OUTRO) + SITE_SAY, "mood": "happy"})
     return out
 
@@ -429,6 +433,22 @@ def timer_ring(d, kind, left, frac):
     d.ellipse((cx - r + f, cy - r + f, cx + r - f, cy + r - f), fill=WHITE)
     num, ns = str(left), 110 if kind == "long" else 80
     tdraw(d, cx - tw(d, num, ns) / 2, cy - ns * .73, num, ns, INK)
+
+
+HOMEWORK_LINE = "होमवर्क: अपना जवाब कमेंट में लिखिए"
+
+
+def homework_frame(kind, q, date_text=""):
+    """The class's last question, left unsolved: its options and a gold strip, no answer."""
+    img = question_frame(kind, q, 0, 0, "ask", date_text=date_text)
+    W, H = SIZE[kind]
+    d = ImageDraw.Draw(img, "RGBA")
+    s = 56 if kind == "short" else 50
+    w = tw(d, HOMEWORK_LINE, s)
+    y = H - s * 2.6
+    d.rounded_rectangle((W / 2 - w / 2 - 36, y - 14, W / 2 + w / 2 + 36, y + s * 1.55), 40, fill=GOLD)
+    tdraw(d, W / 2 - w / 2, y, HOMEWORK_LINE, s, (10, 15, 40))
+    return img
 
 
 def question_frame(kind, q, k, n, state, left=None, total=None, date_text=""):
@@ -1059,6 +1079,9 @@ def make(kind, questions, out_mp4, cache_dir, date_text, voices=None, log=print,
                  voice=False, ring=(kind, left, t))
         a = np.concatenate([tone(880, .18, .28, 10), tone(1320, .35, .25, 6), voiced(0.9)])
         shot(question_frame(kind, q, i + 1, len(questions), "answer", date_text=date_text), len(a) / R, a, fx="pop")
+    if kind == "long" and questions[-1].get("homework"):     # the unsolved question: options only, no answer
+        a = np.concatenate([tone(660, .16, .16, 8), tone(990, .3, .16, 5), voiced(1.5)])
+        shot(homework_frame(kind, questions[-1]["homework"], date_text), len(a) / R, a, fx="in", into="swipe")
     outro = voiced(1.2)
     assert pos[0] == len(spoken), "spoken lines and frames out of step"
     shot(title_card(kind, subject, len(questions), date_text, outro=True, picture=cover_picture), len(outro) / R, outro,

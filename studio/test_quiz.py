@@ -903,6 +903,20 @@ def test_years_are_said_in_hindi_and_dots_are_a_pause():
     assert v.say("1488 × 5/12 = 620") == "1488 गुणा 5 बटा 12 बराबर 620"
 
 
+def test_the_class_ends_on_a_homework_question_it_does_not_solve():
+    import json
+    import quiz as qz
+    import quiz_video as qv
+    day = json.load(open(os.path.join(os.path.dirname(__file__), "quiz", "2026-12-24", "quiz.json"), encoding="utf-8"))
+    for sub, qs in qz.topic_classes(day):
+        hw = qs[-1]["homework"]
+        assert hw["q"] not in {q["q"] for q in qs} and not qz.repeats(hw, qs)
+        lines = qv.lines_for(qs, "long", sub, "s")
+        assert "होमवर्क" in lines[-2]["text"] and hw["q"] in lines[-2]["text"]
+        assert hw["options"][hw["answer"]] not in lines[-2]["text"]       # the answer is left to the comments
+        assert "होमवर्क" not in " ".join(x["text"] for x in qv.lines_for(qs, "short", sub, "s"))
+
+
 def test_the_same_question_in_other_words_is_asked_once():
     import quiz as qz
     word = {"q": "माइक्रोसॉफ्ट वर्ड डॉक्यूमेंट के लिए सामान्यतः किस एक्सटेंशन का उपयोग किया जाता है?",
