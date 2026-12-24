@@ -1,38 +1,19 @@
 {
- "name": "pandit",
+ "name": "mesh8",
  "text": [
-  "हरि ॐ! मेष राशि के यजमान... ज़रा ध्यान दीजिए। सोमवार की रात, एक बार आकाश की ओर अवश्य देखिएगा।",
-  "क्यों? क्योंकि मंगल, देवगुरु बृहस्पति, और चंद्रदेव... तीनों एक साथ पधार रहे हैं। आपकी बुद्धि के भाव में!",
-  "ज्योतिष शास्त्र में ये भाव है विद्या का, संतान का, और नए विचारों का।",
-  "तो जो शुभ कार्य मन में है, पर आरंभ नहीं हुआ... उसका पहला कदम, सोमवार को रखिए।",
-  "पर हाँ! बुधवार और गुरुवार... जल्दबाज़ी में किसी को वचन मत दीजिएगा।",
-  "और नव वर्ष का पहला दिन? उस दिन चंद्रदेव विराजेंगे, आपके जीवनसाथी के भाव में।",
-  "तो नए साल की पहली मिठाई, किसे खिलाएँगे आप? कमेंट में लिखिए। कल्याण हो! जय बजरंगबली!"
+  "हरि ॐ! मेष राशि के यजमान... ज़रा ध्यान दीजिए। सोमवार की रात, एक बार आसमान की ओर ज़रूर देखिएगा।",
+  "क्यों? अरे, क्योंकि मंगल, बृहस्पति और चंद्रमा... तीनों एक साथ आ रहे हैं। वो भी आपकी बुद्धि के घर में!",
+  "अब ये घर किसका है? पढ़ाई का, संतान का, और नई सोच का।",
+  "तो जो काम कब से मन में है, पर शुरू नहीं हो पाया... सोमवार को उसका श्रीगणेश कर दीजिए।",
+  "पर हाँ! बुधवार और गुरुवार... जल्दबाज़ी में किसी को ज़ुबान मत दीजिएगा।",
+  "और नए साल का पहला दिन? उस दिन चंद्रमा होंगे, आपके जीवनसाथी के घर में।",
+  "तो बताइए, नए साल की पहली मिठाई किसे खिलाएँगे? नीचे लिख दीजिए। कल्याण हो! जय बजरंगबली!"
  ],
  "how": "# AUDIO PROFILE: Pandit Ramdhar Shastri, 65\nA kathavachak and family priest from Varanasi. Deep chest voice, a little gravelly with age, thick eastern Uttar Pradesh accent.\n## THE SCENE\nHe sits cross-legged on the temple veranda after the evening aarti. A family he has known for thirty years sits before him.\n### DIRECTOR'S NOTES\nStyle: speaks like a pandit in a katha: vowels drawn out at the ends of phrases (अवश्य देखिएगाऽऽ), a gentle sing-song rise and fall, 'Hari Om' half chanted on one long note, soft 'ha' breath, names of grahas said with reverence, a loving smile in 'yajmaan', a real blessing at 'kalyaan ho'.\nPace: natural, unhurried but alive.\nNever: a radio presenter, a news reader, an advertisement, clean studio diction.\n#### TRANSCRIPT\n",
  "voices": [
-  "Algenib",
-  "Orus",
-  "Alnilam",
-  "Schedar",
-  "Rasalgethi",
-  "Iapetus"
+  "Iapetus:1",
+  "Iapetus:2",
+  "Iapetus:3"
  ],
- "sarvam": [
-  [
-   "anand",
-   0.95,
-   0.95
-  ],
-  [
-   "ratan",
-   0.95,
-   0.95
-  ],
-  [
-   "vijay",
-   0.95,
-   0.95
-  ]
- ]
+ "sarvam": []
 }

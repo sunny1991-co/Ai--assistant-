@@ -14,13 +14,14 @@ try: M = models()
 except Exception as e: M = []; print("HEARD models", type(e).__name__, getattr(e, "code", ""))  # noqa: BLE001,E701
 print("HEARD models", M, flush=True); ORDER = sorted((m for m in M if "flash" in m), key=lambda m: (-float((re.search(r"(\d+\.?\d*)", m) or [0, 0])[1]), "lite" in m))
 def google(voice):
+    tag, voice = voice.replace(":", ""), voice.split(":")[0]
     for m in ORDER[:3]:
         for n in range(2):
             try:
                 body = {"contents": [{"parts": [{"text": HOW + TEXT}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
                 d = json.load(urllib.request.urlopen(urllib.request.Request(f"{G}/models/{m}:generateContent?key={KEY}", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=180))
-                p = d["candidates"][0]["content"]["parts"][0]["inlineData"]; r = int((re.search(r"rate=(\d+)", p["mimeType"]) or [0, 24000])[1]); w = wave.open(str(out / f"{J['name']}-g-{voice}.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(r)
-                raw = base64.b64decode(p["data"]); w.writeframes(raw); w.close(); return f"HEARD {voice} {m} {len(raw)/2/r:.1f}s"
+                p = d["candidates"][0]["content"]["parts"][0]["inlineData"]; r = int((re.search(r"rate=(\d+)", p["mimeType"]) or [0, 24000])[1]); w = wave.open(str(out / f"{J['name']}-g-{tag}.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(r)
+                raw = base64.b64decode(p["data"]); w.writeframes(raw); w.close(); return f"HEARD {tag} {m} {len(raw)/2/r:.1f}s"
             except Exception as e:  # noqa: BLE001
                 err = f"{m} {type(e).__name__} {getattr(e, 'code', '')} " + (e.read().decode()[:260].replace("\n", " ") if hasattr(e, "read") else str(e)[:100]); print("HEARD", voice, err, flush=True)
                 if getattr(e, "code", 0) in (404, 400): break
