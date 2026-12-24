@@ -971,7 +971,9 @@ def _ask_json(ask, prompt, key=None):
 
 
 # 23 Dec: Gemini wrote "रंध્ર" (Gujarati letters inside a Hindi word); they showed broken on screen
-FOREIGN_SCRIPT = re.compile(r"[\u0980-\u0dff\u0600-\u06ff\u3040-\u9fff]")
+# 24 Dec: a Thai letter in "मानसू\u0e19" showed as an empty box; anything not Hindi, English, numbers or maths signs
+FOREIGN_SCRIPT = re.compile(r"[^\x00-\u024f\u0370-\u03ff\u0900-\u097f\u1e00-\u1eff\u2000-\u22ff\u2460-\u24ff"
+                            r"\ua8e0-\ua8ff\u20b9]")
 
 
 def gives_away(text, answer):
