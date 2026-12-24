@@ -20,6 +20,9 @@ KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, threading, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
 try:
+    import urllib.request       # an account without a verified phone has no internet and no GPU: say so at once, then the common one is tried
+    try: urllib.request.urlopen("https://huggingface.co/api/models?limit=1", timeout=20).read()
+    except Exception as exc: raise RuntimeError("Could not resolve host: no internet in this notebook: " + repr(exc)[:150])
     r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers>=0.37", "transformers>=4.56", "accelerate", "safetensors", "sentencepiece", "imageio", "imageio-ffmpeg"], capture_output=True, text=True)
     if r.returncode: raise RuntimeError("pip: " + r.stderr[-600:])
     import torch
