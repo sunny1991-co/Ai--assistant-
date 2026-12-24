@@ -2,20 +2,21 @@ name: Lab · listening to a lab Short (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: ['studio/lab/khoj.mp3', 'studio/lab/quiz.mp3']
+    paths: ['studio/lab/khoj.mp3', 'studio/lab/quiz.mp3', 'studio/lab/sanatan.mp3']
 permissions:
   contents: read
 jobs:
   hear:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        channel: [khoj, quiz]
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
       - env:
-          GEMINI_API_KEY_KHOJ: ${{ matrix.channel == 'khoj' && secrets.GEMINI_API_KEY_KHOJ || '' }}
-          GEMINI_API_KEY_QUIZ: ${{ matrix.channel == 'quiz' && secrets.GEMINI_API_KEY_QUIZ || '' }}
-        run: python3 studio/lab/hear.py studio/lab/${{ matrix.channel }}.mp3 ${{ matrix.channel }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+        run: |
+          for f in $(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- studio/lab/khoj.mp3 studio/lab/quiz.mp3 studio/lab/sanatan.mp3); do
+            python3 studio/lab/hear.py "$f" "$(basename "$f" .mp3)"
+          done
