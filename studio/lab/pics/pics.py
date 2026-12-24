@@ -55,6 +55,9 @@ JOBS = [("c1", [], f"Close shot from the front: {DI}, startled, eyebrows raised,
         ("c2", [], f"Close shot from the front: {UN}, proud and cheeky, one arm on the hip, the other hand points at himself, blue-purple glowing background inside the body." + C3),
         ("c3", ["c1"], "The same brain character from image 1, same cap, same control room, close shot from the front, now leaning forward with folded arms, one eyebrow up, sceptical closed-mouth smile." + C3),
         ("c4", ["c1", "c2"], "The brain character from image 1 on the left and the finger character from image 2 on the right stand side by side in the control room, both seen from the front to the knees, look at each other, closed mouths, friendly rivalry." + C3)]
+JOBS += [("k1", ["shiv"], f"Close shot, head and shoulders, seen from the front: {SH}, majestic righteous anger: brows drawn together, burning intense human eyes looking straight ahead, lips firmly closed, the red mark on his forehead glows softly, long hair flies in the storm wind, dark thunder clouds and one lightning behind him. Noble, divine, beautiful, not a monster, no teeth, no glowing eyes." + K3),
+        ("k3", ["parv"], "Close shot, head and shoulders, seen from the front: the goddess from image 1 (same face, same golden crown, emerald green saree) on snowy mount Kailash in the storm wind, one eyebrow raised, calm, strict and unafraid, lips closed with the hint of a smile, warm light on her face, dark clouds behind." + K3),
+        ("k5", ["ganesh"], "The little elephant-headed god from image 1 (same face, golden crown, yellow and maroon clothes, one trunk, two arms) sits in the snow on mount Kailash. Next to him Lord Shiva's trishul, a trident with exactly three prongs (one long straight prong in the middle, one curved prong on each side), stands stuck in the snow; a red shawl hangs from it like a small tent, and under this tent a tiny shivering brown mouse is wrapped in a warm cloth. The little god bends lovingly over the mouse. Soft snowfall, small warm glow under the shawl." + K3)]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -96,7 +99,7 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
-refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
+refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("parv", here.parent / "krodh/parvati.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
 refs = {k: v for k, v in refs.items() if any(k in r for _, r, _ in JOBS)}   # Kaggle takes at most 1 MB of source
 assert len(repr(refs)) < 950000, len(repr(refs))
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
