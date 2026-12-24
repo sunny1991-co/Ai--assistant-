@@ -25,6 +25,10 @@ JOBS = [("haar-2", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo cr
         ("haar-7b", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-2b", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo crumbs stay around his mouth." + KEEP)]
 ns = {}; q = (here.parent / "papa/pics.py").read_text(); exec(q[q.index('END = "'):q.index("def left(t)")], ns)      # the grown lion daughter and her old father
 JOBS = [(n, [r], x) for n, r, x in ns["JOBS"] if n in ("ref2", "p7", "p8", "p9")]; JOBS.insert(1, ("ref2b", JOBS[0][1], JOBS[0][2]))
+BOX = "an old Indian wooden treasure box (pitara), bright hand-painted in red, turquoise and marigold yellow with folk flowers and brass corners, its lid just swinging open, strong golden light and tiny glowing sparks bursting out of it"
+JOBS += [("logo-a", [], f"Channel icon, square: {BOX}. One single big box in the exact centre, seen from the front, fills most of the frame, simple deep purple-blue background, very clear bold shape that is readable when tiny. High-end 3D animated film look, glossy, rich colour. No text, no letters."),
+         ("logo-b", [], f"Channel icon, square, close view from slightly above: {BOX}, a curious friendly pair of big cartoon eyes peeks out of the dark gap under the lid. One single box in the centre, plain warm orange to red background, bold clear shape. High-end 3D animated film look. No text, no letters."),
+         ("wide-a", [], f"Very wide banner: {BOX} stands in the exact centre, small in the frame, on a village courtyard at blue dusk; the golden light rises from it and turns into a soft glowing ribbon of tiny shapes, stars, leaves, birds, a small house, a kite, to the left and to the right. Large calm dark blue sky above and calm empty space on both sides. High-end 3D animated film look. No text, no letters, no people.")]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -54,9 +58,9 @@ try:
         t1 = time.time()
         try:
             kw = {"image": [have[r] for r in refs]} if refs else {}
-            try: big = pipe(prompt=prompt, height=1344, width=768, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cpu').manual_seed(SEED + n), **kw).images[0]
+            try: big = pipe(prompt=prompt, height=(768 if name[:4] == 'wide' else 1024 if name[:4] == 'logo' else 1344), width=(1344 if name[:4] == 'wide' else 1024 if name[:4] == 'logo' else 768), num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cpu').manual_seed(SEED + n), **kw).images[0]
             except torch.cuda.OutOfMemoryError: pipe.maybe_free_model_hooks(); gc.collect(); torch.cuda.empty_cache(); big = None
-            im = big or pipe(prompt=prompt, height=1024, width=576, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(SEED + n), **kw).images[0]
+            im = big or pipe(prompt=prompt, height=(576 if name[:4] == 'wide' else 768 if name[:4] == 'logo' else 1024), width=(1024 if name[:4] == 'wide' else 768 if name[:4] == 'logo' else 576), num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator("cpu").manual_seed(SEED + n), **kw).images[0]
             have[name] = im; im.save(out / (name + ".jpg"), quality=94); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
         except Exception as exc:
             pipe.maybe_free_model_hooks(); report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300]}; gc.collect(); torch.cuda.empty_cache()
