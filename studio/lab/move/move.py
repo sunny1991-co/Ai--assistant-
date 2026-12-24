@@ -15,7 +15,7 @@ SAY = {1: "The mother in a red saree looks down at the empty plate, then lifts h
        7: "The little monkey god shyly lifts the round orange laddoo towards the viewer with both hands, blinks his shining eyes and smiles softly.",
        8: "The mother hugs the little monkey god tighter and gently rocks him, she smiles and strokes his head, he snuggles into her, leaves drift in golden light."}
 pics = {int(p.stem.split("-")[-1]): p for p in sorted(here.glob("ladoo-*.webp"))}
-JOBS = [(str(k), base64.b64encode(p.read_bytes()).decode(), SAY[k] + TAIL) for k, p in pics.items()]
+JOBS = [(str(k), base64.b64encode(p.read_bytes()).decode(), SAY[k] + TAIL) for k, p in sorted(pics.items(), key=lambda x: [2, 4, 6, 7, 1, 8, 3, 5].index(x[0]))]   # those that need motion most come first
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, threading, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -44,17 +44,30 @@ try:
     N = torch.cuda.device_count(); report["gpus"] = N; pipes = [LTXConditionPipeline.from_pretrained(REPO, text_encoder=None, tokenizer=None, torch_dtype=torch.bfloat16).to(f"cuda:{i}") for i in range(N)]
     for p in pipes: p.vae.enable_tiling(); p.set_progress_bar_config(disable=True)
     report["load_seconds"] = round(time.time() - t0)
+
     def work(i):
         for name, b64, _ in JOBS[i::N]:
             t1 = time.time()
+            if t1 - t0 > 2300: report['clips'][name] = {'ok': False, 'error': 'no time left'}; continue
             try:
-                im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB").resize((576, 1024), Image.LANCZOS); a, am, b, bm = [x.to(f"cuda:{i}") for x in words[name]]
+                pipes[i].transformer.to(f'cuda:{i}')
+                im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB").resize((512, 896), Image.LANCZOS); a, am, b, bm = [x.to(f"cuda:{i}") for x in words[name]]
                 buf = out / f"_{name}.mp4"; export_to_video([im], str(buf), fps=24); cond = LTXVideoCondition(video=load_video(str(buf)), frame_index=0); buf.unlink()
-                fr = pipes[i](conditions=[cond], prompt_embeds=a, prompt_attention_mask=am, negative_prompt_embeds=b, negative_prompt_attention_mask=bm, width=576, height=1024, num_frames=89, num_inference_steps=35, guidance_scale=3.0,
-                              decode_timestep=0.05, decode_noise_scale=0.025, image_cond_noise_scale=0.025, generator=torch.Generator("cpu").manual_seed(SEED)).frames[0]
-                export_to_video(fr, str(out / f"{name}.mp4"), fps=24, quality=9); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1)}
+                fr = pipes[i](conditions=[cond], prompt_embeds=a, prompt_attention_mask=am, negative_prompt_embeds=b, negative_prompt_attention_mask=bm, width=512, height=896, num_frames=65, num_inference_steps=25, output_type='latent', guidance_scale=3.0,
+                              decode_timestep=0.05, decode_noise_scale=0.025, image_cond_noise_scale=0.025, generator=torch.Generator("cpu").manual_seed(SEED)).frames
+                t2 = time.time(); torch.save(fr.cpu(), out / f"{name}.pt")
+                # the picture decoder alone needs 9 GB: the big model leaves the card first (24 Dec: every clip was lost at this last step)
+                pipes[i].transformer.to("cpu"); gc.collect(); torch.cuda.empty_cache(); v = pipes[i].vae
+                with torch.no_grad():
+                    z = fr.to(f"cuda:{i}", v.dtype)
+                    z = pipes[i]._denormalize_latents(z, v.latents_mean, v.latents_std, v.config.scaling_factor); g = torch.Generator("cpu").manual_seed(SEED)
+                    ts = None
+                    if v.config.timestep_conditioning:
+                        n = torch.randn(z.shape, generator=g).to(z.device, z.dtype); z = .975 * z + .025 * n; ts = torch.tensor([.05], device=z.device, dtype=z.dtype)
+                    fr = pipes[i].video_processor.postprocess_video(v.decode(z, ts, return_dict=False)[0], output_type="pil")[0]
+                export_to_video(fr, str(out / f"{name}.mp4"), fps=24, quality=9); report["clips"][name] = {"ok": True, "seconds": round(time.time() - t1), "steps": round(t2 - t1)}
             except Exception as exc:
-                report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300], "trace": traceback.format_exc()[-600:]}; gc.collect(); torch.cuda.empty_cache()
+                report["clips"][name] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300], "trace": traceback.format_exc()[-1800:]}; gc.collect(); torch.cuda.empty_cache()
             (out / "report.json").write_text(json.dumps(report))
     ts = [threading.Thread(target=work, args=(i,)) for i in range(N)]; [t.start() for t in ts]; [t.join() for t in ts]
     report["ok"] = True
