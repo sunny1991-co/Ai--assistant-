@@ -3,7 +3,7 @@ import sys,subprocess,os,numpy as np,soundfile as sf
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 S="/tmp/claude-0/s/645502887385/scratchpad/"; sys.path[:0]=[S+"tools","/home/user/Ai--assistant-/studio"]
-import sfx,music_bed as mb
+import sfx,music_bed as mb,talk
 NAME,OUT=sys.argv[1:3]; P=sys.argv[3] if len(sys.argv)>3 else "p"; SR=48000; FPS=30; rng=np.random.default_rng(5)
 def wav(f):
     subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-af",f"aresample={SR},highpass=f=65","-ac","1","tmp.wav"],check=True); return sf.read("tmp.wav")[0]
@@ -84,13 +84,21 @@ def text(t,y,size,fill):
     X=540-d.textlength(t,font=f)/2; ImageDraw.Draw(im).text((X,y+6),t,font=f,fill=(0,0,0,220),stroke_width=16,stroke_fill=(0,0,0,220)); im=im.filter(ImageFilter.GaussianBlur(12)); ImageDraw.Draw(im).text((X,y),t,font=f,fill=fill,stroke_width=7,stroke_fill=(20,10,5,255)); return im
 layers=[]
 for i,(a,b,c,g,*y) in enumerate(CAP): text(c,y[0] if y else 1350,116 if g else 100,(255,214,90,255) if g else (255,255,255,255)).save(f"c{i}.png"); layers.append((f"c{i}.png",a,min(b,D)))
+WHO={}; TALK=talk.F; TALKERS={"baat":{"papa":[0,1,2,3,4,5,6,9,12,13],"beti":[7,8,10,11,14]}}
 def shot(i):
-    _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"
+    _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"; live=TALK.get(p) if WHO else None
     if os.path.exists(clip) and max(z0,z1)<1.25: L=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip])); src=["-i",clip]; pre=f"setpts=PTS*{max(1,fr/FPS/L)+.02},minterpolate=fps=30:mi_mode=blend,"; d=1
     else: src=["-i",f"{P}/{p}.jpg"]; pre=""; d=fr
+    if live: f0=round(T[i]*FPS); talk.render(f"{P}/{p}.jpg",live,{k:v[f0:f0+fr] for k,v in WHO.items()},fr,f"a{i}.mp4",t0=f0/FPS,seed=40+i); src=["-i",f"a{i}.mp4"]; pre=""; d=1
     sh=f"+18*sin(on*2.3)*exp(-on/7)" if (NAME=="krodh" and i in(0,3,5)) or (NAME=="ungli" and i in(1,7,9)) else ""
     subprocess.run(["ffmpeg","-v","error","-y",*src,"-vf",pre+f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}{sh}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.45,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","16","-preset","veryfast","-pix_fmt","yuv420p",f"s{i}.mp4"],check=True)
-with ThreadPoolExecutor(3) as p: list(p.map(shot,range(len(SH))))
+if NAME in TALKERS:
+    nf=round(D*FPS)+2
+    for who,idx in TALKERS[NAME].items():
+        v=np.zeros(n+SR)
+        for k_ in idx: s_,t_=segs[k_]; i_=int(t_*SR); v[i_:i_+len(s_)]+=s_[:max(0,len(v)-i_)]
+        WHO[who]=talk.envelope(v,SR,nf)
+with ThreadPoolExecutor(4) as p: list(p.map(shot,range(len(SH))))
 fx=np.zeros((n,2)); vo=np.zeros(n)
 for s,t,g in fxs: s=np.stack([s,s],1) if s.ndim==1 else s; i=int(max(0,t)*SR); s=s[:max(0,n-i)]; fx[i:i+len(s)]+=s*g
 k=int(.008*SR)

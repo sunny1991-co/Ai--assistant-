@@ -1,0 +1,53 @@
+"""talk.py: a still picture speaks. Mouth opens with the voice (jaw warp, dark inside, tongue, teeth), eyes blink, head sways. render(pic,faces,env,n,dst): env[name] = opening 0..1 per frame."""
+import numpy as np,cv2,subprocess
+F={"p2":{"papa":dict(up=[(196,396),(202,402),(209,411),(218,421),(228,426),(246,428.6),(258,427),(264,422)],chin=457,open=13,eyes=[(211,321,241,357),(269,324,287,360)],head=(225,360,75))},
+"p4":{"papa":dict(up=[(278,610),(286,617),(298,623),(312,625.5),(322,628)],chin=648,open=8,eyes=[],head=(315,570,75))},
+"p8":{"papa":dict(up=[(229,579),(235,590),(245,601),(255,608),(269,610),(283,608),(291,601)],chin=643,open=13,eyes=[(244,515,270,539)],head=(235,540,85)),
+      "beti":dict(up=[(532,652),(541,657),(555,658.4),(569,656),(579,648),(586,643)],chin=677,open=12,eyes=[(562,574,592,604),(523,579,534,601)],head=(575,600,75))},
+"p9":{"papa":dict(up=[(244.5,502),(256,509),(266,515),(278.7,522),(301,525),(314,521)],lo=[(244.5,502),(256,517),(273.6,530),(299,534),(314,532)],chin=568,open=12,rest=.55,eyes=[(253,398,289,432),(329,409,351,435)],head=(290,440,95)),
+      "beti":dict(up=[(468.5,548),(475,544.5),(489,546.8),(509,548),(527.5,543),(543,530),(552.5,525)],lo=[(468.5,548),(477.6,571.7),(491,575),(509,574),(530,564),(545.6,541),(553.6,525)],chin=602,open=9,rest=.45,eyes=[(514,447,564,480),(442,452,469,485)],head=(505,500,90))}}
+def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
+def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
+def envelope(x,sr,n,fps=30):
+    """opening 0..1 per frame from the sound: quick to open, a little slower to close, with the small closures of consonants"""
+    h=sr//fps; e=np.array([np.sqrt(np.mean(x[max(0,i*h-h//2):i*h+h]**2)+1e-12) if i*h<len(x) else 0 for i in range(n)]); r=np.percentile(e[e>.01],90) if (e>.01).any() else 1
+    e=np.clip((e/r-.12)/.88,0,1.15)**.75; o=np.zeros(n); v=0.
+    for i in range(n): v+=(e[i]-v)*(.75 if e[i]>v else .5); o[i]=v
+    return o
+def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
+    im=cv2.imread(path); h,w=im.shape[:2]; im=cv2.resize(im,(w*K,h*K),interpolation=cv2.INTER_LANCZOS4).astype(np.float32); H,W=im.shape[:2]; rng=np.random.default_rng(seed)
+    P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r",str(fps),"-i","-","-c:v","libx264","-crf","12","-preset","ultrafast","-pix_fmt","yuv420p",dst],stdin=subprocess.PIPE)
+    G=[]
+    for name,f in faces.items():
+        cx,cy,s=f["head"]; x0,x1=int(max(0,cx-2.6*s)*K),int(min(w,cx+2.6*s)*K); y0,y1=int(max(0,cy-2.4*s)*K),int(min(h,cy+2.6*s)*K); X,Y=np.meshgrid(np.arange(x0,x1)/K,np.arange(y0,y1)/K); X=X.astype(np.float32); Y=Y.astype(np.float32)
+        xs=X[0]; U=curve(f["up"],xs); L=curve(f.get("lo",f["up"]),xs); L=np.maximum(L,U); a,b=f["up"][0][0],f["up"][-1][0]; u=np.clip((xs-a)/(b-a),0,1); ins=((xs>=a)&(xs<=b))
+        prof=np.clip(np.sin(np.pi*u),0,1)**.6*ins; side=np.exp(-np.maximum(0,np.maximum(a-xs,xs-b))**2/(2*7**2)); jaw=np.maximum(prof,.0); jaw=np.convolve(np.pad(np.maximum(prof,.35*side),12,mode="edge"),np.ones(25)/25,"valid")*side
+        bl=[]; t=rng.uniform(.5,1.6)
+        while t<n/fps: bl.append(t); t+=rng.uniform(1.8,3.6)
+        G.append((name,f,x0,x1,y0,y1,X,Y,U,L,prof,jaw,bl,np.exp(-((X-cx)**2+(Y-cy)**2)/(2*(1.05*s)**2)),rng.uniform(0,6)))
+    for i in range(n):
+        fr=im.copy(); T=t0+i/fps
+        for name,f,x0,x1,y0,y1,X,Y,U,L,prof,jaw,bl,hw,ph in G:
+            e=float(env.get(name,np.zeros(n))[i]); ga=np.convolve(env.get(name,np.zeros(n)),np.ones(9)/9,"same")[i]; op=f["open"]*e
+            mx,my=X.copy(),Y.copy(); gap0=(L-U); s=f.get("rest",1.) if "lo" in f else 1.; s=s+(1.05-s)*min(1,e*1.4) if "lo" in f else 1.; new=gap0*s+op*prof; new=np.where(prof>0,new,gap0*0)   # new opening height per column
+            shift=np.where(prof>0,new-gap0,op*jaw)
+            sh=cv2.GaussianBlur(shift.astype(np.float32).reshape(1,-1),(0,0),2.2*K if "lo" not in f else 2.6*K,borderType=cv2.BORDER_REPLICATE).ravel()
+            low=U+np.maximum(new,0); d=Y-low[None]; reach=(f["chin"]-U.max())*1.0+26
+            fall=np.clip(1-np.maximum(0,d-(f["chin"]-L.max()))/26,0,1); fall=fall*fall*(3-2*fall)
+            below=d>=0; my=np.where(below,Y-sh[None]*fall,my)
+            inside=(Y>U[None])&(d<0)&(prof[None]>0)
+            if "lo" in f: my=np.where(inside,U[None]+(Y-U[None])*(gap0/np.maximum(new,.01))[None],my)
+            for bx0,by0,bx1,by1 in f["eyes"]:                                       # upper lid slides down
+                b=max([max(0,1-abs(i/fps-t-.09)/.09) for t in bl] or [0]); b=min(1,b*1.35)
+                if b>0:
+                    c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-(lid-Y)*.28-1.2,my)
+            mx+=hw*(1.6*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); my+=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-2.6*ga)
+            out=cv2.remap(im,(mx*K).astype(np.float32),(my*K).astype(np.float32),cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE)
+            if "lo" not in f and op>.4:
+                hy=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-2.6*ga); hx_=hw*(1.6*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); YY=Y+hy; XX=X+hx_; Ux=np.interp(XX,X[0],U); Nx=np.interp(XX,X[0],op*prof); v=(YY-Ux)/np.maximum(Nx,.01); xx=(XX-f["up"][0][0])/(f["up"][-1][0]-f["up"][0][0])
+                m=((YY>Ux)&(YY<Ux+Nx)).astype(np.float32); m=cv2.GaussianBlur(m,(0,0),.9*K/2); amb=np.clip(im[int(U.mean()*K)-20:int(U.mean()*K),int(X[0][0]*K)+0:].mean()/110,.35,1.1)
+                ins=np.empty(out.shape,np.float32); ins[:]=(18,14,38); tong=np.clip((v-.45)/.35,0,1)*np.exp(-((xx-.55)/.28)**2); ins+=tong[...,None]*(np.array([58,52,128],np.float32)); teeth=(np.clip((.26-v)/.1,0,1)*np.clip((Nx-3.5)/3,0,1)*np.exp(-((xx-.6)/.22)**4)); ins+=teeth[...,None]*np.array([150,170,180],np.float32); ins*=amb
+                out=out*(1-m[...,None])+ins*m[...,None]
+            edge=np.minimum(np.minimum(X-X.min(),X.max()-X),np.minimum(Y-Y.min(),Y.max()-Y)); k=np.clip(edge/12,0,1)[...,None]; fr[y0:y1,x0:x1]=fr[y0:y1,x0:x1]*(1-k)+out*k
+        P.stdin.write(np.clip(fr,0,255).astype(np.uint8).tobytes())
+    P.stdin.close(); P.wait()
