@@ -35,3 +35,6 @@ Then again from कुंभ, in the same order.
 6. और उसी रात, साल की पहली रात... शुक्र पहुँचेगा आपके जीवनसाथी के घर!
 7. उस रात उनके लिए क्या लाएँगे आप? कमेंट में लिखिए। जय माँ लक्ष्मी!
 Check before use: line 5 against line 6 (same day), and that no line is like a Mesh or Kumbh line (the partner's house is also in Mesh: change one).
+
+वृषभ pictures seen on 24 Dec: good b, c, d, e, g, h. Remake once: a (it is our moon with craters; wanted a bright star-like Venus), f (moon is missing), i (Lakshmi ji needs four hands, one in blessing).
+Openings used: Mesh has हरि ॐ + "ज़रा ध्यान दीजिए": not again in वृषभ.

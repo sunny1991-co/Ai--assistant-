@@ -15,3 +15,5 @@ Use the rival's id as compared_with in the pass (newer than the ids in the sched
 A model's vote says the video is well made, not that it will be seen: the rashifal rivals have a real, trusted face and 1000s of regular viewers.
 Demand differs a lot: one sign's week 120,000 to 313,000 views; the window 34,000 at most; the backwards bird 4,563 at most, on any channel, ever.
 So from now on: first look how much the best video on a subject was seen, then make it. Exam Adda: no more subjects whose best is under 50,000.
+
+24 Dec, 20:25: Mesh with the pandit voice (mesh-8, 52 s) better 4 of 4: w6sNYTch2G8 (152,443 views), 9iCp3ARtJtg (146,944). Hearing 10/10, no wrong word.
