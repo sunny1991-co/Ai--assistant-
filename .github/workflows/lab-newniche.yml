@@ -1,0 +1,23 @@
+name: Lab · which new channel (read only)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/newniche.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YT_TOKEN_OWNER: ${{ secrets.YT_TOKEN_OWNER }}
+          YT_REFRESH_TOKEN_KHOJ: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+        run: python3 studio/lab/newniche.py
