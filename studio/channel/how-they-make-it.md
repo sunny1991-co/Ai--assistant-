@@ -376,3 +376,13 @@ Maths" carries many videos a week across channels.
 
 What we take now: Shorts as quick quizzes of 9-12 questions (done 22 Dec); next, the long class as a series
 ("Day-N") with the exam and year in the title when the exam is in the owner's exams.json, and one weekly Top 100.
+
+## Learnings of 24 Dec 2026 (4 pairs, Gemini watched both)
+
+- Kundan Classes (5.4k subs, 62k views/day), AB THEORY (16.6k, 57k/day), Jic Study (34.8k), Smart Study Plus (131k): all 9/10; ours 5-8/10.
+- Their first 3 seconds are a challenge ("कितने triangles?", "99% लोग यहाँ गलती करते हैं"); ours was a topic title slide.
+- Their voice is a human teacher with energy; ours is calm and even (sample choice for more energy waits for the owner).
+- They end on one question left unsolved, "comment में बताओ". From 25 Dec our class does the same (homework question, gold strip, answer not told).
+- They say the steps aloud while the board shows them; ours writes the step under the answer. Next: say the trick step by step.
+- Where we are ahead: clean cards, a visible timer, a written trick under every answer.
+- Review finds of the day: one question twice in other words (Short and class), a class of 5 questions is under 6 minutes. Fixed (#281).
