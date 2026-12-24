@@ -892,6 +892,24 @@ def test_no_broken_script_no_giveaway_no_same_answer_twice():
     assert len(got) == 7
 
 
+def test_24_dec_review_finds_are_kept_out():
+    """24 Dec review: a Thai letter (empty box), a class of one question."""
+    import quiz as qz
+    assert mcq_bank.FOREIGN_SCRIPT.search("मानसू\u0e19 से")
+    assert not mcq_bank.FOREIGN_SCRIPT.search("₹ 500 × 3 ÷ 2 − 1 = √9, πr², 45°, H₂O, टिम बर्नर्स-ली")
+    good = [{"q": f"सवाल {i}?", "options": [f"a{i}", f"b{i}", f"c{i}", f"d{i}"], "answer": 0, "explain": "ठीक"}
+            for i in range(8)]
+    bad = {"q": "वर्षा कहाँ?", "options": ["w", "x", "y", "z"], "answer": 0, "explain": "मानसू\u0e19 से"}
+    quiz = {"date": "2099-01-01", "sets": {"gk": [bad] + good}, "more": {}}
+    from unittest import mock
+    with mock.patch.object(qz, "saved_days", lambda before=None: []):
+        got = qz.rapid_of(quiz, "gk")
+    assert got and all("\u0e19" not in q["explain"] for q in got)
+    one = {"date": "2099-01-01", "sets": {"reasoning": good[:1], "gk": good[:5]}, "more": {},
+           "topics": {"reasoning": {"lesson": ["x"]}, "gk": {"lesson": ["y"]}}}
+    assert [s_ for s_, _ in qz.topic_classes(one)] == ["gk"]
+
+
 def test_the_class_solves_its_first_question_together_and_asks_for_shares():
     """23 Dec, side by side with a teacher's class and a winning Short."""
     import quiz_video

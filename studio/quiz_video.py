@@ -1095,7 +1095,8 @@ def rapid_make(questions, kind, subject, date_text, out_mp4, vf, intro, voiced, 
     del questions[keep:]
     # 23 Dec, side-by-side with the winning Short: their first second is the question, ours was a title card.
     # Now question 1 is on screen from the first frame while the short intro is said.
-    shot(question_frame(kind, questions[0], 1, keep, "timer", think, think, date_text=date_text), len(intro) / R,
+    # 24 Dec: with the timer on it, "2" stood still for the 6 s of the intro; the countdown starts after it
+    shot(question_frame(kind, questions[0], 1, keep, "ask", date_text=date_text), len(intro) / R,
          intro, fx="in", clip=questions[0].get("clip"))
     for i, q in enumerate(questions):
         for left in range(think, 0, -1):

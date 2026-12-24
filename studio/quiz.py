@@ -619,6 +619,10 @@ def rapid_of(quiz, sub):
     for q in sorted(pool, key=lambda q: len(q["options"][q["answer"]]) > 25):      # stable: newest first otherwise
         if len(q.get("options", [])) != 4:
             continue
+        # 24 Dec: an older day's question (made before the script check) brought a Thai letter into the Short
+        if any(mcq_bank.FOREIGN_SCRIPT.search(str(t)) for t in [q["q"], q.get("explain", ""), *q["options"]]) \
+                or mcq_bank.gives_away(q["q"], str(q["options"][q["answer"]])):
+            continue
         # 22 Dec trial: "CAT को क्या लिखा जाएगा?" twice, both FDW; one question per answer and per asked word
         asked = q["q"].rsplit(" तो ", 1)[-1].strip() if " तो " in q["q"] else q["q"]
         # 23 Dec: "मैग्नीशियम" and "मैग्नीशियम (Magnesium)" were the same question twice
@@ -669,6 +673,7 @@ def day_plan(quiz):
     return out
 
 
+CLASS_MIN = 5             # fewer questions make no class
 CLASS_MAX = 15            # the topic class: its video questions, then the website's, up to 15
 UPLOADS_A_DAY = 5         # Exam Adda's own Google project: 10,000 quota units, about 1,700 an upload
 CLASSES_A_DAY = 2         # owner (20 Dec): "suru m din m 2 ya 3 topics pr videos bnao"; two leave room for the
@@ -679,7 +684,9 @@ def topic_classes(quiz, k=None):
     """Owner (20 Dec): "ek ek alag topic bnao, ek sath nahi ... phele pure topic k baare m puri jankari do, uske baad
     swal jwab". Each long video is ONE topic: the whole lesson first, then its questions. Up to CLASSES_A_DAY of them,
     the subjects in turn (the first is the curious Short's, which gives its main lines). [(subject, questions)]."""
-    have = [sub for sub in CURIOUS if quiz["sets"].get(sub) and quiz.get("topics", {}).get(sub, {}).get("lesson")]
+    # 24 Dec: a "long" reasoning class of 1 question was 85 seconds; a class needs CLASS_MIN questions
+    have = [sub for sub in CURIOUS if quiz.get("topics", {}).get(sub, {}).get("lesson")
+            and len(quiz["sets"].get(sub, []) + quiz.get("more", {}).get(sub, [])) >= CLASS_MIN]
     first = turn(quiz.get("date"), CURIOUS, have)
     if not first:
         return []
