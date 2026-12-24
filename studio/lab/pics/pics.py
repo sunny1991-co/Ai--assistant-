@@ -17,9 +17,12 @@ L = "Indian boondi laddoo sweet, a golden-orange ball the size of a small fist, 
 PH = " Photorealistic cinematic film still, vertical composition, Indian setting, dramatic warm light, rich colour, face and main subject in the upper half, calm dark lower third, no text, no letters, no watermark."
 M = "an Indian man about thirty five with a moustache and a mustard yellow kurta"
 W = "his wife about thirty in a teal green saree with a red bindi"
-JOBS = [("vrish-a2", [], "One single brilliant star-like point of light with long soft diamond rays, the planet Venus as the evening star, far away in a deep violet night sky, moves from an old closed golden palace gate on the left to an open golden palace gate full of warm light on the right, a fine trail of light behind it. No moon, no large ball." + PH),
-        ("vrish-f2", [], "Night sky above a cosy small Indian house with a lit window: in a row close together a bright round silver-white full moon with grey seas on the left, a small red planet in the middle, a giant striped orange and cream planet Jupiter on the right. Exactly three bodies." + PH),
-        ("vrish-i2", [], "Hindu goddess Lakshmi with exactly four arms: the two upper hands hold pink lotus flowers, the lower right hand is raised in blessing with the open palm, the lower left hand gives golden coins; serene smile, golden crown, red and gold saree, seated on a large pink lotus on calm water at night, soft golden glow around her." + PH)]
+HAAR = " Edit image 1: put on the little monkey god (the one with the golden crown) a thick fresh garland of orange marigold flowers that hangs from his neck over his bare chest down to his belly, and a wide golden necklace with a red ruby above it. "
+KEEP = " Everything else stays exactly as in image 1: same face, same eyes, same crown, same pose and hands, same other persons and animals, same laddoos, same background, same light. Only he wears the garland. High-end 3D animated feature film still, no text."
+JOBS = [("haar-2", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo crumbs stay around his mouth." + KEEP), ("haar-3", ["l3"], HAAR + "He is the small one on the left; the mother does not change." + KEEP),
+        ("haar-4", ["l4"], HAAR + KEEP), ("haar-6", ["l6"], HAAR + "He is the big one on the left; the small monkeys wear nothing." + KEEP),
+        ("haar-7", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-8", ["l8"], HAAR + "The mother hugs him, so only a part of the garland is seen at his neck and shoulder." + KEEP),
+        ("haar-7b", ["l7"], HAAR + "His hands with the round orange laddoo are in front of the garland." + KEEP), ("haar-2b", ["l2"], HAAR + "His cheeks stay full and the yellow laddoo crumbs stay around his mouth." + KEEP)]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -51,9 +54,9 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
-refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"))}
+refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("ref", here.parents[1] / "assets/bal-hanuman-ref.png"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.jpg") for k in (2, 3, 4, 6, 7, 8)))}
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
-                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 733\n" + KERNEL, what="pictures")
+                   source=f"JOBS = {JOBS!r}\nREFS = {refs!r}\nSEED = 801\n" + KERNEL, what="pictures")
 print("HEARD", json.dumps(rep)[:3500], flush=True)
 if not list((out / "k").glob("*.jpg")):
     sys.exit(1)
