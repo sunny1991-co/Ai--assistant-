@@ -22,4 +22,4 @@ jobs:
         run: |
           python3 studio/lab/ungli/say.py "$RUNNER_TEMP/g"
           cd "$RUNNER_TEMP/g" && ls c-*.mp4 | xargs -P4 -I{} sh -c 'f={}; ffmpeg -nostdin -v error -y -i "$f" -t 9 -an -vf "scale=-2:min(1080\,ih)" -c:v libx264 -preset veryfast -crf 21 "s$f" && mv "s$f" "$f" || rm -f "$f" "s$f"'
-          tar cf ungli.tar *.wav *.mp4 && gh release upload lab-channels ungli.tar --clobber -R "$GITHUB_REPOSITORY"
+          tar cf ungli.tar *.wav && gh release upload lab-channels ungli.tar --clobber -R "$GITHUB_REPOSITORY"
