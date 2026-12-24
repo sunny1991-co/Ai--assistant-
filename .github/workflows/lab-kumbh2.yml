@@ -27,4 +27,4 @@ jobs:
         run: |
           sudo apt-get install -y -qq ffmpeg >/dev/null; mkdir -p "$RUNNER_TEMP/g"; gh release download lab-channels -p kumbh.tar -D "$RUNNER_TEMP/g"; tar xf "$RUNNER_TEMP/g/kumbh.tar" -C "$RUNNER_TEMP/g"
           python studio/lab/kumbh2.py "$RUNNER_TEMP/g"
-          cd "$RUNNER_TEMP/g" && tar cf kumbh2.tar k-2-[12].jpg $(ls -d clips) && gh release upload lab-channels kumbh2.tar --clobber -R "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP/g" && tar cf kumbh2.tar clips && gh release upload lab-channels kumbh2.tar --clobber -R "$GITHUB_REPOSITORY"

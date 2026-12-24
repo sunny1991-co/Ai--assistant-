@@ -1,35 +1,48 @@
-"""Test only: the planet picture again, and real motion for the Kumbh Short.  python studio/lab/kumbh2.py DIR (has k-<i>-0.jpg)"""
-import io, os, sys, time
+"""Test only: the two Kumbh pictures from a free Hugging Face Space, when Cloudflare is used up.  python studio/lab/kumbh2.py DIR"""
+import os, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from PIL import Image, ImageOps
-import hf_clip, makeover_stages
+from PIL import Image
+import hf_clip
 
-D = Path(sys.argv[1])
-SKY = ("Two different worlds side by side in deep space. On the left Earth's Moon: a plain grey-white full moon with dark lava seas and craters, no stripes at all, glowing silver. On the right, a little "
-       "behind it, the planet Jupiter: brown, orange and cream cloud bands and the Great Red Spot. A thin line of golden light between them, countless stars, a soft blue and violet nebula filling the whole "
-       "picture from edge to edge. Photorealistic space photograph, vertical composition, both in the upper middle. No text, no letters, no logos.")
-for k in (1, 2):
-    for _ in range(3):
+D = Path(sys.argv[1]); (D / "clips").mkdir(exist_ok=True)
+LOOK = (" Photorealistic cinematic film still, rich deep blue and warm gold colours, volumetric light, natural skin, correct hands with five fingers, vertical composition, all faces in the upper third of the frame, "
+        "the lower half simple and dark. No text, no letters, no numbers, no logos.")
+MAN = "a handsome Indian man of thirty with short black hair and a light beard, in a simple indigo kurta"
+PICS = {"d": "Medium shot in a rainy evening Indian street: " + MAN + " kindly holds one black umbrella over an old Indian man with white hair and white kurta and smiles at him, he himself gets wet in the rain, warm shop lights behind.",
+        "e": "Medium close shot at night: " + MAN + " sits alone in a dark room and holds one single mobile phone to his right ear, his left hand rests on his knee, he waits in vain, deeply sad eyes with a tear, slightly bent head, "
+             "cold blue moonlight from the window, one small warm lamp far behind."}
+
+
+def quota(t):
+    try:
+        from huggingface_hub import HfApi
+        q = HfApi(token=t).get_zero_gpu_quota(); return getattr(q, "remaining", None)
+    except Exception as exc:  # noqa: BLE001
+        return type(exc).__name__
+
+
+accounts = hf_clip.tokens()
+print("quota", [quota(t) for t in accounts], "clip plan", [n for _, n in hf_clip.plan()], flush=True)
+from gradio_client import Client
+SPACES = [("black-forest-labs/FLUX.1-schnell", dict(width=768, height=1344, num_inference_steps=4)), ("black-forest-labs/FLUX.1-dev", dict(width=768, height=1344, guidance_scale=3.5, num_inference_steps=24))]
+done = set()
+for t in accounts:
+    for space, extra in SPACES:
+        todo = [(k, s) for k in PICS for s in (1, 2) if (k, s) not in done]
+        if not todo:
+            break
         try:
-            form = {"prompt": SKY, "width": "768", "height": "1344", "seed": str(9100 + 31 * k)}
-            Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(D / f"k-2-{k}.jpg", quality=95)
-            print("picture 2", k, "ok", flush=True); break
+            try:
+                c = Client(space, token=t, verbose=False)
+            except TypeError:
+                c = Client(space, hf_token=t, verbose=False)
+            for k, s in todo:
+                r = c.predict(prompt=PICS[k] + LOOK, seed=7300 + ord(k) + s, randomize_seed=False, api_name="/infer", **extra)
+                p = r[0] if isinstance(r, (list, tuple)) else r
+                Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(D / "clips" / f"k-{k}{s}.jpg", quality=95)
+                done.add((k, s)); print("picture", k, s, space, "ok", flush=True)
         except Exception as exc:  # noqa: BLE001
-            print("picture 2", k, str(exc)[:110], flush=True)
-            os.environ["CF_ACCOUNT_ID"], os.environ["CF_API_TOKEN"] = os.environ["CF_ACCOUNT_ID_2"], os.environ["CF_API_TOKEN_2"]
-STILL = " The camera moves slowly and smoothly. Same faces, same hands, nothing appears or disappears."
-MOVES = [(0, "Glowing blue starry water pours steadily from the golden pot, sparkling as it falls, his long hair and cloth move in the wind, the Milky Way drifts slowly."),
-         (3, "The two men laugh warmly and shake hands, nodding, the marigold garlands sway a little, sunbeams with floating dust."),
-         (4, "Mist flows slowly between the trees, the man breathes and turns his eyes thoughtfully to the side, then down."),
-         (5, "The small flame of the oil lamp flickers in the wind, warm light dances on the bark, the leaves move, fireflies float."),
-         (6, "Lord Shiva sits perfectly calm with closed eyes, his chest breathes slowly, his long hair moves gently in the wind, the golden halo glows softly, stars twinkle."),
-         (1, "Moonlight glitters on the moving river water, the small floating lamps drift and flicker, thin clouds pass the moon.")]
-jobs = []
-for i, text in MOVES:
-    b = io.BytesIO(); ImageOps.fit(Image.open(D / f"k-{i}-0.jpg"), (480, 832), Image.LANCZOS).save(b, "JPEG", quality=94)
-    jobs.append((f"k-{i}", b.getvalue(), text + STILL))
-print("clip plan", [n for _, n in hf_clip.plan()], flush=True)
-r = hf_clip.run(jobs, D / "clips", time.monotonic() + 8 * 60)
-for n, c in r["clips"].items():
-    print("clip", n, c.get("ok"), str(c.get("error", ""))[:120], flush=True)
+            print("picture", space, type(exc).__name__, str(exc)[:180], flush=True)
+print("quota", [quota(t) for t in accounts], flush=True)
+sys.exit(0 if done else 1)
