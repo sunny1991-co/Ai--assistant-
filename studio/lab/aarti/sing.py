@@ -7,8 +7,9 @@ import gpu_clip, music_studio as ms, video_watch
 here, out = Path(__file__).parent, Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
 lyrics = (here / "bol.txt").read_text(encoding="utf-8").strip()
 print("HEARD problems", ms.check_lyrics(lyrics), flush=True)
-BASE = "Indian temple aarti, clear Hindi pronunciation, every word distinct, medium tempo, harmonium, dholak, manjira, temple bells, catchy joyful refrain, traditional and reverent"
-VOICES = ["deep warm mature male lead singer, " + BASE] * 2 + ["sweet soulful female devotional lead singer, " + BASE] * 2 + ["warm male lead singer answered by a joyful congregation in the refrain, " + BASE] * 2
+CLEAR = "clear Hindi pronunciation, every word distinct, steady medium tempo, "
+EPIC = CLEAR + "grand cinematic Indian devotional anthem, Maharashtrian dhol tasha drums, orchestral strings, brass swells, shehnai, conch, temple bells, big joyful refrain, majestic and reverent"
+VOICES = ["powerful deep male lead singer, large congregation choir in the refrain, " + EPIC] * 3 + ["powerful soulful female lead singer, large congregation choir in the refrain, " + EPIC] * 3
 def swap(text, a, b):
     assert text.count(a) == 1, a
     return text.replace(a, b)
@@ -27,14 +28,14 @@ ms.KERNEL = swap(ms.KERNEL, line, '''        for n, p in sung.get("more", []):
             if p: shutil.copy(p, out / f"take-{n}.mp3")
 ''' + line)
 rep = gpu_clip.run([("song", b"", VOICES[0])], f"sanatan-aarti-{os.environ['GITHUB_RUN_ID']}", out / "kaggle", time.monotonic() + ms.WAIT_MINUTES * 60,
-                   source=ms.kernel_source(VOICES[0], lyrics, 155), what="songs")
+                   source=ms.kernel_source(VOICES[0], lyrics, 195), what="songs")
 print("HEARD kaggle", rep.get("state"), str(rep.get("error", ""))[:300], rep.get("more_errors"), flush=True)
 raws = sorted((out / "kaggle").glob("song.*")) + sorted((out / "kaggle").glob("take-*.mp3"))
 if not raws:
     sys.exit(1)
 want = [l for l in lyrics.splitlines() if not l.startswith("[")]
 plain = lambda s: re.sub(r"[^ऀ-ॿ]", "", s.replace("ँ", "ं"))
-ask = ("Listen to this whole sung Hindi aarti. Do not guess from what an aarti usually says; write only what is really sung. Answer JSON only: {\"sung\": [\"each line in Devanagari as really heard\"], \"singer\": \"man/woman/choir, quality\", "
+ask = ("Listen to this whole sung Hindi aarti. Do not guess from what an aarti usually says; write only what is really sung, in Devanagari letters, never Roman, every line and every repeat. Answer JSON only: {\"sung\": [\"each line in Devanagari as really heard\"], \"singer\": \"man/woman/choir, quality\", "
        "\"unclear_or_wrong_words\": [\"\"], \"noise_or_glitches\": \"\", \"ending\": \"natural or cut\"}")
 for n, raw in enumerate(raws, 1):
     try:
@@ -46,10 +47,8 @@ for n, raw in enumerate(raws, 1):
                 h = video_watch.ask(part, video_watch.keys("sanatan")[:1], models=("gemini-flash-lite-latest",), prompt=ask); break
             except Exception as exc:  # noqa: BLE001
                 h = {}; print("HEARD gemini", type(exc).__name__, flush=True); time.sleep(15)
-        sung = plain("".join(map(str, h.get("sung", [])))); at, hits = 0, []
-        for l in want:                                  # each written line looked for, in order, in what was heard
-            w = plain(l); best = max(((difflib.SequenceMatcher(None, w, sung[i:i + len(w)]).ratio(), i) for i in range(at, max(at + 1, min(len(sung), at + 130)))), default=(0, at))
-            hits.append(round(best[0], 2)); at = best[1] + len(w) if best[0] > 0.7 else at
-        print("HEARD score", n, round(sum(hits) / len(hits), 3), "weak:", [(l, x) for l, x in zip(want, hits) if x < 0.85], json.dumps(h, ensure_ascii=False), flush=True)
+        sung = plain("".join(map(str, h.get("sung", []))))     # a line counts wherever it was heard: singers repeat lines
+        hits = [round(max((difflib.SequenceMatcher(None, plain(l), sung[i:i + len(plain(l))]).ratio() for i in range(max(1, len(sung)))), default=0), 2) for l in want]
+        print("HEARD score", n, round(sum(hits) / len(hits), 3), "weak:", [(l, x) for l, x in dict(zip(want, hits)).items() if x < 0.85], json.dumps(h, ensure_ascii=False)[:2200], flush=True)
     except Exception as exc:  # noqa: BLE001
         print("HEARD take failed", n, type(exc).__name__, str(exc)[:150], flush=True)
