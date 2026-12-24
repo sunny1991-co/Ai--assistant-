@@ -2,7 +2,7 @@ name: Lab · mother and child in one take (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
-    paths: ["studio/lab/dialog/say.py"]
+    paths: ["studio/lab/dialog/maa.py"]
 permissions:
   contents: write
 jobs:
@@ -18,5 +18,5 @@ jobs:
           SARVAM_API_KEY_SANATAN: ${{ secrets.SARVAM_API_KEY_SANATAN }}
           GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
         run: |
-          python3 studio/lab/dialog/say.py "$RUNNER_TEMP/g"
-          cd "$RUNNER_TEMP/g" && tar cf dialog.tar *.wav && gh release upload lab-channels dialog.tar --clobber -R "$GITHUB_REPOSITORY"
+          python3 studio/lab/dialog/maa.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf maa.tar *.wav && gh release upload lab-channels maa.tar --clobber -R "$GITHUB_REPOSITORY"
