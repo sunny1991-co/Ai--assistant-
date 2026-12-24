@@ -1,0 +1,24 @@
+name: Lab · calm motion for the laddoo Short (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/hfl/go.txt]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow numpy gradio_client "huggingface_hub>=2.3,<3"
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python studio/lab/hfl/clips.py "$RUNNER_TEMP/h"
+          cd "$RUNNER_TEMP/h" && tar cf hfl.tar *.mp4 && gh release upload lab-channels hfl.tar --clobber -R "$GITHUB_REPOSITORY"
