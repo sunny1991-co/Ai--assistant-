@@ -65,6 +65,11 @@ def make_images(topic_dir, lines, log=print, *, style=STYLE, extra=None):
                         acc, tok = accounts.pop(0)
                         log(f"picture {n}: Cloudflare free limit used up on this account; the next account takes over")
                         continue
+                    import hf_image             # the second free way, when a Hugging Face account is set
+                    rest = [(style + p, f_) for p, f_ in todo[n - 1:]]
+                    if not any(p.startswith("@") for p, _ in todo[n - 1:]) and hf_image.make(rest, log) == len(rest):
+                        limits.note("cloudflare", "used-up", f"{n - 1} of {len(todo)} pictures made; the rest from the free Space")
+                        return
                     limits.note("cloudflare", "used-up", f"{n - 1} of {len(todo)} pictures made")
                     raise RuntimeError("Cloudflare daily free picture limit is used up. Run again tomorrow: finished pictures are kept.")
                 log(f"picture {n} error {e.code}: {msg}")

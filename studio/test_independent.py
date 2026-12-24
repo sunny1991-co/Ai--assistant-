@@ -2103,6 +2103,36 @@ class FreeLimitsWatchdogTest(unittest.TestCase):
         self.assertEqual(watchdog.rashifal_day(self.ist("2026-12-16", "06:00")), dt.date(2026, 12, 16))
         self.assertIsNone(watchdog.rashifal_day(self.ist("2026-12-15", "12:00")))
 
+    def test_free_space_draws_when_cloudflare_is_used_up(self):
+        import hf_image, media, tempfile, urllib.error, io
+        from PIL import Image
+        def used_up(url, *a, **k):
+            raise urllib.error.HTTPError(url, 429, "limit", {}, io.BytesIO(b"daily neurons limit"))
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "x.png"; Image.new("RGB", (8, 8), "red").save(src)
+            asked = []
+            class Space:
+                def __init__(self, good): self.good = good
+                def predict(self, **k):
+                    asked.append(k["prompt"])
+                    if not self.good: raise RuntimeError("runs limit")
+                    return (str(src), 1)
+            env = {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "b", "HF_TOKEN_CHANNEL": "own", "HF_TOKEN": "common"}
+            lines = [{"image": "one"}, {"image": "two"}]
+            with patch.dict(os.environ, env, clear=True), patch.object(media, "_post", used_up), \
+                 patch.object(hf_image.make, "__defaults__", (print, lambda token: Space(token == "common"))):
+                media.make_images(d, lines, log=lambda *a: None, style="S ")
+            self.assertEqual(asked, ["S one", "S one", "S two"])        # own account refused, the common one drew both
+            self.assertTrue(all(os.path.exists(media.image_file(d, l["image"])) for l in lines))
+            with patch.dict(os.environ, {"CF_ACCOUNT_ID": "a", "CF_API_TOKEN": "b"}, clear=True), patch.object(media, "_post", used_up):
+                with self.assertRaisesRegex(RuntimeError, "daily free picture limit"):          # no account: stops as before
+                    media.make_images(d, [{"image": "three"}], log=lambda *a: None)
+
+    def test_free_quota_needs_a_hub_that_can_read_it(self):
+        """24 Dec: huggingface_hub <2 has no get_zero_gpu_quota, so hf_clip.left() was always 0 and no clip was made."""
+        for f in Path(__file__).resolve().parents[1].glob(".github/workflows/*.yml"):
+            self.assertNotRegex(f.read_text(encoding="utf-8"), r"huggingface_hub[^\"']*<2[\"']", f.name)
+
     def test_rashifal_action(self):
         import watchdog, datetime as dt
         d = dt.date(2026, 12, 16)
