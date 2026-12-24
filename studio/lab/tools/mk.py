@@ -56,5 +56,5 @@ m=vo[:,None]*1.25+(fx*.5+bed*.17)*duck[:,None]; m=np.tanh(m*1.1); sf.write(f"{W}
 inp=[];g=""
 for i in range(N): inp+=["-i",f"{W}/s{i}.mp4"]; g+=f"[{i}:v]fps=30,settb=1/30,setsar=1[v{i}];"
 g+="".join(f"[v{i}]" for i in range(N))+f"concat=n={N}:v=1:a=0[z0];"
-for k,(p,a,b) in enumerate(layers): inp+=["-i",p]; g+=f"[z{k}][{N+k}:v]overlay=enable='between(t,{a:.3f},{b-.001:.3f})'[z{k+1}];"
+for k,(p,a,b) in enumerate(layers): inp+=["-i",p]; g+=f"[z{k}][{N+k}:v]overlay=enable='between(t,{a-.006:.3f},{b-.007:.3f})'[z{k+1}];"
 subprocess.run(["ffmpeg","-v","error","-y",*inp,"-i",f"{W}/mix.wav","-filter_complex",g+f"[z{len(layers)}]format=yuv420p[o];[{N+len(layers)}:a]loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.78:level=false,aresample=48000[s]","-map","[o]","-map","[s]","-t",str(D),"-c:v","libx264","-crf","19","-preset","fast","-c:a","aac","-b:a","192k","-movflags","+faststart",OUT],check=True)

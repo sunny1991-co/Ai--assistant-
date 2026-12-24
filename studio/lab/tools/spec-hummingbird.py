@@ -34,7 +34,7 @@ def CARDS(c):
     def heart(im,cx,cy,s):
         pts=[(cx+s*math.sin(t)**3,cy-s*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/16) for t in [i*math.pi/90 for i in range(180)]]; d=D_.Draw(im); d.polygon(pts,fill=(240,40,70,255)); d.line(pts+pts[:1],fill=(255,255,255,255),width=8)
     t=P[2][2][0]; i=0
-    while t<T[3]-.04: e=min(T[3],t+.1); im=c["blank"](); heart(im,860,420,118 if i%2 else 96); put(im,t,e); t=e; i+=1
+    while t<T[3]-.04: e=min(T[3],t+.1); im=c["blank"](); heart(im,800,985,112 if i%2 else 90); put(im,t,e); t=e; i+=1
     im=c["blank"](); d=D_.Draw(im); f=c["font"](74)
     for i,(t,col) in enumerate((("शुतुरमुर्ग",(176,96,30,255)),("एमू",(40,90,150,255)))):
         x=60+i*490; d.rounded_rectangle((x,1190,x+470,1400),44,fill=col,outline=(255,255,255,255),width=8); d.text((x+235,1300),t,font=f,anchor="mm",fill=(255,255,255,255))
