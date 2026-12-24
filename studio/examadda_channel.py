@@ -1,11 +1,11 @@
-"""Owner (20 Dec): Exam Adda videos go to @examaddahindi only. Stops the upload when the token belongs to another
+"""Owner (20 Dec): Exam Adda videos go to @examaddahindi only (renamed "खुला पिटारा", @khulapitarahindi, on 24 Dec; the id stays). Stops the upload when the token belongs to another
 channel (the owner's other channels share the Google project)."""
 import json, os, re, sys, time, urllib.error, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 import youtube_upload
 
-WANT = os.environ.get("EXAMADDA_HANDLE", "@examaddahindi").lower()
+WANT = os.environ.get("EXAMADDA_CHANNEL_ID", "UC4j5WbHnOIwqDapfiiZAqmg")
 
 
 def pick_secret():
@@ -44,7 +44,7 @@ def channel_token():
     sn = items[0]["snippet"]
     handle = (sn.get("customUrl") or "").lower()
     print(f"channel: {sn.get('title')} ({handle})", file=sys.stderr)
-    if handle != WANT:
+    if items[0]["id"] != WANT:
         raise SystemExit(f"यह token {handle or sn.get('title')} का है, {WANT} का नहीं: अपलोड रोक दिया गया")
     return token, items[0]["id"]
 
