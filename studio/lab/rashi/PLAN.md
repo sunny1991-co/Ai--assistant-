@@ -36,5 +36,5 @@ Then again from कुंभ, in the same order.
 7. तो उस रात, उनके लिए क्या लाएँगे आप? नीचे बता दीजिए। खुश रहिए! जय माँ लक्ष्मी!
 Voice: 25 Dec after 13:30 IST (the free count of the voice model starts again then), Iapetus, at most 3 takes. Builder: tools/mesh3.py as the pattern.
 
-वृषभ pictures seen on 24 Dec: good b, c, d, e, g, h. Remake once: a (it is our moon with craters; wanted a bright star-like Venus), f (moon is missing), i (Lakshmi ji needs four hands, one in blessing).
+वृषभ pictures (scratchpad pics/v and v2), all seen: use b, c, d, e, g, h and the remade a2, f2, i2 (four hands).
 Openings used: Mesh has हरि ॐ + "ज़रा ध्यान दीजिए": not again in वृषभ.
