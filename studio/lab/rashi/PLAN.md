@@ -11,7 +11,7 @@ aur doosri rashifal wali videos se daily seekhna aur changes karna."
 
 | Public | Sign | Seven days | Way to open | Learned / changed | Link |
 |---|---|---|---|---|---|
-| 24 Dec | कुंभ | 25 to 31 Dec | one day not to waste, which one? | pause before the day | |
+| 24 Dec | कुंभ | 25 to 31 Dec | one day not to waste, which one? | pause before the day | https://youtube.com/shorts/eEbD6W4WcsE |
 | 25 Dec | मेष | 26 Dec to 1 Jan | look at the sky on Monday night, why? | shorter (35 s), three planets one can really see | |
 | 26 Dec | वृषभ | 27 Dec to 2 Jan | | | |
 | 27 Dec | मिथुन | 28 Dec to 3 Jan | | | |
