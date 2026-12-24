@@ -1,4 +1,4 @@
-# क्विज़ 24 दिसंबर 2026  ·  स्थिति: approved
+# क्विज़ 24 दिसंबर 2026  ·  स्थिति: made
 
 - ⚠ सामान्य ज्ञान: वेबसाइट के और सवाल नहीं बने (ApiError)।
 - ⚠ रीज़निंग: सिर्फ़ 1 सवाल जाँच में पास हुए, इसकी Short आज नहीं बनेगी।
@@ -347,3 +347,48 @@
 
 ## स्रोत (feeds)
 ✔ PIB: 20  ✔ PIB हिंदी: 20  ✔ RBI: 10  ✔ The Hindu: 60  ✔ The Hindu: 37  ✔ The Hindu: 35  ✖ Indian Express: HTTPError  ✔ BBC: 27  ✔ BBC हिंदी: 17  ✔ Google News: 20  ✔ Google News: 25  ✔ Google News: 4
+
+
+## वीडियो की जाँच (आवाज़, फ़ोटो, स्क्रीन के निशान)
+
+- ✔ short-gk.mp4
+- ✔ short-science.mp4
+- ✔ short-computer.mp4
+- ✔ long-gk.mp4
+- ✔ long-science.mp4
+
+## पब्लिक से पहले 4 सवाल (Gemini जाँच)
+
+- ✅ short-computer.mp4: स्कोर 9/10 · आवाज़ साफ़: हाँ · बैकग्राउंड सही: हाँ · टॉप वीडियो जितनी: हाँ · चलेगी: हाँ
+  - मानव पुरुष की आवाज स्पष्ट और सही है, कोई कृत्रिम या रोबोटिक टोन नहीं है।
+  - पृष्ठभूमि में कंप्यूटर फाइल और फोल्डर से जुड़े रंगीन ग्राफिक और वास्तविक दृश्य मेल खाते हैं, कोई गलत या टूटी हुई तस्वीर नहीं है।
+  - सभी 9 प्रश्नों के उत्तर और स्पष्टीकरण सही और सटीक हैं।
+  - प्रश्नों की गुणवत्ता, स्पष्ट आवाज और सटीक टाइमर फॉर्मेट इसे सफल बनाते हैं।
+- ✅ short-gk.mp4: स्कोर 9/10 · आवाज़ साफ़: हाँ · बैकग्राउंड सही: हाँ · टॉप वीडियो जितनी: हाँ · चलेगी: हाँ
+  - मानव जैसी स्पष्ट आवाज है, उच्चारण और गति सही है।
+  - पृष्ठभूमि में ऐतिहासिक खंडहर और मूर्तियाँ हैं, जो इतिहास और विजयनगर साम्राज्य के विषय से मेल खाती हैं। कोई टूटे हुए या अजीब एआई अक्षर नहीं हैं।
+  - सभी दिए गए उत्तर और तथ्य ऐतिहासिक रूप से सही हैं।
+  - शीर्ष प्रतियोगी शॉर्ट्स वीडियो के समान प्रारूप, तेज गति, स्पष्ट आवाज और सटीक परीक्षा-संबंधी सामग्री का उपयोग करता है।
+  - सुधार: सबकुछ ठीक है, वीडियो को ऐसे ही प्रकाशित किया जा सकता है।
+- ❌ short-science.mp4: स्कोर 6/10 · आवाज़ साफ़: हाँ · बैकग्राउंड सही: हाँ · टॉप वीडियो जितनी: नहीं · चलेगी: हाँ
+  - Clear narration, though slightly robotic with a noticeable hesitation before 'जवाब' around 0:21.
+  - Clean layout and legible Hindi fonts, though background is static vintage imagery.
+  - All scientific inventors and facts presented are historically accurate.
+  - High information density and clean readability appeal well to competitive exam aspirants.
+  - सुधार: Static background lacks visual dynamics compared to top shorts
+  - सुधार: Synthetic AI voice tone rather than engaging natural pacing
+  - सुधार: Smooth out the narration hesitation at 0:21
+  - सुधार: Add subtle motion or topic-relevant background visuals per question
+- ✅ long-gk.mp4: स्कोर 8/10 · आवाज़ साफ़: हाँ · बैकग्राउंड सही: हाँ · टॉप वीडियो जितनी: हाँ · चलेगी: हाँ
+  - आवाज़ स्पष्ट, धाराप्रवाह और समझने में आसान है। ऐतिहासिक शब्दों और नामों का उच्चारण सही है।
+  - बैकग्राउंड में हम्पी के ऐतिहासिक खंभे/खंडहर विषय के अनुकूल हैं। कार्ड लेआउट, टाइमर और हिंदी फॉन्ट साफ व पढ़ने योग्य हैं।
+  - सभी तथ्य और पाँचों बहुविकल्पीय प्रश्नों के उत्तर (1336 ईस्वी, कर्नाटक, कृष्णदेव राय, अमुक्तमाल्यद, अष्टदिग्गज) पूर्णतः सही हैं।
+  - सरल उदाहरणों के साथ सटीक रिवीजन और टाइमर आधारित क्विज़ फॉर्मेट छात्रों को जोड़े रखेगा।
+  - सुधार: थ्योरी स्लाइडों के दौरान स्क्रीन पर मोशन/विजुअल बदलाव सीमित हैं
+  - सुधार: मानव शिक्षक के बोर्ड प्रेजेंटेशन जैसी इंटरैक्टिव ऊर्जा की कमी
+  - सुधार: थ्योरी स्लाइडों के बीच संबंधित वास्तविक तस्वीरों या हाइलाइट एनिमेशन का उपयोग करें ताकि विजुअल एंगेजमेंट और बढ़े।
+- ✅ long-science.mp4: स्कोर 9/10 · आवाज़ साफ़: हाँ · बैकग्राउंड सही: हाँ · टॉप वीडियो जितनी: हाँ · चलेगी: हाँ
+  - Extremely clear, natural Hindi voice with flawless pronunciation of all scientist names and scientific terms.
+  - Visually appealing layout, crisp Hindi typography, clean timer animation, and fitting vintage background.
+  - All scientific facts, inventors, and quiz answers are accurate.
+  - High production value combining structured conceptual learning with an engaging timed quiz format.
