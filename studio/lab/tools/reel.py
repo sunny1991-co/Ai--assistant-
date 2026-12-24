@@ -37,7 +37,7 @@ elif NAME=="baat":                                   # father and daughter speak
     D=t+2.4; U=lambda k,o=0:A[k]+o; E=lambda k:A[k]+CUT[k][1]-CUT[k][0]
     CAP=[(0,U(2,-.1),"पापा का सबसे प्यारा झूठ",1,250),(U(0),U(1,-.05),"ले बेटा...",0),(U(1),U(2,-.1),"रोटी तू खा ले",0),(U(2),U(3,-.05),"मैं?",0),(U(3),E(3)+.25,"मैं तो काम पर पेट भर के खा आया!",1),(E(3)+.5,U(4,-.15),"उसी रात...",0),(U(4),U(5,-.05),"चलो...",0),(U(5),U(6,-.1),"बेटी के नए जूते तो आ गए",1),(U(6),E(6)+.4,"भूख का क्या है",0),(U(7,-1.75),U(7,-.1),"20 साल बाद",1),
          (U(7),U(8,-.05),"पापा...",0),(U(8),U(9,-.1),"आज ये रोटी आप खाओ",0),(U(9),U(10,-.1),"और तू, बेटा?",0),(U(10),U(11,-.05),"मैं?",0),(U(11),U(12,-.1),"मैं तो काम पर पेट भर के खा आई!",1),(U(12),U(13,-.05),"झूठी!",0),(U(13),U(14,-.15),"ये झूठ तो मेरा है",0),(U(14),E(14)+.3,"सीखा भी तो आपसे ही है, पापा",1),(E(14)+.3,D,"पापा के लिए कमेंट में एक दिल",0)]
-    SH=[(0,"p2",(1.0,1.1),.5,.55),(U(2,-.15),"p2",(1.5,1.62),.22,.28),(E(3)+.45,"p3",(1.0,1.25),.45,.4),(U(4,-.2),"p4",(1.0,1.12),.5,.5),(U(5,.25),"p5",(1.45,1.62),.1,.72),(U(6,-.15),"p4",(1.5,1.62),.55,.6),(E(6)+.5,"p6",(1.05,1.2),.5,.4),(U(7,-1.8),"p7",(1.0,1.1),.5,.4),(U(7,-.15),"p8",(1.0,1.08),.5,.4),(U(9,-.15),"p8",(1.55,1.62),.1,.42),(U(10,-.15),"p8",(1.6,1.72),.98,.45),(U(12,-.2),"p9",(1.0,1.08),.5,.4),(U(14,-.25),"p9",(1.35,1.45),.6,.35),(E(14)+.3,"p9",(1.2,1.0),.5,.4)]
+    SH=[(0,"p2",(1.25,1.38),.3,.42),(U(2,-.15),"p2",(1.95,2.1),.24,.29),(E(3)+.45,"p3",(1.0,1.25),.45,.4),(U(4,-.2),"p4",(1.35,1.5),.55,.52),(U(5,.9),"p5",(1.45,1.6),.1,.72),(U(6,-.15),"p4",(2.0,2.15),.6,.56),(E(6)+.5,"p6",(1.05,1.2),.5,.4),(U(7,-1.8),"p7",(1.0,1.1),.5,.4),(U(7,-.15),"p8",(1.25,1.32),.6,.45),(U(9,-.15),"p8",(2.0,2.1),.13,.36),(U(10,-.15),"p8",(2.0,2.15),.99,.42),(U(12,-.2),"p9",(1.75,1.85),.18,.28),(U(14,-.25),"p9",(1.7,1.8),.8,.33),(E(14)+.3,"p9",(1.2,1.0),.5,.4)]
     A1=[220,329.6,261.6,392,349.2,329.6,293.7,246.9]; C1=[261.6,392,329.6,523.3,440,392,349.2,392]; t=.0; k=0; turn=U(10)
     while t<D-1.2:
         s=A1 if t<turn else C1; add(tone(s[k%8],3.2,1.5,(1,.35,.15),.008),t,.075)
@@ -84,12 +84,13 @@ def text(t,y,size,fill):
     X=540-d.textlength(t,font=f)/2; ImageDraw.Draw(im).text((X,y+6),t,font=f,fill=(0,0,0,220),stroke_width=16,stroke_fill=(0,0,0,220)); im=im.filter(ImageFilter.GaussianBlur(12)); ImageDraw.Draw(im).text((X,y),t,font=f,fill=fill,stroke_width=7,stroke_fill=(20,10,5,255)); return im
 layers=[]
 for i,(a,b,c,g,*y) in enumerate(CAP): text(c,y[0] if y else 1350,116 if g else 100,(255,214,90,255) if g else (255,255,255,255)).save(f"c{i}.png"); layers.append((f"c{i}.png",a,min(b,D)))
+SAY={"baat":["ले बेटा","रोटी तू खा ले","मैं","अरे मैं तो काम पर पेट भर के खा आया","चलो","बेटी के नए जूते तो आ गए","भूख का क्या है","पापा","आज ये रोटी आप खाओ","और तू बेटा","मैं","अरे मैं तो काम पर पेट भर के खा आई","झूठी","ये झूठ तो मेरा है","सीखा भी तो आपसे ही है पापा"]}
 WHO={}; TALK=talk.F; TALKERS={"baat":{"papa":[0,1,2,3,4,5,6,9,12,13],"beti":[7,8,10,11,14]}}
 def shot(i):
     _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"; live=TALK.get(p) if WHO else None
     if os.path.exists(clip) and max(z0,z1)<1.25: L=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip])); src=["-i",clip]; pre=f"setpts=PTS*{max(1,fr/FPS/L)+.02},minterpolate=fps=30:mi_mode=blend,"; d=1
     else: src=["-i",f"{P}/{p}.jpg"]; pre=""; d=fr
-    if live: f0=round(T[i]*FPS); talk.render(f"{P}/{p}.jpg",live,{k:v[f0:f0+fr] for k,v in WHO.items()},fr,f"a{i}.mp4",t0=f0/FPS,seed=40+i); src=["-i",f"a{i}.mp4"]; pre=""; d=1
+    if live: f0=round(T[i]*FPS); talk.render(f"{P}/{p}.jpg",live,{k:v[:,f0:f0+fr] for k,v in WHO.items()},fr,f"a{i}.mp4",t0=f0/FPS,seed=40+i); src=["-i",f"a{i}.mp4"]; pre=""; d=1
     sh=f"+18*sin(on*2.3)*exp(-on/7)" if (NAME=="krodh" and i in(0,3,5)) or (NAME=="ungli" and i in(1,7,9)) else ""
     subprocess.run(["ffmpeg","-v","error","-y",*src,"-vf",pre+f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}{sh}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.45,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","16","-preset","veryfast","-pix_fmt","yuv420p",f"s{i}.mp4"],check=True)
 if NAME in TALKERS:
@@ -97,7 +98,7 @@ if NAME in TALKERS:
     for who,idx in TALKERS[NAME].items():
         v=np.zeros(n+SR)
         for k_ in idx: s_,t_=segs[k_]; i_=int(t_*SR); v[i_:i_+len(s_)]+=s_[:max(0,len(v)-i_)]
-        WHO[who]=talk.envelope(v,SR,nf)
+        WHO[who]=talk.visemes(v,SR,nf,[(segs[k_][1],segs[k_][1]+len(segs[k_][0])/SR,SAY[NAME][k_]) for k_ in idx])
 with ThreadPoolExecutor(4) as p: list(p.map(shot,range(len(SH))))
 fx=np.zeros((n,2)); vo=np.zeros(n)
 for s,t,g in fxs: s=np.stack([s,s],1) if s.ndim==1 else s; i=int(max(0,t)*SR); s=s[:max(0,n-i)]; fx[i:i+len(s)]+=s*g

@@ -1,11 +1,11 @@
 """talk.py: a still picture speaks. Mouth opens with the voice (jaw warp, dark inside, tongue, teeth), eyes blink, head sways. render(pic,faces,env,n,dst): env[name] = opening 0..1 per frame."""
 import numpy as np,cv2,subprocess
-F={"p2":{"papa":dict(up=[(196,396),(202,402),(209,411),(218,421),(228,426),(246,428.6),(258,427),(264,422)],chin=457,open=13,eyes=[(211,321,241,357),(269,324,287,360)],head=(225,360,75))},
-"p4":{"papa":dict(up=[(278,610),(286,617),(298,623),(312,625.5),(322,628)],chin=648,open=8,eyes=[],head=(315,570,75))},
-"p8":{"papa":dict(up=[(229,579),(235,590),(245,601),(255,608),(269,610),(283,608),(291,601)],chin=643,open=13,eyes=[(244,515,270,539)],head=(235,540,85)),
-      "beti":dict(up=[(532,652),(541,657),(555,658.4),(569,656),(579,648),(586,643)],chin=677,open=12,eyes=[(562,574,592,604),(523,579,534,601)],head=(575,600,75))},
-"p9":{"papa":dict(up=[(244.5,502),(256,509),(266,515),(278.7,522),(301,525),(314,521)],lo=[(244.5,502),(256,517),(273.6,530),(299,534),(314,532)],chin=568,open=12,rest=.55,eyes=[(253,398,289,432),(329,409,351,435)],head=(290,440,95)),
-      "beti":dict(up=[(468.5,548),(475,544.5),(489,546.8),(509,548),(527.5,543),(543,530),(552.5,525)],lo=[(468.5,548),(477.6,571.7),(491,575),(509,574),(530,564),(545.6,541),(553.6,525)],chin=602,open=9,rest=.45,eyes=[(514,447,564,480),(442,452,469,485)],head=(505,500,90))}}
+F={"p2":{"papa":dict(up=[(196,396),(202,402),(209,411),(218,421),(228,426),(246,428.6),(258,427),(264,422)],chin=457,open=20,eyes=[(211,321,241,357),(269,324,287,360)],head=(225,360,75))},
+"p4":{"papa":dict(up=[(278,610),(286,617),(298,623),(312,625.5),(322,628)],chin=648,open=15,eyes=[],head=(315,570,75))},
+"p8":{"papa":dict(up=[(229,579),(235,590),(245,601),(255,608),(269,610),(283,608),(291,601)],chin=643,open=20,eyes=[(244,515,270,539)],head=(235,540,85)),
+      "beti":dict(up=[(532,652),(541,657),(555,658.4),(569,656),(579,648),(586,643)],chin=677,open=19,eyes=[(562,574,592,604),(523,579,534,601)],head=(575,600,75))},
+"p9":{"papa":dict(up=[(244.5,502),(256,509),(266,515),(278.7,522),(301,525),(314,521)],lo=[(244.5,502),(256,517),(273.6,530),(299,534),(314,532)],chin=568,open=17,rest=.3,eyes=[(253,398,289,432),(329,409,351,435)],head=(290,440,95)),
+      "beti":dict(up=[(468.5,548),(475,544.5),(489,546.8),(509,548),(527.5,543),(543,530),(552.5,525)],lo=[(468.5,548),(477.6,571.7),(491,575),(509,574),(530,564),(545.6,541),(553.6,525)],chin=602,open=15,rest=.25,eyes=[(514,447,564,480),(442,452,469,485)],head=(505,500,90))}}
 def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
 def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
 def envelope(x,sr,n,fps=30):
@@ -14,6 +14,43 @@ def envelope(x,sr,n,fps=30):
     e=np.clip((e/r-.12)/.88,0,1.15)**.75; o=np.zeros(n); v=0.
     for i in range(n): v+=(e[i]-v)*(.75 if e[i]>v else .5); o[i]=v
     return o
+VOW={"ा":(1.,1.),"ि":(.38,1.),"ी":(.4,1.),"ु":(.34,.55),"ू":(.34,.5),"े":(.58,1.),"ै":(.72,1.),"ो":(.66,.62),"ौ":(.8,.7),"आ":(1.,1.),"अ":(.62,.95),"इ":(.38,1.),"ई":(.4,1.),"उ":(.34,.55),"ऊ":(.34,.5),"ए":(.58,1.),"ऐ":(.72,1.),"ओ":(.66,.62),"औ":(.8,.7),"ॉ":(.8,.75),"ऑ":(.8,.75)}
+def syllables(txt):
+    """(starts with closed lips?, opening, width, length) for every spoken syllable"""
+    out=[]
+    for w in txt.replace("़","").split():
+        w="".join(c for c in w if "\u0900"<=c<="\u097f" and c not in "।॥"); r=[]; i=0
+        while i<len(w):
+            c=w[i]
+            if c in VOW and c<"क": r.append([False,*VOW[c],1.5 if VOW[c][0]>.36 and c not in "अइउ" else 1.]); i+=1; continue
+            if "क"<=c<="ह":
+                lab=c in "पफबभम"; f=c in "व"; i+=1
+                while i+1<len(w) and w[i]=="्": lab=lab or w[i+1] in "पफबभम"; i+=2
+                v=(.6,.95); L=1.
+                if i<len(w) and w[i] in VOW: v=VOW[w[i]]; L=1.5 if w[i] in "ाीूेैोौॉ" else 1.; i+=1
+                elif i>=len(w) and r: v=(.0 if lab else .16,.9); L=.55          # last consonant without its vowel
+                r.append([lab,*v,L]); continue
+            i+=1
+        out+=r
+    return out
+def visemes(x,sr,n,lines,fps=30):
+    """lines: (start, end, words) in seconds. Per frame: opening 0..1 and width 0..1; the letters say the shape, the sound says how much and when"""
+    amp=envelope(x,sr,n,fps); o=np.zeros(n*4); w=np.ones(n*4); F4=fps*4
+    e=np.array([np.sqrt(np.mean(x[max(0,int((i/F4-.012)*sr)):int((i/F4+.012)*sr)+1]**2)+1e-12) for i in range(n*4)])
+    for a,b,txt in lines:
+        sy=syllables(txt); i0,i1=int(a*F4),min(int(b*F4),n*4-1); q=e[i0:i1]; on=np.where(q>.10*q.max())[0]
+        if not len(on) or not sy: continue
+        voiced=np.where(q>.10*q.max(),1.,.12); cum=np.cumsum(voiced); cum/=cum[-1]; L=np.array([s[3] for s in sy]); cut=np.concatenate([[0],np.cumsum(L)/L.sum()]); at=i0+np.searchsorted(cum,cut); at[-1]=i1
+        for k,s in enumerate(sy):                                               # closed lips fall on the nearest dip of the sound
+            if s[0] and 0<k: r=int(.07*F4); lo=max(i0,at[k]-r); at[k]=lo+int(np.argmin(e[lo:at[k]+r]))
+        at=np.maximum.accumulate(at)
+        for k,(lab,op,wd,_) in enumerate(sy):
+            p,r=at[k],max(at[k]+1,at[k+1]); m=r-p; u=np.arange(m)/m; shape=op*np.clip(np.sin(np.pi*np.clip(u*.86+.12,0,1)),0,1)**.55; shape=np.maximum(shape,(.0 if lab else .2)*op)
+            if lab: c=min(m,max(5,int(.05*F4))); shape[:c]=0
+            o[p:r]=shape[:max(0,len(o[p:r]))]; w[p:r]=wd
+    g=lambda s:(lambda k:k/k.sum())(np.exp(-np.arange(-int(4*s),int(4*s)+1)**2/(2*s*s)))
+    o=np.convolve(o,g(1.9),"same"); w=np.convolve(w,g(6),"same"); loud=np.interp(np.arange(n*4)/4,np.arange(n),np.clip(amp,0,1)); o=np.clip(o*(.72+.28*loud)*1.5,0,1.08)
+    return np.stack([o[::4],w[::4]])
 def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
     im=cv2.imread(path); h,w=im.shape[:2]; im=cv2.resize(im,(w*K,h*K),interpolation=cv2.INTER_LANCZOS4).astype(np.float32); H,W=im.shape[:2]; rng=np.random.default_rng(seed)
     P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r",str(fps),"-i","-","-c:v","libx264","-crf","12","-preset","ultrafast","-pix_fmt","yuv420p",dst],stdin=subprocess.PIPE)
@@ -28,12 +65,13 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
     for i in range(n):
         fr=im.copy(); T=t0+i/fps
         for name,f,x0,x1,y0,y1,X,Y,U,L,prof,jaw,bl,hw,ph in G:
-            e=float(env.get(name,np.zeros(n))[i]); ga=np.convolve(env.get(name,np.zeros(n)),np.ones(9)/9,"same")[i]; op=f["open"]*e
+            tr=env.get(name,np.zeros((2,n))); e=float(tr[0][i]); ga=np.convolve(tr[0],np.ones(11)/11,"same")[i]; op=f["open"]*e; wd=1-(1-float(tr[1][i]))*min(1,e*4)
+            flip=abs(f["up"][0][0]-f["head"][0])>abs(f["up"][-1][0]-f["head"][0]); xs=X[0]; a,b=f["up"][0][0],f["up"][-1][0]; uu=(xs-a)/(b-a); front=1-f.get("front",.62); uu=.5+(uu-(.5 if False else f.get("front",.6)))/max(wd,.4)+(f.get("front",.6)-.5)*1.; prof=np.clip(np.sin(np.pi*np.clip(uu,0,1)),0,1)**.6*(prof>0) if wd<.98 and "lo" not in f else prof
             mx,my=X.copy(),Y.copy(); gap0=(L-U); s=f.get("rest",1.) if "lo" in f else 1.; s=s+(1.05-s)*min(1,e*1.4) if "lo" in f else 1.; new=gap0*s+op*prof; new=np.where(prof>0,new,gap0*0)   # new opening height per column
             shift=np.where(prof>0,new-gap0,op*jaw)
             sh=cv2.GaussianBlur(shift.astype(np.float32).reshape(1,-1),(0,0),2.2*K if "lo" not in f else 2.6*K,borderType=cv2.BORDER_REPLICATE).ravel()
             low=U+np.maximum(new,0); d=Y-low[None]; reach=(f["chin"]-U.max())*1.0+26
-            fall=np.clip(1-np.maximum(0,d-(f["chin"]-L.max()))/26,0,1); fall=fall*fall*(3-2*fall)
+            fall=np.clip(1-np.maximum(0,d-(f["chin"]-L.max()))/(30+op),0,1); fall=fall*fall*(3-2*fall)
             below=d>=0; my=np.where(below,Y-sh[None]*fall,my)
             inside=(Y>U[None])&(d<0)&(prof[None]>0)
             if "lo" in f: my=np.where(inside,U[None]+(Y-U[None])*(gap0/np.maximum(new,.01))[None],my)
@@ -41,10 +79,10 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
                 b=max([max(0,1-abs(i/fps-t-.09)/.09) for t in bl] or [0]); b=min(1,b*1.35)
                 if b>0:
                     c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-(lid-Y)*.28-1.2,my)
-            mx+=hw*(1.6*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); my+=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-2.6*ga)
+            mx+=hw*(1.9*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); my+=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-4.2*ga)
             out=cv2.remap(im,(mx*K).astype(np.float32),(my*K).astype(np.float32),cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE)
             if "lo" not in f and op>.4:
-                hy=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-2.6*ga); hx_=hw*(1.6*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); YY=Y+hy; XX=X+hx_; Ux=np.interp(XX,X[0],U); Nx=np.interp(XX,X[0],op*prof); v=(YY-Ux)/np.maximum(Nx,.01); xx=(XX-f["up"][0][0])/(f["up"][-1][0]-f["up"][0][0])
+                hy=hw*(1.1*np.sin(2*np.pi*.31*T+ph)-4.2*ga); hx_=hw*(1.9*np.sin(2*np.pi*.23*T+ph)+.8*np.sin(2*np.pi*.61*T)); YY=Y+hy; XX=X+hx_; Ux=np.interp(XX,X[0],U); Nx=np.interp(XX,X[0],op*prof); v=(YY-Ux)/np.maximum(Nx,.01); xx=(XX-f["up"][0][0])/(f["up"][-1][0]-f["up"][0][0])
                 m=((YY>Ux)&(YY<Ux+Nx)).astype(np.float32); m=cv2.GaussianBlur(m,(0,0),.9*K/2); amb=np.clip(im[int(U.mean()*K)-20:int(U.mean()*K),int(X[0][0]*K)+0:].mean()/110,.35,1.1)
                 ins=np.empty(out.shape,np.float32); ins[:]=(18,14,38); tong=np.clip((v-.45)/.35,0,1)*np.exp(-((xx-.55)/.28)**2); ins+=tong[...,None]*(np.array([58,52,128],np.float32)); teeth=(np.clip((.26-v)/.1,0,1)*np.clip((Nx-3.5)/3,0,1)*np.exp(-((xx-.6)/.22)**4)); ins+=teeth[...,None]*np.array([150,170,180],np.float32); ins*=amb
                 out=out*(1-m[...,None])+ins*m[...,None]
