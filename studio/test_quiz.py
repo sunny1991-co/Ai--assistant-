@@ -892,6 +892,17 @@ def test_no_broken_script_no_giveaway_no_same_answer_twice():
     assert len(got) == 7
 
 
+def test_years_are_said_in_hindi_and_dots_are_a_pause():
+    import quiz_video as v
+    assert v.say("सही जवाब है... B, कर्नाटक।") == "सही जवाब है, B, कर्नाटक।"
+    assert v.say("स्थापना 1336 ईस्वी में") == "स्थापना तेरह सौ छत्तीस ईस्वी में"
+    assert v.say("2026 में बजट") == "दो हज़ार छब्बीस में बजट"
+    assert v.say("सोचिए...") == "सोचिए"
+    assert v.say("10,000 रुपये और 4096") == "10,000 रुपये और 4096"
+    assert v.say("1000 ईस्वी, सन् 1857") == "एक हज़ार ईस्वी, सन् अठारह सौ सत्तावन"
+    assert v.say("1488 × 5/12 = 620") == "1488 गुणा 5 बटा 12 बराबर 620"
+
+
 def test_24_dec_review_finds_are_kept_out():
     """24 Dec review: a Thai letter (empty box), a class of one question."""
     import quiz as qz
