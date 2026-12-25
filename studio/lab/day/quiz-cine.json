@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "d",
+ "now": "e f g h",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -25,5 +25,35 @@
   "h1": "The truck drives slowly towards the camera, headlights swing, fog flows over the road, the branches of the big trees sway strongly in the wind, leaves fly.",
   "h5": "The bearded driver stares in terror, breathes fast, his eyes dart from side to side, he speaks with trembling lips and turns the steering wheel, light flickers over his face.",
   "h8": "The driver turns around slowly and sweeps his torch through the fog, calls out with an open mouth, trees sway, the flame of the lantern on the ground flickers."
+ },
+ "e": {
+  "q18": "The old father beams with pride and speaks happily with clearly moving lips and raised eyebrows, lifts the steel tiffin box towards his son, nods; the son in front, seen from behind, stiffens.",
+  "q20": "The old father's smile fades, he swallows, forces a small brave smile and speaks softly with moving lips, nods twice, presses the tiffin box to his chest. No tears.",
+  "q19": "The son grins falsely and speaks quickly with moving lips to somebody on the right, points back over his shoulder, his eyes flicker nervously; behind him the old father slowly lowers his head.",
+  "q21": "The old father lowers his head slowly, looks at the floor, says a few quiet words with barely moving lips, nods humbly. No tears.",
+  "q11": "The woman kneels before the old father, looks into his face, her eyes widen as she recognises him, she speaks with moving lips in loving disbelief, hand on her heart, shakes her head slightly. No tears.",
+  "q12": "The old father looks at the woman, squints, then his eyebrows fly up, he laughs with joy and speaks with moving lips, lifts one hand to show how small she once was.",
+  "q22": "The woman speaks with deep gratitude, clearly moving lips, a soft smile, one single tear runs slowly down, she folds her hands before her chest; the old father in front listens and does not move."
+ },
+ "f": {
+  "q13": "The old father laughs modestly, waves his hand as if it was nothing, speaks with moving lips, shrugs his shoulders and chuckles; the woman in front listens.",
+  "q14": "The woman holds the old father's hand, turns her face up to the right and asks a serious question with moving lips, raised eyebrows; the father looks down embarrassed.",
+  "q15": "The son looks down in shame, his lips tremble, he closes his eyes, takes a breath, then lifts his head and says one honest sentence with clearly moving lips. No tears.",
+  "q16": "The old father looks up to the right, smiles tenderly and speaks with moving lips, lifts the tiffin box a little to invite him; the woman beside him smiles, stands up quietly and steps out of the picture to the left.",
+  "q17": "The son bows his head deeper and speaks with moving lips, sorry, his shoulders sink; the father strokes his hair slowly and smiles.",
+  "q23": "The old father chuckles, shakes his head lovingly and speaks with moving lips, pats his son's hands; the son looks up at him and begins to smile."
+ },
+ "g": {
+  "h13": "The driver trembles, looks over his shoulder, then whispers a question to the old man with clearly moving lips and wide eyes, fog drifts, the lamp swings.",
+  "h14": "The old man looks into the steam and speaks slowly and sadly with moving lips, lifts his eyes to the driver, steam rises, fog drifts, the lamp flickers.",
+  "h15": "The old man holds out the steaming glass of tea, speaks gently with moving lips and smiles mysteriously, steam curls, the trees behind him sway.",
+  "h16": "The driver brings his face close to the framed photographs, his eyes move from one to the other, he speaks slowly, then his face freezes with shock, the flame flickers.",
+  "h17": "The driver looks around in panic, calls out with moving lips, steps back and holds on to the counter, thick steam rises from the glass of tea, fog flows in.",
+  "h12": "Fog flows slowly through the empty tea stall, thick steam curls up from the one glass of tea, the lamp swings and flickers, cobwebs move in the wind.",
+  "h7": "Stones break off the edge of the broken bridge and fall into the gorge, the river foams far below, fog rises, the headlights of the truck flicker."
+ },
+ "h": {
+  "h2": "The driver steers the big wheel with small movements, hums, yawns, then squints forward, surprised, and speaks to himself with moving lips, the ornaments swing, dark trees pass by the window.",
+  "h11": "The flame of the oil lamp flickers strongly, light and shadow dance over the two framed photographs, the marigold garlands swing, dust floats, slow camera push in to the right photograph."
  }
 }
