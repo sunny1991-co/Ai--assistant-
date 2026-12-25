@@ -119,6 +119,13 @@ JOBS = [("o1", ["o1"], "The young Lord Krishna of image 1, now looks straight in
         ("o8", ["o8"], "The child Hanuman of image 1, looks into the camera, sweet smile, golden mace on the shoulder, tail behind him." + OW),
         ("t1", ["o3", "o2"], "New scene: the baby Krishna of image 1 and Radha of image 2 as a baby girl of the same age sit side by side in a palace garden on a cold misty morning. He is wrapped to the chin in one thick red quilt with golden stars and has a naughty side glance. She has no quilt and cries with open mouth and big shiny tears." + TW),
         ("t2", ["o5", "o6"], "New scene: Lord Shiva of image 1 on the left and Goddess Parvati of image 2 on the right face each other on snowy mount Kailash, he looks stern with drawn brows and closed lips, she smiles calmly and bravely." + TW)]
+# Repairs: Hanuman had got a human face, Ganesha both tusks, the baby no feather, Shiva no moon and a toy mountain.
+JOBS = [("h1", ["o8"], "The child Hanuman of image 1 exactly as he is: a MONKEY face with a protruding round peach monkey muzzle, short light brown fur on cheeks, arms and body, monkey ears, never a human child. Sweet smile, looks into the camera, golden mace on the shoulder, long monkey tail behind him, golden crown, red dhoti." + OW),
+        ("h2", ["o8"], "Edit image 1: only make the picture taller, with more soft glowing green and golden background above the crown and more red dhoti and flowers below. The monkey face with the round muzzle, fur, crown, mace, tail and hands stay exactly as they are. No text."),
+        ("g1", ["n7"], "Edit image 1: only the tusk on the LEFT side of the picture is broken off, a very short flat blunt stump remains there. The white tusk on the RIGHT side stays whole. Everything else exactly the same. No text."),
+        ("b1", ["n3"], "Edit image 1: add one tall complete peacock feather with green and blue eye standing on the left side of his golden crown, and make his skin everywhere soft sky blue like the young Krishna in devotional pictures. Same laughing face, everything else exactly the same. No text."),
+        ("t3", ["n3", "n2"], "New scene: on the left the baby Krishna of image 1 with sky-blue skin and one tall peacock feather in the crown, wrapped to the chin in one very thick puffy red quilt with golden stars, naughty side glance and cheeky smile. On the right the Radha of image 2 as a baby girl of the same age, no quilt, cries loudly with wide open mouth and big shiny tears. Misty cold palace garden." + TW),
+        ("t4", ["n5", "n6"], "New scene, wide snowy mount Kailash far behind them: on the left Lord Shiva of image 1 with crescent moon in the hair, three horizontal white lines and third eye on the forehead, cobra around the neck, stern with drawn brows and closed lips; on the right Goddess Parvati of image 2, calm brave smile. Both turned three-quarter to each other, heads and shoulders only, no hands, nothing in front of them." + TW)]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -161,6 +168,7 @@ except Exception as exc:
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("parv", here.parent / "krodh/parvati.webp"), ("brain", here.parent / "dimaag/brain.webp"), ("kan", here.parent / "kanha/kanha.webp"), ("rad", here.parent / "kanha/radha.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
+refs.update({f"n{k}": base64.b64encode((here.parent / f"owner/o{k}.webp").read_bytes()).decode() for k in (1, 2, 3, 5, 6, 7)})
 refs.update({f"o{k}": base64.b64encode((here.parent / f"owner/c{k}.webp").read_bytes()).decode() for k in range(1, 9)})
 refs.update({f"s{k}": base64.b64encode((here.parent / f"sweet/s{k}.webp").read_bytes()).decode() for k in range(1, 7)})
 refs = {k: v for k, v in refs.items() if any(k in r for _, r, _ in JOBS)}   # Kaggle takes at most 1 MB of source
