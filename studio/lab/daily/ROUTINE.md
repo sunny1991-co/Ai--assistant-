@@ -13,7 +13,7 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 | 19:32 | Numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
 
-(owner, 25 Dec, 22:55: "teenon channelon mein pratidin video shaam 6 se 8 ke beech upload karna": one video a day per channel, between 18:00 and 20:00. Older hours in this file no longer count.)
+(owner, 25 Dec evening: "teenon channelon mein pratidin video shaam 6 se 8 ke beech upload karna": one video a day per channel, between 18:00 and 20:00. Older hours in this file no longer count.)
 
 A time is a target, never a reason to publish something weak: late or not at all is better.
 
@@ -100,31 +100,31 @@ demand {id, views >= 100000}, hearing >= 9 with wrong_words 0, duel {better, of 
 Fill it only from what was really measured or seen. What fails is made better, not argued through. First case: the cylinder Short v1 lost 2 of 2 and was held back.
 48 hours after upload look at the numbers and write what to change in the next one.
 
-## Clock times in the Rashifal, and the AI line (owner, 25 Dec, 22:15 IST)
+## Clock times in the Rashifal, and the AI line (owner, 25 Dec evening IST)
 - `studio/lab/tools/muhurt.py DATE` gives nakshatra, tithi, Moon sign with their end times, Abhijit, Rahu Kaal, Sarvartha Siddhi, Guru/Ravi Pushya (checked against two panchangs for 26 and 27 Dec: within a minute). When the day has a good muhurt, SAY its time and show it large on the screen ("दोपहर 12:01 से 12:42 तक"), with "दिल्ली का समय". Rahu Kaal calmly, no fear. No muhurt invented on a plain day. Compare with one panchang page before publishing.
 - 27 Dec: Moon in Cancer till 18:05, then Leo; Abhijit 12:01 to 12:42; no special yoga. Give each sign more time than on 26 Dec.
 - People should look and behave like real people: real motion, natural voices, everyday rooms.
 - YouTube descriptions of new videos no longer carry our own sentence about AI. YouTube's own disclosure (containsSyntheticMedia) STAYS ON: voices sound real. Facebook captions keep the short line, because nothing else tells it there.
-- (owner, 25 Dec, 22:20) The Rashifal must sound PREPARED, not common: name the nakshatra, the house and the planet behind the advice, each with its plain meaning. Good AND bad for the signs, never "all is well" for everybody. Signs with a real yoga get time; signs without one get a few words or share one sentence. Everything out of `studio/lab/tools/gochar.py DATE`, nothing invented; no fear, no sure promises. Weakest first, strongest last. Whole, flowing sentences; never the words अच्छाई or कमी as labels, in the voice or on the screen. First script: `studio/lab/films/kal27.md`.
-- (owner, 25 Dec, 22:30) No sentence pattern twice in one Rashifal: every sign its own planet, its own subject (papers, temper, shopping, lent money, guests, a match, work, sleep) and its own way to begin (question, advice, a joke). The Moon's move only in the opening.
-- (owner, 25 Dec, 22:35) Not chatty and not childishly easy ("सिर पर बैठे हैं" is wrong). The language of a learned pandit: गोचर, भाव, नक्षत्र, वक्री, दृष्टि, संकेत, योग; then one clear piece of advice that everybody understands.
-- (owner, 25 Dec, 22:40) The planet or nakshatra stands at the beginning in some signs, in the middle in others, at the end in others; never the same place three times in a row.
-- (owner, 25 Dec, 22:50, he approved the text of 27 Dec) Every day all of it changes: the opening, the muhurt sentence, the ending, the order of the signs, the subject of each sign, and where the planet stands (random, no pattern). `studio/lab/tools/fresh.py studio/lab/films/kalNN.md` must say "fresh" before the voice is made.
+- (owner, 25 Dec evening) The Rashifal must sound PREPARED, not common: name the nakshatra, the house and the planet behind the advice, each with its plain meaning. Good AND bad for the signs, never "all is well" for everybody. Signs with a real yoga get time; signs without one get a few words or share one sentence. Everything out of `studio/lab/tools/gochar.py DATE`, nothing invented; no fear, no sure promises. Weakest first, strongest last. Whole, flowing sentences; never the words अच्छाई or कमी as labels, in the voice or on the screen. First script: `studio/lab/films/kal27.md`.
+- (owner, 25 Dec evening) No sentence pattern twice in one Rashifal: every sign its own planet, its own subject (papers, temper, shopping, lent money, guests, a match, work, sleep) and its own way to begin (question, advice, a joke). The Moon's move only in the opening.
+- (owner, 25 Dec evening) Not chatty and not childishly easy ("सिर पर बैठे हैं" is wrong). The language of a learned pandit: गोचर, भाव, नक्षत्र, वक्री, दृष्टि, संकेत, योग; then one clear piece of advice that everybody understands.
+- (owner, 25 Dec evening) The planet or nakshatra stands at the beginning in some signs, in the middle in others, at the end in others; never the same place three times in a row.
+- (owner, 25 Dec evening, he approved the text of 27 Dec) Every day all of it changes: the opening, the muhurt sentence, the ending, the order of the signs, the subject of each sign, and where the planet stands (random, no pattern). `studio/lab/tools/fresh.py studio/lab/films/kalNN.md` must say "fresh" before the voice is made.
 
-## Muhurt videos and the weekly song (owner, 25 Dec, 23:05)
+## Muhurt videos and the weekly song (owner, 25 Dec evening)
 "Jab bhi koi shubh muhurt ho uski video alag banegi, aur hafte mein ek bhakti song zaroor aayega." For भजन और भाग्य:
 - Shubh muhurt (Pushya with Thursday or Sunday, Sarvartha Siddhi / Amrit Siddhi, parv puja times, purchase and wedding days): a Short of its own, public the evening before (20:00, two hours after the Rashifal; or the Rashifal waits). It says from when to when (IST, place named), what the time is good for, what to avoid. Times from studio/lab/tools/muhurt.py and compared with two panchang sites; differ by more than 2 minutes: not published. No muhurt on a plain day, never invented. Every Sunday look 14 days ahead and write the dates below.
 - Every week one bhakti song, Sunday 20:00: own words, own tune, no famous melody, no child's voice, the approved six figures, words on the screen. Work starts on Wednesday; the owner hears the song first. The gate is the same.
 - Next dates (muhurt.py, Delhi; still to be compared with two panchang sites before use): 30 Dec 15:37 to 31 Dec 07:13 Sarvartha Siddhi (video 29 Dec evening) · 2 Jan 07:14 to 19:20 Sarvartha Siddhi · 3 Jan Krishna Ekadashi · 4 Jan 07:14 to 00:15 Sarvartha Siddhi · 9 Jan from 12:16 Sarvartha Siddhi · 15 Jan 07:15 to 23:51 Sarvartha Siddhi · Makar Sankranti mid January. Kharmas until Makar Sankranti: never call a day good for a wedding or a house entry before it.
 - First song: Sunday 3 Jan 2027 (work from 30 Dec).
 
-## खुला पिटारा from now on (owner, 25 Dec, 23:20)
+## खुला पिटारा from now on (owner, 25 Dec evening)
 Story videos full of curiosity: "what will have happened?", the answer only at the very end, so that people stay. Two kinds, whichever runs better that week: (a) spooky mystery stories, (b) how an ordinary person built a successful, profitable business (true ones: facts from two sources, no promise of income). Cinematic: at least 60% of the running time real motion clips (steps, trees in the wind, doors, smoke, faces), never the feeling of photos shown one after another; the remaining stills carry camera motion, fog, rain or light. Before publishing measure it: seconds of clips / length >= .6, written into pass.json's notes. Horror without blood, no children in danger, no real place or person called haunted.
 
-## सच समझो from now on (owner, 25 Dec, 23:30)
+## सच समझो from now on (owner, 25 Dec evening)
 Things ordinary people see around them every day and do not know the reason of, like the hole in the aeroplane window (about 700 views, our best). What a common person wants to know, and what is in the trend. Not abstract science, not inside the body unless everybody feels it. Test for a subject: would a shopkeeper, a mother and a student all have seen it this week, and would each say "अरे हाँ, ये क्यों?"
 
-## Acting and continuity (owner, 25 Dec, 23:45, on the father story: movement good, keep it for every video)
+## Acting and continuity (owner, 25 Dec evening, on the father story: movement good, keep it for every video)
 - Every spoken line has a clip of its own whose face plays exactly that line; never one clip under three lines. Fewer tears: at most one shot in a film, else dry eyes.
 - Who is in the scene stays in the scene: when two people talk, the shoulder or back of the listener stands in the picture. Nobody disappears, comes or walks between two lines. Who sits stays sitting, until we see him stand up. The sheet is read once only for this.
-- (owner, 25 Dec, 23:55: "ye galtiyan mujhe dikhane se pehle pakda karo, ye tumhara kaam hai") No story is shown to him before studio/lab/tools/scene_check.py says "continuity ok". film.py builds only draft*.mp4 while it does not. Then the sheet is read four times, each time for one thing only: 1 who is where, 2 faces and tears against the words, 3 hands, eyes, extra people, 4 captions.
+- (owner, 25 Dec evening: "ye galtiyan mujhe dikhane se pehle pakda karo, ye tumhara kaam hai") No story is shown to him before studio/lab/tools/scene_check.py says "continuity ok". film.py builds only draft*.mp4 while it does not. Then the sheet is read four times, each time for one thing only: 1 who is where, 2 faces and tears against the words, 3 hands, eyes, extra people, 4 captions.
