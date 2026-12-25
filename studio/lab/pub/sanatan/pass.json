@@ -1,0 +1,46 @@
+{
+ "short.mp4": {
+  "sha256": "506f74990823660f294c8cb04a89750fb221df8e011902866336a57ac97086ce",
+  "compared_with": "i0yRTXYF964",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": false,
+   "motion": false,
+   "owner_ok": {
+    "points": [
+     "own_voice",
+     "motion"
+    ],
+    "words": "Rashifal wale mein se pandit Ji hata do / Theek hai upload kar do (25 Dec)"
+   },
+   "same_faces": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "i0yRTXYF964",
+    "views": 543075
+   },
+   "hearing": 10,
+   "wrong_words": 0,
+   "duel": {
+    "better": 4,
+    "of": 4
+   },
+   "sources": [
+    "Swiss Ephemeris (Lahiri)",
+    "shubhpanchang.com 2026-12-26: Pushya till 8:13 PM"
+   ]
+  }
+ }
+}

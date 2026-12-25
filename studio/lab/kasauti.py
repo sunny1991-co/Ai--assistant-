@@ -7,7 +7,9 @@ YES = {"hook": "a question or surprise is seen and heard in the first two second
        "feelings": "face and voice fit the moment of the story", "text": "every caption right, no empty boxes, no face covered", "honest": "no fear, no false promise, title says what the video holds",
        "ending": "a question or a reason to comment and come back at the end"}
 def missing(k):
-    bad = [f"{n}: {why}" for n, why in YES.items() if k.get(n) is not True]
+    # The owner may wave own_voice and motion himself, for one video he has seen: "owner_ok": {"points": [...], "words": "what he wrote"}. Nothing else can be waved.
+    o = k.get("owner_ok") or {}; waved = [p for p in o.get("points", []) if p in ("own_voice", "motion") and o.get("words")]
+    bad = [f"{n}: {why}" for n, why in YES.items() if k.get(n) is not True and n not in waved]
     if (k.get("demand") or {}).get("views", 0) < 100_000 or not (k.get("demand") or {}).get("id"): bad.append("demand: a video of this kind with 100,000 views or more is named")
     if k.get("hearing", 0) < 9 or k.get("wrong_words", 1): bad.append("hearing: 9 of 10 or more and no wrong word")
     d = k.get("duel") or {}
