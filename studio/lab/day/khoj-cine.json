@@ -12,7 +12,7 @@
   "k6": "The worker in the yellow helmet lowers the red gas cylinder into the glowing water tank, bubbles rise, water splashes softly, the other cylinders move slowly on the conveyor.",
   "k7": "The woman in yellow bends over the red gas cylinder, turns it a little and points at its collar with her finger, looks up at the delivery man, speaks, he nods and smiles."
  },
- "now": "d",
+ "now": "e f",
  "c": {
   "r1": "The man's hand wipes the dust off the red steel with the cloth in slow strokes, dust falls and glitters in the light, the white marking stays sharp and unchanged.",
   "r2": "The bright blue water inside the cut open red cylinder rises quickly from the bottom to the top, swirls and presses against the steel wall, light caustics dance.",
@@ -25,5 +25,17 @@
   "r9": "The finger slides slowly along the white marking on the red steel and taps the letter, dust drifts in the light ray, the marking stays sharp and unchanged.",
   "r10": "The worker rolls the red cylinder over the floor away from the line with both hands, heavy steps, dust in the sun beams.",
   "r11": "Blue gas flames flicker under the pot, steam rises, the children in the background move and laugh, slow camera push towards the red cylinder."
+ },
+ "e": {
+  "k1b": "The pink brain character with the cap shakes his head firmly, says no, then speaks urgently with wide eyes and clearly moving lips, points at the red cylinder.",
+  "k9b": "The orange finger character lights up, counts proudly, speaks with a big open smile and clearly moving lips, nods, very pleased with himself.",
+  "k9c": "The orange finger character tilts his head, raises his eyebrows, asks a curious question with moving lips, blinks and waits for the answer.",
+  "k5b": "The pink brain character with the cap teaches like a kind teacher before the empty green board, speaks steadily with clearly moving lips, raises one finger, nods after each sentence, eyes lively. The board stays empty."
+ },
+ "f": {
+  "k4b": "The pink brain character with the cap laughs kindly, waves his hand to calm the frightened orange finger character and speaks with moving lips; the finger character breathes out relieved.",
+  "k3b": "The orange finger character leans over the red cylinder, looks at it closely, then looks up and asks a question with moving lips and raised eyebrows.",
+  "k9d": "The orange finger character nods wisely, winks, speaks with a clever smile and clearly moving lips, lifts his chin.",
+  "k8b": "The pink brain character with the cap turns to the viewer, speaks friendly with clearly moving lips and invites with his hand; the orange finger character beside him nods and smiles."
  }
 }

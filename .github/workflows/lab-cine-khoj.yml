@@ -8,7 +8,7 @@ permissions:
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -22,7 +22,9 @@ jobs:
           KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
           CINE_DAY: khoj
         run: |
-          export CINE_BATCH=$(python -c "import json; print(json.load(open('studio/lab/day/khoj-cine.json'))['now'])")      # the batch named "now"
           [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
-          python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
-          cd "$RUNNER_TEMP/a" && tar cf cine-khoj-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-khoj-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"
+          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/khoj-cine.json'))['now'])"); do      # one batch after the other, each its own tar
+            export CINE_BATCH; rm -rf "$RUNNER_TEMP/a"
+            python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a" || echo "::warning::batch $CINE_BATCH brought nothing"
+            (cd "$RUNNER_TEMP/a" && ls k | grep -q mp4 && tar cf cine-khoj-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-khoj-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY") || true
+          done

@@ -21,7 +21,8 @@ for s,e in zip(SH,ends):
         pose[w]=p
     lines=[k for k in range(len(A)) if A[k]<e-.15 and A[k]+d["SEG"][k][2]-d["SEG"][k][1]>s[0]+.3]
     for k in lines:
-        w=d["SEG"][k][4]; used.setdefault(n,set()).add(k)
+        w=d["SEG"][k][4]
+        if not c.get("voice_over"): used.setdefault(n,set()).add(k)
         if w not in c["who"] and not c.get("voice_over"): bad.append(f"{s[0]:.1f}s {n}: {w} speaks and is not in the picture")
     gone=[w for w in here if w not in c["who"]]
     if gone and not new and not c.get("alone"): bad.append(f"{s[0]:.1f}s {n}: {', '.join(gone)} vanished")
