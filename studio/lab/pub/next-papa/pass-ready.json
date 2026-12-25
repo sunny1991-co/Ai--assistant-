@@ -1,0 +1,15 @@
+{
+ "short.mp4": {
+  "sha256": "e09c55effb15f46aa959475802309525c5ae8ab7a0da19344e691bb3375f6002",
+  "compared_with": "VkRfY8pGXnY",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  }
+ }
+}
