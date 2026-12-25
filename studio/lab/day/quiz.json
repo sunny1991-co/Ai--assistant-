@@ -1,6 +1,18 @@
 {
  "todo": [
-  "q8"
+  "h1",
+  "h2",
+  "h3",
+  "h5",
+  "h6",
+  "h7",
+  "h8",
+  "h9",
+  "h10",
+  "h11",
+  "h12",
+  "ha",
+  "hb"
  ],
  "seeds": [
   7061,
@@ -49,38 +61,72 @@
   "q10": [
    "",
    "Close view of a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag, sits on the floor of a bright modern office lobby, looks up surprised and delighted with raised eyebrows and an open smile, blurred glass front behind him."
+  ],
+  "h1": [
+   "",
+   "A colourful decorated Indian truck with bright headlights drives towards us on a lonely forest road, huge dark trees bend over the road, fog flows over the asphalt, the full moon behind branches. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h2": [
+   "",
+   "Close view of an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, he sits at the big steering wheel in the cab of his truck, hums and smiles tiredly, small hanging ornaments, dark foggy forest behind the side window. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h3": [
+   "",
+   "At the edge of a lonely forest road stands an Indian village woman of about forty-five, plain white saree over her head, sad kind face, she holds an old brass lantern with a warm flame, lifts the lantern high with one hand and raises the other hand as a stop sign, her saree blows in the wind, seen from the road, full figure. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h5": [
+   "",
+   "Very close view of an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, terrified, wide open eyes, sweat on his forehead, light of the dashboard on his face, he holds the steering wheel tightly with both hands. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h6": [
+   "",
+   "Seen through the windscreen of a truck: in the middle of the foggy forest road, directly in the headlights, stands an Indian village woman of about forty-five, plain white saree over her head, sad kind face, she holds an old brass lantern with a warm flame, both arms spread wide to stop the truck, her saree flutters. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h7": [
+   "",
+   "A broken old road bridge in the forest: in the light of truck headlights the asphalt suddenly ends, jagged edge, stones fall into a deep dark gorge with a wild river, fog rises, no people. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h8": [
+   "",
+   "An Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt stands beside his truck on the foggy forest road and shines a torch around him, frightened, nobody is there, trees sway, only an old brass lantern stands burning on the ground. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h9": [
+   "",
+   "A small roadside tea stall made of wood in the foggy forest at night, one yellow lamp, steam rises; a very old Indian tea seller of about seventy-five, thin, long white beard, grey woollen shawl, white turban, deep calm eyes pours tea from a kettle into a glass; in front of him on a bench sits an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, trembling, wrapped in a blanket. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h10": [
+   "",
+   "Close view of a very old Indian tea seller of about seventy-five, thin, long white beard, grey woollen shawl, white turban, deep calm eyes, he sits behind his steaming kettle at a wooden tea stall, looks straight at us and speaks quietly with a mysterious soft smile, yellow lamp light on his face. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h11": [
+   "",
+   "The wooden wall inside an old tea stall: two old framed photographs side by side with marigold garlands, the left one shows an Indian village woman of about forty-five, plain white saree over her head, sad kind face, the right one shows a very old Indian tea seller of about seventy-five, thin, long white beard, grey woollen shawl, white turban, deep calm eyes; a small oil lamp flickers below, dust in the light. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "h12": [
+   "",
+   "An empty wooden tea stall at dawn covered in cobwebs and dust, broken bench, cold rusty kettle, but in the middle on the counter stands one fresh glass of hot tea with thick steam, fog flows in, nobody there. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
   ]
  },
  "talks": [
   {
-   "name": "qa",
+   "name": "ha",
    "takes": 2,
    "voices": {
-    "Papa": "Algieba",
-    "Rohan": "Achird"
+    "Raghu": "Algenib",
+    "Kamla": "Vindemiatrix"
    },
-   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm, rural Hindi colour.\nRohan: his son of thirty, office manager, tense, low voice.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nPapa's first line: proud and happy. Rohan: shocked, whispers, hurried, ashamed. 'gaon se aaye hain, kaam wale hain' is said louder to someone else, forced and false. After it a silence. Papa's 'ji sahab': very quiet, hurt, yet he protects his son. No crying.\n#### TRANSCRIPT\n",
-   "text": "Rohan: पापा? आप... यहाँ? ऑफ़िस में?\nPapa: बेटा, तू टिफ़िन भूल आया था। माँ ने तेरे पसंद के पराँठे रखे हैं।\nRohan: धीरे बोलिए! सब देख रहे हैं। ये चप्पल... ये झोला...\nPapa: अच्छा, अच्छा... मैं बाहर बैठ जाता हूँ।\nRohan: अरे, ये? ये तो... गाँव से आए हैं। काम वाले हैं।\nPapa: जी साहब... काम वाला ही हूँ।"
+   "how": "# AUDIO PROFILE\nRaghu: a truck driver of thirty-five from Bihar, rough warm voice.\nKamla: a village woman of forty-five, soft, sad, a little breathless, a mother; low, never a witch.\n## THE SCENE\nTwo o'clock at night, a lonely foggy forest road. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nRaghu's first line: surprised, half to himself. Kamla: pleading, almost a whisper. Raghu then nervous with a small forced laugh. 'ye to peeche chhoot gayi thi': real fear, breath catches, slow. Kamla's 'ruk jaao!': a loud desperate cry. Raghu's 'he bhagwan': trembling, stunned. Last line: calls out into the empty night, then very quiet. Leave a pause between the lines.\n#### TRANSCRIPT\n",
+   "text": "Raghu: अरे... रात के दो बजे, इस जंगल में... औरत?\nKamla: भैया... आगे मत जाओ।\nRaghu: ना बाबा ना! मैं नहीं रुकने वाला।\nRaghu: ये... ये तो पीछे छूट गई थी! फिर आगे... कैसे?\nKamla: रुक जाओ!\nRaghu: हे भगवान... आगे तो पुल ही नहीं है!\nRaghu: बहन जी? ... कहाँ गई?"
   },
   {
-   "name": "qb",
+   "name": "hb",
    "takes": 2,
    "voices": {
-    "Papa": "Algieba",
-    "Madam": "Sulafat"
+    "Raghu": "Algenib",
+    "Baba": "Algieba"
    },
-   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm, rural Hindi colour.\nMadam: owner of the company, thirty-eight, normally in command, now moved like a child.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nMadam's first line: disbelief, joy, voice almost breaks. Papa's 'gudiya': he recognises her, delighted. Madam tells the bicycle with a lump in her throat. Papa laughs it off gently. Madam's last question: calm, serious.\n#### TRANSCRIPT\n",
-   "text": "Madam: मास्टर जी? आप... यहाँ ज़मीन पर?\nPapa: अरे... गुड़िया? तू इतनी बड़ी हो गई!\nMadam: मेरी फीस भरने के लिए, आपने अपनी साइकिल बेच दी थी। ये पूरी कंपनी... उसी फीस से बनी है।\nPapa: अरे, साइकिल का क्या है बिटिया... पैदल भी पहुँच जाते थे।\nMadam: रोहन... तुम जानते हो इन्हें?"
-  },
-  {
-   "name": "qc",
-   "takes": 2,
-   "voices": {
-    "Papa": "Algieba",
-    "Rohan": "Achird"
-   },
-   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm.\nRohan: his son of thirty.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nRohan's first line: long breath, voice breaks, ashamed, then clear and proud on 'mere papa hain'. Papa: tender, as if nothing happened. Rohan: close to tears, small smile. Papa's last line: a warm little laugh.\n#### TRANSCRIPT\n",
-   "text": "Rohan: जी... ये... ये मेरे पापा हैं।\nPapa: चल बेटा, पराँठे ठंडे हो रहे हैं।\nRohan: पापा... मुझे माफ़ कर दीजिए।\nPapa: अरे पगले! पहले खा ले... भूखे पेट कोई माफ़ी नहीं माँगता।"
+   "how": "# AUDIO PROFILE\nRaghu: a truck driver of thirty-five from Bihar, rough warm voice, still trembling.\nBaba: an old tea seller of seventy-five, slow, deep, tender, a secret in his voice.\n## THE SCENE\nTwo o'clock at night, a small tea stall in the foggy forest. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nRaghu whispers, still shaking. Baba tells it calmly, with love, as one speaks of a daughter. Raghu's 'wo zinda nahi hai': slowly understands. Baba's tea line: gentle, almost smiling. Raghu at the wall: first curious, then his voice stops at 'ye to aap hain'. Last 'baba?' twice: first normal, then a frightened whisper. Leave a pause between the lines.\n#### TRANSCRIPT\n",
+   "text": "Raghu: बाबा... सफ़ेद साड़ी, हाथ में लालटेन... वो कौन थी?\nBaba: कमला। दस साल पहले, उसका बेटा इसी पुल से गिरा था।\nBaba: उस रात से... वो किसी और के बेटे को गिरने नहीं देती।\nRaghu: दस साल से? मतलब... वो ज़िंदा नहीं है?\nBaba: चाय पी ले बेटा... ठंडी हो जाएगी।\nRaghu: बाबा, ये दीवार पर कमला की फोटो... और इसके बगल में... ये तो आप हैं!\nRaghu: बाबा? ... बाबा?"
   }
  ]
 }
