@@ -54,6 +54,8 @@ jobs:
           if lacks or p["sha256"] != h: raise SystemExit(f"no pass: {lacks or 'another file'}")
           open(os.environ["GITHUB_ENV"], "a").write(f"DONE=yt-done/lab-{h[:16]}\n")
           P
+      - name: The owner's gate, all points
+        run: python studio/lab/kasauti.py "$DIR"
       - name: Check again, upload private
         env:
           YOUTUBE_PRIVACY_STATUS: private

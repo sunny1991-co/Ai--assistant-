@@ -91,3 +91,9 @@ Shorts of 30 days (at least 48 h old) of 70 channels like ours, by IST hour of u
 - Pictures are not what decides: Gemini gives the winners 3 to 6 for pictures in stories, ours 7. Subject and story first, polish second.
 - Hardly any of them asks for a subscription: asking is not the lever.
 Proposed to the owner on 25 Dec, not yet agreed: one kind per channel for 14 days (one sign and 2027 with Pandit ji; things at home; family story with a hidden truth), 60 to 150 s, one fixed hour, then judge.
+
+## The gate (owner, 25 Dec evening): only what passes becomes public
+`studio/lab/kasauti.py` holds it and lab-publish.yml runs it before every upload; pass.json needs a "kasauti" object:
+demand {id, views >= 100000}, hearing >= 9 with wrong_words 0, duel {better, of >= 4} at least 3 of 4, sources (two, or "own story"), and true for hook, own_voice, motion, same_faces, feelings, text, honest, ending.
+Fill it only from what was really measured or seen. What fails is made better, not argued through. First case: the cylinder Short v1 lost 2 of 2 and was held back.
+48 hours after upload look at the numbers and write what to change in the next one.
