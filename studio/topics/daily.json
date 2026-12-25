@@ -95,5 +95,14 @@
   "demand": "मशरूम खेती कैसे होती है",
   "which": "short",
   "state": "made"
+ },
+ {
+  "date": "2026-12-26",
+  "slug": "",
+  "topic": "साबूदाना फैक्ट्री में कैसे बनता है?",
+  "category": "चीज़ें कैसे बनती हैं",
+  "demand": "साबूदाना कैसे बनता है फैक्ट्री में",
+  "state": "failed",
+  "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261225_9a97e9b8-e963-4c7f-85ac-b5f2ed748612\"}}"
  }
 ]
