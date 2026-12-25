@@ -1,19 +1,26 @@
 {
- "updated": "2026-12-25T08:56+05:30",
+ "updated": "2026-12-25T16:39+05:30",
  "services": {
-  "kaggle": {
-   "state": "ok",
-   "detail": "1 of 1 clips in 11 min",
-   "at": "2026-12-24T19:36:51Z",
-   "run": 51651391377,
-   "video": "Khoj 2: mushroom-bina-matti-short (short)"
-  },
   "cloudflare": {
    "state": "ok",
-   "detail": "17 pictures made",
-   "at": "2026-12-24T19:36:51Z",
-   "run": 51651391377,
-   "video": "Khoj 2: mushroom-bina-matti-short (short)"
+   "detail": "1 pictures made",
+   "at": "2026-12-25T07:51:57Z",
+   "run": 51750321203,
+   "video": "Daily Katha Series"
+  },
+  "kaggle": {
+   "state": "late",
+   "detail": "3 clips, running after 16 min",
+   "at": "2026-12-25T07:14:54Z",
+   "run": 51739684771,
+   "video": "sanatan · एपिसोड · श्री कृष्ण की बचपन की कहानी"
+  },
+  "gemini": {
+   "state": "used-up",
+   "detail": "Gemini said 429",
+   "at": "2026-12-25T07:14:54Z",
+   "run": 51739684771,
+   "video": "sanatan · एपिसोड · श्री कृष्ण की बचपन की कहानी"
   }
  },
  "watchdog": [
