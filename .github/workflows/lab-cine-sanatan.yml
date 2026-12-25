@@ -1,4 +1,4 @@
-name: Lab · cinematic motion for sanatan on its own free GPU account (never YouTube)
+name: Lab · cinematic motion for sanatan on the common free GPU account (its own has no internet until the phone is verified) (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
@@ -21,11 +21,12 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
       - env:
           GH_TOKEN: ${{ github.token }}
-          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
-          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}     # no own account yet: the common one, one run at a time
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           CINE_DAY: sanatan
         run: |
-          [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/sanatan-cine.json'))['now'])"); do      # one batch after the other, each its own tar
             export CINE_BATCH; rm -rf "$RUNNER_TEMP/a"
             python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a" || echo "::warning::batch $CINE_BATCH brought nothing"
