@@ -1,0 +1,31 @@
+name: Lab · cinematic motion for khoj on its own free GPU account (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/day/khoj-cine.json']
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix: {batch: [a, b]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          CINE_DAY: khoj
+          CINE_BATCH: ${{ matrix.batch }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
+          python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
+          cd "$RUNNER_TEMP/a" && tar cf cine-khoj-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-khoj-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"

@@ -61,6 +61,6 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
-rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-cine-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3900, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
+rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3900, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
 print("HEARD", json.dumps(rep)[:6000], flush=True)
 if not list((out / "k").glob("*.mp4")): sys.exit(1)
