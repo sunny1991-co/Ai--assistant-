@@ -1,5 +1,6 @@
 """scene_check.py FILM.py: continuity of a story BEFORE anyone sees it (owner, 25 Dec: "ye galtiyan mujhe dikhane se pehle pakda karo"). Exit 1 = not to be shown.
 FILM.py must hold SCENE = {clip: dict(place="lobby", who={"papa":"sit","madam":"kneel"}, tears=False)} for every clip and picture: everybody who can be SEEN in it, also as a shoulder.
+board=True: one teacher before a list that is being written, the eyes are on the list.
 A person's pose may change only when the new clip has moves=["papa"] (we see him do it) or a new place / later=True begins."""
 import sys,os,re
 f=sys.argv[1]; src=open(f).read(); a,b=src.split("#==")[:2]; d={"os":os}
@@ -22,7 +23,7 @@ for s,e in zip(SH,ends):
     lines=[k for k in range(len(A)) if A[k]<e-.15 and A[k]+d["SEG"][k][2]-d["SEG"][k][1]>s[0]+.3]
     for k in lines:
         w=d["SEG"][k][4]
-        if not c.get("voice_over"): used.setdefault(n,set()).add(k)
+        if not c.get("voice_over") and not c.get("board"): used.setdefault(n,set()).add(k)
         if w not in c["who"] and not c.get("voice_over"): bad.append(f"{s[0]:.1f}s {n}: {w} speaks and is not in the picture")
     gone=[w for w in here if w not in c["who"]]
     if gone and not new and not c.get("alone"): bad.append(f"{s[0]:.1f}s {n}: {', '.join(gone)} vanished")
