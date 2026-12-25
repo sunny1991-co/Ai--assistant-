@@ -9,11 +9,13 @@ A = Path(__file__).resolve().parents[1] / "assets"
 F = Path(__file__).resolve().parent / "razai/fix"
 SAME = (" The same two small children as in the reference picture: the same round childlike faces, the same big eyes, the same crown with two peacock feathers, the same pink saree, pink flower and braid. "
         "Same painted devotional style, same marble palace terrace in winter mist. All hands with five fingers. Dry cheeks, no tears. No text.")
-SHOTS = {"tug": ("r4.jpg", "Edit: both children now stand up and pull the red quilt with gold stars between them like tug of war, leaning back, the quilt stretched between their hands. THE BOY HAS LAVENDER BLUE SKIN on face, neck, hands and feet exactly as in the reference picture, the white and red tilak, "
-                 "the crown with two peacock feathers and the shiny golden long-sleeved kurta; he laughs. The girl has fair skin, pink saree, pink veil, gold forehead jewel, no crown; she is annoyed, brows down, mouth a little open. Whole bodies, space on both sides." + SAME)}
+AIR = " High-end 3D animated feature film look, warm golden light, rich detail, cinematic, vertical picture, no text, no letters."
+SHOTS = {"diya": (None, "One burning clay oil lamp on the stone platform at the foot of a huge old peepal tree at dusk, sacred red thread around the trunk, soft smoke, a small village temple far behind." + AIR),
+         "moon": (None, "A big glowing full golden moon over the dark tower of an old Indian temple at night, river with reflections, thin clouds, many stars." + AIR),
+         "khana": (None, "A smiling elderly Indian mother in a green saree puts a hot fluffy roti on the steel thali of her grown-up son who sits on the kitchen floor, dal, rice and vegetables, evening lamp light, homely village kitchen. All hands with five fingers." + AIR)}
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 for god, (ref, text) in SHOTS.items():
-    for i in (1, 2, 3, 4, 5):
+    for i in (1, 2):
         for _ in range(3):
             try:
                 form = {"prompt": text, "width": "768", "height": "1344", "seed": str(7000 + 61 * i)}
