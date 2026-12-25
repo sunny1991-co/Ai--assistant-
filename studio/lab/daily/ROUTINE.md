@@ -80,3 +80,14 @@ Shorts of 30 days (at least 48 h old) of 70 channels like ours, by IST hour of u
 - Songs and aarti: 6 subscribers from 772 views (Lakshmi aarti 95% watched), about twice the rate of the Rashifal; few videos.
 - 80% of the views came from the Shorts feed.
 - सच समझो and खुला पिटारा are not in vidIQ: their subscribers by video are not known. 5 and 7 subscribers from 855 and 630 views is no worse a rate: too few views is the trouble.
+
+## Few videos, many subscribers: what they do (25 Dec evening; owner: "check whether we are doing it wrong")
+784 channels found by 21 searches; 336 of them have 5 to 80 videos: 148 with 1,000+ subscribers, 110 under 100. 66 winners and 54 stuck ones read video by video (few-videos-many-subscribers.txt), 9 winners' and 3 of our Shorts watched whole by Gemini. Found through the most seen videos, so winners are over-represented; it shows what they share, not proof of cause.
+- Subscribers per 1,000 views: winners 2.7 to 2.9; ours 4.0 / 5.9 / 11.1 (tiny numbers). People who see us do subscribe. The reach is missing.
+- ONE kind of video per channel, again and again, near the same hour: FactoProcessX (13 videos, 28,800: a thing at home, its hole or mark, 170 s), Radha Ki Kahani (16, 29,400: Radha finds a magic thing), Pandit Ajit Shastri ji (14, 4,750 in a month: one sign and 2027, 63 to 125 s; his all-12-signs videos: 57 and 236 views), Katha Kosh (13, 15,800: Vikram Betal part 1, 2, 3), Kahani Verse_45 (24, 136,000: the humiliated poor one turns out to be somebody). Ours mixed: rashifal, parv, aarti, katha, Hanuman / fort, cyber, dates as titles, lift, brain / quiz, lesson, story.
+- Length, median: winners 75 / 82 / 132 s; stuck 40 / 40 / 45 s; our new ones 21 to 53 s. The rule "15 to 18 s" of 24 Dec is dropped.
+- Not more uploads: winners 4 to 5 a week, stuck ones 7 to 12.
+- The first video over 1 lakh comes at number 5 / 5 / 2 (median); three videos bring about two thirds of the views. Between hits they too have 400 to 3,000 views.
+- Pictures are not what decides: Gemini gives the winners 3 to 6 for pictures in stories, ours 7. Subject and story first, polish second.
+- Hardly any of them asks for a subscription: asking is not the lever.
+Proposed to the owner on 25 Dec, not yet agreed: one kind per channel for 14 days (one sign and 2027 with Pandit ji; things at home; family story with a hidden truth), 60 to 150 s, one fixed hour, then judge.
