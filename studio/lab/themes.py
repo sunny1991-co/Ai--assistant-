@@ -25,3 +25,4 @@ try:
     x = urllib.request.urlopen(urllib.request.Request("https://trends.google.com/trending/rss?geo=IN", headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode()
     for i in re.findall(r"<item>(.*?)</item>", x, re.S)[:25]: print("GOOGLE |", " | ".join(re.sub("<.*?>", "", t)[:110] for t in re.findall(r"<title>.*?</title>|<ht:approx_traffic>.*?</ht:approx_traffic>|<ht:news_item_title>.*?</ht:news_item_title>", i, re.S)[:3]))
 except Exception as e: print("GOOGLE", type(e).__name__, str(e)[:80])  # noqa: BLE001,E701
+# looked: 25 Dec morning
