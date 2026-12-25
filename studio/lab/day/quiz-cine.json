@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "g h e f",
+ "now": "i",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -60,5 +60,10 @@
   "h20": "The old man lifts his head, looks warmly at the driver and tells something with love, clearly moving lips, a sad soft smile, steam rises, the lamp swings, fog drifts.",
   "h21": "The driver slowly understands something terrible, his eyes grow wide, he swallows, speaks haltingly with moving lips and takes half a step back; the old man in front does not move."
  },
- "note": "faces of both stories, 26 clips"
+ "note": "faces of both stories, 26 clips",
+ "i": {
+  "q12": "The old father looks at the woman, squints, then his eyebrows fly up, he laughs with joy and speaks with moving lips, lifts one hand to show how small she once was.",
+  "q22": "The woman speaks with deep gratitude, clearly moving lips, a soft smile, one single tear runs slowly down, she folds her hands before her chest; the old father in front listens and does not move.",
+  "q23": "The old father chuckles, shakes his head lovingly and speaks with moving lips, pats his son's hands; the son looks up at him and begins to smile."
+ }
 }
