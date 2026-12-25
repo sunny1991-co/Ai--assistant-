@@ -67,3 +67,9 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - New characters: first look at real pictures, then show him the photo, only after his yes a video.
 - The old trishul and razai Shorts (24 Dec look) are never uploaded. Radha is always fully dressed. No laddoo story.
 - What the most seen ones have: faces close, very big feelings (loud crying, laughing), rich jewellery, warm colours.
+
+## Best hours (measured 25 Dec, owner: "dekh kar public karo ki log kab sabse zyada active hain")
+Shorts of 30 days (at least 48 h old) of 70 channels like ours, by IST hour of upload, share that reached 5x the channel's own median. Correlation, not proof; measure again in January (studio/lab/themes.py prints HOUR).
+- भजन और भाग्य: 18-19h (33%, 27%), 11-12h (30%, 29%); 20-22h is weak (6-11%).
+- सच समझो: 19h (38%), 13h (26%).
+- खुला पिटारा: 7h (38%), 19h (27%); 16-17h is weak (8-13%): moved from 16:30 to about 19:15.
