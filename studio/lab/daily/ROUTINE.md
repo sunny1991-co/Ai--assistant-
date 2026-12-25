@@ -120,3 +120,6 @@ Fill it only from what was really measured or seen. What fails is made better, n
 
 ## खुला पिटारा from now on (owner, 25 Dec, 23:20)
 Story videos full of curiosity: "what will have happened?", the answer only at the very end, so that people stay. Two kinds, whichever runs better that week: (a) spooky mystery stories, (b) how an ordinary person built a successful, profitable business (true ones: facts from two sources, no promise of income). Cinematic: at least 60% of the running time real motion clips (steps, trees in the wind, doors, smoke, faces), never the feeling of photos shown one after another; the remaining stills carry camera motion, fog, rain or light. Before publishing measure it: seconds of clips / length >= .6, written into pass.json's notes. Horror without blood, no children in danger, no real place or person called haunted.
+
+## सच समझो from now on (owner, 25 Dec, 23:30)
+Things ordinary people see around them every day and do not know the reason of, like the hole in the aeroplane window (about 700 views, our best). What a common person wants to know, and what is in the trend. Not abstract science, not inside the body unless everybody feels it. Test for a subject: would a shopkeeper, a mother and a student all have seen it this week, and would each say "अरे हाँ, ये क्यों?"
