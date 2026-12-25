@@ -1,15 +1,18 @@
 {
  "todo": [
-  "k1",
-  "k4",
-  "k5",
-  "k9"
+  "r1",
+  "r2",
+  "r3",
+  "r4",
+  "r5",
+  "r6",
+  "khoj2"
  ],
  "seeds": [
   7061,
   7122
  ],
- "tail": " High-end 3D animated feature film look, same characters as in the reference picture, rich detail, cinematic light, vertical picture.",
+ "tail": " Vertical picture.",
  "pics": {
   "k1": [
    "dimaag.jpg",
@@ -46,6 +49,30 @@
   "k9": [
    "ungli.jpg",
    "Close view of the same orange cartoon hand character with a face on the palm, white finger tips and blue wrist band in a warm Indian kitchen, delighted, has just understood, big smile with open mouth. No text, no letters."
+  ],
+  "r1": [
+   "",
+   "Extreme close view: a man's hand wipes dust with a cloth from the upright steel collar plate of a red Indian LPG gas cylinder, under the dust the white stencilled marking \"D-26\" appears clearly, brass valve beside it, Indian kitchen. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
+  ],
+  "r2": [
+   "",
+   "A red LPG gas cylinder cut open lengthwise like a technical cutaway, inside the thick steel wall the lower half is filled with clear glowing blue liquid that presses outwards against the wall, dark background. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
+  ],
+  "r3": [
+   "",
+   "A red LPG gas cylinder stands inside a round transparent glass test chamber filled with bright water, thick hoses and a big round pressure gauge with a needle are connected on top, bubbles, dark industrial hall. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
+  ],
+  "r4": [
+   "",
+   "Extreme close view: a gloved worker's hand sprays white paint through a metal stencil on the red steel collar plate of an LPG gas cylinder, the fresh white marking \"D-31\" is clearly readable, factory light. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
+  ],
+  "r5": [
+   "",
+   "A long row of new red LPG gas cylinders on a factory conveyor, a robot welds the round seam of the first one with bright sparks. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
+  ],
+  "r6": [
+   "",
+   "Extreme close view: upright steel collar plate of an old scratched red LPG gas cylinder with the white stencilled marking \"A-26\" clearly readable, dim Indian kitchen, a finger points at it. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
   ]
  },
  "talks": [
@@ -58,6 +85,16 @@
    },
    "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nFirst line: startled whisper that turns loud. 'isi mahine poora': like a secret. Ungli's 'phat jaayega': real panic. Dimaag's 'arre nahin': warm laugh. The four quarters: rhythmic, clear, one after the other. Last line: to the viewers, friendly, inviting. Quick answers, no long gaps.\n#### TRANSCRIPT\n",
    "text": "Dimaag: रुको! तुम्हारे गैस सिलेंडर पर... ये डी छब्बीस क्यों लिखा है?\nUngli: अरे हाँ! कंपनी का नाम होगा, दिमाग जी!\nDimaag: नहीं! ये तारीख है। और इसका समय... इसी महीने पूरा हो रहा है!\nUngli: क्या? मतलब सिलेंडर फट जाएगा?\nDimaag: अरे नहीं रे! ये उसकी अगली जाँच की तारीख है। बस!\nUngli: तो डी मतलब... दिसंबर?\nDimaag: आधा सही! साल के चार हिस्से करो। ए, जनवरी से मार्च। बी, अप्रैल से जून। सी, जुलाई से सितंबर। और डी, अक्टूबर से दिसंबर!\nUngli: और छब्बीस, मतलब दो हज़ार छब्बीस!\nDimaag: शाबाश! नया सिलेंडर दस साल बाद जाँचा जाता है। फिर हर पाँच साल में, पानी के दबाव से!\nUngli: और पुरानी तारीख वाला घर आ जाए, तो?\nDimaag: घबराना नहीं। लेने से पहले तारीख देखो, और बदलवा लो।\nUngli: समझ गया! पहले तारीख... फिर पैसे!\nDimaag: अब ज़रा रसोई में जाओ। तुम्हारे सिलेंडर पर कौन सा अक्षर है? नीचे लिख दो!"
+  },
+  {
+   "name": "khoj2",
+   "takes": 2,
+   "voices": {
+    "Dimaag": "Fenrir",
+    "Ungli": "Puck"
+   },
+   "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nUngli curious and quick. Dimaag explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
+   "text": "Ungli: पर जाँच में होता क्या है, दिमाग जी?\nDimaag: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nUngli: और पास हो गया तो?\nDimaag: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
   }
  ]
 }
