@@ -17,3 +17,5 @@ Demand differs a lot: one sign's week 120,000 to 313,000 views; the window 34,00
 So from now on: first look how much the best video on a subject was seen, then make it. Exam Adda: no more subjects whose best is under 50,000.
 
 24 Dec, 20:25: Mesh with the pandit voice (mesh-8, 52 s) better 4 of 4: w6sNYTch2G8 (152,443 views), 9iCp3ARtJtg (146,944). Hearing 10/10, no wrong word.
+
+25 Dec, 14:00: quilt (razai) v1 with thin music 1 of 2 beside q4Yn8l3v0fA; v3 with fuller music and a closer laugh better 2 of 2 (8:8, 8:7; close). Hearing 9/10, no wrong word; frames watched, final check OK.
