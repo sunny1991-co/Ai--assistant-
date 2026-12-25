@@ -18,7 +18,7 @@ F["g4"]={"radha":quiet(265,630,80,[(231,626,263,650),(285,619,302,641)]),"kanha"
 F["c1"]={"dimaag":dict(up=[(300,752),(320,734),(345,721),(370,716),(402,715),(430,720),(455,732),(482,753)],lo=[(300,752),(320,740),(345,730),(370,727),(402,726),(430,731),(455,740),(482,753)],chin=835,open=46,rest=.6,front=.5,eyes=[(216,504,342,625),(437,504,558,625)],head=(386,640,190))}
 F["c3"]={"dimaag":dict(up=[(266,738),(285,744),(301,752),(343,760),(384,762),(431,758),(468,750),(490,746)],chin=832,open=46,front=.5,eyes=[(212,520,338,641),(438,522,563,648)],head=(384,650,190))}
 F["k1"]={"shiv":dict(up=[(340,670),(360,668),(375,667),(390,668),(405,667),(420,668),(435,669.5)],chin=745,open=23,front=.5,eyes=[],head=(388,600,130))}
-F["k3"]={"parvati":dict(up=[(354,555.5),(372,559),(387,560),(403,561),(422,560),(438,558),(456,554.7)],chin=636,open=21,front=.5,eyes=[(299,433,374,464),(432,433,512,464)],head=(405,510,110))}
+F["k3"]={"parvati":dict(lid=1,up=[(354,555.5),(372,559),(387,560),(403,561),(422,560),(438,558),(456,554.7)],chin=636,open=21,front=.5,eyes=[(299,433,374,464),(432,433,512,464)],head=(405,510,110))}
 F["k4"]={"shiv":dict(up=[(252,662),(265,662.5),(280,665),(296,669.5)],chin=733,open=11,front=.65,eyes=[(232,545,265,570)],head=(250,620,110)),"parvati":dict(up=[(497,664),(510,658),(525,654),(539,651)],chin=725,open=11,front=.4,eyes=[(526,545,562,577)],head=(545,620,110))}
 F["k6"]={"shiv":dict(up=[(301,579),(307,586),(315,591),(325,594),(333,595)],chin=627,open=9,front=.6,eyes=[],head=(305,555,65))}
 F["c2"]={"ungli":dict(up=[(260,762),(292,791),(326,806),(360,813),(391,814.5),(428.6,811.5),(462.7,803.7),(490,786.6),(512,761)],lo=[(260,762),(282,792),(319.5,814),(360,822.5),(391,824),(428.6,820.7),(462.7,810.5),(490,792),(512,761)],chin=900,open=36,front=.5,eyes=[(235,582,342,693),(432,582,539,693)],head=(388,690,150))}
@@ -96,7 +96,7 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
             lids=[]
             for bx0,by0,bx1,by1 in f["eyes"]:                                       # upper lid slides down
                 b=max([max(0,1-abs(i/fps-t-.09)/.09) for t in bl] or [0]); b=min(1,b*1.35)
-                if b>0 and by1-by0>60: lids.append((bx0,by0,bx1,by1,b)); continue                                                      # big cartoon eyes get a painted lid
+                if b>0 and (by1-by0>60 or f.get("lid")): lids.append((bx0,by0,bx1,by1,b)); continue                                                      # big cartoon eyes get a painted lid
                 if b>0:
                     c=(bx0+bx1)/2; hx=(bx1-bx0)/2+3; hh=(by1-by0); ell=np.sqrt(np.clip(1-((X-c)/hx)**2,0,1)); top=by0+hh/2-hh/2*ell-1; bot=by0+hh/2+hh/2*ell+1; lid=top+(bot-top)*b; m=(Y>=top)&(Y<=lid)&(ell>0); my=np.where(m,top-np.minimum((lid-Y)*.28,4.5+.0*hh)*(.6 if hh>60 else 1)-(3.5 if hh>60 else 1.2),my)
             slow=np.convolve(tr[0],np.ones(27)/27,"same")[i]; sc=f["head"][2]/75; bw=min(1,slow*1.9)*(.65+.35*np.sin(2*np.pi*.9*T+ph))
@@ -115,6 +115,12 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
                 sm=lambda q:np.clip(q*K/2+.5,0,1); mk=(sm(YY-(mid-r_*ell))*sm(lo_-YY)*(ell>0))[...,None]; out=out*(1-mk)+skin*mk; ls=(np.clip(1.5-np.abs(YY-lo_)/(1.9+1.2*ell),0,1)*(ell>.05))[...,None]; out=out*(1-ls)+np.array([30,24,48],np.float32)*ls
             edge=np.minimum(np.minimum(X-X.min(),X.max()-X),np.minimum(Y-Y.min(),Y.max()-Y)); k=np.clip(edge/12,0,1)[...,None]; fr[y0:y1,x0:x1]=fr[y0:y1,x0:x1]*(1-k)+out*k
         pk=path.split("/")[-1][:-4]
+        if pk in ("g1","g2","g4"):                                              # the whole body: tug of war, running, a happy sway
+            if i==0: GX,GY=np.meshgrid(np.arange(W)/K,np.arange(H)/K); GX=GX.astype(np.float32); GY=GY.astype(np.float32); up=1/(1+np.exp((GY-1010)/45)); ins=1/(1+np.exp(-(GY-470)/30))
+            if pk=="g1": q=np.sin(2*np.pi*1.15*T); q=np.sign(q)*abs(q)**.7; s1=np.tanh((GX-405)/110); dx=up*ins*(9*q+7*np.sin(2*np.pi*1.15*T+1.2)*s1); dy=up*ins*(3*np.sin(2*np.pi*2.3*T)*s1)
+            elif pk=="g2": g_=np.exp(-((GX-385)/210)**2-((GY-900)/330)**2); g3=np.exp(-((GX-590)/75)**2-((GY-740)/130)**2); dy=-g_*13*abs(np.sin(2*np.pi*1.7*T))+g3*-5*abs(np.sin(2*np.pi*1.3*T+1)); dx=g_*7*np.sin(2*np.pi*1.7*T+.5)
+            else: g_=up*ins; dx=g_*4.5*np.sin(2*np.pi*.7*T); dy=g_*0
+            fr=cv2.remap(fr.astype(np.float32),((GX-dx)*K).astype(np.float32),((GY-dy)*K).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         if pk in FLICK: a_=FLICK[pk]*(.5*np.sin(2*np.pi*2.7*T)+.3*np.sin(2*np.pi*6.1*T+1)+.3*np.sin(2*np.pi*1.1*T+2)); fr=fr*(1+a_*np.clip(fr[...,2:3]/90,0,1))
         P.stdin.write(np.clip(fr,0,255).astype(np.uint8).tobytes())
     P.stdin.close(); P.wait()
