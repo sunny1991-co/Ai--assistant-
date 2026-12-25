@@ -73,3 +73,10 @@ Shorts of 30 days (at least 48 h old) of 70 channels like ours, by IST hour of u
 - भजन और भाग्य: 18-19h (33%, 27%), 11-12h (30%, 29%); 20-22h is weak (6-11%).
 - सच समझो: 19h (38%), 13h (26%).
 - खुला पिटारा: 7h (38%), 19h (27%); 16-17h is weak (8-13%): moved from 16:30 to about 19:15.
+
+## Where the subscribers of भजन और भाग्य came from (YouTube analytics, read 25 Dec; owner: "no subscriptions any more")
+- 1 Oct to 22 Dec: 29 of 32 videos listed, about 30 subscribers gained, about 1 for every 240 views. They follow the views: 7 on 8 Dec (1,101 views), 0 on 22 Dec (64 views).
+- The all-12-signs Rashifal for the NEXT day, uploaded about 22:00 to 22:30 IST: median 366 views (10 videos). The same kind of Rashifal uploaded in the morning: median 58 (9 videos). It moved to the morning about 21 Dec and was stopped on 24 Dec. "The daily Rashifal falls" (24 Dec) was read wrongly: the hour had changed, not only the wish of the viewers. Not proof: few videos, no test.
+- Songs and aarti: 6 subscribers from 772 views (Lakshmi aarti 95% watched), about twice the rate of the Rashifal; few videos.
+- 80% of the views came from the Shorts feed.
+- सच समझो and खुला पिटारा are not in vidIQ: their subscribers by video are not known. 5 and 7 subscribers from 855 and 630 views is no worse a rate: too few views is the trouble.

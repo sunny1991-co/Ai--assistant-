@@ -9,13 +9,11 @@ A = Path(__file__).resolve().parents[1] / "assets"
 F = Path(__file__).resolve().parent / "razai/fix"
 SAME = (" The same two small children as in the reference picture: the same round childlike faces, the same big eyes, the same crown with two peacock feathers, the same pink saree, pink flower and braid. "
         "Same painted devotional style, same marble palace terrace in winter mist. All hands with five fingers. Dry cheeks, no tears. No text.")
-SHOTS = {"tug": ("r4.jpg", "New scene: the little blue boy and the little girl stand on the terrace and pull one red quilt with gold stars between them, tug of war, both lean back. The girl on the left is annoyed, brows down, mouth a little open. "
-                 "The boy on the right laughs. He wears a shiny golden kurta with long sleeves and a yellow dhoti, no bare chest. Both whole bodies in the picture, space on both sides." + SAME),
-         "radha": ("r4.jpg", "New scene: close picture of the little girl alone from the waist up, she looks at the viewer's side with a pleading pout, both hands held out, palms up. She is a small child of six with a round face, chubby cheeks and big eyes, exactly the girl of the reference picture. The boy is not in the picture." + SAME),
-         "mat": ("r4.jpg", "The boy now sits turned a little towards the viewer, his whole face with both eyes and the whole mouth visible, worried, one hand reaching out to the girl. The girl beside him covers her eyes with both hands and sulks." + SAME)}
+SHOTS = {"tug": ("r4.jpg", "Edit: both children now stand up and pull the red quilt with gold stars between them like tug of war, leaning back, the quilt stretched between their hands. THE BOY HAS LAVENDER BLUE SKIN on face, neck, hands and feet exactly as in the reference picture, the white and red tilak, "
+                 "the crown with two peacock feathers and the shiny golden long-sleeved kurta; he laughs. The girl has fair skin, pink saree, pink veil, gold forehead jewel, no crown; she is annoyed, brows down, mouth a little open. Whole bodies, space on both sides." + SAME)}
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 for god, (ref, text) in SHOTS.items():
-    for i in (1, 2, 3):
+    for i in (1, 2, 3, 4, 5):
         for _ in range(3):
             try:
                 form = {"prompt": text, "width": "768", "height": "1344", "seed": str(7000 + 61 * i)}
