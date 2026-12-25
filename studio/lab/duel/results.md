@@ -25,3 +25,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 25 Dec, 16:50: quilt film with real motion (Wan 2.2 on the free Kaggle GPU) and lips that follow the words, 21 s: better 4 of 4 beside cZTyynM5wQ0 (19.5 million views) and q4Yn8l3v0fA (638,746), 9:7, 9:8, 9:8, 8:7. Hearing 9/10, all lines clear. Waits for the owner.
 
 26 Dec, 00:50: cylinder D-26 with every line its own face and 92% real motion: better 3 of 4 beside KNOAi5adrdI (4.6 million views; 2 of 2) and pUGK8FiJCz4 (348k; 1 of 2). No continuity fault. Waits for the owner.
+
+26 Dec, 01:35: Rashifal of 27 Dec with real motion in all 14 scenes: better 4 of 4 beside ARKXPYaHtik (211,865 views) and ZmApWJpqpdQ (85,207), 9:6, 9:4, 9:5, 8:5. Voice unchanged since hearing 10/10. After the duel two shots were made alike to their neighbours (book, couple of तुला). Abhijit 12:01-12:42 as on vaya.so for Delhi. final_check OK. Waits for the owner (18:00).
