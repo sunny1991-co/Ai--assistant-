@@ -1,24 +1,24 @@
 {
  "todo": [
-  "h1",
-  "h2",
-  "h3",
-  "h5",
-  "h6",
-  "h7",
-  "h8",
-  "h9",
-  "h10",
-  "h11",
-  "h12",
-  "ha",
-  "hb"
+  "q11",
+  "q12",
+  "q13",
+  "q14",
+  "q15",
+  "q16",
+  "q17",
+  "q18",
+  "q19",
+  "h13",
+  "h14",
+  "h15",
+  "h16",
+  "h17"
  ],
  "seeds": [
   7061,
   7122,
-  7183,
-  7244
+  7183
  ],
  "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
  "pics": {
@@ -105,6 +105,62 @@
   "h12": [
    "",
    "An empty wooden tea stall at dawn covered in cobwebs and dust, broken bench, cold rusty kettle, but in the middle on the counter stands one fresh glass of hot tea with thick steam, fog flows in, nobody there. Night, thick fog, cold blue moonlight against warm orange lamp light, mystery film mood, frightening but without blood."
+  ],
+  "q11": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same place at the glass front of the office lobby, both still sitting low on the marble floor. Camera over the shoulder of the old father, his grey hair and brown shoulder blurred at the left edge: close view of the woman in the maroon saree and black blazer, she kneels in front of him, looks at him with loving disbelief and speaks, hand on her heart. Dry eyes, no tears."
+  ],
+  "q12": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same place at the glass front of the office lobby, both still sitting low on the marble floor. Camera over the shoulder of the woman, her dark bun and black blazer blurred at the right edge: close view of the old father with grey moustache sitting on the floor, he recognises her, raised eyebrows, open delighted smile, tiffin box on his lap. Dry eyes, no tears."
+  ],
+  "q13": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same place at the glass front of the office lobby, both still sitting low on the marble floor. Camera over the shoulder of the woman, her dark bun and black blazer blurred at the right edge: close view of the old father with grey moustache sitting on the floor, he laughs modestly and waves it away with one hand. Dry eyes, no tears."
+  ],
+  "q14": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same place at the glass front of the office lobby, both still sitting low on the marble floor. The woman in the maroon saree and black blazer kneels beside the old father, holds his hand and turns her face up to someone standing outside the picture on the right, serious questioning face, her lips open; the father beside her looks down embarrassed. Dry eyes, no tears."
+  ],
+  "q15": [
+   "papa-rohan.jpg",
+   "The same young man as in the reference picture, same face, light blue shirt, dark tie, office badge, stands at the glass front of the office lobby and looks down, ashamed, eyebrows drawn together, lips slightly open to speak, close view from below; at the bottom edge blurred the grey hair of his old father who sits before him. Dry eyes, no tears."
+  ],
+  "q16": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same place at the glass front of the office lobby, both still sitting low on the marble floor. The old father sits on the floor with the open steel tiffin box on his lap, looks up to the right with a tender forgiving smile and speaks; at the right edge blurred the light blue shirt and dark trousers of his son who stands before him; the woman kneels behind him on the left and smiles. Dry eyes, no tears."
+  ],
+  "q17": [
+   "papa-rohan.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same office lobby. The son in the light blue shirt now kneels on the marble floor before his old father who sits on the floor, he holds his father's both hands and bends his head, sorry; the father smiles tenderly and lays one hand on his head, a steel tiffin box between them, seen from the side, close. Dry eyes, no tears."
+  ],
+  "q18": [
+   "papa-rohan.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same office lobby. Camera over the shoulder of the son, his light blue shirt and black hair blurred at the right edge: close view of the old father with grey moustache, he stands, beams with pride and holds the steel tiffin box up, speaks happily. Dry eyes, no tears."
+  ],
+  "q19": [
+   "papa-rohan.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same office lobby. The son in the foreground, close, turns to a colleague outside the picture with a forced false smile and points with his thumb over his shoulder; behind him blurred stands his old father with the tiffin box and lowers his eyes. Dry eyes, no tears."
+  ],
+  "h13": [
+   "baba-raghu.jpg",
+   "The same two people as in the reference picture with the same faces and clothes, at the same wooden tea stall in the foggy forest at night, one yellow lamp. Camera over the shoulder of the old man, his white turban blurred at the left edge: close view of the bearded driver with the orange scarf, trembling, whispers a question, wide eyes, holds a glass of tea with both hands."
+  ],
+  "h14": [
+   "baba-raghu.jpg",
+   "The same two people as in the reference picture with the same faces and clothes, at the same wooden tea stall in the foggy forest at night, one yellow lamp. Camera over the shoulder of the driver, his black hair and orange scarf blurred at the right edge: close view of the old man with the white beard and white turban, he looks into the steam of his kettle and tells something sad and calm."
+  ],
+  "h15": [
+   "baba-raghu.jpg",
+   "The same two people as in the reference picture with the same faces and clothes, at the same wooden tea stall in the foggy forest at night, one yellow lamp. Camera over the shoulder of the driver, his orange scarf blurred at the right edge: the old man with the white beard and white turban holds out a steaming glass of tea to him with a gentle mysterious smile."
+  ],
+  "h16": [
+   "baba-raghu.jpg",
+   "The same bearded driver with the orange scarf as in the reference picture, alone, stands inside the old wooden tea stall at night, holds up his hand towards an old wall on the left and looks at it closely, puzzled face lit by a small oil lamp, seen from the side, close."
+  ],
+  "h17": [
+   "baba-raghu.jpg",
+   "The same bearded driver with the orange scarf as in the reference picture, completely alone at the old wooden tea stall in the foggy forest at night, turns round with a jerk, frightened wide eyes, mouth open, behind him an empty bench, fog, nobody else."
   ]
  },
  "talks": [

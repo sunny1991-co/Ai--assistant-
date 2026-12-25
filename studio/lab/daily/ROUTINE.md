@@ -123,3 +123,7 @@ Story videos full of curiosity: "what will have happened?", the answer only at t
 
 ## सच समझो from now on (owner, 25 Dec, 23:30)
 Things ordinary people see around them every day and do not know the reason of, like the hole in the aeroplane window (about 700 views, our best). What a common person wants to know, and what is in the trend. Not abstract science, not inside the body unless everybody feels it. Test for a subject: would a shopkeeper, a mother and a student all have seen it this week, and would each say "अरे हाँ, ये क्यों?"
+
+## Acting and continuity (owner, 25 Dec, 23:45, on the father story: movement good, keep it for every video)
+- Every spoken line has a clip of its own whose face plays exactly that line; never one clip under three lines. Fewer tears: at most one shot in a film, else dry eyes.
+- Who is in the scene stays in the scene: when two people talk, the shoulder or back of the listener stands in the picture. Nobody disappears, comes or walks between two lines. Who sits stays sitting, until we see him stand up. The sheet is read once only for this.

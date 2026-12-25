@@ -5,7 +5,12 @@
   "q2": "The young man in the blue shirt whispers hurriedly with clearly moving lips, looks nervously over his shoulder at the people, then back at his father, frowns with shame.",
   "q9": "The woman in the maroon saree and black blazer speaks with deep emotion and clearly moving lips, presses her hand on her heart, a tear runs down her cheek, she smiles and shakes her head slightly.",
   "q10": "The old man on the floor looks up, recognises someone, his face lights up with joy, he speaks with moving lips, raises one hand and laughs softly.",
-  "q8": "Father and son sit side by side on the steps, eat from the tiffin box, chew, laugh with shaking shoulders, the son leans his head on his father's shoulder, the father strokes his hair."
+  "q8": "Father and son sit side by side on the steps, eat from the tiffin box, chew, laugh with shaking shoulders, the son leans his head on his father's shoulder, the father strokes his hair.",
+  "h1": "The truck drives slowly towards the camera, headlights swing, fog flows over the road, the branches of the big trees sway strongly in the wind, leaves fly.",
+  "h3": "The woman in the white saree swings her lantern from side to side, raises her other hand, pleads with clearly moving lips, her saree and the trees blow in the wind, fog drifts.",
+  "h5": "The bearded driver stares in terror, breathes fast, his eyes dart from side to side, he speaks with trembling lips and turns the steering wheel, light flickers over his face.",
+  "h6": "The woman in white spreads her arms and shouts, her mouth opens wide, the saree flutters hard, the lantern swings, rain drops run over the glass, we roll closer and brake.",
+  "h8": "The driver turns around slowly and sweeps his torch through the fog, calls out with an open mouth, trees sway, the flame of the lantern on the ground flickers."
  },
  "b": {
   "q3": "The old father holds the steel tiffin box to his chest, his smile fades, he swallows, speaks quietly with moving lips, lowers his eyes and nods slowly.",
@@ -14,9 +19,16 @@
   "q6": "The village teacher gives the money to the little school girl, she takes it with both hands, looks up with shining eyes and smiles; the man behind them wheels the bicycle away, dust and leaves drift in the golden light.",
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
- "asked": "25 Dec, the last scene again",
- "now": "c",
+ "asked": "26 Dec: every line its own face",
+ "now": "d",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
- }
+ },
+ "d": [
+  "h3",
+  "h6",
+  "h1",
+  "h5",
+  "h8"
+ ]
 }
