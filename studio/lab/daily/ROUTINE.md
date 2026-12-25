@@ -97,3 +97,9 @@ Proposed to the owner on 25 Dec, not yet agreed: one kind per channel for 14 day
 demand {id, views >= 100000}, hearing >= 9 with wrong_words 0, duel {better, of >= 4} at least 3 of 4, sources (two, or "own story"), and true for hook, own_voice, motion, same_faces, feelings, text, honest, ending.
 Fill it only from what was really measured or seen. What fails is made better, not argued through. First case: the cylinder Short v1 lost 2 of 2 and was held back.
 48 hours after upload look at the numbers and write what to change in the next one.
+
+## Clock times in the Rashifal, and the AI line (owner, 25 Dec, 22:15 IST)
+- `studio/lab/tools/muhurt.py DATE` gives nakshatra, tithi, Moon sign with their end times, Abhijit, Rahu Kaal, Sarvartha Siddhi, Guru/Ravi Pushya (checked against two panchangs for 26 and 27 Dec: within a minute). When the day has a good muhurt, SAY its time and show it large on the screen ("दोपहर 12:01 से 12:42 तक"), with "दिल्ली का समय". Rahu Kaal calmly, no fear. No muhurt invented on a plain day. Compare with one panchang page before publishing.
+- 27 Dec: Moon in Cancer till 18:05, then Leo; Abhijit 12:01 to 12:42; no special yoga. Give each sign more time than on 26 Dec.
+- People should look and behave like real people: real motion, natural voices, everyday rooms.
+- YouTube descriptions of new videos no longer carry our own sentence about AI. YouTube's own disclosure (containsSyntheticMedia) STAYS ON: voices sound real. Facebook captions keep the short line, because nothing else tells it there.
