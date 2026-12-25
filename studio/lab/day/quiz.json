@@ -2,7 +2,18 @@
  "todo": [
   "h8b",
   "h17b",
-  "h12b"
+  "h12b",
+  "q15b",
+  "q13b",
+  "q12b",
+  "q20b",
+  "q21b",
+  "q1b",
+  "q15c",
+  "q13c",
+  "q12c",
+  "q20c",
+  "q21c"
  ],
  "seeds": [
   7061,
@@ -174,6 +185,50 @@
   "h12b": [
    "",
    "An empty old wooden tea stall at night, nobody there, dust and cobwebs, on the counter one plain glass full of light brown milk tea, fresh and steaming, an old lamp glows, fog flows in, foggy forest, full moon, cold blue light against warm light, mystery film mood."
+  ],
+  "q15b": [
+   "rohan.jpg",
+   "The same Indian office man of about thirty as in the reference picture, exactly the same adult face, thick black hair combed back, light blue shirt with long sleeves, dark blue tie, office badge. He stands alone in the marble office lobby, chest-up view, head bent, eyes lowered in shame, eyebrows drawn together, lips slightly open to speak. At the bottom edge, blurred, the grey hair of an old man seen from behind. No pointing hand. Dry eyes."
+  ],
+  "q13b": [
+   "q5.jpg",
+   "The same two people as in the reference picture, same faces, hair and clothes, same place at the glass front. The thin old Indian father with short grey hair and a clearly visible thick GREY MOUSTACHE, brown kurta, white dhoti, sandals sits low exactly as in the reference picture, bag beside him. Camera moved behind the woman: her dark low bun and black blazer blurred at the left edge, the father large and close, whole face visible, he laughs modestly and waves it away with one hand. Dry eyes."
+  ],
+  "q12b": [
+   "q5.jpg",
+   "The same two people as in the reference picture, same faces, hair and clothes, same place at the glass front. The thin old Indian father with short grey hair and a clearly visible thick GREY MOUSTACHE, brown kurta, white dhoti, sandals sits low exactly as in the reference picture, bag beside him. Camera moved behind the woman: her dark low bun and black blazer blurred at the left edge, the father large and close, whole face visible, he has just recognised her: eyebrows raised high, open delighted smile, one hand half lifted. Dry eyes."
+  ],
+  "q20b": [
+   "q18.jpg",
+   "Exactly the same picture as the reference, same two people, same clothes, same lobby. The old father with the grey moustache now presses a flat RECTANGULAR shiny steel lunch box with a small handle on the lid to his chest with both hands, a hurt but brave small smile. Dry eyes."
+  ],
+  "q21b": [
+   "q18.jpg",
+   "Exactly the same picture as the reference, same two people, same brown kurta without buttons down the front, same lobby. The old father with the grey moustache now lowers his head and looks at the floor, humble, lips pressed, holds a flat RECTANGULAR shiny steel lunch box with a small handle on the lid low with both hands. Dry eyes."
+  ],
+  "q1b": [
+   "q1.jpg",
+   "Exactly the same picture as the reference, same two people, same clothes, same lobby. The only change: the old father holds out a flat RECTANGULAR shiny steel lunch box with a small handle on the lid with both hands and smiles proudly; the son looks shocked and embarrassed."
+  ],
+  "q15c": [
+   "rohan.jpg",
+   "The same Indian office man of about thirty as in the reference picture, exactly the same adult face, thick black hair combed back, light blue shirt with long sleeves, dark blue tie, office badge. He stands alone in the marble office lobby, chest-up view, head bent, eyes lowered in shame, eyebrows drawn together, lips slightly open to speak. At the bottom edge, blurred, the grey hair of an old man seen from behind. No pointing hand. Dry eyes."
+  ],
+  "q13c": [
+   "q5.jpg",
+   "The same two people as in the reference picture, same faces, hair and clothes, same place at the glass front. The thin old Indian father with short grey hair and a clearly visible thick GREY MOUSTACHE, brown kurta, white dhoti, sandals sits low exactly as in the reference picture, bag beside him. Camera moved behind the woman: her dark low bun and black blazer blurred at the left edge, the father large and close, whole face visible, he laughs modestly and waves it away with one hand. Dry eyes."
+  ],
+  "q12c": [
+   "q5.jpg",
+   "The same two people as in the reference picture, same faces, hair and clothes, same place at the glass front. The thin old Indian father with short grey hair and a clearly visible thick GREY MOUSTACHE, brown kurta, white dhoti, sandals sits low exactly as in the reference picture, bag beside him. Camera moved behind the woman: her dark low bun and black blazer blurred at the left edge, the father large and close, whole face visible, he has just recognised her: eyebrows raised high, open delighted smile, one hand half lifted. Dry eyes."
+  ],
+  "q20c": [
+   "q18.jpg",
+   "Exactly the same picture as the reference, same two people, same clothes, same lobby. The old father with the grey moustache now presses a flat RECTANGULAR shiny steel lunch box with a small handle on the lid to his chest with both hands, a hurt but brave small smile. Dry eyes."
+  ],
+  "q21c": [
+   "q18.jpg",
+   "Exactly the same picture as the reference, same two people, same brown kurta without buttons down the front, same lobby. The old father with the grey moustache now lowers his head and looks at the floor, humble, lips pressed, holds a flat RECTANGULAR shiny steel lunch box with a small handle on the lid low with both hands. Dry eyes."
   ]
  },
  "talks": [
