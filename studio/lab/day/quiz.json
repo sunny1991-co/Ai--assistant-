@@ -1,6 +1,8 @@
 {
  "todo": [
-  "h8b"
+  "h8b",
+  "h17b",
+  "h12b"
  ],
  "seeds": [
   7061,
@@ -164,6 +166,14 @@
   "h8b": [
    "h1-truck.jpg",
    "The same painted red Indian truck as in the reference picture with the same decorated front and shining headlights stands still at the right behind him. In front, seen from the knees up, exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, he faces the camera, searches with frightened wide eyes, mouth open, calling, one hand raised beside his face. On the wet cracked road beside him one old burning lantern stands alone. Night, foggy forest, full moon, cold blue moonlight against warm light, mystery film mood. Nobody else."
+  ],
+  "h17b": [
+   "",
+   "Exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, bright blue checked shirt, no jacket, stands completely alone in an old wooden tea stall, has just turned round with a jerk, frightened wide eyes, mouth open, next to him on the counter one plain glass full of light brown milk tea, steaming. Fog flows in, nobody else. Night, foggy forest, warm lamp light against cold blue moonlight, mystery film mood."
+  ],
+  "h12b": [
+   "",
+   "An empty old wooden tea stall at night, nobody there, dust and cobwebs, on the counter one plain glass full of light brown milk tea, fresh and steaming, an old lamp glows, fog flows in, foggy forest, full moon, cold blue light against warm light, mystery film mood."
   ]
  },
  "talks": [
@@ -187,5 +197,6 @@
    "how": "# AUDIO PROFILE\nRaghu: a truck driver of thirty-five from Bihar, rough warm voice, still trembling.\nBaba: an old tea seller of seventy-five, slow, deep, tender, a secret in his voice.\n## THE SCENE\nTwo o'clock at night, a small tea stall in the foggy forest. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nRaghu whispers, still shaking. Baba tells it calmly, with love, as one speaks of a daughter. Raghu's 'wo zinda nahi hai': slowly understands. Baba's tea line: gentle, almost smiling. Raghu at the wall: first curious, then his voice stops at 'ye to aap hain'. Last 'baba?' twice: first normal, then a frightened whisper. Leave a pause between the lines.\n#### TRANSCRIPT\n",
    "text": "Raghu: बाबा... सफ़ेद साड़ी, हाथ में लालटेन... वो कौन थी?\nBaba: कमला। दस साल पहले, उसका बेटा इसी पुल से गिरा था।\nBaba: उस रात से... वो किसी और के बेटे को गिरने नहीं देती।\nRaghu: दस साल से? मतलब... वो ज़िंदा नहीं है?\nBaba: चाय पी ले बेटा... ठंडी हो जाएगी।\nRaghu: बाबा, ये दीवार पर कमला की फोटो... और इसके बगल में... ये तो आप हैं!\nRaghu: बाबा? ... बाबा?"
   }
- ]
+ ],
+ "why": "26 Dec: same truck as h1; same milk tea in a glass and same blue shirt as h15. Then clips: batch i = h8b h17b h12b h7 + whatever e f h left out (a batch brings about 5 clips)"
 }
