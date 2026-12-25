@@ -32,13 +32,13 @@ F["v5"]={"ganesh":quiet(240,525,80,[])}
 F["v5b"]={"ganesh":quiet(385,480,140,[])}
 F["v6"]={"shiv":dict(up=[(290,596),(305,602.5),(322.5,607),(335,612.5),(346,616),(357.5,615.5),(370,611),(380,606)],chin=669,open=17,front=.6,eyes=[],head=(335,550,95)),"ganesh":quiet(545,610,80,[])}
 F["v7"]={"shiv":quiet(257,474,95,[]),"parvati":quiet(583,574,85,[]),"ganesh":quiet(382,817,75,[])}
-# 25 Dec, the quilt film in the owner's look: nobody speaks on screen, the bodies laugh, sob, pull and run
-F["r1"]={"kanha":quiet(215,700,85,[]),"radha":quiet(545,690,70,[])}
-F["r2"]={"radha":quiet(230,650,55,[]),"kanha":quiet(590,620,55,[])}
-F["r3"]={"kanha":quiet(230,690,85,[]),"radha":quiet(560,670,70,[])}
-F["r4"]={"kanha":dict(quiet(235,680,95,[(170,635,218,676),(257,632,300,672)]),lid=1),"radha":quiet(560,690,70,[])}
-F["r5"]={"kanha":quiet(255,690,90,[]),"radha":quiet(490,690,80,[])}
-F["r6"]={"kanha":quiet(390,600,150,[])}
+# 25 Dec, the quilt film in the owner's look: both speak, and the bodies laugh, sob, pull and run
+F["r1"]={"kanha":dict(up=[(212,733),(225,737.5),(238,740),(250,740),(260,736),(268,726)],chin=783,open=15,front=.6,eyes=[],head=(215,700,85)),"radha":dict(up=[(528,712),(531,702),(537,697),(548,697),(558,701),(566,710),(571,722)],lo=[(528,712),(531,735),(538,740),(550,741),(562,738),(569,730),(571,722)],chin=771,open=9,rest=.42,eyes=[],head=(545,690,70))}
+F["r2"]={"radha":dict(up=[(217,677),(224,674.5),(232,672.5),(240,670.5),(245.5,671.5)],chin=696,open=14,front=.55,eyes=[],head=(230,650,55)),"kanha":dict(up=[(552,645),(558,648),(570,650),(580,649),(587,647)],lo=[(552,645),(558,657),(565,665),(573,667),(581,661),(587,647)],chin=688,open=5,rest=.5,eyes=[],head=(590,620,55))}
+F["r3"]={"kanha":dict(up=[(213,728),(222,727),(240,724),(255,721),(264,720)],lo=[(213,728),(220,738),(232,746),(242,748),(253,745),(260,737),(264,720)],chin=778,open=5,rest=.5,eyes=[],head=(230,690,85)),"radha":quiet(560,670,70,[])}
+F["r4"]={"kanha":dict(up=[(227,726.5),(238,719.5),(250,716),(262,715.5),(270,718.5)],chin=765,open=16,front=.5,eyes=[(170,635,218,676),(257,632,300,672)],head=(235,680,95),lid=1),"radha":dict(up=[(525,719),(532,718.5),(540,719.5),(548,718.5),(556,719)],chin=760,open=14,front=.5,eyes=[],head=(560,690,70))}
+F["r5"]={"kanha":dict(up=[(251,720),(265,718),(285,712),(305,706),(322,699),(330,697)],lo=[(251,720),(262,732),(278,739),(293,741),(308,738),(318,729),(325,715),(330,697)],chin=782,open=5,rest=.65,eyes=[],head=(255,690,90)),"radha":dict(up=[(434,705),(442,700),(455,699),(470,699),(485,702),(505,710)],lo=[(434,705),(442,722),(452,737),(463,743),(478,741),(492,731),(502,718),(505,710)],chin=781,open=5,rest=.5,eyes=[],head=(490,690,80))}
+F["r6"]={"kanha":dict(up=[(340,650),(355,656.5),(372,660.5),(392,663.5),(412,662.5),(430,660),(445,655.5),(453,650.5)],chin=742,open=22,front=.5,eyes=[],head=(390,600,150))}
 FLICK={"p4":.07,"p3":.05}                                                                                  # lamp light that trembles
 def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
 def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
@@ -105,7 +105,7 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
             shift=np.where(prof>0,new-gap0,op*jaw)
             sh=cv2.GaussianBlur(shift.astype(np.float32).reshape(1,-1),(0,0),2.2*K if "lo" not in f else 2.6*K,borderType=cv2.BORDER_REPLICATE).ravel()
             low=U+np.maximum(new,0); d=Y-low[None]; reach=(f["chin"]-U.max())*1.0+26
-            fall=np.clip(1-np.maximum(0,d-(f["chin"]-L.max()))/(30+op),0,1); fall=fall*fall*(3-2*fall)
+            fall=np.clip(1-np.maximum(0,d-(f["chin"]-L.max()))/(30+op+(1.3*float(gap0.max())*max(0,1-s) if "lo" in f else 0)),0,1); fall=fall*fall*(3-2*fall)
             below=d>=0; my=np.where(below,Y-sh[None]*fall,my)
             inside=(Y>U[None])&(d<0)&(prof[None]>0)
             if "lo" in f: my=np.where(inside,U[None]+(Y-U[None])*(gap0/np.maximum(new,.01))[None],my)
