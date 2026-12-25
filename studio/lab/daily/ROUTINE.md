@@ -61,3 +61,9 @@ Best and worst video of each channel, why, and one thing to do more of and one t
 - Owner, 24 Dec 23:35: keep looking for new trends, keep improving the videos, make them for all three channels by what runs now, report at 20:00, and check every video completely before any upload.
 - 25 Dec 00:20: three speaking Shorts finished and shown to the owner: krodh (28.5 s), kanha (12.6 s, wordless), dimaag (24.2 s, brain and hand; source in the description: PLOS ONE 2015, pmc PMC4398549). Before upload still: hearing by Gemini, the duel, title and description.
 - Pictures: FLUX counts badly: check every hand (five fingers) and the trishul (three prongs). Big cartoon eyes get a painted lid (talk.py).
+
+## 25 Dec: the look of the gods (owner)
+- The owner sent his own picture of eight figures: Indian devotional calendar painting. This is THE look for भजन और भाग्य. References: `studio/lab/owner/` (c1-c8 his crops, o1 Krishna, o2 Radha, o5 Shiva, o6 Parvati, o7 Ganesha with one broken tusk, o8 Hanuman with the monkey face, shiv-parvati). **Approved by him on 25 Dec: these six.** Not yet: baby Krishna (feather), the lady in yellow (who is she?).
+- New characters: first look at real pictures, then show him the photo, only after his yes a video.
+- The old trishul and razai Shorts (24 Dec look) are never uploaded. Radha is always fully dressed. No laddoo story.
+- What the most seen ones have: faces close, very big feelings (loud crying, laughing), rich jewellery, warm colours.
