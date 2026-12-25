@@ -148,6 +148,17 @@ JOBS = [("v1", ["n5"], f"Close portrait from the front, head and shoulders only,
         ("v5b", ["n7"], f"Close shot, calm snow, golden evening light: {G7} of image 1 with only two arms and no sweets, smiles tenderly with half closed eyes down at a tiny cute brown mouse wrapped in a red blanket that he holds in both hands; the shaft and three golden prongs of a trident stand behind him." + CA),
         ("v6", ["n5", "n7"], f"Golden sunbeams break through the clouds over snowy Kailash: on the left {S5}, now melted with love, soft moist eyes, tender smile, lips closed, one hand on the cheek of {G7} of image 2 on the right, who has only two arms and no sweets and looks up at him with big innocent eyes. Heads close together." + CA),
         ("v7", ["n4", "n7"], "Family picture, warm sunrise over snowy Kailash: Lord Shiva and Goddess Parvati of image 1 cheek to cheek, all smile; between them in front sits the child Ganesha of image 2 with only two arms, who holds a tiny cute brown mouse in a red blanket. Close shot from the waist up." + CA)]
+# The trend of the week: Kanha and Radha tease each other. The quilt story in the owner's look; r1 = quilt and crying, r2 = tug of war exist.
+KB = "the baby Krishna of image 1 (same face, lavender blue skin, golden crown with one peacock feather, yellow silk shawl over the chest)"
+RB = "the little Radha of image 1 (same face, fully dressed in the pink saree with long pink veil, golden maang tikka)"
+QQ = "the big thick padded red quilt with golden stars"
+TE = " Exactly the same art, same faces, same clothes and same misty palace terrace as image 1: luminous Indian devotional calendar painting. Very strong, clear, funny feelings. Exactly two children, faces LARGE and close, in the upper half of the picture; vertical composition, calm lower quarter. Two arms each, five fingers. Sweet, respectful. No text, no letters, no logo, no border."
+JOBS = [("r1", ["r1"], f"Much closer shot, heads and shoulders: on the left {KB} wrapped to the chin in {QQ}, very naughty side glance and wide cheeky smile; on the right {RB} without quilt cries loudly with wide open mouth, big shiny tears fly." + TE),
+        ("r2", ["r2"], f"Much closer shot: on the left {RB}, angry, puffed cheeks, pulls with both hands at {QQ}; on the right {KB} pulls the other end and laughs with wide open mouth. The quilt is stretched tight between them." + TE),
+        ("r3", ["r1"], f"Seen from the front: {KB} runs towards the camera and laughs with wide open mouth, {QQ} flies behind him like a cape; close behind him {RB} runs after him, arms stretched out, mouth open, funny and angry." + TE),
+        ("r4", ["r1"], f"Close shot: in front on the right {RB} sulks with crossed arms, puffed cheeks and pouting lips, looks away, one shiny tear; behind her on the left {KB} looks very guilty with big puppy eyes and holds out {QQ} to her." + TE),
+        ("r5", ["r1"], f"Close shot: {KB} and {RB} cheek to cheek, wrapped together to the chin in the same {QQ}, both laugh happily with open mouths, eyes almost closed with joy; warm golden sunrise light breaks through the mist." + TE),
+        ("r6", ["r1"], f"Very close portrait of only {KB}, wrapped in {QQ} like a hood, winks with one eye at the camera, cheeky smile." + TE.replace("Exactly two children, faces", "Only one child, face"))]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -191,6 +202,7 @@ report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_t
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("parv", here.parent / "krodh/parvati.webp"), ("brain", here.parent / "dimaag/brain.webp"), ("kan", here.parent / "kanha/kanha.webp"), ("rad", here.parent / "kanha/radha.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
 refs.update({f"n{k}": base64.b64encode((here.parent / f"owner/o{k}.webp").read_bytes()).decode() for k in (1, 2, 3, 5, 6, 7)})
+refs.update({f"r{k}": base64.b64encode((here.parent / f"owner/razai-{k}.webp").read_bytes()).decode() for k in (1, 2)})
 refs["n4"] = base64.b64encode((here.parent / "owner/shiv-parvati.webp").read_bytes()).decode()
 refs.update({f"o{k}": base64.b64encode((here.parent / f"owner/c{k}.webp").read_bytes()).decode() for k in range(1, 9)})
 refs.update({f"s{k}": base64.b64encode((here.parent / f"sweet/s{k}.webp").read_bytes()).decode() for k in range(1, 7)})
