@@ -6,12 +6,14 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 | 09:21 | TREND FIRST (owner, 24 Dec: videos by what is running now, for all three channels): studio/lab/themes.py shows the last 7 days by views per hour. The trend chooses the subject, the weekday table is the fallback. Then look: competitors' fastest videos (all three), how our videos of the last days did, what other tasks already made. Pick today's subjects. |
 | 09:45 | Make: voices, pictures, footage for all three at once (Kaggle takes one job at a time: Rashi pictures first, then the story). |
 | 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
-| 12:30 | सच समझो public (one "why") |
-| 14:30 | भजन और भाग्य public (Bal Hanuman, Bal Ganesh, Mahadev or a devotee story) |
-| 16:30 | खुला पिटारा (channel UC4j5WbHnOIwqDapfiiZAqmg, @khulapitarahindi; renamed by the owner on 24 Dec 23:42, name, icon, banner and text checked): one family story in which the characters speak. No quiz any more. The first story goes public only after the owner's yes. |
-| 18:00 | भजन और भाग्य public (weekly Rashifal of one sign) |
+| 18:00 | भजन और भाग्य public: tomorrow's Rashifal, all signs (no longer at 22:00) |
+| 19:00 | सच समझो public (one "why" or secret of a household thing) |
+| 19:30 | खुला पिटारा public (channel UC4j5WbHnOIwqDapfiiZAqmg, @khulapitarahindi): one family story in which the characters speak. No quiz any more. New characters only after the owner's yes. |
+| 20:00 | only if ready and 2 hours after the first: भजन और भाग्य, weekly Rashifal of one sign |
 | 19:32 | Numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
+
+(owner, 25 Dec, 22:55: "teenon channelon mein pratidin video shaam 6 se 8 ke beech upload karna": one video a day per channel, between 18:00 and 20:00. Older hours in this file no longer count.)
 
 A time is a target, never a reason to publish something weak: late or not at all is better.
 
