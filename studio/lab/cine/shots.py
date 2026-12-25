@@ -12,4 +12,5 @@ SAY = {"3": "The little blue boy Krishna wrapped in the red quilt jumps up laugh
        "6": "The little blue boy wrapped in the red quilt looks at the viewer, winks, whispers a secret with moving lips, then grins cheekily and pulls the quilt tighter around himself.",
        "1b": "The little blue boy wrapped in the red quilt speaks cheekily, his lips move, he shrugs his shoulders innocently, tilts his head and giggles.",
        "4a": "The little blue boy turns his head to the crying girl in pink, looks at her with worried eyes, speaks softly, reaches out his hand and gently touches her arm; she sniffs and looks away."}
-JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), v + TAIL) for k, v in SAY.items()]
+ONLY = (here / "go.txt").read_text().split("\n")[0].split()      # empty first line = all
+JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), v + TAIL) for k, v in SAY.items() if not ONLY or k in ONLY]
