@@ -132,7 +132,11 @@ def shot(i):
     if os.path.exists(clip) and max(z0,z1)<1.25: L=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip])); src=["-i",clip]; pre=f"setpts=PTS*{max(1,fr/FPS/L)+.02},minterpolate=fps=30:mi_mode=blend,"; d=1
     else: src=["-i",f"{P}/{p}.jpg"]; pre=""; d=fr
     if live: f0=round(T[i]*FPS); talk.render(f"{P}/{p}.jpg",live,{k:v[:,f0:f0+fr] for k,v in WHO.items()},fr,f"a{i}.mp4",t0=f0/FPS,seed=40+i); src=["-i",f"a{i}.mp4"]; pre=""; d=1
-    if real: q0,sp=real; live=None; src=["-ss",f"{q0:.3f}","-i",f"clips/{p}.mp4"]; pre=f"setpts=(PTS-STARTPTS)/{sp},tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"; d=1      # a real clip: from second q0, at speed sp
+    if real:                                             # a real clip: from second q0, at speed sp; who speaks in it: {name: part of the picture where the face stays}
+        import lips; q0,sp,*who=real; live=None; L=fr/FPS*sp
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{q0:.3f}","-t",f"{L+.12:.3f}","-i",f"clips/{p}.mp4","-vf",f"setpts=(PTS-STARTPTS)/{sp},tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920,unsharp=5:5:.6,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","13","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],check=True); cur=f"q{i}.mp4"; f0=round(T[i]*FPS)
+        for k,(w_,box) in enumerate((who[0] if who else {}).items()): lips.say(cur,f"q{i}_{k}.mp4",box,WHO[w_][0][f0:f0+fr]); cur=f"q{i}_{k}.mp4"
+        src=["-i",cur]; pre=""; d=1
     sh=f"+18*sin(on*2.3)*exp(-on/7)" if (NAME=="krodh" and i in(0,3,5)) or (NAME=="ungli" and i in(1,7,9)) else ""
     subprocess.run(["ffmpeg","-v","error","-y",*src,"-vf",pre+f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}{sh}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.45,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","16","-preset","veryfast","-pix_fmt","yuv420p",f"s{i}.mp4"],check=True)
 if NAME in TALKERS:
