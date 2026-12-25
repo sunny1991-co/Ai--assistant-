@@ -2,7 +2,7 @@
   "ok": true,
   "videos": [
     {
-      "file": "r-7.mp4",
+      "file": "r-11.mp4",
       "ok": true,
       "checks": {
         "आवाज़ मौजूद (AAC)": true,
@@ -18,13 +18,13 @@
       "measured": {
         "width": 1080,
         "height": 1920,
-        "seconds": 19.93,
+        "seconds": 21.17,
         "longest_black": 0.0,
         "decode_errors": 0,
         "longest_silence": 0.0,
         "end_silence": 0.0,
-        "lufs": -15.5,
-        "true_peak": -6.0,
+        "lufs": -15.6,
+        "true_peak": -6.2,
         "clipped_samples": 0
       }
     }

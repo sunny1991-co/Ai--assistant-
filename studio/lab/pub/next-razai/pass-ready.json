@@ -1,0 +1,17 @@
+{
+ "short.mp4": {
+  "sha256": "bee8374249eac3b0dccffd997b132b611d233ff283f8f1028f09b78ba1b1db46",
+  "compared_with": "tI5yK505vq4",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  }
+ },
+ "sha256": "d55875e9aec847c407ce8fde593f10ed129366015a1896ca0a03b0d56db3b33d",
+ "compared_with": "q4Yn8l3v0fA"
+}
