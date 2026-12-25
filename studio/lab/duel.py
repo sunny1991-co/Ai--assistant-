@@ -15,7 +15,7 @@ def rivals(queries, words):
     ids = []
     ids += [q[3:] for q in queries if q.startswith("id:")]                       # rivals already known: no search units
     for q in [q for q in queries if not q.startswith("id:")]: ids += [i["id"]["videoId"] for i in cr.get("search", {"part": "id", "q": q, "type": "video", "order": "relevance", "maxResults": 40, "regionCode": "IN", "relevanceLanguage": "hi", "videoDuration": "short"}).get("items", [])]
-    v = [x for x in cr.videos(list(dict.fromkeys(ids))) if 10 <= x["seconds"] <= 100 and any(w.lower() in x["title"].lower() for w in words)]
+    v = [x for x in cr.videos(list(dict.fromkeys(ids))) if 10 <= x["seconds"] <= 182 and any(w.lower() in x["title"].lower() for w in words)]
     return sorted(v, key=lambda x: -x["views"])
 def both(a, b, key):
     def post(url, body, headers, timeout=300): body = dict(body, contents=[{"role": "user", "parts": [{"text": "FIRST video:"}, a, {"text": "SECOND video:"}, b, {"text": ASK}]}]); return writer._post(url, body, headers, timeout=timeout)
