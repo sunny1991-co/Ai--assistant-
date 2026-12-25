@@ -85,6 +85,17 @@ JOBS = [("m1", [], f"On the left {KM}, sits snugly wrapped up to the chin in one
         ("m3", [], f"{KM} and {RM} cheek to cheek under one thick red quilt with golden stars, both laugh happily with open mouths, one small clay bowl of white butter in front." + MU),
         ("m4", [], f"Close portrait, only one child: {KM}, a thick red quilt with golden stars around him like a hood, looks straight into the camera with a naughty smile, white butter around his mouth." + MU),
         ("m5", [], f"Close portrait, only one child: {RM}, arms crossed, puffed cheeks, sulking and looking away, one shiny tear on the cheek, very sweet." + MU)]
+# The stone Kanha was too dark and doll-like; the feelings were right. So: the children of s1 with those feelings.
+K1 = "the blue baby Krishna of image 1 (same sweet face, sky-blue skin, curly hair, golden crown with peacock feather, yellow silk clothes, pearls)"
+R1 = "the baby Radha of image 1 (same sweet face, fair skin, two braids with white flowers, golden maang tikka, pink and gold clothes)"
+Q = "one thick red quilt with golden stars"
+S1 = " Same 3D animated feature film look as image 1. Very strong, clear, funny feelings in the faces, huge sparkling eyes, chubby rosy cheeks. Faces large and close in the upper half. Cold blue misty winter dawn outside and warm orange lamps, marigold garlands, blurred old courtyard, vivid rich colours. Exactly two children, each with two arms and two hands with five fingers. Sweet and respectful, vertical composition, calm lower quarter. No text, no letters, no logo."
+JOBS = [("q1", ["s1"], f"New scene. On the left {K1} sits wrapped up to the chin in {Q}, naughty side glance, cheeky closed-mouth smile. On the right {R1}, without any quilt, cries loudly with wide open mouth, eyebrows up, big shiny cartoon tears, shivers with cold." + S1),
+        ("q2", ["s1"], f"New scene. Tug of war with {Q}: on the left {R1} pulls with puffed cheeks and angry eyebrows; on the right {K1} pulls the other end and laughs with wide open mouth. The quilt is stretched between their hands." + S1),
+        ("q3", ["s1"], f"New scene, seen from the front. {K1} runs towards the camera in the courtyard, {Q} flies behind him like a cape, he laughs with wide open mouth. Behind him {R1} runs after him with stretched arms, mouth open, funny and angry." + S1),
+        ("q4", ["s1"], f"New scene. In front on the right {R1} sits with crossed arms and puffed cheeks, sulks, turned away, one shiny tear. Behind her on the left {K1} peeks guiltily with big puppy eyes and offers her {Q} with both hands." + S1),
+        ("q5", ["s1"], f"New scene. {K1} and {R1} sit cheek to cheek, both wrapped together to the chin in {Q}, eyes closed with joy, laugh with wide open mouths." + S1),
+        ("f5", ["s5"], "Edit image 1: on the forehead of the blue Lord Shiva remove the vertical line and paint three horizontal parallel white ash lines across the forehead (tripund) with a small vertical third eye in the middle, no red dot; no earring change. On the forehead of the goddess only one round red bindi, no lines. Everything else stays exactly as in image 1. No text.")]
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -127,6 +138,7 @@ except Exception as exc:
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("parv", here.parent / "krodh/parvati.webp"), ("brain", here.parent / "dimaag/brain.webp"), ("kan", here.parent / "kanha/kanha.webp"), ("rad", here.parent / "kanha/radha.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
+refs.update({f"s{k}": base64.b64encode((here.parent / f"sweet/s{k}.webp").read_bytes()).decode() for k in range(1, 7)})
 refs = {k: v for k, v in refs.items() if any(k in r for _, r, _ in JOBS)}   # Kaggle takes at most 1 MB of source
 assert len(repr(refs)) < 950000, len(repr(refs))
 rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"sanatan-pics-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3300,
