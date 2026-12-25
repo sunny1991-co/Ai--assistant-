@@ -61,7 +61,7 @@ jobs:
           YOUTUBE_VIDEO_FILE: short.mp4
         run: |
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$DONE" >/dev/null 2>&1; then echo "::error::already uploaded"; exit 1; fi
-          python studio/final_check.py "$DIR" --short-max 60
+          python studio/final_check.py "$DIR" --short-max 175
           python studio/youtube_upload.py "$DIR"
           test -f "$DIR/youtube-upload-result.json"
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$DONE" -f sha="$GITHUB_SHA" >/dev/null

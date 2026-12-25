@@ -1,0 +1,74 @@
+{
+ "todo": [],
+ "seeds": [
+  7061,
+  7122
+ ],
+ "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
+ "pics": {
+  "q1": [
+   "",
+   "In the marble lobby of a modern office stands a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag, holds out a steel tiffin box with both hands and smiles proudly; opposite him his son, an Indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge, looks shocked and embarrassed."
+  ],
+  "q2": [
+   "",
+   "Close view of his son, an Indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge, he bends forward and whispers with an ashamed face, looks sideways at people behind him in a modern office lobby; at the edge the shoulder of his old father in a brown kurta."
+  ],
+  "q3": [
+   "",
+   "Close view of a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag, hurt but still smiling softly with wet eyes, he holds a steel tiffin box to his chest, behind him the blurred modern office lobby."
+  ],
+  "q4": [
+   "",
+   "A thin old indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag sits alone on the floor beside the glass entrance door of a modern office building, a steel tiffin box on his lap, looks down, people with briefcases walk past blurred."
+  ],
+  "q5": [
+   "",
+   "An elegant indian businesswoman of about thirty-eight, dark hair in a low bun, small red bindi, maroon saree with a black blazer kneels down on the marble floor before a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag, who sits on the floor with a steel tiffin box; she looks at him with wide happy tearful eyes and touches his feet with her hand."
+  ],
+  "q6": [
+   "",
+   "An Indian village road twenty-five years ago, golden evening: a kind village school teacher of about forty with black hair, moustache and brown kurta gives school fee money and a book to a little girl of nine in a blue school uniform with two braids; behind them a man rolls the teacher's sold bicycle away."
+  ],
+  "q7": [
+   "",
+   "Close view of his son, an Indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge, his face breaks, tears in his eyes, he looks down in shame, blurred modern office lobby behind him."
+  ],
+  "q8": [
+   "",
+   "His son, an indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge and a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag sit side by side on the marble steps of a modern office lobby, eat parathas from one open steel tiffin box and laugh with wet eyes, the son leans his head on his father's shoulder."
+  ]
+ },
+ "talks": [
+  {
+   "name": "qa",
+   "takes": 2,
+   "voices": {
+    "Papa": "Algieba",
+    "Rohan": "Achird"
+   },
+   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm, rural Hindi colour.\nRohan: his son of thirty, office manager, tense, low voice.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nPapa's first line: proud and happy. Rohan: shocked, whispers, hurried, ashamed. 'gaon se aaye hain, kaam wale hain' is said louder to someone else, forced and false. After it a silence. Papa's 'ji sahab': very quiet, hurt, yet he protects his son. No crying.\n#### TRANSCRIPT\n",
+   "text": "Rohan: पापा? आप... यहाँ? ऑफ़िस में?\nPapa: बेटा, तू टिफ़िन भूल आया था। माँ ने तेरे पसंद के पराँठे रखे हैं।\nRohan: धीरे बोलिए! सब देख रहे हैं। ये चप्पल... ये झोला...\nPapa: अच्छा, अच्छा... मैं बाहर बैठ जाता हूँ।\nRohan: अरे, ये? ये तो... गाँव से आए हैं। काम वाले हैं।\nPapa: जी साहब... काम वाला ही हूँ।"
+  },
+  {
+   "name": "qb",
+   "takes": 2,
+   "voices": {
+    "Papa": "Algieba",
+    "Madam": "Sulafat"
+   },
+   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm, rural Hindi colour.\nMadam: owner of the company, thirty-eight, normally in command, now moved like a child.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nMadam's first line: disbelief, joy, voice almost breaks. Papa's 'gudiya': he recognises her, delighted. Madam tells the bicycle with a lump in her throat. Papa laughs it off gently. Madam's last question: calm, serious.\n#### TRANSCRIPT\n",
+   "text": "Madam: मास्टर जी? आप... यहाँ ज़मीन पर?\nPapa: अरे... गुड़िया? तू इतनी बड़ी हो गई!\nMadam: मेरी फीस भरने के लिए, आपने अपनी साइकिल बेच दी थी। ये पूरी कंपनी... उसी फीस से बनी है।\nPapa: अरे, साइकिल का क्या है बिटिया... पैदल भी पहुँच जाते थे।\nMadam: रोहन... तुम जानते हो इन्हें?"
+  },
+  {
+   "name": "qc",
+   "takes": 2,
+   "voices": {
+    "Papa": "Algieba",
+    "Rohan": "Achird"
+   },
+   "how": "# AUDIO PROFILE\nPapa: a village father and retired school teacher of sixty-five, soft, slightly shaky, warm.\nRohan: his son of thirty.\n## THE SCENE\nThe marble lobby of a big modern office. A real, quiet, emotional film scene, everyday Hindi, natural breath, never an announcer, never theatrical.\n### DIRECTOR'S NOTES\nRohan's first line: long breath, voice breaks, ashamed, then clear and proud on 'mere papa hain'. Papa: tender, as if nothing happened. Rohan: close to tears, small smile. Papa's last line: a warm little laugh.\n#### TRANSCRIPT\n",
+   "text": "Rohan: जी... ये... ये मेरे पापा हैं।\nPapa: चल बेटा, पराँठे ठंडे हो रहे हैं।\nRohan: पापा... मुझे माफ़ कर दीजिए।\nPapa: अरे पगले! पहले खा ले... भूखे पेट कोई माफ़ी नहीं माँगता।"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "todo": [],
+ "seeds": [
+  7061,
+  7122
+ ],
+ "tail": " High-end 3D animated feature film look, same characters as in the reference picture, rich detail, cinematic light, vertical picture.",
+ "pics": {
+  "k1": [
+   "dimaag.jpg",
+   "The same pink brain cartoon character with the black captain cap, big eyes, small arms and legs stands in a warm tidy Indian kitchen beside a big red domestic Indian LPG gas cylinder, points at the top of the cylinder with one hand and looks at the viewer with a startled face, mouth open. No text, no letters."
+  ],
+  "k2": [
+   "",
+   "Close view of the top of a red domestic Indian LPG gas cylinder in a warm Indian kitchen: the round steel collar with three flat upright side plates around the brass valve, on the inner side of one plate the white painted marking \"D-26\" is clearly readable."
+  ],
+  "k3": [
+   "ungli.jpg",
+   "The same orange cartoon hand character with a face on the palm, white finger tips and blue wrist band leans curiously over the collar of a red Indian LPG gas cylinder in a warm Indian kitchen and looks into it, big curious eyes. No text, no letters."
+  ],
+  "k4": [
+   "dono.jpg",
+   "The same two cartoon characters, the pink brain with the black captain cap and the orange hand with a face, stand left and right of a red Indian LPG gas cylinder in a warm Indian kitchen; the orange hand is scared with wide eyes and open mouth, the brain calms it with a raised palm and a kind smile. No text, no letters."
+  ],
+  "k5": [
+   "dimaag.jpg",
+   "The same pink brain cartoon character with the black captain cap stands at the lower left of a warm Indian kitchen, explains with a raised finger and a wise smile, beside it a big empty dark blackboard on the wall fills the upper right. The board is empty. No text, no letters."
+  ],
+  "k6": [
+   "",
+   "Inside a clean LPG cylinder testing plant: a row of red Indian domestic gas cylinders on a conveyor, one cylinder is lowered into a glowing water tank for the pressure test, an Indian worker in a blue uniform, yellow helmet and gloves watches a gauge. No text, no letters."
+  ],
+  "k7": [
+   "",
+   "At the door of an Indian home a friendly delivery man in a khaki uniform has set down a red LPG gas cylinder, a smiling Indian woman in a yellow salwar suit bends over it and checks the inner side of its collar with her finger before she takes it. All hands with five fingers. No text, no letters."
+  ],
+  "k8": [
+   "dono.jpg",
+   "The same two cartoon characters, the pink brain with the black captain cap and the orange hand with a face, sit happily side by side on a kitchen counter in a warm Indian kitchen beside a red LPG gas cylinder and look at the viewer with big friendly smiles. No text, no letters."
+  ]
+ },
+ "talks": [
+  {
+   "name": "khoj",
+   "takes": 2,
+   "voices": {
+    "Dimaag": "Fenrir",
+    "Ungli": "Puck"
+   },
+   "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nFirst line: startled whisper that turns loud. 'isi mahine poora': like a secret. Ungli's 'phat jaayega': real panic. Dimaag's 'arre nahin': warm laugh. The four quarters: rhythmic, clear, one after the other. Last line: to the viewers, friendly, inviting. Quick answers, no long gaps.\n#### TRANSCRIPT\n",
+   "text": "Dimaag: रुको! तुम्हारे गैस सिलेंडर पर... ये डी छब्बीस क्यों लिखा है?\nUngli: अरे हाँ! कंपनी का नाम होगा, दिमाग जी!\nDimaag: नहीं! ये तारीख है। और इसका समय... इसी महीने पूरा हो रहा है!\nUngli: क्या? मतलब सिलेंडर फट जाएगा?\nDimaag: अरे नहीं रे! ये उसकी अगली जाँच की तारीख है। बस!\nUngli: तो डी मतलब... दिसंबर?\nDimaag: आधा सही! साल के चार हिस्से करो। ए, जनवरी से मार्च। बी, अप्रैल से जून। सी, जुलाई से सितंबर। और डी, अक्टूबर से दिसंबर!\nUngli: और छब्बीस, मतलब दो हज़ार छब्बीस!\nDimaag: शाबाश! नया सिलेंडर दस साल बाद जाँचा जाता है। फिर हर पाँच साल में, पानी के दबाव से!\nUngli: और पुरानी तारीख वाला घर आ जाए, तो?\nDimaag: घबराना नहीं। लेने से पहले तारीख देखो, और बदलवा लो।\nUngli: समझ गया! पहले तारीख... फिर पैसे!\nDimaag: अब ज़रा रसोई में जाओ। तुम्हारे सिलेंडर पर कौन सा अक्षर है? नीचे लिख दो!"
+  }
+ ]
+}
