@@ -19,3 +19,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 24 Dec, 20:25: Mesh with the pandit voice (mesh-8, 52 s) better 4 of 4: w6sNYTch2G8 (152,443 views), 9iCp3ARtJtg (146,944). Hearing 10/10, no wrong word.
 
 25 Dec, 14:00: quilt (razai) v1 with thin music 1 of 2 beside q4Yn8l3v0fA; v3 with fuller music and a closer laugh better 2 of 2 (8:8, 8:7; close). Hearing 9/10, no wrong word; frames watched, final check OK.
+
+25 Dec, 14:15: owner: the characters must talk to each other, no voice from outside the picture. Quilt film made again, Kanha and Radha speak (Puck, Leda; one take): better 2 of 2 beside q4Yn8l3v0fA (9:8, 8:7), hearing 10/10.
