@@ -1,12 +1,12 @@
 {
  "todo": [
-  "q5",
-  "q9",
-  "q10"
+  "q8"
  ],
  "seeds": [
   7061,
-  7122
+  7122,
+  7183,
+  7244
  ],
  "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
  "pics": {
@@ -39,8 +39,8 @@
    "Close view of his son, an Indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge, his face breaks, tears in his eyes, he looks down in shame, blurred modern office lobby behind him."
   ],
   "q8": [
-   "",
-   "His son, an indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge and a thin old Indian village father of about sixty-five, short grey hair, grey moustache, kind tired eyes, faded brown kurta, white dhoti, old sandals, a cloth shoulder bag sit side by side on the marble steps of a modern office lobby, eat parathas from one open steel tiffin box and laugh with wet eyes, the son leans his head on his father's shoulder."
+   "papa-beta.jpg",
+   "Exactly two people and nobody else: the same old father as in the reference picture (short grey hair, grey MOUSTACHE only, clean shaven chin, brown kurta, white dhoti, sandals) on the left and the same young man in the light blue shirt and dark tie (clean shaven) on the right. They sit side by side on the marble steps of a bright modern office lobby with clear space between their heads, one open steel tiffin box with parathas on their knees, the father holds a piece of paratha towards his son, both smile warmly with wet eyes. Empty blurred lobby behind them."
   ],
   "q9": [
    "",
