@@ -24,5 +24,11 @@ TRI = {"t1": "The blue-skinned god Shiva with an angry face breathes heavily, hi
 SAY.update({"n2": "Tug of war: the little blue boy on the left laughs and pulls the red quilt towards himself with his whole body, the annoyed little girl in pink on the right shouts with moving lips and pulls back hard, both sway to and fro, the quilt swings between them. No tears.",
             "n4a": "The little girl in pink sulks behind her hands, her shoulders shake a little. The little blue boy, his whole face always visible to the viewer, speaks softly with clearly moving lips, looks worried and strokes her arm gently. No tears.",
             "n4b": "The little girl in the pink saree pleads: she speaks with clearly moving lips, shakes her head, stretches both open hands forward asking for something, then pouts. Her face always stays towards the viewer. Dry cheeks, no tears."})
+PT = " High-end 3D animated feature film, natural human acting with head, shoulders and hands, warm oil lamp light that flickers softly, cinematic, still camera. The face, beard, tilak, beads and clothes stay the same."
+PAN = {"pa": "The kind old Indian pandit with the white beard leans forward a little and speaks warmly to the viewer with clearly moving lips, raises his right hand from the book and gestures with the open palm, nods, blinks.",
+       "pb": "The old pandit speaks with moving lips and counts on the fingers of his right hand, tilts his head from side to side, raises his eyebrows, the lamp flames flicker.",
+       "pc": "The old pandit looks down, runs his finger along the lines of the open almanac, turns a page, then looks up at the viewer, smiles and begins to speak.",
+       "pd": "The old pandit speaks, then joins both palms before his chest in a namaste, bows his head slightly and smiles at the viewer.",
+       "pe": "Close view of the old pandit who talks to the viewer with lively eyebrows and clearly moving lips, chuckles, nods and tilts his head."}
 ONLY = (here / "go.txt").read_text().split("\n")[0].split()      # empty first line = all
-JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), v + (TT if k in TRI else TAIL)) for k, v in {**SAY, **TRI}.items() if not ONLY or k in ONLY]
+JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), v + (TT if k in TRI else PT if k in PAN else TAIL)) for k, v in {**SAY, **TRI, **PAN}.items() if not ONLY or k in ONLY]

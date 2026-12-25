@@ -30,4 +30,4 @@ jobs:
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
           python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
-          cd "$RUNNER_TEMP/a" && tar cf cine-n2.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-n2.tar --clobber -R "$GITHUB_REPOSITORY"
+          cd "$RUNNER_TEMP/a" && tar cf cine-pandit.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-pandit.tar --clobber -R "$GITHUB_REPOSITORY"
