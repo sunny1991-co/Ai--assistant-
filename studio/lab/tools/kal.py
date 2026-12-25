@@ -10,7 +10,21 @@ F=[f for f in subprocess.check_output(["fc-list",":lang=hi","file"],text=True).r
 subprocess.run(["ffmpeg","-v","error","-y","-i",g("VOICE"),"-af",f"aresample={SR},highpass=f=65","-ac","1","tmp.wav"],check=True); v=sf.read("tmp.wav")[0]; v=np.concatenate([v,np.zeros(max(0,n-len(v)))])[:n]
 OP=talk.visemes(np.concatenate([v,np.zeros(SR)]),SR,round(D*FPS)+2,LINES)[0]
 T=[round(s[0]*FPS) for s in SH]+[round(D*FPS)]; assert all(b-a>=8 for a,b in zip(T,T[1:])),T
-def zoom(src,z0,z1,fr,dst,d,cy=.42): subprocess.run(["ffmpeg","-v","error","-y","-i",src,"-vf",f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*.5':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.4,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",dst],check=True)
+DUST="dust.mp4"
+def dust():                        # slow golden sparks over the pictures, so that nothing stands still
+    if os.path.exists(DUST): return
+    r=np.random.default_rng(4); N=70; x,y,v,s,p=r.random(N)*540,r.random(N)*960,r.random(N)*26+10,r.random(N)*1.5+.7,r.random(N)*6.28; yy,xx=np.mgrid[-9:10,-9:10]
+    P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","540x960","-r","30","-i","-","-vf","scale=1080:1920","-c:v","libx264","-crf","16","-pix_fmt","yuv420p",DUST],stdin=subprocess.PIPE)
+    for f in range(300):
+        t=f/30; a=np.zeros((980,560,3))
+        for q in range(N):
+            X=int((x[q]+9*np.sin(t*.8+p[q]))%540); Y=int((y[q]-v[q]*t)%960); a[Y:Y+19,X:X+19]+=(np.exp(-(xx**2+yy**2)/(2*s[q]**2))*(.45+.4*np.sin(t*2+p[q])))[...,None]*(255,196,105)
+        P.stdin.write(a[10:970,10:550].clip(0,255).astype("uint8").tobytes())
+    P.stdin.close(); P.wait()
+def zoom(src,z0,z1,fr,dst,d,cy=.42,cx=.5,sparks=False):
+    if sparks:
+        zoom(src,z0,z1,fr,"z"+dst,d,cy,cx); return subprocess.run(["ffmpeg","-v","error","-y","-i","z"+dst,"-ss",str(len(dst)*fr%5),"-i",DUST,"-filter_complex","[0:v]format=gbrp[a];[1:v]format=gbrp[b];[a][b]blend=all_mode=screen:shortest=1,format=yuv420p","-frames:v",str(fr),"-c:v","libx264","-crf","15","-preset","veryfast",dst],check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-i",src,"-vf",f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.4,setsar=1","-frames:v",str(fr),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",dst],check=True)
 def card(k):
     if not os.path.exists(f"sg{k}.png"):
         a=Image.open(f"{R}assets/rashifal/{k:02d}.jpg").convert("RGB"); b=a.resize((1920,1920),3).crop((420,0,1500,1920)).filter(ImageFilter.GaussianBlur(38)); q=a.resize((1080,1080),3); m=Image.new("L",(1080,1080),0); ImageDraw.Draw(m).rectangle((0,70,1080,1010),fill=255); b.paste(q,(0,470),m.filter(ImageFilter.GaussianBlur(34))); b.save(f"sg{k}.png")
@@ -19,7 +33,7 @@ def shot(i):
     if os.environ.get("ONLY") and str(i) not in os.environ["ONLY"].split(): return
     s=SH[i]; fr=T[i+1]-T[i]
     if s[1]=="sign": return zoom(card(s[2]),1.0,1.0+.09*fr/36,fr,f"s{i}.mp4",fr)
-    if s[1]=="pic": return zoom(s[2],s[3],s[4],fr,f"s{i}.mp4",fr)
+    if s[1]=="pic": c=s[5:] or (.5,.42); return zoom(s[2],s[3],s[4],fr,f"s{i}.mp4",fr,c[1],c[0],True)
     c,q0,z=s[2:]
     f=lips.frames(f"big_{c}.mp4"); L=len(f)-2; P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],stdin=subprocess.PIPE)
     for k in range(fr): u=(k+int(q0*30))%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())             # there and back again: no jump, however long he speaks
@@ -28,6 +42,7 @@ def big(c):                        # every clip once: 30 frames a second, full s
     clip=f"clips/{c}.mp4"; clip=clip if os.path.exists(clip) else f"clips/still_{c}.mp4"; o=f"big_{c}.mp4"
     if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip) or open(o+".src").read()!=clip:
         subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf","minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920,unsharp=5:5:.6,setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True); open(o+".src","w").write(clip)
+dust()
 with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="pan"}))); list(p.map(shot,range(len(SH))))
 # words and the row of signs
 ft=lambda s:ImageFont.truetype(F,s,layout_engine=ImageFont.Layout.RAQM)
@@ -54,8 +69,8 @@ def row(j):
         im.alpha_composite(a,(int(x-r/2),int(118-r/2)))
     return im
 for j,(k,name,a,mark) in enumerate(SIGNS):
-    b=SIGNS[j+1][2]-.25 if j+1<len(SIGNS) else g("END_SIGNS"); im=row(j); text(im,name,1085,150,Y)
-    if mark: text(im,mark,1262,58,(190,255,190,255) if "साथ" in mark else (255,205,150,255))
+    b=SIGNS[j+1][2]-.25 if j+1<len(SIGNS) else g("END_SIGNS"); im=row(j); text(im,name,g("NAMEY",1085),150,Y)
+    if mark: text(im,mark,g("NAMEY",1085)+177,58,(190,255,190,255) if "साथ" in mark else (255,205,150,255))
     im.save(f"h{j}.png"); layers.append((f"h{j}.png",a-.25,b))
 for a,b,t,s in g("HEAD",[]): im=new(); text(im,t,190,s,Y); f=f"e{len(layers)}.png"; im.save(f); layers.append((f,a,b))
 for i,(a,b,t,y) in enumerate(CAP): im=new(); text(im,t,1355,92,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,b))
