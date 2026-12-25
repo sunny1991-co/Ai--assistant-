@@ -9,10 +9,6 @@ jobs:
   film:
     runs-on: ubuntu-latest
     timeout-minutes: 80
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix: {batch: [a, b]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -26,8 +22,8 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           CINE_DAY: quiz
-          CINE_BATCH: ${{ matrix.batch }}
         run: |
+          export CINE_BATCH=$(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])")      # the batch named "now"
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
           cd "$RUNNER_TEMP/a" && tar cf cine-quiz-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-quiz-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"
