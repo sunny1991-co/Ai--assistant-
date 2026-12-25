@@ -40,9 +40,9 @@ if NAME=="krodh":                                    # (start, end in the take, 
 elif NAME=="razai":                                    # 25 Dec, the week's trend: Kanha and Radha tease each other; Yashoda maa calls from the next room
     import json; J=json.load(open("cut.json")) if os.path.exists("cut.json") else None
     x=wav(J["take"]) if J else np.zeros(int(9*SR)); C=J["cut"] if J else [(0,2.6),(2.6,3.9),(3.9,6.9),(6.9,8.1)]; L=[b-a for a,b in C]
-    A=[.55]; t2=max(1.35,.55+L[0]*.5); t3=max(t2+1.5,.55+L[0]+.15); A.append(t3+.75); t4=max(t3+1.7,A[1]+L[1]*.6); A.append(t4+1.5); t5=A[2]+min(.55,L[2]*.25); A.append(A[2]+L[2]+.35); t6=A[3]-.15; D=A[3]+L[3]+1.0
+    A=[.55]; t2=max(1.35,.55+L[0]*.5); t3=max(t2+1.5,.55+L[0]+.15); A.append(t3+.75); t4=max(t3+1.7,A[1]+L[1]*.6); A.append(t4+1.5); t5=A[2]+min(.55,L[2]*.25); A.append(A[2]+L[2]+.35); t6=A[3]-.15; D=A[3]+L[3]+1.0; TH=A[2]+(J.get('ab',1.6) if J else 1.6)
     segs=[(x[int(a*SR):int(b*SR)],s) for (a,b),s in zip(C,A)]
-    CAP=[(0,t2,"कान्हा!",1),(t2,t3,"फिर से राधा की रज़ाई?",0),(A[1],t4+.5,"वापस करो!",1),(A[2],t5+.2,"अरे...",0),(t5+.2,t6,"अब दोनों हँस रहे हैं!",1),(t6,D,"नटखट कहीं का!",1)]
+    CAP=[(0,t2,"कान्हा!",1),(t2,t3,"फिर से राधा की रज़ाई?",0),(A[1],t4+.5,"वापस करो!",1),(A[2],t5+.2,"अरे...",0),(t5+.2,TH,"अभी तो लड़ रहे थे",0),(TH,t6,"अब दोनों हँस रहे हैं!",1),(t6,D,"नटखट कहीं का!",1)]
     SH=[(0,"r1",(1.18,1.3),.5,.55),(t2,"r2",(1.12,1.26),.5,.55),(t3,"r3",(1.02,1.2),.5,.55),(t4,"r4",(1.12,1.36),.42,.5),(t5,"r5",(1.1,1.26),.42,.52),(t6,"r6",(1.0,1.14),.5,.45)]
     def slide(f0,f1,s,g=6): u=np.arange(int(s*SR))/SR; f=f0*(f1/f0)**(u/s)*(1+.03*np.sin(2*np.pi*g*u)); ph=2*np.pi*np.cumsum(f)/SR; return (np.sin(ph)+.35*np.sin(2*ph)+.15*np.sin(3*ph))*np.minimum(1,u/.02)*np.minimum(1,(s-u)/.05)      # toy trumpet
     for j in range(2): add(slide(880,560,.32),j*.36,.13)                                                    # comic sob, an instrument, no child's voice
