@@ -33,3 +33,4 @@ def take(job):
             print("HEARD", n, m, type(e).__name__, getattr(e, "code", ""), (e.read().decode()[:400].replace("\n", " ") if hasattr(e, "read") else str(e)[:100]), flush=True)
     return f"HEARD {n} none"
 with ThreadPoolExecutor(2) as p: print("\n".join(p.map(take, [(1, "Sulafat"), (2, "Vindemiatrix"), (3, "Gacrux")])), flush=True)
+# takes of 25 Dec, 13:32 IST
