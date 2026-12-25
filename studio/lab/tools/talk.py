@@ -32,6 +32,13 @@ F["v5"]={"ganesh":quiet(240,525,80,[])}
 F["v5b"]={"ganesh":quiet(385,480,140,[])}
 F["v6"]={"shiv":dict(up=[(290,596),(305,602.5),(322.5,607),(335,612.5),(346,616),(357.5,615.5),(370,611),(380,606)],chin=669,open=17,front=.6,eyes=[],head=(335,550,95)),"ganesh":quiet(545,610,80,[])}
 F["v7"]={"shiv":quiet(257,474,95,[]),"parvati":quiet(583,574,85,[]),"ganesh":quiet(382,817,75,[])}
+# 25 Dec, the quilt film in the owner's look: nobody speaks on screen, the bodies laugh, sob, pull and run
+F["r1"]={"kanha":quiet(215,700,85,[]),"radha":quiet(545,690,70,[])}
+F["r2"]={"radha":quiet(230,650,55,[]),"kanha":quiet(590,620,55,[])}
+F["r3"]={"kanha":quiet(230,690,85,[]),"radha":quiet(560,670,70,[])}
+F["r4"]={"kanha":dict(quiet(235,680,95,[(170,635,218,676),(257,632,300,672)]),lid=1),"radha":quiet(560,690,70,[])}
+F["r5"]={"kanha":quiet(255,690,90,[]),"radha":quiet(490,690,80,[])}
+F["r6"]={"kanha":quiet(390,600,150,[])}
 FLICK={"p4":.07,"p3":.05}                                                                                  # lamp light that trembles
 def curve(pts,xs): p=np.array(pts,float); return np.interp(xs,p[:,0],p[:,1])
 def smooth(a,s): return cv2.GaussianBlur(a.astype(np.float32),(0,0),s) if s>0 else a
@@ -129,6 +136,18 @@ def render(path,faces,env,n,dst,t0=0.,seed=1,K=2,fps=30):
             if pk=="g1": q=np.sin(2*np.pi*1.15*T); q=np.sign(q)*abs(q)**.7; s1=np.tanh((GX-405)/110); dx=up*ins*(9*q+7*np.sin(2*np.pi*1.15*T+1.2)*s1); dy=up*ins*(3*np.sin(2*np.pi*2.3*T)*s1)
             elif pk=="g2": g_=np.exp(-((GX-385)/210)**2-((GY-900)/330)**2); g3=np.exp(-((GX-590)/75)**2-((GY-740)/130)**2); dy=-g_*13*abs(np.sin(2*np.pi*1.7*T))+g3*-5*abs(np.sin(2*np.pi*1.3*T+1)); dx=g_*7*np.sin(2*np.pi*1.7*T+.5)
             else: g_=up*ins; dx=g_*4.5*np.sin(2*np.pi*.7*T); dy=g_*0
+            fr=cv2.remap(fr.astype(np.float32),((GX-dx)*K).astype(np.float32),((GY-dy)*K).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        if pk in ("r1","r2","r3","r4","r5","r6"):                                  # quilt film: whole bodies move, the floor stays
+            if i==0:
+                GX,GY=np.meshgrid(np.arange(W)/K,np.arange(H)/K); GX=GX.astype(np.float32); GY=GY.astype(np.float32); mid={"r1":440,"r2":384,"r3":470,"r4":440,"r5":405,"r6":9999}[pk]
+                top=1/(1+np.exp(-(GY-(300 if pk=="r6" else 360))/32)); hi=np.clip((1260-GY)/520,0,1); hi=hi*hi*(3-2*hi); GL=top*hi/(1+np.exp((GX-mid)/22)); GR=top*hi-GL; E=np.clip(np.minimum(GX,W/K-GX)/45,0,1); GL=GL*E; GR=GR*E
+            t_=i/fps; hop=lambda f,p=0.: abs(np.sin(np.pi*f*T+p)); sw=lambda f,p=0.: np.sin(2*np.pi*f*T+p); z=lambda a: 1-np.exp(-t_/a)
+            if pk=="r1": dx=GL*3*sw(1.1)+GR*(4*sw(5.3)*hop(.9)+5*sw(.8)); dy=-GL*15*hop(3.4)+GR*(9*sw(1.7)-4*hop(5.3))
+            elif pk=="r2": q=sw(1.25); q=np.sign(q)*abs(q)**.6; dx=(GL+GR)*13*q+(GL-GR)*4*sw(2.5); dy=-GL*9*max(0,-q)-GR*9*max(0,q)
+            elif pk=="r3": dx=GL*8*sw(1.9)+GR*(10*sw(1.6)-26*z(.8)); dy=-GL*20*hop(3.8)-GR*22*hop(3.2,.6)
+            elif pk=="r4": dx=GL*22*z(.5)+GR*(3*sw(.6)+7*z(.7)); dy=GL*9*z(.5)-GR*5*hop(1.4)**6
+            elif pk=="r5": dx=GL*(8*sw(.8)+6)+GR*(8*sw(.8)-6); dy=-GL*15*hop(3.6)-GR*15*hop(3.6,.9)
+            else: dx=GL*13*sw(.75); dy=-GL*10*hop(1.5)
             fr=cv2.remap(fr.astype(np.float32),((GX-dx)*K).astype(np.float32),((GY-dy)*K).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
         if pk in FLICK: a_=FLICK[pk]*(.5*np.sin(2*np.pi*2.7*T)+.3*np.sin(2*np.pi*6.1*T+1)+.3*np.sin(2*np.pi*1.1*T+2)); fr=fr*(1+a_*np.clip(fr[...,2:3]/90,0,1))
         P.stdin.write(np.clip(fr,0,255).astype(np.uint8).tobytes())

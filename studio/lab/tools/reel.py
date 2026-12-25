@@ -37,6 +37,24 @@ if NAME=="krodh":                                    # (start, end in the take, 
     for q_,f_ in enumerate((392,311.1,261.6)): add(pz(f_),U(3,.95)+.09*q_,.22)
     for q_ in (0,.16,.42): add(np.sin(2*np.pi*np.cumsum(2600+900*np.sin(np.pi*np.arange(int(.09*SR))/(.09*SR)))/SR)*np.hanning(int(.09*SR)),U(5,-.35)+q_,.10)   # the mouse
     for q_ in range(9): add(pz((523.3,659.3,784,659.3)[q_%4]),U(5,-.6)+q_*.36,.10)
+elif NAME=="razai":                                    # 25 Dec, the week's trend: Kanha and Radha tease each other; Yashoda maa calls from the next room
+    import json; J=json.load(open("cut.json")) if os.path.exists("cut.json") else None
+    x=wav(J["take"]) if J else np.zeros(int(9*SR)); C=J["cut"] if J else [(0,2.6),(2.6,3.9),(3.9,6.9),(6.9,8.1)]; L=[b-a for a,b in C]
+    A=[.55]; t2=max(1.35,.55+L[0]*.5); t3=max(t2+1.5,.55+L[0]+.15); A.append(t3+.75); t4=max(t3+1.7,A[1]+L[1]*.6); A.append(t4+1.5); t5=A[2]+min(.55,L[2]*.25); A.append(A[2]+L[2]+.35); t6=A[3]-.15; D=A[3]+L[3]+1.0
+    segs=[(x[int(a*SR):int(b*SR)],s) for (a,b),s in zip(C,A)]
+    CAP=[(0,t2,"कान्हा!",1),(t2,t3,"फिर से राधा की रज़ाई?",0),(A[1],t4+.5,"वापस करो!",1),(A[2],t5+.2,"अरे...",0),(t5+.2,t6,"अब दोनों हँस रहे हैं!",1),(t6,D,"नटखट कहीं का!",1)]
+    SH=[(0,"r1",(1.18,1.3),.5,.55),(t2,"r2",(1.12,1.26),.5,.55),(t3,"r3",(1.02,1.2),.5,.55),(t4,"r4",(1.12,1.36),.42,.5),(t5,"r5",(1.1,1.26),.42,.52),(t6,"r6",(1.0,1.14),.5,.45)]
+    def slide(f0,f1,s,g=6): u=np.arange(int(s*SR))/SR; f=f0*(f1/f0)**(u/s)*(1+.03*np.sin(2*np.pi*g*u)); ph=2*np.pi*np.cumsum(f)/SR; return (np.sin(ph)+.35*np.sin(2*ph)+.15*np.sin(3*ph))*np.minimum(1,u/.02)*np.minimum(1,(s-u)/.05)      # toy trumpet
+    for j in range(2): add(slide(880,560,.32),j*.36,.13)                                                    # comic sob, an instrument, no child's voice
+    t=.0; k=0; mel=[784,659.3,784,880,784,659.3,587.3,659.3]
+    while t<t4-.15: add(tone(mel[k%8],.35,11,(1,.35,.12)),t,.15); add(tone(98 if k%4<2 else 130.8,.3,13,(1,.5)),t,.2) if k%2==0 else add(crack()*.5,t,.10); t+=.2; k+=1
+    for j in range(4): add(slide(300+90*(j%2),420-90*(j%2),.3,11),t2+.1+j*.34,.07)                           # the quilt is pulled to and fro
+    t=t3
+    while t<t4-.2: add(pop(),t,.2); t+=.265
+    add(whoosh(.5),t2-.15,.35); add(whoosh(.6),t3-.2,.5); add(slide(660,250,.75,5),t4+.05,.15); add(tone(392,.8,5,(1,.4)),t4+.9,.14)
+    t=t5
+    for f,d in ((587.3,.3),(659.3,.3),(784,.6),(880,.3),(784,.3),(987.8,.9),(784,1.4)): add(flute(f,d*1.5),t,.2); add(tone(f/4,1.4,3),t,.12); t+=d
+    add(sfx.shimmer(3),t5,.35); add(whoosh(.4),t5-.15,.3); add(pop(),t6+.05,.4); add(tone(1568,.9,6,(1,.3)),t6+.55,.22)
 elif NAME=="baat":                                   # father and daughter speak for themselves, no narrator
     x=wav("baat-1.wav"); CUT=[(0,.76,.3),(1.32,2.3,.2),(2.7,3.25,.45),(3.6,6.38,.25),(6.9,7.24,2.4),(8.04,9.68,.45),(10.25,11.05,.5),(11.72,12.3,4.1),(13.14,14.42,.35),(14.98,15.61,.4),(16.2,16.7,.4),(17.23,19.83,.25),(20.4,21.68,.55),(22.18,23.4,.35),(24.35,26.45,.7)]
     A=[]; t=0
@@ -106,7 +124,7 @@ for i,(a,b,c,g,*y) in enumerate(CAP): text(c,y[0] if y else 1350,116 if g else 1
 SAY={"dimaag":["अरे","ये चट की आवाज़ किसने की","मैंने","पर हड्डी नहीं टूटी दिमाग जी","तो फिर आवाज़ आई कहाँ से","मेरे जोड़ में एक चिकना पानी भरा है","मुझे खींचो तो उसमें गैस का बुलबुला बन जाता है","और चट","अच्छा","तो फिर से बजा के दिखा","अभी नहीं","अब करीब बीस मिनट लगेंगे","बीस मिनट","दोस्तो तुम्हारी कौन सी उँगली सबसे ज़ोर से बजती है"],"krodh":["मेरा त्रिशूल किसने उठाया","पहले आवाज़ नीची कीजिए स्वामी","देवी मेरे त्रिशूल को हाथ लगाने का साहस किसका हुआ","आपके बेटे का","और डाँटने से पहले ज़रा पीछे तो देखिए","एक चूहे को","ठंड से बचाने के लिए","जहाँ इतनी दया हो","वहाँ मेरा क्रोध कैसे टिकेगा"],"baat":["ले बेटा","रोटी तू खा ले","मैं","अरे मैं तो काम पर पेट भर के खा आया","चलो","बेटी के नए जूते तो आ गए","भूख का क्या है","पापा","आज ये रोटी आप खाओ","और तू बेटा","मैं","अरे मैं तो काम पर पेट भर के खा आई","झूठी","ये झूठ तो मेरा है","सीखा भी तो आपसे ही है पापा"]}
 WHO={}; TALK=talk.F; TALKERS={"dimaag":{"dimaag":[0,1,4,8,9,12,13],"ungli":[2,3,5,6,7,10,11]},"krodh":{"shiv":[0,2,5,6,7,8],"parvati":[1,3,4]},"baat":{"papa":[0,1,2,3,4,5,6,9,12,13],"beti":[7,8,10,11,14]}}
 def shot(i):
-    _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"; live=TALK.get(p) if WHO or NAME=="kanha" else None
+    _,p,(z0,z1),cx,cy=SH[i]; fr=round(T[i+1]*FPS)-round(T[i]*FPS); clip=f"clips/{p}.mp4"; live=TALK.get(p) if WHO or NAME in("kanha","razai") else None
     if os.path.exists(clip) and max(z0,z1)<1.25: L=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip])); src=["-i",clip]; pre=f"setpts=PTS*{max(1,fr/FPS/L)+.02},minterpolate=fps=30:mi_mode=blend,"; d=1
     else: src=["-i",f"{P}/{p}.jpg"]; pre=""; d=fr
     if live: f0=round(T[i]*FPS); talk.render(f"{P}/{p}.jpg",live,{k:v[:,f0:f0+fr] for k,v in WHO.items()},fr,f"a{i}.mp4",t0=f0/FPS,seed=40+i); src=["-i",f"a{i}.mp4"]; pre=""; d=1
