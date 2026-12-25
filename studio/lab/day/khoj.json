@@ -1,5 +1,10 @@
 {
- "todo": [],
+ "todo": [
+  "k1",
+  "k4",
+  "k5",
+  "k9"
+ ],
  "seeds": [
   7061,
   7122
@@ -8,7 +13,7 @@
  "pics": {
   "k1": [
    "dimaag.jpg",
-   "The same pink brain cartoon character with the black captain cap, big eyes, small arms and legs stands in a warm tidy Indian kitchen beside a big red domestic Indian LPG gas cylinder, points at the top of the cylinder with one hand and looks at the viewer with a startled face, mouth open. No text, no letters."
+   "The same pink brain cartoon character with the black captain cap leans over the wooden counter of a warm tidy Indian kitchen, startled, mouth open, points with one hand at the big plain red domestic LPG gas cylinder that stands beside it in the foreground. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
   ],
   "k2": [
    "",
@@ -20,11 +25,11 @@
   ],
   "k4": [
    "dono.jpg",
-   "The same two cartoon characters, the pink brain with the black captain cap and the orange hand with a face, stand left and right of a red Indian LPG gas cylinder in a warm Indian kitchen; the orange hand is scared with wide eyes and open mouth, the brain calms it with a raised palm and a kind smile. No text, no letters."
+   "The same two cartoon characters behind a wooden kitchen counter of a warm Indian kitchen, a big plain red LPG gas cylinder in the foreground between them: on the right the orange hand with a face is scared with wide eyes and open mouth, on the left the pink brain with the black captain cap calms it with a raised palm and a kind smile. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
   ],
   "k5": [
    "dimaag.jpg",
-   "The same pink brain cartoon character with the black captain cap stands at the lower left of a warm Indian kitchen, explains with a raised finger and a wise smile, beside it a big empty dark blackboard on the wall fills the upper right. The board is empty. No text, no letters."
+   "The same pink brain cartoon character with the black captain cap behind the wooden counter of a warm Indian kitchen in the lower third of the picture, explains with a raised finger and a wise smile and open mouth; above it on the wall hangs one big empty dark green blackboard with wooden frame. The board is empty. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
   ],
   "k6": [
    "",
@@ -37,6 +42,10 @@
   "k8": [
    "dono.jpg",
    "The same two cartoon characters, the pink brain with the black captain cap and the orange hand with a face, sit happily side by side on a kitchen counter in a warm Indian kitchen beside a red LPG gas cylinder and look at the viewer with big friendly smiles. No text, no letters."
+  ],
+  "k9": [
+   "ungli.jpg",
+   "Close view of the same orange cartoon hand character with a face on the palm, white finger tips and blue wrist band in a warm Indian kitchen, delighted, has just understood, big smile with open mouth. No text, no letters."
   ]
  },
  "talks": [
