@@ -159,6 +159,11 @@ JOBS = [("r1", ["r1"], f"Much closer shot, heads and shoulders: on the left {KB}
         ("r4", ["r1"], f"Close shot: in front on the right {RB} sulks with crossed arms, puffed cheeks and pouting lips, looks away, one shiny tear; behind her on the left {KB} looks very guilty with big puppy eyes and holds out {QQ} to her." + TE),
         ("r5", ["r1"], f"Close shot: {KB} and {RB} cheek to cheek, wrapped together to the chin in the same {QQ}, both laugh happily with open mouths, eyes almost closed with joy; warm golden sunrise light breaks through the mist." + TE),
         ("r6", ["r1"], f"Very close portrait of only {KB}, wrapped in {QQ} like a hood, winks with one eye at the camera, cheeky smile." + TE.replace("Exactly two children, faces", "Only one child, face"))]
+# 25 Dec: only the arms and hands of two quilt pictures again
+JOBS = [("r3a", ["r3"], "Edit this picture: remove the loose extra hand that floats behind the girl's arm. The girl has exactly two arms and two hands, both arms stretched out. Everything else stays exactly the same: faces, clothes, quilt, colours, background."),
+        ("r4a", ["r4"], "Edit this picture: the girl has too many hands. Remove the two crossed arms in front of her chest; she keeps exactly two arms, hanging down with the two hands folded in her lap. Her dress and golden necklaces show where the crossed arms were. Everything else stays exactly the same: faces, tears, clothes, quilt, colours, background."),
+        ("r4b", ["r1"], "Same two characters, same courtyard, same clothes. The girl on the right stops crying and sulks: lips pressed together, puffed cheeks, looks away to the right; her two hands lie folded in her lap, exactly two arms. The boy on the left inside the quilt looks at her very guilty with big puppy eyes and a small sad mouth.")]
+
 KERNEL = r'''
 import base64, gc, io, json, pathlib, subprocess, sys, time, traceback
 out = pathlib.Path("/kaggle/working"); report = {"clips": {}}; t0 = time.time()
@@ -202,7 +207,7 @@ report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_t
 '''
 refs = {k: base64.b64encode(p.read_bytes()).decode() for k, p in (("shiv", here.parent / "krodh/shiv.webp"), ("ganesh", here.parent / "krodh/ganesh.webp"), ("parv", here.parent / "krodh/parvati.webp"), ("brain", here.parent / "dimaag/brain.webp"), ("kan", here.parent / "kanha/kanha.webp"), ("rad", here.parent / "kanha/radha.webp"), ("anjana", here / "anjana.jpg"), ("both", here / "both.jpg"), *((f"l{k}", here / f"l-{k}.webp") for k in (2, 3, 4, 6, 7, 8)))}
 refs.update({f"n{k}": base64.b64encode((here.parent / f"owner/o{k}.webp").read_bytes()).decode() for k in (1, 2, 3, 5, 6, 7)})
-refs.update({f"r{k}": base64.b64encode((here.parent / f"owner/razai-{k}.webp").read_bytes()).decode() for k in (1, 2)})
+refs.update({f"r{k}": base64.b64encode((here.parent / f"owner/razai-{k}.webp").read_bytes()).decode() for k in (1, 2, 3, 4)})
 refs["n4"] = base64.b64encode((here.parent / "owner/shiv-parvati.webp").read_bytes()).decode()
 refs.update({f"o{k}": base64.b64encode((here.parent / f"owner/c{k}.webp").read_bytes()).decode() for k in range(1, 9)})
 refs.update({f"s{k}": base64.b64encode((here.parent / f"sweet/s{k}.webp").read_bytes()).decode() for k in range(1, 7)})
