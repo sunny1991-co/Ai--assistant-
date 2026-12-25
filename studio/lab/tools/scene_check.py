@@ -28,6 +28,7 @@ for s,e in zip(SH,ends):
     here=set(c["who"]) if new else here|set(c["who"]); [here.discard(w) for w in c.get("leaves",[])]; place=c["place"]
     if c.get("tears"): tears.append(n)
 for n,k in used.items():
-    if len(k)>2: bad.append(f"{n}: one clip under {len(k)} lines, the face cannot fit them all")
+    k=sorted(k)      # one clip = one stretch of speech with one feeling, three pieces at most
+    if len(k)>3 or k[-1]-k[0]>=len(k): bad.append(f"{n}: one clip under lines {k}, the face cannot fit them all")
 if len(set(tears))>1: bad.append("tears in "+", ".join(sorted(set(tears))))
 print(f"motion {move:.0%}, {len(SH)} shots"); print("\n".join("FAULT "+x for x in bad) or "continuity ok"); sys.exit(bool(bad))

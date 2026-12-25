@@ -1,9 +1,10 @@
 {
  "todo": [
-  "q17",
-  "q19",
-  "h14",
-  "h15",
+  "q20",
+  "q21",
+  "q22",
+  "h13",
+  "h16",
   "h17"
  ],
  "seeds": [
@@ -134,8 +135,8 @@
    "In a modern marble office lobby, in the foreground large and close an Indian office man of about thirty, neat black hair, clean shaven, light blue shirt, dark tie, office badge, he turns to the right to a colleague outside the picture, forced false smile, speaks, points with his thumb back over his shoulder; behind him on the left, smaller and a little blurred, stands a thin old Indian village father of about sixty-five, short grey hair, grey moustache, faded brown kurta, white dhoti, old sandals, holds a steel tiffin box and lowers his eyes. Exactly two people. Dry eyes."
   ],
   "h13": [
-   "baba-raghu.jpg",
-   "The same two people as in the reference picture with the same faces and clothes, at the same wooden tea stall in the foggy forest at night, one yellow lamp. Camera over the shoulder of the old man, his white turban blurred at the left edge: close view of the bearded driver with the orange scarf, trembling, whispers a question, wide eyes, holds a glass of tea with both hands."
+   "",
+   "Exactly two people at a small wooden tea stall: on the right close, seen from the front, an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, no blanket, he stands, trembles, whispers a question with wide eyes; on the left edge, from behind and blurred, the white turban and grey shawl of a very old man. Night, foggy forest, warm lamp light against cold blue moonlight, mystery film mood."
   ],
   "h14": [
    "",
@@ -146,12 +147,24 @@
    "Night, foggy forest, small wooden tea stall, one yellow lamp. Exactly two people: on the left close, seen from the front, a very old Indian tea seller of about seventy-five, thin, long white beard, grey woollen shawl, white turban, holds out a steaming glass of tea towards us with a gentle mysterious smile; on the right edge, from behind and blurred, the black hair and orange scarf of a truck driver. Cold blue moonlight against warm lamp light."
   ],
   "h16": [
-   "baba-raghu.jpg",
-   "The same bearded driver with the orange scarf as in the reference picture, alone, stands inside the old wooden tea stall at night, holds up his hand towards an old wall on the left and looks at it closely, puzzled face lit by a small oil lamp, seen from the side, close."
+   "",
+   "Exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, no blanket, he stands inside an old wooden tea stall, raises one hand towards two old framed photographs with marigold garlands on the wooden wall at the left edge and looks at them closely, puzzled, seen from the side, close, a small oil lamp lights his face. Night, foggy forest, warm lamp light against cold blue moonlight, mystery film mood."
   ],
   "h17": [
    "",
-   "Night, inside an old wooden tea stall in the foggy forest, one yellow lamp. an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, brown blanket over his shoulders, stands completely alone, has just turned round with a jerk, frightened wide eyes, mouth open, looks at an empty stool where a steaming glass of tea stands on the counter, fog flows in, nobody else. Cold blue moonlight against warm lamp light."
+   "Exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, no blanket, stands completely alone in an old wooden tea stall, has just turned round with a jerk, frightened wide eyes, mouth open, next to him on the counter a steaming glass of tea, fog flows in, nobody else. Night, foggy forest, warm lamp light against cold blue moonlight, mystery film mood."
+  ],
+  "q20": [
+   "papa-rohan.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same office lobby, both standing. Camera over the shoulder of the son, his light blue shirt and black hair blurred at the right edge: close view of the old father with grey moustache, he presses the steel tiffin box to his chest, hurt but brave small smile, nods, takes half a step back. Dry eyes."
+  ],
+  "q21": [
+   "papa-rohan.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, in the same office lobby, both standing. Camera over the shoulder of the son, his light blue shirt and black hair blurred at the right edge: close view of the old father with grey moustache, he lowers his head and looks at the floor, very quiet, humble, lips pressed, holds the steel tiffin box low with both hands. Dry eyes."
+  ],
+  "q22": [
+   "papa-madam.jpg",
+   "The same two people as in the reference picture with the same faces, hair and clothes, same glass front, both low on the marble floor. Camera over the shoulder of the old father, his grey hair and brown shoulder blurred at the left edge: the woman in the maroon saree and black blazer kneels before him, tells something from her childhood with great gratitude, one single tear on her cheek, a soft smile, both hands folded before her chest."
   ]
  },
  "talks": [

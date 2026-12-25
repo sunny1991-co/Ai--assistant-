@@ -5,10 +5,13 @@ on:
     paths: ['studio/lab/day/quiz-cine.json']
 permissions:
   contents: write
+concurrency:
+  group: lab-cine-quiz
+  cancel-in-progress: false
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -23,7 +26,9 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           CINE_DAY: quiz
         run: |
-          export CINE_BATCH=$(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])")      # the batch named "now"
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
-          cd "$RUNNER_TEMP/a" && tar cf cine-quiz-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-quiz-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"
+          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])"); do      # one batch after the other, each its own tar
+            export CINE_BATCH; rm -rf "$RUNNER_TEMP/a"
+            python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a" || echo "::warning::batch $CINE_BATCH brought nothing"
+            (cd "$RUNNER_TEMP/a" && ls k | grep -q mp4 && tar cf cine-quiz-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-quiz-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY") || true
+          done
