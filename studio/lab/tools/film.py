@@ -5,7 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 S="/tmp/claude-0/s/645502887385/scratchpad/"; sys.path[:0]=[S+"tools","/home/user/Ai--assistant-/studio"]
 import sfx,talk,lips
-SR=48000; FPS=30; OUT=sys.argv[2]; day={"os":os,"np":np,"sfx":sfx}; src=open(sys.argv[1]).read(); exec(src.split("#==")[0],day)
+OUT=sys.argv[2]
+if not os.path.basename(OUT).startswith("draft") and subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/scene_check.py",sys.argv[1]]).returncode: sys.exit("continuity faults: only a draft*.mp4 may be built")
+SR=48000; FPS=30; day={"os":os,"np":np,"sfx":sfx}; src=open(sys.argv[1]).read(); exec(src.split("#==")[0],day)
 def wav(f):
     subprocess.run(["ffmpeg","-v","error","-y","-i",f,"-af",f"aresample={SR},highpass=f=65","-ac","1","tmp.wav"],check=True); return sf.read("tmp.wav")[0]
 W_={f:wav(f) for f in {x[0] for x in day["SEG"]}}; A=[]; t=0
