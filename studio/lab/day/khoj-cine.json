@@ -12,7 +12,7 @@
   "k6": "The worker in the yellow helmet lowers the red gas cylinder into the glowing water tank, bubbles rise, water splashes softly, the other cylinders move slowly on the conveyor.",
   "k7": "The woman in yellow bends over the red gas cylinder, turns it a little and points at its collar with her finger, looks up at the delivery man, speaks, he nods and smiles."
  },
- "now": "g h i",
+ "now": "i",
  "c": {
   "r1": "The man's hand wipes the dust off the red steel with the cloth in slow strokes, dust falls and glitters in the light, the white marking stays sharp and unchanged.",
   "r2": "The bright blue water inside the cut open red cylinder rises quickly from the bottom to the top, swirls and presses against the steel wall, light caustics dance.",
@@ -61,7 +61,6 @@
  },
  "get": {
   "g": "51906579736",
-  "h": "51906579736",
-  "i": "51906579736"
+  "h": "51906579736"
  }
 }
