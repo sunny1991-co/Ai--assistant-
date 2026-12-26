@@ -33,7 +33,9 @@ def shot(i):
     zoom(cur,*z,fr,f"s{i}.mp4",1,cx,cy)
 def big(c):
     clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"; hd=f"clips_hd/{c}.mp4"; sharp=os.path.exists(hd) and os.path.getmtime(hd)>os.path.getmtime(clip)       # srx.py: enlarged by Real-ESRGAN, not softly
-    if sharp: clip=hd
+    if sharp:
+        if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(hd): subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",hd,o],check=True,stdout=subprocess.DEVNULL)
+        return
     if os.path.exists(clip) and (not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip)): subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf","minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920"+("" if sharp else ",unsharp=5:5:.6")+",setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
 with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="act"}))); list(p.map(shot,range(len(SH))))
 F=[f for f in subprocess.check_output(["fc-list",":lang=hi","file"],text=True).replace(": ","").split("\n") if "Devanagari-Bold" in f][0]
