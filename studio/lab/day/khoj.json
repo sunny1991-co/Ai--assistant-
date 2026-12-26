@@ -1,13 +1,17 @@
 {
  "todo": [
-  "ch4"
+  "m1",
+  "m2",
+  "m3",
+  "m4",
+  "m5",
+  "m6"
  ],
  "seeds": [
   9303,
-  9404,
-  9505
+  9404
  ],
- "tail": " Real macro nature documentary look, true ant anatomy with three body parts, one pair of bent antennae and six legs, no text. Vertical picture, the subject in the upper two thirds.",
+ "tail": " Real macro nature documentary photograph, true anatomy, natural light, no text, no letters. Vertical picture, the subject in the upper two thirds.",
  "pics": {
   "k1": [
    "dimaag.jpg",
@@ -232,6 +236,30 @@
   "q10": [
    "queen.jpg",
    "The same reddish brown queen ant with the broad thorax and the big round abdomen as in the reference picture. Without wings, huge, she sits in the middle of a crowd of hundreds of small reddish brown worker ants in a dark earth nest, white larvae between them, she is five times bigger than the workers. Extreme macro nature photograph."
+  ],
+  "m1": [
+   "",
+   "Extreme macro photograph of one single horizontal strand of spider silk crossing the whole picture, thin and shining, with evenly spaced tiny round clear glue droplets strung along it like pearls, light refracting in each drop, soft dark green blurred background, a second plain thin thread without any drops crossing behind it."
+  ],
+  "m2": [
+   "",
+   "Extreme macro photograph of the tip of one brown spider leg touching one silk thread, the leg covered with many fine stiff branching hairs, only the tips of the hairs touch a small clear round glue droplet on the thread, dark blurred background, side light, very sharp detail."
+  ],
+  "m3": [
+   "",
+   "Extreme macro photograph of one hairy brown spider leg crossing the picture diagonally, its surface has a very thin glossy transparent film that shimmers softly in the light, fine hairs, dark blurred background, nothing else in the picture."
+  ],
+  "m4": [
+   "",
+   "Close view in a bright laboratory: a scientist's hand in a thin blue glove holds fine steel tweezers with one tiny thin spider leg above a small round glass dish of clear liquid, one clear drop falls, a microscope softly blurred behind. Only one hand and part of the forearm are visible."
+  ],
+  "m5": [
+   "",
+   "Extreme macro photograph of the tip of one thin hairy brown spider leg pulled away from a silk thread, a clear sticky glue strand is stretched long between the leg tip and the thread, dark blurred background, side light, very sharp detail."
+  ],
+  "m6": [
+   "",
+   "Macro photograph of one common house fly caught in a round spider web, its wings and legs stuck to the fine silk threads that bend around it, small clear glue droplets on the threads, soft green blurred background, morning light."
   ]
  },
  "talks": [
