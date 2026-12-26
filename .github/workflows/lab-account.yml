@@ -1,4 +1,4 @@
-name: Lab · is the bhajan channel's own free GPU account ready (never YouTube)
+name: Lab · is a channel's own free GPU account ready (never YouTube)
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
@@ -17,6 +17,6 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q 'kaggle>=1.8.0' six
       - env:
-          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
-          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
         run: python studio/lab/cine/account.py "$PWD/m/studio" "$RUNNER_TEMP/a"
