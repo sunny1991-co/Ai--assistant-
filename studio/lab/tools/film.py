@@ -32,8 +32,9 @@ def shot(i):
     for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][:,T[i]:T[i]+fr]*np.array([[b[4] if len(b)>4 else 1],[1]]),keep=b[5] if len(b)>5 else 0); cur=f"w{i}_{j}.mp4"
     zoom(cur,*z,fr,f"s{i}.mp4",1,cx,cy)
 def big(c):
-    clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"
-    if os.path.exists(clip) and (not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip)): subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf","minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920,unsharp=5:5:.6,setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
+    clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"; hd=f"clips_hd/{c}.mp4"; sharp=os.path.exists(hd) and os.path.getmtime(hd)>os.path.getmtime(clip)       # srx.py: enlarged by Real-ESRGAN, not softly
+    if sharp: clip=hd
+    if os.path.exists(clip) and (not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip)): subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf","minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920"+("" if sharp else ",unsharp=5:5:.6")+",setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
 with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="act"}))); list(p.map(shot,range(len(SH))))
 F=[f for f in subprocess.check_output(["fc-list",":lang=hi","file"],text=True).replace(": ","").split("\n") if "Devanagari-Bold" in f][0]
 ft=lambda s:ImageFont.truetype(F,s,layout_engine=ImageFont.Layout.RAQM)
@@ -59,7 +60,7 @@ g("MUSIC")(add,tone,D); sm=np.convolve(np.abs(v),np.ones(4800)/4800,"same"); m=f
 def dress(i):                      # the words and icons of one shot, four shots at a time
     a,b=T[i]/FPS,T[i+1]/FPS; L=[(f,x,y) for f,x,y in layers if x<b-.001 and y>a+.001]; c=["ffmpeg","-v","error","-y","-i",f"s{i}.mp4"]; fc=[]; cur="0:v"
     for k,(f,x,y) in enumerate(L): c+=["-i",f]; fc.append(f"[{cur}][{k+1}:v]overlay=enable='between(t,{x-a:.3f},{y-a-.001:.3f})'[o{k}]"); cur=f"o{k}"
-    subprocess.run(c+(["-filter_complex",";".join(fc),"-map",f"[{cur}]"] if L else [])+["-frames:v",str(T[i+1]-T[i]),"-r","30","-c:v","libx264","-crf","20","-preset","veryfast","-pix_fmt","yuv420p","-video_track_timescale","15360",f"d{i}.mp4"],check=True)
+    subprocess.run(c+(["-filter_complex",";".join(fc),"-map",f"[{cur}]"] if L else [])+["-frames:v",str(T[i+1]-T[i]),"-r","30","-c:v","libx264","-crf","18","-preset","veryfast","-pix_fmt","yuv420p","-video_track_timescale","15360",f"d{i}.mp4"],check=True)
 with ThreadPoolExecutor(4) as p: list(p.map(dress,range(len(SH))))
 open("l.txt","w").write("".join(f"file 'd{i}.mp4'\n" for i in range(len(SH)))); subprocess.run("ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy v.mp4",shell=True,check=True)
 subprocess.run(["ffmpeg","-v","error","-y","-i","v.mp4","-i","mix.wav","-map","0:v","-map","1:a","-c:v","copy","-af","acompressor=threshold=0.35:ratio=6:attack=0.3:release=60,lowpass=f=13000,loudnorm=I=-15:TP=-2.5:LRA=11,aresample=192000,alimiter=limit=0.66:level=false:attack=1:release=40,aresample=48000","-c:a","aac","-b:a","192k","-movflags","+faststart","-t",f"{D:.3f}",OUT],check=True); print("ok",OUT,D)

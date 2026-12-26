@@ -46,6 +46,9 @@ def say(src,dst,box,op,big=.35,dbg=False,keep=0.):       # keep: a laughing mout
                 tg=aa((1-np.sqrt((x/(.66*hw2))**2+((y-(yu+G*1.02))/max(1,.42*G))**2))*.3*max(6,G)); col=np.array([88,86,186],np.float32)*(.8+.3*np.exp(-((y-(yu+G*.72))/max(1,.16*G))**2-(x/(.4*hw2))**2))[...,None]; ins=ins*(1-tg[...,None])+col*tg[...,None]
                 th=min(.34*G,.16*wd)*np.clip(1-(np.abs(u)/.86)**4,0,1)**.5; tt=aa(T0+th-y)*(np.abs(u)<.86)*np.clip((G-6)/6,0,1); tc=np.array([206,220,226],np.float32)*(1-.2*np.abs(u)**2)[...,None]*(.86+.14*np.clip((y-T0)/np.maximum(th,1),0,1))[...,None]; ins=ins*(1-tt[...,None])+tc*tt[...,None]
                 ins*=(1-.3*np.exp(-np.clip(y-T0,0,None)/(.03*wd+1)))[...,None]; out=out*(1-s[...,None])+np.clip(ins*lum,0,255)*s[...,None]
+                lu,ll=.05*wd,.10*wd; q2=np.clip(1-np.abs(u)**2.2,0,1)**.5*(np.abs(u)<1); sm=lambda z:np.clip(z,0,1)**2*(3-2*np.clip(z,0,1))
+                band=np.where(y<T0,sm(1-(T0-y-lu*q2*.55)/(lu*.6+1)),np.where(y>B0,sm(1-(y-B0-ll*q2*.6)/(ll*.5+1)),0))*q2*wide*.62*(1-s)                       # the lips themselves: a soft rose edge, so the mouth has a clean shape
+                out=out*(1-band[...,None]*(1-np.array([.66,.60,.84],np.float32)))
                 rim=np.exp(-((y-B0-.035*wd)/(.03*wd))**2)*p2*wide*.10; out=out*(1+rim[...,None])                                      # light on the lower lip
             e=np.minimum(np.minimum(gx-X0,X1-1-gx),np.minimum(gy-Y0,Y1-1-gy)); k=np.clip(e/14,0,1)[...,None]; f=f.copy(); f[Y0:Y1,X0:X1]=np.clip(f[Y0:Y1,X0:X1]*(1-k)+out*k,0,255)
             if dbg:

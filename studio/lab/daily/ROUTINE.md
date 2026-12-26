@@ -141,3 +141,4 @@ Things ordinary people see around them every day and do not know the reason of, 
 - Music under a story: FXV=.55 in the film file when the hearing calls the music heavy.
 
 - Mouths (owner, 26 Dec: "muh kholta hai to blur ho jata hai", "muh ese khole jaise word k according"): lips.py draws the opened mouth sharp (teeth, tongue, edge); align.py finds the moment of every word; o/u round and narrow, ee thin and wide, aa open, m/p/b closed. Look at every speaker with tools/words_look.py before showing him.
+- Sharp picture (owner, 26 Dec: "ab bhi thoda lag raha hai, aur saaf karo"): every motion clip goes through tools/srx.py (Real-ESRGAN, free, 25 s a clip with BF=1) before film.py; film.py takes clips_hd/ by itself. No soft enlargement of 480x832 clips any more.
