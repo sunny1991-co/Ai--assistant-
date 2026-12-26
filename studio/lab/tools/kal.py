@@ -74,9 +74,9 @@ def row(j):
         im.alpha_composite(a,(int(x-r/2),int(118-r/2)))
     return im
 for j,(k,name,a,mark) in enumerate(SIGNS):
-    b=SIGNS[j+1][2]-.25 if j+1<len(SIGNS) else g("END_SIGNS"); im=row(j); text(im,name,g("NAMEY",1085),150,Y)
+    b=SIGNS[j+1][2]-g("LEAD",.25) if j+1<len(SIGNS) else g("END_SIGNS"); im=row(j); text(im,name,g("NAMEY",1085),150,Y)
     if mark: text(im,mark,g("NAMEY",1085)+177,58,(190,255,190,255) if "साथ" in mark else (255,205,150,255))
-    im.save(f"h{j}.png"); layers.append((f"h{j}.png",a-.25,b))
+    im.save(f"h{j}.png"); layers.append((f"h{j}.png",a-g("LEAD",.25),b))
 for a,b,t,s in g("HEAD",[]): im=new(); text(im,t,190,s,Y); f=f"e{len(layers)}.png"; im.save(f); layers.append((f,a,b))
 for i,(a,b,t,y) in enumerate(CAP): im=new(); text(im,t,1355,92,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,b))
 # sound
