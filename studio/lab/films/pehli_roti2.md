@@ -29,3 +29,4 @@ Small card at the end: सबसे पुरानी रोटी के न�
 Faces shown to the owner 26 Dec 23:50 IST, waiting for his yes: day/ref/tara.jpg, shera.jpg, dinu.jpg (seeds 8202, 8202, 8303).
 Owner's yes to the three faces 27 Dec 00:00 IST: 'Haan, teeno chehre pakke karo aur clip banao'. Next: one test clip, Tara grinds, flour flies.
 27 Dec 00:15 IST: twenty scene pictures chosen (seeds in git), motion queued: batches ra (test, r7), rb, rc, rd, re. Owner: 'pahle apna wahi complete karo'. Bread look = day/ref/roti.jpg.
+27 Dec 02:55 IST: script pehli_roti2.py (94 s, 22 lines of one storyteller rn3-1, first line from rn2-2; real sounds pehli_roti2_sounds.py from sounds.tar, no hiss) stands with still pictures; when clips come: put them in clips/, srx, build, dissolve.py. r15 is cropped so that Baba is not seen before he wakes up.
