@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k27d k27e",
+ "now": "s",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -36,5 +36,14 @@
   "s_dopahar": "The orange flag waves in the wind, white pigeons fly around the temple, the rays of the sun move slowly.",
   "s_mehman": "The old man and his son laugh together, each lifts his glass of tea and takes a small sip, steam rises, leaves move in the wind."
  },
- "n": 1
+ "n": 1,
+ "s": {
+  "n11": "The grandfather, deadly serious, turns his eyes slowly to the young man and speaks slowly with clearly moving lips, his face hardly moves otherwise, light and shadow glide over it. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n12": "The young man stares at the yellow ticket, his hands begin to tremble, he speaks with clearly moving lips, breath stops, he lifts his eyes from the ticket. The ticket stays plain and empty. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n14": "The ticket examiner shakes his pointing finger strictly at the grandfather and scolds him with clearly moving lips, the grandfather shrinks back and grins guiltily, the lantern swings.",
+  "n15": "The grandfather laughs like a caught child, his shoulders shake, he speaks with clearly moving lips and shakes his head. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n17": "The grandfather lifts his eyebrows, looks straight at us with pity and speaks softly with clearly moving lips, the ticket examiner beside him stays still with closed lips and slowly nods once, the lantern flickers.",
+  "n19": "The young man's fingers slide over his cheek, his eyes grow wider, he gasps, his breath stops, he slowly turns his eyes straight to the camera."
+ },
+ "note": "batch s is the train story of खुला पिटारा: same common account, second free session"
 }

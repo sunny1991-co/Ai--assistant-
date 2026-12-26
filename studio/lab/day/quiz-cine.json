@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "m",
+ "now": "r t",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -87,13 +87,27 @@
   "h6c": "The woman in white holds the lantern up in her right hand and stretches her other hand out to stop us; she shouts, her mouth opens wide, the saree flutters hard, the lantern swings a little, rain drops run over the glass, we roll closer and brake. She has exactly two arms, one hand always holds the lantern.",
   "h1c": "The truck drives slowly towards the camera, headlights swing, fog flows over the road, the branches of the big trees sway strongly in the wind, leaves fly. The driver sits alone in the cabin, the other seat stays empty."
  },
- "get": {
-  "m": "51939579747"
- },
+ "get": {},
  "n": {
   "q1t": "The old father in the brown kurta smiles proudly, speaks with moving lips and holds the square steel lunch box out to his son; the son in the blue shirt is shocked, steps back a little, looks around embarrassed and speaks. The square steel lunch box with straight sides, sharp corners and small handle keeps exactly the same size, shape and direction. Feet still.",
   "q18t": "The old father beams with pride and speaks happily with clearly moving lips and raised eyebrows, holds the square steel lunch box a little higher towards his son, nods; the son in front, seen from behind, stiffens.  The square steel lunch box with straight sides, sharp corners and small handle keeps exactly the same size, shape and direction. Feet still.",
   "q20bt": "The old father forces a small brave smile and speaks softly with moving lips, nods twice, holds the box close to his chest. No tears.  The square steel lunch box with straight sides, sharp corners and small handle keeps exactly the same size, shape and direction. Feet still.",
   "q21bt": "The old father keeps his head bowed, looks at the floor, says a few quiet words with barely moving lips, swallows, nods humbly. No tears.  The square steel lunch box with straight sides, sharp corners and small handle keeps exactly the same size, shape and direction. Feet still."
+ },
+ "r": {
+  "n3": "The frightened young man leans forward and whispers a question with clearly moving lips, his eyes dart to the side and back, he swallows, the ceiling lamp swings a little, the coach rocks gently. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n4": "The grandfather raises one eyebrow, asks a short word, pauses, then smiles slyly and speaks slowly with clearly moving lips, tilts his head, the lamp swings and light and shadow glide over his face. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n6": "The ticket examiner lowers his chin, speaks politely with clearly moving lips and a thin smile, his open palm moves a little closer, the lantern swings softly, fog drifts behind him.",
+  "n9": "The grandfather narrows his eyes, leans forward on his stick and asks a teasing question with clearly moving lips, nods slightly, the coach rocks gently. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n10": "The young man speaks quickly and cheerfully with clearly moving lips, points with his finger to the corridor, nods, raises his eyebrows, the lamp swings. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n16": "The young man looks from left to right in fear, then gives a shaky relieved laugh and speaks with clearly moving lips, pats his chest with his hand, breathes out, the lamp swings. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in."
+ },
+ "t": {
+  "n5": "The ticket examiner walks slowly towards us through the corridor, the lantern swings in his hand, fog rolls over the floor, the ceiling lamps flicker one after the other.",
+  "n8": "The ticket examiner walks away from us down the corridor, step by step deeper into the fog, the lantern swings, he fades in the mist, the lamp flickers.",
+  "n7": "The ticket examiner gives the small ticket to the young man, the young man takes it, nods politely and looks at it, the lantern light flickers. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in.",
+  "n18": "The young man in front slowly lifts and turns his head a little towards the window, the fog in the black glass drifts, the mirrored lamp swings, the mirrored seat stays empty.",
+  "n1": "The old train rolls fast from right to left through the fog, its windows glide past, mist whirls beside the track, clouds pass the full moon, the camera follows slowly.",
+  "n2": "The young man leans closer and speaks with moving lips, the grandfather turns his head slowly to him, the ceiling lamp swings, the coach rocks gently. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in."
  }
 }
