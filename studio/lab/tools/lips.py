@@ -20,7 +20,9 @@ def find(fr,box):
     for k in range(len(IDX)):
         for a in (0,1): v=R[:,k,a]; g=~np.isnan(v); v=np.interp(n,n[g],v[g]); med=np.array([np.median(v[max(0,i-2):i+3]) for i in n]); R[:,k,a]=cv2.GaussianBlur(med.reshape(1,-1).astype(np.float32),(0,0),1.1)[0]
     L.close(); return R,seen
-def say(src,dst,box,op,big=.34,dbg=False,keep=0.):       # keep: a laughing mouth never closes more than this part of itself
+def say(src,dst,box,op,big=.35,dbg=False,keep=0.):       # keep: a laughing mouth never closes more than this part of itself
+    WD=None
+    if op is not None and np.ndim(op)==2: op,WD=op              # second row: how wide the lips are for this letter (o, u round and narrow; ee wide)
     fr=frames(src); R,seen=find(fr,box); H,W=fr[0].shape[:2]; print(src,"frames",len(fr),"face seen",round(seen,2))
     P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","30","-i","-","-an","-c:v","libx264","-crf","14","-preset","veryfast","-pix_fmt","yuv420p",dst],stdin=subprocess.PIPE)
     for i,f in enumerate(fr):
@@ -30,6 +32,9 @@ def say(src,dst,box,op,big=.34,dbg=False,keep=0.):       # keep: a laughing mout
             if a[0]>b[0]: a,b=b,a
             m=(a+b)/2; w=np.linalg.norm(b-a); wd=max(w,.55*np.linalg.norm(ch-nose)); ux=(b-a)/(w+1e-6); vy=np.array([-ux[1],ux[0]]); r=int(wd*2.6); X0,X1,Y0,Y1=max(0,int(m[0]-r)),min(W,int(m[0]+r)),max(0,int(m[1]-r)),min(H,int(m[1]+r))
             gx,gy=np.meshgrid(np.arange(X0,X1,dtype=np.float32),np.arange(Y0,Y1,dtype=np.float32)); dx,dy=gx-m[0],gy-m[1]; x=dx*ux[0]+dy*ux[1]; y=dx*vy[0]+dy*vy[1]
+            if WD is not None:
+                k=1-(1-float(WD[min(i,len(WD)-1)]))*min(1,o*3.2)*.85; yu0=(up-m)@vy; yl0=(lo-m)@vy+o*big*wd
+                x=x*(1+(1/k-1)*np.exp(-(np.abs(x)/(.78*wd))**4)*np.exp(-(np.clip(yu0-y,0,None)/(.16*wd))**2-(np.clip(y-yl0,0,None)/(.2*wd))**2)).astype(np.float32)          # the cheeks stay, the lips come together
             yu,yl,yc=(up-m)@vy,(lo-m)@vy,(ch-m)@vy; g=max(0,yl-yu); G=max(o*big*wd,keep*g); d=G-g; hw=w/2*.96; p=np.sqrt(np.clip(1-(x/hw)**2,0,1)); U=yu*np.clip(1-(x/hw)**2,0,1); Lw=U+g*p; Ln=U+G*p
             jaw=np.exp(-np.abs(x/(1.15*wd))**3); under=np.clip((yc+.45*wd-y)/(.45*wd),0,1); under=under*under*(3-2*under); core=np.where(np.abs(x)<hw,p,0); near=np.exp(-np.clip(y-Ln,0,None)/(.35*wd)); sh=d*(core*near+jaw*.8*(1-near))*under      # near the lip it follows the mouth, lower down the whole chin moves
             sy=np.where(y>=Ln,np.maximum(y-sh,Lw),np.where(y>U,U+(y-U)*(g*p)/np.maximum(G*p,.3),y)); mx=(m[0]+x*ux[0]+sy*vy[0]).astype(np.float32); my=(m[1]+x*ux[1]+sy*vy[1]).astype(np.float32); out=cv2.remap(f,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)

@@ -139,3 +139,5 @@ Things ordinary people see around them every day and do not know the reason of, 
 - Lantern story keeps the OLD characters (owner, 26 Dec: "purani he rakho"). Rashifal of 27 Dec: YouTube at 18:00, not Facebook unless he says so.
 - Before a start picture goes to the motion model, look at it at full size and count hands and people (26 Dec: the lantern woman had three hands, a second man sat in the truck; the lunch box was round in one scene and square in another).
 - Music under a story: FXV=.55 in the film file when the hearing calls the music heavy.
+
+- Mouths (owner, 26 Dec: "muh kholta hai to blur ho jata hai", "muh ese khole jaise word k according"): lips.py draws the opened mouth sharp (teeth, tongue, edge); align.py finds the moment of every word; o/u round and narrow, ee thin and wide, aa open, m/p/b closed. Look at every speaker with tools/words_look.py before showing him.

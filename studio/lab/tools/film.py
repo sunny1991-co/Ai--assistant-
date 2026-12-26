@@ -4,7 +4,7 @@ import sys,subprocess,os,numpy as np,soundfile as sf
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 S="/tmp/claude-0/s/645502887385/scratchpad/"; sys.path[:0]=[S+"tools","/home/user/Ai--assistant-/studio"]
-import sfx,talk,lips
+import sfx,talk,lips,align
 OUT=sys.argv[2]
 if not os.path.basename(OUT).startswith("draft") and subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/scene_check.py",sys.argv[1]]).returncode: sys.exit("continuity faults: only a draft*.mp4 may be built")
 SR=48000; FPS=30; day={"os":os,"np":np,"sfx":sfx}; src=open(sys.argv[1]).read(); exec(src.split("#==")[0],day)
@@ -16,7 +16,7 @@ day.update(A=A,E=lambda k:A[k]+day["SEG"][k][2]-day["SEG"][k][1],TEND=t); exec(s
 D=round(g("D")*30)/30; n=int(D*SR); SH=g("SHOTS"); CAP=g("CAP"); v=np.zeros(n+SR); WHO={}; nf=round(D*FPS)+2; kk=int(.008*SR); parts={}
 for (f,a,b,_,who,txt),t in zip(day["SEG"],A):
     x=W_[f][int(a*SR):int(b*SR)].copy(); x[:kk]*=np.linspace(0,1,kk); x[-kk:]*=np.linspace(1,0,kk); r=np.sqrt(np.mean(x[np.abs(x)>.02]**2)); x*=g("LEVEL",{}).get(who,1.)*.14/r; i=int(t*SR); parts.setdefault(who,[np.zeros(n+SR),[]]); parts[who][0][i:i+len(x)]+=x; parts[who][1].append((t,t+b-a,txt)); v[i:i+len(x)]+=x
-for w,(x,l) in parts.items(): WHO[w]=talk.visemes(x,SR,nf,l)[0]
+for w,(x,l) in parts.items(): WHO[w]=talk.visemes(x,SR,nf,align.words(x,SR,l))          # each word at its own moment, opening and width
 v=v[:n]
 T=[round(s[0]*FPS) for s in SH]+[round(D*FPS)]; assert all(b-a>=8 for a,b in zip(T,T[1:])),T
 def zoom(src,z0,z1,fr,dst,d,cx=.5,cy=.42): subprocess.run(["ffmpeg","-v","error","-y","-i",src,"-vf",f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}':y='(ih-ih/zoom)*{cy}':d={d}:s=1080x1920:fps=30,unsharp=5:5:.4,setsar=1"+g("LOOK",{}).get(dst,""),"-frames:v",str(fr),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",dst],check=True)
@@ -29,7 +29,7 @@ def shot(i):
     f=lips.frames(f"big_{c}.mp4"); L=len(f)-2; P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],stdin=subprocess.PIPE)
     for k in range(fr): u=int(k*sp+q0*30)%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())
     P.stdin.close(); P.wait(); cur=f"q{i}.mp4"
-    for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][T[i]:T[i]+fr]*(b[4] if len(b)>4 else 1),keep=b[5] if len(b)>5 else 0); cur=f"w{i}_{j}.mp4"
+    for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][:,T[i]:T[i]+fr]*np.array([[b[4] if len(b)>4 else 1],[1]]),keep=b[5] if len(b)>5 else 0); cur=f"w{i}_{j}.mp4"
     zoom(cur,*z,fr,f"s{i}.mp4",1,cx,cy)
 def big(c):
     clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"
