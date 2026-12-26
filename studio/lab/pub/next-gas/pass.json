@@ -1,6 +1,6 @@
 {
  "short.mp4": {
-  "sha256": "33f26cdc582fc89ee9d7a501a6b1039d79128ecbf341e22910146373e3fe9d7c",
+  "sha256": "81971290c64700cb3e5e39d10dbd47b0c9a8e2115b2552a8563dd48c32813550",
   "compared_with": "KNOAi5adrdI",
   "checks": {
    "watched_whole": true,
@@ -35,6 +35,24 @@
     "PIB, Ministry of Petroleum and Natural Gas (Gas Cylinder Rules 2016)",
     "Vikaspedia"
    ]
+  },
+  "channel": "khoj",
+  "script": "2026-12-26-gaswala.txt",
+  "owner": {
+   "clothes": "looked at 36 frames 0-70 s: gas man khaki shirt and red cap, customer blue kurta, worker in overall with helmet and gloves, always the same",
+   "hands_objects": "36 frames: two arms each, cylinder on table, wallet in both hands; a D-26, D-31, A-26 where the words say so",
+   "no_repeat": "first film on this subject; machine compared 35 lines with the folder scripts/khoj, none alike",
+   "opening": "0-2 s a hand wipes the dust off D-26 and he says stop; no greeting, no fault named",
+   "mouth": "24-frame sheets of every speaking shot of draft14 at 2, 5.2, 7.6, 8.2, 9, 13.2, 21.8, 29, 34, 45, 57.8, 61.6, 63.5, 66.5 s: sharp, no black strip",
+   "voice": "heard by Gemini 10 of 10, no wrong word, -15.4 LUFS; same sound as the version he saw",
+   "expressions": "fear on both hands at 13 s, thinking at 18-22 s, laugh at 34 and 66 s; no tears",
+   "continuity": "scene_check ok; two in the scene stay in the scene",
+   "motion": "26 of 29 shots are motion clips, the other three carry camera motion",
+   "trend": "cylinder questions run now: KNOAi5adrdI 4,635,754 views since 3 Dec, pUGK8FiJCz4 348,029",
+   "time": "planned 19:00 IST 26 Dec; later because the mouths were made again and he sees it first",
+   "everyday": "the letter and number on every LPG cylinder at home, nobody knows its meaning",
+   "characters": "gas man and customer: pair number 2, chosen by him on 26 Dec from the photos",
+   "facts": "PIB / Gas Cylinder Rules 2016 and Vikaspedia: A-D quarters, first test 10 years, then every 5"
   }
  }
 }
