@@ -7,3 +7,5 @@ Plan: 1 fire lost in the rain, made again · 2 the first bread · 3 drains of Ha
 Demand 26 Dec (30 days): "zero" median 63, scientists 209, iron pillar 304, best 3,404: nobody watches them told as a lesson. Early man stories: median 357,708. So each discovery is told as a night in one person's life (danger, try, fail, find), never as a lecture.
 
 Owner 26 Dec: "asli film wala roop rakho" = the photographic film look (day/aag/asli-film.jpg) is THE look of this series; first a short test clip.
+Which first (YouTube search 26 Dec, 30 days): bread 50 Shorts, median 157,386, 14 over 10 lakh, best 9,413,000 (5FCttfL9OTw, 40 s); tandoori roti 3,836,390 (zMgIwM93di4); saag+makka roti 1,136,975 in one day (00qWVBytu5Q). Fire: median 12,257, 3 over 10 lakh, best 2,560,346 (nJ-wIjLeJT4). Cane 3,199,903 (o787fwTOyDk).
+Proposed order: 1 first bread, 2 sugar from cane, 3 fire. Not yet approved by the owner. Fact to check with two sources before the script: oldest known bread is from Jordan, so never say "first in India" for bread.
