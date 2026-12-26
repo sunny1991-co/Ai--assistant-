@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "k",
+ "now": "l m",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -74,5 +74,15 @@
   "q15b": "The son looks down in shame, his lips tremble, he closes his eyes, takes a breath, then lifts his head and says one honest sentence with clearly moving lips. No tears. His hair, shirt and tie stay the same.",
   "h17b": "The bearded man in the blue checked shirt and orange scarf looks around in fear, turns his head slowly from left to right, his lips move as he calls a name twice, he takes half a step back; steam rises from the glass of milk tea on the counter, the lamp swings, fog drifts. No other people.",
   "h12b": "Nobody is there. Steam curls up from the glass of milk tea on the empty counter, the hanging lamp swings slowly and flickers, cobwebs tremble in the wind, fog drifts through the stall, slow camera push towards the glass. No people, no hands."
+ },
+ "l": {
+  "q18": "The old father beams with pride and speaks happily with clearly moving lips and raised eyebrows, holds the small steel tin a little higher towards his son, nods; the son in front, seen from behind, stiffens. The small steel tin with its lid and handle keeps exactly the same size and shape. He stays where he stands, feet still.",
+  "q21b": "The old father keeps his head bowed, looks at the floor, says a few quiet words with barely moving lips, swallows, nods humbly. No tears. The small steel tin with its lid and handle keeps exactly the same size and shape. He stays where he stands, feet still.",
+  "q20b": "The old father forces a small brave smile and speaks softly with moving lips, nods twice, holds the tin close to his chest. No tears. The small steel tin with its lid and handle keeps exactly the same size and shape. He stays where he stands, feet still.",
+  "q12b": "The old father looks at the woman, squints, then his eyebrows fly up, he laughs with joy and speaks with moving lips, lifts one hand to show how small she once was. The woman in front stays sitting and still. The father stays seated.",
+  "q13b": "The old father laughs modestly, waves his hand as if it was nothing, speaks with moving lips, shrugs his shoulders and chuckles; the woman in front listens. The father stays seated."
+ },
+ "m": {
+  "h8b": "The bearded man in the blue checked shirt and orange scarf looks around in fear, turns his head from left to right searching, calls out with moving lips; the small lantern stands alone on the road, its light flickers softly inside the glass; the red truck stands still with an empty dark cabin, fog drifts through the headlights. No other people, no fire."
  }
 }
