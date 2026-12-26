@@ -43,3 +43,4 @@ for g, ids in SEEDS.items():
         m = max(1, st.median(v["views"] for v in r))
         for v in r: H.setdefault((datetime.datetime.fromisoformat(v["published"].replace("Z", "+00:00")) + IST).hour, []).append((v["views"] / m, v["channel_id"]))
     print(f"HOUR {g} channels {len(per)} | " + " | ".join(f"{h:02d}h n{len(x)} ch{len({c for _, c in x})} med x{st.median(a for a, _ in x):.2f} hit {sum(a >= 5 for a, _ in x) / len(x) * 100:.0f}%" for h, x in sorted(H.items())))
+# trend look 26 Dec
