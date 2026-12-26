@@ -39,4 +39,4 @@ for k,_,a,_m in SIGNS:
         for q,t in enumerate(ts): SHOTS.append(P(t,n,*((1.16,1.24) if q%2==0 else (1.0,1.08)),cx,cy))
 SHOTS+=[P(115.15,"surya-1",1.05,1.15,.5,.4)]
 MOVE={f"new/god-{n}.jpg":("s_"+n.rsplit("-",1)[0],.7) for n in "chand-1 graha-1 panch-2 surya-1 makar2-1 dhanu2-1 kanya2-1 singh2-1 teen-1 vrish2-2 kark2-1 kumbh2-2 meen2-1 tula2-2".split()}
-LEAD=.15
+LEAD=.15; BED=.085
