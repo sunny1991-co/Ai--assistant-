@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import channel_review as cr, video_watch
-HANDLE = "@hungrytales7"
+HANDLE = "@bajaobhaktii"
 ASK = ('Watch this Short from the first to the last second. Answer one JSON object only, short simple English: "subject"; "first_words": exact opening sentence in its own language; "first_2_seconds": what is seen; "language"; '
        '"made": "real footage"/"stock footage"/"AI video clips"/"3D animation"/"still pictures moved"/"mix"; "voice": who speaks, human or machine-like, on screen or behind; "characters": list; "clips": number of shots; "longest_clip_seconds"; "real_motion_percent"; '
        '"story": the course in three sentences; "ending"; "loops": true/false; "text_on_screen"; "music_and_sounds"; "why_watched": 2 reasons; "faults": up to 3 with seconds; "true_facts": does anything sound false; "watermark"; "picture_quality": 1-10; "total": 1-10.')
