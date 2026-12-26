@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "videos": [
+    {
+      "file": "short.mp4",
+      "ok": true,
+      "checks": {
+        "आवाज़ मौजूद (AAC)": true,
+        "वीडियो H.264": true,
+        "सही resolution": true,
+        "अवधि": true,
+        "काली स्क्रीन नहीं": true,
+        "फ़ाइल साफ़ खुलती है": true,
+        "आवाज़ बीच में ग़ायब नहीं": true,
+        "आवाज़ फटती नहीं (clipping)": true,
+        "आवाज़ साफ़ सुनाई दे (loudness)": true
+      },
+      "measured": {
+        "width": 1080,
+        "height": 1920,
+        "seconds": 91.47,
+        "longest_black": 0.0,
+        "decode_errors": 0,
+        "longest_silence": 0.0,
+        "end_silence": 0.0,
+        "lufs": -15.0,
+        "true_peak": -3.5,
+        "clipped_samples": 0
+      }
+    }
+  ],
+  "thumbnails": {
+    "thumbnail.jpg": true
+  }
+}
