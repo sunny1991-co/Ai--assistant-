@@ -1,8 +1,6 @@
 {
  "todo": [
-  "r5",
-  "r13",
-  "r16"
+  "rn3"
  ],
  "seeds": [
   8202,
@@ -458,6 +456,15 @@
    },
    "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller by a night fire, natural everyday Hindi, never an announcer.\n### DIRECTOR'S NOTES\nFirst line low, like a secret, then a small smile. 'ghisti rahi' slow and heavy. 'tabhi baadal phata' sudden and loud. 'keechad' disappointed. 'saans lene laga' almost a whisper, amazed. Last line soft, with a pause before 'ruk chuki thi'. Lively pace, about 45 seconds. A clear pause of one second between the lines.\n#### TRANSCRIPT\n",
    "text": "हो सकता है, दुनिया की पहली रोटी... गुस्से में फेंकी गई हो!\nचार दिन से शिकार नहीं मिला था। तारा के पास बचे थे, बस जंगली घास के दाने।\nदाँत हार गए, तो तारा ने पत्थर उठा लिया। घिसती रही... घिसती रही... और दाने, धूल बन गए!\nतभी बादल फटा! गुफा की छत से पानी टपका, और सारी मेहनत... कीचड़!\nगुस्से में तारा ने वो लोंदा उठाया, और दूर फेंक दिया। वो गिरा, आग के पास, तपते पत्थर पर।\nऔर फिर... वो साँस लेने लगा!\nऔर गुफा में ऐसी खुशबू फैली, जो पहले किसी ने नहीं सूँघी थी।\nदीनू बाबा ने पहला टुकड़ा तोड़ा...\nतारा को लगा, ये जादू बारिश ने किया है। और बारिश... रुक चुकी थी।"
+  },
+  {
+   "name": "rn3",
+   "takes": 2,
+   "voices": {
+    "N": "Algieba"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller by a night fire, natural everyday Hindi, never an announcer.\n### DIRECTOR'S NOTES\nCalm and unhurried, about 80 seconds in all: the listener wants to look at each picture. After every line a quiet pause of about one second. First line low, like a secret, then a small smile. 'ghisti rahi' slow and heavy. Shera's words laughing. 'aasman garja' sudden. 'gusse mein' angry. 'phoolne laga' almost a whisper, amazed. 'ek aur banao' happy and greedy. Last line soft, with a pause, a small smile.\n#### TRANSCRIPT\n",
+   "text": "हो सकता है, दुनिया की पहली रोटी... गुस्से में फेंकी गई हो!\nऔर यहीं से, रोटी की कहानी शुरू हुई हो।\nहज़ारों साल पहले... शेरा को, चार दिन से शिकार नहीं मिला था।\nतारा के पास बचे थे, बस जंगली घास के कुछ दाने।\nउसने दाने चबाए... पर वो पत्थर जैसे सख़्त थे!\nदाँत हार गए, तो तारा ने पत्थर उठा लिया।\nवो घिसती रही... घिसती रही...\nऔर दाने, सफ़ेद धूल बन गए!\nशेरा हँस पड़ा... अब क्या, धूल खाएगी?\nतभी, आसमान गरजा!\nगुफा की छत से पानी टपका... और सारी मेहनत, गीली मिट्टी जैसी हो गई।\nगुस्से में तारा ने, वो गीला लोंदा उठाया... और फेंक दिया!\nवो जाकर गिरा, आग के पास... एक तपते पत्थर पर।\nऔर फिर... वो फूलने लगा। जैसे, साँस ले रहा हो!\nसब डरकर पीछे हट गए... इसमें तो जान है!\nपर तभी, एक खुशबू उठी... जो पहले, किसी ने नहीं सूँघी थी।\nदीनू बाबा की, नींद खुल गई।\nउन्होंने, काँपते हाथों से... पहला टुकड़ा तोड़ा।\nबाबा ने आँखें बंद कर लीं... शेरा घबरा गया, बाबा ठीक तो हैं?\nबाबा मुस्कुराए, और बोले... एक और बनाओ!\nतारा को लगा, ये जादू बारिश ने किया है।\nपर बारिश... तो कब की रुक चुकी थी।"
   }
  ],
  "why": "train story, characters 1 3 5 chosen by the owner",
