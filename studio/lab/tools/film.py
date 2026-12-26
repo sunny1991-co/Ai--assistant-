@@ -55,7 +55,7 @@ for f,a,b in g("LAYERS",lambda *a:[])(new,text,ImageDraw,ft,lft): layers.append(
 fx=np.zeros((n,2))
 def add(x,t,a): x=np.stack([x,x],1) if x.ndim==1 else x; i=int(max(0,t)*SR); x=x[:max(0,n-i)]; fx[i:i+len(x)]+=x*a
 tone=lambda f,s,d,h=(1,.3,.1),a=.006:(lambda t:sum(q*np.sin(2*np.pi*f*(k+1)*t) for k,q in enumerate(h))*np.exp(-t*d)*np.minimum(1,t/a))(np.arange(int(s*SR))/SR)
-g("MUSIC")(add,tone,D); sm=np.convolve(np.abs(v),np.ones(4800)/4800,"same"); m=fx*(1-.5*np.clip(sm/.05,0,1))[:,None]+v[:,None]; m=np.tanh(m*1.4)/1.4; q=int(.6*SR); m[-q:]*=np.linspace(1,0,q)[:,None]; sf.write("mix.wav",m,SR)
+g("MUSIC")(add,tone,D); sm=np.convolve(np.abs(v),np.ones(4800)/4800,"same"); m=fx*day.get("FXV",1)*(1-.5*np.clip(sm/.05,0,1))[:,None]+v[:,None]; m=np.tanh(m*1.4)/1.4; q=int(.6*SR); m[-q:]*=np.linspace(1,0,q)[:,None]; sf.write("mix.wav",m,SR)
 def dress(i):                      # the words and icons of one shot, four shots at a time
     a,b=T[i]/FPS,T[i+1]/FPS; L=[(f,x,y) for f,x,y in layers if x<b-.001 and y>a+.001]; c=["ffmpeg","-v","error","-y","-i",f"s{i}.mp4"]; fc=[]; cur="0:v"
     for k,(f,x,y) in enumerate(L): c+=["-i",f]; fc.append(f"[{cur}][{k+1}:v]overlay=enable='between(t,{x-a:.3f},{y-a-.001:.3f})'[o{k}]"); cur=f"o{k}"

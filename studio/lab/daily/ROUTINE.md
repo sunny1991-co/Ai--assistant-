@@ -135,3 +135,7 @@ Things ordinary people see around them every day and do not know the reason of, 
 - 26 Dec: "success" of a lab-cine run does not mean clips: read its HEARD line. A run that stayed queued is fetched later without making it again: `"get": {"l": "RUNID"}` in day/{ch}-cine.json.
 - 26 Dec, owner on the 86 s version: a little too fast now. Right pace = tempo 1.1, breaths 0.19 s (films/fast2.py), about 2.7 words a second: use this from now on.
 - 26 Dec, owner on the Rashifal voice: "dabi dabi" (muffled). The Iapetus voice is heavy below 300 Hz. Always run the filter in films/fast3.py (atempo instead of rubberband, less bass, +5 dB at 2.7 kHz), music BED=.085. Check with a 450 Hz high pass (what a phone plays): about -18 LUFS.
+
+- Lantern story keeps the OLD characters (owner, 26 Dec: "purani he rakho"). Rashifal of 27 Dec: YouTube at 18:00, not Facebook unless he says so.
+- Before a start picture goes to the motion model, look at it at full size and count hands and people (26 Dec: the lantern woman had three hands, a second man sat in the truck; the lunch box was round in one scene and square in another).
+- Music under a story: FXV=.55 in the film file when the hearing calls the music heavy.
