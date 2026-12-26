@@ -1,8 +1,18 @@
 {
  "todo": [
-  "c1",
-  "c2",
-  "c3"
+  "g1",
+  "g1b",
+  "g3",
+  "g4",
+  "g5",
+  "g9",
+  "g9b",
+  "g9d",
+  "g8",
+  "g8b",
+  "g7",
+  "gw1",
+  "gw2"
  ],
  "seeds": [
   7061,
@@ -101,6 +111,50 @@
   "c3": [
    "",
    "Two living cartoon characters stand side by side on a kitchen floor: on the left a round red Indian LPG gas cylinder that is alive, with big eyes, thick black moustache and a wide open talking mouth on its red steel body, brass valve on top like a little hat, short arms, one finger raised; on the right a small silver pressure cooker that is alive, with big surprised eyes and open mouth on its steel body, black handle, steam puffs from the whistle on its lid. In a warm tidy Indian kitchen, morning light, high budget 3D animated film look, glossy real materials, very expressive. No text, no letters."
+  ],
+  "g1": [
+   "gaswala.jpg",
+   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, seen from the waist up, startled, mouth open, eyes wide, points down with one hand at a big plain red Indian domestic LPG gas cylinder with round steel collar that stands in front of him in the foreground. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g1b": [
+   "gaswala.jpg",
+   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, close view of head and chest, face turned to the viewer, serious and secretive, leans forward, one raised finger beside his face, mouth slightly open; a big plain red Indian domestic LPG gas cylinder with round steel collar at the lower right edge. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g3": [
+   "grahak.jpg",
+   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, bends curiously over the steel collar of a big plain red Indian domestic LPG gas cylinder with round steel collar in the foreground and looks at it, one hand on the collar, his whole face visible, slightly open mouth. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g4": [
+   "gas.jpg",
+   "The same two men as in the reference picture with the same clothes behind the same cylinder: on the right the thin man with glasses and sky blue kurta is terrified, eyes wide, mouth open, both hands on his cheeks; on the left the stout man with moustache, red cap and khaki shirt laughs kindly and calms him with an open palm. Both seen from the waist up. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g5": [
+   "gaswala.jpg",
+   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, stands in the lower third of the picture, seen from the chest up, faces the viewer, raised finger, wise smile, open mouth; above him on the kitchen wall hangs one big empty dark green blackboard with wooden frame that fills the upper half of the picture. The board is completely empty. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g9": [
+   "grahak.jpg",
+   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, close view of head and chest, faces the viewer, thinks, one finger at his chin, one eyebrow raised, lips slightly open. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g9b": [
+   "grahak.jpg",
+   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, close view of head and chest, faces the viewer, a proud bright smile, one raised index finger, he has just understood it. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g9d": [
+   "grahak.jpg",
+   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, seen from the waist up, faces the viewer, clever happy smile, holds a brown leather wallet closed against his chest with one hand, the other hand raised with one finger. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g8": [
+   "gaswala.jpg",
+   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, seen from the waist up, faces the viewer, friendly calming smile, both open palms gently held down in front of him, mouth slightly open. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g8b": [
+   "gas.jpg",
+   "The same two men as in the reference picture with the same clothes stand side by side behind the same red gas cylinder and both look straight at the viewer: the stout man with moustache, red cap and khaki shirt on the left speaks and invites with an open hand, the thin man with glasses and sky blue kurta on the right smiles. Both seen from the waist up. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "g7": [
+   "gas.jpg",
+   "The same two men as in the reference picture with the same clothes at the open front door of an Indian home in morning light: the stout man with moustache, red cap and khaki shirt has set down one plain red LPG gas cylinder and stands on the left, the thin man with glasses and sky blue kurta on the right bends down and checks the steel collar with one finger. High budget 3D animated film look, razor sharp. All hands with five fingers. No other people. No text, no letters."
   ]
  },
  "talks": [
@@ -123,6 +177,26 @@
    },
    "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nUngli curious and quick. Dimaag explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
    "text": "Ungli: पर जाँच में होता क्या है, दिमाग जी?\nDimaag: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nUngli: और पास हो गया तो?\nDimaag: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
+  },
+  {
+   "name": "gw1",
+   "takes": 2,
+   "voices": {
+    "Gaswala": "Fenrir",
+    "Grahak": "Puck"
+   },
+   "how": "# AUDIO PROFILE\nGaswala: a stout, jolly Indian gas delivery man of about forty-five, big moustache, deep warm street voice, quick, a born storyteller.\nGrahak: an ordinary, easily worried young Indian man of about thirty, lighter voice, curious.\n## THE SCENE\nThe man's kitchen, both stand before the red gas cylinder that was just delivered. Fast, real talk between two neighbours, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nFirst line: startled whisper that turns loud. 'isi mahine poora': like a secret. Grahak's 'phat jaayega': real panic. Gaswala's 'arre nahin re': warm belly laugh. The four quarters: rhythmic, clear, one after the other. 'mujhse badalva lo': proud of his work. Last line: to the viewers, friendly, inviting. Quick answers, no long gaps.\n#### TRANSCRIPT\n",
+   "text": "Gaswala: रुको! तुम्हारे गैस सिलेंडर पर... ये डी छब्बीस क्यों लिखा है?\nGrahak: अरे हाँ! कंपनी का नाम होगा, भैया!\nGaswala: नहीं! ये तारीख है। और इसका समय... इसी महीने पूरा हो रहा है!\nGrahak: क्या? मतलब सिलेंडर फट जाएगा?\nGaswala: अरे नहीं रे! ये उसकी अगली जाँच की तारीख है। बस!\nGrahak: तो डी मतलब... दिसंबर?\nGaswala: आधा सही! साल के चार हिस्से करो। ए, जनवरी से मार्च। बी, अप्रैल से जून। सी, जुलाई से सितंबर। और डी, अक्टूबर से दिसंबर!\nGrahak: और छब्बीस, मतलब दो हज़ार छब्बीस!\nGaswala: शाबाश! नया सिलेंडर दस साल बाद जाँचा जाता है। फिर हर पाँच साल में, पानी के दबाव से!\nGrahak: और पुरानी तारीख वाला घर आ जाए, तो?\nGaswala: घबराना नहीं। लेने से पहले तारीख देखो, और मुझसे बदलवा लो।\nGrahak: समझ गया! पहले तारीख... फिर पैसे!\nGaswala: अब ज़रा रसोई में जाओ। तुम्हारे सिलेंडर पर कौन सा अक्षर है? नीचे लिख दो!"
+  },
+  {
+   "name": "gw2",
+   "takes": 2,
+   "voices": {
+    "Gaswala": "Fenrir",
+    "Grahak": "Puck"
+   },
+   "how": "# AUDIO PROFILE\nGaswala: a stout, jolly Indian gas delivery man of about forty-five, big moustache, deep warm street voice, quick, a born storyteller.\nGrahak: an ordinary, easily worried young Indian man of about thirty, lighter voice, curious.\n## THE SCENE\nThe man's kitchen, both stand before the red gas cylinder that was just delivered. Fast, real talk between two neighbours, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nGrahak curious and quick. Gaswala explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
+   "text": "Grahak: पर जाँच में होता क्या है, भैया?\nGaswala: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nGrahak: और पास हो गया तो?\nGaswala: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
   }
  ]
 }
