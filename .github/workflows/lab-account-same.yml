@@ -1,0 +1,23 @@
+name: Lab · which free GPU accounts are saved, yes or no only (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['.github/workflows/lab-account-same.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          C: ${{ secrets.KAGGLE_USERNAME }}
+          M: ${{ secrets.MUSIC_KAGGLE_USERNAME }}
+          MT: ${{ secrets.MUSIC_KAGGLE_TOKEN }}
+          K: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          S: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          Q: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
+        run: |
+          y() { [[ -n "$1" ]] && echo yes || echo no; }
+          s() { [[ -n "$1" && "${1,,}" == "${2,,}" ]] && echo yes || echo no; }
+          echo "HEARD common=$(y "$C") music=$(y "$M") musictoken=$(y "$MT") khoj=$(y "$K") sanatan=$(y "$S") quiz=$(y "$Q") music_is_common=$(s "$M" "$C") khoj_is_common=$(s "$K" "$C") sanatan_is_common=$(s "$S" "$C") khoj_is_music=$(s "$K" "$M") sanatan_is_music=$(s "$S" "$M")"
