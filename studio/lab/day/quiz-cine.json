@@ -1,5 +1,5 @@
 {
- "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic shallow depth of field, very gentle slow camera push in. Faces, clothes and things stay the same.",
+ "tail": " Live-action historical feature film, real human movement, true physics, warm flickering firelight, fine film grain, one continuous shot. The face, hair, necklace and clothes stay the same.",
  "a": {
   "q1": "The old father in the brown kurta smiles proudly, speaks with moving lips and holds the steel tiffin box out to his son; the son in the blue shirt is shocked, steps back a little, looks around embarrassed and speaks.",
   "q2": "The young man in the blue shirt whispers hurriedly with clearly moving lips, looks nervously over his shoulder at the people, then back at his father, frowns with shame.",
@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "r t",
+ "now": "ra",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -109,5 +109,9 @@
   "n18": "The young man in front slowly lifts and turns his head a little towards the window, the fog in the black glass drifts, the mirrored lamp swings, the mirrored seat stays empty.",
   "n1": "The old train rolls fast from right to left through the fog, its windows glide past, mist whirls beside the track, clouds pass the full moon, the camera follows slowly.",
   "n2": "The young man leans closer and speaks with moving lips, the grandfather turns his head slowly to him, the ceiling lamp swings, the coach rocks gently. The window glass shows only fog and moonlight, nobody is mirrored in it. Nobody else comes in."
+ },
+ "ra": {
+  "r7": "The young woman grinds hard: she pushes the round stone forward and pulls it back over the grains with both hands, again and again, her shoulders and back move with her whole weight, grains roll aside, a cloud of white flour dust bursts up at every push and glows in the light of the flickering fire. She breathes heavily, wipes nothing, keeps looking at the stone. The camera glides slowly closer. Both hands stay on the round stone.",
+  "r7b": "The young woman grinds hard: she pushes the round stone forward and pulls it back over the grains with both hands, again and again, her shoulders and back move with her whole weight, grains roll aside, a cloud of white flour dust bursts up at every push and glows in the light of the flickering fire. She breathes heavily, wipes nothing, keeps looking at the stone. The camera glides slowly closer. Both hands stay on the round stone."
  }
 }
