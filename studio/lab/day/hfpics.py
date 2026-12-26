@@ -15,7 +15,7 @@ for seed in J["seeds"]:
             t0 = time.time()
             try:
                 im = [{"image": handle_file(str(here / "ref" / r)), "caption": None} for r in ref.split("+")] if ref else None
-                r = client(t).predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=768, height=1344 // 32 * 32, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
+                r = client(t).predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=576, height=1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
                 p = r[0]; Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(out / f"{name}-{seed}.jpg", quality=95); print("PIC", name, seed, "ok", round(time.time() - t0), "s", flush=True); break
             except Exception as e:  # noqa: BLE001
                 m = str(e)[:230].replace("\n", " "); print("PIC", name, seed, type(e).__name__, m, flush=True)
