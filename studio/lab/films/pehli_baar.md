@@ -4,3 +4,4 @@ Plan: 1 fire lost in the rain, made again · 2 the first bread · 3 drains of Ha
 
 ## Wider, owner 26 Dec evening
 "Bharat mein ab tak jo bhi chij ki khoj hui ho un sab per video ... science, history, physics ... ekdam interesting aur cinematic ... moment characters ka, pani ka, har ek chij": the series covers EVERYTHING found or made in India. Real motion of people, water, fire, wind, cloth in each shot. A claim "first in India" only with two trusted sources; where disputed say so.
+Demand 26 Dec (30 days): "zero" median 63, scientists 209, iron pillar 304, best 3,404: nobody watches them told as a lesson. Early man stories: median 357,708. So each discovery is told as a night in one person's life (danger, try, fail, find), never as a lecture.
