@@ -85,7 +85,7 @@ def add(x,t,a): x=np.stack([x,x],1) if x.ndim==1 else x; i=int(max(0,t)*SR); x=x
 hit=lambda: (lambda t:np.sin(2*np.pi*np.cumsum(62*(1+1.6*np.exp(-t*26)))/SR)*np.exp(-t*4))(np.arange(int(1.1*SR))/SR)
 for j,(k,_,a,m) in enumerate(SIGNS): add(sfx.puff(.45),a-.35,.2); add(hit(),a-.22,.5); add(sfx.bell(2.5,f=[523,587,659,784][j%4]),a-.2,.16)
 for t,a in g("BELLS",[]): add(sfx.bell(5,f=460),t,a)
-add(hit(),0,.6); mb.rashifal_bed("bed.wav",D+.5); b,r=sf.read("bed.wav"); b=b if b.ndim>1 else np.stack([b,b],1); x=np.arange(n)/SR*r; bed=np.stack([np.interp(x,np.arange(len(b)),b[:,c]) for c in (0,1)],1); bed/=np.abs(bed).max(); bed*=np.interp(np.arange(n)/SR,[0,.8,D-1.4,D],[.5,1,1,0])[:,None]
+add(hit(),0,g("HIT0",.6)); mb.rashifal_bed("bed.wav",D+.5); b,r=sf.read("bed.wav"); b=b if b.ndim>1 else np.stack([b,b],1); x=np.arange(n)/SR*r; bed=np.stack([np.interp(x,np.arange(len(b)),b[:,c]) for c in (0,1)],1); bed/=np.abs(bed).max(); bed*=np.interp(np.arange(n)/SR,[0,.8,D-1.4,D],[.5,1,1,0])[:,None]
 vo=v/(np.sqrt(np.mean(v[np.abs(v)>.02]**2))+1e-9)*.14; sm=np.convolve(np.abs(vo),np.ones(4800)/4800,"same"); m=(fx*.6+bed*g("BED",.13))*(1-.45*np.clip(sm/.05,0,1))[:,None]+vo[:,None]; m=np.tanh(m*1.4)/1.4; sf.write("mix.wav",m,SR)
 def dress(i):                      # the words and icons of one shot, four shots at a time
     a,b=T[i]/FPS,T[i+1]/FPS; L=[(f,x,y) for f,x,y in layers if x<b-.001 and y>a+.001]; c=["ffmpeg","-v","error","-y","-i",f"s{i}.mp4"]; fc=[]; cur="0:v"
