@@ -1,16 +1,14 @@
 {
  "todo": [
-  "h8b",
-  "q13b",
-  "q12b",
-  "q20b",
-  "q21b",
-  "q1b"
+  "nd1",
+  "nd2",
+  "nb1",
+  "nb2",
+  "ne1"
  ],
  "seeds": [
   7061,
-  7122,
-  7183
+  7122
  ],
  "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
  "pics": {
@@ -201,6 +199,26 @@
   "q1b": [
    "q1.jpg",
    "Exactly the same picture as the reference, same two people, same clothes, same lobby. The only change: the old father holds out a flat RECTANGULAR shiny steel lunch box with a small handle on the lid with both hands and smiles proudly; the son looks shocked and embarrassed."
+  ],
+  "nd1": [
+   "",
+   "An Indian truck driver of about forty-five, stout, round friendly face, thick black moustache, no beard, maroon woollen cap, dark green sweater, brown checked shawl over the shoulder, stands beside his red painted Indian truck and looks frightened. Night at the edge of a foggy jungle road, full moon, warm bulb light, half-length portrait, whole face clearly visible, looks at the viewer. Exactly one person. Everything ordinary and human."
+  ],
+  "nd2": [
+   "",
+   "A young slim Indian truck driver of about twenty-four, clean shaven, curly black hair, thin black thread around the neck, mustard yellow jacket over a white shirt, stands beside his red painted Indian truck and looks frightened. Night at the edge of a foggy jungle road, full moon, warm bulb light, half-length portrait, whole face clearly visible, looks at the viewer. Exactly one person. Everything ordinary and human."
+  ],
+  "nb1": [
+   "",
+   "A very old Indian grandmother, about seventy-five, silver hair in a bun, deep wrinkles, small nose pin, dark maroon saree and grey woollen shawl, stands behind the wooden counter of a small roadside tea stall, holds a glass of steaming milk tea and smiles mysteriously. Night at the edge of a foggy jungle road, full moon, warm bulb light, half-length portrait, whole face clearly visible, looks at the viewer. Exactly one person. Everything ordinary and human."
+  ],
+  "nb2": [
+   "",
+   "A stout old Indian tea seller of about seventy, bald head, very big white moustache, no beard, brown sleeveless sweater over a cream shirt, red checked towel on the shoulder, stands behind the wooden counter of a small roadside tea stall, holds a glass of steaming milk tea and smiles mysteriously. Night at the edge of a foggy jungle road, full moon, warm bulb light, half-length portrait, whole face clearly visible, looks at the viewer. Exactly one person. Everything ordinary and human."
+  ],
+  "ne1": [
+   "",
+   "An empty old roadside tea stall at night in a foggy jungle, full moon, cobwebs. On the wooden counter one glass of steaming milk tea. Behind the counter, half hidden in the fog, stands an Indian woman of about thirty-five in a plain white saree, the end of the saree over her head, holds a glowing lantern beside her sad beautiful face and looks straight at the viewer with a faint smile. Exactly one person."
   ]
  },
  "talks": [
@@ -226,5 +244,10 @@
   }
  ],
  "why": "26 Dec: same truck as h1; same milk tea in a glass and same blue shirt as h15. Then clips: batch i = h8b h17b h12b h7 + whatever e f h left out (a batch brings about 5 clips)",
- "run": "26 Dec b"
+ "run": "26 Dec b",
+ "seeds_all": [
+  7061,
+  7122,
+  7183
+ ]
 }
