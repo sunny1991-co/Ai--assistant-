@@ -83,7 +83,9 @@
   "q13b": "The old father laughs modestly, waves his hand as if it was nothing, speaks with moving lips, shrugs his shoulders and chuckles; the woman in front listens. The father stays seated."
  },
  "m": {
-  "h8b": "The bearded man in the blue checked shirt and orange scarf looks around in fear, turns his head from left to right searching, calls out with moving lips; the small lantern stands alone on the road, its light flickers softly inside the glass; the red truck stands still with an empty dark cabin, fog drifts through the headlights. No other people, no fire."
+  "h8b": "The bearded man in the blue checked shirt and orange scarf looks around in fear, turns his head from left to right searching, calls out with moving lips; the small lantern stands alone on the road, its light flickers softly inside the glass; the red truck stands still with an empty dark cabin, fog drifts through the headlights. No other people, no fire.",
+  "h6c": "The woman in white holds the lantern up in her right hand and stretches her other hand out to stop us; she shouts, her mouth opens wide, the saree flutters hard, the lantern swings a little, rain drops run over the glass, we roll closer and brake. She has exactly two arms, one hand always holds the lantern.",
+  "h1c": "The truck drives slowly towards the camera, headlights swing, fog flows over the road, the branches of the big trees sway strongly in the wind, leaves fly. The driver sits alone in the cabin, the other seat stays empty."
  },
  "get": {
   "l": "51904268779"
