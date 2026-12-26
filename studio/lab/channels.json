@@ -1,0 +1,39 @@
+{
+ "_": "One profile per channel (owner 27 Dec: think of all three channels together, keep each one separate). setup.py checks it. Rules that stop an upload live in owner_rules.json.",
+ "sanatan": {
+  "name": "भजन और भाग्य",
+  "makes": {"daily": "tomorrow's Rashifal, all signs", "evening before": "shubh muhurt with clock time", "sunday": "one bhakti song"},
+  "public_at": "18:00",
+  "look": "Indian devotional calendar painting, the owner's eight figures",
+  "voice": {"who": "Iapetus, pandit profile, tempo 1.1", "file": "studio/lab/natural/say.json"},
+  "sound": ["studio/lab/films/fast3.py"],
+  "cast": {"कृष्ण": "studio/lab/owner/o1.webp", "राधा": "studio/lab/owner/o2.webp", "शिव": "studio/lab/owner/o5.webp", "पार्वती": "studio/lab/owner/o6.webp", "गणेश": "studio/lab/owner/o7.webp", "हनुमान": "studio/lab/owner/o8.webp"},
+  "waiting_for_yes": ["लड्डू गोपाल"],
+  "workflows": {"pictures": "lab-gods.yml", "voice": "lab-natural.yml", "motion": "lab-cine-sanatan.yml"},
+  "own_keys": "SANATAN"
+ },
+ "khoj": {
+  "name": "सच समझो",
+  "makes": {"daily": "one everyday thing people see and do not know the reason of, about 35 s, the end loops into the start"},
+  "public_at": "19:00",
+  "look": "the real thing itself: real footage, the inside in one clear drawing",
+  "voice": {"who": "one clear voice behind, Gemini", "file": "studio/lab/day/khoj.json"},
+  "sound": [],
+  "cast": {},
+  "waiting_for_yes": [],
+  "workflows": {"pictures": "lab-day-khoj.yml", "voice": "lab-day-khoj.yml", "footage": "lab-two.yml", "motion": "lab-cine-khoj.yml"},
+  "own_keys": "KHOJ"
+ },
+ "quiz": {
+  "name": "खुला पिटारा",
+  "makes": {"daily": "a curiosity story; series: हिंदुस्तान में पहली बार"},
+  "public_at": "19:30",
+  "look": "real big-budget film, photographic, 35 mm; 20 short scenes of 2 to 3 s",
+  "voice": {"who": "storyteller behind; तारा Sulafat, शेरा Orus, दीनू बाबा Algenib", "file": "studio/lab/day/quiz.json"},
+  "sound": [],
+  "cast": {"तारा": "studio/lab/day/ref/tara.jpg", "शेरा": "studio/lab/day/ref/shera.jpg", "दीनू बाबा": "studio/lab/day/ref/dinu.jpg"},
+  "waiting_for_yes": ["झुमरी काकी"],
+  "workflows": {"pictures": "lab-day-quiz.yml", "voice": "lab-day-quiz.yml", "motion": "lab-cine-quiz.yml"},
+  "own_keys": "QUIZ"
+ }
+}

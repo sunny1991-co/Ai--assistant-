@@ -15,8 +15,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           SARVAM_API_KEY_KHOJ: ${{ secrets.SARVAM_API_KEY_KHOJ || secrets.SARVAM_API_KEY }}
-          SARVAM_API_KEY_QUIZ: ${{ secrets.SARVAM_API_KEY_QUIZ }}
-          SARVAM_API_KEY_QUIZ_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PIXABAY_API_KEY_2: ${{ secrets.PIXABAY_API_KEY_2 }}
         run: |
