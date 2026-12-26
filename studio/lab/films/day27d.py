@@ -34,4 +34,5 @@ for k,_,a,_m in SIGNS:
         for q,t in enumerate(ts): SHOTS.append(P(t,n,*((1.16,1.24) if q%2==0 else (1.0,1.08)),cx,cy))
 SHOTS+=[P(87.34,"arghya2-1",1.0,1.12,.5,.35)]
 MOVE={f"new/god-{n}.jpg":("s_"+c,.7) for n,c in {"budh2-2":"budh","dopahar-1":"dopahar","phone-3":"phone","paisa-2":"paisa","arghya2-1":"arghya","chai-2":"chai","mehman-1":"mehman","graha-1":"graha","panch-2":"panch","makar2-1":"makar2","dhanu2-1":"dhanu2","kanya2-1":"kanya2","singh2-1":"singh2","teen-1":"teen","kumbh2-2":"kumbh2","meen2-1":"meen2","tula2-2":"tula2"}.items()}
+MOVE["new/god-tula2-2.jpg"]=("s_tula2",.42)       # only the first 22 frames of the clip: later a third hand appears
 LEAD=.15; BED=.085
