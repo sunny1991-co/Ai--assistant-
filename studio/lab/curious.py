@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import channel_review as cr
 now = datetime.datetime.now(datetime.timezone.utc); after = (now - datetime.timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
-Q = {"twist": ["ट्विस्ट वाली कहानी animated hindi story shorts"], "clever": ["चालाक आदमी की कहानी hindi moral animation dimag"], "spooky": ["रात का रहस्य डरावनी कहानी animated hindi shorts"], "funny": ["मजेदार कहानी 3d animation hindi comedy story shorts"], "business": ["गरीब से करोड़पति सच्ची कहानी business hindi shorts"]}
+Q = {"aadimanav": ["आदिमानव की कहानी hindi ai animation"], "prachin": ["प्राचीन भारत का इतिहास कहानी hindi shorts"], "raja": ["भारत के राजा की सच्ची कहानी इतिहास shorts"], "timeline": ["भारत तब और अब 5000 साल का सफर hindi"], "azadi": ["आज़ादी की अनसुनी कहानी इतिहास hindi shorts"]}
 for g, qs in Q.items():
     ids = []
     for q in qs:
