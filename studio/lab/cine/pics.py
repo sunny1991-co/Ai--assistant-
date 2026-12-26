@@ -50,7 +50,7 @@ report["total_seconds"] = round(time.time() - t0); save(); print(json.dumps(repo
 '''
 if os.environ.get("GET"):                                   # a run that finished after we stopped waiting: only fetch it
     u = gpu_clip.credentials(); h = f"{u}/{ch}-pics-{os.environ['GET']}"
-    for _ in range(40):
+    for _ in range(150):
         st = gpu_clip.status(h); print(gpu_clip.hide(st, u), flush=True)
         if "running" not in st and "queued" not in st: break
         time.sleep(45)
