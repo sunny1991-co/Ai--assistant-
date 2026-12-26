@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k27c",
+ "now": "k27d",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -24,5 +24,12 @@
   "s_vrish2": "The friend hands over the bundle of money, the man in the white shirt takes it, laughs with relief and shakes his friend's hand.",
   "s_kark2": "The mother laughs and welcomes the guests, they step forward with the tray of sweets and laugh, the flames of the lamps flicker, the garland swings.",
   "s_graha": "The planets turn slowly, rays of light move, the golden scales swing gently, clouds flow."
+ },
+ "k27d": {
+  "s_arghya": "The man in the white dhoti slowly tilts the small copper pot and a thin stream of water pours into the river, he lowers his head in devotion, rings spread over the water, birds fly past the sun. He keeps his white dhoti and the orange towel on his shoulder.",
+  "s_phone": "The man holds the phone at his ear, listens, laughs with relief and nods, his other hand stays on his knee.",
+  "s_paisa": "The hand from the right lays the bundle of money on the open palm and moves away, the open hand closes around the bundle and pulls it back.",
+  "s_budh": "The small grey planet glides slowly to the left behind the blazing sun and disappears, the surface of the sun boils, rays of light move.",
+  "s_dopahar": "The orange flag waves in the wind, white pigeons fly around the temple, the rays of the sun move slowly."
  }
 }
