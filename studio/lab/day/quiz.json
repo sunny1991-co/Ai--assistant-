@@ -1,26 +1,11 @@
 {
  "todo": [
   "n1",
-  "n2",
-  "n3",
-  "n4",
-  "n5",
-  "n6",
   "n7",
-  "n8",
-  "n9",
-  "n10",
-  "n11",
   "n12",
   "n13",
-  "n14",
-  "n15",
-  "n16",
-  "n17",
   "n18",
-  "n19",
-  "na",
-  "nb"
+  "n19"
  ],
  "seeds": [
   7061,
@@ -278,7 +263,7 @@
   ],
   "n1": [
    "",
-   "A long old Indian passenger train with blue coaches crosses a dark foggy plain at night, a few dim yellow windows, thin moon, seen from the side and a little from above, lonely, mysterious. No people."
+   "A long old Indian passenger train with blue coaches crosses a foggy plain at night under a big full round moon, a few dim yellow windows, seen from the side and a little from above, lonely, mysterious. No people."
   ],
   "n2": [
    "ladka.jpg+train-baba.jpg",
@@ -302,7 +287,7 @@
   ],
   "n7": [
    "tt.jpg+ladka.jpg",
-   "Exactly two people: the ticket examiner stands on the left with the lantern in one hand and gives a small paper ticket back with the other hand; the young man sits on the right, looks up at him and reaches for it with one hand. The tall thin ticket examiner is exactly the man of the reference picture: long face, grey moustache, black peaked cap, black double-breasted coat with brass buttons, white shirt, black tie, brass lantern. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection. Every person has exactly two arms and two hands."
+   "Exactly two people: the ticket examiner sits down on the edge of the blue seat on the left, his glowing lantern stands on the seat beside him, with his right hand he gives a small blank yellow paper ticket to the young man; the young man sits on the right, looks at him with a polite smile and takes the ticket with one hand. The tall thin ticket examiner is exactly the man of the first reference picture: long face, grey moustache, black peaked cap, black coat with brass buttons. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, windows. Every person has exactly two arms and two hands."
   ],
   "n8": [
    "tt.jpg",
@@ -322,11 +307,11 @@
   ],
   "n12": [
    "ladka.jpg",
-   "Exactly one person, waist up: the young man holds one small old yellowed paper ticket close before him with both hands and stares at it, shocked, mouth open. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection. Every person has exactly two arms and two hands."
+   "Exactly one person, waist up: the young man holds one small old blank ticket of plain yellow cardboard, completely empty, low before his chest with both hands, looks down at it, shocked, mouth open, eyebrows high. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, windows. Exactly two hands."
   ],
   "n13": [
-   "",
-   "Very close view from above: two young hands with the sleeves of a mustard yellow hoodie hold one small old thick yellowed blank cardboard train ticket with worn corners and one round punched hole, dim warm lamp light, blue seat behind out of focus. Exactly two hands."
+   "ladka.jpg",
+   "Over the shoulder of the young man, close view of his two hands on his lap: they hold one small old thick yellowed cardboard train ticket, completely empty and blank, worn corners, one punched hole, the ticket fills the middle of the picture, warm lamp light, blue seat behind out of focus. Mustard yellow sleeves. Exactly two hands, no face."
   ],
   "n14": [
    "tt.jpg+train-baba.jpg",
@@ -346,11 +331,11 @@
   ],
   "n18": [
    "ladka.jpg",
-   "Over the shoulder view from behind: the young man in the mustard hoodie sits in front of the dark train window and looks into the glass. In the black glass one sees like in a mirror only the empty blue seats and the glowing ceiling lamp, nobody sits there, no face, no person in the glass. Exactly one person, seen from behind. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection."
+   "The camera looks straight at one large dark train window at night. In the black glass like in a mirror stands clearly the reflection of the empty coach: a long empty blue seat, the glowing ceiling lamp, fog; nobody is in the reflection. In front of the window, at the lower left edge of the picture, seen only from behind and out of focus, the head and yellow hood of the young man who looks into the glass. Exactly one person, no second person, no face in the glass."
   ],
   "n19": [
    "ladka.jpg",
-   "Exactly one person, close side view from the right: the young man touches the cold black window glass with the fingertips of one hand, his eyes wide with terror, mouth open, breath stops. The glass is plain black, nothing in it. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection."
+   "Exactly one person, close view of the face and one raised hand: the young man stares past the camera to the left in terror, eyes wide open, mouth open, he touches his own cheek with the fingertips of one hand as if to feel whether he is there. No window glass near him, dark blue wall of the coach behind him. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack."
   ]
  },
  "talks": [

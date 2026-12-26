@@ -17,7 +17,7 @@ import json; DAY = Path(__file__).resolve().parent / "day"; Q = json.loads((DAY 
 SHOTS = {k: (v[0] or None, v[1] + Q["tail"]) for k, v in Q["pics"].items() if k in Q["todo"]}
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 for god, (ref, text) in SHOTS.items():
-    for i in (1,):
+    for i in (2, 3, 4):
         for _ in range(3):
             try:
                 form = {"prompt": text, "width": "768", "height": "1344", "seed": str(7000 + 61 * i)}
