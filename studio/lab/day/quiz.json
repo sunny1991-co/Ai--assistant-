@@ -1,11 +1,11 @@
 {
  "todo": [
-  "rn1",
-  "rn2"
+  "r7"
  ],
  "seeds": [
-  7061,
-  7122
+  8202,
+  8303,
+  8404
  ],
  "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
  "pics": {
@@ -332,6 +332,10 @@
   "n19": [
    "ladka.jpg",
    "Exactly one person, close view of the face and one raised hand: the young man stares past the camera to the left in terror, eyes wide open, mouth open, he touches his own cheek with the fingertips of one hand as if to feel whether he is there. No window glass near him, dark blue wall of the coach behind him. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack."
+  ],
+  "r7": [
+   "tara.jpg",
+   "The same young woman with the same face, braid, shell necklace and brown hide dress kneels on the floor of a rock cave at night and leans forward over a big flat grey stone; with both hands she presses one round stone on a small heap of golden wild grains and white flour, a cloud of fine flour dust rises and glows in the light of a fire beside her. Her face is strained, a drop of sweat on her temple, she looks down at the stone. Medium shot from the front, slightly low. Exactly one person, exactly two arms, both hands on the round stone. Nothing of metal. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, warm firelight against cold blue night behind, shallow depth of field, film grain. No text."
   ]
  },
  "talks": [

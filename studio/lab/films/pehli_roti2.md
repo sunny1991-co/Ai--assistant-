@@ -27,3 +27,4 @@ N = narrator. T तारा, S शेरा, B दीनू बाबा (lines
 | 20 | Tara at the cave mouth, open palm, one last drop, moon breaks through | N तारा को लगा, ये जादू बारिश ने किया है। और बारिश... रुक चुकी थी। |
 Small card at the end: सबसे पुरानी रोटी के निशान: जॉर्डन, लगभग 14,400 साल पहले. Description: the story is imagined.
 Faces shown to the owner 26 Dec 23:50 IST, waiting for his yes: day/ref/tara.jpg, shera.jpg, dinu.jpg (seeds 8202, 8202, 8303).
+Owner's yes to the three faces 27 Dec 00:00 IST: 'Haan, teeno chehre pakke karo aur clip banao'. Next: one test clip, Tara grinds, flour flies.
