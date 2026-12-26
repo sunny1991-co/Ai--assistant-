@@ -1,11 +1,12 @@
 {
  "todo": [
-  "g1b"
+  "pinky",
+  "gappu"
  ],
  "seeds": [
-  7061,
-  7122,
-  7183
+  9101,
+  9202,
+  9303
  ],
  "tail": " Vertical picture.",
  "pics": {
@@ -144,6 +145,14 @@
   "g7": [
    "gas.jpg",
    "The same two men as in the reference picture with the same clothes at the open front door of an Indian home in morning light: the stout man with moustache, red cap and khaki shirt has set down one plain red LPG gas cylinder and stands on the left, the thin man with glasses and sky blue kurta on the right bends down and checks the steel collar with one finger. High budget 3D animated film look, razor sharp. All hands with five fingers. No other people. No text, no letters."
+  ],
+  "pinky": [
+   "grahak.jpg",
+   "A different person: a clever cheerful young Indian woman of about twenty-six, long dark braid over one shoulder, big bright curious eyes, small bindi, small round earrings, mustard yellow cotton kurta with a maroon dupatta neatly over both shoulders, one eyebrow raised, a knowing smile, one hand on her hip. No glasses, no gas cylinder. Same look as the reference picture: high quality 3D animated feature film character, soft warm window light, warm tidy Indian home with a plain wall, waist-up, facing the camera, two arms, two hands with five fingers each, only one person in the picture. No text, no letters."
+  ],
+  "gappu": [
+   "gaswala2.jpg",
+   "A different person: a thin funny Indian uncle of about sixty, neatly combed grey hair, round spectacles low on his nose, clean shaven chin with a thin white moustache, white kurta with a brown sleeveless Nehru waistcoat, chest out, one finger raised, very sure of himself, mouth open as if he explains something. No cap. Same look as the reference picture: high quality 3D animated feature film character, soft warm window light, warm tidy Indian home with a plain wall, waist-up, facing the camera, two arms, two hands with five fingers each, only one person in the picture. No text, no letters."
   ]
  },
  "talks": [
