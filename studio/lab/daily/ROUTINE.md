@@ -144,3 +144,9 @@ Things ordinary people see around them every day and do not know the reason of, 
 - Sharp picture (owner, 26 Dec: "ab bhi thoda lag raha hai, aur saaf karo"): every motion clip goes through tools/srx.py (Real-ESRGAN, free, 25 s a clip with BF=1) before film.py; film.py takes clips_hd/ by itself. No soft enlargement of 480x832 clips any more.
 
 - 26 Dec, owner on the father story (papa ka tiffin): "Ye khani hta do mja nahi aa rha aur koi dekho". It must never be published (kept in pub/hataya-baap). No predictable tear-and-lesson stories for खुला पिटारा; a story needs a question from the first second and a turn nobody guesses.
+
+## 26 Dec evening: what the owner caught and must never catch again
+- **Every picture is looked at full size before it goes into a film**: clothes right for a man / a woman / a puja (a man in a saree went public), two arms and two hands for each person, stray fingers behind doors, clocks, things floating while the hands move, water flowing out of the pot's mouth. The same look again at the moving clip.
+- **No line comes twice.** Every sentence of every script is new: opening, muhurt, every sign, farewell, also when it "still fits". Compare with the last seven scripts in studio/lab/films before the voice is made. The same holds for सच समझो and खुला पिटारा openings and endings.
+- **Mouths**: sheet of 24 frames for every speaking shot (24 frames, every third). No smear, no black strip under the tongue, no second mouth. lips.py: `clean` takes a wide open mouth of the clip away first, `low` moves the lower lip; between.py makes the 30 frames without ghosts (kal.py and film.py).
+- A film that was corrected after his remark is shown to him again before it becomes public.
