@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: lab-cine-quiz
+  group: lab-gpupics
   cancel-in-progress: false
 jobs:
   film:

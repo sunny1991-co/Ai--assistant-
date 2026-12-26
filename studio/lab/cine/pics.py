@@ -22,7 +22,9 @@ try:
     from PIL import Image
     import torch.nn.functional as F                       # a T4 has no memory-saving attention for bfloat16, only for float32
     plain = F.scaled_dot_product_attention
-    def lean(q, k, v, *a, **kw): return plain(q.float(), k.float(), v.float(), *a, **kw).to(q.dtype)
+    def lean(query, key, value, attn_mask=None, *a, **kw):
+        if attn_mask is not None and attn_mask.is_floating_point(): attn_mask = attn_mask.float()
+        return plain(query.float(), key.float(), value.float(), attn_mask, *a, **kw).to(query.dtype)
     F.scaled_dot_product_attention = torch.nn.functional.scaled_dot_product_attention = lean
     from diffusers import Flux2KleinPipeline
     pipe = Flux2KleinPipeline.from_pretrained("black-forest-labs/FLUX.2-klein-4B", torch_dtype=torch.bfloat16); report["loaded"] = round(time.time() - t0)
