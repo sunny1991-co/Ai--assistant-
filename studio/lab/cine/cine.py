@@ -61,6 +61,14 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); (out / "report.json").write_text(json.dumps(report, indent=1)); print(json.dumps(report)[:3000])
 '''
-rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 3900, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
+DAY = os.environ.get("CINE_DAY"); GET = json.loads((Path(__file__).resolve().parents[1] / "day" / f"{DAY}-cine.json").read_text()).get("get", {}).get(os.environ.get("CINE_BATCH", "")) if DAY else None
+if GET:                                                     # "get": {"l": "RUNID"}: a run that finished after we stopped waiting, only fetch it
+    u = gpu_clip.credentials(); h = f"{u}/{DAY}-cine{os.environ['CINE_BATCH']}-{GET}"
+    for _ in range(110):
+        st = gpu_clip.status(h); print(gpu_clip.hide(st, u), flush=True)
+        if "running" not in st and "queued" not in st: break
+        time.sleep(60)
+    print("HEARD", json.dumps(gpu_clip.fetch(h, out / "k", u))[:6000], flush=True); sys.exit(0 if list((out / "k").glob("*.mp4")) else 1)
+rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 6000, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
 print("HEARD", json.dumps(rep)[:6000], flush=True)
 if not list((out / "k").glob("*.mp4")): sys.exit(1)
