@@ -1,0 +1,46 @@
+{
+ "short.mp4": {
+  "sha256": "3a38fa9f224ee5ebd7284d4262c0f5b805e11a5e07ccc8d456c3733155872e11",
+  "compared_with": "ARKXPYaHtik",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": false,
+   "motion": true,
+   "owner_ok": {
+    "points": [
+     "own_voice"
+    ],
+    "words": "Rashifal wale mein se pandit Ji hata do (25 Dec) / Haan, Rashifal 6 baje public kar do (26 Dec)"
+   },
+   "same_faces": true,
+   "continuity": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "ARKXPYaHtik",
+    "views": 211865
+   },
+   "hearing": 9,
+   "wrong_words": 0,
+   "duel": {
+    "better": 4,
+    "of": 4
+   },
+   "sources": [
+    "Swiss Ephemeris (Lahiri)",
+    "two panchang pages for 27 Dec: Abhijit 12:01-12:42, Ashlesha till about 18:05"
+   ]
+  }
+ }
+}
