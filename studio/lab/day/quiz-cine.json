@@ -141,5 +141,6 @@
   "r16": "The young woman sniffs, slowly turns her head to follow the smell, her eyes open wide and a smile spreads over her face; thin steam drifts through the air behind her, the firelight flickers on her cheek. Her mouth stays closed.",
   "r16b": "The sleeping old man sniffs the air, his nose twitches, his eyes open wide, he quickly raises his head and shoulders from the rock and looks around for the smell. Firelight flickers over the rock.",
   "r13": "The flat wet dough on the hot stone sizzles, drops at its edge jump and turn into steam, small bubbles rise under its skin, sparks fly up from the fire, flames flicker. Slow push in."
- }
+ },
+ "order": "Hugging Face first, Kaggle the rest"
 }
