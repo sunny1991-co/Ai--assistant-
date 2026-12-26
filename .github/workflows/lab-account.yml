@@ -1,0 +1,22 @@
+name: Lab · is the bhajan channel's own free GPU account ready (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/cine/account.txt']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q 'kaggle>=1.8.0' six
+      - env:
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+        run: python studio/lab/cine/account.py "$PWD/m/studio" "$RUNNER_TEMP/a"
