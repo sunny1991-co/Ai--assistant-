@@ -1,27 +1,17 @@
 {
  "todo": [
-  "r1",
-  "r2",
   "r3",
-  "r4",
   "r5",
-  "r6",
-  "r8",
-  "r9",
-  "r10",
-  "r11",
-  "r12",
   "r14",
-  "r15",
   "r16",
+  "r16b",
   "r17",
-  "r18",
-  "r19",
-  "r20"
+  "r19"
  ],
  "seeds": [
   8202,
-  8303
+  8303,
+  8404
  ],
  "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
  "pics": {
@@ -363,7 +353,7 @@
   ],
   "r3": [
    "shera.jpg",
-   "The same hunter man with the same face, long wet black hair, short beard, bone necklace and brown hide clothes runs at full speed with his stone-tipped wooden spear in one hand through a dry golden valley, dust flies up behind his feet; far ahead of him a small deer leaps away. Side view, whole body, hard afternoon sun, wind. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "The same hunter man with the same face, long black hair, short beard and brown hide clothes runs barefoot, bare feet and bare calves, no shoes, at full speed through a dry golden valley; his right fist grips his stone-tipped wooden spear, dust flies up behind his feet; far ahead of him a small deer leaps away. Side view, whole body, hard afternoon sun, wind. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r4": [
    "tara.jpg",
@@ -371,7 +361,7 @@
   ],
   "r5": [
    "tara.jpg",
-   "The same young woman with the same face, long black braid, shell necklace and brown hide dress has just bitten on hard raw grains: her face is twisted in pain, one eye shut, one hand on her cheek, the other open palm holds the golden grains. Close-up of face and hands beside a camp fire in a rock cave. Warm firelight against cold blue night, rain mist. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "Tight close-up from the side: the face of the same young woman with the long black braid and shell necklace, she has just bitten on a hard raw grain, one eye squeezed shut, lips pulled aside in pain, two fingers touch her cheek; three golden grains lie on her other open palm in front of her chin. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r6": [
    "tara.jpg",
@@ -399,31 +389,35 @@
   ],
   "r14": [
    "",
-   "Extreme close-up from the side: a flat round lump of dough on a hot dark stone beside flames rises in one big bubble, its skin stretches and shines, thin steam comes out of a crack, embers glow behind. No person. Warm firelight against cold blue night, rain mist. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "Extreme close-up from the side of a round lump of soft dough that lies on a hot flat dark stone beside flames: it is puffing up like a balloon, high and round as a dome, the dough skin is stretched, matt, floury and light brown with the first dark burnt spots, thin steam escapes through one small crack on top. Solid dough all over, not transparent, no glass, no bubble. Glowing embers behind, darkness. No person. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r15": [
    "tara.jpg+shera.jpg+dinu.jpg",
    "In a rock cave three frightened people jump back from a fire: the young woman of the first picture, the hunter of the second picture with his arms spread to hold the others back, and behind them the old white-bearded man of the third picture in bear fur. All stare down at the fire with wide eyes and open mouths. Exactly three people, each with two arms. Warm firelight against cold blue night, rain mist. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r16": [
-   "tara.jpg+shera.jpg+dinu.jpg",
-   "Close shot of three faces side by side in a rock cave: the young woman, the hunter with the short beard and the old man with the white beard lean forward with their eyes closed and smell a thin ribbon of white steam that drifts past their noses, blissful faces. Exactly three people. No hands in the picture. Warm firelight against cold blue night, rain mist. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "tara.jpg",
+   "Tight close-up of the face of the same young woman with the long black braid and shell necklace: her mouth is closed, her eyes are just opening wide, her nostrils are wide because she smells something wonderful, a soft smile begins. A faint thin veil of white steam rises from below in front of her, far from her mouth. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r17": [
-   "dinu.jpg",
-   "The same old man with the same face, long white hair, white beard and thick brown bear fur sits by the fire in a rock cave and tears a small round brown flat bread apart with both hands, a cloud of steam bursts out between the two halves, his eyes are wide with wonder. Close medium shot. Warm firelight against cold blue night, rain mist. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "dinu.jpg+roti.jpg",
+   "The old man of the first picture with long white hair, white beard and bear fur holds the bread with both hands close in front of him and tears it apart, white soft steam bursts out of the gap between the two torn halves, his eyes are wide with wonder. Close shot of face and hands. The bread is exactly the one of the second picture: a small thick puffed brown flat bread with a few burnt black spots, no holes. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r18": [
    "dinu.jpg+shera.jpg",
    "In a rock cave beside the fire the old white-bearded man in bear fur sits perfectly still with closed eyes and full cheeks, he chews; the hunter with long black hair and short beard bends close over him with a worried face and looks at him. Exactly two people, each with two arms. Warm firelight against cold blue night, rain mist. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r19": [
-   "dinu.jpg",
-   "The same old man with the same face, long white hair, white beard and thick brown bear fur sits by the fire in a rock cave and hugs a small round brown flat bread to his chest with both hands like a treasure, cheeks full, a greedy childlike look to the side. Close medium shot. Warm firelight against cold blue night, rain mist. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "dinu.jpg+roti.jpg",
+   "The old man of the first picture with long white hair, white beard and bear fur presses the bread to his chest with both arms like a treasure, one bite is missing, crumbs hang in his beard, his cheeks are full, he looks sideways, greedy and happy like a child. Close shot. The bread is exactly the one of the second picture: a small thick puffed brown flat bread with a few burnt black spots, no holes. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r20": [
    "tara.jpg",
    "The same young woman with the same face, long black braid, shell necklace and brown hide dress stands at the mouth of a rock cave at night just after the rain, she holds one empty open palm out into the air and looks up, sad and full of wonder; one last drop falls from the rock, the full moon breaks through the clouds, wet stones shine. Medium shot from the side. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+  ],
+  "r16b": [
+   "dinu.jpg",
+   "The same old man with the same face, long white hair, white beard and thick brown bear fur lies asleep on the ground against a rock and has just lifted his head: eyes half open, nose up in the air, he sniffs, mouth closed, surprised and happy. Side view, medium shot. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ]
  },
  "talks": [
