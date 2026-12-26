@@ -12,7 +12,7 @@
   "k6": "The worker in the yellow helmet lowers the red gas cylinder into the glowing water tank, bubbles rise, water splashes softly, the other cylinders move slowly on the conveyor.",
   "k7": "The woman in yellow bends over the red gas cylinder, turns it a little and points at its collar with her finger, looks up at the delivery man, speaks, he nods and smiles."
  },
- "now": "e f",
+ "now": "g h i",
  "c": {
   "r1": "The man's hand wipes the dust off the red steel with the cloth in slow strokes, dust falls and glitters in the light, the white marking stays sharp and unchanged.",
   "r2": "The bright blue water inside the cut open red cylinder rises quickly from the bottom to the top, swirls and presses against the steel wall, light caustics dance.",
@@ -37,5 +37,26 @@
   "k3b": "The orange finger character leans over the red cylinder, looks at it closely, then looks up and asks a question with moving lips and raised eyebrows.",
   "k9d": "The orange finger character nods wisely, winks, speaks with a clever smile and clearly moving lips, lifts his chin.",
   "k8b": "The pink brain character with the cap turns to the viewer, speaks friendly with clearly moving lips and invites with his hand; the orange finger character beside him nods and smiles."
+ },
+ "g": {
+  "g1": "The stout delivery man with the moustache and red cap is startled, speaks fast with clearly moving mouth, points down at the red gas cylinder, looks at it and then back up with big eyes.",
+  "g3": "The thin young man with glasses and blue kurta bends over the steel collar of the red cylinder, looks at it closely, then lifts his head and speaks with moving lips and raised eyebrows.",
+  "g4": "The thin young man with glasses and blue kurta panics, presses his hands on his cheeks, shakes his head and shouts with moving mouth; the stout delivery man with the moustache and red cap looks at him and starts to laugh.",
+  "g5": "The stout delivery man with the moustache and red cap explains like a kind teacher with clearly moving lips, points up at the empty green board, nods. The board stays completely empty.",
+  "g9": "The thin young man with glasses and blue kurta thinks, takes his finger down from his mouth, asks a question with clearly moving lips, raises his eyebrows, blinks."
+ },
+ "h": {
+  "g1b": "The stout delivery man with the moustache and red cap leans a little forward, tells a secret with wide eyes and clearly moving lips, shakes his raised finger, raises his eyebrows.",
+  "g9b": "The thin young man with glasses and blue kurta lights up, speaks proudly with a big smile and clearly moving lips, nods, shakes his raised finger, very pleased.",
+  "g9d": "The thin young man with glasses and blue kurta speaks with a clever smile and clearly moving lips, nods wisely, taps the closed wallet with his fingers, winks.",
+  "g8": "The stout delivery man with the moustache and red cap speaks calmly and friendly to the viewer with clearly moving lips, moves both open palms gently down, nods.",
+  "g8b": "The stout delivery man with the moustache and red cap turns to the viewer, speaks friendly with clearly moving lips and invites with his hand; the thin young man with glasses and blue kurta beside him nods and smiles at the viewer."
+ },
+ "i": {
+  "g7": "The thin young man with glasses and blue kurta bends down and moves his finger along the steel collar of the red cylinder, then looks up; the stout delivery man with the moustache and red cap speaks with moving lips, nods and points at the collar.",
+  "g4b": "The stout delivery man with the moustache and red cap laughs kindly, waves his hand to calm his friend and speaks with moving lips; the thin young man with glasses and blue kurta takes his hands from his cheeks and breathes out relieved.",
+  "g5b": "The stout delivery man with the moustache and red cap speaks steadily to the viewer with clearly moving lips, one raised finger beats the rhythm, nods after each sentence. The board stays completely empty.",
+  "g3b": "The thin young man with glasses and blue kurta looks up from the red cylinder, asks a curious question with moving lips, tilts his head and waits for the answer.",
+  "g9c": "The thin young man with glasses and blue kurta takes his finger down, tilts his head, asks a worried question with clearly moving lips, blinks and waits for the answer."
  }
 }
