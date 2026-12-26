@@ -48,6 +48,13 @@ except Exception as exc:
     report.update(ok=False, error=(type(exc).__name__ + ": " + str(exc))[:800], trace=traceback.format_exc()[-2500:])
 report["total_seconds"] = round(time.time() - t0); save(); print(json.dumps(report)[:3000])
 '''
-rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 3900, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\n" + KERNEL, what="clips")
+if os.environ.get("GET"):                                   # a run that finished after we stopped waiting: only fetch it
+    u = gpu_clip.credentials(); h = f"{u}/{ch}-pics-{os.environ['GET']}"
+    for _ in range(40):
+        st = gpu_clip.status(h); print(gpu_clip.hide(st, u), flush=True)
+        if "running" not in st and "queued" not in st: break
+        time.sleep(45)
+    print("HEARD", json.dumps(gpu_clip.fetch(h, out, u))[:5000], flush=True); sys.exit(0 if list(out.glob("*.jpg")) else 1)
+rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 6600, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\n" + KERNEL, what="clips")
 print("HEARD", json.dumps(rep)[:5000], flush=True)
 if not list(out.glob("*.jpg")): sys.exit(1)

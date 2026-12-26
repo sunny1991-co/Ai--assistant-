@@ -11,7 +11,7 @@ concurrency:
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -26,6 +26,6 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          read -r CH _ < studio/lab/day/gpu-pics.txt
-          python studio/lab/cine/pics.py "$PWD/m/studio" "$CH" "$RUNNER_TEMP/a"
+          read -r CH _ GET < studio/lab/day/gpu-pics.txt
+          export GET; python studio/lab/cine/pics.py "$PWD/m/studio" "$CH" "$RUNNER_TEMP/a"
           cd "$RUNNER_TEMP/a" && tar cf gpu-$CH.tar *.jpg && gh release upload lab-channels gpu-$CH.tar --clobber -R "$GITHUB_REPOSITORY"
