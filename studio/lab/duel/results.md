@@ -33,3 +33,4 @@ So from now on: first look how much the best video on a subject was seen, then m
 26 Dec, 11:29 UTC: father story (draft8: square lunch box everywhere, parathas in it, mouth true to every word): better 4 of 4 beside HmxWe3-G8m8 (6,825,280 views) and iwMLddw-nv8 (6,046,946), 9:8, 8:7, 9:8, 9:7. final_check OK, continuity ok. Waits for the owner (19:30).
    Heard again: 9 of 10, every line written down as in the script (the model listed all words as 'unclear' with times, a slip of its list; the text itself is right).
 - 26 Dec, father story, sharp version (draft10): 4 of 4 — HmxWe3-G8m8 9:8, 9:7; iwMLddw-nv8 8:7, 9:7.
+- 26 Dec, 12:26 UTC: cylinder, sharp version with all clips (draft12): better 3 of 4. Gate passed; waits for the owner.

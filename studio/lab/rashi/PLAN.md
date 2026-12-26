@@ -38,3 +38,4 @@ Voice: 25 Dec after 13:30 IST (the free count of the voice model starts again th
 
 वृषभ pictures (scratchpad pics/v and v2), all seen: use b, c, d, e, g, h and the remade a2, f2, i2 (four hands).
 Openings used: Mesh has हरि ॐ + "ज़रा ध्यान दीजिए": not again in वृषभ.
+- 26 Dec: Rashifal 27 Dec public on YouTube https://youtube.com/shorts/xZpE31yiiMM
