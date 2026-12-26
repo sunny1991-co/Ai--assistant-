@@ -7,7 +7,7 @@ import gpu_clip
 from PIL import Image
 ch, out = sys.argv[2], Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True); J = json.loads((day / f"{ch}.json").read_text()); todo = J["todo"]
 JOBS = [(k, *J["pics"][k], s) for s in J["seeds"] for k in todo if k in J["pics"]]; REFS = {}
-for _, r, _, _ in JOBS:
+for r in [x for j in JOBS for x in j[1].split("+")]:      # "a.jpg+b.jpg": several references
     if r and r not in REFS:
         im = Image.open(day / "ref" / r).convert("RGB"); im.thumbnail((768, 1344)); b = io.BytesIO(); im.save(b, "JPEG", quality=84); REFS[r] = base64.b64encode(b.getvalue()).decode()
 KERNEL = r'''
@@ -37,7 +37,7 @@ try:
         t1 = time.time(); key = f"{name}-{seed}"
         if t1 - t0 > LIMIT: report["clips"][key] = {"ok": False, "error": "no time left"}; continue
         try:
-            kw = {"image": Image.open(io.BytesIO(base64.b64decode(REFS[ref]))).convert("RGB")} if ref else {}
+            kw = {"image": [Image.open(io.BytesIO(base64.b64decode(REFS[x]))).convert("RGB") for x in ref.split("+")]} if ref else {}
             with torch.no_grad(): im = pipe(prompt_embeds=words[name].to("cuda:0"), height=1344, width=768, guidance_scale=1.0, num_inference_steps=4, generator=torch.Generator("cpu").manual_seed(seed), **kw).images[0]
             im.save(out / f"{key}.jpg", quality=94); report["clips"][key] = {"ok": True, "seconds": round(time.time() - t1)}
         except Exception as exc: report["clips"][key] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300]}; gc.collect(); torch.cuda.empty_cache()
