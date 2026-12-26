@@ -8,7 +8,7 @@ here = Path(__file__).resolve().parent; sys.path.insert(0, str(here.parents[1]))
 from PIL import Image
 import makeover_stages
 ch, out = sys.argv[1], Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True); J = json.loads((here / f"{ch}.json").read_text()); todo = J.get("todo") or []
-HF = [t for t in (os.environ.get("HF_TOKEN_CHANNEL"), os.environ.get("HF_TOKEN")) if t]; CL = {}; LOCK = Lock()
+HF = [t for t in (os.environ.get("HF_TOKEN_CHANNEL"), os.environ.get("HF_TOKEN")) if t]; CL = {}; LOCK = Lock(); USED = []
 GEM = [k for k in (os.environ.get("GEMINI_API_KEY"), os.environ.get("GEMINI_API_KEY_COMMON")) if k]      # own first, then the common one: the voices stay the same
 def pic(job):
     name, (ref, text), seed = job
@@ -23,14 +23,15 @@ def pic(job):
 def hf_pic(name, ref, text, seed):
     """Cloudflare's day is used up: the same picture model on Hugging Face, the channel's own account, then the common one."""
     for t in list(HF):
+        if len(USED) >= 6: break            # Hugging Face also counts runs a day: leave them for the moving clips
         try:
             from gradio_client import Client, handle_file
             if t not in CL: CL[t] = Client("black-forest-labs/FLUX.2-klein-4B", token=t, verbose=False)
             im = [{"image": handle_file(str(here / "ref" / r)), "caption": None} for r in ref.split("+")] if ref else None
-            r = CL[t].predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=576, height=1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
+            USED.append(name); r = CL[t].predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=576, height=1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
             p = r[0]; Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(out / f"{name}-{seed}.jpg", quality=95); return f"PIC {name} {seed} ok (Hugging Face)"
         except Exception as e:  # noqa: BLE001
-            if "quota" in str(e).lower(): HF.remove(t)
+            if "quota" in str(e).lower() or "limit" in str(e).lower(): HF.remove(t)
     return ""
 def talk(job):
     t, n = job; err = ""
