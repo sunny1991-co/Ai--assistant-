@@ -11,8 +11,10 @@ OURS = {"quiz": ["U3877to6ymk", "kQXB_gPxzBI", "4jiLcyMh0hc"], "khoj": ["sDPVvmq
 ASK = ('You are a strict picture-quality inspector. Watch this Short from the first to the last second. First decide how it was made. Then judge ONLY the quality of the AI pictures and motion, not the subject. Be concrete, give seconds, never praise. Answer one JSON object only, short simple English: '
        '"made": "real footage" or "AI video clips" or "3D animation made by hand" or "still pictures moved"; "sure": 1-10; "tool_guess"; "look": "photo-real" or "3D cartoon" or "painting"; "clips": number of different shots; "longest_clip_seconds"; "seconds_with_real_motion": number; "length_seconds"; '
        '"start": what is seen and how good, first 3 s; "middle"; "end"; "sharp": 1-10; "motion": 1-10; "faces": 1-10; "hands": 1-10; "same_person_all_through": 1-10; "mouth_when_speaking": 1-10 or null if nobody speaks on screen; "water_fire_cloth": 1-10 or null; "camera": 1-10; "sound": 1-10; "real_sounds": list; "faults": list of up to 4 with seconds; "best_moment": with second and why; "total": 1-10.')
+class Now(list):
+    def append(self, x): print(x, flush=True)      # at once, so a stopped run loses nothing
 def job(name):
-    ids, out = [], []
+    ids, out = [], Now()
     for q in Q[name]:
         try: ids += [i["id"]["videoId"] for i in cr.get("search", {"part": "id", "q": q, "type": "video", "order": "viewCount", "maxResults": 40, "regionCode": "IN", "videoDuration": "short", "publishedAfter": since}).get("items", [])]
         except Exception as e: out.append(f"SEARCH {name} {type(e).__name__} {str(e)[:100]}")  # noqa: BLE001,E701
@@ -20,15 +22,15 @@ def job(name):
     for v in sorted([x for x in cr.videos(list(dict.fromkeys(ids))) if 10 <= x["seconds"] <= 75], key=lambda x: -x["views"]):
         if v["channel_id"] in seen: continue
         seen.add(v["channel_id"]); pick.append(v)
-        if len(pick) == 7: break
+        if len(pick) == 6: break
     pick += [dict(v, title='OURS ' + v['title']) for v in cr.videos(OURS[name])] if OURS[name] else []
     for v in pick:
         out.append(f"FOUND {name} | {v['views']} views | {v['published'][:10]} | {v['seconds']}s | {v['id']} | {v['channel']} | {v['title'][:80]}")
         for n in range(2):
-            try: out.append(f"SAW {name} {v['id']} " + json.dumps(video_watch.ask(video_watch.youtube_part(v["id"]), video_watch.keys(name)[:1], models=("gemini-flash-latest", "gemini-flash-lite-latest"), prompt=ASK, pause=4), ensure_ascii=False)); break
+            try: out.append(f"SAW {name} {v['id']} " + json.dumps(video_watch.ask(video_watch.youtube_part(v["id"]), video_watch.keys(name)[:1], models=("gemini-flash-lite-latest",), prompt=ASK, pause=4), ensure_ascii=False)); break
             except Exception as e: err = f"SAW {name} {v['id']} {type(e).__name__} {str(e)[:80]}"; time.sleep(8)  # noqa: BLE001,E701
         else: out.append(err)
     return out
 with ThreadPoolExecutor(3) as p:
-    for o in p.map(job, Q): print("\n".join(o), flush=True)
+    list(p.map(job, Q))
 print("CINEMA units", dict(cr.UNITS))
