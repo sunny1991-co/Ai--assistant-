@@ -19,6 +19,6 @@ def go(src,dst,W=1080,H=1920,fps=30):
         if i!=last:
             a=d.calc(g[i],g[i+1],None); b=d.calc(g[i+1],g[i],None); a,b=[cv2.resize(cv2.GaussianBlur(z,(0,0),1.5),(W,H))*K for z in (a,b)]; last=i
         A=w_(F[i],a,-t).astype(np.float32); B=w_(F[i+1],b,-(1-t)).astype(np.float32); df=cv2.GaussianBlur(np.abs(A-B).mean(2),(0,0),5); bad=np.clip((df-9)/10,0,1)[...,None]                 # the two do not agree
-        near=A if t<.5 else B; o=(A*(1-t)+B*t)*(1-bad)+near*bad; P.stdin.write(np.clip(o,0,255).astype(np.uint8).tobytes())
+        near=A if t<.5 else B; la,lb=cv2.GaussianBlur(A,(0,0),2),cv2.GaussianBlur(B,(0,0),2); o=(la*(1-t)+lb*t+(near-(la if t<.5 else lb)))*(1-bad)+near*bad; P.stdin.write(np.clip(o,0,255).astype(np.uint8).tobytes())
     P.stdin.close(); P.wait(); return n
 if __name__=="__main__": print(go(sys.argv[1],sys.argv[2]))

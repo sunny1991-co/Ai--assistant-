@@ -38,7 +38,7 @@ def say(src,dst,box,op,big=.35,dbg=False,keep=0.):       # keep: a laughing mout
             yu,yl,yc=(up-m)@vy,(lo-m)@vy,(ch-m)@vy; g=max(0,yl-yu); G=max(o*big*wd,keep*g); d=G-g; hw=w/2*.96; p=np.sqrt(np.clip(1-(x/hw)**2,0,1)); U=yu*np.clip(1-(x/hw)**2,0,1); Lw=U+g*p; Ln=U+G*p
             jaw=np.exp(-np.abs(x/(1.15*wd))**3); under=np.clip((yc+.45*wd-y)/(.45*wd),0,1); under=under*under*(3-2*under); core=np.where(np.abs(x)<hw,p,0); near=np.exp(-np.clip(y-Ln,0,None)/(.35*wd)); sh=d*(core*near+jaw*.8*(1-near))*under      # near the lip it follows the mouth, lower down the whole chin moves
             sy=np.where(y>=Ln,np.maximum(y-sh,Lw),np.where(y>U,U+(y-U)*(g*p)/np.maximum(G*p,.3),y)); mx=(m[0]+x*ux[0]+sy*vy[0]).astype(np.float32); my=(m[1]+x*ux[1]+sy*vy[1]).astype(np.float32); out=cv2.remap(f,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-            wide=float(np.clip((G/(g+1e-3)-1.08)/.3,0,1))*float(np.clip((G-2.5)/4,0,1))        # owner, 26 Dec: an opened mouth was a smear (stretched lips and teeth); its inside is now drawn, sharp
+            wide=float(np.clip((G-1.5)/1.5,0,1))        # owner, 26 Dec: an opened mouth was a smear (stretched lips and teeth); its inside is now drawn, sharp
             if wide>0:
                 hw2=w/2*.99; p2=np.sqrt(np.clip(1-(x/hw2)**2,0,1)); T0=yu*np.clip(1-(x/hw2)**2,0,1); B0=T0+G*p2; aa=lambda q:np.clip(q+.5,0,1); s=aa(np.minimum(y-T0,B0-y))*(np.abs(x)<hw2)*wide
                 ry,rx=max(1,int(.35*wd)),max(1,int(.3*wd)); q=int(.12*wd)+2; lum=np.clip(np.percentile(f[max(0,int(nose[1])-q):int(nose[1])+q,max(0,int(nose[0])-q):int(nose[0])+q],70)/185,.45,1.08); v=np.clip((y-T0)/np.maximum(G*p2,1),0,1); u=x/hw2
@@ -50,6 +50,8 @@ def say(src,dst,box,op,big=.35,dbg=False,keep=0.):       # keep: a laughing mout
                 band=np.where(y<T0,sm(1-(T0-y-lu*q2*.55)/(lu*.6+1)),np.where(y>B0,sm(1-(y-B0-ll*q2*.6)/(ll*.5+1)),0))*q2*wide*.62*(1-s)                       # the lips themselves: a soft rose edge, so the mouth has a clean shape
                 out=out*(1-band[...,None]*(1-np.array([.66,.60,.84],np.float32)))
                 rim=np.exp(-((y-B0-.035*wd)/(.03*wd))**2)*p2*wide*.10; out=out*(1+rim[...,None])                                      # light on the lower lip
+            bl=cv2.GaussianBlur(out,(0,0),max(1.2,.018*wd)); near_=np.exp(-((x/(1.5*wd))**4+(np.clip(y+.3*wd,None,0)/(.5*wd))**2+(np.clip(y-yc,0,None)/(.3*wd))**2))*(1-s*.6)          # moved skin (lips, chin) loses its fine lines: they are given back
+            out=out+np.clip(out-bl,-14,14)*(.75*near_)[...,None]
             e=np.minimum(np.minimum(gx-X0,X1-1-gx),np.minimum(gy-Y0,Y1-1-gy)); k=np.clip(e/14,0,1)[...,None]; f=f.copy(); f[Y0:Y1,X0:X1]=np.clip(f[Y0:Y1,X0:X1]*(1-k)+out*k,0,255)
             if dbg:
                 for q in (a,b,up,lo,ch): cv2.circle(f,(int(q[0]),int(q[1])),4,(0,255,0),-1)
