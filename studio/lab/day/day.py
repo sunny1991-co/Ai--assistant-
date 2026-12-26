@@ -12,7 +12,7 @@ def pic(job):
     for _ in range(3):
         try:
             form = {"prompt": text + J["tail"], "width": "768", "height": "1344", "seed": str(seed)}
-            if ref: form["input_image_0"] = (here / "ref" / ref).read_bytes()
+            for k, r in enumerate(ref.split("+") if ref else []): form[f"input_image_{k}"] = (here / "ref" / r).read_bytes()     # "a.jpg+b.jpg": two references
             Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(out / f"{name}-{seed}.jpg", quality=94); return f"PIC {name} {seed} ok"
         except Exception as e: err = str(e)[:150]  # noqa: BLE001,E701
     return f"PIC {name} {seed} {err}"

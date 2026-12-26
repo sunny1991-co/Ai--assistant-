@@ -1,10 +1,9 @@
 {
  "todo": [
-  "nd1",
-  "nd2",
-  "nb1",
-  "nb2",
-  "ne1"
+  "q1t",
+  "q18t",
+  "q20t",
+  "q21t"
  ],
  "seeds": [
   7061,
@@ -219,6 +218,22 @@
   "ne1": [
    "",
    "An empty old roadside tea stall at night in a foggy jungle, full moon, cobwebs. On the wooden counter one glass of steaming milk tea. Behind the counter, half hidden in the fog, stands an Indian woman of about thirty-five in a plain white saree, the end of the saree over her head, holds a glowing lantern beside her sad beautiful face and looks straight at the viewer with a faint smile. Exactly one person."
+  ],
+  "q1t": [
+   "q1b.jpg+dabba.jpg",
+   "Keep the first picture exactly as it is: same two people, same faces, clothes, poses, same lobby and light. Change only one thing: the steel tin in the old father's hands is replaced by the flat rectangular steel lunch box with straight sides, square corners and small handle on the lid from the second picture, turned so that its long straight front side and its corner are clearly visible."
+  ],
+  "q18t": [
+   "q18.jpg+dabba.jpg",
+   "Keep the first picture exactly as it is: same two people, same faces, clothes, poses, same lobby and light. Change only one thing: the steel tin in the old father's hands is replaced by the flat rectangular steel lunch box with straight sides, square corners and small handle on the lid from the second picture, turned so that its long straight front side and its corner are clearly visible."
+  ],
+  "q20t": [
+   "q20b.jpg+dabba.jpg",
+   "Keep the first picture exactly as it is: same two people, same faces, clothes, poses, same lobby and light. Change only one thing: the steel tin in the old father's hands is replaced by the flat rectangular steel lunch box with straight sides, square corners and small handle on the lid from the second picture, turned so that its long straight front side and its corner are clearly visible."
+  ],
+  "q21t": [
+   "q21b.jpg+dabba.jpg",
+   "Keep the first picture exactly as it is: same two people, same faces, clothes, poses, same lobby and light. Change only one thing: the steel tin in the old father's hands is replaced by the flat rectangular steel lunch box with straight sides, square corners and small handle on the lid from the second picture, turned so that its long straight front side and its corner are clearly visible."
   ]
  },
  "talks": [
