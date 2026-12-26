@@ -48,7 +48,7 @@ def fly(f0,m,box,vx,vy,amp=.18,T=.55,ph=0):          # a bird is lifted off the 
     return post
 def budh(f0,h):
     scx,scy,sr=-28/430*W,365/752*H,226/430*W; d=np.hypot(gx-scx,gy-scy); sun=np.clip((sr-d)/6,0,1); px,py,pr=218/430*W,370/752*H,50/430*W; pm=np.clip((pr-np.hypot(gx-px,gy-py))/3+.5,0,1)*(1-np.clip((sr+3-d)/8,0,1))
-    bg=cut(f0,(pm>.02).astype(np.float32),25); n1,n2=noise(46,1),noise(120,1); tw=(h[...,2]>215)&(h[...,1]<90)&(d>sr*1.12); tw=cv2.GaussianBlur(tw.astype(np.float32),(0,0),1.5); nt=noise(30,1)
+    rot=lambda g:cv2.warpAffine(f0,cv2.getRotationMatrix2D((scx,scy),g,1),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT); hole=cv2.GaussianBlur((np.hypot(gx-px,gy-py)<pr*1.22).astype(np.float32),(0,0),14)[...,None]; hole=np.maximum(hole,cv2.GaussianBlur((pm>.02).astype(np.float32),(0,0),2)[...,None]); bg=f0*(1-hole)+(rot(34)*.5+rot(-33)*.5)*hole; n1,n2=noise(46,1),noise(120,1); tw=(h[...,2]>215)&(h[...,1]<90)&(d>sr*1.12); tw=cv2.GaussianBlur(tw.astype(np.float32),(0,0),1.5); nt=noise(30,1)
     def planet(t):
         s=np.clip((t-.25)/4.6,0,1); s=s*s*(3-2*s); mx=-s*.27*W; M=np.array([[1,0,mx],[0,1,0]],np.float32)
         def q(o):
@@ -58,12 +58,12 @@ def budh(f0,h):
 def birds(f0,h,B,white):
     M=[];bg=f0
     for (x0,y0,x1,y1,vx,vy) in B:
-        b=np.zeros((H,W),np.uint8); s=(slice(int(y0*H),int(y1*H)),slice(int(x0*W),int(x1*W))); g=f0[s].mean(2); sky=np.median(np.concatenate([g[0],g[-1],g[:,0],g[:,-1]])); b[s]=((g-sky>28) if white else (sky-g>22)).astype(np.uint8); b=cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); M.append(b.astype(np.float32)); bg=cut(bg,b,15)
+        b=np.zeros((H,W),np.uint8); s=(slice(int(y0*H),int(y1*H)),slice(int(x0*W),int(x1*W))); g=f0[s].mean(2); sky=np.median(np.concatenate([g[0],g[-1],g[:,0],g[:,-1]])); b[s]=((g-sky>28) if white else (sky-g>22)).astype(np.uint8); b=cv2.morphologyEx(b,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); M.append(b.astype(np.float32)); bg=cut(bg,b,33 if white else 15)
     return bg,[fly(f0,cv2.dilate(m,np.ones((3,3))),(x0,y0,x1,y1),vx,vy,T=.5+.07*j,ph=j) for j,(m,(x0,y0,x1,y1,vx,vy)) in enumerate(zip(M,B))]
 def dopahar(f0,h):
     B=[(.06,.315,.18,.39,.03,-.012),(.07,.47,.16,.54,.035,-.015),(.69,.205,.76,.262,-.022,-.012),(.815,.215,.94,.31,-.028,-.012)]; bg,F=birds(f0,h,B,True)
     m=((h[...,0]<16)&(h[...,1]>110)&(gy/H>.17)&(gy/H<.255)&(gx/W>.4)&(gx/W<.68)).astype(np.float32); m=cv2.GaussianBlur(cv2.dilate(m,np.ones((15,15))),(0,0),6); r=np.abs(gx/W-.505)
-    return [lambda t:("b",bg),lambda t:("w",m*7*np.sin(r*34-t*6.2)*np.clip(r/.05,0,1),m*17*np.sin(r*30-t*6.2)*np.clip(r/.06,0,1)),rays(.505,.235,26,9,.14,np.clip((h[...,0]-85)/12,0,1)),glow(.505,.235,.17,26)]+F
+    return [lambda t:("b",bg),lambda t:("w",m*7*np.sin(r*34-t*6.2)*np.clip(r/.05,0,1),m*17*np.sin(r*30-t*6.2)*np.clip(r/.06,0,1)),rays(.505,.235,26,9,.14,cv2.GaussianBlur(cv2.morphologyEx(cv2.resize(np.clip((h[...,0]-85)/12,0,1),(W//4,H//4)),cv2.MORPH_CLOSE,np.ones((41,41))).repeat(4,0).repeat(4,1),(0,0),3)),glow(.505,.235,.17,26)]+F
 def arghya(f0,h):
     B=[(.08,.155,.145,.195,.035,-.008),(.235,.11,.29,.145,.03,-.006),(.205,.21,.265,.24,.032,-.01),(.74,.125,.805,.158,-.03,-.008)]; bg,F=birds(f0,h,B,False); n=noise(90,1); wy=gy/H; water=np.clip((wy-.575)/.03,0,1)*(1-blob(.70,.66,.155,.19,8)*(wy<.815))*(1-np.clip((gx/W-.76)/.03,0,1)*(wy<.72)); d=np.hypot((gx/W-.335)*1.0,(wy-.806)*1.78*2.6); st=blob(.335,.69,.022,.115,6)
     return [lambda t:("b",bg),lambda t:("w",water*(5+9*np.clip((wy-.6)/.3,0,1))*(.7*np.sin(wy*210-t*3.1+3*flow(n,t,18,6))+.6*flow(n,t,30,12)),water*(5*np.exp(-d/.5)*np.sin(d*58-t*7.5))),lambda t:("w",st*3.0*np.sin(wy*240-t*26),st*13*np.sin(wy*95-t*30)),lambda t:("a",(st*34*np.clip(np.sin(wy*150-t*34+gx/W*90),0,1))[...,None]*col(.8,.95,1)),glow(.375,.41,.3,22,3.1),breath(.70,.33,.13,.14,4.5),sway(.80,.52,.035,.13,6,1.5,2.7)]+F
