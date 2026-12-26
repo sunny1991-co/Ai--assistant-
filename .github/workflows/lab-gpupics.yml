@@ -1,0 +1,31 @@
+name: Lab · pictures without the daily limit on the common free GPU account (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/day/gpu-pics.txt']
+permissions:
+  contents: write
+concurrency:
+  group: lab-cine-quiz
+  cancel-in-progress: false
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}     # no own account yet: the common one, one run at a time
+          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
+          read -r CH _ < studio/lab/day/gpu-pics.txt
+          python studio/lab/cine/pics.py "$PWD/m/studio" "$CH" "$RUNNER_TEMP/a"
+          cd "$RUNNER_TEMP/a" && tar cf gpu-$CH.tar *.jpg && gh release upload lab-channels gpu-$CH.tar --clobber -R "$GITHUB_REPOSITORY"
