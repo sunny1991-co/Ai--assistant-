@@ -12,7 +12,7 @@
   "k6": "The worker in the yellow helmet lowers the red gas cylinder into the glowing water tank, bubbles rise, water splashes softly, the other cylinders move slowly on the conveyor.",
   "k7": "The woman in yellow bends over the red gas cylinder, turns it a little and points at its collar with her finger, looks up at the delivery man, speaks, he nods and smiles."
  },
- "now": "j",
+ "now": "n",
  "c": {
   "r1": "The man's hand wipes the dust off the red steel with the cloth in slow strokes, dust falls and glitters in the light, the white marking stays sharp and unchanged.",
   "r2": "The bright blue water inside the cut open red cylinder rises quickly from the bottom to the top, swirls and presses against the steel wall, light caustics dance.",
@@ -67,5 +67,15 @@
   "t4": "The gloved hand holds the petrol nozzle still in the filler neck and squeezes the lever, a slight tremble of the nozzle as the petrol flows. The camera pushes slowly in. The hand stays closed around the nozzle.",
   "t6": "Small drops of petrol slowly seep out from under the round metal cap and run down over the curved shiny dark red tank, the sun glitters, heat haze behind. The cap stays closed. Slow push in.",
   "t7": "The camera moves slowly down and forward towards the parked motorcycle's fuel tank, dust floats in the morning sunlight, the shadow of leaves moves on the ground. The motorcycle stands still. Nobody comes in."
+ },
+ "n": {
+  "an2": "The brown ant lowers its head slowly, the golden drop at its jaws touches the white larva, the larva wriggles a little, the antennae move. Camera pushes in slowly.",
+  "an4": "The loose transparent wing falls down through the air and lands on the soil, the ant shakes its body, lifts its head and moves its antennae and legs. Camera still.",
+  "an8": "The big queen ant turns her head, her two antennae move, she carefully touches the white eggs with her front legs. Camera pushes in slowly.",
+  "an10": "Hundreds of small worker ants crawl around quickly in the nest, the big queen in the middle moves her antennae and legs slowly. Camera rises slowly.",
+  "an1": "The brown ants walk over the pile of white eggs, lick them, their antennae touch the eggs. Camera glides slowly to the side.",
+  "an7": "The ant in the closed chamber moves its antennae and turns its head, a few crumbs of soil fall, the grass above sways in the wind. Camera pushes in slowly.",
+  "an5": "The ant in the back walks away out of the picture, the light transparent wings on the ground tremble in the wind. Camera still.",
+  "an3": "The small brown ant walks to the big white larva and touches it with its antennae, the larva wriggles a little. Camera still."
  }
 }
