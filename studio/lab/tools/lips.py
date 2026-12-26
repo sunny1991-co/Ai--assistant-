@@ -20,7 +20,7 @@ def find(fr,box):
     for k in range(len(IDX)):
         for a in (0,1): v=R[:,k,a]; g=~np.isnan(v); v=np.interp(n,n[g],v[g]); med=np.array([np.median(v[max(0,i-2):i+3]) for i in n]); R[:,k,a]=cv2.GaussianBlur(med.reshape(1,-1).astype(np.float32),(0,0),1.1)[0]
     L.close(); return R,seen
-def say(src,dst,box,op,big=.42,dbg=False,keep=0.):       # keep: a laughing mouth never closes more than this part of itself
+def say(src,dst,box,op,big=.34,dbg=False,keep=0.):       # keep: a laughing mouth never closes more than this part of itself
     fr=frames(src); R,seen=find(fr,box); H,W=fr[0].shape[:2]; print(src,"frames",len(fr),"face seen",round(seen,2))
     P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","30","-i","-","-an","-c:v","libx264","-crf","14","-preset","veryfast","-pix_fmt","yuv420p",dst],stdin=subprocess.PIPE)
     for i,f in enumerate(fr):
@@ -33,10 +33,15 @@ def say(src,dst,box,op,big=.42,dbg=False,keep=0.):       # keep: a laughing mout
             yu,yl,yc=(up-m)@vy,(lo-m)@vy,(ch-m)@vy; g=max(0,yl-yu); G=max(o*big*wd,keep*g); d=G-g; hw=w/2*.96; p=np.sqrt(np.clip(1-(x/hw)**2,0,1)); U=yu*np.clip(1-(x/hw)**2,0,1); Lw=U+g*p; Ln=U+G*p
             jaw=np.exp(-np.abs(x/(1.15*wd))**3); under=np.clip((yc+.45*wd-y)/(.45*wd),0,1); under=under*under*(3-2*under); core=np.where(np.abs(x)<hw,p,0); near=np.exp(-np.clip(y-Ln,0,None)/(.35*wd)); sh=d*(core*near+jaw*.8*(1-near))*under      # near the lip it follows the mouth, lower down the whole chin moves
             sy=np.where(y>=Ln,np.maximum(y-sh,Lw),np.where(y>U,U+(y-U)*(g*p)/np.maximum(G*p,.3),y)); mx=(m[0]+x*ux[0]+sy*vy[0]).astype(np.float32); my=(m[1]+x*ux[1]+sy*vy[1]).astype(np.float32); out=cv2.remap(f,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-            thin=np.clip(1-g/(.12*wd),0,1)
-            if thin>0 and G>2:                                                      # the clip's mouth is closed here: dark inside, tongue, a little of the teeth
-                s=np.clip((np.minimum(y-U,Ln-y))/1.4+.3,0,1)*(np.abs(x)<hw)*thin; v=np.clip((y-U)/np.maximum(G*p,1),0,1); lum=np.clip(f[max(0,int(up[1]-.35*wd)):int(up[1]-.1*wd),max(0,int(m[0]-.3*wd)):int(m[0]+.3*wd)].mean()/165,.4,1.05); ins=np.empty(out.shape,np.float32); ins[:]=(34,20,58)
-                ins+=(np.clip((v-.5)/.35,0,1)*np.exp(-(x/(.55*hw))**2))[...,None]*np.array([62,58,135],np.float32); ins+=(np.clip((.28-v)/.1,0,1)*np.clip((G*p-5)/5,0,1)*np.exp(-(x/(.62*hw))**4))[...,None]*np.array([175,190,192],np.float32); out=out*(1-s[...,None])+np.clip(ins*lum,0,255)*s[...,None]
+            wide=float(np.clip((G/(g+1e-3)-1.08)/.3,0,1))*float(np.clip((G-2.5)/4,0,1))        # owner, 26 Dec: an opened mouth was a smear (stretched lips and teeth); its inside is now drawn, sharp
+            if wide>0:
+                hw2=w/2*.99; p2=np.sqrt(np.clip(1-(x/hw2)**2,0,1)); T0=yu*np.clip(1-(x/hw2)**2,0,1); B0=T0+G*p2; aa=lambda q:np.clip(q+.5,0,1); s=aa(np.minimum(y-T0,B0-y))*(np.abs(x)<hw2)*wide
+                ry,rx=max(1,int(.35*wd)),max(1,int(.3*wd)); q=int(.12*wd)+2; lum=np.clip(np.percentile(f[max(0,int(nose[1])-q):int(nose[1])+q,max(0,int(nose[0])-q):int(nose[0])+q],70)/185,.45,1.08); v=np.clip((y-T0)/np.maximum(G*p2,1),0,1); u=x/hw2
+                ins=np.empty(out.shape,np.float32); ins[:]=(26,22,62); ins*=(.72+.5*v)[...,None]                                       # warm dark throat, a little lighter below
+                tg=aa((1-np.sqrt((x/(.66*hw2))**2+((y-(yu+G*1.02))/max(1,.42*G))**2))*.3*max(6,G)); col=np.array([88,86,186],np.float32)*(.8+.3*np.exp(-((y-(yu+G*.72))/max(1,.16*G))**2-(x/(.4*hw2))**2))[...,None]; ins=ins*(1-tg[...,None])+col*tg[...,None]
+                th=min(.34*G,.16*wd)*np.clip(1-(np.abs(u)/.86)**4,0,1)**.5; tt=aa(T0+th-y)*(np.abs(u)<.86)*np.clip((G-6)/6,0,1); tc=np.array([206,220,226],np.float32)*(1-.2*np.abs(u)**2)[...,None]*(.86+.14*np.clip((y-T0)/np.maximum(th,1),0,1))[...,None]; ins=ins*(1-tt[...,None])+tc*tt[...,None]
+                ins*=(1-.3*np.exp(-np.clip(y-T0,0,None)/(.03*wd+1)))[...,None]; out=out*(1-s[...,None])+np.clip(ins*lum,0,255)*s[...,None]
+                rim=np.exp(-((y-B0-.035*wd)/(.03*wd))**2)*p2*wide*.10; out=out*(1+rim[...,None])                                      # light on the lower lip
             e=np.minimum(np.minimum(gx-X0,X1-1-gx),np.minimum(gy-Y0,Y1-1-gy)); k=np.clip(e/14,0,1)[...,None]; f=f.copy(); f[Y0:Y1,X0:X1]=np.clip(f[Y0:Y1,X0:X1]*(1-k)+out*k,0,255)
             if dbg:
                 for q in (a,b,up,lo,ch): cv2.circle(f,(int(q[0]),int(q[1])),4,(0,255,0),-1)
