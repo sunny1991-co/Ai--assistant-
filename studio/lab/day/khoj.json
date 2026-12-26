@@ -1,6 +1,6 @@
 {
  "todo": [
-  "ch2"
+  "ch3"
  ],
  "seeds": [
   9303,
@@ -310,6 +310,15 @@
    },
    "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nLively and full of wonder, brisk, about 46 seconds in all, never slow, very short pauses. The first line big and curious. 'khane se' like a revealed secret. 'apne hi pankh tod deti hai' shocked. 'darwaza band' short and firm. 'das guna zyada' amazed. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
    "text": "इस चींटी के पंख हैं! क्योंकि आज... ये रानी बनने निकली है।\nपर ज़्यादातर चींटियों में, रानी पैदा नहीं होती... बनाई जाती है!\nअंडे से निकला हर बच्चा, एक जैसा दिखता है। फिर फ़र्क़ कहाँ से आता है? खाने से!\nजिस बच्ची को, ज़्यादा और बेहतर खाना मिला... वो रानी बनी। बाक़ी सब, मज़दूर!\nफिर बारिश के बाद, एक गर्म दिन... पंखों वाली हज़ारों चींटियाँ, एक साथ उड़ जाती हैं।\nहवा में साथी मिला... और ज़मीन पर उतरते ही, रानी अपने ही पंख तोड़ देती है!\nअब वो अकेली, मिट्टी में एक कमरा खोदती है... और दरवाज़ा बंद!\nहफ़्तों तक, वो कुछ नहीं खाती। उड़ने वाली उसकी माँसपेशियाँ ही, उसका खाना बन जाती हैं!\nमज़दूर चींटी, एक-दो साल जीती है... और रानी? उससे क़रीब, दस गुना ज़्यादा!\nतो अगली बार, पंखों वाली चींटी दिखे... तो याद रखना,"
+  },
+  {
+   "name": "ch3",
+   "takes": 3,
+   "voices": {
+    "A": "Charon"
+   },
+   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 85 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line big and curious. 'khane se' like a revealed secret. 'apne hi pankh tod deti hai' shocked. 'darwaza band' short and firm. 'das guna zyada' amazed. Never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
+   "text": "इस चींटी के पंख हैं!\nक्योंकि आज... ये रानी बनने निकली है।\nपर ज़्यादातर चींटियों में, रानी पैदा नहीं होती...\nरानी, बनाई जाती है!\nअंडे से निकला हर बच्चा, लगभग एक जैसा दिखता है।\nतो फिर कोई मज़दूर, और कोई रानी... ये फ़र्क़ आता कहाँ से है?\nजवाब है... खाने से!\nजिस बच्ची को ज़्यादा, और बेहतर खाना मिला...\nवो बढ़ती गई... और रानी बनी!\nबाक़ी सब बनीं, मज़दूर।\nफिर एक दिन, बारिश रुकती है...\nहवा गर्म होती है...\nऔर पंखों वाली चींटियाँ, बाहर निकल आती हैं।\nहज़ारों चींटियाँ... एक साथ, आसमान में!\nयहीं हवा में, रानी को साथी मिलता है।\nपर ज़मीन पर उतरते ही... वो अपने ही पंख तोड़ देती है!\nक्योंकि अब, उसे कभी नहीं उड़ना।\nअकेली रानी, मिट्टी खोदने लगती है।\nऔर ज़मीन के अंदर, एक छोटा सा कमरा बनाती है।\nफिर... दरवाज़ा बंद!\nअंदर वो अंडे देती है... और हफ़्तों तक, कुछ नहीं खाती।\nतो फिर ज़िंदा कैसे रहती है?\nउसकी उड़ने वाली मांसपेशियाँ ही... उसका खाना बन जाती हैं!\nइन्हीं अंडों से, उसकी पहली मज़दूर बेटियाँ निकलती हैं।\nमज़दूर चींटी, एक-दो साल जीती है...\nऔर रानी? उससे क़रीब, दस गुना ज़्यादा!\nतो अगली बार, पंखों वाली चींटी दिखे...\nतो याद रखना,"
   }
  ]
 }
