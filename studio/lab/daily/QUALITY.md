@@ -1,0 +1,9 @@
+# What kind of videos the owner wants (27 Dec 2026, 00:45 IST: "ise apni memory mein save kar lo ki mujhe kis prakar ki video banani hai")
+Read this before making anything. The models are channels he sent himself. Same quality as theirs, on all three channels; his yes before anything is public.
+| Channel | Model | Form |
+|---|---|---|
+| खुला पिटारा | Jayansh Insight | photo-real film of old India, storyteller behind, humiliation or pain first, then the turn; fixed cast तारा, शेरा, दीनू बाबा; Shorts first, 5-6 min films later |
+| सच समझो | FactZaara (making), Vichitra 4u (subjects) | the real, big or strange thing in the first second; about 20 shots a minute; the inside opened up; every line shows exactly the thing spoken of; always the same one voice; about 1 minute; NO cartoon, no characters |
+| भजन और भाग्य | Rashifal: as it is, change nothing. Other videos: Bajao Bhakti | photo-real people instead of cartoon ones, gods in the approved look, one line that is sung again and again; old verses (Ramcharitmanas, Surdas, Meera, Gita) with our own tune and voice; never another's recording or tune. The song waits for his word |
+All: one subject per channel and stay with it; a new shot every 2-6 s; real movement; one good voice; no copy of anyone's film, song or words.
+Before showing: put our frames beside the model's frames (i.ytimg.com frames) and say honestly where ours is weaker.
