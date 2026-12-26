@@ -1,0 +1,10 @@
+# real CC0 sounds (Freesound); nothing that hisses: no rain bed, no sizzle, no whoosh (owner 27 Dec)
+snd("fire-1",0,A[2]+.2,.30,at=28); snd("splat-0",1.7,.8,.75,at=6.45,fade=.02)
+snd("run-0",A[2]+1.4,3.4,.42,at=16.4); snd("wheat-0",A[3]-.2,3.8,.16,at=36)
+snd("fire-1",A[4]-.4,A[9]-A[4]+.6,.24,at=40); snd("stonehit-0",A[5]+2.6,.9,.7,at=4.35,fade=.02)
+[snd("grind-%d"%(k%2),A[6]+k*.62,.42,.5,fade=.06) for k in range(8)]
+snd("thunder-0",A[9]-.35,5.5,1.0,at=7.35,fade=.12)
+snd("drips-0",A[10]-.1,5.6,.5,at=.6); snd("splat-0",A[11]+3.5,.8,.6,at=1.75,fade=.02); snd("splat-0",A[12]+.95,.8,.75,at=6.45,fade=.02)
+snd("fire-1",A[11],A[20]-A[11],.26,at=28); snd("crust-1",A[17]+1.75,1.2,.8,at=.2,fade=.03); snd("chew-0",A[18]+.1,1.9,.3,at=.2)
+snd("drips-0",A[20]-.1,6.4,.38,at=5.2); snd("fire-1",A[21]-.2,D-A[21]+.2,.12,at=60,fade=1.2)
+add(sfx.bell(3,f=784),A[7]+1.6,.1); add(sfx.bell(3,f=880),A[15]+1.6,.12); add(sfx.bell(4,f=659),A[21]+1.7,.12)
