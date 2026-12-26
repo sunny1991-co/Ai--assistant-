@@ -5,10 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import channel_review as cr, video_watch
-since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=75)).strftime("%Y-%m-%dT%H:%M:%SZ")
-Q = {"sanatan": ["राधा कृष्ण AI animation cinematic shorts", "bal krishna ai video cinematic", "mahadev ai cinematic shorts"], "khoj": ["ai animation hindi facts shorts body 3d", "ai cinematic history hindi shorts"], "quiz": ["ai animated story hindi shorts emotional", "3d animation kahani shorts cinematic"]}
+since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%SZ")
+Q = {"quiz": ["आदिमानव ai video shorts", "ai kahani hindi shorts", "bandar apna dost ai shorts"], "khoj": ["ai generated realistic video hindi shorts", "ai facts hindi shorts 3d animation", "ai cinematic history hindi shorts"], "sanatan": ["bhakti ai video shorts krishna", "mahadev ai cinematic shorts", "hanuman ai video shorts"]}
+OURS = {"khoj": ["sDPVvmqEkno", "H5OIEIoyGJ8"], "sanatan": ["F9jZgPniEmU"], "quiz": []}
 ASK = ('Watch this whole Short with sound, as a film director who must make one that looks better. Be strict and concrete, never praise. Answer one JSON object only, values in short simple English: "made": "real footage" or "AI video clips" or "3D animation" or "still pictures moved"; '
-       '"cinematic": 1-10; "body_motion": 1-10; "shots": list of at most 12 objects {"sec": start-end, "size": "wide/medium/close", "camera": exact movement, "action": what the body really does, "light": where from}; "average_shot_seconds": number; "speech": "characters speak on screen" or "narrator" or "song only"; '
+       '"picture_sharpness": 1-10; "real_or_plastic": one line; "cinematic": 1-10; "body_motion": 1-10; "faces_stay_same": 1-10; "mouth_clear": 1-10; "shots": list of at most 6 objects {"sec": start-end, "size": "wide/medium/close", "camera": exact movement, "action": what the body really does, "light": where from}; "average_shot_seconds": number; "speech": "characters speak on screen" or "narrator" or "song only"; '
        '"lips": do lips match; "sound": music and effects and when they hit; "first_2_seconds"; "three_tricks": the three things that make it look like cinema; "faults": visible AI faults; "why_people_stay": one line.')
 def job(name):
     ids, out = [], []
@@ -19,7 +20,8 @@ def job(name):
     for v in sorted([x for x in cr.videos(list(dict.fromkeys(ids))) if 10 <= x["seconds"] <= 75], key=lambda x: -x["views"]):
         if v["channel_id"] in seen: continue
         seen.add(v["channel_id"]); pick.append(v)
-        if len(pick) == 6: break
+        if len(pick) == 9: break
+    pick += [dict(v, title='OURS ' + v['title']) for v in cr.videos(OURS[name])] if OURS[name] else []
     for v in pick:
         out.append(f"FOUND {name} | {v['views']} views | {v['published'][:10]} | {v['seconds']}s | {v['id']} | {v['channel']} | {v['title'][:80]}")
         for n in range(2):
