@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T16:09+05:30",
+ "updated": "2026-12-26T22:11+05:30",
  "services": {
   "cloudflare": {
    "state": "ok",
@@ -7,20 +7,6 @@
    "at": "2026-12-26T07:40:37Z",
    "run": 51915733279,
    "video": "Daily Katha Series"
-  },
-  "kaggle": {
-   "state": "late",
-   "detail": "3 clips, running after 16 min",
-   "at": "2026-12-25T07:14:54Z",
-   "run": 51739684771,
-   "video": "sanatan · एपिसोड · श्री कृष्ण की बचपन की कहानी"
-  },
-  "gemini": {
-   "state": "used-up",
-   "detail": "Gemini said 429",
-   "at": "2026-12-25T07:14:54Z",
-   "run": 51739684771,
-   "video": "sanatan · एपिसोड · श्री कृष्ण की बचपन की कहानी"
   }
  },
  "watchdog": [
