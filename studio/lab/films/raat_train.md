@@ -1,4 +1,5 @@
 # रात 2 बजे की ट्रेन (खुला पिटारा) — owner's yes 26 Dec: "train wali kahani banao". Characters: he chooses from the sheet first.
+Owner, 26 Dec evening: characters 1 (thin TT), 3 (turban baba), 5 (hoodie boy). Final lines: scripts/quiz/2026-12-27-train.txt.
 About 45 s, no background voice, three speakers. No blood, no accident shown, no real train or station named.
 A wide night train, fog, empty blue berths. लड़का, बाबा, टीटी.
 1. लड़का (धीरे): बाबा... इस डिब्बे में हम दो ही हैं ना?
