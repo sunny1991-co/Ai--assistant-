@@ -20,4 +20,5 @@ jobs:
         run: |
           python3 studio/lab/two.py "$RUNNER_TEMP/g"
           cd "$RUNNER_TEMP/g" && ls c-*.mp4 | xargs -P4 -I{} sh -c 'f={}; ffmpeg -nostdin -v error -y -i "$f" -t 9 -an -vf "scale=-2:min(1080\,ih)" -c:v libx264 -preset veryfast -crf 21 "s$f" && mv "s$f" "$f" || rm -f "$f" "s$f"'
+          ls w-* 2>/dev/null | xargs -P4 -I{} sh -c 'f={}; ffmpeg -nostdin -v error -y -i "$f" -t 90 -an -vf "scale=-2:min(1080\,trunc(ih/2)*2)" -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p "x$f.mp4"; rm -f "$f"'
           tar cf two.tar $(ls *.wav *.mp4 2>/dev/null) && gh release upload lab-channels two.tar --clobber -R "$GITHUB_REPOSITORY"

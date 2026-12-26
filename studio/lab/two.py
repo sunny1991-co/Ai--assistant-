@@ -74,3 +74,4 @@ with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     for line in [*v, *c, *w]:
         print(line, flush=True)
 # voice: Gemini (day/khoj.json tk1, tk2), Sarvam's free credit of this channel is used up
+# w-*: films of Wikimedia Commons, turned into mp4 by the workflow
