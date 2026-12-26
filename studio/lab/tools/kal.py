@@ -44,9 +44,9 @@ def shot(i):
     for k in range(fr): u=(k+int(q0*30))%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())             # there and back again: no jump, however long he speaks
     P.stdin.close(); P.wait(); lips.say(f"q{i}.mp4",f"w{i}.mp4",(.1,.05,.9,.62),np.clip(OP[T[i]:T[i]+fr]*g("LIP",1.),0,1)); zoom(f"w{i}.mp4",z,z+.03*fr/60,fr,f"s{i}.mp4",1,.22)
 def big(c):                        # every clip once: 30 frames a second, full size
-    clip=f"clips/{c}.mp4"; clip=clip if os.path.exists(clip) else f"clips/still_{c}.mp4"; o=f"big_{c}.mp4"
+    clip=f"clips_hd/{c}.mp4" if os.path.exists(f"clips_hd/{c}.mp4") else f"clips/{c}.mp4"; clip=clip if os.path.exists(clip) else f"clips/still_{c}.mp4"; o=f"big_{c}.mp4"
     if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip) or open(o+".src").read()!=clip:
-        subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf","minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1108:1920:flags=lanczos,crop=1080:1920,unsharp=5:5:.6,setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True); open(o+".src","w").write(clip)
+        subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",clip,o],check=True,stdout=subprocess.DEVNULL); open(o+".src","w").write(clip)      # no ghosts, see between.py
 dust()
 with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="pan"}|{v[0] for v in g("MOVE",{}).values() if os.path.exists(f"clips/{v[0]}.mp4")}))); list(p.map(shot,range(len(SH))))
 # words and the row of signs
