@@ -8,6 +8,11 @@ HANDLE = "@vichitra4u"
 ASK = ('Watch this Short from the first to the last second. Answer one JSON object only, short simple English: "subject"; "first_words": exact opening sentence in its own language; "first_2_seconds": what is seen; "language"; '
        '"made": "real footage"/"stock footage"/"AI video clips"/"3D animation"/"still pictures moved"/"mix"; "voice": who speaks, human or machine-like, on screen or behind; "characters": list; "clips": number of shots; "longest_clip_seconds"; "real_motion_percent"; '
        '"story": the course in three sentences; "ending"; "loops": true/false; "text_on_screen"; "music_and_sounds"; "why_watched": 2 reasons; "faults": up to 3 with seconds; "true_facts": does anything sound false; "watermark"; "picture_quality": 1-10; "total": 1-10.')
+CREDITS = "MRRN_iPhu6I,TkgID59s8cI,lEuiUpnBmZY,iHJfBOKLvaE"      # empty = the whole look at HANDLE
+if CREDITS:
+    for x in cr.get("videos", {"part": "snippet,contentDetails,status", "id": CREDITS})["items"]:
+        print("CREDIT", x["id"], "licensedContent", x["contentDetails"].get("licensedContent"), x["status"].get("license"), "|", x["snippet"]["description"][:1500].replace("\n", " / "), flush=True)
+    sys.exit(0)
 c = cr.get("channels", {"part": "snippet,statistics,contentDetails", "forHandle": HANDLE})["items"][0]; s = c["statistics"]
 print("CHANNEL", c["id"], c["snippet"]["title"], "| since", c["snippet"]["publishedAt"][:10], "|", c["snippet"].get("country"), "| subs", s.get("subscriberCount"), "| views", s.get("viewCount"), "| videos", s.get("videoCount"), "|", c["snippet"]["description"][:300].replace("\n", " "), flush=True)
 ids, tok = [], None
