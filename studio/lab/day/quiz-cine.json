@@ -60,7 +60,7 @@
   "h20": "The old man lifts his head, looks warmly at the driver and tells something with love, clearly moving lips, a sad soft smile, steam rises, the lamp swings, fog drifts.",
   "h21": "The driver slowly understands something terrible, his eyes grow wide, he swallows, speaks haltingly with moving lips and takes half a step back; the old man in front does not move."
  },
- "note": "faces of both stories, 26 clips",
+ "note": "batch m again: Kaggle never took it the first time",
  "i": {
   "q12": "The old father looks at the woman, squints, then his eyebrows fly up, he laughs with joy and speaks with moving lips, lifts one hand to show how small she once was.",
   "q22": "The woman speaks with deep gratitude, clearly moving lips, a soft smile, one single tear runs slowly down, she folds her hands before her chest; the old father in front listens and does not move.",
@@ -89,8 +89,7 @@
  },
  "get": {
   "l": "51904268779",
-  "n": "51919831914",
-  "m": "51922643180"
+  "n": "51919831914"
  },
  "n": {
   "q1t": "The old father in the brown kurta smiles proudly, speaks with moving lips and holds the square steel lunch box out to his son; the son in the blue shirt is shocked, steps back a little, looks around embarrassed and speaks. The square steel lunch box with straight sides, sharp corners and small handle keeps exactly the same size, shape and direction. Feet still.",
