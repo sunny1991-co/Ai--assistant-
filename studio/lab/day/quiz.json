@@ -1,11 +1,7 @@
 {
  "todo": [
-  "n1",
-  "n7",
-  "n12",
-  "n13",
-  "n18",
-  "n19"
+  "ra",
+  "rb"
  ],
  "seeds": [
   7061,
@@ -340,24 +336,24 @@
  },
  "talks": [
   {
-   "name": "na",
+   "name": "ra",
    "takes": 2,
    "voices": {
-    "Ladka": "Achird",
-    "Baba": "Algenib"
+    "Ladki": "Sulafat",
+    "Shikari": "Orus"
    },
-   "how": "# AUDIO PROFILE\nLadka: a college boy of twenty, light quick voice, nervous.\nBaba: a village grandfather of seventy-five, slow, deep, warm, sly.\n## THE SCENE\nTwo o'clock at night, an empty sleeper coach of an old train. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nLadka's first line: a nervous whisper, he wants to hear yes. Baba: amused 'do?', then low and slow. Baba's 'akele akele': curious, teasing. Ladka: cheerful, sure. Baba's 'tees saal se': very calm, that is why it is frightening. Ladka at the ticket: his voice gets smaller, the breath catches. 'matlab': trembling; 'shukr hai': a relieved shaky laugh, proud. Baba's last line: 'achchha?' kindly, then very soft and slow, almost pity. Leave a clear pause between the lines.\n#### TRANSCRIPT\n",
-   "text": "Ladka: बाबा... इस डिब्बे में हम दो ही हैं ना?\nBaba: दो? ... तीन हैं, बेटा।\nBaba: अकेले-अकेले, किससे बात कर रहे थे?\nLadka: टीटी साहब से! अभी तो सामने खड़े थे!\nBaba: इस गाड़ी में, तीस साल से, कोई टीटी नहीं चढ़ा।\nLadka: पर ये टिकट... इस पर तो, उन्नीस सौ छियानवे लिखा है!\nLadka: मतलब... आप दोनों, भूत हो? शुक्र है... मैं तो ज़िंदा हूँ!\nBaba: अच्छा? ... तो खिड़की में, दिख क्यों नहीं रहे?"
+   "how": "# AUDIO PROFILE\nLadki: a grown young woman of twenty-four, clever, stubborn, warm voice.\nShikari: a strong hunter of twenty-eight, rough, tired, teasing.\n## THE SCENE\nA rock cave in the stone age, night, rain, a small fire, three hungry people. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nLadki's first line: 'aah!' sudden pain in the tooth, then annoyed. Shikari: tired, ashamed. Ladki's 'daant nahin': through her teeth, an idea is born, determined. Shikari's 'ab dhool khaegi': laughing at her. 'lo! baarish ne': mocking, then short 'phenk do'. Ladki's 'meri saari mehnat': angry, throwing something. Shikari's 'ye... ye saans': a frightened whisper that grows. Ladki's 'par... itni achchhi khushboo': soft, sniffing, wonder. Ladki's last line: she looks up at the sky, helpless, small and funny. Leave a clear pause between the lines.\n#### TRANSCRIPT\n",
+   "text": "Ladki: आह! ये दाने हैं... या पत्थर?\nShikari: चार दिन से शिकार नहीं मिला। यही चबाओ।\nLadki: दाँत नहीं तोड़ पाए... तो पत्थर तोड़ेगा!\nShikari: अब धूल खाएगी?\nShikari: लो! बारिश ने कीचड़ बना दिया। फेंक दो!\nLadki: मेरी सारी मेहनत!\nShikari: ये... ये साँस ले रहा है!\nLadki: पर... इतनी अच्छी खुशबू?\nLadki: पर... बारिश तो रुक गई!"
   },
   {
-   "name": "nb",
+   "name": "rb",
    "takes": 2,
    "voices": {
-    "TT": "Enceladus",
-    "Baba": "Algenib"
+    "Baba": "Algenib",
+    "Shikari": "Orus"
    },
-   "how": "# AUDIO PROFILE\nBaba: a village grandfather of seventy-five, slow, deep, warm, sly.\nTT: an old-time train ticket examiner of fifty-five, dry, polite, eerie, almost a breath.\n## THE SCENE\nTwo o'clock at night, an empty sleeper coach of an old train. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nTT's 'ticket!': short, sudden, dry. 'seat achchhi chuni hai': polite, a smile, then a cold whisper on 'kabhi ye meri thi'. 'aur aap?': indignant like a real strict examiner, funny. Baba: caught, laughs like an old friend. Leave a clear pause between the lines.\n#### TRANSCRIPT\n",
-   "text": "TT: टिकट!\nTT: सीट अच्छी चुनी है... कभी, ये मेरी थी।\nTT: और आप? तीस साल से, बिना टिकट!\nBaba: हर रात पकड़ लेते हो, यार!"
+   "how": "# AUDIO PROFILE\nBaba: an old man of seventy, keeper of the fire, deep, warm.\nShikari: a strong hunter of twenty-eight.\n## THE SCENE\nA rock cave in the stone age, night, rain, a small fire, three hungry people. A real film scene, everyday spoken Hindi, natural breath, never an announcer, never theatrical, never a cartoon voice.\n### DIRECTOR'S NOTES\nBaba's first line: a real shout of alarm. Shikari: worried, very quiet. Baba's last line: mouth full, eyes closed, low 'chup raho', a pause, then greedy and happy 'ek aur banao!'. Leave a clear pause between the lines.\n#### TRANSCRIPT\n",
+   "text": "Baba: पीछे हटो! इसमें जान है!\nShikari: बाबा? ज़िंदा हो?\nBaba: चुप रहो... एक और बनाओ!"
   }
  ],
  "why": "train story, characters 1 3 5 chosen by the owner",
