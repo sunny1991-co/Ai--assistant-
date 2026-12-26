@@ -1,6 +1,6 @@
 import numpy as np,soundfile as sf,subprocess,json
 v,sr=sf.read("mix.wav"); h=int(.01*sr); n=len(v)//h; e=np.array([np.sqrt((v[i*h:(i+1)*h]**2).mean()) for i in range(n)]); th=10**(-40/20)
-K=1.2; keep=.15; out=[]; pts=[(0,0)]; pos=0; i=0; cur=0
+K=1.1; keep=.19; out=[]; pts=[(0,0)]; pos=0; i=0; cur=0
 q=e<th; runs=[]; 
 while i<n:
     if q[i]:
