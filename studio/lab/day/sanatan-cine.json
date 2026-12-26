@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k27d",
+ "now": "k27d k27e",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -35,5 +35,6 @@
  "k27e": {
   "s_dopahar": "The orange flag waves in the wind, white pigeons fly around the temple, the rays of the sun move slowly.",
   "s_mehman": "The old man and his son laugh together, each lifts his glass of tea and takes a small sip, steam rises, leaves move in the wind."
- }
+ },
+ "n": 1
 }
