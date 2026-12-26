@@ -1,12 +1,8 @@
 {
  "todo": [
-  "r3",
   "r5",
-  "r14",
-  "r16",
-  "r16b",
-  "r17",
-  "r19"
+  "r13",
+  "r16"
  ],
  "seeds": [
   8202,
@@ -361,7 +357,7 @@
   ],
   "r5": [
    "tara.jpg",
-   "Tight close-up from the side: the face of the same young woman with the long black braid and shell necklace, she has just bitten on a hard raw grain, one eye squeezed shut, lips pulled aside in pain, two fingers touch her cheek; three golden grains lie on her other open palm in front of her chin. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "Keep the woman of the picture exactly: same young Indian face, same dark brown skin, same black braid, necklace and brown hide dress. Close-up of head and shoulders beside a camp fire, dark rock wall behind. She bites on something very hard: lips closed and pulled to one side, one eye squeezed shut, brows drawn together, one hand pressed flat on her cheek. Nothing in her mouth. Exactly one person. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r6": [
    "tara.jpg",
@@ -397,7 +393,7 @@
   ],
   "r16": [
    "tara.jpg",
-   "Tight close-up of the face of the same young woman with the long black braid and shell necklace: her mouth is closed, her eyes are just opening wide, her nostrils are wide because she smells something wonderful, a soft smile begins. A faint thin veil of white steam rises from below in front of her, far from her mouth. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+   "Keep the woman of the picture exactly: same young Indian face, same dark brown skin, same black braid, necklace and brown hide dress. Close-up of head and shoulders in warm firelight, dark rock wall behind. Her head is lifted and slightly turned to the side, she sniffs a wonderful smell, eyes half closed, mouth closed, the beginning of a smile. A thin faint veil of steam drifts through the air behind her. No hands in the picture. Exactly one person. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ],
   "r17": [
    "dinu.jpg+roti.jpg",
@@ -418,6 +414,10 @@
   "r16b": [
    "dinu.jpg",
    "The same old man with the same face, long white hair, white beard and thick brown bear fur lies asleep on the ground against a rock and has just lifted his head: eyes half open, nose up in the air, he sniffs, mouth closed, surprised and happy. Side view, medium shot. Warm firelight on the face, dark rough rock wall close behind, no cave opening, no sky. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+  ],
+  "r13": [
+   "",
+   "Extreme close-up at ground level: a wet flat lump of grey-white dough has just smacked down on a flat dark hot stone beside a camp fire, it is squashed and uneven, tiny drops jump off its edge and turn into steam all around it, sparks fly, glowing embers under the stone, dark cave. No person. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
   ]
  },
  "talks": [
