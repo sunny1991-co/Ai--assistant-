@@ -1,5 +1,5 @@
 {
- "_": "Owner 27 Dec: which work comes from which free service, and what is next when it is used up. Never ask him, never wait for one line while another is free. auto = the workflow changes over by itself. own = the channel's own account; common = shared by all three; another channel's own key is never used.",
+ "_": "Owner 27 Dec: which work comes from which free service, and what is next when it is used up. Never ask him, never wait for one line while another is free. auto = the workflow changes over by itself. own = the channel's own account; common = shared by all three; another channel's own key is never used, except idle Kaggle GPU time, which the three channels may share (told to the owner 27 Dec).",
  "pictures": {
   "order": [
    "Cloudflare own (new 05:30 IST)",
