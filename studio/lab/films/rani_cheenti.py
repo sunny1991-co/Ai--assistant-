@@ -23,5 +23,5 @@ def MUSIC(add,tone,D):
         for f in C[(k//8)%4]: (k%8==0) and add(tone(f,4.6,.6,(1,.35,.12),a=.9),t,.08)
         add(tone(C[(k//8)%4][k%3]*2,.9,5,(1,.4)),t,.035); (k%8==0) and add(tone(55,.9,5,(1,.4)),t,.12); t+=.5; k+=1
     for t0,l,g_ in ((.0,.9,.1),(A[1],2.0,.07),(A[13],2.6,.11),(A[14],1.8,.08)): add(lp(fl(l)),t0,g_)
-    r=sfx.rain(2.4); r=r*np.interp(np.arange(len(r)),[0,.3*len(r),.6*len(r),len(r)],[.0,1,1,0])[:,None] if r.ndim>1 else r*np.interp(np.arange(len(r)),[0,.3*len(r),.6*len(r),len(r)],[.0,1,1,0]); add(r,A[10]-.3,.28)
+    [add(tone(f,.09,38,(1,.3)),A[10]+t_,.05) for t_,f in ((.0,900),(.37,1130),(.62,820),(1.05,1010),(1.5,760),(2.1,940))]      # single drops, no hiss (owner: no shhh)
     add(sfx.bell(3,f=880),A[6]+1.25,.14); add(sfx.bell(3,f=784),A[8]+1.2,.12); add(tone(48,1.4,3,(1,.4)),A[15]+2.6,.4); add(tone(70,.35,12,(1,.6,.3)),A[19]+1.0,.55); add(sfx.bell(3,f=1046),A[25]+.9,.14)
