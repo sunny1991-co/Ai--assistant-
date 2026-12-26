@@ -8,17 +8,20 @@ permissions:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q pillow numpy
+      - run: pip install -q pillow numpy gradio_client
       - env:
           GH_TOKEN: ${{ github.token }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_KHOJ }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_KHOJ }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_COMMON: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_KHOJ }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           python studio/lab/day/day.py khoj "$RUNNER_TEMP/g"
           cd "$RUNNER_TEMP/g" && tar cf day-khoj.tar * && gh release upload lab-channels day-khoj.tar --clobber -R "$GITHUB_REPOSITORY"

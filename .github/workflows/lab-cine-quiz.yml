@@ -1,15 +1,35 @@
-name: Lab · cinematic motion for quiz on the common free GPU account (never YouTube)
+name: Lab · motion for quiz, Hugging Face first, then Kaggle (never YouTube)
+# The order of the free limits: studio/lab/limits.json
 on:
   push:
     branches: [claude/optimistic-pascal-fet9la]
     paths: ['studio/lab/day/quiz-cine.json']
 permissions:
   contents: write
-concurrency:
-  group: lab-cine-quiz
-  cancel-in-progress: false
 jobs:
+  hf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      done: ${{ steps.make.outputs.done }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pillow numpy gradio_client "huggingface_hub>=2.3,<3"
+      - id: make
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_QUIZ }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python studio/lab/cine/hf_first.py quiz "$RUNNER_TEMP/h"
+          cd "$RUNNER_TEMP/h" && ls | grep -q mp4 && tar cf cine-quiz-hf.tar *.mp4 && gh release upload lab-channels cine-quiz-hf.tar --clobber -R "$GITHUB_REPOSITORY"
   film:
+    needs: hf
+    if: ${{ !cancelled() }}
+    concurrency: {group: lab-cine-quiz, cancel-in-progress: false}
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
@@ -19,15 +39,29 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - id: account
+        name: Is the channel's own GPU account ready?
+        continue-on-error: true
+        timeout-minutes: 22
+        env:
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
+        run: |
+          [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
+          [[ -n "$KAGGLE_USERNAME_CHANNEL" ]] && python studio/lab/cine/account.py "$PWD/m/studio" "$RUNNER_TEMP/c"
       - env:
           GH_TOKEN: ${{ github.token }}
-          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}     # no own account yet: the common one, one run at a time
+          KAGGLE_USERNAME_CHANNEL: ${{ steps.account.outputs.own == 'yes' && secrets.KAGGLE_USERNAME_QUIZ || '' }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ steps.account.outputs.own == 'yes' && secrets.KAGGLE_API_TOKEN_QUIZ || '' }}
+          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
           KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           CINE_DAY: quiz
+          CINE_DONE: ${{ needs.hf.outputs.done }}
         run: |
-          [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
-          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])"); do      # one batch after the other, each its own tar
+          for u in "$KAGGLE_USERNAME_CHANNEL" "$KAGGLE_USERNAME"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
+          echo "own account: ${{ steps.account.outputs.own }} · made by Hugging Face: $CINE_DONE"
+          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])"); do      QUIZ one batch after the other, each its own tar
             export CINE_BATCH; rm -rf "$RUNNER_TEMP/a"
             python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a" || echo "::warning::batch $CINE_BATCH brought nothing"
             (cd "$RUNNER_TEMP/a" && ls k | grep -q mp4 && tar cf cine-quiz-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-quiz-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY") || true

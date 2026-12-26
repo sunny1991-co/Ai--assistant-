@@ -13,3 +13,5 @@ open("/kaggle/working/report.json", "w").write(json.dumps(r))
 '''
 rep = gpu_clip.run([], f"account-check-{os.environ['GITHUB_RUN_ID']}", sys.argv[2], time.monotonic() + 1200, source=SRC, what="checks")
 print("HEARD", json.dumps(rep), flush=True)
+if os.environ.get("GITHUB_OUTPUT"):
+    with open(os.environ["GITHUB_OUTPUT"], "a") as o: o.write("own=" + ("yes" if rep.get("internet") and rep.get("gpus") else "no") + "\n")

@@ -35,4 +35,4 @@ JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), 
 import json, os      # CINE_DAY=khoj|quiz, CINE_BATCH=a|b: the shots of the day of another channel, on that channel's own account
 if os.environ.get("CINE_DAY"):
     J = json.loads((here.parent / "day" / f"{os.environ['CINE_DAY']}-cine.json").read_text())
-    JOBS = [(k, base64.b64encode((here.parent / "day/p" / f"{k}.webp").read_bytes()).decode(), v + J["tail"]) for k, v in J[os.environ["CINE_BATCH"]].items()]
+    JOBS = [(k, base64.b64encode((here.parent / "day/p" / f"{k}.webp").read_bytes()).decode(), v + J["tail"]) for k, v in J[os.environ["CINE_BATCH"]].items() if k not in os.environ.get("CINE_DONE", "").split()]      # CINE_DONE: Hugging Face made these already

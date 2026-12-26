@@ -9,7 +9,7 @@
   "sound": ["studio/lab/films/fast3.py"],
   "cast": {"कृष्ण": "studio/lab/owner/o1.webp", "राधा": "studio/lab/owner/o2.webp", "शिव": "studio/lab/owner/o5.webp", "पार्वती": "studio/lab/owner/o6.webp", "गणेश": "studio/lab/owner/o7.webp", "हनुमान": "studio/lab/owner/o8.webp"},
   "waiting_for_yes": ["लड्डू गोपाल"],
-  "workflows": {"pictures": "lab-gods.yml", "voice": "lab-natural.yml", "motion": "lab-cine-sanatan.yml"},
+  "workflows": {"pictures": "lab-day-sanatan.yml", "voice": "lab-natural.yml", "motion": "lab-cine-sanatan.yml"},
   "own_keys": "SANATAN"
  },
  "khoj": {
