@@ -12,7 +12,7 @@
   "k6": "The worker in the yellow helmet lowers the red gas cylinder into the glowing water tank, bubbles rise, water splashes softly, the other cylinders move slowly on the conveyor.",
   "k7": "The woman in yellow bends over the red gas cylinder, turns it a little and points at its collar with her finger, looks up at the delivery man, speaks, he nods and smiles."
  },
- "now": "ra rb rc rd",
+ "now": "ra nk rb rc rd",
  "c": {
   "r1": "The man's hand wipes the dust off the red steel with the cloth in slow strokes, dust falls and glitters in the light, the white marking stays sharp and unchanged.",
   "r2": "The bright blue water inside the cut open red cylinder rises quickly from the bottom to the top, swirls and presses against the steel wall, light caustics dance.",
@@ -111,5 +111,9 @@
   "r13": "The flat wet dough on the hot stone sizzles, drops at its edge jump and turn into steam, small bubbles rise under its skin, sparks fly up from the fire, flames flicker. Slow push in. Live-action historical feature film, real human movement, true physics, warm flickering firelight, fine film grain, one continuous shot. The face, hair, necklace and clothes stay the same."
  },
  "old_tail": " Real documentary film footage, natural daylight, true physics, everything keeps its shape, no text.",
- "order": "27 Dec: the bread film of खुला पिटारा on this idle GPU (owner: less time). Batches ra..re carry their own tail; own batches need old_tail back."
+ "order": "27 Dec: the bread film of खुला पिटारा on this idle GPU (owner: less time). Batches ra..re carry their own tail; own batches need old_tail back.",
+ "nk": {
+  "an10": "Hundreds of small worker ants crawl around quickly in the nest, the big queen in the middle moves her antennae and legs slowly. Camera rises slowly. Real documentary film footage, natural daylight, true physics, everything keeps its shape, no text.",
+  "an3": "The small brown ant walks to the big white larva and touches it with its antennae, the larva wriggles a little. Camera still. Real documentary film footage, natural daylight, true physics, everything keeps its shape, no text."
+ }
 }

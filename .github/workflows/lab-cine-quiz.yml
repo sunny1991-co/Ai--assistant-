@@ -61,7 +61,7 @@ jobs:
         run: |
           for u in "$KAGGLE_USERNAME_CHANNEL" "$KAGGLE_USERNAME"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
           echo "own account: ${{ steps.account.outputs.own }} · made by Hugging Face: $CINE_DONE"
-          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])"); do      QUIZ one batch after the other, each its own tar
+          for CINE_BATCH in $(python -c "import json; print(json.load(open('studio/lab/day/quiz-cine.json'))['now'])"); do
             export CINE_BATCH; rm -rf "$RUNNER_TEMP/a"
             python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a" || echo "::warning::batch $CINE_BATCH brought nothing"
             (cd "$RUNNER_TEMP/a" && ls k | grep -q mp4 && tar cf cine-quiz-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-quiz-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY") || true
