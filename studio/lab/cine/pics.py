@@ -55,6 +55,9 @@ if os.environ.get("GET"):                                   # a run that finishe
         if "running" not in st and "queued" not in st: break
         time.sleep(45)
     print("HEARD", json.dumps(gpu_clip.fetch(h, out, u))[:5000], flush=True); sys.exit(0 if list(out.glob("*.jpg")) else 1)
-rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 6600, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\n" + KERNEL, what="clips")
+for turn in range(40):         # both free sessions busy: wait for one
+    rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 3600, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\n" + KERNEL, what="clips")
+    if rep.get("state") != "push-failed" or "Maximum batch" not in json.dumps(rep): break
+    print("both sessions busy", turn, flush=True); time.sleep(90)
 print("HEARD", json.dumps(rep)[:5000], flush=True)
 if not list(out.glob("*.jpg")): sys.exit(1)
