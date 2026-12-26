@@ -5,18 +5,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import media, stock
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
-K = ["हवाई जहाज़ की खिड़की में, एक छोटा सा छेद होता है! ग़लती से? नहीं... इसे जानबूझकर बनाया जाता है!",
-     "अगली बार खिड़की के पास बैठो, तो नीचे की तरफ़, ध्यान से देखना।",
-     "असल में वहाँ एक नहीं, तीन परतें होती हैं! और ये छेद होता है, बीच वाली परत में।",
-     "ऊपर आसमान में, बाहर की हवा बहुत पतली होती है। इसलिए अंदर की हवा, खिड़की को बाहर की ओर धकेलती है!",
-     "ये छेद, दबाव को सीधे बाहर वाली परत तक जाने देता है। और बीच वाली परत, बैकअप बनकर तैयार रहती है!",
-     "और एक कमाल! इसी छेद की वजह से, खिड़की पर भाप कम जमती है... तभी बादल इतने साफ़ दिखते हैं!",
-     "अब जो दोस्त हमेशा, खिड़की वाली सीट माँगता है... उससे पूछना, ये छेद क्यों है?"]
+K = ["बाइक की टंकी, पीछे से दबी हुई क्यों होती है? सुंदर दिखने के लिए? नहीं... इसमें एक राज़ है!",
+     "अगली बार बाइक पर बैठो, तो अपने घुटनों को देखना। वो सीधे, इसी गड्ढे में जाते हैं!",
+     "यही इसका असली काम है! घुटने टंकी को पकड़ लेते हैं... और आप और बाइक, एक हो जाते हैं।",
+     "मोड़ पर बाइक झुके, या अचानक ब्रेक लगे... यही पकड़, आपको थामे रखती है!",
+     "और एक राज़, टंकी के अंदर है! पेट्रोल को कभी, ढक्कन तक मत भरवाना।",
+     "धूप में पेट्रोल गर्म होकर, फैलता है! जगह नहीं मिली... तो वो बाहर रिसने लगता है।",
+     "यक़ीन नहीं आता? तो नीचे जाओ, और ज़रा ध्यान से देखो..."]
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"win": "airplane window", "wing": "airplane wing clouds", "plane": "airplane flying sky", "cabin": "airplane cabin passengers", "clouds": "above the clouds", "takeoff": "airplane takeoff",
-         "fog": "condensation window", "hum": "hummingbird", "humfly": "hummingbird flying", "hawk": "eagle flying", "parrot": "parrot", "pigeon": "pigeon", "ostrich": "ostrich", "emu": "emu bird"}
+CLIPS = {"tank": "motorcycle fuel tank", "ride": "motorcycle rider road", "turn": "motorcycle curve leaning", "knee": "motorcycle rider close up", "india": "motorcycle india", "park": "parked motorcycle", "pump": "petrol pump fuel nozzle", "sun": "sun heat sky", "brake": "motorcycle wheel brake", "bike": "motorbike detail"}
 
 
 def hear(path, key):
@@ -50,7 +49,7 @@ def clips(job):
 
 
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
-jobs = [("k", i, x, KH, 1.05, .7, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)] + [("q", i, x, "simran", 1.08, .75, "SARVAM_API_KEY_QUIZ_2") for i, x in enumerate(Q)]
+jobs = [("k", i, x, KH, 1.05, .7, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)] + [("k2", i, x, KH, 1.08, .8, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)]
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
