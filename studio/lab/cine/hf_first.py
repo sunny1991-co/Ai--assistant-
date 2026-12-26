@@ -12,6 +12,15 @@ for b in J["now"].split():
     for name, text in J[b].items():
         f = io.BytesIO(); Image.open(day / "p" / f"{name}.webp").convert("RGB").save(f, "JPEG", quality=95); jobs.append((name, f.getvalue(), text + J["tail"]))
 print("HEARD plan", [n for _, n in hf_clip.plan()], "of", len(jobs), flush=True)
+def quota():
+    from huggingface_hub import HfApi
+    r = []
+    for t in hf_clip.tokens():
+        try: x = HfApi(token=t).get_zero_gpu_quota(); r.append((x.base, x.remaining))
+        except Exception as e: r.append(type(e).__name__)  # noqa: BLE001,E701
+    return r
+print("HEARD quota before", quota(), flush=True)
 r = hf_clip.run(jobs, out, time.monotonic() + 25 * 60); done = [n for n, c in r["clips"].items() if c.get("ok")]
 print("HEARD", json.dumps(r)[:4000], flush=True)
+print("HEARD quota after", quota(), flush=True)
 with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as o: o.write("done=" + " ".join(done) + "\n")

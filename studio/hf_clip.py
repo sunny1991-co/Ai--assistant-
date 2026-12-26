@@ -100,6 +100,7 @@ def _run(key, jobs, out, deadline):
         hf.ensure_schema(client.view_api(print_info=False, return_format="dict"))
     except Exception as exc:  # noqa: BLE001 — only our own guard messages are kept
         return dict(report, ok=False, state="not-ready", error=str(exc)[:120] if isinstance(exc, RuntimeError) else type(exc).__name__)
+    failed = 0
     for name, data, prompt in jobs:
         if time.monotonic() > deadline - 60:
             report["clips"][name] = {"ok": False, "error": "no time left"}
@@ -121,7 +122,13 @@ def _run(key, jobs, out, deadline):
             shutil.copyfile(video, out / f"{name}.mp4")
             report["clips"][name] = {"ok": True, "seconds": round(time.monotonic() - t0), "clip_seconds": SECONDS}
         except Exception as exc:  # noqa: BLE001
-            report["clips"][name] = {"ok": False, "error": type(exc).__name__}
+            why = str(exc).replace(key, "***").replace("\n", " ")[:260]
+            report["clips"][name] = {"ok": False, "error": type(exc).__name__, "why": why, "seconds": round(time.monotonic() - t0)}
+            failed += 1
+        else:
+            failed = 0
         finally:
             os.unlink(f.name)
+        if failed >= 2:            # the Space itself is not well: do not burn the day's free seconds on it
+            break
     return report
