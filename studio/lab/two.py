@@ -15,8 +15,8 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"larva": "insect larva macro", "sky": "summer sky sun clouds", "dig": "digging soil close up", "ground": "wet ground after rain"}
-WIKI = ["ant queen", "ant larvae", "ant nuptial flight", "ant dealate wings", "ant brood", "ant feeding larva"]
+CLIPS = {}
+WIKI = ["ant larvae", "ant brood", "queen ant wings", "formicarium queen", "ants eggs"]
 
 
 def hear(path, key):
@@ -37,15 +37,16 @@ def take(job):
 
 
 def commons(q):          # real scientific films of Wikimedia Commons, free licences only; the licence is printed for the credit line
-    got = []
+    import time; got = []
     try:
-        import urllib.parse
+        import urllib.parse; time.sleep(8)
         u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 12, "gsrsearch": q + " filetype:video", "prop": "imageinfo", "iiprop": "url|size|extmetadata"})
         H = {"User-Agent": "Mozilla/5.0 (free footage search; python-urllib)"}
         for n, p in enumerate(json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60)).get("query", {}).get("pages", {}).values()):
             i = p["imageinfo"][0]; m = i.get("extmetadata", {}); f = out / f"w-{q.replace(' ', '_')}-{n}{Path(i['url'].split('?')[0]).suffix}"
             lic = m.get("LicenseShortName", {}).get("value", "?")
-            if i["size"] < 60_000_000:
+            time.sleep(4)
+            if i["size"] < 60_000_000 and "SA" not in lic:
                 f.write_bytes(urllib.request.urlopen(urllib.request.Request(i["url"], headers=H), timeout=90).read())
             got.append(f"HEARD wiki {f.name} {i.get('width')}x{i.get('height')} {i['size']//1000}kB | {lic} | {p['title']} | {str(m.get('Artist', {}).get('value', ''))[:160]}".replace("\n", " "))
     except Exception as exc:  # noqa: BLE001
