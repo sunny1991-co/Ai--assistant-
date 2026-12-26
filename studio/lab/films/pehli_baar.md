@@ -1,3 +1,6 @@
 # हिंदुस्तान में पहली बार (series for खुला पिटारा) — owner's yes 26 Dec: "Haan, aadimanav aur aag wali ke kirdaaron ki photo dikhao ... video ekdam cinematic honi chahiye"
 Why: YouTube search 26 Dec, Shorts of 30 days, most seen first: "आदिमानव" median 357,708, 37 of 50 over 1 lakh, best 5,688,150 (zhfusSpxbbE green peas); old India 14,583; kings 410; freedom 406. "The first time somebody found or made it" runs, dry history does not.
 Plan: 1 fire lost in the rain, made again · 2 the first bread · 3 drains of Harappa · 4 sugar from cane · 5 first train 1853 · 6 first phone, TV, UPI. Two trusted sources for each fact, "it is believed" where nobody knows. No copy of others' plots.
+
+## Wider, owner 26 Dec evening
+"Bharat mein ab tak jo bhi chij ki khoj hui ho un sab per video ... science, history, physics ... ekdam interesting aur cinematic ... moment characters ka, pani ka, har ek chij": the series covers EVERYTHING found or made in India. Real motion of people, water, fire, wind, cloth in each shot. A claim "first in India" only with two trusted sources; where disputed say so.
