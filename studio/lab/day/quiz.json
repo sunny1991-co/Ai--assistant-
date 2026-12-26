@@ -171,7 +171,7 @@
   ],
   "h8b": [
    "h1-truck.jpg",
-   "The same painted red Indian truck as in the reference picture with the same decorated front and shining headlights stands still at the right behind him. In front, seen from the knees up, exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, he faces the camera, searches with frightened wide eyes, mouth open, calling, one hand raised beside his face. On the wet cracked road beside him one old burning lantern stands alone. Night, foggy forest, full moon, cold blue moonlight against warm light, mystery film mood. Nobody else."
+   "The same painted red Indian truck as in the reference picture with the same decorated front and shining headlights stands still at the right behind him. In front, seen from the knees up, exactly one person: an Indian truck driver of about thirty-five, strong, black beard, orange scarf around the neck, checked blue shirt, no jacket, he faces the camera, searches with frightened wide eyes, mouth open, calling, one hand raised beside his face. On the wet cracked road beside him one old burning lantern stands alone. Night, foggy forest, full moon, cold blue moonlight against warm light, mystery film mood. Nobody else. "
   ],
   "h17b": [
    "",
@@ -228,5 +228,6 @@
    "text": "Raghu: बाबा... सफ़ेद साड़ी, हाथ में लालटेन... वो कौन थी?\nBaba: कमला। दस साल पहले, उसका बेटा इसी पुल से गिरा था।\nBaba: उस रात से... वो किसी और के बेटे को गिरने नहीं देती।\nRaghu: दस साल से? मतलब... वो ज़िंदा नहीं है?\nBaba: चाय पी ले बेटा... ठंडी हो जाएगी।\nRaghu: बाबा, ये दीवार पर कमला की फोटो... और इसके बगल में... ये तो आप हैं!\nRaghu: बाबा? ... बाबा?"
   }
  ],
- "why": "26 Dec: same truck as h1; same milk tea in a glass and same blue shirt as h15. Then clips: batch i = h8b h17b h12b h7 + whatever e f h left out (a batch brings about 5 clips)"
+ "why": "26 Dec: same truck as h1; same milk tea in a glass and same blue shirt as h15. Then clips: batch i = h8b h17b h12b h7 + whatever e f h left out (a batch brings about 5 clips)",
+ "run": "26 Dec"
 }
