@@ -28,3 +28,4 @@ N = narrator. T तारा, S शेरा, B दीनू बाबा (lines
 Small card at the end: सबसे पुरानी रोटी के निशान: जॉर्डन, लगभग 14,400 साल पहले. Description: the story is imagined.
 Faces shown to the owner 26 Dec 23:50 IST, waiting for his yes: day/ref/tara.jpg, shera.jpg, dinu.jpg (seeds 8202, 8202, 8303).
 Owner's yes to the three faces 27 Dec 00:00 IST: 'Haan, teeno chehre pakke karo aur clip banao'. Next: one test clip, Tara grinds, flour flies.
+27 Dec 00:15 IST: twenty scene pictures chosen (seeds in git), motion queued: batches ra (test, r7), rb, rc, rd, re. Owner: 'pahle apna wahi complete karo'. Bread look = day/ref/roti.jpg.
