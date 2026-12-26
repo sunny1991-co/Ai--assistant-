@@ -69,6 +69,9 @@ if GET:                                                     # "get": {"l": "RUNI
         if "running" not in st and "queued" not in st: break
         time.sleep(60)
     print("HEARD", json.dumps(gpu_clip.fetch(h, out / "k", u))[:6000], flush=True); sys.exit(0 if list((out / "k").glob("*.mp4")) else 1)
-rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 6000, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
+for turn in range(45):         # both free sessions busy: wait for one instead of giving up (26 Dec)
+    rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 6000, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
+    if rep.get("state") != "push-failed" or "Maximum batch" not in json.dumps(rep): break
+    print("both sessions busy", turn, flush=True); time.sleep(120)
 print("HEARD", json.dumps(rep)[:6000], flush=True)
 if not list((out / "k").glob("*.mp4")): sys.exit(1)
