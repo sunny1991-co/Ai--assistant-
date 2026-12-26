@@ -29,7 +29,7 @@ def shot(i):
     f=lips.frames(f"big_{c}.mp4"); L=len(f)-2; P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],stdin=subprocess.PIPE)
     for k in range(fr): u=int(k*sp+q0*30)%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())
     P.stdin.close(); P.wait(); cur=f"q{i}.mp4"
-    for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][:,T[i]:T[i]+fr]*np.array([[b[4] if len(b)>4 else 1],[1]]),keep=b[5] if len(b)>5 else 0); cur=f"w{i}_{j}.mp4"
+    for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][:,T[i]:T[i]+fr]*np.array([[b[4] if len(b)>4 else 1],[1]]),keep=b[5] if len(b)>5 else 0,clean=len(b)>6 and bool(b[6])); cur=f"w{i}_{j}.mp4"
     zoom(cur,*z,fr,f"s{i}.mp4",1,cx,cy)
 def big(c):
     clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"; hd=f"clips_hd/{c}.mp4"; sharp=os.path.exists(hd) and os.path.getmtime(hd)>os.path.getmtime(clip)       # srx.py: enlarged by Real-ESRGAN, not softly
