@@ -15,7 +15,7 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"tank": "motorcycle fuel tank", "ride": "motorcycle rider road", "turn": "motorcycle curve leaning", "knee": "motorbike rider legs jeans", "india": "motorcycle india", "park": "motorcycle parked street sun", "pump": "gas station refuel", "sun": "sun heat sky", "brake": "motorcycle wheel brake", "bike": "motorcycle close up engine chrome"}
+CLIPS = {"macro": "ant macro", "queen": "queen ant", "wing": "flying ant wings", "nest": "ant nest", "eggs": "ant larvae eggs", "carry": "ants carrying food", "line": "ants trail walking", "soil": "ant hill soil", "leaf": "leafcutter ants", "home": "ants kitchen sugar", "rain": "rain on soil", "swarm": "ants colony swarm"}
 
 
 def hear(path, key):
