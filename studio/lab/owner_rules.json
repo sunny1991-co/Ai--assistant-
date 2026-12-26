@@ -1,0 +1,35 @@
+{
+ "_": "Every parameter the owner has set, one line each. kasauti.py refuses the upload as long as one of them has no written finding in pass.json -> short.mp4 -> owner -> key. The finding says what was looked at and where (seconds, numbers), not just 'ok'. New wish of the owner = new line here the same minute.",
+ "all": {
+  "seen_by_owner": "he has seen exactly this version and said yes; write his words",
+  "clothes": "every person at full size: clothes right for man, woman, puja, season",
+  "hands_objects": "two arms, two hands, five fingers for each person; no stray hand; nothing floats; clocks, water, tools do what they should",
+  "no_repeat": "every sentence new: opening, middle, farewell (checked by machine too: script file)",
+  "opening": "first two seconds make curious; no fault of the viewer; no greeting",
+  "mouth": "mouth clear, no blur, shape fits the word: 24-frame sheet of every speaking shot (or: nobody speaks on screen)",
+  "voice": "clear, not muffled, not like AI, pace right, no wrong word",
+  "expressions": "face fits the sentence, few tears",
+  "continuity": "nobody vanishes, stands up or changes between two lines",
+  "motion": "real movement, not the feeling of photos",
+  "trend": "subject chosen from what runs now, named video with its views",
+  "time": "public between 18:00 and 20:00 IST; if later, why"
+ },
+ "sanatan": {
+  "language": "learned pandit language, clear advice; not chatty, not childishly easy; no 'achchhai / kami'",
+  "random_place": "planet or nakshatra at the beginning, middle or end by chance; signs begin differently",
+  "time_split": "good signs 9 to 14 s, others one short sentence; signs without yoga together",
+  "muhurt_clock": "muhurt with clock time in voice and on screen, checked with muhurt.py",
+  "facts": "every planet and house from gochar.py; no fear, no sure promise",
+  "gods_look": "gods only in the approved look, or none; pandit not shown"
+ },
+ "khoj": {
+  "everyday": "a thing ordinary people see and do not know the reason of",
+  "characters": "characters approved by the owner by photo, they speak themselves",
+  "facts": "two trusted sources"
+ },
+ "quiz": {
+  "curiosity": "a question from the first second, an end nobody guesses; no predictable lesson with tears",
+  "sixty": "at least 60% of the seconds are real motion clips; the number",
+  "characters": "characters approved by the owner by photo, they speak themselves"
+ }
+}
