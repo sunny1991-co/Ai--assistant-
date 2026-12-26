@@ -53,7 +53,7 @@ def text(im,t,y,size,fill,w=960):
         for x,f in runs(t,size): ImageDraw.Draw(img).text((X,base+dy),x,font=f,fill=col,stroke_width=sw,stroke_fill=sc,anchor="ls"); X+=d.textlength(x,font=f)
     return im
 Y=(255,214,90,255); W=(255,255,255,255); layers=[]; new=lambda:Image.new("RGBA",(1080,1920))
-for i,(a,b,t,y,*o) in enumerate(CAP): im=new(); text(im,t,o[0] if o else 1390,o[1] if len(o)>1 else 96,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,min(b,D)))
+for i,(a,b,t,y,*o) in enumerate(CAP): im=new(); text(im,t,o[0] if o else 1190,o[1] if len(o)>1 else 96,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,min(b,D)))
 for f,a,b in g("LAYERS",lambda *a:[])(new,text,ImageDraw,ft,lft): layers.append((f,a,b))
 fx=np.zeros((n,2))
 def add(x,t,a): x=np.stack([x,x],1) if x.ndim==1 else x; i=int(max(0,t)*SR); x=x[:max(0,n-i)]; fx[i:i+len(x)]+=x*a

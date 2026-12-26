@@ -78,7 +78,7 @@ for j,(k,name,a,mark) in enumerate(SIGNS):
     if mark: text(im,mark,g("NAMEY",1085)+177,58,(190,255,190,255) if "साथ" in mark else (255,205,150,255))
     im.save(f"h{j}.png"); layers.append((f"h{j}.png",a-g("LEAD",.25),b))
 for a,b,t,s in g("HEAD",[]): im=new(); text(im,t,190,s,Y); f=f"e{len(layers)}.png"; im.save(f); layers.append((f,a,b))
-for i,(a,b,t,y) in enumerate(CAP): im=new(); text(im,t,1355,92,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,b))
+for i,(a,b,t,y) in enumerate(CAP): im=new(); text(im,t,1190,92,Y if y else W); im.save(f"c{i}.png"); layers.append((f"c{i}.png",a,b))
 # sound
 fx=np.zeros((n,2))
 def add(x,t,a): x=np.stack([x,x],1) if x.ndim==1 else x; i=int(max(0,t)*SR); x=x[:max(0,n-i)]; fx[i:i+len(x)]+=x*a
