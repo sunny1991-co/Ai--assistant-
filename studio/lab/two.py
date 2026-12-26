@@ -15,7 +15,7 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"tank": "motorcycle fuel tank", "ride": "motorcycle rider road", "turn": "motorcycle curve leaning", "knee": "motorcycle rider close up", "india": "motorcycle india", "park": "parked motorcycle", "pump": "petrol pump fuel nozzle", "sun": "sun heat sky", "brake": "motorcycle wheel brake", "bike": "motorbike detail"}
+CLIPS = {"tank": "motorcycle fuel tank", "ride": "motorcycle rider road", "turn": "motorcycle curve leaning", "knee": "motorbike rider legs jeans", "india": "motorcycle india", "park": "motorcycle parked street sun", "pump": "gas station refuel", "sun": "sun heat sky", "brake": "motorcycle wheel brake", "bike": "motorcycle close up engine chrome"}
 
 
 def hear(path, key):
@@ -49,8 +49,9 @@ def clips(job):
 
 
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
-jobs = [("k", i, x, KH, 1.05, .7, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)] + [("k2", i, x, KH, 1.08, .8, "SARVAM_API_KEY_KHOJ") for i, x in enumerate(K)]
+jobs = []
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
         print(line, flush=True)
+# voice: Gemini (day/khoj.json tk1, tk2), Sarvam's free credit of this channel is used up

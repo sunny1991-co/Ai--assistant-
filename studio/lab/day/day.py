@@ -21,7 +21,7 @@ def talk(job):
     for m in ("gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"):
         try:
             sp = [{"speaker": s, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for s, v in t["voices"].items()]
-            body = {"contents": [{"parts": [{"text": t["how"] + t["text"]}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": sp}}}}
+            body = {"contents": [{"parts": [{"text": t["how"] + t["text"]}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": ({"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": sp}} if len(sp) > 1 else {"voiceConfig": sp[0]["voiceConfig"]})}}
             d = json.load(urllib.request.urlopen(urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={os.environ['GEMINI_API_KEY']}", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=170))
             p = d["candidates"][0]["content"]["parts"][0]["inlineData"]; raw = base64.b64decode(p["data"]); f = out / f"{t['name']}-{n}.wav"
             if raw[:4] == b"RIFF": f.write_bytes(raw)

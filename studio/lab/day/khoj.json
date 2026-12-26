@@ -1,12 +1,18 @@
 {
  "todo": [
-  "pinky",
-  "gappu"
+  "t1",
+  "t2",
+  "t3",
+  "t4",
+  "t5",
+  "t6",
+  "t7",
+  "tk1",
+  "tk2"
  ],
  "seeds": [
   9101,
-  9202,
-  9303
+  9202
  ],
  "tail": " Vertical picture.",
  "pics": {
@@ -153,6 +159,34 @@
   "gappu": [
    "gaswala2.jpg",
    "A different person: a thin funny Indian uncle of about sixty, neatly combed grey hair, round spectacles low on his nose, clean shaven chin with a thin white moustache, white kurta with a brown sleeveless Nehru waistcoat, chest out, one finger raised, very sure of himself, mouth open as if he explains something. No cap. Same look as the reference picture: high quality 3D animated feature film character, soft warm window light, warm tidy Indian home with a plain wall, waist-up, facing the camera, two arms, two hands with five fingers each, only one person in the picture. No text, no letters."
+  ],
+  "t1": [
+   "",
+   "Close view from above and slightly behind the empty seat of a parked motorcycle: the fuel tank fills the picture, wide and rounded in front, clearly pressed in on both sides at the back just before the seat, like a waist. Handlebar out of focus behind. Nobody in the picture. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t2": [
+   "",
+   "Side view, close: an Indian man in blue jeans and closed shoes sits on the motorcycle, his bent knee rests exactly in the hollow at the back of the fuel tank and presses against it. Seen from the waist down to the foot, one leg visible, foot on the footrest. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t3": [
+   "",
+   "An Indian rider with full face helmet, jacket, jeans and gloves leans with his motorcycle into a bend of an empty hill road, seen from the front, both hands on the handlebar, both knees tight against the fuel tank, green hills behind. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t4": [
+   "",
+   "At an Indian petrol station: a gloved hand holds a petrol nozzle in the open filler neck on top of the motorcycle's fuel tank, close view from above, the round open cap beside it. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t5": [
+   "",
+   "The motorcycle stands alone in burning midday sun on an Indian street, sun star reflected on the hot fuel tank, heat haze over the asphalt, low camera close to the tank. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t6": [
+   "",
+   "Very close: the round closed metal filler cap on top of the dark red fuel tank, a few drops of petrol have seeped out around the cap and shine in the sun. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+  ],
+  "t7": [
+   "",
+   "Morning in the parking place under an Indian apartment house: the motorcycle stands in front, seen from behind and above, the fuel tank with its pressed-in waist in the light, everything else in soft shadow. Nobody in the picture. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
   ]
  },
  "talks": [
@@ -195,6 +229,24 @@
    },
    "how": "# AUDIO PROFILE\nGaswala: a stout, jolly Indian gas delivery man of about forty-five, big moustache, deep warm street voice, quick, a born storyteller.\nGrahak: an ordinary, easily worried young Indian man of about thirty, lighter voice, curious.\n## THE SCENE\nThe man's kitchen, both stand before the red gas cylinder that was just delivered. Fast, real talk between two neighbours, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nGrahak curious and quick. Gaswala explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
    "text": "Grahak: पर जाँच में होता क्या है, भैया?\nGaswala: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nGrahak: और पास हो गया तो?\nGaswala: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
+  },
+  {
+   "name": "tk1",
+   "takes": 2,
+   "voices": {
+    "A": "Puck"
+   },
+   "how": "# AUDIO PROFILE\nOne Indian man of about thirty, warm clear natural Hindi, a friend who shares a secret, not an announcer.\n### DIRECTOR'S NOTES\nQuick and lively, about 35 seconds in all. Curious question first, 'nahin' short and sure, 'raaz' low and close. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
+   "text": "बाइक की टंकी, पीछे से दबी हुई क्यों होती है? सुंदर दिखने के लिए? नहीं... इसमें एक राज़ है!\nअगली बार बाइक पर बैठो, तो अपने घुटनों को देखना। वो सीधे, इसी गड्ढे में जाते हैं!\nयही इसका असली काम है! घुटने टंकी को पकड़ लेते हैं... और आप और बाइक, एक हो जाते हैं।\nमोड़ पर बाइक झुके, या अचानक ब्रेक लगे... यही पकड़, आपको थामे रखती है!\nऔर एक राज़, टंकी के अंदर है! पेट्रोल को कभी, ढक्कन तक मत भरवाना।\nधूप में पेट्रोल गर्म होकर, फैलता है! जगह नहीं मिली... तो वो बाहर रिसने लगता है।\nयक़ीन नहीं आता? तो नीचे जाओ, और ज़रा ध्यान से देखो..."
+  },
+  {
+   "name": "tk2",
+   "takes": 2,
+   "voices": {
+    "A": "Charon"
+   },
+   "how": "# AUDIO PROFILE\nOne Indian man of about thirty, warm clear natural Hindi, a friend who shares a secret, not an announcer.\n### DIRECTOR'S NOTES\nQuick and lively, about 35 seconds in all. Curious question first, 'nahin' short and sure, 'raaz' low and close. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
+   "text": "बाइक की टंकी, पीछे से दबी हुई क्यों होती है? सुंदर दिखने के लिए? नहीं... इसमें एक राज़ है!\nअगली बार बाइक पर बैठो, तो अपने घुटनों को देखना। वो सीधे, इसी गड्ढे में जाते हैं!\nयही इसका असली काम है! घुटने टंकी को पकड़ लेते हैं... और आप और बाइक, एक हो जाते हैं।\nमोड़ पर बाइक झुके, या अचानक ब्रेक लगे... यही पकड़, आपको थामे रखती है!\nऔर एक राज़, टंकी के अंदर है! पेट्रोल को कभी, ढक्कन तक मत भरवाना।\nधूप में पेट्रोल गर्म होकर, फैलता है! जगह नहीं मिली... तो वो बाहर रिसने लगता है।\nयक़ीन नहीं आता? तो नीचे जाओ, और ज़रा ध्यान से देखो..."
   }
  ]
 }
