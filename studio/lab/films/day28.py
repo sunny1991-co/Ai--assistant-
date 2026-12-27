@@ -1,5 +1,5 @@
 # 28 Dec 2026, Monday: the elephant (Gajakesari). Times read from the cut voice v28.wav (Whisper + pauses)
-VOICE="v28b.wav"; D=106.4; END_SIGNS=100.72; NAMEY=196; LIP=1.0
+VOICE="v28c.wav"; D=106.4; END_SIGNS=100.72; NAMEY=196; LIP=1.0
 _S=[(2,"वृषभ",20.90),(5,"सिंह",27.10),(10,"मकर",31.72),(1,"मेष",36.54),(6,"कन्या, मिथुन, धनु",40.95),(3,"कन्या, मिथुन, धनु",41.55),(9,"कन्या, मिथुन, धनु",42.02),(4,"कर्क",46.03),(7,"तुला",56.97),(8,"वृश्चिक",67.30),(12,"मीन",76.30),(11,"कुंभ",87.80)]
 SIGNS=[(k,n,t,"") for k,n,t in _S]
 CAP=[(.05,2.36,"कल आकाश में हाथी निकलेगा!",1),(2.5,4.9,"चंद्रमा + बृहस्पति एक साथ",0),(4.95,7.5,"इसे कहते हैं गजकेसरी योग",1),(7.63,10.05,"ये किसके सामने रुकेगा?",1),(10.1,10.95,"सुनते चलिए",0),
@@ -39,5 +39,5 @@ MOVE.update({f"new/god-z_{n}.jpg":(f"z_{n}",1.) for n in "wheel2 lamps fan guru 
 MOVE["new/god-h4.jpg"]=("kh4",.36)          # later the tool turns in his hand
 MOVE["new/god-dop.jpg"]=("s_dopahar",.7)
 MOVE["new/god-h2b.jpg"]=MOVE["new/god-h2.jpg"]
-LEAD=.15; BED=.07; HIT0=.12
+LEAD=.15; BED=.045; HIT0=.12
 STOP={12:85.9}
