@@ -15,10 +15,10 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {}
+CLIPS = {'gold': 'gold bars', 'goldcoin': 'gold coins falling', 'rainroad': 'rain street night', 'rainlamp': 'heavy rain night lamp', 'fuel': 'petrol pump old', 'sail': 'sailing ship sea', 'sail2': 'old wooden ship ocean', 'river': 'boats river india', 'varanasi': 'varanasi ganges', 'market': 'india market street', 'silk': 'fabric cloth weaving', 'loom': 'loom weaving hands', 'cotton': 'cotton field', 'mill': 'textile factory machine', 'drought': 'dry cracked earth', 'rice': 'rice grains hand', 'stove': 'wood fire stove cooking', 'seed': 'sowing seeds soil', 'wheat': 'wheat field wind', 'harvest': 'wheat harvest grain', 'villager': 'indian farmer field', 'rocket': 'rocket launch', 'cycle': 'bicycle india road', 'moon': 'moon surface', 'moon2': 'full moon rising clouds', 'earth': 'earth from space rotating', 'lamp': 'oil lamp diya flame', 'mumbai': 'mumbai city sea', 'sunrise': 'sunrise road car', 'flag': 'india flag waving', 'temple': 'kerala beach fishermen', 'computer': 'computer office people typing', 'factory': 'factory workers welding', 'ledger': 'writing old book pen', 'fireworks': 'fireworks night crowd', 'vault': 'vault door safe'}
 WIKI = []
 EXACT = []
-PICS = ["Tokay gecko", "Gekko gecko"]
+PICS = []
 
 
 def hear(path, key):
@@ -74,7 +74,7 @@ def pics(q):
 def clips(job):
     name, q = job; got = []
     try:
-        for n, (page, url, w, h, s, tags) in enumerate(stock.videos(q, per_page=12, tags=True)[:5]):
+        for n, (page, url, w, h, s, tags) in enumerate(stock.videos(q, per_page=12, tags=True)[:4]):
             req = urllib.request.Request(url, headers={"User-Agent": stock.USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read(40_000_000)
