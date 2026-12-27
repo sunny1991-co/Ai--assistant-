@@ -59,7 +59,7 @@ def drops(y=0, z=0, r=.15, step=.62, tilt=0, skip=None, x0=-4.6, n=16): return [
 # soft background: far coloured lights out of focus
 def back(cols, dark):
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (*dark, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1
-    for i in range(26): c = random.choice(cols); ball((random.uniform(-9, 9), random.uniform(11, 20), random.uniform(-13, 13)), random.uniform(.5, 1.7), mat("b", (0, 0, 0), 1, emit=c, power=random.uniform(.2, .9)), seg=16)
+    for i in range(26): c = random.choice(cols); ball((random.uniform(-9, 9), random.uniform(11, 20), random.uniform(-13, 13)), random.uniform(.5, 1.7), mat("b", (0, 0, 0), 1, emit=c, power=random.uniform(.2, .9)), seg=64)
 def light(p, size, power, col=(1, 1, 1), look=(0, 0, 0)):
     d = bpy.data.lights.new("a", "AREA"); d.size = size; d.energy = power; d.color = col; o = bpy.data.objects.new("a", d); s.collection.objects.link(o); o.location = p; o.rotation_euler = (Vector(look) - Vector(p)).to_track_quat("-Z", "Y").to_euler(); return o
 cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); s.collection.objects.link(cam); s.camera = cam; cam.data.lens = 60; cam.data.sensor_fit = "VERTICAL"; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = .11
@@ -106,6 +106,76 @@ if SC == "wash":
             u = (t - .74 - k * .12) / .13; o.scale = (.001,) * 3 if not 0 < u else (1, 1, 1.2); o.location = tipz + Vector((0, 0, -.1 - 2.4 * max(0, u) ** 2))
         look((-.6, -16.4 + 1.2 * t, .75), (-.75, 0, .6))
     anim.append(run)
+# ---- gecko foot (27 Dec): forest = the hairs of the pad | split = one hair and its fine ends | touch = the ends meet the wall | peel = the toe rolls off like tape
+def mesh(name, V, F, m, sm=True):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V], [], F); me.materials.append(m); o = bpy.data.objects.new(name, me); s.collection.objects.link(o); return smooth(o) if sm else o
+def stick(V, F, P, R, n=6):                       # a thin round stick through the points P
+    k0 = len(V)
+    for i, (p, r) in enumerate(zip(P, R)):
+        g = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized(); q = g.cross(Vector((.31, .9, .2))).normalized(); q2 = g.cross(q)
+        for z in range(n): V.append(p + (q * math.cos(2 * math.pi * z / n) + q2 * math.sin(2 * math.pi * z / n)) * r)
+    for i in range(len(P) - 1):
+        for z in range(n): F.append((k0 + i * n + z, k0 + i * n + (z + 1) % n, k0 + (i + 1) * n + (z + 1) % n, k0 + (i + 1) * n + z))
+def seta(h, r, twigs, spread, plate, bend=.35, rnd=random):      # one hair: a bent stem that splits into fine twigs, each with a flat little plate
+    V, F = [], []; st = lambda t: Vector((bend * h * t * t, 0, h * t)); stick(V, F, [st(i / 10) for i in range(11)], [r * (1 - .35 * i / 10) for i in range(11)], 9); ends = []
+    for k in range(twigs):
+        t0 = rnd.uniform(.62, 1); b = st(t0); a = rnd.uniform(0, 6.283); q = math.sqrt(rnd.random()) * spread; top = Vector((st(1).x + bend * h * .18 + q * math.cos(a), q * math.sin(a), h * 1.17 + rnd.uniform(-.03, .03) * h)); mid_ = b.lerp(top, .5) + Vector((-(top.x - b.x) * .22, -(top.y - b.y) * .22, .02 * h)); w = r * .22
+        stick(V, F, [b, mid_, top], [w, w * .7, w * .45], 5); d = Vector((1, .25 * math.sin(a), .55)).normalized(); e_ = Vector((0, 1, 0)); k1 = len(V); V += [top - e_ * plate * .12, top + e_ * plate * .12, top + d * plate + e_ * plate * .5, top + d * plate - e_ * plate * .5]; F.append((k1, k1 + 1, k1 + 2, k1 + 3)); ends.append(top + d * plate * .6)
+    return V, F, ends
+if SC in ("forest", "split", "touch", "peel"):
+    warm = [(.42, .20, .08), (.30, .12, .05), (.16, .07, .10), (.5, .32, .14)]; back(warm, (.020, .012, .012)); horn = mat("horn", (.80, .52, .30), .33, trans=.18, sss=.35, coat=.25); base = mat("base", (.42, .20, .13), .55, sss=.2)
+if SC == "forest":
+    kinds = []
+    for k in range(7): V, F, _ = seta(2.0, .055, 26, .20, .07, bend=random.uniform(.28, .42)); o = mesh("k", V, F, horn); o.location = (0, 0, -99); kinds.append(o.data)
+    for i in range(-15, 16):
+        for j in range(0, 46):
+            if j % 9 == 8: continue
+            o = bpy.data.objects.new("i", random.choice(kinds)); s.collection.objects.link(o); o.location = (i * .42 + random.uniform(-.1, .1), j * .42 - 3 + random.uniform(-.1, .1), -.25 * ((j % 9) / 9)); o.rotation_euler = (random.uniform(-.07, .07), random.uniform(-.07, .07), 1.57 + random.uniform(-.25, .25)); c_ = random.uniform(.9, 1.1); o.scale = (c_,) * 3
+    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 10, -.1)); bpy.context.object.data.materials.append(base); cam.data.dof.aperture_fstop = .5
+    anim.append(lambda t: look((-1.0 + 1.3 * t, -9.0 + 2.6 * ease(t), 6.0 - 1.0 * ease(t)), (-.2 + .3 * t, .6 + 1.2 * t, 1.3)))
+if SC == "split":
+    V, F, ends = seta(3.4, .13, 170, .62, .15); mesh("one", V, F, horn); cam.data.dof.aperture_fstop = .16
+    for x, y in ((-3.2, 2.6), (-1.6, 3.6), (1.9, 3.0), (3.4, 4.2), (.2, 5.2), (-4.6, 5.0), (5.0, 6.0)): V, F, _ = seta(3.4, .13, 60, .6, .15); o = mesh("far", V, F, horn); o.location = (x, y, random.uniform(-.3, .2))
+    bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 10, .02)); bpy.context.object.data.materials.append(base)
+    anim.append(lambda t: look((.8 - 1.2 * ease(t), -14.0 + 7.4 * ease(t), 2.8 + 1.7 * ease(t)), (.85 + .75 * ease(t), 0, 1.7 + 1.45 * ease(t))))
+if SC == "touch":
+    wall = mat("wall", (.78, .74, .66), .8); n_ = 90; V = [Vector((-6 + 12 * i / n_, -3 + 9 * j / n_, 0)) for i in range(n_ + 1) for j in range(n_ + 1)]
+    for v in V: v.z = .05 * math.sin(v.x * 2.1 + v.y) + .035 * math.sin(v.x * 5.3 - v.y * 3.1) + random.uniform(-.006, .006)
+    mesh("wall", V + [v + Vector((0, 0, 3)) for v in V[:1]], [(i * (n_ + 1) + j, (i + 1) * (n_ + 1) + j, (i + 1) * (n_ + 1) + j + 1, i * (n_ + 1) + j + 1) for i in range(n_) for j in range(n_)], wall); hz = lambda x, y: .05 * math.sin(x * 2.1 + y) + .035 * math.sin(x * 5.3 - y * 3.1)
+    tw = []; glow = mat("glow", (1, .6, .2), .4, emit=(1, .55, .16), power=7); G = []
+    for k in range(120):
+        x, y = random.uniform(-3.6, 3.6), random.uniform(-1.6, 3.6); V, F = [], []; L = random.uniform(3.2, 3.8); P = [Vector((-.9 * (1 - q) ** 1.6, .1 * math.sin(k + q * 3), -L * (1 - q))) for q in (0, .25, .5, .75, .92, 1)]; stick(V, F, P, [.05, .046, .04, .034, .03, .035], 8)
+        k1 = len(V); V += [Vector((0, -.05, 0)), Vector((0, .05, 0)), Vector((.12, .17, .012)), Vector((.36, .20, .02)), Vector((.36, -.20, .02)), Vector((.12, -.17, .012))]; F.append(tuple(range(k1, k1 + 6))); o = mesh("t", V, F, horn); tw.append((o, x, y, random.uniform(0, .35)))
+        g = ball((x + .2, y, 0), .10, glow, (1.5, 1.1, .22), 12); G.append(g)
+    lp_ = light((0, -4, -1.2), 2.5, 260, (1, .85, .7), (0, 0, 0)); cam.data.dof.aperture_fstop = .2
+    def meet(t):
+        for (o, x, y, d), g in zip(tw, G):
+            u = ease((t - .06 - d) / .38); o.location = (x, y, hz(x + .2, y) - .035 - 1.15 * (1 - u)); w_ = ease((t - .46 - d * .8) / .12); g.location.z = hz(x + .2, y) - .03; g.scale = (1.5 * w_ + .001, 1.1 * w_ + .001, .22 * w_ + .001)
+        look((-1.2 + 1.3 * t, -9.2 + 2.0 * ease(t), -2.1), (0, 0, -.75))
+    anim.append(meet)
+if SC == "peel":
+    wm = mat("plaster", (.80, .74, .60), .85); bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 0, -.27)); w_ = bpy.context.object; w_.data.materials.append(wm); nd = wm.node_tree.nodes; no = nd.new("ShaderNodeTexNoise"); no.inputs["Scale"].default_value = 3; no.inputs["Detail"].default_value = 9; bu = nd.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .5; bu.inputs["Distance"].default_value = .06; wm.node_tree.links.new(no.outputs["Fac"], bu.inputs["Height"]); wm.node_tree.links.new(bu.outputs["Normal"], nd["Principled BSDF"].inputs["Normal"])
+    sk = mat("gecko", (.50, .27, .15), .5, sss=.12); nd = sk.node_tree.nodes; vo = nd.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 7; bu = nd.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = 1; bu.inputs["Distance"].default_value = .12; bu.invert = True; sk.node_tree.links.new(vo.outputs["Distance"], bu.inputs["Height"]); sk.node_tree.links.new(bu.outputs["Normal"], nd["Principled BSDF"].inputs["Normal"])
+    Ln, NS, NA = 7.0, 90, 20; half = lambda q: .50 + .55 * math.exp(-((q - .72) / .24) ** 2) if q < .93 else (.50 + .55 * math.exp(-((q - .72) / .24) ** 2)) * max(.02, math.sqrt(max(0, 1 - ((q - .93) / .07) ** 2)))
+    toe = mesh("toe", [(0, 0, 0)] * ((NS + 1) * NA), [(i * NA + j, i * NA + (j + 1) % NA, (i + 1) * NA + (j + 1) % NA, (i + 1) * NA + j) for i in range(NS) for j in range(NA)], sk); FR = []; rows = 20; hv, hf, hs = [], [], []
+    for a_ in range(rows):
+        q = .40 + .53 * a_ / rows
+        for b_ in range(54):
+            y = (b_ / 53 - .5) * 2 * half(q) * .9; k0 = len(hs); jx = random.uniform(-.02, .02); hs += [(q * Ln + jx, y - .011, 0), (q * Ln + jx, y + .011, 0), (q * Ln + jx + .10, y + .006, .20), (q * Ln + jx + .10, y - .006, .20)]; hf.append((k0, k0 + 1, k0 + 2, k0 + 3))
+            hs += [(q * Ln + jx - .03, y, 0), (q * Ln + jx + .03, y, 0), (q * Ln + jx + .13, y, .20), (q * Ln + jx + .08, y, .20)]; hf.append((k0 + 4, k0 + 5, k0 + 6, k0 + 7))
+    hairs_ = mesh("hairs", [(0, 0, 0)] * len(hs), hf, mat("pale", (.86, .62, .46), .4, sss=.2)); claw = tube([(0, 0, 0), (.2, 0, .1), (.35, 0, 0)], [.07, .05, .006], mat("claw", (.12, .06, .04), .25, coat=.6), 5)
+    def frame_(x, s0, Rr):                        # place, along and outward direction of the toe's middle line
+        if x <= s0: return Vector((x, 0, 0)), Vector((1, 0, 0)), Vector((0, 0, 1))
+        a_ = min((x - s0) / Rr, 2.5); rest = (x - s0) - a_ * Rr; d = Vector((math.cos(a_), 0, math.sin(a_))); return Vector((s0 + Rr * math.sin(a_), 0, Rr * (1 - math.cos(a_)))) + d * rest, d, Vector((-math.sin(a_), 0, math.cos(a_)))
+    def roll(t):
+        u = ease((t - .12) / .74); s0 = Ln * (1.0 - .56 * u); Rr = 1.9 - .75 * u; lift = .0
+        for i in range(NS + 1):
+            q = i / NS; p, d, n = frame_(q * Ln, s0, Rr); w = half(q); th = (.36 - .16 * q) * (1 if q < .93 else max(.05, math.sqrt(max(0, 1 - ((q - .93) / .07) ** 2))))
+            for j in range(NA): b_ = 2 * math.pi * j / NA; toe.data.vertices[i * NA + j].co = p + Vector((0, math.cos(b_) * w, 0)) + n * (math.sin(b_) * th * (1 if math.sin(b_) > 0 else .30) + .0)
+        toe.data.update()
+        for k, (x, y, dn) in enumerate(hs): p, d, n = frame_(x, s0, Rr); hairs_.data.vertices[k].co = p + Vector((0, y, 0)) - n * (.07 + dn)
+        hairs_.data.update(); p, d, n = frame_(Ln * .985, s0, Rr); claw.matrix_world = __import__("mathutils").Matrix.Translation(p) @ __import__("mathutils").Matrix((d, (0, 1, 0), n)).transposed().to_4x4(); look((3.6 - .5 * t, -15.0 + 1.4 * t, 2.2), (3.5 - .5 * t, 0, 1.3)); cam.rotation_euler.rotate_axis("Z", -1.5708)
+    light((8, -5, 2.5), 2.5, 520, (1, .9, .78), (4, 0, 0)); cam.data.dof.aperture_fstop = .5; anim.append(roll)
 for f in range(N):
     if ONLY and (f % int(ONLY.split("/")[1]) != int(ONLY.split("/")[0]) if "/" in ONLY else f != int(ONLY)): continue
     for a in anim: a(f / max(1, N - 1))
