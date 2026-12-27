@@ -1,4 +1,5 @@
 name: Lab · people scenes of one film, two batches at once on the idle GPU account (never YouTube)
+# At most SIX scenes a batch: gpu_clip ends each notebook after 60 minutes (27 Dec).
 # studio/lab/cine/film.txt: "quiz gA gB gC" (idle account) or "quiz@common gF" (shared account) = channel whose day/X-cine.json holds the batches, then the batches
 on:
   push:
