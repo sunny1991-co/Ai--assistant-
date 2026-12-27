@@ -1,0 +1,66 @@
+{
+ "short.mp4": {
+  "sha256": "eb4fb17922a3d6a035885edc9bc4631ab554bcfa2097a13083b58e12f005cf6d",
+  "compared_with": "vRaUvlebMkA",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": false,
+   "motion": true,
+   "owner_ok": {
+    "points": [
+     "own_voice"
+    ],
+    "words": "Voice background m bhi chalegi (27 Dec)"
+   },
+   "same_faces": true,
+   "continuity": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "vRaUvlebMkA",
+    "views": 5251699
+   },
+   "hearing": 9,
+   "wrong_words": 0,
+   "duel": {
+    "better": 6,
+    "of": 6
+   },
+   "sources": [
+    "https://www.ucl.ac.uk/news/2018/jul/bread-predates-agriculture-4000-years",
+    "https://doi.org/10.1073/pnas.1801071115"
+   ]
+  },
+  "channel": "quiz",
+  "script": "2026-12-27-roti.txt",
+  "owner": {
+   "clothes": "whole film looked at, 120 frames: Tara and Shera in brown cloth with rope belt, Baba in fur, the same in every scene",
+   "hands_objects": "eating scenes checked: nothing falls from hand or mouth; specks over Baba's head at 64 s taken out",
+   "no_repeat": "22 storyteller lines, all new, checked by the gate",
+   "opening": "0-3 s a lump of dough falls on a hot stone, 'पहली रोटी... गुस्से में फेंकी गई हो'",
+   "mouth": "nobody has to speak on screen, one storyteller voice behind (owner: background voice is fine)",
+   "voice": "heard 9 of 10, no wrong word; -15.0 LUFS, no hiss at the changes",
+   "expressions": "hunger, anger, fear, then Baba really smiles at 72 s; no tears",
+   "continuity": "order grain, stone, flour, rain, throw, rising bread, smell, Baba eats, smiles, rain has stopped",
+   "motion": "every scene is a moving clip, 100% of the seconds, also Baba and the rising bread since 27 Dec 15:30",
+   "trend": "old India as a film: Jayansh vRaUvlebMkA 5,251,699 views; roti history 1J80v5szwK0 9,757,532",
+   "time": "19:30 IST on 27 Dec, the channel's evening slot",
+   "captions_clear": "captions stand at y=1175 of 1920 and end above 1300",
+   "curiosity": "who threw the first roti, why it breathes, is Baba dead; the last line turns Tara's belief round",
+   "sixty": "100% of the 85 seconds are motion clips",
+   "characters": "Tara, Shera, Dinu Baba approved by photo on 27 Dec; storyteller voice allowed by the owner",
+   "seen_by_owner": "27 Dec, in answer to 'राशिफल का नया version 6 बजे और रोटी वाली video 7:30 बजे public कर दूँ?', after both final versions were sent to him: 'दोनों videos public कर दो'"
+  }
+ }
+}
