@@ -16,12 +16,12 @@ os.makedirs("clips_hd",exist_ok=True)
 for c in sys.argv[1:]:
     o="clips_hd/"+os.path.basename(c)
     if os.path.exists(o) and os.path.getmtime(o)>os.path.getmtime(c): continue
-    t=time.time(); v=cv2.VideoCapture(c); fps=v.get(5); P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1108x1920","-r",str(fps),"-i","-","-c:v","libx264","-crf","9","-preset","veryfast","-pix_fmt","yuv420p",o+".part.mp4"],stdin=subprocess.PIPE); k=0
+    t=time.time(); v=cv2.VideoCapture(c); fps=v.get(5); G=(1920,1108) if v.get(3)>v.get(4) else (1108,1920); P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{G[0]}x{G[1]}","-r",str(fps),"-i","-","-c:v","libx264","-crf","9","-preset","veryfast","-pix_fmt","yuv420p",o+".part.mp4"],stdin=subprocess.PIPE); k=0
     with torch.inference_mode(), torch.autocast("cpu",dtype=torch.bfloat16,enabled=os.environ.get("BF")=="1"):
         while 1:
             ok,f=v.read()
             if not ok: break
             y=n(torch.from_numpy(f[:,:,::-1].copy()).permute(2,0,1)[None].float().contiguous(memory_format=torch.channels_last)/255)[0].float().clamp(0,1).permute(1,2,0).numpy()[:,:,::-1]*255
-            y=cv2.resize(y,(1108,1920),interpolation=cv2.INTER_AREA); y=y*.88+cv2.resize(f,(1108,1920),interpolation=cv2.INTER_CUBIC)*.12; P.stdin.write(y.clip(0,255).astype(np.uint8).tobytes()); k+=1
+            y=cv2.resize(y,G,interpolation=cv2.INTER_AREA); y=y*.88+cv2.resize(f,G,interpolation=cv2.INTER_CUBIC)*.12; P.stdin.write(y.clip(0,255).astype(np.uint8).tobytes()); k+=1
             if os.environ.get("ONE") and k==3: break
     P.stdin.close(); P.wait(); os.replace(o+".part.mp4",o); print(c,k,"frames",round(time.time()-t),"s",flush=True)

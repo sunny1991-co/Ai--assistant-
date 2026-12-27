@@ -34,7 +34,7 @@ def shot(i):
 def big(c):
     clip=f"clips/{c}.mp4"; o=f"big_{c}.mp4"; hd=f"clips_hd/{c}.mp4"; sharp=os.path.exists(hd) and os.path.getmtime(hd)>os.path.getmtime(clip)       # srx.py: enlarged by Real-ESRGAN, not softly
     if sharp:
-        if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(hd): subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",hd,o],check=True,stdout=subprocess.DEVNULL)
+        if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(hd): subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",hd,o,"1920","1080"],check=True,stdout=subprocess.DEVNULL)
         return
     if os.path.exists(clip) and (not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip)): subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf",("" if subprocess.check_output(["ffprobe","-v","error","-select_streams","v","-show_entries","stream=r_frame_rate","-of","csv=p=0",clip],text=True).strip()=="30/1" else "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,")+"scale=1920:1108:flags=lanczos,crop=1920:1080"+("" if sharp else ",unsharp=5:5:.6")+",setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
 with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="act"}))); list(p.map(shot,range(len(SH))))

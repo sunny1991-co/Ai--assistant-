@@ -1,2 +1,91 @@
-{"_":"real CC0 sounds wanted: name -> [search words, seconds to keep]; lab-sounds.yml -> sounds.tar",
-"fire":["campfire crackling close",30],"grind":["stone grinding stone",12],"stonehit":["rock hit stone impact",5],"thunder":["thunder crack close",9],"drips":["cave water drips",20],"splat":["wet dough slap",4],"sizzle":["sizzle pan frying short",10],"crust":["bread crust tear",6],"wheat":["walking through dry grass",10],"run":["footsteps running dirt",8],"chew":["chewing crunchy bread",6],"laugh":["man laugh short deep",5],"grain":["pouring rice grains",6]}
+{
+ "_": "real CC0 sounds wanted: name -> [search words, seconds to keep]; lab-sounds.yml -> sounds.tar",
+ "engine": [
+  "old car engine fails to start",
+  9
+ ],
+ "plane": [
+  "propeller cargo plane takeoff",
+  14
+ ],
+ "crate": [
+  "wooden crate close lid",
+  4
+ ],
+ "bazaar": [
+  "indian market crowd",
+  25
+ ],
+ "harbour": [
+  "harbour seagulls wood ship creak",
+  20
+ ],
+ "loom": [
+  "wooden hand loom weaving",
+  15
+ ],
+ "mill": [
+  "steam textile mill machine",
+  12
+ ],
+ "musket": [
+  "musket volley battle distant",
+  8
+ ],
+ "wind": [
+  "lonely wind soft",
+  15
+ ],
+ "crowd": [
+  "large crowd cheering celebration",
+  15
+ ],
+ "fireworks": [
+  "fireworks distant",
+  10
+ ],
+ "radio": [
+  "old radio tuning",
+  6
+ ],
+ "extinguish": [
+  "water on hot coals",
+  4
+ ],
+ "wheat": [
+  "wheat field breeze",
+  12
+ ],
+ "grain": [
+  "grain pouring",
+  8
+ ],
+ "bicycle": [
+  "bicycle bell old",
+  4
+ ],
+ "rocket": [
+  "rocket launch",
+  14
+ ],
+ "keyboard": [
+  "office typing old keyboards",
+  10
+ ],
+ "vault": [
+  "heavy vault door close",
+  6
+ ],
+ "applause": [
+  "control room applause cheering",
+  12
+ ],
+ "waves": [
+  "calm sea waves morning",
+  15
+ ],
+ "crickets": [
+  "village night crickets",
+  15
+ ]
+}
