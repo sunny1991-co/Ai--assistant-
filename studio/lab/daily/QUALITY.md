@@ -7,3 +7,8 @@ Read this before making anything. The models are channels he sent himself. Same 
 | भजन और भाग्य | Rashifal: as it is, change nothing. Other videos: Bajao Bhakti | photo-real people instead of cartoon ones, gods in the approved look, one line that is sung again and again; old verses (Ramcharitmanas, Surdas, Meera, Gita) with our own tune and voice; never another's recording or tune. The song waits for his word |
 All: one subject per channel and stay with it; a new shot every 2-6 s; real movement; one good voice; no copy of anyone's film, song or words.
 Before showing: put our frames beside the model's frames (i.ytimg.com frames) and say honestly where ours is weaker.
+
+## 27 Dec, 13:55 IST, the owner after seeing the gold film draft
+"ek bar bhi koi movement nahi hai" · "ye to bas photo badal rahe hai" · "Mjhe puri videos movie jaise chahiye"
+- RULE: a film is shown to him only when every scene really moves (people, water, fire, cloth, smoke, vehicles). A still with a moving camera does not count as movement. If one scene is still a picture, say so before he sees it.
+- Plan the length by the motion that the free GPUs can really make that day: a shorter film that moves everywhere beats a long one of pictures.
