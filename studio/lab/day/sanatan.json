@@ -2,11 +2,11 @@
  "pics": {
   "h1": [
    "",
-   "Night sky over the ghats of Varanasi: a majestic elephant made of glowing golden stars and fine light lines walks across the sky, beside it a big full moon and the striped planet Jupiter; small lamps shine on the river below."
+   "Side view of one huge real Indian elephant that stands still on a stone ghat of Varanasi at night, calm, exactly four thick legs all on the ground, its skin glows softly gold as if covered with fine star dust, a big full moon rises behind it on the left, the striped planet Jupiter small on the right, oil lamps on the steps and in the river."
   ],
   "h2": [
    "",
-   "A majestic decorated Indian elephant made of glowing golden starlight stands in front of the carved wooden door of an Indian house at night, marigold garland over the door, gold dust in the air, seen from behind the open door at a low angle."
+   "One real Indian elephant with a red and gold embroidered cloth on its back and gold ornaments on its forehead stands on four thick legs in a lane at night, side three-quarter view, soft golden glow around it, in front of the carved wooden door of an Indian house with a marigold garland and two oil lamps. No people."
   ],
   "h3": [
    "",
@@ -18,7 +18,7 @@
   ],
   "h5": [
    "",
-   "A tired young Indian man in a plain cotton kurta sleeps peacefully on his side in a simple bed, blanket up to his chest, a small warm night lamp, moonlight through the window. Exactly one person."
+   "A tired young Indian man lies on his back asleep in a simple bed, a thick dark blue blanket covers his whole body up to the chin, no hands visible, head on a white pillow, a small warm lamp on the bedside table, moonlight from the window. Exactly one person."
   ],
   "h6": [
    "",
@@ -38,11 +38,11 @@
   ],
   "h10": [
    "",
-   "Two old friends, Indian men of about forty-five, one in a checked shirt, the other in a beige sweater vest, meet after years in a sunny bazaar lane and hug each other with big laughing faces. Exactly these two people in front."
+   "Two old friends, Indian men of about forty-five, meet after years in a sunny bazaar lane: they stand one step apart and shake hands warmly with their right hands, laughing with joy; the left one in a red checked shirt, the right one in a beige sweater vest and white shirt. Exactly these two people."
   ],
   "h11": [
    "",
-   "An Indian woman of thirty in a maroon saree in her own small tailor shop holds up a beautifully embroidered cloth, two customers, a man and a woman, look at the cloth with wide amazed eyes. Exactly three people."
+   "A proud smiling Indian woman of thirty in a maroon saree stands alone behind the wooden counter of her own small cloth shop and holds up with both hands a golden embroidered cloth; colourful folded cloth on the shelves, warm light. Exactly one person."
   ],
   "h12": [
    "",
@@ -58,30 +58,21 @@
   ],
   "h15": [
    "",
-   "Early morning in a stone Shiva temple: an Indian woman in a white and red saree pours clear water from a small brass pot over a black Shivling decorated with bel leaves and flowers, soft light rays, incense smoke. Exactly one person."
+   "Seen from behind at sunrise: an Indian woman in a white saree with red border climbs the stone steps of a Shiva temple and carries a brass pot with both hands in front of her, an orange flag waves on the temple tower, brass bells hang at the gate, mist and soft golden rays. Exactly one person."
   ]
  },
  "seeds": [
-  8411,
-  8512
+  8613,
+  8714
  ],
  "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
   "h1",
   "h2",
-  "h3",
-  "h4",
   "h5",
-  "h6",
-  "h7",
-  "h8",
-  "h9",
   "h10",
   "h11",
-  "h12",
-  "h13",
-  "h14",
   "h15"
  ],
  "run": "28 Dec Rashifal"

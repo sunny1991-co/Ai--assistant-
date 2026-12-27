@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "s",
+ "now": "k28a",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -45,5 +45,16 @@
   "n17": "The grandfather lifts his eyebrows, looks straight at us with pity and speaks softly with clearly moving lips, the ticket examiner beside him stays still with closed lips and slowly nods once, the lantern flickers.",
   "n19": "The young man's fingers slide over his cheek, his eyes grow wider, he gasps, his breath stops, he slowly turns his eyes straight to the camera."
  },
- "note": "batch s is the train story of खुला पिटारा: same common account, second free session, waits for its turn"
+ "note": "batch s is the train story of खुला पिटारा: same common account, second free session, waits for its turn",
+ "k28a": {
+  "kh4": "The man turns the wrench slowly, the dripping water gets less and stops, he nods with relief; leaves move in the light.",
+  "kh6": "The rider looks ahead, slowly slides the phone into his jacket pocket, puts the hand back on the handlebar; city lights glimmer.",
+  "kh7": "The mother moves her finger along the page and smiles, the boy looks up at her and grins shyly, she nods.",
+  "kh8": "The woman peels the peas, the old man warms himself in the sun and nods calmly, the young man stretches and lowers his arm, leaves sway.",
+  "kh9": "The man drops the coin into the clay pot, the woman laughs and claps her hands, he smiles at her.",
+  "kh12": "The old man bends closer, says a few quiet words and moves his raised finger, the young man listens with growing wonder and then smiles.",
+  "kh13": "Husband and wife look at each other and laugh heartily, she shakes her head smiling, sunlight glows.",
+  "kh14": "The couple looks out at the hills, her hair and saree flutter in the wind, he points outside with a smile, clouds drift.",
+  "kh3": "Pigeons fly past the old temple, the bell swings gently, flames of the oil lamps flicker, the sun sinks slowly."
+ }
 }
