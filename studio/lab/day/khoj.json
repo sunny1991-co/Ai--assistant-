@@ -1,17 +1,18 @@
 {
  "todo": [
-  "m1",
-  "m2",
-  "m3",
-  "m4",
-  "m5",
-  "m6"
+  "g1",
+  "g2",
+  "g3",
+  "g4",
+  "g5",
+  "g6",
+  "gk1"
  ],
  "seeds": [
-  9303,
-  9404
+  9511,
+  9612
  ],
- "tail": " Real macro nature documentary photograph, true anatomy, natural light, no text, no letters. Vertical picture, the subject in the upper two thirds.",
+ "tail": " Natural light, true anatomy, sharp skin detail, no text, no letters, no other animal. Vertical picture, the subject in the upper two thirds.",
  "pics": {
   "k1": [
    "dimaag.jpg",
@@ -106,24 +107,24 @@
    "Two living cartoon characters stand side by side on a kitchen floor: on the left a round red Indian LPG gas cylinder that is alive, with big eyes, thick black moustache and a wide open talking mouth on its red steel body, brass valve on top like a little hat, short arms, one finger raised; on the right a small silver pressure cooker that is alive, with big surprised eyes and open mouth on its steel body, black handle, steam puffs from the whistle on its lid. In a warm tidy Indian kitchen, morning light, high budget 3D animated film look, glossy real materials, very expressive. No text, no letters."
   ],
   "g1": [
-   "gaswala.jpg",
-   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, seen from the waist up, startled, mouth open, eyes wide, points down with one hand at a big plain red Indian domestic LPG gas cylinder with round steel collar that stands in front of him in the foreground. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+   "gecko.jpg",
+   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, hangs upside down on a rough white ceiling of an Indian house at night, seen from below at an angle, warm bulb light from the side, its shadow on the ceiling. Exactly one gecko."
   ],
   "g1b": [
    "gaswala2.jpg",
    "The same stout Indian gas delivery man as in the reference picture with exactly the same light brown skin, big black curled moustache, red cap and khaki shirt, close view of head and chest, faces the viewer, tells an exciting secret: eyebrows raised, eyes wide, mouth slightly open, one raised finger beside his face; part of a plain red LPG gas cylinder at the lower right edge. Same bright warm kitchen, soft morning light on his face, his expression is friendly. High budget 3D animated film look, razor sharp. All hands with five fingers. No other people. No text, no letters."
   ],
   "g3": [
-   "grahak.jpg",
-   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, bends curiously over the steel collar of a big plain red Indian domestic LPG gas cylinder with round steel collar in the foreground and looks at it, one hand on the collar, his whole face visible, slightly open mouth. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+   "gecko.jpg",
+   "Real macro photograph from the side: one front foot of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, pressed flat on a white wall, toes spread wide, the toe pads show fine ridges; the head with the big eye is out of focus behind."
   ],
   "g4": [
-   "gas.jpg",
-   "The same two men as in the reference picture with the same clothes behind the same cylinder: on the right the thin man with glasses and sky blue kurta is terrified, eyes wide, mouth open, both hands on his cheeks; on the left the stout man with moustache, red cap and khaki shirt laughs kindly and calms him with an open palm. Both seen from the waist up. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+   "gecko.jpg",
+   "Real macro photograph from the side: one front foot of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, just lifting from a white wall, the toe tips curl upward and backward away from the wall while the palm still touches it, warm side light."
   ],
   "g5": [
-   "gaswala.jpg",
-   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, stands in the lower third of the picture, seen from the chest up, faces the viewer, raised finger, wise smile, open mouth; above him on the kitchen wall hangs one big empty dark green blackboard with wooden frame that fills the upper half of the picture. The board is completely empty. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
+   "gecko.jpg",
+   "Real wildlife macro portrait of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, head and shoulders on a wall, looks at the camera with a big shining eye, warm light of a bulb, dark room behind."
   ],
   "g9": [
    "grahak.jpg",
@@ -260,6 +261,14 @@
   "m6": [
    "",
    "Macro photograph of one common house fly caught in a round spider web, its wings and legs stuck to the fine silk threads that bend around it, small clear glue droplets on the threads, soft green blurred background, morning light."
+  ],
+  "g2": [
+   "gecko.jpg",
+   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, climbs straight up a yellow painted old house wall beside a glowing tube light at night, tail curved, body pressed to the wall. Exactly one gecko."
+  ],
+  "g6": [
+   "gecko.jpg",
+   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, sits completely still on a white wall high in the corner under the ceiling of a dim Indian room, moonlight from a window, seen from below. Exactly one gecko."
   ]
  },
  "talks": [
@@ -356,7 +365,16 @@
    },
    "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 65 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line low and dangerous, 'sivaay iske' with a small smile. 'chipakte hi nahin' surprised. 'khel khatam' short and firm. 'zyada chipakne lage' amazed. Never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
    "text": "इस जाल में, हर कीड़ा फँस जाता है... सिवाय इसके!\nआख़िर मकड़ी, अपने ही जाल में क्यों नहीं चिपकती?\nजवाब, इसी जाल में छुपा है।\nगोल जाल बनाने वाली मकड़ी... दो तरह के धागे बुनती है।\nपहले, बीच से बाहर की तरफ़... सीधे धागे।\nये, चिपकते ही नहीं! यही उसका रास्ता हैं।\nफिर वो, गोल-गोल घूमकर... एक और धागा लगाती है।\nइस धागे पर होती हैं, गोंद की नन्ही-नन्ही बूँदें!\nमक्खी को, ये फ़र्क़ पता नहीं होता...\nवो गोंद वाले धागे से टकराती है... और खेल ख़त्म!\nलेकिन जाल बुनते वक़्त, मकड़ी को भी... गोंद वाला धागा छूना पड़ता है।\nतब भी वो, क्यों नहीं चिपकती?\nवैज्ञानिकों ने, उसके पैरों को बहुत पास से देखा...\nउन पर बारीक बाल थे... जो गोंद को, बस ज़रा सा छूते हैं।\nऔर पैरों पर, एक ख़ास परत भी मिली!\nवैज्ञानिकों ने, जब वो परत धो दी...\nतो वही पैर, ज़्यादा चिपकने लगे!\nऊपर से मकड़ी, हर पैर... बहुत सँभालकर उठाती है।\nयानी जाल सबके लिए है... पर रास्ता, सिर्फ़ उसी को पता है!\nतो अगली बार, मकड़ी का जाल दिखे...\nतो याद रखना,"
+  },
+  {
+   "name": "gk1",
+   "takes": 3,
+   "voices": {
+    "A": "Charon"
+   },
+   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 70 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line in a surprised low voice. 'paanch laakh baal' amazed. 'kan... kheenchne lagte hain' like a secret. 'ab sabse ajeeb baat' slow, dark. Lively, with ups and downs in the voice, never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
+   "text": "ये उल्टी चल रही है... और गिरती नहीं!\nन इसके पैरों में गोंद है... न कोई चूसने वाला कप।\nफिर छिपकली, छत से नीचे क्यों नहीं गिरती?\nइसका पंजा देखो... काँच के इस पार से।\nउँगलियों के नीचे, पतली-पतली धारियाँ हैं।\nथोड़ा और पास जाओ... तो ये धारियाँ, बालों का जंगल निकलती हैं!\nटोके नाम की बड़ी छिपकली के, एक ही पंजे पर... क़रीब पाँच लाख बाल होते हैं!\nऔर हर बाल का सिरा... सैकड़ों नन्ही नोकों में बँट जाता है।\nये नोकें, दीवार के इतने पास पहुँच जाती हैं...\nकि दीवार और पंजे के कण... एक-दूसरे को खींचने लगते हैं!\nएक नोक की ताक़त, ना के बराबर है।\nपर जब लाखों नोकें, एक साथ पकड़ें... तो पूरा शरीर टिक जाता है।\nलेकिन पकड़ इतनी पक्की है... तो ये भागती कैसे है?\nये अपनी उँगलियाँ, उल्टी तरफ़ मोड़ती है...\nऔर पंजा, टेप की तरह... किनारे से उखड़ जाता है!\nअब, सबसे अजीब बात।\nवैज्ञानिकों ने देखा... मरने के थोड़ी देर बाद भी, पंजे की पकड़ कमज़ोर नहीं पड़ी!\nयानी चिपकने में... इसे कोई मेहनत ही नहीं लगती!\nमेहनत लगती है... तो बस, छोड़ने में।\nअगली बार, छत पर छिपकली दिखे... तो डरना मत।\nबस, इतना सोचना..."
   }
  ],
- "run": "27 Dec try 2 1798330508"
+ "run": "27 Dec gecko"
 }
