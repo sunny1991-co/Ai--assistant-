@@ -27,5 +27,7 @@ while time.monotonic() - t0 < 330 * 60:
     if now != have:
         have = now; print("\n".join(R), flush=True); subprocess.run("tar cf ../harvest.tar *.mp4 && gh release upload lab-channels ../harvest.tar --clobber -R \"$GITHUB_REPOSITORY\"", shell=True, cwd=OUT / "all")
         print(f"HEARD {(time.monotonic() - t0) / 60:.0f} min have", sorted(have), "missing", sorted(set(WANT["need"]) - have), flush=True)
+    (OUT / "kaggle-state.txt").write_text(time.strftime("%F %T UTC\n", time.gmtime()) + "\n".join(R) + "\n")      # a running job's log cannot be read from outside: the state goes up as a file
+    subprocess.run('gh release upload lab-channels kaggle-state.txt --clobber -R "$GITHUB_REPOSITORY"', shell=True, cwd=OUT)
     if set(WANT["need"]) <= have: break
     time.sleep(240)
