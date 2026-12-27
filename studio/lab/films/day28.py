@@ -27,14 +27,14 @@ for k,_,a,_m in SIGNS:
     if k in PICK: SHOTS.append(P(b,PICK[k],1.0,1.1,.5,.35))
     if k==2: SHOTS.append(P(25.3,"z_fan",1.0,1.06))
     if k==4: SHOTS+=[P(b,"h9",1.0,1.08,.5,.35),P(50.3,"z_guru",1.0,1.06),P(52.05,"h16",1.0,1.1,.5,.35)]
-    if k==7: SHOTS+=[P(b,"h10",1.0,1.08,.5,.35),P(61.85,"z_bazaar",1.0,1.06),P(65.0,"z_dawn",1.0,1.06)]
+    if k==7: SHOTS+=[P(b,"h10",1.0,1.08,.5,.35),P(61.85,"z_coins",1.0,1.06),P(65.0,"z_dawn",1.0,1.06)]
     if k==8: SHOTS+=[P(b,"h11",1.0,1.09,.5,.35),P(71.5,"h11",1.25,1.16,.5,.2),P(72.88,"h18",1.0,1.09,.5,.35)]
     if k==12: SHOTS+=[P(b,"h12",1.0,1.08,.5,.3),P(79.6,"z_lotus",1.0,1.06),P(82.7,"h17",1.0,1.09,.5,.35)]
     if k==11: SHOTS+=[P(b,"h2",1.12,1.2,.5,.6),P(90.55,"h13",1.0,1.08,.5,.35),P(93.05,"z_train",1.0,1.05),P(95.35,"z_sun",1.0,1.06),P(97.7,"z_mars",1.0,1.06)]
 SHOTS+=[P(100.72,"h15",1.0,1.1,.5,.4),P(104.8,"z_aarti",1.0,1.05)]
 i=[x for x in range(len(SHOTS)) if SHOTS[x][1]=="sign" and SHOTS[x][2]==11][0]; SHOTS.insert(i,P(85.95,"h2",1.0,1.1,.5,.6))
 MOVE={f"new/god-h{n}.jpg":(f"kh{n}",.6) for n in range(1,20)}
-MOVE.update({f"new/god-z_{n}.jpg":(f"z_{n}",1.) for n in "wheel2 lamps fan guru bazaar dawn lotus train sun mars aarti".split()})
+MOVE.update({f"new/god-z_{n}.jpg":(f"z_{n}",1.) for n in "wheel2 lamps fan guru coins dawn lotus train sun mars aarti".split()})
 MOVE["new/god-dop.jpg"]=("s_dopahar",.7)
 LEAD=.15; BED=.07; HIT0=.12
 STOP={12:85.9}
