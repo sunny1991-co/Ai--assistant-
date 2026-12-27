@@ -46,6 +46,17 @@ def job(name):
             except Exception as e: err = f"SAW {name} {who} {vid} {type(e).__name__} {str(e)[:80]}"; time.sleep(8)  # noqa: BLE001,E701
         else: out.append(err)
     return out
+last = (Path(__file__).resolve().parent / "daily" / "run.txt").read_text().strip().splitlines()[-1]
+if " SEARCH " in last:          # one look at a subject: "date SEARCH days | words | words"; nothing else is read or watched
+    days, *words = [x.strip() for x in last.split(" SEARCH ")[1].split("|")]; ids = []
+    for q in words:
+        for o in ("viewCount", "date"):
+            r = cr.get("search", {"part": "id", "q": q, "type": "video", "order": o, "maxResults": 50, "regionCode": "IN", "relevanceLanguage": "hi", "publishedAfter": (now - datetime.timedelta(days=int(days))).strftime("%Y-%m-%dT%H:%M:%SZ")}); ids += [i["id"]["videoId"] for i in r.get("items", [])]
+    v = cr.videos(list(dict.fromkeys(ids))); subs = {}
+    for k in range(0, len(cs := list({x["channel_id"] for x in v})), 50):
+        for c in cr.get("channels", {"part": "statistics", "id": ",".join(cs[k:k + 50])})["items"]: subs[c["id"]] = int(c["statistics"].get("subscriberCount", 0))
+    for x in sorted(v, key=lambda x: -x["views"]): print(f"FOUND {x['views']} | {x['published'][:10]} | subs {subs.get(x['channel_id'], 0)} | {x['seconds']}s | {x['id']} | {x['channel'][:30]} | {x['title'][:90]}")
+    print("OURS units", dict(cr.UNITS)); sys.exit()
 with ThreadPoolExecutor(3) as p:
     for o in p.map(job, Q): print("\n".join(o), flush=True)
 print("OURS units", dict(cr.UNITS))
