@@ -42,3 +42,5 @@ Facts: 46.91 t in four shipments, 4 to 18 July 1991, about 405 million dollars, 
 36. मंज़िल अभी दूर है। बहुत से घरों तक, ये रोशनी पहुँचनी बाक़ी है।
 37. पर जिस देश ने अपना सोना, सड़क पर खड़ा देखा हो... वो दोबारा, झुकना नहीं चाहता।
 38. आपके घर में, सन इक्यानवे की कोई याद है? आज अपने बड़ों से पूछिए... और हमें भी बताइए।
+
+27 Dec 16:05 IST, more real footage (two.tar, tools/sona_grade2.py): gold bars, gears, fireworks crowd (zoomed in: European house at the edge), palms, wood stove (Pixabay); rocket launch at night = NASA SVS14164, public domain. Mill wheel (CC0) graded but not used: its turning cannot be seen. 24 of 69 shots are now real films, about 37 people pictures still wait for motion (harvest run 52089958009, Hugging Face batch gD).
