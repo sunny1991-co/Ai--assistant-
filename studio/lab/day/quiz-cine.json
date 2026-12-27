@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "rt gA gB gC",
+ "now": "rt gD",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -196,5 +196,15 @@
   "rt18": "The old man keeps his eyes closed and his lips closed the whole time, he chews very slowly and calmly, his beard moves a little, he breathes in deeply. The young man bends closer and looks at him with worry. Nothing falls, no food, both hands of the old man rest on his lap.",
   "rt19": "The old man looks up from the bread, a big happy smile spreads over his face, his eyes shine, he nods and speaks one short sentence with moving lips. Both hands hold their pieces of bread firmly and still, the bread stays whole, nothing falls, only a very thin wisp of steam.",
   "rt14": "The round bread on the hot stone slowly swells up bigger and sinks a little again as if it breathes, thin steam rises, small flames move behind it. Clean surface, no pieces fly."
+ },
+ "gD": {
+  "gs5": "The guard with the moustache turns his head slowly and looks watchfully into the rain, raindrops run down the van, the street lamp trembles in puddles. The rifle stays on his shoulder. Slow push in.",
+  "ge2": "The little golden bird turns its head, hops once and flutters its wings a little, the river glitters behind it, warm morning light. Slow push in.",
+  "ge3": "The long queue at the petrol pump inches forward, people talk, wipe their foreheads and look ahead, heat haze over the road. Camera glides slowly to the side.",
+  "ge4": "The clerk writes slowly in the ledger with his pen, the men behind him shift and carry sacks, dust floats in the window light. The coins stay still. Slow push in.",
+  "ge5": "The ox cart full of cotton rolls slowly along the path, the cotton sways in the wind, smoke rises from the ships far behind. Camera rises slowly.",
+  "ge9": "The men let golden grains run through their fingers into the sack and smile at each other, the water glitters, the ship stands still. Slow push in.",
+  "ge13": "The women in saris and the men in the control room clap, cheer and hug each other, screens glow blue. Camera moves slowly closer.",
+  "gs8": "The very thin white cloth glides slowly through the golden ring in the hand and flows softly down, light shines through it. The hand stays still. Slow push in."
  }
 }
