@@ -17,8 +17,8 @@ Q = ["ये पक्षी आगे ही नहीं... पीछे क�
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
 CLIPS = {}
 WIKI = []
-EXACT = ["File:Hemidactylus turcicus on teflon.webm", "File:Living gecko hunting the pointer of a mouse.webm"]
-PICS = []
+EXACT = []
+PICS = ["Tokay gecko", "Gekko gecko"]
 
 
 def hear(path, key):
