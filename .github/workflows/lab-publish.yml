@@ -16,15 +16,15 @@ jobs:
     outputs:
       channels: ${{ steps.w.outputs.channels }}
     steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 2}
+      - {id: c1, uses: actions/checkout@v4, timeout-minutes: 3, continue-on-error: true, with: {fetch-depth: 2, filter: 'blob:none', sparse-checkout: studio/lab/pub/none}}      # 27 Dec: the fetch hung for 20 minutes twice
+      - {if: steps.c1.outcome != 'success', uses: actions/checkout@v4, timeout-minutes: 4, with: {fetch-depth: 2, filter: 'blob:none', sparse-checkout: studio/lab/pub/none}}
       - id: w
         run: echo "channels=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'studio/lab/pub/*/pass.json' | cut -d/ -f4 | python3 -c 'import sys,json; print(json.dumps([x for x in sys.stdin.read().split() if x in ("sanatan","khoj","quiz")]))')" >> "$GITHUB_OUTPUT"
   publish:
     needs: which
     if: needs.which.outputs.channels != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -38,7 +38,8 @@ jobs:
       YOUTUBE_REFRESH_TOKEN: ${{ matrix.channel == 'quiz' && (secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN) || matrix.channel == 'khoj' && secrets.YT_REFRESH_TOKEN_KHOJ || matrix.channel == 'sanatan' && secrets.YT_TOKEN_OWNER || '' }}
       SECRET_2: ${{ matrix.channel == 'quiz' && secrets.YT_EXAMADDA_CLIENT_SECRET || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - {id: c1, uses: actions/checkout@v4, timeout-minutes: 4, continue-on-error: true}
+      - {if: steps.c1.outcome != 'success', uses: actions/checkout@v4, timeout-minutes: 5}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow

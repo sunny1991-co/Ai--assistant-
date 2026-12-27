@@ -16,8 +16,9 @@ Q = ["ये पक्षी आगे ही नहीं... पीछे क�
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
 CLIPS = {}
-WIKI = ["gecko teflon", "gecko hunting pointer", "gecko wall", "lizard ceiling", "Hemidactylus frenatus"]
-PICS = ["Tokay gecko", "Hemidactylus frenatus wall", "Hemidactylus flaviviridis", "gecko glass underside", "house gecko ceiling"]
+WIKI = []
+EXACT = ["File:Hemidactylus turcicus on teflon.webm", "File:Living gecko hunting the pointer of a mouse.webm"]
+PICS = []
 
 
 def hear(path, key):
@@ -89,6 +90,13 @@ with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
         print(line, flush=True)
+for n, t in enumerate(EXACT):          # one named film: the address from the archive itself, fetched in one go
+    import subprocess, urllib.parse
+    u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "titles": t, "prop": "videoinfo", "viprop": "url|size|derivatives"})
+    v = list(json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (free footage search; python-urllib)"}), timeout=60))["query"]["pages"].values())[0]["videoinfo"][0]
+    d = sorted((x for x in v.get("derivatives", []) if "webm" in x["src"] and x.get("height", 0) <= 1080), key=lambda x: x.get("height", 0)); a = d[-1]["src"] if d else v["url"]
+    r = subprocess.run(["curl", "-sS", "-m", "240", "-A", "Mozilla/5.0 (free footage search)", "-o", str(out / f"w-exact{n}.webm"), "-w", "%{http_code} %{size_download}", a], capture_output=True, text=True)
+    print("HEARD exact", t, a, r.stdout, r.stderr[:100], flush=True)
 for line in [*map(commons, WIKI), *map(pics, PICS)]:
     print(line, flush=True)
 # voice: Gemini (day/khoj.json tk1, tk2), Sarvam's free credit of this channel is used up
