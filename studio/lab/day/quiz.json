@@ -1,13 +1,48 @@
 {
  "todo": [
-  "r16c"
+  "s1",
+  "s2",
+  "s3",
+  "s4",
+  "s5",
+  "s6",
+  "s7",
+  "s8",
+  "s9",
+  "s10",
+  "s11",
+  "s12",
+  "s13",
+  "s14",
+  "s15",
+  "s16",
+  "s17",
+  "s18",
+  "s19",
+  "s20",
+  "s21",
+  "s22",
+  "s23",
+  "s24",
+  "s25",
+  "s26",
+  "s27",
+  "s28",
+  "s29",
+  "s30",
+  "s31",
+  "s32",
+  "s33",
+  "s34",
+  "s35",
+  "sg1",
+  "sg2"
  ],
  "seeds": [
-  7105,
-  7206,
-  7307
+  7401,
+  7502
  ],
- "tail": " High-end 3D animated feature film look, expressive faces, warm emotional light, rich detail, cinematic, all hands with five fingers, vertical picture, no text, no letters.",
+ "tail": " Real photograph, still from a live-action historical feature film, natural skin and cloth, true Indian faces, period-correct clothes and things, soft natural light, fine film grain, wide picture 16:9. No text, no letters, no numbers, no flags with writing.",
  "pics": {
   "q1": [
    "",
@@ -420,14 +455,174 @@
   "r16c": [
    "tara-close.jpg",
    "Keep the young woman of the picture exactly: the same thin young Indian face, same dark brown skin, same nose and lips, same black braid, necklace and brown hide dress, same cave and firelight. Only her expression changes: the pain is gone, her head is lifted a little and turned to the side, she smells something wonderful, eyes half closed, lips closed, the beginning of a soft smile. Both arms hang down, no hand in the picture. Exactly one person. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, film grain, shallow depth of field. Stone age: nothing of metal. No text."
+  ],
+  "s1": [
+   "",
+   "Night, July 1991, airport in Bombay in the rain: armed Indian guards in khaki uniform stand around open wooden crates full of shining gold bars beside the loading ramp of a cargo aircraft, wet tarmac, yellow lamps."
+  ],
+  "s2": [
+   "",
+   "Very close: stacked heavy gold bars in an old wooden crate lined with straw, a man's hand in a khaki sleeve closes the lid, only a strip of light still falls on the gold."
+  ],
+  "s3": [
+   "",
+   "An Indian official of fifty in a white shirt sits alone late at night in a dark government office of 1991, table lamp, tall piles of files, a ceiling fan, he holds his head and looks at an open empty steel safe. Exactly one person."
+  ],
+  "s4": [
+   "",
+   "A dark blue armoured van of 1991 stands broken down in the middle of a wet Bombay street at night with open bonnet and steam, armed guards in khaki with rifles stand nervously around it, old yellow and black taxis behind."
+  ],
+  "s5": [
+   "",
+   "Close view: a young Indian guard in khaki with a rifle in front of the back door of the armoured van looks over his shoulder with worried eyes, rain on his face, street lamp behind. Exactly one person."
+  ],
+  "s6": [
+   "",
+   "Aerial view of a rich Indian river port around 1700 at golden sunrise, sailing ships, boats, warehouses, elephants with loads, crowded bazaar, domes."
+  ],
+  "s7": [
+   "",
+   "A busy cloth and spice bazaar in India around 1700, merchants in turbans weigh silver coins and spices on brass scales, rolls of coloured cloth, sun rays in the dust."
+  ],
+  "s8": [
+   "",
+   "Very close: an Indian woman's hand pulls a long piece of extremely fine transparent white muslin through a small gold ring, sunlight shines through the cloth. Only one hand and the ring."
+  ],
+  "s9": [
+   "",
+   "European sailing ships of the 18th century at an Indian wharf, Indian porters carry big bales of white cloth up the gangway, a wooden chest full of silver coins stands open in front."
+  ],
+  "s10": [
+   "",
+   "Three English merchants of the 18th century in red and dark coats and white wigs bow politely with a gift box before an Indian nawab on a carpeted seat in a pillared hall, courtiers watch."
+  ],
+  "s11": [
+   "",
+   "Battlefield under monsoon clouds, Bengal 1757: a row of soldiers in red coats with muskets in smoke, cannon, far away an elephant and fleeing horsemen in a mango grove. No blood."
+  ],
+  "s12": [
+   "",
+   "A huge steam-powered cotton mill in England around 1830, long rows of iron spinning machines, white cotton dust in the light, workers small in the distance."
+  ],
+  "s13": [
+   "",
+   "An old Indian weaver with white beard, bare chest and white dhoti sits in the half-dark before his empty dusty wooden handloom, his hand rests on the frame, cobweb, one ray of light. Exactly one person."
+  ],
+  "s14": [
+   "",
+   "Bengal 1943: a long line of thin tired village people with empty bowls waits in dust before a closed grain store, seen from behind, pale light, quiet and dignified."
+  ],
+  "s15": [
+   "",
+   "Very close: the two thin open hands of an old woman with a few grains of rice in them, blurred dusty background."
+  ],
+  "s16": [
+   "",
+   "Midnight 15 August 1947 in Delhi: a huge joyful crowd in white clothes with oil lamps and torches in front of a big lit government building with a dome, people embrace, fireworks."
+  ],
+  "s17": [
+   "",
+   "Dawn after the celebration, 1947: a thin young Indian father in patched clothes carries his small son on his shoulders along an empty road with torn paper garlands, both look to the horizon. Exactly two people."
+  ],
+  "s18": [
+   "",
+   "Cracked dry farmland in India 1965, an old farmer in a white turban squats and lets dust run through his fingers, a thin ox behind him. Exactly one person."
+  ],
+  "s19": [
+   "",
+   "A big cargo ship of the 1960s in an Indian harbour, cranes lift nets full of wheat sacks, hundreds of people wait with empty sacks at the fence."
+  ],
+  "s20": [
+   "",
+   "India 1965, evening: a village family of five sits around a big wooden radio on a cot and listens seriously, oil lamp light."
+  ],
+  "s21": [
+   "",
+   "Very close: a woman's hand pours a little water on a glowing clay stove, smoke and steam rise, empty steel plates beside it, dark simple kitchen of 1965. Only one hand."
+  ],
+  "s22": [
+   "",
+   "A smiling Sikh farmer in a blue turban, 1966, holds a handful of golden wheat seed over an open sack in the morning sun. Exactly one person."
+  ],
+  "s23": [
+   "",
+   "Punjab at sunset: an endless golden wheat field in the wind, a farmer family of four walks through it with arms brushing the ears, seen from behind."
+  ],
+  "s24": [
+   "",
+   "Mountains of golden wheat in an Indian grain market, workers throw grain into the air with wooden shovels, dust glows in the sun."
+  ],
+  "s25": [
+   "",
+   "Inside a small white church in Kerala in 1963 used as a workshop: young Indian engineers in white shirts bend over the open metal body of a slim rocket on a wooden table, sunlight through the church windows."
+  ],
+  "s26": [
+   "",
+   "Kerala 1963: a young Indian man in a white shirt pushes an old black bicycle along a sandy palm path, a shining metal rocket nose cone is tied on the carrier, a second man in a shirt steadies it from behind. Exactly two people."
+  ],
+  "s27": [
+   "",
+   "A slim small rocket rises with bright fire and smoke from a palm beach in Kerala at dusk, fishermen beside their boats look up."
+  ],
+  "s28": [
+   "",
+   "India in the middle of the 1990s: a bright office with rows of old beige computers, young Indian men and women work and laugh, sunlight."
+  ],
+  "s29": [
+   "",
+   "Wooden crates with gold bars stand on a steel trolley in a bright bank vault, an elderly Indian official in a white shirt breathes out with relief and lays his hand on the crate. Exactly one person."
+  ],
+  "s30": [
+   "",
+   "The surface of the Moon: a small golden four-legged lander stands on grey dust near deep dark craters, long shadows, the blue Earth low over the horizon."
+  ],
+  "s31": [
+   "",
+   "A small Indian village tea stall in the evening, people of all ages before an old television, they jump up and shout with joy, arms in the air."
+  ],
+  "s32": [
+   "",
+   "A huge modern bank vault in India, endless steel shelves full of shining gold bars, a guard in uniform walks through with a lamp. Exactly one person."
+  ],
+  "s33": [
+   "",
+   "A small clay house in an Indian village at dusk without electric light, a girl of ten reads a book in the light of one oil lamp on the threshold, far away the lights of a big city. Exactly one person."
+  ],
+  "s34": [
+   "",
+   "Sunrise over India: the same armoured dark blue van drives away on an empty road along the sea in Bombay, golden light on wet asphalt, seen from behind."
+  ],
+  "s35": [
+   "",
+   "An Indian grandfather of seventy and his granddaughter of twelve sit on a sofa with an old photo album, he points at a photo and tells, she listens with big eyes, warm lamp. Exactly two people."
   ]
  },
- "talks": [],
+ "talks": [
+  {
+   "name": "sg1",
+   "takes": 2,
+   "voices": {
+    "N": "Algieba"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller, natural everyday Hindi, never an announcer, never a news reader.\n### DIRECTOR'S NOTES\nA true story of his own country. Calm and unhurried: the listener wants to look at each picture. After every line a quiet pause of about one second. Never louder than a talk across a table.\nFirst line low, like a secret. 'girvi' heavy. 'kharab ho gayi' surprised. 'vapasi ki' with quiet pride. The muslin line with wonder. 'chup hote gaye' slow and sad. The famine very soft. Midnight 1947 warm, then sober.\n#### TRANSCRIPT\n",
+   "text": "जुलाई, सन इक्यानवे। भारत का सोना... चुपचाप, देश से बाहर जा रहा था।\nक़रीब सैंतालीस टन सोना... गिरवी।\nक्योंकि विदेश से तेल और सामान मँगाने के पैसे, बस कुछ हफ़्तों के बचे थे।\nबंदूकों के पहरे में, सोने से भरी एक गाड़ी मुंबई की सड़क पर निकली... और बीच रास्ते में, ख़राब हो गई!\nजिस देश को कभी सोने की चिड़िया कहते थे... उसका सोना, सड़क पर खड़ा था।\nपर ये कहानी हार की नहीं है। ये कहानी है... वापसी की।\nचलिए, तीन सौ साल पीछे।\nसन सत्रह सौ। माना जाता है कि दुनिया की लगभग एक चौथाई कमाई, अकेले हिंदुस्तान में होती थी।\nढाका की मलमल इतनी महीन थी, कि लोग कहते थे... पूरा थान, एक अँगूठी से निकल जाए।\nसमंदर पार से जहाज़ आते, चाँदी उतारते... और हमारा कपड़ा भरकर ले जाते।\nउन्हीं जहाज़ों में, एक कंपनी भी आई। नाम था, ईस्ट इंडिया कंपनी।\nआई थी सौदा करने। पर सत्रह सौ सत्तावन में, प्लासी की लड़ाई के बाद... वो मालिक बन बैठी।\nअब कपास हमारे खेत की थी... और कपड़ा, इंग्लैंड की मशीनों का।\nगाँव-गाँव में करघे... एक-एक करके, चुप होते गए।\nफिर आया, उन्नीस सौ तैंतालीस। बंगाल में अकाल पड़ा।\nक़रीब बीस लाख लोग चले गए... एक मुट्ठी चावल के इंतज़ार में।\nपंद्रह अगस्त, उन्नीस सौ सैंतालीस। आधी रात को, देश आज़ाद हुआ।\nपर हाथ ख़ाली थे। एक हिंदुस्तानी की औसत उम्र थी... बस बत्तीस साल।\nऔर दुनिया की कमाई में हमारा हिस्सा, एक चौथाई से घटकर... सौ में सिर्फ़ चार रह गया था।"
+  },
+  {
+   "name": "sg2",
+   "takes": 2,
+   "voices": {
+    "N": "Algieba"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller, natural everyday Hindi, never an announcer, never a news reader.\n### DIRECTOR'S NOTES\nA true story of his own country. Calm and unhurried: the listener wants to look at each picture. After every line a quiet pause of about one second. Never louder than a talk across a table.\nMiddle and end of the story. Begins sober. Shastri's words simple and honest; his own kitchen fire almost a whisper. 'sona ugal diya' glad. 'cycle par' amused. 'chaand' slow, moved, proud but quiet. Last line friendly, with a small smile.\n#### TRANSCRIPT\n",
+   "text": "फिर उन्नीस सौ पैंसठ। सूखा भी, और जंग भी। चूल्हे टिके थे, अमेरिका से आने वाले गेहूँ पर।\nतब प्रधानमंत्री लाल बहादुर शास्त्री ने देश से कहा... हफ़्ते में एक वक़्त का खाना छोड़ दीजिए।\nऔर कहते हैं, सबसे पहले चूल्हा बुझा... उनके अपने घर का।\nअगले साल, जहाज़ से उतरा, अठारह हज़ार टन नए गेहूँ का बीज।\nकिसान ने वो बीज मिट्टी में डाला... और मिट्टी ने, सोना उगल दिया।\nजो देश गेहूँ माँगता था... वो आगे चलकर, दुनिया को अनाज बेचने लगा।\nउधर केरल के एक गाँव में, एक गिरजाघर के अंदर... कुछ नौजवान, रॉकेट जोड़ रहे थे।\nऔर रॉकेट की नोक आई थी... साइकिल पर!\nसाइकिल वाला देश... और आसमान का सपना।\nफिर वही, सन इक्यानवे। ख़ज़ाना ख़ाली... सोना गिरवी।\nपर उस रात ने, देश को जगा दिया। बंद दरवाज़े खुले। नए कारख़ाने, नए काम, कंप्यूटर।\nऔर उसी साल के ख़त्म होने से पहले... गिरवी रखा सोना, छुड़ा लिया गया।\nअठारह साल बाद, भारत ने ख़ुद जाकर... दो सौ टन सोना और ख़रीदा।\nऔर फिर, तेईस अगस्त, दो हज़ार तेईस। वही साइकिल वाला देश... चाँद के दक्षिणी ध्रुव के पास उतरा। दुनिया में, सबसे पहले।\nऔर वो सोना? वो भी, अब घर लौट रहा है।\nआज भारत के पास, आठ सौ अस्सी टन सोना है। और उसमें से सात सौ चालीस टन... अपने ही देश की तिजोरियों में।\nमंज़िल अभी दूर है। बहुत से घरों तक, ये रोशनी पहुँचनी बाक़ी है।\nपर जिस देश ने अपना सोना, सड़क पर खड़ा देखा हो... वो दोबारा, झुकना नहीं चाहता।\nआपके घर में, सन इक्यानवे की कोई याद है? आज अपने बड़ों से पूछिए... और हमें भी बताइए।"
+  }
+ ],
  "why": "train story, characters 1 3 5 chosen by the owner",
  "run": "27 Dec Tara smells the bread, own face",
  "seeds_all": [
   7061,
   7122,
   7183
- ]
+ ],
+ "wide": true
 }

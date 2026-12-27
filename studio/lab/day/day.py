@@ -14,7 +14,7 @@ def pic(job):
     name, (ref, text), seed = job
     for _ in range(3):
         try:
-            form = {"prompt": text + J["tail"], "width": "768", "height": "1344", "seed": str(seed)}
+            form = {"prompt": text + J["tail"], "width": "1344" if J.get("wide") else "768", "height": "768" if J.get("wide") else "1344", "seed": str(seed)}
             for k, r in enumerate(ref.split("+") if ref else []): form[f"input_image_{k}"] = (here / "ref" / r).read_bytes()     # "a.jpg+b.jpg": two references
             Image.open(io.BytesIO(makeover_stages._cf("black-forest-labs/flux-2-klein-4b", form=form))).convert("RGB").save(out / f"{name}-{seed}.jpg", quality=94); return f"PIC {name} {seed} ok"
         except Exception as e: err = str(e)[:150]  # noqa: BLE001,E701
@@ -28,7 +28,7 @@ def hf_pic(name, ref, text, seed):
             from gradio_client import Client, handle_file
             if t not in CL: CL[t] = Client("black-forest-labs/FLUX.2-klein-4B", token=t, verbose=False)
             im = [{"image": handle_file(str(here / "ref" / r)), "caption": None} for r in ref.split("+")] if ref else None
-            USED.append(name); r = CL[t].predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=576, height=1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
+            USED.append(name); r = CL[t].predict(prompt=text, input_images=im, mode_choice="Distilled (4 steps)", seed=seed, randomize_seed=False, width=1024 if J.get('wide') else 576, height=576 if J.get('wide') else 1024, num_inference_steps=4, guidance_scale=1.0, prompt_upsampling=False, api_name="/infer")
             p = r[0]; Image.open(p["path"] if isinstance(p, dict) else p).convert("RGB").save(out / f"{name}-{seed}.jpg", quality=95); return f"PIC {name} {seed} ok (Hugging Face)"
         except Exception as e:  # noqa: BLE001
             if "quota" in str(e).lower() or "limit" in str(e).lower(): HF.remove(t)

@@ -38,7 +38,7 @@ try:
         if t1 - t0 > LIMIT: report["clips"][key] = {"ok": False, "error": "no time left"}; continue
         try:
             kw = {"image": [Image.open(io.BytesIO(base64.b64decode(REFS[x]))).convert("RGB") for x in ref.split("+")]} if ref else {}
-            with torch.no_grad(): im = pipe(prompt_embeds=words[name].to("cuda:0"), height=1344, width=768, guidance_scale=1.0, num_inference_steps=4, generator=torch.Generator("cpu").manual_seed(seed), **kw).images[0]
+            with torch.no_grad(): im = pipe(prompt_embeds=words[name].to("cuda:0"), height=H, width=W, guidance_scale=1.0, num_inference_steps=4, generator=torch.Generator("cpu").manual_seed(seed), **kw).images[0]
             im.save(out / f"{key}.jpg", quality=94); report["clips"][key] = {"ok": True, "seconds": round(time.time() - t1)}
         except Exception as exc: report["clips"][key] = {"ok": False, "error": (type(exc).__name__ + ": " + str(exc))[:300]}; gc.collect(); torch.cuda.empty_cache()
         save()
@@ -56,7 +56,7 @@ if os.environ.get("GET"):                                   # a run that finishe
         time.sleep(45)
     print("HEARD", json.dumps(gpu_clip.fetch(h, out, u))[:5000], flush=True); sys.exit(0 if list(out.glob("*.jpg")) else 1)
 for turn in range(40):         # both free sessions busy: wait for one
-    rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 3600, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\n" + KERNEL, what="clips")
+    rep = gpu_clip.run([(n, b"", t) for n, _, t, _ in JOBS], f"{ch}-pics-{os.environ['GITHUB_RUN_ID']}", out, time.monotonic() + 3600, source=f"JOBS = {JOBS!r}\nREFS = {REFS!r}\nTAIL = {J['tail']!r}\nLIMIT = 2900\nW, H = {(1344, 768) if J.get('wide') else (768, 1344)}\n" + KERNEL, what="clips")
     if rep.get("state") != "push-failed" or "Maximum batch" not in json.dumps(rep): break
     print("both sessions busy", turn, flush=True); time.sleep(90)
 print("HEARD", json.dumps(rep)[:5000], flush=True)

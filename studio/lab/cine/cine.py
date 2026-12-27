@@ -44,7 +44,7 @@ try:
         try:
             im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
             with torch.no_grad():
-                z = pipe(image=im, prompt_embeds=words[name].to("cuda:0", torch.float16), height=832, width=480, num_frames=49, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0, output_type="latent", generator=torch.Generator("cpu").manual_seed(SEED)).frames
+                z = pipe(image=im, prompt_embeds=words[name].to("cuda:0", torch.float16), height=480 if im.width > im.height else 832, width=832 if im.width > im.height else 480, num_frames=49, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0, output_type="latent", generator=torch.Generator("cpu").manual_seed(SEED)).frames
                 t2 = time.time(); bad = bool(torch.isnan(z).any()); torch.save(z.cpu(), "/tmp/z.pt")
                 def dec():
                     y = z.to("cuda:0", torch.float32); mean = torch.tensor(vae.config.latents_mean).view(1, -1, 1, 1, 1).to(y); std = torch.tensor(vae.config.latents_std).view(1, -1, 1, 1, 1).to(y); return vae.decode(y * std + mean, return_dict=False)[0].cpu()
