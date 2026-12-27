@@ -18,4 +18,4 @@
 5. दूसरे channel की video, आवाज़ या गाना copy करने का सुझाव न दें।
 6. एक रिपोर्ट में एक विषय, ज़्यादा से ज़्यादा 5 काम।
 
-नमूना: [TEMPLATE.md](TEMPLATE.md)
+काम की सूची: [TASKS.md](TASKS.md) · नमूना: [TEMPLATE.md](TEMPLATE.md)
