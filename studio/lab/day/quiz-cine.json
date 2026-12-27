@@ -1,5 +1,5 @@
 {
- "tail": " Live-action historical feature film, real human movement, true physics, warm flickering firelight, fine film grain, one continuous shot. The face, hair, necklace and clothes stay the same.",
+ "tail": " Live-action historical feature film, real human movement, true physics, natural light, fine film grain, one continuous shot, slow gentle camera. Faces, clothes and things stay the same.",
  "a": {
   "q1": "The old father in the brown kurta smiles proudly, speaks with moving lips and holds the steel tiffin box out to his son; the son in the blue shirt is shocked, steps back a little, looks around embarrassed and speaks.",
   "q2": "The young man in the blue shirt whispers hurriedly with clearly moving lips, looks nervously over his shoulder at the people, then back at his father, frowns with shame.",
@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "hB",
+ "now": "gA gB gC",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -160,5 +160,35 @@
   "r17": "The old man slowly tears the bread apart into two halves, thick white steam bursts out between them and rises past his face, he stares at it with wide eyes, then leans closer. The firelight flickers.",
   "r18": "The old man chews very slowly with closed eyes, then stops and sits perfectly still; the worried hunter bends closer, looks into his face, moves his lips saying a few words and carefully touches his shoulder. Rain falls behind, firelight flickers.",
   "r10": "A huge bolt of lightning flashes again and again and lights up the whole hill, heavy rain lashes down sideways, the trees bend and whip in the storm wind, water runs over the rocks, the little fire in the cave flickers. The camera moves slowly toward the cave."
+ },
+ "gA": {
+  "gs1": "Rain falls on the wet runway, the guards stand still and turn their heads watchfully, lamp light trembles in the puddles, the gold shines in the crates. Slow push in.",
+  "gs2": "The hand slowly lowers the wooden lid over the gold bars, the light on the gold narrows to a thin line, straw moves.",
+  "gs4": "Steam rises from the open bonnet of the van, the guards look around nervously and step closer to the van, rain, taxi lights glimmer on the wet road.",
+  "gs3": "The tired official rubs his forehead, shakes his head slowly and lets the hand sink on the table, the fan turns.",
+  "gs6": "Boats glide on the golden river, sails move, people walk in the bazaar, birds fly, slow flight forward.",
+  "gs9": "Porters carry the heavy white bales forward to the ship, the ropes sway, water glitters, silver coins shine.",
+  "gs13": "The old weaver slowly strokes the wooden frame of the empty loom, lowers his head and breathes out, dust floats in the ray of light.",
+  "gs26": "The young man rides the old bicycle slowly forward, the other man walks beside it and steadies the metal nose cone, palm shadows move over them."
+ },
+ "gB": {
+  "gs16": "The huge crowd cheers, arms wave, people embrace, fireworks burst in the sky, lamps flicker.",
+  "gs14": "The long line of thin people moves one small step forward, dust drifts, cloth moves in the wind.",
+  "gs17": "The father walks slowly toward the camera with his small son on his shoulders, paper garlands blow over the road, morning mist.",
+  "gs19": "The crane swings the net with sacks from the ship, the waiting crowd moves and looks up, water glitters.",
+  "gs21": "The hand pours water on the glowing stove, thick white steam and smoke rise, the red glow dies slowly.",
+  "gs23": "Wind waves run through the golden wheat, the family walks forward and their hands brush the ears.",
+  "gs27": "The small rocket shoots up with bright fire, smoke rolls over the beach, the fishermen look up and follow it with their heads.",
+  "gs31": "People jump and shout with joy around the television, arms fly up, they embrace each other, dust in the sunlight."
+ },
+ "gC": {
+  "gs22": "The laughing farmer lets the golden seed run through his fingers into the sack, wind moves the wheat behind him.",
+  "gs24": "Workers throw golden grain high into the air with wooden shovels, it falls like rain, dust glows.",
+  "gs25": "The young engineers bend over the rocket, turn a screw, one nods and hands over a tool, dust in the sun rays.",
+  "gs30": "Slow camera flight around the golden lander on the grey moon, long shadows move, the blue Earth shines.",
+  "gs32": "The guard walks slowly toward the camera between the endless shelves, light glides over the gold bars.",
+  "gs33": "The flame of the oil lamp flickers, the girl turns a page and smiles a little, far city lights twinkle.",
+  "gs34": "The dark blue van drives away along the sea road into the sunrise, waves roll, wet asphalt glitters.",
+  "gs35": "The grandfather points at a photograph and tells quietly, the girl looks at the photo and then up at him with big eyes."
  }
 }
