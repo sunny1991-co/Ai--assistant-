@@ -45,7 +45,7 @@ def shot(i):
     for k in range(fr): u=(k+int(q0*30))%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())             # there and back again: no jump, however long he speaks
     P.stdin.close(); P.wait(); lips.say(f"q{i}.mp4",f"w{i}.mp4",(.1,.05,.9,.62),np.clip(OP[T[i]:T[i]+fr]*g("LIP",1.),0,1)); zoom(f"w{i}.mp4",z,z+.03*fr/60,fr,f"s{i}.mp4",1,.22)
 def big(c):                        # every clip once: 30 frames a second, full size
-    clip=f"clips_hd/{c}.mp4" if os.path.exists(f"clips_hd/{c}.mp4") else f"clips/{c}.mp4"; clip=clip if os.path.exists(clip) else f"clips/still_{c}.mp4"; o=f"big_{c}.mp4"
+    clip=f"clips_hd/{c}.mp4" if os.path.exists(f"clips_hd/{c}.mp4") else f"clips/{c}.mp4"; clip=clip if os.path.exists(clip) else f"clips/still_{c}.mp4"; o=f"big_{c}.mp4"; hd=f"clips_hd/{c}.mp4"; clip=hd if os.path.exists(hd) and os.path.exists(clip) and os.path.getmtime(hd)>os.path.getmtime(clip) else clip       # sharpened by srx.py
     if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip) or open(o+".src").read()!=clip:
         subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",clip,o],check=True,stdout=subprocess.DEVNULL); open(o+".src","w").write(clip)      # no ghosts, see between.py
 dust()
