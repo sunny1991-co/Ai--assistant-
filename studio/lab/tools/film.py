@@ -27,7 +27,8 @@ def shot(i):
     c,q0,sp,z,(cx,cy),who=s[2:]
     if not os.path.exists(f"clips/{c}.mp4"): return zoom(f"p/{c}.jpg",*z,fr,f"s{i}.mp4",fr,cx,cy)
     f=lips.frames(f"big_{c}.mp4"); L=len(f)-2; P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],stdin=subprocess.PIPE)
-    for k in range(fr): u=int(k*sp+q0*30)%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())
+    q=min(int(q0*30),L-2); sp=min(sp,(L-1-q)/max(1,fr-1))          # never past the end: the clip ran backwards there, water rose and fallen men stood up (owner, 27 Dec: "ulta pulta")
+    for k in range(fr): P.stdin.write(f[min(L-1,int(k*sp+q))].tobytes())
     P.stdin.close(); P.wait(); cur=f"q{i}.mp4"
     for j,(w,b) in enumerate(who.items()): lips.say(cur,f"w{i}_{j}.mp4",b[:4],WHO[w][:,T[i]:T[i]+fr]*np.array([[b[4] if len(b)>4 else 1],[1]]),keep=b[5] if len(b)>5 else 0,clean=len(b)>6 and bool(b[6]),low=b[7] if len(b)>7 else 0); cur=f"w{i}_{j}.mp4"
     zoom(cur,*z,fr,f"s{i}.mp4",1,cx,cy)

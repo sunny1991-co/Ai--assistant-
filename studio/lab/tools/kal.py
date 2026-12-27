@@ -36,7 +36,8 @@ def shot(i):
     mv=g("MOVE",{}).get(s[2]) if s[1]=="pic" else None
     if mv and os.path.exists(f"clips/{mv[0]}.mp4"):        # the scene really moves: the clip at half speed, there and back again
         f=lips.frames(f"big_{mv[0]}.mp4"); L=len(f)-2; P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s","1080x1920","-r","30","-i","-","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",f"q{i}.mp4"],stdin=subprocess.PIPE); k0=T[i]-min(T[j] for j,x in enumerate(SH) if x[1]=="pic" and x[2]==s[2])
-        for k in range(fr): u=int((k0+k)*mv[1])%(2*L-2); P.stdin.write(f[u if u<L else 2*L-2-u].tobytes())
+        ke=max(T[j+1] for j,x in enumerate(SH) if x[1]=="pic" and x[2]==s[2])-T[i]+k0; r=min(mv[1],(L-1)/ke)      # never backwards (owner, 27 Dec)
+        for k in range(fr): P.stdin.write(f[min(L-1,int((k0+k)*r))].tobytes())
         P.stdin.close(); P.wait(); c=s[5:] or (.5,.42); return zoom(f"q{i}.mp4",s[3],s[4],fr,f"s{i}.mp4",1,c[1],c[0],True)
     if s[1]=="pic": c=s[5:] or (.5,.42); return zoom(s[2],s[3],s[4],fr,f"s{i}.mp4",fr,c[1],c[0],True)
     c,q0,z=s[2:]
