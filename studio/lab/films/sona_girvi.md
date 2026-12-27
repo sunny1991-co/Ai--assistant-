@@ -44,3 +44,4 @@ Facts: 46.91 t in four shipments, 4 to 18 July 1991, about 405 million dollars, 
 38. आपके घर में, सन इक्यानवे की कोई याद है? आज अपने बड़ों से पूछिए... और हमें भी बताइए।
 
 27 Dec 16:05 IST, more real footage (two.tar, tools/sona_grade2.py): gold bars, gears, fireworks crowd (zoomed in: European house at the edge), palms, wood stove (Pixabay); rocket launch at night = NASA SVS14164, public domain. Mill wheel (CC0) graded but not used: its turning cannot be seen. 24 of 69 shots are now real films, about 37 people pictures still wait for motion (harvest run 52089958009, Hugging Face batch gD).
+- 27 Dec 18:15 IST: gold film: its people scenes had NEVER started on Kaggle (first over 1 MB, then replaced in the queue, then "both sessions busy" on the common account). Now lab-cine-film.yml (film.txt "quiz gA gB gC") on the idle account of सच समझो, run 52110134376, 8 clips a batch, about 520 s a clip; gD waits on the common account, run 52095272486.
