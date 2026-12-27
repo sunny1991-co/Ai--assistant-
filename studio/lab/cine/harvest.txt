@@ -1,1 +1,1 @@
-{"match": "(?i)quiz-cineg[A-Z]-52[01]", "need": ["gs1", "gs2", "gs4", "gs3", "gs6", "gs9", "gs13", "gs26", "gs16", "gs14", "gs17", "gs19", "gs21", "gs23", "gs27", "gs31", "gs22", "gs24", "gs25", "gs30", "gs32", "gs33", "gs34", "gs35", "gs5", "ge2", "ge3", "ge4", "ge5", "ge9", "ge13", "gs8", "gs7", "gs10", "gs11", "gs18", "ge1", "gs20", "gs28", "gs29", "ge6", "gs15", "ge8"]}
+{"match": "(?i)quiz-cinegq-52161210051", "need": ["gs15", "gs24", "ge6"]}
