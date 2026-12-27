@@ -62,7 +62,7 @@
   ],
   "h16": [
    "",
-   "On the sunny steps of an old Indian courthouse with stone pillars two brothers, Indian men of about forty-five in kurtas, embrace each other's shoulders with relief, one holds a rolled paper with a red ribbon. Exactly two people."
+   "On the sunny steps of an old Indian courthouse with stone pillars two brothers, Indian men of about forty-five in kurtas, one cream, one blue, sit side by side one step apart and laugh with relief, each holds a small glass of tea in his right hand, a rolled paper lies on the step between them. Exactly two people."
   ],
   "h17": [
    "",
@@ -78,16 +78,14 @@
   ]
  },
  "seeds": [
-  8815,
-  8916
+  9017,
+  9118,
+  9219
  ],
  "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
-  "h16",
-  "h17",
-  "h18",
-  "h19"
+  "h16"
  ],
  "run": "28 Dec Rashifal"
 }

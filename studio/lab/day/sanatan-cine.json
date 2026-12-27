@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k28b",
+ "now": "k28b k28c",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -64,5 +64,10 @@
   "kh11": "The woman smiles proudly and raises the golden cloth a little, it ripples and glitters in the light.",
   "kh15": "The woman climbs one step after the other with the brass pot, her saree sways, the orange flag waves, mist drifts, bells swing.",
   "kh5": "The man sleeps calmly, the blanket rises and falls with his breath, clouds pass over the moon, the lamp light dims slowly."
+ },
+ "k28c": {
+  "kh17": "The shopkeeper pats the closed red book, leans back and smiles with relief, the lamp flame flickers.",
+  "kh18": "The woman bargains with a moving hand and raised eyebrows, the seller laughs and lifts the brass scale, the tomatoes sway.",
+  "kh19": "The man lifts his chin, breathes in and smiles bravely, steam rises from the cup, the sun climbs, birds fly."
  }
 }
