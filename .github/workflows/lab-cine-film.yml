@@ -34,6 +34,7 @@ jobs:
           CINE_BATCH: ${{ matrix.b }}
           CINE_WAIT: '18000'
           CINE_LIMIT: '9000'
+          CINE_TURNS: '150'
         run: |
           echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
           python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
