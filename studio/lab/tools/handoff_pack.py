@@ -38,6 +38,14 @@ with ThreadPoolExecutor(3) as e: ok = list(e.map(one, V))
 old = {}; prev = sorted(out.glob("20*.md"))
 if prev and prev[-1].stem < f"{now:%F}": old = {m[1]: int(m[2]) for m in re.finditer(r"shorts/([\w-]{11})\S* \| (\d+)", prev[-1].read_text())}
 L = [f"# हमारी videos, {now:%d %b %Y, %H:%M} IST", "", "| Channel | Subscribers | कुल views | Videos |", "|---|---|---|---|"] + [f"| {NAME[k]} | {' | '.join(HEAD[k])} |" for k in NAME if k in HEAD]
+L[1:1] = ["", "इस file में तीनों channels की सारी public videos हैं। Views और subscribers YouTube से, जाँच के दिन के।"]
+import csv
+H = list(csv.DictReader(open(Path(__file__).resolve().parents[1] / "daily" / "stats.csv")))
+L += ["", "## Subscribers और views का हिसाब", "| तारीख, समय IST | Channel | Subscribers | कुल views |", "|---|---|---|---|"] + [f"| {r['date']} {r['time_ist']} | {NAME[r['channel']]} | {r['subs']} | {r['views']} |" for r in H[-21:]]
+L += ["", "## हर channel एक नज़र में", "| Channel | बीच वाली video के views | सबसे ज़्यादा चली | सबसे कम चली |", "|---|---|---|---|"]
+for k in NAME:
+    q = sorted([v for v in V if v["ch"] == k], key=lambda v: v["views"])
+    if q: L.append(f"| {NAME[k]} | {q[len(q)//2]['views']} | " + "; ".join(f"{v['title'][:45].replace('|', '/')} ({v['views']})" for v in q[:-4:-1]) + " | " + "; ".join(f"{v['title'][:45].replace('|', '/')} ({v['views']})" for v in q[:2]) + " |")
 for k in NAME:
     L += ["", f"## {NAME[k]}", "| तारीख | Video | Views | कल से | Likes | लंबाई | तस्वीरें और शब्द |", "|---|---|---|---|---|---|---|"]
     for v, y in zip(V, ok):
