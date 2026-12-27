@@ -15,7 +15,7 @@ def rivals(queries, words):
     ids = []
     ids += [q[3:] for q in queries if q.startswith("id:")]                       # rivals already known: no search units
     for q in [q for q in queries if not q.startswith("id:")]: ids += [i["id"]["videoId"] for i in cr.get("search", {"part": "id", "q": q, "type": "video", "order": "relevance", "maxResults": 40, "regionCode": "IN", "relevanceLanguage": "hi", "videoDuration": "short"}).get("items", [])]
-    v = [x for x in cr.videos(list(dict.fromkeys(ids))) if 10 <= x["seconds"] <= 182 and any(w.lower() in x["title"].lower() for w in words)]
+    v = [x for x in cr.videos(list(dict.fromkeys(ids))) if (10 <= x["seconds"] <= 182 or f"id:{x['id']}" in queries) and any(w.lower() in x["title"].lower() for w in words)]
     return sorted(v, key=lambda x: -x["views"])
 def both(a, b, key):
     def post(url, body, headers, timeout=300): body = dict(body, contents=[{"role": "user", "parts": [{"text": "FIRST video:"}, a, {"text": "SECOND video:"}, b, {"text": ASK}]}]); return writer._post(url, body, headers, timeout=timeout)
@@ -32,6 +32,7 @@ def job(j):
     for v in top:
         if v["channel_id"] in seen or len(seen) == 2: continue
         seen.add(v["channel_id"]); them = video_watch.youtube_part(v["id"])
+        if v["seconds"] > 182: them = {**them, "video_metadata": {"start_offset": "0s", "end_offset": "100s"}}       # a long film named by us: its first 100 seconds, the part a new viewer decides on
         for order, (a, b) in (("ours=second", (them, ours)), ("ours=first", (ours, them))): out.append(f"DUEL {name} {v['id']} {order} " + json.dumps(both(a, b, key), ensure_ascii=False))
     return out
 with ThreadPoolExecutor(4) as p:
