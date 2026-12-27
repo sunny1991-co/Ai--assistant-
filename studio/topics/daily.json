@@ -104,5 +104,14 @@
   "demand": "साबूदाना कैसे बनता है फैक्ट्री में",
   "state": "failed",
   "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261225_9a97e9b8-e963-4c7f-85ac-b5f2ed748612\"}}"
+ },
+ {
+  "date": "2026-12-27",
+  "slug": "",
+  "topic": "हवाई जहाज आसमान में इतनी ऊंचाई पर कैसे उड़ता है?",
+  "category": "परिवहन",
+  "demand": "हवाई जहाज कैसे उड़ता है",
+  "state": "failed",
+  "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261227_484e6eb9-b8c1-4ca0-8f7a-d348ecbdcd77\"}}"
  }
 ]
