@@ -3,6 +3,7 @@ Read this before making anything. The models are channels he sent himself. Same 
 | Channel | Model | Form |
 |---|---|---|
 | खुला पिटारा | Jayansh Insight | photo-real film of old India, storyteller behind, humiliation or pain first, then the turn; fixed cast तारा, शेरा, दीनू बाबा; Shorts first, 5-6 min films later |
+| | | **Aim, owner 27 Dec 22:15 IST: become the competitor of Jayansh Insight. No film goes out weaker than his (duel 3 of 4).** |
 | सच समझो | FactZaara (making), Vichitra 4u (subjects) | the real, big or strange thing in the first second; about 20 shots a minute; the inside opened up; every line shows exactly the thing spoken of; always the same one voice; about 1 minute; NO cartoon, no characters |
 | भजन और भाग्य | Rashifal: as it is, change nothing. Other videos: Bajao Bhakti | photo-real people instead of cartoon ones, gods in the approved look, one line that is sung again and again; old verses (Ramcharitmanas, Surdas, Meera, Gita) with our own tune and voice; never another's recording or tune. The song waits for his word |
 All: one subject per channel and stay with it; a new shot every 2-6 s; real movement; one good voice; no copy of anyone's film, song or words.
