@@ -54,5 +54,11 @@
  "never": [
   "Modal (paid)",
   "vidIQ generation (paid credits)"
- ]
+ ],
+ "own 3D shots": {
+  "order": [
+   "Blender on ten free machines of GitHub (lab-render3d.yml), no daily limit"
+  ],
+  "auto": "-"
+ }
 }
