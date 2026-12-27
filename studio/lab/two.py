@@ -15,8 +15,8 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"web": "spider web", "weave": "spider spinning web", "spid": "spider close up macro", "dew": "spider web dew drops", "fly": "fly insect macro", "caught": "spider prey web", "garden": "garden spider", "legs": "spider legs macro", "house": "cobweb house", "night": "spider night"}
-WIKI = ["spider building orb web", "spider wrapping prey"]
+CLIPS = {"gw": "gecko wall", "house": "house gecko", "gl": "gecko glass", "foot": "gecko foot", "liz": "house lizard", "gmac": "gecko macro", "gnight": "gecko night", "climb": "lizard climbing wall", "ceil": "gecko ceiling", "tokay": "tokay gecko", "insect": "moth light night", "fly": "gecko eating"}
+WIKI = ["gecko climbing", "gecko toe", "house gecko"]
 
 
 def hear(path, key):
