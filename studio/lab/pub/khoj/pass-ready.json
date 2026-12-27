@@ -1,0 +1,61 @@
+{
+ "short.mp4": {
+  "sha256": "560ad66b60afceaa161a3e4e3c1e7f4ea5602403994e55b124eb993c6b59c7b6",
+  "compared_with": "-RoADCYgBb4",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": true,
+   "motion": true,
+   "same_faces": true,
+   "continuity": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "S6bQUjOrJeQ",
+    "views": 1373667
+   },
+   "hearing": 10,
+   "wrong_words": 0,
+   "duel": {
+    "better": 3,
+    "of": 4
+   },
+   "sources": [
+    "https://dashboard.si.edu/newsdesk/releases/why-spiders-do-not-stick-their-own-sticky-web-sites",
+    "https://doi.org/10.1007/s00114-012-0901-9",
+    "https://www.burkemuseum.org/blog/myth-oil-saves-spiders-sticking-webs"
+   ]
+  },
+  "channel": "khoj",
+  "script": "2026-12-27-makdi-jaal.txt",
+  "owner": {
+   "seen_by_owner": "WAITING FOR HIS YES",
+   "clothes": "no people in the film, only spiders, webs, a fly and close 3D views of a leg",
+   "hands_objects": "80 frames over 80 s looked at: eight-legged spiders, no stray hand, nothing floats",
+   "no_repeat": "first film on spiders; all 21 lines new, kept in scripts/khoj/2026-12-27-makdi-jaal.txt",
+   "opening": "0-2.7 s a real spider wraps its prey, 'इस जाल में हर कीड़ा फँस जाता है', then the spider among drops 'सिवाय इसके'; no greeting, no fault named",
+   "mouth": "nobody speaks on screen, one storyteller voice behind",
+   "voice": "heard 10 of 10, nothing wrong or unclear after line 3 was replaced; -15.0 LUFS, no hiss at changes",
+   "expressions": "no human faces, no tears; wonder is carried by the voice",
+   "continuity": "scene_check ok; order web, straight threads, sticky thread, fly, leg, washed leg, web",
+   "motion": "scene_check: motion in 100% of the time, every shot is a moving film or a moving 3D view",
+   "trend": "same question S6bQUjOrJeQ 1,373,667 views; -RoADCYgBb4 on webs 7,309,275",
+   "time": "19:00 IST on 27 Dec, the channel's evening slot, more than 2 h after the morning film",
+   "captions_clear": "captions stand at y=1175 of 1920 and end above 1300",
+   "everyday": "a spider web is in every home, few know why the spider does not stick",
+   "characters": "no characters at all, real footage, five own 3D views and one clear voice behind",
+   "facts": "Smithsonian release, Briceno and Eberhard 2012, Burke Museum, Virginia Tech sheet; limits said in the description"
+  }
+ }
+}
