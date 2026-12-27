@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "hA",
+ "now": "hB",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -153,5 +153,12 @@
   "r19": "The old man chews with full cheeks, quickly pulls the bread closer to his chest with both hands, looks left and right like a thief and says a few short words, crumbs fall from his beard. The firelight flickers.",
   "r5": "The young woman winces in pain, squeezes her eyes shut, rubs her cheek with her hand and shakes her head, then opens her eyes and looks down angrily, her lips move as she says a few short words. The fire flickers on her face.",
   "r6": "The young woman swings the big round stone down with both hands with full force onto the grains, it strikes hard, grains and white dust jump up in all directions, she lifts it again. The camera is low and shakes with the blow."
+ },
+ "hB": {
+  "r16c": "The young woman breathes in deeply through her nose, slowly opens her eyes, turns her head a little toward the fire and her soft smile grows; a thin veil of steam drifts past, the firelight flickers on her cheek. Her mouth stays closed.",
+  "r20": "The young woman stretches her open palm out, one last drop of water falls on it, she looks at her hand and then up at the sky, her lips part in wonder; clouds drift away from the bright full moon, wet stones glitter, her loose hair moves in the wind. Slow push in.",
+  "r17": "The old man slowly tears the bread apart into two halves, thick white steam bursts out between them and rises past his face, he stares at it with wide eyes, then leans closer. The firelight flickers.",
+  "r18": "The old man chews very slowly with closed eyes, then stops and sits perfectly still; the worried hunter bends closer, looks into his face, moves his lips saying a few words and carefully touches his shoulder. Rain falls behind, firelight flickers.",
+  "r10": "A huge bolt of lightning flashes again and again and lights up the whole hill, heavy rain lashes down sideways, the trees bend and whip in the storm wind, water runs over the rocks, the little fire in the cave flickers. The camera moves slowly toward the cave."
  }
 }
