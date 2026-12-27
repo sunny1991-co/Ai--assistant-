@@ -8,7 +8,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 260
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -17,6 +17,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -q 'kaggle>=1.8.0' six
       - env:
+          ACCOUNT_WAIT: '14400'     # the queue was over two hours on 27 Dec
           KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
           KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
         run: python studio/lab/cine/account.py "$PWD/m/studio" "$RUNNER_TEMP/a"
