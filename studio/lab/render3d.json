@@ -1,1 +1,1 @@
-{"_": "own 3D shots, 15 pictures a second, full HD; lab-render3d.yml shares them over ten free machines -> render3d.tar", "script": "studio/lab/tools/web3d.py", "shots": {"forest": 75, "split": 75, "touch": 80, "peel": 125}, "samples": 24}
+{"_": "own 3D shots, 15 pictures a second, full HD; lab-render3d.yml shares them over ten free machines -> render3d.tar", "script": "studio/lab/tools/web3d.py", "shots": {"forest": 75, "split": 75, "touch": 80, "peel": 125}, "samples": 16}
