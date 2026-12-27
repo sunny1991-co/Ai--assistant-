@@ -8,7 +8,7 @@ permissions:
 jobs:
   take:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,4 +27,3 @@ jobs:
         run: |
           for u in "$KAGGLE_USERNAME_KHOJ" "$KAGGLE_USERNAME_QUIZ" "$KAGGLE_USERNAME_SANATAN" "$KAGGLE_USERNAME_COMMON"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
           python studio/lab/cine/harvest.py "$RUNNER_TEMP/h"
-          cd "$RUNNER_TEMP/h/all" && tar cf ../harvest.tar *.mp4 && gh release upload lab-channels ../harvest.tar --clobber -R "$GITHUB_REPOSITORY"
