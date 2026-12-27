@@ -15,9 +15,9 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"gek": "gecko", "gek2": "gecko lizard wall night", "tok": "tokay", "hem": "hemidactylus", "refl": "reptile foot close up"}
-WIKI = ["gecko", "Hemidactylus", "Gekko", "Gekkonidae"]
-PICS = ["gecko foot", "gecko toes glass", "Hemidactylus frenatus", "Hemidactylus wall", "Gekko gecko foot", "gecko ceiling", "gecko setae"]   # real photographs, free licences without "SA"
+CLIPS = {}
+WIKI = ["gecko teflon", "gecko hunting pointer", "gecko wall", "lizard ceiling", "Hemidactylus frenatus"]
+PICS = ["Tokay gecko", "Hemidactylus frenatus wall", "Hemidactylus flaviviridis", "gecko glass underside", "house gecko ceiling"]
 
 
 def hear(path, key):
@@ -47,8 +47,8 @@ def commons(q):          # real scientific films of Wikimedia Commons, free lice
             i = p["imageinfo"][0]; m = i.get("extmetadata", {}); f = out / f"w-{q.replace(' ', '_')}-{n}{Path(i['url'].split('?')[0]).suffix}"
             lic = m.get("LicenseShortName", {}).get("value", "?")
             time.sleep(4)
-            if i["size"] < 60_000_000 and "SA" not in lic:
-                f.write_bytes(urllib.request.urlopen(urllib.request.Request(i["url"], headers=H), timeout=90).read())
+            if i["size"] < 230_000_000 and "SA" not in lic:
+                f.write_bytes(urllib.request.urlopen(urllib.request.Request(i["url"], headers=H), timeout=300).read())
             got.append(f"HEARD wiki {f.name} {i.get('width')}x{i.get('height')} {i['size']//1000}kB | {lic} | {p['title']} | {str(m.get('Artist', {}).get('value', ''))[:160]}".replace("\n", " "))
     except Exception as exc:  # noqa: BLE001
         got.append(f"HEARD wiki {q} {type(exc).__name__} {str(exc)[:100]}")
