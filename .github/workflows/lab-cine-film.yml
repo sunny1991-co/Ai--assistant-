@@ -1,0 +1,40 @@
+name: Lab · people scenes of one film, two batches at once on the idle GPU account (never YouTube)
+# studio/lab/cine/film.txt: "quiz gA gB gC" = channel whose day/X-cine.json holds the batches, then the batches
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/cine/film.txt']
+permissions:
+  contents: write
+jobs:
+  which:
+    runs-on: ubuntu-latest
+    outputs: {b: "${{ steps.w.outputs.b }}", ch: "${{ steps.w.outputs.ch }}"}
+    steps:
+      - {uses: actions/checkout@v4, with: {sparse-checkout: studio/lab/cine}}
+      - id: w
+        run: python3 -c "import json; a=open('studio/lab/cine/film.txt').read().split(); print('ch='+a[0]); print('b='+json.dumps(a[1:]))" >> "$GITHUB_OUTPUT"
+  film:
+    needs: which
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy: {fail-fast: false, max-parallel: 2, matrix: {b: "${{ fromJSON(needs.which.outputs.b) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          CINE_DAY: ${{ needs.which.outputs.ch }}
+          CINE_BATCH: ${{ matrix.b }}
+          CINE_WAIT: '18000'
+          CINE_LIMIT: '9000'
+        run: |
+          echo "::add-mask::$KAGGLE_USERNAME_CHANNEL"
+          python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
+          cd "$RUNNER_TEMP/a" && ls k && tar cf cine-$CINE_DAY-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-$CINE_DAY-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"

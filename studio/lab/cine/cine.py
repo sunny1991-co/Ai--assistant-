@@ -71,7 +71,7 @@ if GET:                                                     # "get": {"l": "RUNI
     print("HEARD", json.dumps(gpu_clip.fetch(h, out / "k", u))[:6000], flush=True); sys.exit(0 if list((out / "k").glob("*.mp4")) else 1)
 if not JOBS: print('nothing left for Kaggle'); sys.exit(0)
 for turn in range(45):         # both free sessions busy: wait for one instead of giving up (26 Dec)
-    rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + 6000, source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = 2900\n" + KERNEL, what="clips")
+    rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + int(os.environ.get('CINE_WAIT', 6000)), source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = {os.environ.get('CINE_LIMIT', 2900)}\n" + KERNEL, what="clips")
     if rep.get("state") != "push-failed" or "Maximum batch" not in json.dumps(rep): break
     print("both sessions busy", turn, flush=True); time.sleep(120)
 print("HEARD", json.dumps(rep)[:6000], flush=True)
