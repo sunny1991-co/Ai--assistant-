@@ -1,0 +1,1 @@
+{"_": "own 3D shots, 15 pictures a second, full HD; lab-render3d.yml shares them over ten free machines -> render3d.tar", "script": "studio/lab/tools/web3d.py", "shots": {"drops": 82, "hairs": 76, "coat": 52, "wash": 52, "stick": 52}, "samples": 24}
