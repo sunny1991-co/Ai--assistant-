@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k28a",
+ "now": "k28b",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -56,5 +56,13 @@
   "kh13": "Husband and wife look at each other and laugh heartily, she shakes her head smiling, sunlight glows.",
   "kh14": "The couple looks out at the hills, her hair and saree flutter in the wind, he points outside with a smile, clouds drift.",
   "kh3": "Pigeons fly past the old temple, the bell swings gently, flames of the oil lamps flicker, the sun sinks slowly."
+ },
+ "k28b": {
+  "kh1": "The elephant slowly swings its trunk and flaps its ears, its tail moves, golden dust glitters on its skin, lamps flicker, moonlight ripples on the water.",
+  "kh2": "The elephant lifts its trunk slowly in greeting, flaps its ears, takes one small step forward, the garlands swing, the lamp flames flicker.",
+  "kh10": "The two friends shake hands heartily and laugh, one pats the other on the shoulder, people walk past far behind, cloth sways.",
+  "kh11": "The woman smiles proudly and raises the golden cloth a little, it ripples and glitters in the light.",
+  "kh15": "The woman climbs one step after the other with the brass pot, her saree sways, the orange flag waves, mist drifts, bells swing.",
+  "kh5": "The man sleeps calmly, the blanket rises and falls with his breath, clouds pass over the moon, the lamp light dims slowly."
  }
 }
