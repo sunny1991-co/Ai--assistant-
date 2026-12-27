@@ -23,11 +23,14 @@
  },
  "seeds": [
   3101,
-  3202,
-  3303
+  3202
  ],
  "tail": " Looks like a still from an expensive Indian historical epic film shot on a large format cinema camera, a real living person, natural skin texture, real cloth and metal, soft film light, shallow depth of field, dignified and devotional, an original face that resembles no known actor. Exactly one person, two arms, two hands with five fingers. Vertical picture. No text, no letters, no logo.",
  "talks": [],
- "todo": [],
+ "todo": [
+  "rm_ram",
+  "rm_sita",
+  "rm_lakshman"
+ ],
  "run": "27 Dec faces of Ramcharitmanas"
 }
