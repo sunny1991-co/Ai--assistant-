@@ -1,36 +1,39 @@
 {
  "pics": {
-  "rm_tulsi": [
-   "",
-   "Half body portrait, facing the camera, both arms visible, the poet saint Goswami Tulsidas of sixteenth century Varanasi, an Indian man of about seventy, lean, calm deep eyes full of devotion, long white beard, white hair tied in a small knot, Vaishnav tilak of two white vertical lines with one red line between, plain saffron cotton shawl over one shoulder, tulsi bead necklace, he holds a closed bundle of old palm leaf pages against his chest with both hands, soft dawn light at a stone ghat by the river behind."
-  ],
-  "rm_tulsi_yuva": [
-   "",
-   "Half body portrait, facing the camera, both arms visible, a young North Indian village scholar of about twenty five in the sixteenth century, thin honest face, black hair tied back, short black beard, deep restless eyes, simple cream cotton dhoti and shawl, a thin sacred thread, small sandal tilak, his arms hang at his sides, evening rain clouds and a mud house of old North India behind."
-  ],
   "rm_ram": [
    "",
-   "Half body portrait, facing the camera, both arms visible, Shri Ram, the noble prince of Ayodhya, about twenty five, perfectly serene compassionate face, large lotus shaped eyes, clean shaven, soft dusky blue skin, long black wavy hair to the shoulders, simple finely made golden crown, Vaishnav tilak, yellow silk cloth over one shoulder, golden armlets and pearl necklace, one large wooden bow stands beside him and he holds it with his right hand, his left hand rests at his side, palace terrace of ancient Ayodhya in golden morning light behind."
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Shri Ram, young prince of Ayodhya, about twenty two, a slender noble oval face with smooth clear glowing skin of a soft light sky blue shade all over the face, neck, chest and arms alike, large long lotus eyes full of compassion, fine brows, a gentle loving smile, clean shaven, long soft black wavy hair, finely made golden crown, small yellow and red Vaishnav tilak, golden earrings, pearl necklace, flower garland, bare shoulders with a yellow silk stole over the left shoulder, golden armlets. His right hand holds one single wooden bow upright, his left hand is raised in blessing with the open palm. Behind him the marble terrace of ancient Ayodhya in golden morning light, out of focus. His cloth is unstitched, no shirt."
   ],
   "rm_sita": [
    "",
-   "Half body portrait, facing the camera, both arms visible, Sita, the princess of Mithila, about twenty two, gentle and strong Indian face, warm wheat skin, large calm eyes, long black hair in a braid with white jasmine flowers, red and gold silk saree fully draped with the end over her head and shoulder, full sleeved blouse, golden earrings and necklace, small red bindi, she holds a garland of white and red flowers in both hands, flower garden of an ancient palace behind."
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Sita, princess of Mithila, about twenty, a gentle and strong Indian face with smooth fair wheat skin, large calm kind eyes, soft smile, long black hair, white jasmine flowers, golden head ornament, earrings and necklace, small red bindi, a red silk saree with golden border fully draped, its end over her head and shoulders, long sleeves. She holds a garland of white and red flowers with both hands in front of her. Behind her the flower garden of an ancient palace in morning light, out of focus. She is fully and modestly dressed."
   ],
   "rm_lakshman": [
    "",
-   "Half body portrait, facing the camera, both arms visible, Lakshman, the younger prince of Ayodhya, about twenty two, fair wheat skin, alert fiery loyal eyes, clean shaven, black wavy hair to the neck, small golden crown band, tilak, deep orange silk cloth over one shoulder, golden armlets, a quiver of arrows on his back, both arms folded across his chest, stone pillars of ancient Ayodhya in morning light behind."
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Lakshman, younger prince of Ayodhya, about twenty, handsome sharp Indian face with smooth fair golden skin, alert loyal bright eyes, slight proud smile, clean shaven, black wavy hair to the neck, narrow golden crown, tilak, golden earrings, bare shoulders with an orange red silk stole over the left shoulder, golden armlets, a quiver of arrows seen behind his right shoulder, arms folded across his chest. Behind him carved stone pillars of ancient Ayodhya in morning light, out of focus. His cloth is unstitched, no shirt."
+  ],
+  "rm_tulsi": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. the saint poet Goswami Tulsidas, an Indian man of seventy, lean, deep shining eyes wet with devotion, faint peaceful smile, long white beard, long white hair, on the forehead a U shaped white Vaishnav tilak with one red line in the middle, bare chest and thin bare arms, only an unstitched saffron cloth laid over the left shoulder, thin tulsi bead necklaces and a white sacred thread. He sits by an oil lamp and holds a peacock feather pen above a hand written manuscript on a low wooden desk. Behind him a dark stone room of old Varanasi with the river in dawn light through the door. His cloth is unstitched, no shirt."
+  ],
+  "rm_tulsi_yuva": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. the young scholar Tulsidas of sixteenth century North India, twenty five, honest thin face, longing restless eyes, black hair tied in a knot, short black beard, small sandal paste tilak, bare chest and bare arms, only an unstitched cream cotton cloth laid over the left shoulder, a white sacred thread across the chest. He stands in light rain at dusk, drops on his skin, arms at his sides. Behind him a dark swollen river and old trees, out of focus. His cloth is unstitched, no shirt."
   ]
  },
  "seeds": [
-  3101,
-  3202
+  41,
+  52,
+  63
  ],
- "tail": " Looks like a still from an expensive Indian historical epic film shot on a large format cinema camera, a real living person, natural skin texture, real cloth and metal, soft film light, shallow depth of field, dignified and devotional, an original face that resembles no known actor. Exactly one person, two arms, two hands with five fingers. Vertical picture. No text, no letters, no logo.",
+ "tail": " Still from an expensive mythological film, living person, natural skin, real cloth and gold, soft warm film light, shallow depth of field, dignified and devotional, an original face that resembles no known actor. Exactly one person, two arms, two hands with five fingers. Vertical picture. No text, no letters.",
  "talks": [],
  "todo": [
   "rm_ram",
   "rm_sita",
-  "rm_lakshman"
+  "rm_lakshman",
+  "rm_tulsi",
+  "rm_tulsi_yuva"
  ],
  "run": "27 Dec faces of Ramcharitmanas"
 }
