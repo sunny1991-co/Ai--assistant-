@@ -18,6 +18,12 @@ def missing(k):
     if d.get("of", 0) < 4 or d.get("better", 0) / max(1, d.get("of", 0)) < .75: bad.append("duel: better in at least 3 of 4 blind rounds beside much seen videos")
     if k.get("sources") != "own story" and len(k.get("sources") or []) < 2: bad.append("sources: two trusted sources (or \"own story\")")
     return bad
+def model(p):           # 27 Dec, owner: "why did you let two videos pass that were no match?" The spider film lost 1 of 6 beside the model channel and he was not told before it went public.
+    if p.get("script") in BEFORE_CARD - {"2026-12-28-chhipkali.txt"} or p.get("channel") == "sanatan" and "rashifal" in str(p.get("kind", "")): return []      # the Rashifal stays as it is, his word
+    m = p.get("model") or {}; n, of = m.get("better", 0), m.get("of", 0)
+    if of < 4: return ["model: at least 4 blind rounds beside the channel he named (QUALITY.md), written as better/of"]
+    if n / of < .75 and not m.get("owner_told"): return [f"model: only {n} of {of} beside the channel he named; repair it, or tell him this number and write his answer in model.owner_told"]
+    return []
 def lines(t): return [x.strip() for x in re.split(r"[।!?\n]|\.\.\.", t) if len(x.split()) > 3 and not x.strip().startswith("#")]
 def owner(p, ch):       # 26 Dec, owner: "you forget my parameters, so every video will have a mistake": each of them needs a written finding, and no sentence may stand in an older script
     rules = json.loads((HERE / "owner_rules.json").read_text()); rules = {**rules["all"], **rules.get(ch, {})}; o = p.get("owner") or {}
@@ -51,6 +57,6 @@ def card(p):            # 27 Dec, owner said yes to five additions: marks of 100
     elif c["rounds"] > 2 and not c.get("rounds_owner"): bad.append("card, rounds: more than two only with the owner's words in rounds_owner")
     return bad
 if __name__ == "__main__":
-    p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + card(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
+    p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + card(p) + model(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
     if bad: raise SystemExit("not public, the gate is not passed:\n- " + "\n- ".join(bad))
     print("gate passed", *([sum(x["got"] for x in p["card"]["marks"].values()), "of 100"] if p.get("card") else []))
