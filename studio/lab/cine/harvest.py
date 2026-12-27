@@ -3,7 +3,7 @@ import csv, io, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 OUT = Path(sys.argv[1]); WANT = json.loads((Path(__file__).parent / "harvest.txt").read_text()); DONE = set()      # {"match": regex of notebooks, "need": [clips]}: looked at every 4 minutes until all are there
- base = {k: v for k, v in os.environ.items() if not k.startswith("KAGGLE_")}
+base = {k: v for k, v in os.environ.items() if not k.startswith("KAGGLE_")}
 def look(w):
     u, t = os.environ.get("KAGGLE_USERNAME_" + w, ""), os.environ.get("KAGGLE_API_TOKEN_" + w, "")
     if not t: return [f"HEARD {w}: no key"]
