@@ -8,9 +8,9 @@ All times IST. This file wins over older notes; the scheduled tasks read it firs
 | 10:41 | The sign of the day (studio/lab/rashi/PLAN.md). |
 | 18:00 | भजन और भाग्य public: tomorrow's Rashifal, all signs (no longer at 22:00) |
 | 19:00 | सच समझो public (one "why" or secret of a household thing) |
-| 19:30 | खुला पिटारा public (channel UC4j5WbHnOIwqDapfiiZAqmg, @khulapitarahindi): one family story in which the characters speak. No quiz any more. New characters only after the owner's yes. |
+| 19:30 | खुला पिटारा public (channel UC4j5WbHnOIwqDapfiiZAqmg, @khulapitarahindi): 3 a week: old India like a real film, storyteller behind (QUALITY.md). No quiz, no family stories. New characters only after the owner's yes. |
 | 20:00 | only if ready and 2 hours after the first: भजन और भाग्य, weekly Rashifal of one sign |
-| 19:32 | Numbers, then the one report by 20:00 |
+| 19:36 | Pack for ChatGPT by 19:57, numbers, then the one report by 20:00 |
 | after 21:00 | Tomorrow's slow work: free GPU clips, pictures, scripts. Two finished videos in hand per channel is the aim. |
 
 (owner, 25 Dec evening: "teenon channelon mein pratidin video shaam 6 se 8 ke beech upload karna": one video a day per channel, between 18:00 and 20:00. Older hours in this file no longer count.)
@@ -178,3 +178,4 @@ Things ordinary people see around them every day and do not know the reason of, 
 - 27 Dec 07:00 IST: spider film (सच समझो) finished and shown to him, waits for his yes (not public). File makdi/film/makdi-1.mp4 in the scratchpad, script studio/lab/films/makdi_script.py + makdi-voice.wav. Hearing 10/10; beside S6bQUjOrJeQ (13.7 lakh) 2 of 2 better; beside -RoADCYgBb4 (73 lakh) one equal, one behind.
 - 27 Dec 09:00 IST: "रानी चींटी" public on सच समझो, T2LLtJm9Uck (thumbnail set, comment written). Look at its numbers 24 h and 48 h later.
 - 27 Dec, owner: ChatGPT is to report every day what is right and what is wrong on the three channels. Branch ai-handoff: handoff/DAILY.md (its steps), handoff/data/TODAY.md (made by tools/handoff_pack.py BEFORE the evening report, by 19:57 IST), its report handoff/inbox/YYYY-MM-DD-roz.md (20:00), read and checked by us 20:43 IST; its other work: handoff/TASKS.md (trig_01WZnNCuZ3eidQmwH1U7aigL), answer in handoff/done. Suggestions only.
+- 27 Dec 17:35 IST, owner said yes ("ye 5 baatein jod do aur purane faisle hi rakho"). For every new video pass.json needs "card" (kasauti.py refuses without it): marks of 100 with the reason for each lost mark, 85 needed; three own titles and two thumbnail ideas, one chosen; why this subject, with numbers; at most two rounds of repair; and the week stands in daily/calendar.md, made every Sunday. Old decisions stay: खुला पिटारा old India only, सच समझो everyday secrets without characters, Rashifal as it is. The card is a guard against faults, no promise of views. The rule "do not touch the branch or workflows" is for ChatGPT only. The owner sees the marks with every video he is asked about.

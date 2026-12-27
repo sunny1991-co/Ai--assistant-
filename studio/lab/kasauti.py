@@ -33,7 +33,24 @@ def owner(p, ch):       # 26 Dec, owner: "you forget my parameters, so every vid
     for i, a in enumerate(new):
         if a in new[:i]: bad.append("line twice in the same video: " + a)
     return bad
+MARKS = {"hook": 15, "story": 15, "picture": 20, "voice": 15, "edit": 10, "music": 5, "title": 10, "ending": 10}
+BEFORE_CARD = {"2026-12-27-kal28.txt", "2026-12-27-makdi-jaal.txt", "2026-12-27-roti.txt", "2026-12-28-chhipkali.txt"}      # yes of the owner came before the card existed
+def card(p):            # 27 Dec, owner said yes to five additions: marks of 100, 3 titles and 2 thumbnails, why this subject, at most 2 rounds of repair, a week's calendar (daily/calendar.md)
+    if p.get("script") in BEFORE_CARD: return []
+    c = p.get("card") or {}; m = c.get("marks") or {}; bad = []; got = 0; heard = (p.get("kasauti") or {}).get("hearing", 0)
+    for k, top in MARKS.items():
+        x = m.get(k) or {}; g = x.get("got", -1); got += max(g, 0)
+        if not 0 <= g <= top: bad.append(f"card, {k}: marks 0 to {top}")
+        elif g < top and len(str(x.get("why", "")).split()) < 3: bad.append(f"card, {k}: what is missing, in words")
+    if (m.get("voice") or {}).get("got", 0) > 15 * heard / 10 + .01: bad.append("card, voice: not more than the measured hearing")
+    if got < 85: bad.append(f"card: {got} of 100, 85 needed (75-84 repair the weak part, below 75 make it again)")
+    if len(set(c.get("titles") or [])) < 3 or c.get("title") not in (c.get("titles") or []): bad.append("card: three own titles, one of them chosen")
+    if len(set(c.get("thumbnails") or [])) < 2 or c.get("thumbnail") not in (c.get("thumbnails") or []): bad.append("card: two thumbnail ideas, one of them chosen")
+    if len(str(c.get("why_subject", "")).split()) < 8: bad.append("card, why_subject: why this subject now, with the numbers seen")
+    if not isinstance(c.get("rounds"), int): bad.append("card, rounds: how many rounds of repair")
+    elif c["rounds"] > 2 and not c.get("rounds_owner"): bad.append("card, rounds: more than two only with the owner's words in rounds_owner")
+    return bad
 if __name__ == "__main__":
-    p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
+    p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + card(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
     if bad: raise SystemExit("not public, the gate is not passed:\n- " + "\n- ".join(bad))
-    print("gate passed")
+    print("gate passed", *([sum(x["got"] for x in p["card"]["marks"].values()), "of 100"] if p.get("card") else []))
