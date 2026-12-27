@@ -59,21 +59,35 @@
   "h15": [
    "",
    "Seen from behind at sunrise: an Indian woman in a white saree with red border climbs the stone steps of a Shiva temple and carries a brass pot with both hands in front of her, an orange flag waves on the temple tower, brass bells hang at the gate, mist and soft golden rays. Exactly one person."
+  ],
+  "h16": [
+   "",
+   "On the sunny steps of an old Indian courthouse with stone pillars two brothers, Indian men of about forty-five in kurtas, embrace each other's shoulders with relief, one holds a rolled paper with a red ribbon. Exactly two people."
+  ],
+  "h17": [
+   "",
+   "An Indian shopkeeper of forty in a cream sweater sits at a wooden desk in the evening, closes a thick red account book with both hands and leans back with a satisfied smile, a brass lamp and a small stack of coins beside it. Exactly one person."
+  ],
+  "h18": [
+   "",
+   "At a colourful Indian vegetable market a confident woman of thirty-five in a blue saree bargains with a laughing seller in a white vest, she raises one open hand, the seller holds a brass scale full of tomatoes. Exactly two people."
+  ],
+  "h19": [
+   "",
+   "An Indian man of forty-five in a beige sweater vest and white shirt stands on a roof terrace at sunrise with a cup of tea in his right hand and looks bravely toward the huge golden sun over the city. Exactly one person."
   ]
  },
  "seeds": [
-  8613,
-  8714
+  8815,
+  8916
  ],
  "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
-  "h1",
-  "h2",
-  "h5",
-  "h10",
-  "h11",
-  "h15"
+  "h16",
+  "h17",
+  "h18",
+  "h19"
  ],
  "run": "28 Dec Rashifal"
 }
