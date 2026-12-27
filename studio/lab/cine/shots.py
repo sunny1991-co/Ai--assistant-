@@ -33,10 +33,13 @@ PAN = {"pa": "The kind old Indian pandit with the white beard leans forward a li
 ONLY = (here / "go.txt").read_text().split("\n")[0].split()      # empty first line = all
 JOBS = [(k, base64.b64encode((here / "p" / f"{k}.webp").read_bytes()).decode(), v + (TT if k in TRI else PT if k in PAN else TAIL)) for k, v in {**SAY, **TRI, **PAN}.items() if not ONLY or k in ONLY]
 import io
-def small(f):              # Kaggle refuses a notebook over 1 MB ("kernel source must be less than 1 megabytes", 27 Dec): the picture in the size of the clip
+def small(f, q=92):              # Kaggle refuses a notebook over 1 MB ("kernel source must be less than 1 megabytes", 27 Dec): the picture in the size of the clip
     from PIL import Image
-    im = Image.open(f).convert("RGB"); w = im.width > im.height; b = io.BytesIO(); im.resize((832, 480) if w else (480, 832), Image.LANCZOS).save(b, "WEBP", quality=92); return base64.b64encode(b.getvalue()).decode()
+    im = Image.open(f).convert("RGB"); w = im.width > im.height; b = io.BytesIO(); im.resize((832, 480) if w else (480, 832), Image.LANCZOS).save(b, "WEBP", quality=q); return base64.b64encode(b.getvalue()).decode()
 import json, os      # CINE_DAY=khoj|quiz, CINE_BATCH=a|b: the shots of the day of another channel, on that channel's own account
 if os.environ.get("CINE_DAY"):
     J = json.loads((here.parent / "day" / f"{os.environ['CINE_DAY']}-cine.json").read_text())
-    JOBS = [(k, small(here.parent / "day/p" / f"{k}.webp"), v + J["tail"]) for k, v in J[os.environ["CINE_BATCH"]].items() if k not in os.environ.get("CINE_DONE", "").split()]      # CINE_DONE: Hugging Face made these already
+    PICK = [(k, here.parent / "day/p" / f"{k}.webp", v + J["tail"]) for k, v in J[os.environ["CINE_BATCH"]].items() if k not in os.environ.get("CINE_DONE", "").split()]      # CINE_DONE: Hugging Face made these already
+    for q in (92, 88, 84, 80, 75, 70, 65, 60):      # as fine as the 1 MB of Kaggle allows: eight rich wide pictures were too heavy (27 Dec)
+        JOBS = [(k, small(f, q), v) for k, f, v in PICK]
+        if sum(len(x[1]) + len(x[2]) for x in JOBS) < 700_000: break
