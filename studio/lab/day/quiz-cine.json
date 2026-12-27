@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "gK",
+ "now": "gL gM",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -262,5 +262,25 @@
   "gs27": "The small rocket shoots up with bright fire, smoke rolls over the beach, the fishermen look up and follow it with their heads.",
   "ge13": "The women in saris and the men in the control room clap, cheer and hug each other, screens glow blue. Camera moves slowly closer.",
   "gs8": "The very thin white cloth glides slowly through the golden ring in the hand and flows softly down, light shines through it. The hand stays still. Slow push in."
+ },
+ "gL": {
+  "gs7": "The bazaar is busy: the merchants talk with moving hands, one lets yellow spice run from his hand on the scale, people walk through behind them, cloths sway, dust floats in the light. Slow glide forward.",
+  "gs10": "The two foreign merchants bow deeper and offer the red box to the seated ruler, he slowly raises his hand and takes a close look, the courtiers turn their heads. Slow push in.",
+  "gs11": "The row of red coated soldiers fires, white powder smoke bursts from the muskets and drifts over the flooded field, the horses behind move restlessly, the water trembles. Slow glide to the side.",
+  "gs18": "The old farmer crumbles dry earth between his fingers, lets the dust fall and slowly lifts his tired face, the thin cow lowers its head, dust drifts over the cracked ground. Slow push in.",
+  "gs13": "The old weaver slowly strokes the wooden frame of the empty loom, lowers his head and breathes out, dust floats in the ray of light.",
+  "gs26": "The young man rides the old bicycle slowly forward, the other man walks beside it and steadies the metal nose cone, palm shadows move over them.",
+  "ge1": "The three men carry the heavy wooden crate step by step down the ramp out of the aircraft, rain falls, the guard in front turns his head and watches them. Slow push in.",
+  "gs33": "The flame of the oil lamp flickers, the girl turns a page and smiles a little, far city lights twinkle.",
+  "gs32": "The guard walks slowly toward the camera between the endless shelves, light glides over the gold bars.",
+  "gs24": "Workers throw golden grain high into the air with wooden shovels, it falls like rain, dust glows."
+ },
+ "gM": {
+  "gs25": "The young engineers bend over the rocket, turn a screw, one nods and hands over a tool, dust in the sun rays.",
+  "gs20": "The family listens to the radio, the father leans closer, the little girl looks up at her mother, the lamp flame flickers and shadows move on the mud wall. Slow push in.",
+  "gs28": "The young people type on the computers, laugh and point at the screens, a man walks through the row behind, the ceiling fan turns. Slow glide forward.",
+  "gs29": "The old man strokes the gold bars gently with his hand, smiles with wet eyes and nods, light glides over the gold. Slow push in.",
+  "ge6": "The fire in the clay stove dies down slowly, a thin thread of smoke rises, the open wooden door swings a little in the wind, dust blows over the empty yard. Slow push in.",
+  "gs15": "The old hands tremble slightly, a few grains of rice slip slowly between the fingers and fall. Slow push in."
  }
 }
