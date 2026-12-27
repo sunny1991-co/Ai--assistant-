@@ -1,46 +1,25 @@
 {
  "todo": [
-  "s1",
-  "s2",
-  "s3",
-  "s4",
   "s5",
-  "s6",
   "s7",
   "s8",
-  "s9",
-  "s10",
-  "s11",
-  "s12",
-  "s13",
-  "s14",
-  "s15",
-  "s16",
-  "s17",
-  "s18",
-  "s19",
-  "s20",
-  "s21",
-  "s22",
-  "s23",
-  "s24",
-  "s25",
-  "s26",
-  "s27",
-  "s28",
-  "s29",
-  "s30",
-  "s31",
-  "s32",
-  "s33",
-  "s34",
-  "s35",
-  "sg1",
-  "sg2"
+  "e1",
+  "e2",
+  "e3",
+  "e4",
+  "e5",
+  "e6",
+  "e8",
+  "e9",
+  "e10",
+  "e11",
+  "e13",
+  "e14",
+  "e15"
  ],
  "seeds": [
-  7401,
-  7502
+  7603,
+  7704
  ],
  "tail": " Real photograph, still from a live-action historical feature film, natural skin and cloth, true Indian faces, period-correct clothes and things, soft natural light, fine film grain, wide picture 16:9. No text, no letters, no numbers, no flags with writing.",
  "pics": {
@@ -474,7 +453,7 @@
   ],
   "s5": [
    "",
-   "Close view: a young Indian guard in khaki with a rifle in front of the back door of the armoured van looks over his shoulder with worried eyes, rain on his face, street lamp behind. Exactly one person."
+   "Close view: a grown Indian police guard of forty with a thick black moustache, khaki uniform and beret, rifle on his shoulder, stands before the back door of a dark blue armoured van at night and looks over his shoulder with worried eyes, rain on his face, street lamp behind. Exactly one man."
   ],
   "s6": [
    "",
@@ -482,11 +461,11 @@
   ],
   "s7": [
    "",
-   "A busy cloth and spice bazaar in India around 1700, merchants in turbans weigh silver coins and spices on brass scales, rolls of coloured cloth, sun rays in the dust."
+   "A busy cloth and spice bazaar in Mughal India around 1700: merchants with small flat Mughal turbans and white jama robes weigh silver coins on brass scales, rolls of coloured cloth, spices in heaps, sun rays in the dust."
   ],
   "s8": [
    "",
-   "Very close: an Indian woman's hand pulls a long piece of extremely fine transparent white muslin through a small gold ring, sunlight shines through the cloth. Only one hand and the ring."
+   "Very close: one golden finger ring held between the thumb and finger of a woman's hand; an endless long, extremely thin transparent white muslin cloth runs through the ring like smoke and hangs down on both sides, backlight of the sun, dark background."
   ],
   "s9": [
    "",
@@ -595,6 +574,58 @@
   "s35": [
    "",
    "An Indian grandfather of seventy and his granddaughter of twelve sit on a sofa with an old photo album, he points at a photo and tells, she listens with big eyes, warm lamp. Exactly two people."
+  ],
+  "e1": [
+   "",
+   "Night, July 1991, rain: four Indian workers push a wooden crate up the loading ramp into the lit belly of a cargo aircraft, an armed guard in khaki watches, seen from below."
+  ],
+  "e2": [
+   "",
+   "A small bird made of pure shining gold sits on the carved marble windowsill of an old Indian palace, behind it a wide river and domes in golden evening light."
+  ],
+  "e3": [
+   "",
+   "India 1991: a very long queue of scooters, old white Ambassador cars and people with plastic cans waits before a small petrol pump in hot midday light, tired faces."
+  ],
+  "e4": [
+   "",
+   "Around 1780: an English clerk in a dark coat sits at a big desk in a trading house in Calcutta and writes in a thick account book with a quill, on the desk stacks of silver coins, behind him Indian porters carry bales."
+  ],
+  "e5": [
+   "",
+   "An Indian farmer couple of the 19th century picks white cotton in a wide field in the hot sun, a loaded bullock cart with cotton goes away toward a harbour with steamships. Exactly two people near."
+  ],
+  "e6": [
+   "",
+   "Bengal village 1943 at dusk: an empty mud hut, a cold clay stove, one empty brass bowl on the floor in the last light, open door, nobody is there."
+  ],
+  "e8": [
+   "",
+   "India 1965: a small slim man in a white cap and simple white dhoti kurta sits at a table in a radio studio and speaks into a big old metal microphone, seen from behind over his shoulder, red lamp, his face is not visible."
+  ],
+  "e9": [
+   "",
+   "Indian harbour 1966: workers cut open the first sack of new wheat seed on the quay, golden grains pour into the hands of a glad agricultural scientist in a white shirt, a ship behind."
+  ],
+  "e10": [
+   "",
+   "A huge modern cargo ship is loaded with a golden stream of wheat from a tall silo in an Indian harbour at sunrise."
+  ],
+  "e11": [
+   "",
+   "A bright motorcycle factory in India around 1996, a long assembly line, young workers in blue uniforms mount shining motorcycles, sparks of welding."
+  ],
+  "e13": [
+   "",
+   "A big space mission control room in India 2023: scientists, many women in colourful silk sarees and men in shirts, jump up from their computers and clap and hug with tears of joy, blue light of big screens."
+  ],
+  "e14": [
+   "",
+   "Dawn: a cargo aircraft has landed at an Indian airport, guards unload wooden crates with gold bars from the ramp, a golden sun behind the aircraft, calm and proud."
+  ],
+  "e15": [
+   "",
+   "India at night seen from space, thousands of golden city lights glow in the shape of the Indian subcontinent, thin blue edge of the atmosphere at sunrise."
   ]
  },
  "talks": [
