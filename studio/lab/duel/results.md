@@ -37,3 +37,4 @@ So from now on: first look how much the best video on a subject was seen, then m
 - 26 Dec, 13:22 UTC: cylinder with clean mouths (draft14): better 3 of 4 (KNOAi5adrdI 2 of 2, pUGK8FiJCz4 1 of 2). Waits only for the owner's yes.
 - 26 Dec: new Rashifal of 27 Dec (kal27d): better 4 of 4 beside ARKXPYaHtik and ZmApWJpqpdQ; hearing 9 of 10. After the duel only the Tula scene (third hand cut out), the first word and the music level were changed.
 - 27 Dec, 04:00 UTC: spider film. First version: 2 of 2 beside S6bQUjOrJeQ (1.37M, same question) but 0 of 2 beside -RoADCYgBb4 (7.3M), so 2 of 4, gate not passed. New opening (real spider wraps its prey, then the spider among drops): better 3 of 4 beside the same two. Gate passed; waits for the owner.
+- 27 Dec, 08:05 UTC: gecko film (real footage, photographs, own 3D): better 4 of 4 beside MQX17WN6mKk (49,079,640 views) 9:7, 8:7 and HzDWMaAgQ6g (27,322,295) 9:7, 9:7. Gate passed; waits for the owner's yes (28 Dec 19:00).
