@@ -44,6 +44,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 22
         env:
+          PROVEN: "yes"   # 27 Dec: gave 2 GPUs and internet
           KAGGLE_USERNAME_CHANNEL: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
           KAGGLE_API_TOKEN_CHANNEL: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
         run: |
