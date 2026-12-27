@@ -1,6 +1,6 @@
 {
  "short.mp4": {
-  "sha256": "789a8fa14affeff1a669210f4bc1067607d6e6cea52cbacccb17bd9a2bbe0aed",
+  "sha256": "8ce5c68e43b0b46e5be1c729b28cb34a914acf15e4e7836d3c3afd1ef17508a9",
   "compared_with": "ARKXPYaHtik",
   "checks": {
    "watched_whole": true,
@@ -46,14 +46,14 @@
   "script": "2026-12-27-kal28.txt",
   "owner": {
    "clothes": "whole film looked at, 160 frames: women in saree, men in kurta, shirt or jacket; woman in white saree carries the lota",
-   "hands_objects": "15 own pictures checked at three moments each: two arms per person; tool turning in the hand at 24 s cut out of the clip",
+   "hands_objects": "every own picture and clip checked at several moments: two arms per person; tool turning in the hand at 24 s cut out of the clip",
    "no_repeat": "all lines new for 28 Dec, checked by the gate against the older scripts",
    "opening": "0-2.6 s an elephant under the full moon by the river, 'कल आकाश में हाथी निकलेगा'; no greeting, no fault",
    "mouth": "nobody speaks on screen, the Pandit's voice reads",
    "voice": "Iapetus, tempo 1.1; heard again after 'rok' (heard as 'rog', illness) was cut out; -15.2 LUFS",
    "expressions": "calm at Singh and Makar, joy at Kark, Tula, Meen, Kumbh; no tears",
    "continuity": "each sign its own people; the elephant asked at the start is answered at Kumbh",
-   "motion": "no still scene: 11 real films, 2 clips, 15 pictures moved by alive28.py (trunk, water, lamps, bell, flag, light movement of heads and hands)",
+   "motion": "no still scene: 11 real films, 8 fully moving GPU clips, 9 pictures moved by alive28.py (trunk, water, lamps, bell, flag, light movement of heads and hands)",
    "trend": "tomorrow's Rashifal of all signs: ARKXPYaHtik 211,865 and ZmApWJpqpdQ 85,207 views",
    "time": "18:00 IST on 27 Dec, the channel's fixed evening slot",
    "language": "bhav, gajakesari, nakshatra with one plain advice each; no achchhai or kami",
