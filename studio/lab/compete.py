@@ -11,7 +11,7 @@ def age(v): return max(.5, (now - datetime.datetime.fromisoformat(v["published"]
 def ours(name):
     o = OUR[name]; tok = cr.access_token(os.environ[o["mine"]]) if "mine" in o else None
     c = cr.get("channels", {"part": "statistics,contentDetails", **({"mine": "true"} if tok else {"forHandle": o["handle"]})}, tok)["items"][0]
-    i = cr.get("playlistItems", {"part": "contentDetails", "playlistId": c["contentDetails"]["relatedPlaylists"]["uploads"], "maxResults": 20}, tok)["items"]
+    i = cr.get("playlistItems", {"part": "contentDetails", "playlistId": c["contentDetails"]["relatedPlaylists"]["uploads"], "maxResults": 50}, tok)["items"]
     s = c["statistics"]; return dict(subs=int(s.get("subscriberCount", 0)), total=int(s["viewCount"]), n=int(s["videoCount"])), cr.videos([x["contentDetails"]["videoId"] for x in i])
 def market(name):
     ids = []
@@ -29,7 +29,7 @@ def job(name):
     out = []
     try:
         head, mine = ours(name); out.append(f"OURS {name} | {head}")
-        for v in mine[:12]: out.append(f"OURS {name} | {v['published'][:10]} | {v['views']} views | {v['likes']} likes | {v['seconds']}s | {v.get('id','')} | {v['title'][:90]}")
+        for v in mine: out.append(f"OURS {name} | {v['published'][:10]} | {v['views']} views | {v['likes']} likes | {v['seconds']}s | {v.get('id','')} | {v['title'][:90]}")
     except Exception as e: out.append(f"OURS {name} {type(e).__name__} {str(e)[:100]}")  # noqa: BLE001,E701
     try:
         top = market(name)
