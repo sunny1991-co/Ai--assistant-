@@ -15,7 +15,7 @@
   "q7": "The young man in the blue shirt breaks down, tears run, he speaks with trembling moving lips, lowers his head in shame, then lifts his eyes."
  },
  "asked": "26 Dec: every line its own face",
- "now": "gL gM",
+ "now": "gN",
  "c": {
   "q8": "The old father gives the piece of paratha to his son, the son takes a bite, chews and laughs with wet eyes, the father laughs, lays his hand on his son's shoulder and nods. Only these two people, nobody else comes in."
  },
@@ -282,5 +282,10 @@
   "gs29": "The old man strokes the gold bars gently with his hand, smiles with wet eyes and nods, light glides over the gold. Slow push in.",
   "ge6": "The fire in the clay stove dies down slowly, a thin thread of smoke rises, the open wooden door swings a little in the wind, dust blows over the empty yard. Slow push in.",
   "gs15": "The old hands tremble slightly, a few grains of rice slip slowly between the fingers and fall. Slow push in."
+ },
+ "gN": {
+  "ge1": "The three men carry the heavy wooden crate step by step down the ramp out of the aircraft, rain falls, the guard in front turns his head and watches them. Slow push in.",
+  "gs32": "The guard walks slowly toward the camera between the endless shelves, light glides over the gold bars.",
+  "gs33": "The flame of the oil lamp flickers, the girl turns a page and smiles a little, far city lights twinkle."
  }
 }
