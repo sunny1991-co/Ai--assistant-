@@ -1,1 +1,88 @@
-{"pics": {}, "seeds": [8202, 8303], "tail": " No text, no letters.", "talks": [], "todo": ["none"]}
+{
+ "pics": {
+  "h1": [
+   "",
+   "Night sky over the ghats of Varanasi: a majestic elephant made of glowing golden stars and fine light lines walks across the sky, beside it a big full moon and the striped planet Jupiter; small lamps shine on the river below."
+  ],
+  "h2": [
+   "",
+   "A majestic decorated Indian elephant made of glowing golden starlight stands in front of the carved wooden door of an Indian house at night, marigold garland over the door, gold dust in the air, seen from behind the open door at a low angle."
+  ],
+  "h3": [
+   "",
+   "An old stone Shiva temple at late afternoon turning to evening, orange sun low, many small oil lamps on the steps, a brass bell hangs in the arch, a few pigeons fly. No people."
+  ],
+  "h4": [
+   "",
+   "A dripping old brass tap in an Indian courtyard; an Indian man of forty in a rolled up light shirt and trousers kneels and tightens it with a wrench, a bucket under the tap, morning light. Exactly one person."
+  ],
+  "h5": [
+   "",
+   "A tired young Indian man in a plain cotton kurta sleeps peacefully on his side in a simple bed, blanket up to his chest, a small warm night lamp, moonlight through the window. Exactly one person."
+  ],
+  "h6": [
+   "",
+   "A young Indian man in a helmet and a brown jacket sits on a parked motorbike at the roadside and puts his mobile phone into his jacket pocket with his right hand, evening street behind out of focus. Exactly one person."
+  ],
+  "h7": [
+   "",
+   "An Indian mother in a yellow saree and her son of nine in a school shirt sit side by side at a table, an open notebook in front of them, she points at the page and smiles, he grins shyly, warm lamp. Exactly two people."
+  ],
+  "h8": [
+   "",
+   "Three neighbours relax on a winter morning in a sunny Indian courtyard: an old man in a white kurta and shawl on a rope cot, a woman in a green saree peels peas, a young man in a sweater leans on the wall and stretches. Exactly three people."
+  ],
+  "h9": [
+   "",
+   "Close view: an Indian man of thirty-five in a blue kurta drops a coin into a round red clay money pot that stands on a wooden table, his wife in a pink saree beside him laughs and claps. Exactly two people."
+  ],
+  "h10": [
+   "",
+   "Two old friends, Indian men of about forty-five, one in a checked shirt, the other in a beige sweater vest, meet after years in a sunny bazaar lane and hug each other with big laughing faces. Exactly these two people in front."
+  ],
+  "h11": [
+   "",
+   "An Indian woman of thirty in a maroon saree in her own small tailor shop holds up a beautifully embroidered cloth, two customers, a man and a woman, look at the cloth with wide amazed eyes. Exactly three people."
+  ],
+  "h12": [
+   "",
+   "On an Indian railway platform in golden light a kind stranger, an old man with a grey beard, a brown shawl and a cloth bag, leans toward a surprised man of thirty in a green shirt on the same bench and tells him something with one raised finger. Exactly two people."
+  ],
+  "h13": [
+   "",
+   "An Indian husband in a cream kurta and his wife in an orange saree sit on the floor of their home beside a low table; a moment ago they were cross, now both burst out laughing and look at each other. Exactly two people."
+  ],
+  "h14": [
+   "",
+   "The same kind of happy Indian couple, he in a cream kurta, she in an orange saree, stands at the open door of a mountain train and looks at green hills, her hair in the wind, a small suitcase beside them. Exactly two people."
+  ],
+  "h15": [
+   "",
+   "Early morning in a stone Shiva temple: an Indian woman in a white and red saree pours clear water from a small brass pot over a black Shivling decorated with bel leaves and flowers, soft light rays, incense smoke. Exactly one person."
+  ]
+ },
+ "seeds": [
+  8411,
+  8512
+ ],
+ "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
+ "talks": [],
+ "todo": [
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "h7",
+  "h8",
+  "h9",
+  "h10",
+  "h11",
+  "h12",
+  "h13",
+  "h14",
+  "h15"
+ ],
+ "run": "28 Dec Rashifal"
+}
