@@ -15,8 +15,9 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {"gw": "gecko wall", "house": "house gecko", "gl": "gecko glass", "foot": "gecko foot", "liz": "house lizard", "gmac": "gecko macro", "gnight": "gecko night", "climb": "lizard climbing wall", "ceil": "gecko ceiling", "tokay": "tokay gecko", "insect": "moth light night", "fly": "gecko eating"}
-WIKI = ["gecko climbing", "gecko toe", "house gecko"]
+CLIPS = {"gek": "gecko", "gek2": "gecko lizard wall night", "tok": "tokay", "hem": "hemidactylus", "refl": "reptile foot close up"}
+WIKI = ["gecko", "Hemidactylus", "Gekko", "Gekkonidae"]
+PICS = ["gecko foot", "gecko toes glass", "Hemidactylus frenatus", "Hemidactylus wall", "Gekko gecko foot", "gecko ceiling", "gecko setae"]   # real photographs, free licences without "SA"
 
 
 def hear(path, key):
@@ -54,6 +55,21 @@ def commons(q):          # real scientific films of Wikimedia Commons, free lice
     return "\n".join(got)
 
 
+def pics(q):
+    import time, urllib.parse; got = []
+    try:
+        time.sleep(6); H = {"User-Agent": "Mozilla/5.0 (free footage search; python-urllib)"}
+        u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 25, "gsrsearch": q + " filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 1920})
+        for n, p in enumerate(json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60)).get("query", {}).get("pages", {}).values()):
+            i = p["imageinfo"][0]; m = i.get("extmetadata", {}); lic = m.get("LicenseShortName", {}).get("value", "?"); f = out / f"z-{q.replace(' ', '_')}-{n}.jpg"
+            if "SA" in lic or "NC" in lic or "ND" in lic or min(i["width"], i["height"]) < 1000: continue
+            time.sleep(2); f.write_bytes(urllib.request.urlopen(urllib.request.Request(i.get("thumburl") or i["url"], headers=H), timeout=90).read())
+            got.append(f"HEARD pic {f.name} {i['width']}x{i['height']} | {lic} | {p['title']} | {str(m.get('Artist', {}).get('value', ''))[:200]}".replace("\n", " "))
+    except Exception as exc:  # noqa: BLE001
+        got.append(f"HEARD pic {q} {type(exc).__name__} {str(exc)[:100]}")
+    return "\n".join(got)
+
+
 def clips(job):
     name, q = job; got = []
     try:
@@ -71,8 +87,9 @@ KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
 jobs = []
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
-    w = map(commons, WIKI)
-    for line in [*v, *c, *w]:
+    for line in [*v, *c]:
         print(line, flush=True)
+for line in [*map(commons, WIKI), *map(pics, PICS)]:
+    print(line, flush=True)
 # voice: Gemini (day/khoj.json tk1, tk2), Sarvam's free credit of this channel is used up
 # w-*: films of Wikimedia Commons, turned into mp4 by the workflow
