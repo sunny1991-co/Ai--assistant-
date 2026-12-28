@@ -47,3 +47,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 
 - 28 Dec 07:05 IST, gold film WHOLE with the line of time (repair round 2, the last): 2 of 6 won, 1 equal, 3 lost (EH8rYPDqUfM both ours; jTJfm-e7WoY equal + lost; vRaUvlebMkA both lost). NOT passed (3 of 4 needed). Sent to the owner with this result, not public. What stays weak: many years in 4 minutes; Jayansh tells one story in order. Lesson for हिंदुस्तान की कहानी: one person, one event, told in order, no jump over centuries.
 - 10:20 Rashifal 29 Dec whole: better 4 of 4 beside ARKXPYaHtik and ZmApWJpqpdQ (9:7, 9:5, 9:3, 9:5), hearing 10, final_check OK. Package in films/pub_wait/kal29. Shown to him, waits for his yes for 18:00.
+
+- 28 Dec 16:55 IST gecko film beside three Jayansh films: 1 of 6 won (vRaUvlebMkA), 1 equal, 4 lost (EH8rYPDqUfM, jTJfm-e7WoY both rounds). NOT passed, not public today; its trigger is off. Half of it are photographs with a moving camera.
