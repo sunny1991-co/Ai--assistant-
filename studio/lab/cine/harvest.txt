@@ -1,1 +1,1 @@
-{"match": "(?i)quiz-cinegq-52161210051", "need": ["gs15", "gs24", "ge6"]}
+{"match": "(?i)quiz-cineg[RS]-5219", "need": ["gs9", "gs36", "gs37"]}
