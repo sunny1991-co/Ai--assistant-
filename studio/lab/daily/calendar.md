@@ -6,3 +6,11 @@
 
 पहले से हाँ वाली: 27 दिसंबर की तीन videos, 28 दिसंबर 19:00 छिपकली (सच समझो)। राशिफल रोज़ वैसे ही।
 विचार (तय नहीं): train का horn, रेगिस्तान का पानी, गन्ने से मिठास, आग की पहली रात, भक्त-कथा, शुभ मुहूर्त 29 दिसंबर और 1 जनवरी की शाम, "सोना गिरवी"।
+
+## Story films from 29 Dec 2026: one a week for each channel
+| day | channel | next film |
+|---|---|---|
+| Tuesday | खुला पिटारा | 29 Dec gold 1991 (repair), then Dhanushkodi 1964 |
+| Thursday | सच समझो | Balaji Wafers |
+| Sunday | भजन और भाग्य | Ramcharitmanas part 1 (Tulsidas) |
+Shorts taken out of the films on the days between; daily Rashifal 18:00.
