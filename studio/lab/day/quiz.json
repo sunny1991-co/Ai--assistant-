@@ -1,12 +1,15 @@
 {
  "todo": [
-  "m3",
   "m13",
-  "m15",
   "m22",
   "m31",
   "m51",
-  "m0"
+  "m0",
+  "m21",
+  "m46",
+  "m34",
+  "m32",
+  "m43"
  ],
  "seeds": [
   8613,
@@ -772,7 +775,7 @@
   ],
   "m13": [
    "sharma.jpg",
-   "Medium view in a bank vault in Bombay, 1991: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, lays one gold bar with both hands into an open small wooden crate with straw on a long table; on the same table and on the floor beside him stand many more equal wooden crates in long rows, some open and full of gold bars, others already nailed shut; shelves with gold bars behind."
+   "Medium close view in a bank vault in Bombay, 1991, only ONE person in the picture: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, bends over an open wooden crate with straw and lays one flat gold bar into it with both hands. Behind him two long straight rows of equal closed wooden crates with iron bands, stacked neatly, and steel shelves with neatly stacked rectangular gold bars. Tidy, dim lamp light."
   ],
   "m15": [
    "",
@@ -793,6 +796,26 @@
   "m0": [
    "",
    "Rainy night in Bombay, 1991, high view down onto a wet road with old buildings: a convoy of four equal dark blue closed vans drives one behind the other with headlights on, a police jeep in front, empty shining road."
+  ],
+  "m21": [
+   "",
+   "Stone paved yard of an old Bombay bank at dusk, wet from rain, 1991. View from behind: an old dark blue closed van without side windows, both back doors open, its whole inside filled up to the roof with equal wooden crates with iron bands; two Indian guards in khaki uniform and dark blue berets lift one more crate together into the van, four more crates stand on the ground beside them."
+  ],
+  "m46": [
+   "",
+   "Indian airport at dawn, today: a white cargo aircraft with its big side door open, in front of it a long row of eight equal silver metal boxes on low airport trolleys; four Indian security officers in dark blue uniform walk beside the row."
+  ],
+  "m34": [
+   "",
+   "Early morning in an old narrow Bombay lane, 1991, seen from behind: an Indian newspaper boy in a white shirt rides an old black bicycle away from us, both hands on the handlebar, a thick bundle of folded newspapers tied on the carrier behind the seat, closed wooden shop doors, soft fog, sun rays."
+  ],
+  "m32": [
+   "sharma.jpg",
+   "Edge of an airfield in Bombay at grey rainy dusk, 1991, seen from BEHIND at a slight side: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, stands with his back to us in front of a wire fence and looks up; far away in the cloudy sky a small grey four engine propeller cargo aircraft climbs. Wide lonely picture."
+  ],
+  "m43": [
+   "sharma.jpg",
+   "Close view at an old wooden office desk near a window, soft daylight: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, but his glasses lie folded on the desk in front of him; brown Indian skin, he presses a white cotton handkerchief to his closed wet eyes with one hand and smiles a little with relief."
   ]
  },
  "talks": [
