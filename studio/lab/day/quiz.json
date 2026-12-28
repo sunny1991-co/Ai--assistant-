@@ -1,48 +1,15 @@
 {
  "todo": [
-  "n1",
   "n3",
   "n5",
-  "n6",
-  "n7",
-  "n8",
-  "n10",
-  "n11",
-  "n12",
-  "n13",
-  "n14",
-  "n15",
-  "n16",
-  "n17",
-  "n18",
-  "n19",
-  "n20",
-  "n21",
-  "n22",
-  "n23",
-  "n24",
-  "n25",
-  "n28",
-  "n30",
-  "n31",
-  "n32",
-  "n34",
-  "n35",
-  "n36",
-  "n38",
-  "n39",
-  "n40",
-  "n41",
-  "n42",
-  "n43",
-  "n44",
-  "n46",
-  "n47",
-  "n49"
+  "n9",
+  "sh1",
+  "sh2"
  ],
  "seeds": [
   8613,
-  8815
+  8815,
+  8916
  ],
  "tail": " Real photograph, still from a live-action historical feature film, natural skin and cloth, true Indian faces, period-correct clothes and things, soft natural light, fine film grain, wide picture 16:9. No text, no letters, no numbers, no flags with writing.",
  "pics": {
@@ -304,7 +271,7 @@
   ],
   "n3": [
    "",
-   "Close view: two old Indian hands in white rolled shirt sleeves lift the wooden lid of a crate inside a dark van; dull shining gold bars lie in straw, a torch lights them."
+   "Inside the back of a dark van at night: an open wooden crate stands in the middle, full of dull shining gold bars lying in straw. A single hand of an old Indian man in a white shirt sleeve reaches in from the right side and lies on the bars. Warm light of a torch from above. Only one hand in the picture."
   ],
   "n4": [
    "train-baba.jpg",
@@ -312,7 +279,7 @@
   ],
   "n5": [
    "",
-   "Indian petrol station in 1990, day. Medium close view: one attendant in khaki shirt holds the petrol nozzle in the tank of an old grey scooter, the scooter owner, an Indian man in a checked shirt, counts a few rupee notes with a worried face."
+   "Indian roadside petrol pump, year 1990, day. Medium close view: one Indian attendant in a khaki shirt pours petrol through a hose into an old dusty white Ambassador car of the 1980s; the driver, an Indian man of fifty in a white shirt, stands beside it and looks at the few rupee notes in his hand with a worried face."
   ],
   "n6": [
    "sharma.jpg",
@@ -327,8 +294,8 @@
    "Small Indian medicine shop, 1991. Medium view: the chemist, a man in a white half-sleeve shirt, reaches to a nearly empty shelf for a small brown bottle, a young mother in a simple cotton saree with a small child on her arm waits at the counter."
   ],
   "n9": [
-   "train-baba.jpg",
-   "Exactly one person, waist up, turned three quarters to the left: the grandfather leans forward on his stick, narrows his eyes and asks curiously, mouth slightly open. The grandfather is exactly the man of the reference picture: white turban, white beard, cream kurta, brown shawl, wooden walking stick. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection. Every person has exactly two arms and two hands."
+   "",
+   "Extreme close view: the metal nozzle of an old petrol pump hose, one last drop of petrol hangs from it, dusty daylight, a blurred queue of old scooters behind."
   ],
   "n10": [
    "",
@@ -777,6 +744,24 @@
    },
    "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller, natural everyday Hindi, never an announcer, never a news reader.\n### DIRECTOR'S NOTES\nA true story of his own country. Calm and unhurried: the listener wants to look at each picture. After every line a quiet pause of about one second. Never louder than a talk across a table.\nMiddle and end of the story. Begins sober. Shastri's words simple and honest; his own kitchen fire almost a whisper. 'sona ugal diya' glad. 'cycle par' amused. 'chaand' slow, moved, proud but quiet. Last line friendly, with a small smile.\n#### TRANSCRIPT\n",
    "text": "फिर उन्नीस सौ पैंसठ। सूखा भी, और जंग भी। चूल्हे टिके थे, अमेरिका से आने वाले गेहूँ पर।\nतब प्रधानमंत्री लाल बहादुर शास्त्री ने देश से कहा... हफ़्ते में एक वक़्त का खाना छोड़ दीजिए।\nऔर कहते हैं, सबसे पहले चूल्हा बुझा... उनके अपने घर का।\nअगले साल, जहाज़ से उतरा, अठारह हज़ार टन नए गेहूँ का बीज।\nकिसान ने वो बीज मिट्टी में डाला... और मिट्टी ने, सोना उगल दिया।\nजो देश गेहूँ माँगता था... वो आगे चलकर, दुनिया को अनाज बेचने लगा।\nउधर केरल के एक गाँव में, एक गिरजाघर के अंदर... कुछ नौजवान, रॉकेट जोड़ रहे थे।\nऔर रॉकेट की नोक आई थी... साइकिल पर!\nसाइकिल वाला देश... और आसमान का सपना।\nफिर वही, सन इक्यानवे। ख़ज़ाना ख़ाली... सोना गिरवी।\nपर उस रात ने, देश को जगा दिया। बंद दरवाज़े खुले। नए कारख़ाने, नए काम, कंप्यूटर।\nऔर उसी साल के ख़त्म होने से पहले... गिरवी रखा सोना, छुड़ा लिया गया।\nअठारह साल बाद, भारत ने ख़ुद जाकर... दो सौ टन सोना और ख़रीदा।\nऔर फिर, तेईस अगस्त, दो हज़ार तेईस। वही साइकिल वाला देश... चाँद के दक्षिणी ध्रुव के पास उतरा। दुनिया में, सबसे पहले।\nऔर वो सोना? वो भी, अब घर लौट रहा है।\nआज भारत के पास, आठ सौ अस्सी टन सोना है। और उसमें से सात सौ चालीस टन... अपने ही देश की तिजोरियों में।\nमंज़िल अभी दूर है। बहुत से घरों तक, ये रोशनी पहुँचनी बाक़ी है।\nपर जिस देश ने अपना सोना, सड़क पर खड़ा देखा हो... वो दोबारा, झुकना नहीं चाहता।\nआपके घर में, सन इक्यानवे की कोई याद है? आज अपने बड़ों से पूछिए... और हमें भी बताइए।"
+  },
+  {
+   "name": "sh1",
+   "takes": 2,
+   "voices": {
+    "N": "Algieba"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller, natural everyday Hindi, never an announcer, never a news reader.\n### DIRECTOR'S NOTES\nA true story told late in the evening to one listener who leans closer. The voice lives with the story: it is worried where the officer is worried, tense where the van stands still, tender with the wife and the mother, glad at the end. Steady lively pace, not slow. About one second of quiet after each line. Never shouting.\nFirst three lines low and secret. 'girvi rakhna' very quiet and heavy. The wife's question soft, his answer short and tired.\n#### TRANSCRIPT\n",
+   "text": "बंबई। जुलाई, उन्नीस सौ इक्यानवे। सड़क के बीच... एक गाड़ी ख़राब खड़ी थी।\nपास से गुज़रने वालों को पता नहीं था... कि उसके अंदर, देश का सोना रखा है।\nये सोना कहाँ जा रहा था? और चुपचाप क्यों?\nकहानी एक साल पहले शुरू होती है। खाड़ी में जंग की आग भड़की... और तेल के दाम, आसमान छूने लगे।\nबाहर से आने वाला तेल, रुपयों से नहीं... डॉलर से मिलता था। और देश के डॉलर, तेज़ी से ख़त्म हो रहे थे।\nरिज़र्व बैंक में एक बूढ़ा अफ़सर, रोज़ हिसाब लिखता था। इस कहानी में हम उन्हें... शर्मा जी कहेंगे।\nएक शाम, शर्मा जी की क़लम रुक गई। डॉलर... बस कुछ हफ़्तों के बचे थे।\nउसके बाद तेल कैसे आएगा? दवाइयाँ कैसे आएँगी?\nतब एक फ़ैसला हुआ। वो फ़ैसला... जो हर घर में, सबसे आख़िर में लिया जाता है।\nसोना... गिरवी रखना।\nजिस सोने की रखवाली शर्मा जी ने बरसों की थी... उसी को, लकड़ी के बक्सों में बंद करवाना था।\nक़रीब सैंतालीस टन सोना।\nविदेशी बैंकों ने साफ़ कह दिया था। काग़ज़ नहीं चलेगा... सोना, सामने चाहिए।\nपर इतना सोना ले जाने को, हवाई कंपनियाँ तैयार नहीं हुईं। आख़िर, सामान ढोने वाला एक जहाज़... किराये पर लिया गया।\nऔर ये बात, किसी को बतानी नहीं थी। उस शाम पत्नी ने पूछा... इतने चुप क्यों हो?\nशर्मा जी ने बस इतना कहा... काम ज़्यादा है।\nफिर वो दिन आया। बंदूक़ों का पहरा... और सोने से भरी गाड़ी, हवाई अड्डे के रास्ते पर।"
+  },
+  {
+   "name": "sh2",
+   "takes": 2,
+   "voices": {
+    "N": "Algieba"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty-five, deep warm voice, a master storyteller, natural everyday Hindi, never an announcer, never a news reader.\n### DIRECTOR'S NOTES\nA true story told late in the evening to one listener who leans closer. The voice lives with the story: it is worried where the officer is worried, tense where the van stands still, tender with the wife and the mother, glad at the end. Steady lively pace, not slow. About one second of quiet after each line. Never shouting.\nBegins tense: the van stops, the guards, the lights. The plane lifts off with sadness. The mother line tender. From the opened doors on it grows lighter. 'chuka diya gaya tha' with a deep breath of relief. Last line friendly, with a smile.\n#### TRANSCRIPT\n",
+   "text": "ताड़देव के पास, गाड़ी ने एक झटका खाया... और रुक गई।\nपहरेदारों ने उसे घेर लिया। ड्राइवर ने बोनट खोला... पूरा ज़ोर लगा दिया।\nशर्मा जी ने दोनों हाथ, बक्से पर रख दिए। जैसे भीड़ में कोई बाप... अपने बच्चे का हाथ पकड़ ले।\nहर आती रोशनी पर... दिल धक से रह जाता।\nकिसी तरह हालात सँभले। और सोना... हवाई अड्डे पहुँच गया।\nएक-एक बक्सा... जहाज़ के पेट में जाता रहा।\nजहाज़ दौड़ा... उठा... और बादलों में खो गया। ऐसी, चार उड़ानें हुईं।\nपर राज़, राज़ नहीं रहा। एक सुबह अख़बार में छप गया... जहाज़ की तस्वीर के साथ।\nजिस देश में माँ, अपने कंगन तक सँभालकर रखती है... उस देश का सोना, गिरवी था।\nउस सोने के बदले मिले, क़रीब चालीस करोड़ डॉलर। और देश को मिला... थोड़ा सा वक़्त।\nउसी जुलाई में, देश ने अपने बंद दरवाज़े खोल दिए। नए कारख़ाने... नया कारोबार... नए काम।\nधीरे-धीरे, डॉलर लौटने लगे। और फिर आया... नवंबर।\nशर्मा जी की मेज़ पर, एक काग़ज़ आया। पूरा क़र्ज़... चुका दिया गया था।\nजो हाथ जुलाई में काँपे थे... आज उन्होंने, चश्मा उतारकर, आँखें पोंछीं।\nसोना छूट गया था। पर वो रखा रहा... लंदन की ही तिजोरी में।\nअठारह साल बाद, भारत ने दो सौ टन सोना... ख़ुद ख़रीदा।\nऔर अब, वो सोना घर लौट रहा है। देश के आठ सौ अस्सी टन सोने में से... सात सौ चालीस टन, आज अपनी ही ज़मीन पर है।\nताड़देव की उस सड़क से, आज भी हज़ारों गाड़ियाँ गुज़रती हैं। किसी को याद नहीं... कि एक दिन यहाँ, देश का सोना रुक गया था।\nआपके घर में, किसी को सन इक्यानवे याद है? उनसे पूछिए... और हमें भी बताइए।"
   }
  ],
  "why": "train story, characters 1 3 5 chosen by the owner",
