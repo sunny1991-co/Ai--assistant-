@@ -66,3 +66,10 @@ How a script is written now, for every story film (Ramcharitmanas, हिंद�
 Once in the first 15 seconds, then at every turn of the story (at least 2 in a film). In the script the column "कैमरा" is written beside each line: from where, where to, what is still hidden.
 His example (28 Dec 23:35 IST): gold lies inside; the camera goes from the dark room, past the door at the side, to the vault, and Sharma ji stands inside. So: a door frame, a shoulder or a desk near at the side (depth), the goal lit at the end of the way, the person small there; then the near view. We go straight TO a character with a walking camera.
 Speaking pace: never slow, rather a little quick ("bolne ki raftar thodi tez hi rakhna"); a story film gets tempo 1.06 over the raw voice, pauses between lines at most .8 s.
+
+## Camera plan, a column in every script (owner, 29 Dec 01:00 IST: "camera movement jahan aur achha ho sakta tha, wahan dobara; dusron ki video dekh kar milao; hamesha dusri baar check")
+Measured in Jayansh's three films: still 42-56 %, follows somebody about 25 %, goes towards something 7-19 %, the rest sideways. So a mix, never the same move twice in a row:
+- STILL: somebody comes towards us, works, or a face feels something. - FOLLOW from behind: a walker, a cyclist, a car. - GO TOWARDS: a secret, a door, a vault, a person alone (once in the first 15 s, then at each turn). - SIDEWAYS along a row: many things (crates, shelves, people). - AWAY / UP: the end of a chapter, loneliness.
+The move has a reason in the line spoken there. Slow start, slow end, no shaking, no quick zoom.
+Second look, always: after the look for small faults the film is seen once more ONLY for the camera: at each shot "would another move tell it better?"; compare the count with the numbers above; repair; then no more than this second round before he sees it. He sees a film once, when it is finished, not every half version.
+And above all the story: strong first line, one question kept open until the end; a fine camera does not save a weak story.

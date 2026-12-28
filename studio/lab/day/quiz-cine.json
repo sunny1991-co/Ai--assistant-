@@ -405,5 +405,26 @@
  "wQ": {
   "m15": "Camera completely still, fixed on the floor of the corridor. The line of guards walks steadily towards the camera, pushing the trolleys with the wooden crates, wheels roll, legs walk in step, they come nearer and bigger and pass the camera on both sides. Static shot.",
   "m3": "The old hand slides slowly over the gold bars and rests on them, the light flickers over the many stacked crates, the van shakes a little. The camera moves slowly forward to the open crate. Smooth."
+ },
+ "wR": {
+  "m13": "The old officer lowers the gold bar into the straw with both hands, lets go, strokes the bar once and stays bent over the crate, breathing heavily. Camera still.",
+  "m21": "The two guards lift the crate together and push it into the van between the other crates. The camera glides slowly sideways around the open van. Smooth.",
+  "m22": "The van shakes gently, stripes of street light wander over his face, the old officer keeps both hands on the crate, looks up and listens. The camera moves slowly forward to his face. Smooth.",
+  "m31": "The two loaders push the crate over the rollers between the two rows of crates, step by step towards the camera, leaning with their whole weight. Camera still."
+ },
+ "wS": {
+  "m51": "Rain falls hard. The old officer keeps one hand on the crates and turns his head from one side to the other, looking down the dark road. The camera moves slowly forward from behind towards him. Smooth.",
+  "m0": "The four vans drive on one behind the other through the rain, headlights shine on the wet road. The camera high above follows the convoy smoothly forward.",
+  "m28": "The headlights come nearer and brighter over the wet road, the old officer blinks, presses his hand against the van door and holds his breath, rain falls. Camera still.",
+  "m47": "The heavy aircraft lifts off and climbs slowly into the clouds, all four propellers spin, water sprays behind it. The camera turns smoothly upwards with it."
+ },
+ "wT": {
+  "m32": "The old officer stands still and looks up, his shirt moves in the wind, far away the aircraft climbs and becomes smaller. The camera moves slowly backwards and up, he becomes small. Smooth.",
+  "m34": "The newspaper boy pedals steadily away through the lane, both feet turn the pedals, both hands stay on the handlebar. The camera follows him from behind at the same distance. Smooth.",
+  "m46": "The four officers walk forward beside the trolleys. The camera glides sideways along the long row of silver boxes. Smooth.",
+  "m43": "The old officer presses the white handkerchief to his eyes, lowers it, breathes out and smiles gently. The camera moves very slowly forward to his face."
+ },
+ "wU": {
+  "m50": "The girl strokes the frame with one finger, looks at the photograph and smiles softly. The camera moves very slowly backwards. Smooth."
  }
 }
