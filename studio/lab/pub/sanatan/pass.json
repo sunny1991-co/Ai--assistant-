@@ -397,7 +397,7 @@
     }
    }
   },
-  "sha256": "440c3ec0006dafdd2176e5dc4e69c4ffd80dc1bc795667e8011ef04125b346ef",
+  "sha256": "bad1c1c57921240ac155365542a5e3dbe1768ee4a8b94ee2256fbfaedfce8e52",
   "compared_with": "ARKXPYaHtik",
   "checks": {
    "watched_whole": true,
@@ -472,6 +472,7 @@
    "for_whom": "youtube.txt says for whom (people who begin the day with rashifal, panchang and the good time) and names all 12 signs, once in English",
    "running_subject": "daily Rashifal: the running rivals ARKXPYaHtik (211,865 views) and ZmApWJpqpdQ (85,207) were beaten 4 of 4"
   },
-  "seen_by_owner": "28 Dec: \"Rashifal 6 baje public karo\""
+  "seen_by_owner": "28 Dec: \"Rashifal 6 baje public karo\"",
+  "changed_after_review": "28 Dec 13:13 IST: only the title line of the first 5 s (\"कल का\" replaced by the year, owner's word). 28 Dec 18:00 IST compared with the reviewed file 440c3ec0: sound identical sample for sample, pictures equal (SSIM >= .985) outside 0-5 s, those 5 s looked at."
  }
 }
