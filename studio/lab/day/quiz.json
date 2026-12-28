@@ -1,7 +1,12 @@
 {
  "todo": [
-  "b4",
-  "b5"
+  "m3",
+  "m13",
+  "m15",
+  "m22",
+  "m31",
+  "m51",
+  "m0"
  ],
  "seeds": [
   8613,
@@ -760,6 +765,34 @@
   "b5": [
    "sharma.jpg",
    "Inside a bank vault in Bombay, 1991, near view over the shelf: rows of gold bars in soft focus in front; behind them, sharp, a thin Indian officer of 60 with short white hair, white moustache, black framed glasses, white half-sleeve shirt and dark trousers, stands still and looks at the gold with a heavy heart, the round steel vault door open behind him."
+  ],
+  "m3": [
+   "",
+   "Inside the closed cargo space of a van at night, bare metal walls without windows: about twenty equal closed small wooden crates with iron bands, stacked in neat rows from floor to roof on both sides and at the back. In front one of these crates is open, full of dull shining gold bars in straw. One single hand of an old Indian man in a white shirt sleeve reaches in from the right and lies on the bars. Warm torch light."
+  ],
+  "m13": [
+   "sharma.jpg",
+   "Medium view in a bank vault in Bombay, 1991: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, lays one gold bar with both hands into an open small wooden crate with straw on a long table; on the same table and on the floor beside him stand many more equal wooden crates in long rows, some open and full of gold bars, others already nailed shut; shelves with gold bars behind."
+  ],
+  "m15": [
+   "",
+   "Long corridor of an old Bombay bank at night, 1991, wall lamps. Wide view from the front: a long line of Indian guards in khaki uniform and dark blue berets come towards us one behind the other, each pushes a hand trolley loaded with three equal wooden crates with iron bands."
+  ],
+  "m22": [
+   "sharma.jpg",
+   "Inside the closed cargo space of a van at night, 1991, bare metal walls without windows. Medium view: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, sits on a low bench in the middle, about twenty equal closed small wooden crates with iron bands, stacked in neat rows from floor to roof behind him and at both sides, he lays both open hands flat on the lid of the crate next to him, a thin stripe of street light on his worried face."
+  ],
+  "m31": [
+   "",
+   "Inside the hold of a cargo aircraft, 1991, bare metal ribs, lamps: two long rows of many equal wooden crates with iron bands, tied down with nets, along both sides. Medium view: two Indian loaders in grey work clothes push one more crate over the floor rollers between the rows, rainy dusk outside the open door behind them."
+  ],
+  "m51": [
+   "sharma.jpg",
+   "Rainy night road in Bombay, 1991. Medium view from behind the van: both back doors of a dark blue closed van stand open, inside about twenty equal closed small wooden crates with iron bands, stacked in neat rows from floor to roof fill the whole van; the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, stands at the doors in the rain, one hand on a crate, and looks over his shoulder down the dark road."
+  ],
+  "m0": [
+   "",
+   "Rainy night in Bombay, 1991, high view down onto a wet road with old buildings: a convoy of four equal dark blue closed vans drives one behind the other with headlights on, a police jeep in front, empty shining road."
   ]
  },
  "talks": [
