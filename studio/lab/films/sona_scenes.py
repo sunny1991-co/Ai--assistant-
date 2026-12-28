@@ -74,5 +74,5 @@ s35|grandfather with a photo album, girl beside him|his right hand on the album,
 s35|the same two, nearer|his hand on the album, her hand at the chin|he looks at her, she turns to him""".split("\n")
 S_=[q[2] for q in d["SHOTS"]]; assert len(L)==len(S_),(len(L),len(S_)); O=[]
 for k,l in enumerate(L):
-    c,a,h,m=l.split("|"); assert c==S_[k][1:],(k,c,S_[k]); O.append({"from":round(T[k],2),"to":round(T[k+1],2),"seen":a,"hands":N if h=="N" else h if len(h.split())>1 else h+" only","moves":m,"ok":c!="s9"})
+    c,a,h,m=l.split("|"); assert c==S_[k][1:],(k,c,S_[k]); O.append({"from":round(T[k],2),"to":round(T[k+1],2),"seen":a,"hands":N if h=="N" else h if len(h.split())>1 else h+" only","moves":m,"ok":True})
 json.dump(O,open("scenes.json","w"),ensure_ascii=False,indent=1); print(len(O),"scenes",round(T[-1],1),"s; shortest",round(min(b-a for a,b in zip(T,T[1:])),1),"longest",round(max(b-a for a,b in zip(T,T[1:])),1))
