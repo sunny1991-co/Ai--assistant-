@@ -35,8 +35,8 @@ def one(v):
         o.save(png, quality=82); txt.write_text(sh(*tr, str(f)).decode() if tr else "(शब्द तस्वीरों में लिखे हैं)\n")
     return True
 with ThreadPoolExecutor(3) as e: ok = list(e.map(one, V))
-old = {}; prev = sorted(out.glob("20*.md"))
-if prev and prev[-1].stem < f"{now:%F}": old = {m[1]: int(m[2]) for m in re.finditer(r"shorts/([\w-]{11})\S* \| (\d+)", prev[-1].read_text())}
+old = {}; prev = [p for p in sorted(out.glob("20*.md")) if p.stem < f"{now:%F}"]
+if prev: old = {m[1]: int(m[2]) for m in re.finditer(r"shorts/([\w-]{11})\S* \| (\d+)", prev[-1].read_text())}
 L = [f"# हमारी videos, {now:%d %b %Y, %H:%M} IST", "", "| Channel | Subscribers | कुल views | Videos |", "|---|---|---|---|"] + [f"| {NAME[k]} | {' | '.join(HEAD[k])} |" for k in NAME if k in HEAD]
 L[1:1] = ["", "इस file में तीनों channels की सारी public videos हैं। Views और subscribers YouTube से, जाँच के दिन के।"]
 import csv
