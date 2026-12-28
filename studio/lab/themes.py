@@ -45,3 +45,4 @@ for g, ids in SEEDS.items():
     print(f"HOUR {g} channels {len(per)} | " + " | ".join(f"{h:02d}h n{len(x)} ch{len({c for _, c in x})} med x{st.median(a for a, _ in x):.2f} hit {sum(a >= 5 for a, _ in x) / len(x) * 100:.0f}%" for h, x in sorted(H.items())))
 # trend look 26 Dec
 # daily look 28 Dec 09:25 IST
+# trend look 28 Dec 16:58 IST
