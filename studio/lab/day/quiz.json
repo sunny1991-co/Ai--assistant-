@@ -1,8 +1,7 @@
 {
  "todo": [
-  "b1",
-  "b2",
-  "b3"
+  "b4",
+  "b5"
  ],
  "seeds": [
   8613,
@@ -753,6 +752,14 @@
   "b3": [
    "",
    "Rainy night, Bombay, 1991. The back of an old dark blue delivery van seen straight on, near, wet metal with rain drops; one of the two back doors stands open a hand's width, warm golden light shines out of the narrow dark gap onto the wet road, no people."
+  ],
+  "b4": [
+   "sharma.jpg",
+   "Reserve Bank strong room in Bombay, 1991. Wide view from the dark outer room, seen from behind an old wooden door frame on the left: at the far end, in the middle, a huge round steel vault door stands wide open; inside the lit vault are steel shelves full of gold bars that shine warm; a thin Indian officer of 60 with short white hair, white moustache, black framed glasses, white half-sleeve shirt and dark trousers stands inside, small in the picture, looking at the gold. The outer room is dark, with an old wooden desk and a lamp at the side. Deep picture, the way to the vault is free."
+  ],
+  "b5": [
+   "sharma.jpg",
+   "Inside a bank vault in Bombay, 1991, near view over the shelf: rows of gold bars in soft focus in front; behind them, sharp, a thin Indian officer of 60 with short white hair, white moustache, black framed glasses, white half-sleeve shirt and dark trousers, stands still and looks at the gold with a heavy heart, the round steel vault door open behind him."
   ]
  },
  "talks": [
