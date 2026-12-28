@@ -1,15 +1,8 @@
 {
  "todo": [
-  "m13",
-  "m22",
-  "m31",
-  "m51",
-  "m0",
-  "m21",
-  "m46",
-  "m34",
-  "m32",
-  "m43"
+  "m28",
+  "m47",
+  "m50"
  ],
  "seeds": [
   8613,
@@ -816,6 +809,18 @@
   "m43": [
    "sharma.jpg",
    "Close view at an old wooden office desk near a window, soft daylight: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, but his glasses lie folded on the desk in front of him; brown Indian skin, he presses a white cotton handkerchief to his closed wet eyes with one hand and smiles a little with relief."
+  ],
+  "m28": [
+   "sharma.jpg",
+   "Rainy night road in Bombay, 1991. Medium close view from the side: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, no bag, no strap, wet shirt, stands beside the closed back doors of an old dark blue closed van and stares with fear into the bright round headlights of a car that comes nearer in the rain, light on his face, one hand flat on the van door."
+  ],
+  "m47": [
+   "",
+   "Wet runway in Bombay at grey rainy dusk, 1991, seen from low behind the grass: an old grey four engine propeller cargo aircraft lifts off, spray behind its wheels, runway lamps glow, heavy monsoon clouds. No people."
+  ],
+  "m50": [
+   "",
+   "Evening living room of an Indian family today, warm lamp: an Indian girl of nine with two long black plaits, no glasses, in a yellow cotton kurta, sits on a sofa and looks with a soft smile at a black and white framed photograph in her hands, the photograph shows an old thin Indian man with white moustache and black-framed glasses. Medium close view."
   ]
  },
  "talks": [
