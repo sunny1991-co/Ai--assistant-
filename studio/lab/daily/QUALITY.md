@@ -46,3 +46,13 @@ For the cooker (owner 28 Dec: script kept): the same steps in things instead of 
 - **Cover:** two sides against each other (small man, big power) + 4 to 6 words with a turn ("एक अपमान... और बना ताज होटल!").
 - Viewers praise story and pride first, pictures second, voice third.
 Gold film: cover = officer with both hands on the crate, stranded van, headlights; words with a turn; promise by 0:20; the answer near the end; last numbers over moving pictures.
+
+## Every shot of his three strongest films (28 Dec 15:10 IST; 813 shots, 68 of 69 windows, 3 pictures a second; raw `jayansh-shots-2026-12-28.txt`)
+| film | shots listed | middle length | near start | slowest part | wide / medium / close+detail |
+|---|---|---|---|---|---|
+| vRaUvlebMkA | 307 | 2.3 s | 1.8-2.5 s | 5-8 s at 3:20-4:40, 12:40 | 39+16 aerial / 38 / 7 % |
+| EH8rYPDqUfM | 276 | 3.0 s | 2.2-3.1 s (first 40 s slow: one long train) | 6-10 s at 7:20, 10:40 | 29 / 49 / 21 % |
+| jTJfm-e7WoY | 230 (+36 unclear, 2 windows without list) | 2.0 s | 2.4 s | 6.7 s at 8:40-9:20, then 1.5 s at the end of the story | 40+5 / 35 / 20 % |
+Corrected: his camera stands still in 42-56 % of the shots, follows somebody in about a quarter, pushes in 7-19 %; the first look (one picture a second) had wrongly said "always a pan".
+Rules from it: (1) start 2-2.5 s a shot; (2) one part of 5-8 s shots only for awe or grief, never for facts; (3) fastest at the turn or answer (1.5 s); (4) still camera, the PERSON moves; follow only a walker; (5) after two mediums a wide or a face; (6) he shows few faces near (5-17 %): ours 25-30 % is where feeling can beat him; (7) nearly every shot has inner movement.
+Not to be trusted from this run: picture faults (the judge wrote "ok" nearly everywhere; the whole-film look named some) and own sounds (14-31 %, low because voice and music lie over them).
