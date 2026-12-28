@@ -37,4 +37,4 @@ i=[x for x in range(len(SHOTS)) if SHOTS[x][1]=="sign" and SHOTS[x][2]==8][0]; S
 MOVE={f"new/god-i{n}.jpg":((f"ki{n}",.6) if os.path.exists(f"clips/ki{n}.mp4") else (f"s29_i{n}",.85)) for n in range(1,19)}
 MOVE.update({f"new/god-y_{n}.jpg":(f"y_{n}",1.) for n in "moon mars wheel lamp boat temple dawn sat diya sun jup".split()})
 LEAD=.15; BED=.045; HIT0=.12
-STOP={8:87.25}
+STOP={7:87.25}
