@@ -14,7 +14,7 @@ p={"short.mp4":{"kind":"rashifal","seconds":107.9,"scenes":json.load(open("scene
 "no_repeat":"all lines new for 29 Dec, checked by the gate against the older scripts",
 "opening":"0-1.9 s a golden key on a palm under the moon, 'कल धन की चाबी घूमेगी'; no greeting, no fault",
 "mouth":"nobody speaks to the viewer, the Pandit's voice reads",
-"voice":"same Pandit's voice, tempo 1.1; whole sound first hearing 10 of 10 with no wrong word; after the order at Kumbh was turned 9 of 10: the listener listed names and times it had written rightly, and wrote 'grah' for 'grahak' once (the screen shows it); -15.2 LUFS",
+"voice":"same Pandit's voice, tempo 1.1; whole sound three hearings: 10, 9 and 9 of 10; the second wrote 'grah' for 'grahak', the first and third wrote every word rightly; -15.2 LUFS",
 "expressions":"smile kept at Tula (clip made again), calm at Kark, laughter at Mithun; no tears",
 "continuity":"each sign its own people; the key asked at the start is answered at Vrishchik",
 "motion":"no still scene: 18 fully moving GPU clips and 11 real films; only the zodiac cards zoom",
