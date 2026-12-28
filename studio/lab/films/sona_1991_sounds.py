@@ -1,6 +1,6 @@
 # real CC0 sounds (Freesound); rain is softened, nothing that hisses, no whoosh (owner 27 Dec)
 R="softrain-0"
-snd(R,0,A[3]-.6,.30,at=4,fade=1.2); snd("thunder-0",A[0]+.2,5,.16,at=6,fade=1.0); snd("spanner-0",A[0]+4.9,2.0,.30,at=.3,fade=.1); snd("crate-0",A[1]+2.4,1.5,.35,at=.3,fade=.05)
+snd(R,0,A[3]-.6,.30,at=4,fade=1.2); snd("thunder-0",0,4.5,.24,at=6,fade=.25); snd("wetsteps-1",.8,2.6,.16,at=2,fade=.4); snd("steam-0",2.6,2.0,.10,at=5,fade=.4); snd("spanner-0",A[0]+3.5,1.6,.26,at=.3,fade=.1); snd("crate-0",A[1]+3.0,1.5,.35,at=.3,fade=.05)
 snd("wind-0",A[3]-.3,3.6,.2,at=4,fade=.8); snd("ship-0",A[3]+2.8,6.2,.26,at=10,fade=.8); snd("paper-0",A[4]+2.4,2.6,.24,fade=.2)
 snd("pen-1",A[5]-.2,3.2,.34,at=.5,fade=.3); snd("clock-1",A[5]+3.0,4.0,.16,at=2,fade=.5); snd("pen-1",A[6]-.3,1.3,.3,at=4,fade=.1); snd("pendrop-0",A[6]+1.0,1.0,.42,fade=.02); snd("clock-1",A[6]+1.8,4,.2,at=8,fade=.3)
 snd("crickets-0",A[8]-.3,5.4,.12,at=20,fade=.8)
@@ -8,7 +8,7 @@ snd("vaultdoor-0",A[10]-.1,2.8,.40,fade=.1); snd("crate-0",A[10]+3.0,1.8,.34,at=
 snd("ship-1",A[12]-.2,1.7,.18,at=20,fade=.4); snd("paper-1",A[12]+2.0,2.2,.30,at=.5,fade=.1)
 snd("clock-1",A[13]-.2,3.5,.14,at=12,fade=.4); snd("engine-1",A[13]+3.4,4,.24,at=6,fade=.6)
 snd("wetsteps-1",A[14]-.3,1.8,.3,at=1,fade=.2); snd("dishes-1",A[14]+1.5,4,.22,at=1,fade=.4); snd(R,A[15]-.3,3.4,.30,at=30,fade=.6)
-snd("wetsteps-1",A[16]-.3,2.1,.34,at=5,fade=.2); snd(R,A[16]+1.6,A[21]+4-A[16]-1.6,.30,at=40,fade=.8); snd("cardoor-1",A[16]+2.8,1.6,.42,at=.2,fade=.05)
+snd("wetsteps-1",A[16]-.3,2.1,.34,at=5,fade=.2); snd(R,A[16]+1.6,A[21]+4-A[16]-1.6,.30,at=40,fade=.8); snd("cardoor-1",A[16]+3.6,1.6,.42,at=.2,fade=.05)
 snd("engine-1",A[16]+4.4,A[17]+1.9-A[16]-4.4,.36,at=2,fade=.15); snd("raincar-1",A[16]+4.7,2.0,.22,at=.6,fade=.3); snd("stall-0",A[17]+1.6,2.2,.42,fade=.05)
 snd("spanner-1",A[18]+1.5,3.4,.32,at=.2,fade=.2); snd("steam-0",A[18]+1.2,4.2,.10,at=5,fade=.8); snd("softraincar-0",A[18]+.1,5,.2,at=10,fade=1)
 snd("softraincar-0",A[20]-.5,3.4,.36,at=30,fade=.8); snd("wetsteps-1",A[21]-.2,3.4,.3,at=8,fade=.3); snd("plane-1",A[21]+3.0,1.8,.26,at=2,fade=.4)
