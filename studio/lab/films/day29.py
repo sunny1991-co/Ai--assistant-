@@ -38,3 +38,4 @@ MOVE={f"new/god-i{n}.jpg":((f"ki{n}",.6) if os.path.exists(f"clips/ki{n}.mp4") e
 MOVE.update({f"new/god-y_{n}.jpg":(f"y_{n}",1.) for n in "moon mars wheel lamp boat temple dawn sat diya sun jup".split()})
 LEAD=.15; BED=.045; HIT0=.12
 STOP={7:87.25}
+MOVE["new/god-i3.jpg"]=("ki3",.45); MOVE["new/god-i14.jpg"]=("ki14",.5); MOVE["new/god-i15.jpg"]=("ki15",.42)   # the chilli stops above the plate; smile and key stay right
