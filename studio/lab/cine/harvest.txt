@@ -1,1 +1,1 @@
-{"match": "(?i)quiz-cinegt-5219", "need": ["gs9"]}
+{"match": "(?i)sanatan-cinek29", "need": ["ki13","ki15","ki14","ki6","ki7","ki9","ki3"]}
