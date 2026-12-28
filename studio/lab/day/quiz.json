@@ -1,9 +1,8 @@
 {
  "todo": [
-  "n4",
-  "n5",
-  "n33",
-  "n37"
+  "n2",
+  "n27",
+  "n50"
  ],
  "seeds": [
   8613,
@@ -265,8 +264,8 @@
    "Bombay 1991, dark rainy evening road. A dark blue closed delivery van stands broken down with its bonnet open; in front of it, near the camera, two Indian passers-by, a man and a woman under one black umbrella, walk past and look aside at the van. A 1970s black and yellow Fiat taxi with round headlights behind."
   ],
   "n2": [
-   "ladka.jpg+train-baba.jpg",
-   "Exactly two people sit opposite each other by the window in the empty coach, wide side view: on the left the young man leans forward and asks something anxiously; on the right the grandfather sits half in shadow and leans on his stick, calm. The young man is exactly the one of the reference picture: messy black hair, thin moustache, mustard yellow hoodie, dark blue backpack. The grandfather is exactly the man of the reference picture: white turban, white beard, cream kurta, brown shawl, wooden walking stick. The same old Indian sleeper train coach at two at night: worn blue seats, dim warm ceiling lamp, dark foggy barred windows without any reflection. Every person has exactly two arms and two hands."
+   "sharma.jpg",
+   "Close view through the wet rear window of a dark blue van at night, raindrops on the glass: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt, looks out with frightened eyes, street lights mirrored in the glass."
   ],
   "n3": [
    "",
@@ -731,6 +730,14 @@
   "n37": [
    "",
    "Old Bombay bank office, July 1991, evening. Close view: a brass table clock on a wooden desk, behind it blurred an old Indian officer in a white shirt sits with his head in his hands, warm lamp light."
+  ],
+  "n27": [
+   "sharma.jpg",
+   "Close view in an old Bombay bank office by day: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt, polishes his glasses with a white handkerchief and looks up with a kind modest smile, green wall behind."
+  ],
+  "n50": [
+   "sharma.jpg",
+   "Indian living room today, evening. Close view: the small hands of a girl of ten in a yellow dress hold an old framed black and white portrait photograph of the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt; her smiling face above the frame, warm lamp light."
   ]
  },
  "talks": [
