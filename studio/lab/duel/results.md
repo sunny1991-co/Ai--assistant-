@@ -49,3 +49,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 - 10:20 Rashifal 29 Dec whole: better 4 of 4 beside ARKXPYaHtik and ZmApWJpqpdQ (9:7, 9:5, 9:3, 9:5), hearing 10, final_check OK. Package in films/pub_wait/kal29. Shown to him, waits for his yes for 18:00.
 
 - 28 Dec 16:55 IST gecko film beside three Jayansh films: 1 of 6 won (vRaUvlebMkA), 1 equal, 4 lost (EH8rYPDqUfM, jTJfm-e7WoY both rounds). NOT passed, not public today; its trigger is off. Half of it are photographs with a moving camera.
+
+- 28 Dec 22:10 IST, gold film 1991 draft 6 WHOLE (80 of 82 shots final): 4 of 5 rounds won (vRaUvlebMkA 1 of 1, second round lost to a server error; EH8rYPDqUfM 2 of 2; jTJfm-e7WoY 1 of 2, 9:8 lost, 9:7 won). Named against us: tension of voice and music in some parts. Repeated once with the finished film before it counts.
