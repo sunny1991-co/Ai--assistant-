@@ -18,6 +18,7 @@
   "only_what_is_perfect": "owner, 28 Dec 16:10 IST: for now only movements we do perfectly (walk, turn, sit, write, lift, open, faces). A moving crowd is wished: take it from ready free real footage, or blurred behind one near person; never made by the machine as a sharp crowd. No running or eating made by the machine",
   "camera_places": "owner, 28 Dec 16:15 IST: soft background with the person sharp (half the picture in focus); sometimes from behind, over the shoulder; at a scene of feeling or an important thing quite near (face, eyes, hands). Every film: at least 2-4 shots from behind and 25-30 percent near",
   "footage_store": "owner, 28 Dec 16:20 IST: keep every free footage found, it may serve other videos. Store = studio/lab/footage.json (footage.py find WORD first, before a new search; after each lab-two run footage.py add LOG; star what was looked at and is good; used FILM ID). Same clip never in two films of one channel",
+  "for_whom": "owner, 28 Dec 16:50 IST: every description says in one or two natural sentences FOR WHOM the video is and names its subject, places and people in Hindi and once in English, so that YouTube can find its viewers; the first 2 lines are the most important. True words only; no bare list of tags inside the description (YouTube forbids it), 3-4 hashtags",
   "watched_slowly": "owner, 28 Dec: the finished video watched once whole and slowly by myself, every scene, before he sees it: write what was seen, second by second, and what was repaired"
  },
  "sanatan": {
