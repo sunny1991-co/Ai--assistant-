@@ -15,19 +15,19 @@ def look(w):
     for x in rows:
         h = x["ref"]; st = go("status", h).stdout.lower(); st = (re.findall(r"kernelworkerstatus\.(\w+)", st) or ["?"])[0]; got = []
         if st in ("complete", "error", "cancel_acknowledged"):
-            d = OUT / w / h.split("/")[1]; d.mkdir(parents=True, exist_ok=True); go("output", h, "-p", str(d)); got = [f.name for f in d.rglob("*.mp4") if f.stat().st_size > 20000]
-            for f in d.rglob("*.mp4"): (OUT / "all").mkdir(exist_ok=True); shutil.copy(f, OUT / "all" / f"{h.split('/')[1]}__{f.name}")
+            d = OUT / w / h.split("/")[1]; d.mkdir(parents=True, exist_ok=True); go("output", h, "-p", str(d)); got = [f.name for f in d.rglob("*") if f.suffix in (".mp4", ".jpg") and f.stat().st_size > 20000]
+            for f in [x for x in d.rglob("*") if x.suffix in (".mp4", ".jpg")]: (OUT / "all").mkdir(exist_ok=True); shutil.copy(f, OUT / "all" / f"{h.split('/')[1]}__{f.name}")
             DONE.add(h)
         s.append(f"HEARD {w} {h.split('/')[1]} {x.get('lastRunTime', '')[:16]} {st} {' '.join(got)}")
     return s or [f"HEARD {w}: nothing named cine"]
 t0 = time.monotonic(); have = set()
 while time.monotonic() - t0 < 330 * 60:
     with ThreadPoolExecutor(4) as p: R = [x for r in p.map(look, ["KHOJ", "QUIZ", "SANATAN", "COMMON"]) for x in r]
-    now = {f.name.split("__")[1][:-4] for f in (OUT / "all").glob("*.mp4")} if (OUT / "all").exists() else set()
+    now = {f.name.split("__")[1][:-4] for f in (OUT / "all").iterdir()} if (OUT / "all").exists() else set()
     if now != have:
-        have = now; print("\n".join(R), flush=True); subprocess.run("tar cf ../harvest.tar *.mp4 && gh release upload lab-channels ../harvest.tar --clobber -R \"$GITHUB_REPOSITORY\"", shell=True, cwd=OUT / "all")
+        have = now; print("\n".join(R), flush=True); subprocess.run("tar cf ../harvest.tar * && gh release upload lab-channels ../harvest.tar --clobber -R \"$GITHUB_REPOSITORY\"", shell=True, cwd=OUT / "all")
         print(f"HEARD {(time.monotonic() - t0) / 60:.0f} min have", sorted(have), "missing", sorted(set(WANT["need"]) - have), flush=True)
     (OUT / "kaggle-state.txt").write_text(time.strftime("%F %T UTC\n", time.gmtime()) + "\n".join(R) + "\n")      # a running job's log cannot be read from outside: the state goes up as a file
     subprocess.run('gh release upload lab-channels kaggle-state.txt --clobber -R "$GITHUB_REPOSITORY"', shell=True, cwd=OUT)
     if set(WANT["need"]) <= have: break
-    time.sleep(240)
+    time.sleep(180)
