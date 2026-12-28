@@ -38,7 +38,7 @@ def big(c):
         if not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(hd): subprocess.run([sys.executable,"/home/user/Ai--assistant-/studio/lab/tools/between.py",hd,o,"1920","1080"],check=True,stdout=subprocess.DEVNULL)
         return
     if os.path.exists(clip) and (not os.path.exists(o) or os.path.getmtime(o)<os.path.getmtime(clip)): subprocess.run(["ffmpeg","-v","error","-y","-i",clip,"-vf",("" if subprocess.check_output(["ffprobe","-v","error","-select_streams","v","-show_entries","stream=r_frame_rate","-of","csv=p=0",clip],text=True).strip()=="30/1" else "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,")+"scale=1920:1108:flags=lanczos,crop=1920:1080"+("" if sharp else ",unsharp=5:5:.6")+",setsar=1","-an","-c:v","libx264","-crf","12","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
-with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for s in SH if s[1]=="act"}))); list(p.map(shot,range(len(SH))))
+with ThreadPoolExecutor(4) as p: list(p.map(big,sorted({s[2] for i,s in enumerate(SH) if s[1]=="act" and (not os.environ.get("ONLY") or str(i) in os.environ["ONLY"].replace(","," ").split())}))); list(p.map(shot,range(len(SH))))
 F=[f for f in subprocess.check_output(["fc-list",":lang=hi","file"],text=True).replace(": ","").split("\n") if "Devanagari-Bold" in f][0]
 ft=lambda s:ImageFont.truetype(F,s,layout_engine=ImageFont.Layout.RAQM)
 import re as _re
