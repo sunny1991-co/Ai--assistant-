@@ -39,6 +39,7 @@ jobs:
           CINE_WAIT: '18000'
           CINE_LIMIT: '9000'
           CINE_TURNS: '150'
+          CINE_FRAMES: ${{ startsWith(matrix.b, 'w') && '81' || '49' }}      # batches that begin with w: five seconds, played at their real speed (28 Dec)
         run: |
           for u in "$KAGGLE_USERNAME_CHANNEL" "$KAGGLE_USERNAME"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
           python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"

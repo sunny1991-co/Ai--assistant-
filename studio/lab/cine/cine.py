@@ -44,7 +44,7 @@ try:
         try:
             im = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
             with torch.no_grad():
-                z = pipe(image=im, prompt_embeds=words[name].to("cuda:0", torch.float16), height=480 if im.width > im.height else 832, width=832 if im.width > im.height else 480, num_frames=49, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0, output_type="latent", generator=torch.Generator("cpu").manual_seed(SEED)).frames
+                z = pipe(image=im, prompt_embeds=words[name].to("cuda:0", torch.float16), height=480 if im.width > im.height else 832, width=832 if im.width > im.height else 480, num_frames=FRAMES, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0, output_type="latent", generator=torch.Generator("cpu").manual_seed(SEED)).frames
                 t2 = time.time(); bad = bool(torch.isnan(z).any()); torch.save(z.cpu(), "/tmp/z.pt")
                 def dec():
                     y = z.to("cuda:0", torch.float32); mean = torch.tensor(vae.config.latents_mean).view(1, -1, 1, 1, 1).to(y); std = torch.tensor(vae.config.latents_std).view(1, -1, 1, 1, 1).to(y); return vae.decode(y * std + mean, return_dict=False)[0].cpu()
@@ -71,7 +71,7 @@ if GET:                                                     # "get": {"l": "RUNI
     print("HEARD", json.dumps(gpu_clip.fetch(h, out / "k", u))[:6000], flush=True); sys.exit(0 if list((out / "k").glob("*.mp4")) else 1)
 if not JOBS: print('nothing left for Kaggle'); sys.exit(0)
 for turn in range(int(os.environ.get('CINE_TURNS', 45))):         # both free sessions busy: wait for one instead of giving up (26 Dec)
-    rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + int(os.environ.get('CINE_WAIT', 6000)), source=f"JOBS = {JOBS!r}\nSEED = 11\nLIMIT = {os.environ.get('CINE_LIMIT', 2900)}\n" + KERNEL, what="clips")
+    rep = gpu_clip.run([(n, b"", p) for n, _, p in JOBS], f"{os.environ.get('CINE_DAY') or 'sanatan'}-cine{os.environ.get('CINE_BATCH', '')}-{os.environ['GITHUB_RUN_ID']}", out / "k", time.monotonic() + int(os.environ.get('CINE_WAIT', 6000)), source=f"JOBS = {JOBS!r}\nSEED = 11\nFRAMES = {int(os.environ.get('CINE_FRAMES') or 49)}\nLIMIT = {os.environ.get('CINE_LIMIT', 2900)}\n" + KERNEL, what="clips")
     if rep.get("state") != "push-failed" or "Maximum batch" not in json.dumps(rep): break
     print("both sessions busy", turn, flush=True); time.sleep(120)
 print("HEARD", json.dumps(rep)[:6000], flush=True)
