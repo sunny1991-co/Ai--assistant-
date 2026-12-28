@@ -1,6 +1,6 @@
 import json,hashlib,sys
 hear,ww,b,of=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]); yes=sys.argv[5] if len(sys.argv)>5 else "WAITING FOR HIS YES"
-m=lambda g,w:{"got":g,"why":w}; T=["कल का राशिफल 29 दिसंबर 2026 | धन की चाबी किसकी हथेली पर?","29 दिसंबर का राशिफल | मंगल और चंद्रमा साथ, लक्ष्मी योग किसका?","कल का राशिफल 29 दिसंबर | महीनों से टला काम किसका खुलेगा?"]
+m=lambda g,w:{"got":g,"why":w}; T=["29 दिसंबर 2026 राशिफल | धन की चाबी किसकी हथेली पर?","29 दिसंबर का राशिफल | मंगल और चंद्रमा साथ, लक्ष्मी योग किसका?","कल का राशिफल 29 दिसंबर | महीनों से टला काम किसका खुलेगा?"]
 p={"short.mp4":{"kind":"rashifal","seconds":107.9,"scenes":json.load(open("scenes.json")),
 "card":{"titles":T,"title":T[0],"thumbnails":["golden key on a palm before the moon: धन की चाबी किसकी?","man opens a carved door with a key"],"thumbnail":"golden key on a palm before the moon: धन की चाबी किसकी?","rounds":1,
 "why_subject":"The day's Rashifal of all signs has steady demand, ARKXPYaHtik 212,202 views; Moon and Mars together is the real event of 29 Dec.",

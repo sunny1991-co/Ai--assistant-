@@ -23,7 +23,8 @@
   "time_split": "good signs 9 to 14 s, others one short sentence; signs without yoga together",
   "muhurt_clock": "muhurt with clock time in voice and on screen, checked with muhurt.py",
   "facts": "every planet and house from gochar.py; no fear, no sure promise",
-  "gods_look": "gods only in the approved look, or none; pandit not shown"
+  "gods_look": "gods only in the approved look, or none; pandit not shown",
+  "date_title": "owner, 28 Dec: a Rashifal never carries the written words 'कल का राशिफल', only its date (title, description, tags, screen, cover, Facebook). No Rashifal: write so"
  },
  "khoj": {
   "everyday": "a thing ordinary people see and do not know the reason of",
