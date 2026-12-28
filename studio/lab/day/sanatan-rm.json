@@ -1,0 +1,39 @@
+{
+ "pics": {
+  "rm_ram": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Shri Ram, young prince of Ayodhya, about twenty two, a slender noble oval face with smooth clear glowing skin of a soft light sky blue shade all over the face, neck, chest and arms alike, large long lotus eyes full of compassion, fine brows, a gentle loving smile, clean shaven, long soft black wavy hair, finely made golden crown, small yellow and red Vaishnav tilak, golden earrings, pearl necklace, flower garland, bare shoulders with a yellow silk stole over the left shoulder, golden armlets. His right hand holds one single wooden bow upright, his left hand is raised in blessing with the open palm. Behind him the marble terrace of ancient Ayodhya in golden morning light, out of focus. His cloth is unstitched, no shirt."
+  ],
+  "rm_sita": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Sita, princess of Mithila, about twenty, a gentle and strong Indian face with smooth fair wheat skin, large calm kind eyes, soft smile, long black hair, white jasmine flowers, golden head ornament, earrings and necklace, small red bindi, a red silk saree with golden border fully draped, its end over her head and shoulders, long sleeves. She holds a garland of white and red flowers with both hands in front of her. Behind her the flower garden of an ancient palace in morning light, out of focus. She is fully and modestly dressed."
+  ],
+  "rm_lakshman": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. Lakshman, younger prince of Ayodhya, about twenty, handsome sharp Indian face with smooth fair golden skin, alert loyal bright eyes, slight proud smile, clean shaven, black wavy hair to the neck, narrow golden crown, tilak, golden earrings, bare shoulders with an orange red silk stole over the left shoulder, golden armlets, a quiver of arrows seen behind his right shoulder, arms folded across his chest. Behind him carved stone pillars of ancient Ayodhya in morning light, out of focus. His cloth is unstitched, no shirt."
+  ],
+  "rm_tulsi": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. the saint poet Goswami Tulsidas, an Indian man of seventy, lean, deep shining eyes wet with devotion, faint peaceful smile, long white beard, long white hair, on the forehead a U shaped white Vaishnav tilak with one red line in the middle, bare chest and thin bare arms, only an unstitched saffron cloth laid over the left shoulder, thin tulsi bead necklaces and a white sacred thread. He sits by an oil lamp and holds a peacock feather pen above a hand written manuscript on a low wooden desk. Behind him a dark stone room of old Varanasi with the river in dawn light through the door. His cloth is unstitched, no shirt."
+  ],
+  "rm_tulsi_yuva": [
+   "",
+   "Portrait from the waist up, face large in the picture and turned to the camera, eye-catching beauty of a sacred painting come to life. the young scholar Tulsidas of sixteenth century North India, twenty five, honest thin face, longing restless eyes, black hair tied in a knot, short black beard, small sandal paste tilak, bare chest and bare arms, only an unstitched cream cotton cloth laid over the left shoulder, a white sacred thread across the chest. He stands in light rain at dusk, drops on his skin, arms at his sides. Behind him a dark swollen river and old trees, out of focus. His cloth is unstitched, no shirt."
+  ]
+ },
+ "seeds": [
+  41,
+  52,
+  63
+ ],
+ "tail": " Still from an expensive mythological film, living person, natural skin, real cloth and gold, soft warm film light, shallow depth of field, dignified and devotional, an original face that resembles no known actor. Exactly one person, two arms, two hands with five fingers. Vertical picture. No text, no letters.",
+ "talks": [],
+ "todo": [
+  "rm_ram",
+  "rm_sita",
+  "rm_lakshman",
+  "rm_tulsi",
+  "rm_tulsi_yuva"
+ ],
+ "run": "27 Dec faces of Ramcharitmanas"
+}
