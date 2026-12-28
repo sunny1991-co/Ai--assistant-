@@ -3,10 +3,11 @@
   "s9"
  ],
  "seeds": [
-  8108,
-  8209,
-  8310,
-  8411
+  8512,
+  8613,
+  8714,
+  8815,
+  8916
  ],
  "tail": " Real photograph, still from a live-action historical feature film, natural skin and cloth, true Indian faces, period-correct clothes and things, soft natural light, fine film grain, wide picture 16:9. No text, no letters, no numbers, no flags with writing.",
  "pics": {
@@ -456,7 +457,7 @@
   ],
   "s9": [
    "",
-   "Year 1700, side view: an Indian wharf at golden morning; on a long wooden gangway that rises from the left up to the deck of a large European wooden sailing ship on the right, three grown Indian porters walk up to the right, one behind the other with space between them, bare chested, white dhoti, white turban, each man bends under one big square bale of white cloth tied with rope that lies on his upper back, both his hands hold the bale at the front corners; at the lower left on the wharf stands an open wooden chest full of silver coins. Correct arms: two arms for each man. Only grown men, no shirts, no children."
+   "Year 1700, side view of a broad empty stone quay in golden morning light: exactly two grown Indian porters, bare chested, long white dhoti, white turban, walk from left to right along the middle of the quay, wide space between them and around them, each bends under one big white bale of cloth tied with rope on his upper back and holds it with both hands. Far behind them, across the whole background, a large European wooden sailing ship lies moored in the calm water. In the foreground at the lower left an open wooden chest full of silver coins, no coins outside the chest. Only these two men, no other people."
   ],
   "s10": [
    "",
@@ -644,7 +645,7 @@
   }
  ],
  "why": "train story, characters 1 3 5 chosen by the owner",
- "run": "28 Dec 05:42 IST: s9 from the side",
+ "run": "28 Dec 06:20 IST: s9, two porters along a wide wharf",
  "seeds_all": [
   7061,
   7122,
