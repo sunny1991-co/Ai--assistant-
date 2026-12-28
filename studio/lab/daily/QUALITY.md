@@ -73,3 +73,4 @@ Measured in Jayansh's three films: still 42-56 %, follows somebody about 25 %, g
 The move has a reason in the line spoken there. Slow start, slow end, no shaking, no quick zoom.
 Second look, always: after the look for small faults the film is seen once more ONLY for the camera: at each shot "would another move tell it better?"; compare the count with the numbers above; repair; then no more than this second round before he sees it. He sees a film once, when it is finished, not every half version.
 And above all the story: strong first line, one question kept open until the end; a fine camera does not save a weak story.
+Owner, 29 Dec: "drishya kam kar dena lekin camera ka movement achha ho to log rukte hain". Story films of 6 minutes: about 80-90 scenes instead of 140, 4-5 s each, with a camera that goes somewhere or a person who comes; short ones (1.5-2 s) only at a shock or turn. Every scene must have something new to see until its last second.
