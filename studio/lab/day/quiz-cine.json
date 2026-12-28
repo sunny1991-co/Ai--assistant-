@@ -421,8 +421,10 @@
  "wT": {
   "m0": "The four vans drive on one behind the other through the rain, headlights shine on the wet road. The camera high above follows the convoy smoothly forward.",
   "m28": "The headlights come nearer and brighter over the wet road, the old officer blinks, presses his hand against the van door and holds his breath, rain falls. Camera still.",
-  "m47": "The heavy aircraft lifts off and climbs slowly into the clouds, all four propellers spin, water sprays behind it. The camera turns smoothly upwards with it.",
   "m43": "The old officer presses the white handkerchief to his eyes, lowers it, breathes out and smiles gently. The camera moves very slowly forward to his face.",
   "m50": "The girl strokes the frame with one finger, looks at the photograph and smiles softly. The camera moves very slowly backwards. Smooth."
+ },
+ "wU": {
+  "m47": "The heavy aircraft lifts off and climbs slowly into the clouds, the propellers spin, water sprays behind it. The camera turns smoothly upwards with it."
  }
 }
