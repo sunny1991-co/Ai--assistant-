@@ -462,7 +462,9 @@
    "captions_clear": "captions stand near y=1190 of 1920 and end above 1300",
    "everyday": "chilli, red light, phone of brother or sister, one instalment, old customer, put-off work",
    "characters": "no fixed characters in the Rashifal, new people for each sign",
-   "seen_by_owner": "Rashifal 6 baje public karo (28 Dec, 12:00 IST, after seeing the whole film)"
+   "seen_by_owner": "Rashifal 6 baje public karo (28 Dec, 12:00 IST, after seeing the whole film)",
+   "ready_footage": "11 ready real films from Pixabay are in (moon, Mars, zodiac wheel, incense, boat, temple, dawn, Saturn twice, sun, Jupiter); 18 own clips for the people scenes",
+   "watched_slowly": "whole film looked at in 216 frames, scene list in scenes.json with seconds, hands and movement of every scene; repaired before showing: five clips made again, planet places changed, name of Vrishchik put on the right sign"
   }
  }
 }
