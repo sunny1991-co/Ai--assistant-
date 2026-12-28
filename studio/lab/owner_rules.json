@@ -24,7 +24,8 @@
   "camera_draws_in": "owner, 28 Dec 23:30 IST: 'unki video mein camera chalta hua, thodi piche se, sab log dekh rahe hain, phir unke pass camera jata hai, yah attract karti hai ki aage kya hoga; is prakar ki kahani ki script likhiye'. Every story script gets such places, one of them in the first 15 s: people seen from behind all looking at something we do not see well, the camera goes slowly between them towards it, and only then it is shown; the spoken line there asks or holds back, the answer comes in the next scene. At least 2 a story film. No story with people: write so. His example: from a dark room past the door at the side to the vault, Sharma ji inside. Voice a little quick, never slow. And 29 Dec 00:10 IST: where somebody walks or pushes something towards us the camera STANDS STILL and he comes to it ('camera rok dete, vah aadmi chalta hua aata, achha lagta')",
   "amount_fits": "owner, 28 Dec 23:55 IST: only one crate was seen although 47 tonnes of gold travelled ('peti ek hi dikhai ja rahi hai, gaadi mein kaafi petiyan honi chahiye thi, sone se bhari hui'). In every scene the number and size of things fit what is told: crates, vans, people, bars. One thing keeps one look through the whole film (same crate, same van, windows or none). Small things are looked at one by one before a picture becomes a clip",
   "small_faults": "owner, 29 Dec 00:25 IST: after watching the whole video the small mistakes are caught by me, before he sees it. tools/smallfaults.py on the finished film, ten questions of daily/SMALL_FAULTS.md for every shot; write here: how many shots looked at, which faults found, what was repaired",
-  "camera_second_look": "owner, 29 Dec 01:00 IST: after the film is done look once more only at the camera, compare with Jayansh's films, better move where one is possible, always a second check; do not bring out half versions again and again; the story stays the strong part. Write here: count of still / follow / towards / sideways / away, and what was changed in the second look (QUALITY.md, Camera plan)"
+  "camera_second_look": "owner, 29 Dec 01:00 IST: after the film is done look once more only at the camera, compare with Jayansh's films, better move where one is possible, always a second check; do not bring out half versions again and again; the story stays the strong part. Write here: count of still / follow / towards / sideways / away, and what was changed in the second look (QUALITY.md, Camera plan)",
+  "length_grows": "owner, 29 Dec: story films grow step by step, 3 min now, then 5 min; a film every 2-3 days; never longer by slow talk, only by more story"
  },
  "sanatan": {
   "language": "learned pandit language, clear advice; not chatty, not childishly easy; no 'achchhai / kami'",
@@ -36,9 +37,9 @@
   "date_title": "owner, 28 Dec: a Rashifal never carries the written words 'कल का राशिफल', only its date (title, description, tags, screen, cover, Facebook). No Rashifal: write so"
  },
  "khoj": {
-  "everyday": "a thing ordinary people see and do not know the reason of",
-  "characters": "no characters at all (owner 26 Dec night): the real thing itself, real footage, one clear voice behind, about 35 s like the airplane window",
-  "facts": "two trusted sources"
+  "everyday": "Shorts: a thing ordinary people see and do not know the reason of. Films from 29 Dec 2026: a TRUE business story of an ordinary person who left the village and built something big (owner: 'Sach samjho par ab business story, 5 minute ki poori story')",
+  "characters": "Shorts: no characters (owner 26 Dec night). Business story films: people like in the gold film (owner 29 Dec); a living real person is never shown with a made face: from behind, hands, invented actors for the scenes, said in the description",
+  "facts": "two trusted sources for every number and event; no promise of getting rich, no advice to invest"
  },
  "quiz": {
   "curiosity": "a question from the first second, an end nobody guesses; no predictable lesson with tears",

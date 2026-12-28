@@ -1,39 +1,88 @@
 {
  "pics": {
-  "rt_child": [
+  "i1": [
    "",
-   "Medium close portrait: an orphan Indian village boy of seven, thin but healthy, dusty brown skin, big hopeful dark eyes, uncombed black hair, an old patched cream cotton cloth wrapped over one shoulder and down to the knees, holds an empty small clay bowl with both hands, stands before the mud wall of a village house in early morning light."
+   "Close view: the open palm of an Indian man holds one big ornate antique golden key that glows softly, night, behind it out of focus a full moon and a small red star above the river ghats with oil lamps. Exactly one hand."
   ],
-  "rt_yuva": [
+  "i2": [
    "",
-   "Medium close portrait: a young Indian scholar of twenty five, honest lean face, dark brown skin, longing eyes, black hair tied in a knot, short black beard, small sandal paste mark on the forehead, cream cotton dhoti and a cream shawl over both shoulders, stands under a banyan tree at dusk before rain."
+   "Night sky over an old Indian hill temple with an orange flag: a big bright moon and close beside it the small glowing red planet Mars, a few clouds, oil lamps on the temple steps. No people."
   ],
-  "rt_old": [
+  "i3": [
    "",
-   "Medium close portrait: an old Indian saint poet of seventy, lean wrinkled brown face, deep kind shining eyes, long white beard, white hair, U shaped white tilak with a red line in the middle, tulsi bead necklace, saffron shawl over both shoulders, sits at a low wooden desk with an oil lamp and palm leaf pages, a reed pen in the right hand."
+   "An Indian woman of thirty-five in a blue cotton saree at a kitchen counter smiles and lifts one red chilli out of a steel plate with her right hand, dal and rotis on the plate, warm morning light. Exactly one person."
   ],
-  "rt_ratna": [
+  "i4": [
    "",
-   "Medium close portrait: an Indian village woman of twenty two, calm strong clever face, brown skin, large clear eyes, small red bindi, black hair in a plait under the end of a faded maroon handwoven cotton saree that covers head and shoulders, long sleeved blouse, simple silver earrings, holds a small burning clay lamp in both hands in a doorway at night."
+   "An Indian father of sixty with grey moustache in a white kurta talks sternly with a raised finger at the breakfast table; his grown son in a maroon sweater keeps his lips closed, smiles and listens with a tea cup. Exactly two people."
   ],
-  "rt_guru": [
+  "i5": [
    "",
-   "Medium close portrait: a kind Indian wandering monk of sixty, round weathered brown face, grey beard and grey hair tied up, sandal paste tilak, ochre cotton robe over both shoulders, wooden beads, holds a flat bread in his right hand and smiles gently, a dusty village path behind."
+   "An Indian man of thirty-eight in a checked shirt sits at the steering wheel of a standing car, both hands on the wheel, he sings along happily, red traffic light glow on his face, evening city out of focus, seen through the open side window. Exactly one person."
+  ],
+  "i6": [
+   "",
+   "An Indian man of forty in a green kurta sits on a rope cot and holds up his open right palm to refuse, he shakes his head with a smile; in front of him on a low table lie playing cards and some coins. Exactly one person."
+  ],
+  "i7": [
+   "",
+   "A cheerful Indian postman in khaki uniform rides his bicycle past the open door of a village house and waves with one hand, his letter bag is empty; at the door a woman in a yellow saree sweeps with a broom. Exactly two people."
+  ],
+  "i8": [
+   "",
+   "An Indian woman of twenty-eight in a pink kurta with dupatta sits on a balcony and laughs with a mobile phone at her ear, her other hand on her cheek, marigold pots, morning sun. Exactly one person."
+  ],
+  "i9": [
+   "",
+   "A shy young Indian man in a light blue shirt speaks to his mother in a cream saree who sits beside him on the sofa, he offers her a small bowl of kheer with both hands, she looks at him lovingly. Exactly two people."
+  ],
+  "i10": [
+   "",
+   "An Indian man of forty-five in a brown kurta hands folded banknotes over the wooden counter of an old grocery shop to the smiling grey-haired shopkeeper in a white vest coat; an open red account book lies on the counter. Exactly two people."
+  ],
+  "i11": [
+   "",
+   "A neat Indian man of thirty in a white shirt with a blue file under his arm stands before the big wooden door of a government office in low golden morning sun and straightens his collar with one hand, confident smile. Exactly one person."
+  ],
+  "i12": [
+   "",
+   "In a cloth shop full of colourful fabric rolls the Indian shopkeeper, fifty, in a beige waistcoat, greets an elderly lady customer in a purple saree with folded hands, both smile like old friends. Exactly two people."
+  ],
+  "i13": [
+   "",
+   "Under a big banyan tree an old Indian man in a white dhoti and orange shawl sits on a stone bench and explains something with one hand, a young man in a grey sweater sits beside him and listens with shining eyes. Exactly two people."
+  ],
+  "i14": [
+   "",
+   "An elegant Indian woman of thirty in a green silk saree puts on a golden earring in front of a wooden mirror with both hands at her ear, soft window light, happy face; we see her from the front, the mirror at the edge. Exactly one person."
+  ],
+  "i15": [
+   "",
+   "An Indian man of forty in a dark red kurta turns a golden key in a big old brass lock on a carved wooden shop door, golden light streams through the crack of the door on his smiling face. Exactly one person."
+  ],
+  "i16": [
+   "",
+   "An Indian man of forty with short black hair and a full short black beard, dark red kurta, stands at the workbench of his own small wood workshop in the morning and planes a wooden board with both hands on the hand plane, curls of wood fly up, golden sun through the open door, he smiles proudly. Exactly one person."
+  ],
+  "i17": [
+   "",
+   "An old Hanuman temple at sunrise from outside: orange flag on the tower, a brass plate with orange sindoor powder, marigolds and a burning diya on the stone step in front, a brass bell in the arch. No people, no statue."
+  ],
+  "i18": [
+   "",
+   "An Indian man of forty with short black hair and a full short black beard, dark red kurta, sits on the doorstep of his small wood workshop at evening, holds a glass of tea with both hands and looks calmly and patiently into the sunset. Exactly one person."
   ]
  },
  "seeds": [
-  41,
-  52
+  9503,
+  9604,
+  9705
  ],
- "tail": " Real photograph, still from a live-action historical feature film set in sixteenth century North India, natural skin with pores, real worn cotton cloth, true Indian faces that resemble no known actor, natural light, shallow depth of field, fine film grain, wide picture 16:9. Exactly one person, two arms, two hands with five fingers. No text, no letters, nothing modern.",
+ "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
-  "rt_child",
-  "rt_yuva",
-  "rt_old",
-  "rt_ratna",
-  "rt_guru"
+  "i16",
+  "i18"
  ],
- "run": "29 Dec Rashifal, workshop again",
- "wide": true
+ "run": "29 Dec Rashifal, workshop again"
 }
