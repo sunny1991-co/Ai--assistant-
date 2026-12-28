@@ -56,3 +56,11 @@ Gold film: cover = officer with both hands on the crate, stranded van, headlight
 Corrected: his camera stands still in 42-56 % of the shots, follows somebody in about a quarter, pushes in 7-19 %; the first look (one picture a second) had wrongly said "always a pan".
 Rules from it: (1) start 2-2.5 s a shot; (2) one part of 5-8 s shots only for awe or grief, never for facts; (3) fastest at the turn or answer (1.5 s); (4) still camera, the PERSON moves; follow only a walker; (5) after two mediums a wide or a face; (6) he shows few faces near (5-17 %): ours 25-30 % is where feeling can beat him; (7) nearly every shot has inner movement.
 Not to be trusted from this run: picture faults (the judge wrote "ok" nearly everywhere; the whole-film look named some) and own sounds (14-31 %, low because voice and music lie over them).
+
+## The camera that draws in (owner, 28 Dec 23:30 IST, seen in Jayansh Insight's films)
+How a script is written now, for every story film (Ramcharitmanas, हिंदुस्तान की कहानी):
+1. From behind: people stand with their backs to us, all look at the same thing. We do not see it well. Spoken: a line that holds back ("सब एक ही तरफ़ देख रहे थे...").
+2. The camera walks, slowly, between them, towards it (3-4 s). Spoken: nothing, or half a question.
+3. A face from near that has seen it.
+4. Only now the thing itself, and the answer in one short sentence.
+Once in the first 15 seconds, then at every turn of the story (at least 2 in a film). In the script the column "कैमरा" is written beside each line: from where, where to, what is still hidden.

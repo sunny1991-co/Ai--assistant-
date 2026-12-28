@@ -1,12 +1,8 @@
 {
  "todo": [
-  "n51",
-  "n28",
-  "n27",
-  "n50",
-  "n2",
-  "n37",
-  "n33"
+  "b1",
+  "b2",
+  "b3"
  ],
  "seeds": [
   8613,
@@ -745,6 +741,18 @@
   "n51": [
    "sharma.jpg",
    "Rainy night road in Bombay, 1991. Medium close view from the side: the same old man as in the reference picture, thin Indian bank officer of fifty-eight, short white hair, white moustache, black-framed glasses, white shirt with rolled sleeves, dark trousers, stands at the open side door of a dark blue van and leans with both hands on a closed wooden crate that stands inside the van; far behind on the road one old Bombay taxi of the 1970s, a small round-edged Fiat with black body, yellow roof and two round headlights, blurred."
+  ],
+  "b1": [
+   "",
+   "Bombay, July 1991, rainy night street under one yellow street lamp. Seen from BEHIND at shoulder height: five Indian men and women stand still close together with their backs to the camera, two black umbrellas, wet shirts, a cotton sari; all look at the same thing: a dark blue closed old delivery van standing broken down in the middle of the road twelve metres ahead, headlights on, white steam rising. A narrow gap between the backs shows the van. The backs are dark and out of focus, the van is sharp."
+  ],
+  "b2": [
+   "",
+   "Bombay, July 1991, rainy night. Very near, over the wet shoulder and the back of the head of one Indian man in a white shirt, dark and out of focus on the left; beyond him, sharp, the closed back doors of an old dark blue delivery van on a wet road, one khaki uniformed Indian guard with a dark blue beret stands in front of the doors and looks sternly towards us."
+  ],
+  "b3": [
+   "",
+   "Rainy night, Bombay, 1991. The back of an old dark blue delivery van seen straight on, near, wet metal with rain drops; one of the two back doors stands open a hand's width, warm golden light shines out of the narrow dark gap onto the wet road, no people."
   ]
  },
  "talks": [
@@ -792,5 +800,6 @@
   7122,
   7183
  ],
- "wide": true
+ "wide": true,
+ "talks_off": 0
 }
