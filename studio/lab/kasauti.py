@@ -71,5 +71,7 @@ def card(p):            # 27 Dec, owner said yes to five additions: marks of 100
     return bad
 if __name__ == "__main__":
     p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + card(p) + model(p) + scenes(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
+    f = Path(sys.argv[1]) / "short.mp4"      # 28 Dec: the title line was changed after the review and the pass still named the old file; found only at upload time
+    if f.exists() and __import__("hashlib").sha256(f.read_bytes()).hexdigest() != p.get("sha256"): bad.append("sha256: the film was changed after the review; compare it with the reviewed one, look at the change, write it down")
     if bad: raise SystemExit("not public, the gate is not passed:\n- " + "\n- ".join(bad))
     print("gate passed", *([sum(x["got"] for x in p["card"]["marks"].values()), "of 100"] if p.get("card") else []))
