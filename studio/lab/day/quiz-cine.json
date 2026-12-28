@@ -414,17 +414,15 @@
  },
  "wS": {
   "m51": "Rain falls hard. The old officer keeps one hand on the crates and turns his head from one side to the other, looking down the dark road. The camera moves slowly forward from behind towards him. Smooth.",
-  "m0": "The four vans drive on one behind the other through the rain, headlights shine on the wet road. The camera high above follows the convoy smoothly forward.",
-  "m28": "The headlights come nearer and brighter over the wet road, the old officer blinks, presses his hand against the van door and holds his breath, rain falls. Camera still.",
-  "m47": "The heavy aircraft lifts off and climbs slowly into the clouds, all four propellers spin, water sprays behind it. The camera turns smoothly upwards with it."
+  "m32": "The old officer stands still behind the fence and looks up, his shirt moves in the wind, the aircraft far away flies on, climbs and becomes smaller. The camera moves slowly backwards, he becomes small. Smooth.",
+  "m34": "The newspaper boy pedals steadily away through the lane, both feet turn the pedals, both hands stay on the handlebar. The camera follows him from behind at the same distance. Smooth.",
+  "m46": "The four officers walk forward beside the trolleys. The camera glides sideways along the long row of silver boxes. Smooth."
  },
  "wT": {
-  "m32": "The old officer stands still and looks up, his shirt moves in the wind, far away the aircraft climbs and becomes smaller. The camera moves slowly backwards and up, he becomes small. Smooth.",
-  "m34": "The newspaper boy pedals steadily away through the lane, both feet turn the pedals, both hands stay on the handlebar. The camera follows him from behind at the same distance. Smooth.",
-  "m46": "The four officers walk forward beside the trolleys. The camera glides sideways along the long row of silver boxes. Smooth.",
-  "m43": "The old officer presses the white handkerchief to his eyes, lowers it, breathes out and smiles gently. The camera moves very slowly forward to his face."
- },
- "wU": {
+  "m0": "The four vans drive on one behind the other through the rain, headlights shine on the wet road. The camera high above follows the convoy smoothly forward.",
+  "m28": "The headlights come nearer and brighter over the wet road, the old officer blinks, presses his hand against the van door and holds his breath, rain falls. Camera still.",
+  "m47": "The heavy aircraft lifts off and climbs slowly into the clouds, all four propellers spin, water sprays behind it. The camera turns smoothly upwards with it.",
+  "m43": "The old officer presses the white handkerchief to his eyes, lowers it, breathes out and smiles gently. The camera moves very slowly forward to his face.",
   "m50": "The girl strokes the frame with one finger, looks at the photograph and smiles softly. The camera moves very slowly backwards. Smooth."
  }
 }
