@@ -1,0 +1,5 @@
+# Ramcharitmanas part 1: script duel, Claude against ChatGPT (owner, 28 Dec 13:25 IST)
+Own script written BEFORE ChatGPT's was seen: `studio/lab/scripts/sanatan/2026-12-28-ramcharitmanas-1.txt`. Order for ChatGPT: branch ai-handoff, `handoff/SCRIPT-RM1.md`; answer expected in `handoff/inbox/2026-12-28-ramcharitmanas-1-script.md`.
+Comparison: the two texts without names (A, B) to a judge that does not know who wrote which, twice with the order turned, plus my own check of facts. Ten things, ten marks each, listed in the order file. The best of both may be joined; the owner decides.
+Tulsi's own words (by memory, places to be looked up in a Gita Press text before the voice): Kavitavali Uttarkand (parents, four grams of chickpea), Manas 1.30 (Sukarkhet, not understood), 1.31 (in the common tongue), 1.34 (Samvat 1631, Ramnavami, Ayodhya), 1.9 (no poet). Tradition only, said as "कहते हैं": Ratnavali, river at night, temple of Kashi. Priyadas wrote in 1712, long after him. Left out: corpse and snake.
+Not made before the gold film is finished. Faces wait for the owner's yes.
