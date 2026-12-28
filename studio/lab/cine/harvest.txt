@@ -1,1 +1,1 @@
-{"match": "(?i)quiz-(cinew[P-U]|pics-52(35|36|37))", "need": ["everything until stopped"]}
+{"match": "(?i)quiz-(cinew[P-U]|pics-52(35|36|37|38|39|4.))", "need": ["everything until stopped"]}
