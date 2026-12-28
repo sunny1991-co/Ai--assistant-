@@ -53,3 +53,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 - 28 Dec 22:10 IST, gold film 1991 draft 6 WHOLE (80 of 82 shots final): 4 of 5 rounds won (vRaUvlebMkA 1 of 1, second round lost to a server error; EH8rYPDqUfM 2 of 2; jTJfm-e7WoY 1 of 2, 9:8 lost, 9:7 won). Named against us: tension of voice and music in some parts. Repeated once with the finished film before it counts.
 
 - 28 Dec 22:55 IST, gold film 1991 FINISHED (all 82 shots): 5 of 6 rounds won (vRaUvlebMkA 1 of 2, lost 8.5:8.2; EH8rYPDqUfM 2 of 2; jTJfm-e7WoY 2 of 2). Passed (3 of 4 needed). Named against us: slow, a little complicated in the first seconds; some early scenes look made by AI.
+
+- 29 Dec 05:10 IST, gold film 1991 SECOND VERSION (18 new camera scenes, quicker opening, many crates, 76 shots, 3:18), whole: 4 of 6 rounds won, 2 equal, none lost (vRaUvlebMkA 2 of 2; EH8rYPDqUfM 1 won 1 equal; jTJfm-e7WoY 1 won 1 equal). By the letter 4 of 6 = .67, below the .75 gate; nothing lost. Named: AI look now and then, a moment of confusion at the start. Hearing 9 of 10 (only the place name Tardeo unclear). Loudness -15.2 LUFS. Shown to the owner on 29 Dec; his decision.
