@@ -42,7 +42,7 @@ for x in [
 (31,("rlondon",1.5,3.0,(1.25,1.28),(.6,.4)),("n44",0,0)),
 (32,("n47",2.5,0),("rgold1",0,4.0)),
 (33,("rcloud2",2.2,0),("n46",3.9,0),("n47",1.45,2.5),("rbangles",0,6.0)),
-(34,("rmum0",2.8,0),("rmum1",2.7,0),("rmum2",0,0)),
+(34,("rmum0",2.8,0),("rmum1",2.7,0),("rmarket",0,0)),
 (35,("n49",4.7,0),("n50",0,0))]: SHOTS+=L(*x)
 Y0=905
 c=lambda k,d,e,t,h=1,s=76:(A[k]+d,min(E(k)+e,D),t,h,Y0,s)       # few words, only what has to stay in the head
