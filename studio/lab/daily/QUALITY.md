@@ -64,3 +64,5 @@ How a script is written now, for every story film (Ramcharitmanas, हिंद�
 3. A face from near that has seen it.
 4. Only now the thing itself, and the answer in one short sentence.
 Once in the first 15 seconds, then at every turn of the story (at least 2 in a film). In the script the column "कैमरा" is written beside each line: from where, where to, what is still hidden.
+His example (28 Dec 23:35 IST): gold lies inside; the camera goes from the dark room, past the door at the side, to the vault, and Sharma ji stands inside. So: a door frame, a shoulder or a desk near at the side (depth), the goal lit at the end of the way, the person small there; then the near view. We go straight TO a character with a walking camera.
+Speaking pace: never slow, rather a little quick ("bolne ki raftar thodi tez hi rakhna"); a story film gets tempo 1.06 over the raw voice, pauses between lines at most .8 s.
