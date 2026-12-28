@@ -113,5 +113,14 @@
   "demand": "हवाई जहाज कैसे उड़ता है",
   "state": "failed",
   "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261227_484e6eb9-b8c1-4ca0-8f7a-d348ecbdcd77\"}}"
+ },
+ {
+  "date": "2026-12-29",
+  "slug": "",
+  "topic": "ताजमहल के तहखाने के 22 कमरे बंद क्यों रखे गए हैं?",
+  "category": "इतिहास",
+  "demand": "ताजमहल के 22 बंद कमरों का सच! 😱 | Taj Mahal Mystery",
+  "state": "failed",
+  "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261228_99d5979c-7b92-4301-97c1-c3a87c998c88\"}}"
  }
 ]
