@@ -21,7 +21,7 @@ v=v[:n]
 T=[round(s[0]*FPS) for s in SH]+[round(D*FPS)]; assert all(b-a>=8 for a,b in zip(T,T[1:])),T
 def zoom(src,z0,z1,fr,dst,d,cx=.5,cy=.42): subprocess.run(["ffmpeg","-v","error","-y","-i",src,"-vf",f"scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160,zoompan=z='{z0}+({z1}-{z0})*on/{fr}':x='(iw-iw/zoom)*{cx}':y='(ih-ih/zoom)*{cy}':d={d}:s=1920x1080:fps=30,unsharp=5:5:.4,setsar=1"+g("LOOK",{}).get(dst,""),"-frames:v",str(fr),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",dst],check=True)
 def shot(i):
-    if os.environ.get("ONLY") and str(i) not in os.environ["ONLY"].split(): return
+    if os.environ.get("ONLY") and str(i) not in os.environ["ONLY"].replace(","," ").split(): return
     s=SH[i]; fr=T[i+1]-T[i]
     if s[1]=="pic": return zoom(s[2],s[3],s[4],fr,f"s{i}.mp4",fr,s[5],s[6])
     c,q0,sp,z,(cx,cy),who=s[2:]
