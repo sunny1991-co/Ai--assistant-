@@ -62,37 +62,27 @@
   ],
   "i16": [
    "",
-   "The same kind of Indian man of forty in a dark red kurta stands in the bright doorway of his small wood workshop, both doors open, morning sun, he rolls up one sleeve with the other hand, tools and planks behind him, joyful. Exactly one person."
+   "An Indian man of forty with short black hair and a full short black beard, dark red kurta, stands at the workbench of his own small wood workshop in the morning and planes a wooden board with both hands on the hand plane, curls of wood fly up, golden sun through the open door, he smiles proudly. Exactly one person."
   ],
   "i17": [
    "",
    "An old Hanuman temple at sunrise from outside: orange flag on the tower, a brass plate with orange sindoor powder, marigolds and a burning diya on the stone step in front, a brass bell in the arch. No people, no statue."
+  ],
+  "i18": [
+   "",
+   "An Indian man of forty with short black hair and a full short black beard, dark red kurta, sits on the doorstep of his small wood workshop at evening, holds a glass of tea with both hands and looks calmly and patiently into the sunset. Exactly one person."
   ]
  },
  "seeds": [
-  9301,
-  9402
+  9503,
+  9604,
+  9705
  ],
  "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
-  "i1",
-  "i2",
-  "i3",
-  "i4",
-  "i5",
-  "i6",
-  "i7",
-  "i8",
-  "i9",
-  "i10",
-  "i11",
-  "i12",
-  "i13",
-  "i14",
-  "i15",
   "i16",
-  "i17"
+  "i18"
  ],
- "run": "29 Dec Rashifal"
+ "run": "29 Dec Rashifal, workshop again"
 }
