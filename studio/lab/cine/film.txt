@@ -1,2 +1,2 @@
-quiz wP
-quiz@own wP
+quiz@own wQ
+quiz wQ
