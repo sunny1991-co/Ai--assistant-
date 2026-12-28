@@ -1,0 +1,392 @@
+{
+"ages-1": {
+"at": [
+0.0,
+6.46,
+11.38
+],
+"seconds": 19.88,
+"text": "934f7835ff0b"
+},
+"ages-2": {
+"at": [
+0.0,
+4.01,
+10.56
+],
+"seconds": 14.66,
+"text": "06c417f31e9c"
+},
+"ages-3": {
+"at": [
+0.0,
+5.34,
+12.56
+],
+"seconds": 18.52,
+"text": "f24d68d85b6f"
+},
+"ages-4": {
+"at": [
+0.0,
+5.76,
+9.12
+],
+"seconds": 14.13,
+"text": "e6acca577084"
+},
+"average-1": {
+"at": [
+0.0,
+3.77,
+10.48
+],
+"seconds": 15.39,
+"text": "ae767ee93f29"
+},
+"average-2": {
+"at": [
+0.0,
+4.97,
+9.23
+],
+"seconds": 11.07,
+"text": "ae3a95ec2a2e"
+},
+"average-3": {
+"at": [
+0.0,
+2.66,
+9.92
+],
+"seconds": 14.84,
+"text": "dd7b6dcdd123"
+},
+"average-4": {
+"at": [
+0.0,
+8.53,
+14.53
+],
+"seconds": 19.96,
+"text": "e49d9e4b6d60"
+},
+"fractions-1": {
+"at": [
+0.0,
+6.06,
+9.85
+],
+"seconds": 19.42,
+"text": "cba8b1ed9305"
+},
+"fractions-2": {
+"at": [
+0.0,
+6.79,
+12.08
+],
+"seconds": 19.69,
+"text": "bd501cb74132"
+},
+"fractions-3": {
+"at": [
+0.0,
+5.71,
+12.46
+],
+"seconds": 19.78,
+"text": "583c5124ec83"
+},
+"fractions-4": {
+"at": [
+0.0,
+4.86,
+10.19
+],
+"seconds": 18.8,
+"text": "d0bb99ee386e"
+},
+"lcm-hcf-1": {
+"at": [
+0.0,
+11.93,
+16.59
+],
+"seconds": 23.82,
+"text": "0fc4240484cc"
+},
+"lcm-hcf-2": {
+"at": [
+0.0,
+8.1,
+11.0
+],
+"seconds": 15.56,
+"text": "9a66fc0b341d"
+},
+"lcm-hcf-3": {
+"at": [
+0.0,
+11.4,
+15.49
+],
+"seconds": 18.07,
+"text": "e89d24da7d38"
+},
+"lcm-hcf-4": {
+"at": [
+0.0,
+9.38,
+13.44
+],
+"seconds": 19.14,
+"text": "5ab127e38a6e"
+},
+"mixture-1": {
+"at": [
+0.0,
+8.43,
+14.81
+],
+"seconds": 19.69,
+"text": "043ba51f2a1b"
+},
+"mixture-2": {
+"at": [
+0.0,
+10.73,
+15.78
+],
+"seconds": 18.79,
+"text": "2bef07f89e06"
+},
+"mixture-3": {
+"at": [
+0.0,
+7.81,
+16.62
+],
+"seconds": 22.55,
+"text": "bb2e5e24bd5e"
+},
+"mixture-4": {
+"at": [
+0.0,
+8.05,
+11.26
+],
+"seconds": 17.62,
+"text": "9ab36405f0e0"
+},
+"numbers-1": {
+"at": [
+0.0,
+9.68,
+13.07
+],
+"seconds": 20.14,
+"text": "69fae542488c"
+},
+"numbers-2": {
+"at": [
+0.0,
+9.49,
+11.95
+],
+"seconds": 25.27,
+"text": "527a1027e4b8"
+},
+"numbers-3": {
+"at": [
+0.0,
+6.95,
+11.35
+],
+"seconds": 15.93,
+"text": "025abe127b94"
+},
+"numbers-4": {
+"at": [
+0.0,
+9.3,
+14.05
+],
+"seconds": 23.39,
+"text": "9193712e4f8f"
+},
+"partnership-1": {
+"at": [
+0.0,
+6.95,
+13.64
+],
+"seconds": 17.99,
+"text": "5e81c185bc1e"
+},
+"partnership-2": {
+"at": [
+0.0,
+11.03,
+17.23
+],
+"seconds": 21.04,
+"text": "fd5804052403"
+},
+"partnership-3": {
+"at": [
+0.0,
+4.82,
+10.79
+],
+"seconds": 14.75,
+"text": "843bd95ead4d"
+},
+"partnership-4": {
+"at": [
+0.0,
+6.91,
+11.86
+],
+"seconds": 18.52,
+"text": "e2bcda8a6e91"
+},
+"percentage-1": {
+"at": [
+0.0,
+6.17,
+11.37,
+14.1
+],
+"seconds": 18.24,
+"text": "4b608a377f84"
+},
+"percentage-2": {
+"at": [
+0.0,
+2.7,
+6.7,
+11.57
+],
+"seconds": 17.8,
+"text": "1cca39fa2083"
+},
+"percentage-3": {
+"at": [
+0.0,
+5.81,
+8.62,
+14.25
+],
+"seconds": 16.28,
+"text": "d521f09aa42f"
+},
+"ratio-1": {
+"at": [
+0.0,
+9.5,
+15.39
+],
+"seconds": 20.5,
+"text": "c5d8ad510260"
+},
+"ratio-2": {
+"at": [
+0.0,
+5.27,
+15.32
+],
+"seconds": 17.08,
+"text": "09c5000fb001"
+},
+"ratio-3": {
+"at": [
+0.0,
+6.55,
+13.98
+],
+"seconds": 18.88,
+"text": "1c7333c939fd"
+},
+"ratio-4": {
+"at": [
+0.0,
+5.56,
+13.61
+],
+"seconds": 24.82,
+"text": "afe9ecd89a9f"
+},
+"simplification-1": {
+"at": [
+0.0,
+8.49,
+13.24
+],
+"seconds": 18.88,
+"text": "043c9ff62c41"
+},
+"simplification-2": {
+"at": [
+0.0,
+3.41,
+12.09
+],
+"seconds": 16.29,
+"text": "1bdc72f6e324"
+},
+"simplification-3": {
+"at": [
+0.0,
+4.84,
+10.1
+],
+"seconds": 17.71,
+"text": "3aa874188921"
+},
+"simplification-4": {
+"at": [
+0.0,
+5.45,
+8.98
+],
+"seconds": 13.14,
+"text": "a6d4d6024643"
+},
+"squares-1": {
+"at": [
+0.0,
+5.8,
+9.95
+],
+"seconds": 16.19,
+"text": "c6323e0167fa"
+},
+"squares-2": {
+"at": [
+0.0,
+5.0,
+11.32
+],
+"seconds": 17.73,
+"text": "8228a792940f"
+},
+"squares-3": {
+"at": [
+0.0,
+6.53,
+13.48
+],
+"seconds": 22.29,
+"text": "c8aa63d67bfe"
+},
+"squares-4": {
+"at": [
+0.0,
+5.41,
+11.56
+],
+"seconds": 22.29,
+"text": "e000dedc519b"
+}
+}
