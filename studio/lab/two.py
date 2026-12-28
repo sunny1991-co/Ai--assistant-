@@ -18,6 +18,7 @@ Q = ["ये पक्षी आगे ही नहीं... पीछे क�
 CLIPS = {'crowd': 'indian people walking street', 'crowd2': 'crowd market india', 'station': 'india railway station people', 'crowd3': 'mumbai people walking', 'temple': 'india temple crowd pilgrims', 'varanasi': 'varanasi ghat people', 'village': 'india village people walking', 'crowd4': 'crowd walking legs feet', 'crowd5': 'people silhouette walking sunset', 'rainppl': 'people umbrella rain walking', 'bazaar': 'bazaar delhi people', 'field': 'india farmers field working'}
 WIKI = ["India street crowd 1980s", "Bombay street film", "Indian market crowd video", "Kumbh Mela crowd", "India railway station passengers"]
 EXACT = []
+IDS = {}          # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
 PICS = []
 
 
@@ -84,12 +85,23 @@ def clips(job):
     return "\n".join(got)
 
 
+def again(job):
+    name, i = job
+    try:
+        h = stock._get(stock.VIDEOS, {"id": i}, stock.keys())["hits"][0]; v = next(h["videos"][s] for s in ("large", "medium") if h["videos"].get(s, {}).get("url"))
+        (out / f"c-{name}-0.mp4").write_bytes(urllib.request.urlopen(urllib.request.Request(v["url"], headers={"User-Agent": stock.USER_AGENT}), timeout=90).read())
+        return f"HEARD again c-{name}-0.mp4 {v.get('width')}x{v.get('height')} {i}"
+    except Exception as exc:  # noqa: BLE001
+        return f"HEARD again {name} {type(exc).__name__} {str(exc)[:80]}"
+
+
 KH = os.environ.get("KHOJ_SPEAKER") or "shubh"
 jobs = []
 with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(6) as b:
     v, c = a.map(take, jobs), b.map(clips, CLIPS.items())
     for line in [*v, *c]:
         print(line, flush=True)
+for line in map(again, IDS.items()): print(line, flush=True)
 for n, t in enumerate(EXACT):          # one named film: the address from the archive itself, fetched in one go
     import subprocess, urllib.parse
     u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "titles": t, "prop": "videoinfo", "viprop": "url|size|derivatives"})
