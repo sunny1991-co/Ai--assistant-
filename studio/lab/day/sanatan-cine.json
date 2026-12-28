@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k28b",
+ "now": "k29a k29b",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -70,5 +70,21 @@
   "kh18": "The woman bargains with a moving hand and raised eyebrows, the seller laughs and lifts the brass scale, the tomatoes sway.",
   "kh19": "The man lifts his chin, breathes in and smiles bravely, steam rises from the cup, the sun climbs, birds fly.",
   "kh16": "The two brothers laugh heartily at each other, one lifts his glass of tea and drinks a sip, steam rises, light plays on the pillars."
+ },
+ "k29a": {
+  "ki5": "The driver sings along happily with moving lips, sways his head to the music and taps the steering wheel with his fingers, city lights blink behind him, the car stands still.",
+  "ki8": "The woman laughs into the phone, speaks with moving lips, nods, the marigolds sway in the breeze.",
+  "ki4": "The father shakes his finger and scolds with moving lips; the son keeps his mouth closed, smiles calmly and lowers his eyes to his tea cup.",
+  "ki12": "The shopkeeper and the old lady greet each other with folded hands, bow their heads a little and smile warmly.",
+  "ki10": "The man in brown hands the money to the shopkeeper, the shopkeeper takes it, smiles and nods, the man breathes out with relief.",
+  "ki13": "The old man explains with a calm moving hand and moving lips, the young man listens, nods and smiles, leaves fall slowly."
+ },
+ "k29b": {
+  "ki15": "The man slowly pushes the carved door open, golden light grows on his face, his smile becomes wide. His hand stays on the key.",
+  "ki14": "The woman fastens her golden earring, turns her head slightly to the mirror and smiles at herself, the earring swings.",
+  "ki6": "The man shakes his head with a smile and waves the open palm slowly from side to side to refuse, the cards stay on the table.",
+  "ki7": "The postman rides his bicycle slowly forward and waves, the wheels turn, the woman sweeps with her broom, dust glows in the sun.",
+  "ki9": "The young man speaks shyly with moving lips and holds the bowl out to his mother, she smiles and lays her hand on his arm.",
+  "ki3": "The woman looks at the red chilli, smiles, shakes her head and lowers it slowly, steam rises from the dal."
  }
 }
