@@ -1,6 +1,6 @@
 {
  "tail": " High-end 3D animated feature film, smooth natural full body acting, cinematic, very gentle slow camera move. Faces, clothes and things stay the same.",
- "now": "k29a k29b",
+ "now": "k29c",
  "k27a": {
   "s_makar2": "The man reads the paper closely, moves the pen along the line, frowns, looks up for a moment and reads again; the curtain light moves.",
   "s_dhanu2": "The young man breathes in deeply, his chest rises under his hand, his tense face slowly relaxes, he opens his eyes and breathes out calmly, wind in his hair.",
@@ -86,5 +86,13 @@
   "ki7": "The postman rides his bicycle slowly forward and waves, the wheels turn, the woman sweeps with her broom, dust glows in the sun.",
   "ki9": "The young man speaks shyly with moving lips and holds the bowl out to his mother, she smiles and lays her hand on his arm.",
   "ki3": "The woman looks at the red chilli, smiles, shakes her head and lowers it slowly, steam rises from the dal."
+ },
+ "k29c": {
+  "ki16": "The carpenter pushes the plane forward along the wooden board and draws it back, thin shavings curl up and fall, he smiles at his work, dust glows in the window light.",
+  "ki18": "The man holds his glass of tea with both hands, breathes calmly, blinks and looks at the sunset, thin steam rises from the tea, clouds drift slowly.",
+  "ki11": "The young man straightens his collar with one hand, lowers the hand, takes a breath and smiles with confidence. He keeps the blue file under his arm.",
+  "ki17": "The orange flag waves in the wind, the small flame flickers, the temple bell swings gently, mist drifts slowly.",
+  "ki1": "The open palm holds the golden key still, the fingers move very slightly, light glints along the key, the water behind glitters, the lamps flicker.",
+  "ki2": "The orange flag waves on the temple top, the torch flames flicker, thin clouds drift past the moon, palm leaves sway."
  }
 }

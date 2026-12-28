@@ -42,3 +42,5 @@ So from now on: first look how much the best video on a subject was seen, then m
 - 27 Dec 19:00 IST: gecko film beside Jayansh EH8rYPDqUfM: 1 usable round, equal; the others gave no verdict. Repeat before 28 Dec 18:55 (4 rounds needed) and tell the owner the number.
 
 28 Dec 05:44 IST: gold film draft7 (first 100 s) beside Jayansh Insight: vRaUvlebMkA 9:8 and 8:9 (1 of 2), EH8rYPDqUfM 1 better, 1 equal: 2 of 4, 1 equal, 1 lost. Gate not passed. Weakness named: the jump 1991 to 1700 confuses. Repair round 1: years run on the screen at the three jumps; new ship, porters, cotton.
+
+- 28 Dec 06:33 IST, gold film draft 9 (first 100 s, both orders, three Jayansh films): 2 of 6 rounds ours (EH8rYPDqUfM both; vRaUvlebMkA and jTJfm-e7WoY both lost) = 1 film of 3, NOT passed. Named in 4 of 6 rounds: the jumps between years confuse. Repair round 2 = time always visible and told.
