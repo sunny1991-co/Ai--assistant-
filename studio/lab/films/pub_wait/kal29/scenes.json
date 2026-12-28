@@ -225,18 +225,18 @@
  },
  {
   "from": 65.65,
-  "to": 67.55,
-  "seen": "cloth seller greets an old woman customer",
-  "hands": "both have folded hands",
-  "moves": "they bow to one another",
-  "ok": true
- },
- {
-  "from": 67.55,
-  "to": 72.35,
+  "to": 70.2,
   "seen": "surface of the sun",
   "hands": "no people here",
   "moves": "fire boils",
+  "ok": true
+ },
+ {
+  "from": 70.2,
+  "to": 72.35,
+  "seen": "cloth seller greets an old woman customer",
+  "hands": "both have folded hands",
+  "moves": "they bow to one another",
   "ok": true
  },
  {
