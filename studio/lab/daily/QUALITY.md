@@ -36,3 +36,13 @@ His faults, where we can be better: camera always the same pan, faces melt in cr
 For the gold film: 213 s at 55 shots = 3.9 s, too slow in the van part. Plan: about 75 shots; van and secret part 1.8-2.5 s with cut-ins (hands on the crate, spanner, eyes, wet wheel), quiet parts 4 s. A clip of 4-5 s may be cut into its medium and its close half when the deed goes on; the same moment is never shown twice.
 
 For the cooker (owner 28 Dec: script kept): the same steps in things instead of people: flame, drops, lid, weight, steam, each 1.5-3 s, real footage and 3D cut in turn.
+
+## Jayansh Insight studied whole (28 Dec: all 11 films watched to the end by Gemini, comments of 6, covers of 11, numbers; raw: `jayansh-study-2026-12-28.txt`)
+- **What ran:** one insult or wrong + one person or people + a proud answer: 52.6, 47.9, 35.8, 22.8 lakh. **What did not:** a subject without a person ("History of Gold" 0.50 lakh, cowries 0.50, winter 0.45, salt tax 0.03; politics 0.26). The old 300-year gold film was of the second kind; the 1991 film (one officer, one road, one secret) is of the first.
+- **Beware of the big numbers (our inference, not proven):** 52.6 lakh views with 37 comments and 6,697 likes (0.13 percent); 1.71 crore views gave 14,000 subscribers (0.08 percent). So few people react that a large part may be paid promotion. We do not measure ourselves by his views, only by the craft; nothing is to be bought.
+- **Slow parts named in nearly every film:** 40-90 s of laws, taxes, bills, names in a row. Rule: a number only when the hero feels it; never two numbers in one line.
+- **Truth is his weak side:** under the Rolls-Royce film about 35 of 100 comments read say the king's name is wrong. Rule: our facts proven, invented figures named as such in the film.
+- **Picture faults:** new cars and boats in old years, crowds that melt, too clean clothes, light that jumps. Look for exactly these in ours.
+- **Cover:** two sides against each other (small man, big power) + 4 to 6 words with a turn ("एक अपमान... और बना ताज होटल!").
+- Viewers praise story and pride first, pictures second, voice third.
+Gold film: cover = officer with both hands on the crate, stranded van, headlights; words with a turn; promise by 0:20; the answer near the end; last numbers over moving pictures.
