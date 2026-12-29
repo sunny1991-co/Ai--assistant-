@@ -13,3 +13,4 @@ Ten questions for every shot:
 9. Writing in the picture: no senseless letters, no clock or calendar that is wrong.
 10. Look: too clean, too smooth, too bright = AI-like; darker, rain, dust, grain, or a real clip instead.
 Faults found so far and never again: one crate only, two Sharma jis, another face when he wipes his eyes, bag melted into the handlebar, aeroplane of today in 1991, umbrella over the man's head, hands of two colours, a man in a sari at the sun offering, roti falling from the mouth.
+- Empty pictures (boxes, clock, counter): never write 'human movement' in the movement text; say 'no person, no face, nothing appears' (29 Dec, Balaji v55 v76 v77).

@@ -19,3 +19,6 @@ J["w7"]["v76"]="Three empty metal tin boxes stand on the shelf, they stay empty 
 J["w8"]["v11"]="The three young men walk on away from us down the lane at an easy pace, the left one keeps his suitcase in his hand, dust hangs in the light. The camera follows them slowly from behind."+HB
 J["w9"]["v12"]="The two men stay in the doorway and slowly lower the heavy sack until it stands on the floor, their black hair and dark clothes keep their colour, the light behind stays soft and does not grow. The camera comes slowly nearer from behind."+HB
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
+J["w7"]["v55"]="The empty tin box stands alone on the wooden counter in the light of the bulb, behind it there is only an empty dark wall, no person and no face comes into the picture. The bulb swings slowly and the shadow of the box moves. The camera glides slowly forward to the box."      # a ghostly man grew behind it
+J["tail"]=" Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes."      # "real human movement" made people grow in empty pictures
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
