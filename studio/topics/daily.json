@@ -122,5 +122,14 @@
   "demand": "ताजमहल के 22 बंद कमरों का सच! 😱 | Taj Mahal Mystery",
   "state": "failed",
   "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261228_99d5979c-7b92-4301-97c1-c3a87c998c88\"}}"
+ },
+ {
+  "date": "2026-12-30",
+  "slug": "",
+  "topic": "बिजली का बिल जमा करने का मैसेज आते ही बैंक खाता खाली कैसे हो जाता है?",
+  "category": "साइबर जागरूकता",
+  "demand": "Aaj Raat 9:30 Baje Bijli Kat Jayegi? 😳 Electricity Bill Scam",
+  "state": "failed",
+  "why": "api.sarvam.ai error 402: {\"error\":{\"message\":\"No credits available.\",\"code\":\"insufficient_quota_error\",\"request_id\":\"20261229_c96ecd6a-7d7e-4afc-ac85-fb9906d9a78d\"}}"
  }
 ]
