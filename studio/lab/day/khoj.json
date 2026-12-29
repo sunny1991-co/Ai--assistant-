@@ -1,11 +1,10 @@
 {
  "todo": [
-  "g1",
-  "g2",
-  "g3",
-  "g4",
-  "g5",
-  "g6"
+  "bt1",
+  "bt2",
+  "bt3",
+  "bt4",
+  "bt5"
  ],
  "seeds": [
   9511,
@@ -272,108 +271,50 @@
  },
  "talks": [
   {
-   "name": "khoj",
+   "name": "bt1",
    "takes": 2,
    "voices": {
-    "Dimaag": "Fenrir",
-    "Ungli": "Puck"
+    "N": "Charon"
    },
-   "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nFirst line: startled whisper that turns loud. 'isi mahine poora': like a secret. Ungli's 'phat jaayega': real panic. Dimaag's 'arre nahin': warm laugh. The four quarters: rhythmic, clear, one after the other. Last line: to the viewers, friendly, inviting. Quick answers, no long gaps.\n#### TRANSCRIPT\n",
-   "text": "Dimaag: रुको! तुम्हारे गैस सिलेंडर पर... ये डी छब्बीस क्यों लिखा है?\nUngli: अरे हाँ! कंपनी का नाम होगा, दिमाग जी!\nDimaag: नहीं! ये तारीख है। और इसका समय... इसी महीने पूरा हो रहा है!\nUngli: क्या? मतलब सिलेंडर फट जाएगा?\nDimaag: अरे नहीं रे! ये उसकी अगली जाँच की तारीख है। बस!\nUngli: तो डी मतलब... दिसंबर?\nDimaag: आधा सही! साल के चार हिस्से करो। ए, जनवरी से मार्च। बी, अप्रैल से जून। सी, जुलाई से सितंबर। और डी, अक्टूबर से दिसंबर!\nUngli: और छब्बीस, मतलब दो हज़ार छब्बीस!\nDimaag: शाबाश! नया सिलेंडर दस साल बाद जाँचा जाता है। फिर हर पाँच साल में, पानी के दबाव से!\nUngli: और पुरानी तारीख वाला घर आ जाए, तो?\nDimaag: घबराना नहीं। लेने से पहले तारीख देखो, और बदलवा लो।\nUngli: समझ गया! पहले तारीख... फिर पैसे!\nDimaag: अब ज़रा रसोई में जाओ। तुम्हारे सिलेंडर पर कौन सा अक्षर है? नीचे लिख दो!"
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\nOpening: wonder. 'dhai hazaar crore' with amazement. Then lower, the drought, the sold land with feeling.\n#### TRANSCRIPT\n",
+   "text": "एक आदमी सिनेमा हॉल की फटी कुर्सियाँ सिल रहा है। महीने की कमाई, सिर्फ़ नब्बे रुपये।\nपचास साल बाद, इसी आदमी की कंपनी के बस सात प्रतिशत हिस्से की क़ीमत लगी... ढाई हज़ार करोड़ रुपये!\nन पैसा था, न पहचान। तो बीच में हुआ क्या? जवाब छिपा है एक ऐसी चीज़ में, जो उसे समय पर मिल नहीं रही थी।\nकहानी शुरू होती है गुजरात के जामनगर ज़िले के एक छोटे से गाँव से। सत्तर का दशक। आसमान ख़ाली, कुएँ सूखे, खेतों में दरारें।\nकिसान पोपटभाई ने वो कर दिया, जो कोई किसान जीते जी नहीं करना चाहता। उन्होंने अपनी ज़मीन बेच दी।\nहाथ में आए बीस हज़ार रुपये। वो सारे पैसे उन्होंने बेटों की हथेली पर रखे, और कहा, जाओ, कुछ अपना करो।\nसोचिए, उस पोटली में सिर्फ़ रुपये नहीं थे। उसमें पुरखों का खेत था।\nबेटे राजकोट पहुँचे। उन्हीं में एक था चंदूभाई। भाइयों ने सोचा, हम किसान के बेटे हैं, खेती का सामान ही बेचेंगे। खाद की बोरियाँ ख़रीद लीं।"
   },
   {
-   "name": "khoj2",
+   "name": "bt2",
    "takes": 2,
    "voices": {
-    "Dimaag": "Fenrir",
-    "Ungli": "Puck"
+    "N": "Charon"
    },
-   "how": "# AUDIO PROFILE\nDimaag: the brain as a cartoon boss, a man of about forty, quick, curious, funny, a little too important, warm at heart.\nUngli: a hand as a cartoon character, a cheeky young man of about twenty-five, street-smart.\n## THE SCENE\nA family kitchen, both stand before the red gas cylinder. Fast comic talk of two friends, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nUngli curious and quick. Dimaag explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
-   "text": "Ungli: पर जाँच में होता क्या है, दिमाग जी?\nDimaag: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nUngli: और पास हो गया तो?\nDimaag: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\n'khaad naqli thi' hard and short. Then the cinema: playful, curious, he watches the people.\n#### TRANSCRIPT\n",
+   "text": "दुकान सज गई। तराज़ू रखा गया। और फिर पता चला कि बोरियों में है क्या।\nखाद नक़ली थी। बेचने वाले ने उन्हें ठग लिया था। बोरियाँ बेकार, दुकान बंद, और पिता की ज़मीन के बीस हज़ार... ख़त्म।\nअब घर किस मुँह से लौटते? चंदूभाई शहर में काम ढूँढने निकले। एक दरवाज़ा खुला, और वो दरवाज़ा था एक सिनेमा हॉल का। नाम, एस्ट्रन।\nकाम? जो मिल जाए। दीवारों पर फ़िल्म के पोस्टर चिपकाना। कैंटीन में नाश्ता पकड़ाना। और शो छूटने के बाद, फटी हुई कुर्सियाँ सिलना।\nलोग परदे पर हीरो को देखते थे। और अँधेरे में एक लड़का, चुपचाप लोगों को देखता था।\nवो देखता था कि इंटरवल में लोग सबसे पहले क्या माँगते हैं। कौन सी चीज़ सबसे पहले ख़त्म होती है।\nकुछ साल ऐसे ही निकले। फिर उन्नीस सौ छिहत्तर में सिनेमा वालों ने उसी कैंटीन का ठेका भाइयों को दे दिया। जो कल तक नौकर थे, आज अपना काउंटर चला रहे थे।\nकाउंटर पर एक चीज़ हाथों-हाथ बिकती थी। आलू के वेफ़र।"
   },
   {
-   "name": "gw1",
+   "name": "bt3",
    "takes": 2,
    "voices": {
-    "Gaswala": "Fenrir",
-    "Grahak": "Puck"
+    "N": "Charon"
    },
-   "how": "# AUDIO PROFILE\nGaswala: a stout, jolly Indian gas delivery man of about forty-five, big moustache, deep warm street voice, quick, a born storyteller.\nGrahak: an ordinary, easily worried young Indian man of about thirty, lighter voice, curious.\n## THE SCENE\nThe man's kitchen, both stand before the red gas cylinder that was just delivered. Fast, real talk between two neighbours, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nFirst line: startled whisper that turns loud. 'isi mahine poora': like a secret. Grahak's 'phat jaayega': real panic. Gaswala's 'arre nahin re': warm belly laugh. The four quarters: rhythmic, clear, one after the other. 'mujhse badalva lo': proud of his work. Last line: to the viewers, friendly, inviting. Quick answers, no long gaps.\n#### TRANSCRIPT\n",
-   "text": "Gaswala: रुको! तुम्हारे गैस सिलेंडर पर... ये डी छब्बीस क्यों लिखा है?\nGrahak: अरे हाँ! कंपनी का नाम होगा, भैया!\nGaswala: नहीं! ये तारीख है। और इसका समय... इसी महीने पूरा हो रहा है!\nGrahak: क्या? मतलब सिलेंडर फट जाएगा?\nGaswala: अरे नहीं रे! ये उसकी अगली जाँच की तारीख है। बस!\nGrahak: तो डी मतलब... दिसंबर?\nGaswala: आधा सही! साल के चार हिस्से करो। ए, जनवरी से मार्च। बी, अप्रैल से जून। सी, जुलाई से सितंबर। और डी, अक्टूबर से दिसंबर!\nGrahak: और छब्बीस, मतलब दो हज़ार छब्बीस!\nGaswala: शाबाश! नया सिलेंडर दस साल बाद जाँचा जाता है। फिर हर पाँच साल में, पानी के दबाव से!\nGrahak: और पुरानी तारीख वाला घर आ जाए, तो?\nGaswala: घबराना नहीं। लेने से पहले तारीख देखो, और मुझसे बदलवा लो।\nGrahak: समझ गया! पहले तारीख... फिर पैसे!\nGaswala: अब ज़रा रसोई में जाओ। तुम्हारे सिलेंडर पर कौन सा अक्षर है? नीचे लिख दो!"
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\nLively: the bell rings, the box is empty. 'ham khud kyun nahin bana sakte' with a spark. Then the courtyard, busy rhythm.\n#### TRANSCRIPT\n",
+   "text": "पर यहीं गड़बड़ थी। वेफ़र बाहर से आते थे, और माल कभी आता, कभी नहीं।\nइंटरवल की घंटी बजी, भीड़ टूट पड़ी, और डिब्बा ख़ाली! ग्राहक सामने खड़ा है, पैसे हाथ में हैं, और देने को कुछ नहीं।\nआम आदमी यहाँ सप्लायर को कोसता है। चंदूभाई ने एक सवाल पूछा। अगर वो नहीं दे सकता, तो हम ख़ुद क्यों नहीं बना सकते?\nबस, यही सवाल पैंतीस हज़ार करोड़ का था। पर उस रात किसी को पता नहीं था।\nउन्नीस सौ बयासी। घर का आँगन। दस हज़ार रुपये लगाकर एक छोटा सा शेड खड़ा हुआ। न कोई इंजीनियर, न कोई फ़ैक्टरी।\nदिन में कैंटीन, और उसके बाद आलू। छीलो, काटो, पानी में डालो, सुखाओ, और खौलते तेल में उतारो।\nपहली खेप कैसी निकली होगी? कोई टुकड़ा जला, कोई कच्चा। पर हर कड़ाही कुछ सिखाती है।\nनाम क्या रखें? सिनेमा हॉल के पास ही बालाजी का एक मंदिर था। नाम वहीं से मिल गया। बालाजी वेफ़र्स।\nअब माल अपने हाथ में था। पहले अपनी कैंटीन, फिर दूसरी दुकानें, फिर राजकोट की गलियाँ। नाम कोई जानता नहीं था, भरोसा एक-एक पैकेट से बनाना पड़ा।"
   },
   {
-   "name": "gw2",
+   "name": "bt4",
    "takes": 2,
    "voices": {
-    "Gaswala": "Fenrir",
-    "Grahak": "Puck"
+    "N": "Charon"
    },
-   "how": "# AUDIO PROFILE\nGaswala: a stout, jolly Indian gas delivery man of about forty-five, big moustache, deep warm street voice, quick, a born storyteller.\nGrahak: an ordinary, easily worried young Indian man of about thirty, lighter voice, curious.\n## THE SCENE\nThe man's kitchen, both stand before the red gas cylinder that was just delivered. Fast, real talk between two neighbours, everyday Hindi, clear words, high energy, like the best animated film dubbing, never an announcer.\n### DIRECTOR'S NOTES\nGrahak curious and quick. Gaswala explains the test like a thrilling secret: 'zor ka dabaav' strong, 'baahar!' short and hard like a referee, 'nayi taareekh' proud. No long gaps.\n#### TRANSCRIPT\n",
-   "text": "Grahak: पर जाँच में होता क्या है, भैया?\nGaswala: सिलेंडर में पानी भरकर, ज़ोर का दबाव डालते हैं! ज़रा सा भी रिसा... तो बाहर!\nGrahak: और पास हो गया तो?\nGaswala: तो उस पर नई तारीख छाप देते हैं। और वो फिर से, किसी की रसोई में!"
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\nGrowing courage: the name, the factory, the machines, the big guest at the door. The question to the listener close and quiet.\n#### TRANSCRIPT\n",
+   "text": "सात साल तक ये कारोबार घर के आँगन से ही चला। फिर कड़ाही छोटी पड़ने लगी।\nउन्नीस सौ नवासी में भाइयों ने बड़ा दाँव खेला। बैंक से क़र्ज़ लिया, और राजकोट में अपनी पहली फ़ैक्टरी खड़ी की।\nएक बार ज़मीन बेचकर सब डूब चुका था। इस बार भी डूब सकता था। फ़र्क़ बस इतना था, इस बार माल किसी और का नहीं, अपना था।\nउन्नीस सौ बानवे। अपने आप चलने वाली मशीनें आ गईं। एक तरफ़ से आलू, दूसरी तरफ़ से पैकेट।\nऔर तब दरवाज़े पर एक बहुत बड़ा मेहमान आया। दुनिया की सबसे बड़ी कंपनियों में से एक, बालाजी को ख़रीदना चाहती थी।\nमेज़ पर इतना पैसा था कि सात पीढ़ियाँ बैठकर खा लें। ज़रा सोचिए, आप होते तो क्या करते?\nपरिवार ने सोचा। एक तरफ़ करोड़ों रुपये, दूसरी तरफ़ आँगन की वो पहली कड़ाही।\nऔर जवाब आया... नहीं। कंपनी हमारे ही हाथ में रहेगी।\nआज इसका हिसाब सुनिए। एक साल की बिक्री, क़रीब साढ़े छह हज़ार करोड़ रुपये।"
   },
   {
-   "name": "tk1",
+   "name": "bt5",
    "takes": 2,
    "voices": {
-    "A": "Puck"
+    "N": "Charon"
    },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty, warm clear natural Hindi, a friend who shares a secret, not an announcer.\n### DIRECTOR'S NOTES\nQuick and lively, about 35 seconds in all. Curious question first, 'nahin' short and sure, 'raaz' low and close. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "बाइक की टंकी, पीछे से दबी हुई क्यों होती है? सुंदर दिखने के लिए? नहीं... इसमें एक राज़ है!\nअगली बार बाइक पर बैठो, तो अपने घुटनों को देखना। वो सीधे, इसी गड्ढे में जाते हैं!\nयही इसका असली काम है! घुटने टंकी को पकड़ लेते हैं... और आप और बाइक, एक हो जाते हैं।\nमोड़ पर बाइक झुके, या अचानक ब्रेक लगे... यही पकड़, आपको थामे रखती है!\nऔर एक राज़, टंकी के अंदर है! पेट्रोल को कभी, ढक्कन तक मत भरवाना।\nधूप में पेट्रोल गर्म होकर, फैलता है! जगह नहीं मिली... तो वो बाहर रिसने लगता है।\nयक़ीन नहीं आता? तो नीचे जाओ, और ज़रा ध्यान से देखो..."
-  },
-  {
-   "name": "tk2",
-   "takes": 2,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty, warm clear natural Hindi, a friend who shares a secret, not an announcer.\n### DIRECTOR'S NOTES\nQuick and lively, about 35 seconds in all. Curious question first, 'nahin' short and sure, 'raaz' low and close. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "बाइक की टंकी, पीछे से दबी हुई क्यों होती है? सुंदर दिखने के लिए? नहीं... इसमें एक राज़ है!\nअगली बार बाइक पर बैठो, तो अपने घुटनों को देखना। वो सीधे, इसी गड्ढे में जाते हैं!\nयही इसका असली काम है! घुटने टंकी को पकड़ लेते हैं... और आप और बाइक, एक हो जाते हैं।\nमोड़ पर बाइक झुके, या अचानक ब्रेक लगे... यही पकड़, आपको थामे रखती है!\nऔर एक राज़, टंकी के अंदर है! पेट्रोल को कभी, ढक्कन तक मत भरवाना।\nधूप में पेट्रोल गर्म होकर, फैलता है! जगह नहीं मिली... तो वो बाहर रिसने लगता है।\nयक़ीन नहीं आता? तो नीचे जाओ, और ज़रा ध्यान से देखो..."
-  },
-  {
-   "name": "ch1",
-   "takes": 3,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nLively and full of wonder, about 48 seconds in all, never slow. The first line big and curious. 'khane se' like a revealed secret. 'apne hi pankh tod deti hai' shocked. 'darwaza band' short and firm. 'das guna zyada' amazed. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "ये चींटी, उड़ रही है! क्योंकि आज... ये रानी बनने निकली है।\nपर ज़्यादातर चींटियों में, रानी पैदा नहीं होती... बनाई जाती है!\nअंडे से निकला हर बच्चा, एक जैसा दिखता है। फिर फ़र्क़ कहाँ से आता है? खाने से!\nजिस बच्ची को, ज़्यादा और बेहतर खाना मिला... वो रानी बनी। बाक़ी सब, मज़दूर!\nफिर बारिश के बाद, एक गर्म दिन... पंखों वाली हज़ारों चींटियाँ, एक साथ उड़ जाती हैं।\nहवा में साथी मिला... और ज़मीन पर उतरते ही, रानी अपने ही पंख तोड़ देती है!\nअब वो अकेली, मिट्टी में एक कमरा खोदती है... और दरवाज़ा बंद!\nहफ़्तों तक, वो कुछ नहीं खाती। उड़ने वाली उसकी माँसपेशियाँ ही, उसका खाना बन जाती हैं!\nमज़दूर चींटी, एक-दो साल जीती है... और रानी? उससे क़रीब, दस गुना ज़्यादा!\nतो अगली बार, बारिश के बाद आसमान में देखना... क्या पता"
-  },
-  {
-   "name": "ch2",
-   "takes": 3,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nLively and full of wonder, brisk, about 46 seconds in all, never slow, very short pauses. The first line big and curious. 'khane se' like a revealed secret. 'apne hi pankh tod deti hai' shocked. 'darwaza band' short and firm. 'das guna zyada' amazed. Short pauses between the lines. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "इस चींटी के पंख हैं! क्योंकि आज... ये रानी बनने निकली है।\nपर ज़्यादातर चींटियों में, रानी पैदा नहीं होती... बनाई जाती है!\nअंडे से निकला हर बच्चा, एक जैसा दिखता है। फिर फ़र्क़ कहाँ से आता है? खाने से!\nजिस बच्ची को, ज़्यादा और बेहतर खाना मिला... वो रानी बनी। बाक़ी सब, मज़दूर!\nफिर बारिश के बाद, एक गर्म दिन... पंखों वाली हज़ारों चींटियाँ, एक साथ उड़ जाती हैं।\nहवा में साथी मिला... और ज़मीन पर उतरते ही, रानी अपने ही पंख तोड़ देती है!\nअब वो अकेली, मिट्टी में एक कमरा खोदती है... और दरवाज़ा बंद!\nहफ़्तों तक, वो कुछ नहीं खाती। उड़ने वाली उसकी माँसपेशियाँ ही, उसका खाना बन जाती हैं!\nमज़दूर चींटी, एक-दो साल जीती है... और रानी? उससे क़रीब, दस गुना ज़्यादा!\nतो अगली बार, पंखों वाली चींटी दिखे... तो याद रखना,"
-  },
-  {
-   "name": "ch3",
-   "takes": 3,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 85 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line big and curious. 'khane se' like a revealed secret. 'apne hi pankh tod deti hai' shocked. 'darwaza band' short and firm. 'das guna zyada' amazed. Never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "इस चींटी के पंख हैं!\nक्योंकि आज... ये रानी बनने निकली है।\nपर ज़्यादातर चींटियों में, रानी पैदा नहीं होती...\nरानी, बनाई जाती है!\nअंडे से निकला हर बच्चा, लगभग एक जैसा दिखता है।\nतो फिर कोई मज़दूर, और कोई रानी... ये फ़र्क़ आता कहाँ से है?\nजवाब है... खाने से!\nजिस बच्ची को ज़्यादा, और बेहतर खाना मिला...\nवो बढ़ती गई... और रानी बनी!\nबाक़ी सब बनीं, मज़दूर।\nफिर एक दिन, बारिश रुकती है...\nहवा गर्म होती है...\nऔर पंखों वाली चींटियाँ, बाहर निकल आती हैं।\nहज़ारों चींटियाँ... एक साथ, आसमान में!\nयहीं हवा में, रानी को साथी मिलता है।\nपर ज़मीन पर उतरते ही... वो अपने ही पंख तोड़ देती है!\nक्योंकि अब, उसे कभी नहीं उड़ना।\nअकेली रानी, मिट्टी खोदने लगती है।\nऔर ज़मीन के अंदर, एक छोटा सा कमरा बनाती है।\nफिर... दरवाज़ा बंद!\nअंदर वो अंडे देती है... और हफ़्तों तक, कुछ नहीं खाती।\nतो फिर ज़िंदा कैसे रहती है?\nउसकी उड़ने वाली मांसपेशियाँ ही... उसका खाना बन जाती हैं!\nइन्हीं अंडों से, उसकी पहली मज़दूर बेटियाँ निकलती हैं।\nमज़दूर चींटी, एक-दो साल जीती है...\nऔर रानी? उससे क़रीब, दस गुना ज़्यादा!\nतो अगली बार, पंखों वाली चींटी दिखे...\nतो याद रखना,"
-  },
-  {
-   "name": "ch4",
-   "takes": 3,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 65 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line low and dangerous, 'sivaay iske' with a small smile. 'chipakte hi nahin' surprised. 'khel khatam' short and firm. 'zyada chipakne lage' amazed. Never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "इस जाल में, हर कीड़ा फँस जाता है... सिवाय इसके!\nआख़िर मकड़ी, अपने ही जाल में क्यों नहीं चिपकती?\nजवाब, इसी जाल में छुपा है।\nगोल जाल बनाने वाली मकड़ी... दो तरह के धागे बुनती है।\nपहले, बीच से बाहर की तरफ़... सीधे धागे।\nये, चिपकते ही नहीं! यही उसका रास्ता हैं।\nफिर वो, गोल-गोल घूमकर... एक और धागा लगाती है।\nइस धागे पर होती हैं, गोंद की नन्ही-नन्ही बूँदें!\nमक्खी को, ये फ़र्क़ पता नहीं होता...\nवो गोंद वाले धागे से टकराती है... और खेल ख़त्म!\nलेकिन जाल बुनते वक़्त, मकड़ी को भी... गोंद वाला धागा छूना पड़ता है।\nतब भी वो, क्यों नहीं चिपकती?\nवैज्ञानिकों ने, उसके पैरों को बहुत पास से देखा...\nउन पर बारीक बाल थे... जो गोंद को, बस ज़रा सा छूते हैं।\nऔर पैरों पर, एक ख़ास परत भी मिली!\nवैज्ञानिकों ने, जब वो परत धो दी...\nतो वही पैर, ज़्यादा चिपकने लगे!\nऊपर से मकड़ी, हर पैर... बहुत सँभालकर उठाती है।\nयानी जाल सबके लिए है... पर रास्ता, सिर्फ़ उसी को पता है!\nतो अगली बार, मकड़ी का जाल दिखे...\nतो याद रखना,"
-  },
-  {
-   "name": "gk1",
-   "takes": 3,
-   "voices": {
-    "A": "Charon"
-   },
-   "how": "# AUDIO PROFILE\nOne Indian man of about thirty-five, deep, warm, clear natural Hindi, the storyteller of a big nature film who talks to one friend.\n### DIRECTOR'S NOTES\nCalm and unhurried, full of wonder, about 70 seconds in all. He lets the listener look at each picture: after every line a quiet pause of about one second. The first line in a surprised low voice. 'paanch laakh baal' amazed. 'kan... kheenchne lagte hain' like a secret. 'ab sabse ajeeb baat' slow, dark. Lively, with ups and downs in the voice, never sleepy, never like reading. The last line stays open, as if the sentence goes on.\n#### TRANSCRIPT\n",
-   "text": "ये उल्टी चल रही है... और गिरती नहीं!\nन इसके पैरों में गोंद है... न कोई चूसने वाला कप।\nफिर छिपकली, छत से नीचे क्यों नहीं गिरती?\nइसका पंजा देखो... काँच के इस पार से।\nउँगलियों के नीचे, पतली-पतली धारियाँ हैं।\nथोड़ा और पास जाओ... तो ये धारियाँ, बालों का जंगल निकलती हैं!\nटोके नाम की बड़ी छिपकली के, एक ही पंजे पर... क़रीब पाँच लाख बाल होते हैं!\nऔर हर बाल का सिरा... सैकड़ों नन्ही नोकों में बँट जाता है।\nये नोकें, दीवार के इतने पास पहुँच जाती हैं...\nकि दीवार और पंजे के कण... एक-दूसरे को खींचने लगते हैं!\nएक नोक की ताक़त, ना के बराबर है।\nपर जब लाखों नोकें, एक साथ पकड़ें... तो पूरा शरीर टिक जाता है।\nलेकिन पकड़ इतनी पक्की है... तो ये भागती कैसे है?\nये अपनी उँगलियाँ, उल्टी तरफ़ मोड़ती है...\nऔर पंजा, टेप की तरह... किनारे से उखड़ जाता है!\nअब, सबसे अजीब बात।\nवैज्ञानिकों ने देखा... मरने के थोड़ी देर बाद भी, पंजे की पकड़ कमज़ोर नहीं पड़ी!\nयानी चिपकने में... इसे कोई मेहनत ही नहीं लगती!\nमेहनत लगती है... तो बस, छोड़ने में।\nअगली बार, छत पर छिपकली दिखे... तो डरना मत।\nबस, इतना सोचना..."
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\n'Nahin' calm and firm after a pause. The numbers proud. The father's trust tender. Last line friendly with a smile, inviting.\n#### TRANSCRIPT\n",
+   "text": "जिन हाथों ने कभी फटी कुर्सियाँ सिली थीं, उनकी कंपनी से आज क़रीब सात हज़ार घरों का चूल्हा जलता है।\nऔर दो हज़ार छब्बीस में एक विदेशी निवेशक ने इसका सिर्फ़ सात प्रतिशत हिस्सा लेने का सौदा किया। ख़बरों के मुताबिक़, क़रीब ढाई हज़ार करोड़ में। यानी पूरी कंपनी की क़ीमत, लगभग पैंतीस हज़ार करोड़।\nअब वो पहला सवाल। कौन सी चीज़ थी, जो समय पर नहीं मिल रही थी? बस, आलू के वेफ़र का एक डिब्बा।\nजिस कमी पर सब झुँझलाते हैं, उसी कमी में एक आदमी को अपना काम दिख गया।\nपिता ने खेत बेचकर जो बीस हज़ार दिए थे, वो डूब गए थे। पर वो भरोसा नहीं डूबा, जो उन्होंने हथेली पर रखा था।\nअगली बार किसी सिनेमा हॉल में इंटरवल हो, तो परदे से नज़र हटाकर काउंटर की तरफ़ भी देखिएगा। क्या पता, वहाँ कौन खड़ा हो।\nआपके आसपास ऐसी कौन सी चीज़ है, जो कभी समय पर नहीं मिलती? नीचे लिखिए, हम सब पढ़ेंगे।"
   }
  ],
- "run": "27 Dec gecko pictures"
+ "run": "29 Dec Balaji voice"
 }
