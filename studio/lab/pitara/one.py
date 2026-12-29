@@ -1,12 +1,33 @@
-"""Read only: the published film as YouTube shows it."""
-import sys
+"""Read only (owner, 29 Dec: does the way we go lead to growth?). A) how the first films of the model channels ran; B) base rate: young Hindi channels found by newest uploads, NOT by success; C) our own videos by kind and age."""
+import sys, datetime
 from pathlib import Path
+from statistics import median
 sys.path.insert(0, str(Path(__file__).resolve().parents[2])); import channel_review as cr
-for i in ('T2LLtJm9Uck', 'sDPVvmqEkno', 'vqZvjuec6s8'):
-    x = cr.get("videos", {"part": "snippet,status,contentDetails,statistics", "id": i})["items"][0]; s = x["snippet"]
-    print("ONE", x["statistics"], i, x["status"]["privacyStatus"], s["publishedAt"], x["contentDetails"]["duration"], s["categoryId"], s.get("defaultAudioLanguage"), len(s.get("tags", [])), "tags |", s["title"], "|", s["channelTitle"], "| max thumb", "maxres" in s["thumbnails"]); print("ONE", s["description"][:700].replace("\n", " / "))
-# REFS: the links ChatGPT named in its reports, as YouTube counts them
-R = ['9BmwlkPDWrM', 'z2-X3Clno_0', 'JF8WuiZMwNg', 'Zk67w3JO2NM', 'Hl4yxPm8ieY', 'DrcCTgwbsjc', '48W1T6Z4EF8', 'r4HusFmN4uw', 'Jc79vCNfnHI', 'SYqi_-4rbPQ', 'L6TYFyDm5Io', 'Eaq63zhmD0g', '9szhjhO9epA', 'iO28XdDz9m4', 'kp33ZprO0Ck', '7NwxMyqUyJw', '1t4dOPxKgrY', 'UukRgqzk-KE', '2txpbrjnLiY', '5cVX3eq6NUQ', 'ehUIlhKhzDA', 'rwA1QVsbD6g', 'w5ebcowAJD8', 'JoWMmUsLaKU', 'b41hUGwlqMM', 'wCcARVbL_Dk', '1I1vxu5qIUM']
-got = {x["id"]: x for x in cr.get("videos", {"part": "snippet,statistics,contentDetails", "id": ",".join(R), "maxResults": 50})["items"]}
-for i in R:
-    x = got.get(i); print("REF", i, "GONE" if not x else (x["statistics"].get("viewCount"), x["snippet"]["publishedAt"][:10], x["contentDetails"]["duration"], x["snippet"]["channelTitle"], x["snippet"]["title"][:70]))
+now = datetime.datetime.now(datetime.timezone.utc); D = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")); V = lambda x: int(x["statistics"].get("viewCount", 0))
+iso = lambda d: (now - datetime.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def chan(**k): return cr.get("channels", {"part": "snippet,statistics,contentDetails", "maxResults": 50, **k}).get("items", [])
+def vids(c, n=50):
+    try: p = [x["contentDetails"]["videoId"] for x in cr.get("playlistItems", {"part": "contentDetails", "playlistId": c["contentDetails"]["relatedPlaylists"]["uploads"], "maxResults": n})["items"]]
+    except Exception: return []
+    return sorted(cr.get("videos", {"part": "snippet,statistics,contentDetails", "id": ",".join(p)})["items"], key=lambda x: x["snippet"]["publishedAt"]) if p else []
+for h in ("@rishidocs-n8q", "@jayanshinsight"):
+    for c in chan(forHandle=h):
+        print("MODEL", h, c["statistics"], c["snippet"]["publishedAt"][:10])
+        for i, x in enumerate(vids(c)): print("M", h[1:6], i + 1, x["snippet"]["publishedAt"][:10], V(x), x["contentDetails"]["duration"], x["snippet"]["title"][:60])
+C = {}
+for q in ("सच्ची कहानी", "business story hindi", "राशिफल", "रामचरितमानस कथा", "रोचक तथ्य", "इतिहास कहानी"):
+    for a, b in ((20, 17), (6, 4)):
+        try:
+            for i in cr.get("search", {"part": "snippet", "type": "video", "q": q, "order": "date", "publishedAfter": iso(a), "publishedBefore": iso(b), "maxResults": 50, "regionCode": "IN", "relevanceLanguage": "hi"})["items"]: C.setdefault(i["snippet"]["channelId"], q)
+        except Exception as e: print("ERR", q, type(e).__name__, str(e)[:100])
+ids = list(C); L = []
+for k in range(0, len(ids), 50):
+    for c in chan(id=",".join(ids[k:k + 50])):
+        a = (now - D(c["snippet"]["publishedAt"])).days; s = c["statistics"]; n = int(s.get("videoCount", 0))
+        if 45 <= a <= 180 and n >= 10: L.append((a, int(s.get("subscriberCount", 0)), int(s.get("viewCount", 0)), n, C[c["id"]], c["snippet"]["title"][:30]))
+S = sorted(x[1] for x in L); print("BASE seen", len(ids), "young with 10+ videos", len(L), "median subs", median(S) if S else None, "| under 50:", sum(x < 50 for x in S), "| 50-999:", sum(50 <= x < 1000 for x in S), "| 1000+:", sum(x >= 1000 for x in S), "| 10000+:", sum(x >= 10000 for x in S))
+for x in sorted(L, key=lambda x: -x[1])[:12]: print("BASE top", x)
+for h, i in (("bhajan", "UCk_Q1sKby8oobREQxUYb88g"), ("sach", "UCcv0yqDmdtASDcYO_lxkwcA"), ("pitara", "UC4j5WbHnOIwqDapfiiZAqmg")):
+    for c in chan(id=i):
+        print("OWN", h, c["snippet"]["publishedAt"][:10], c["statistics"])
+        for x in vids(c): print("O", h, x["snippet"]["publishedAt"][:16], V(x), x["contentDetails"]["duration"], x["snippet"]["title"][:55])
