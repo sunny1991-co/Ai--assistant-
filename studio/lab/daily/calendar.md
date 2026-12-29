@@ -14,3 +14,6 @@
 | Thursday | सच समझो | Balaji Wafers |
 | Sunday | भजन और भाग्य | Ramcharitmanas part 1 (Tulsidas) |
 Shorts taken out of the films on the days between; daily Rashifal 18:00.
+
+## After the Balaji film (owner's yes, 29 Dec 2026: "Haan, Balaji film ke baad race wala Short bana kar dikhao")
+- ONE sample Short, own 3D marble race (Blender on GitHub, real physics, own sounds, no game's name or picture). First look at the real views of such running channels. Shown to him only; no fourth channel and nothing public before his decision. The winner must come out of the physics, not be promised beforehand.
