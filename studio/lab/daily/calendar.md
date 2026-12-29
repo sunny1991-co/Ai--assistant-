@@ -22,3 +22,4 @@ Shorts taken out of the films on the days between; daily Rashifal 18:00.
 - Coming films (Ramcharitmanas, Dhanushkodi ...): real photos of India from Wikimedia Commons (CC0, public domain, CC BY only; no SA/NC/ND), with camera and movement put in; the photographer is named in the description. Old photos of real persons are not made to speak or act.
 - Looked at and no use: Internet Archive (15 subjects), Pexels gives no new keys, Mixkit only by hand.
 - 30 Dec: Rishi Docs, the other 23 films (rishi.py, ten a day).
+- Gold film before going out (owner 17:23 IST, 29 Dec): title, cover, description, tags held beside Jayansh and Rishi Docs. Description now: questions first, chapters, facts, sources, subscribe line, 15 tags. New cover (red strip, "पर क्यों?") made; goes in only with his yes, otherwise the old one.
