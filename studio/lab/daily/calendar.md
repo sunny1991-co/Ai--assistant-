@@ -24,3 +24,8 @@ Shorts taken out of the films on the days between; daily Rashifal 18:00.
 - 30 Dec: Rishi Docs, the other 23 films (rishi.py, ten a day).
 - Gold film before going out (owner 17:23 IST, 29 Dec): title, cover, description, tags held beside Jayansh and Rishi Docs. Description now: questions first, chapters, facts, sources, subscribe line, 15 tags. New cover (red strip, "पर क्यों?") made; goes in only with his yes, otherwise the old one.
 - Owner 17:26 IST: 'Ok aur 06.30 baje kr dena' = gold film public today 18:30 IST with the NEW cover.
+
+## Owner, 29 Dec 17:40 IST: a film may come a little late, but must be BETTER than the ones he sent (Jayansh, Rishi Docs), so that all three channels grow; the SUBJECT is chosen by me
+- Subject test before any script: (1) every home knows the thing, (2) one big question for the cover, (3) one true person, (4) proof of demand by numbers, (5) three sources. A subject that fails one is not made.
+- Order: Balaji (सच समझो) -> Ramcharitmanas 1 (भजन) -> Dhanushkodi 1964 (खुला पिटारा) -> Kali Kamli Wale Baba (भजन; facts first). Script shown first, film shown first, public only after his yes.
+- Quality before date: a film that does not win against BOTH models (duel, at least 3 of 4) waits.
