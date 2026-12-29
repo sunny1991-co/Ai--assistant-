@@ -1,26 +1,12 @@
 {
- "updated": "2026-12-29T10:29+05:30",
+ "updated": "2026-12-29T19:30+05:30",
  "services": {
   "cloudflare": {
    "state": "ok",
    "detail": "1 pictures made",
-   "at": "2026-12-28T08:35:34Z",
-   "run": 52256855544,
+   "at": "2026-12-29T08:37:34Z",
+   "run": 52482896425,
    "video": "Daily Katha Series"
-  },
-  "kaggle": {
-   "state": "late",
-   "detail": "1 clips, queued after 20 min",
-   "at": "2026-12-28T07:46:08Z",
-   "run": 52243722541,
-   "video": "sanatan · एपिसोड · श्री राम की भक्ति कथा"
-  },
-  "gemini": {
-   "state": "used-up",
-   "detail": "Gemini said 429",
-   "at": "2026-12-28T07:46:08Z",
-   "run": 52243722541,
-   "video": "sanatan · एपिसोड · श्री राम की भक्ति कथा"
   }
  },
  "watchdog": [
