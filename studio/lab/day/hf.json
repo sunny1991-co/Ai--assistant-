@@ -1,27 +1,20 @@
 {
  "size": [
-  768,
-  1024
+  1024,
+  576
  ],
  "seeds": [
-  4101
+  4102,
+  4203
  ],
  "pics": {
-  "young": [
-   "",
-   "A thin Gujarati youth of twenty, wheat brown skin, short thick black side-parted hair, oval face, thick eyebrows, big honest dark eyes, clean shaven with only a faint first moustache, faded sky-blue half sleeve shirt with one breast pocket, loose brown trousers, simple leather sandals. Character picture for a hand-drawn 2D Indian story film: clean dark ink outlines, soft flat painted colours with gentle shading, warm earthy palette, plain light cream background, whole body from head to sandals, body turned three quarters to the right, eyes looking to the right and not at the viewer, kind natural proportions, five fingers on each hand. An invented person, like nobody famous. Not a photograph. No writing, no letters, no signature. Exactly one person."
+  "wk1": [
+   "bw-adult.jpg",
+   "Full side view of a narrow old Gujarati bazaar street in 1982 in hot afternoon sun: the man walks from left to right in the middle of a step, one foot in front, and pushes his simple old black bicycle without gears beside him with both hands on the handlebar; two cloth bags full of plain clear packets of golden potato chips hang at the carrier. At the right edge of the picture, a few steps ahead, a small open grocery shop with a wooden counter and an old shopkeeper in a white vest sitting behind it. Whole bodies with feet on the ground are seen. The man is exactly the man of the reference picture: same face, moustache, hair, sky-blue shirt, brown trousers. Hand-drawn 2D animated film frame, clean dark ink outlines, soft flat painted colours, warm sepia and earthy palette, detailed painted background, fills the whole picture to all edges, no paper border. Not a photograph. No writing, no letters, no labels, no logo."
   ],
-  "adult": [
-   "",
-   "A lean Gujarati man of thirty, wheat brown skin, short thick black side-parted hair, oval face, thick eyebrows, big honest dark eyes, neat black moustache, faded sky-blue half sleeve shirt with one breast pocket, loose brown trousers, simple leather sandals. Character picture for a hand-drawn 2D Indian story film: clean dark ink outlines, soft flat painted colours with gentle shading, warm earthy palette, plain light cream background, whole body from head to sandals, body turned three quarters to the right, eyes looking to the right and not at the viewer, kind natural proportions, five fingers on each hand. An invented person, like nobody famous. Not a photograph. No writing, no letters, no signature. Exactly one person."
-  ],
-  "father": [
-   "",
-   "An old Gujarati farmer of sixty, dark sunburnt wrinkled face, white moustache and short white beard, tired gentle eyes, big white wound turban, white cotton shirt, white dhoti, simple leather sandals. Character picture for a hand-drawn 2D Indian story film: clean dark ink outlines, soft flat painted colours with gentle shading, warm earthy palette, plain light cream background, whole body from head to sandals, body turned three quarters to the right, eyes looking to the right and not at the viewer, kind natural proportions, five fingers on each hand. An invented person, like nobody famous. Not a photograph. No writing, no letters, no signature. Exactly one person."
-  ],
-  "brother": [
-   "",
-   "A sturdy Gujarati man of twenty-five, brown skin, round face, wavy black hair, thin moustache, white half sleeve shirt with thin brown checks, dark grey trousers, simple leather sandals. Character picture for a hand-drawn 2D Indian story film: clean dark ink outlines, soft flat painted colours with gentle shading, warm earthy palette, plain light cream background, whole body from head to sandals, body turned three quarters to the right, eyes looking to the right and not at the viewer, kind natural proportions, five fingers on each hand. An invented person, like nobody famous. Not a photograph. No writing, no letters, no signature. Exactly one person."
+  "wk2": [
+   "bw-adult.jpg",
+   "Seen from behind and a little from the side: the man walks up to a small open Indian grocery shop of 1982, a cloth bag in his left hand, one foot lifted in a step, five steps before the wooden counter; behind the counter an old shopkeeper in a white vest looks up at him. Whole body with feet on the dusty ground is seen. Old wooden balconies, long shadows. The man is exactly the man of the reference picture: same face, moustache, hair, sky-blue shirt, brown trousers. Hand-drawn 2D animated film frame, clean dark ink outlines, soft flat painted colours, warm sepia and earthy palette, detailed painted background, fills the whole picture to all edges, no paper border. Not a photograph. No writing, no letters, no labels, no logo."
   ]
  }
 }
