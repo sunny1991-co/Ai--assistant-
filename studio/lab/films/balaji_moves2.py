@@ -3,7 +3,8 @@ import glob,json,sys; sys.path[:0]=["/home/user/Ai--assistant-/studio/lab/films"
 from PIL import Image
 from balaji_pics2 import P; from balaji_moves import HB,S,D
 HERO={72,73,74,75,79,87,88,91,97,107}; NAMES=["wW","wX","wY","wZ"]+[f"w{i}" for i in range(1,10)]+["w0"]
-ORDER=[k for k in P]; p=D+"khoj-cine.json"; J=json.load(open(p)); R=832/480; F=sys.argv[1:] or ["q3","q2","q1"]
+AGAIN=[70,72,79,81,89,93,99,102,104,106,109]          # pictures made again on 30 Dec, their batches last
+ORDER=[k for k in P if k not in AGAIN]+AGAIN; p=D+"khoj-cine.json"; J=json.load(open(p)); R=832/480; F=sys.argv[1:] or ["q3","q2","q1"]
 for k in ORDER:
     f=[x for d in F for x in sorted(glob.glob(f"{S}{d}/c{k}-*.jpg"))]
     if not f: print("no picture",k); continue
