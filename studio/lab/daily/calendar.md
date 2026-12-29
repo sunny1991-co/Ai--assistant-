@@ -29,3 +29,4 @@ Shorts taken out of the films on the days between; daily Rashifal 18:00.
 - Subject test before any script: (1) every home knows the thing, (2) one big question for the cover, (3) one true person, (4) proof of demand by numbers, (5) three sources. A subject that fails one is not made.
 - Order: Balaji (सच समझो) -> Ramcharitmanas 1 (भजन) -> Dhanushkodi 1964 (खुला पिटारा) -> Kali Kamli Wale Baba (भजन; facts first). Script shown first, film shown first, public only after his yes.
 - Quality before date: a film that does not win against BOTH models (duel, at least 3 of 4) waits.
+- Owner 18:00 IST, 29 Dec, on Rashifal: "Theek hai lekin ... single single banai thi, vah bhi chali nahin ... isse hamare subscription fir se chalu ho gaye, dhimi speed". So the daily film of 12 signs STAYS as it is (it brings subscribers, he sees them); beside it ONE sample "आपकी राशि 2027" is made and shown to him; nothing more before he has seen it. Numbers looked at on 13 Jan.
