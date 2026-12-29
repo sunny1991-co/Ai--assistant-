@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: ['numbers', 'films 0/2', 'films 1/2']
+        way: ['films 0/2', 'films 1/2']
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

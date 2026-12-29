@@ -3,7 +3,7 @@ import json,sys,time,os,base64,urllib.request
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import channel_review as cr,video_watch,writer
-way=sys.argv[1]; ALL=["1zDRcsfNzz8","3NEarKULADQ","0sEk4iyQpE4","9mcsipZtHIo"]
+way=sys.argv[1]; ALL=["HJp2j5zyxGU","H9JKxEgxu3M","4insW_hIkaA","OhPbOI89yOw","B9F402cmCsU","8kN0ihifD6s","5g0Vy2ZgC9E","WL1BNSBiy74","AOrOYUTqCoI","70f-BfNMTt0"]
 V=cr.videos(ALL); V.sort(key=lambda v:-v["views"]); ch={"statistics":{}}; key=video_watch.keys("quiz")[:1]
 low=lambda url,body,headers,timeout=300: writer._post(url,{**body,"generationConfig":{**body["generationConfig"],"mediaResolution":"MEDIA_RESOLUTION_LOW","maxOutputTokens":8000}},headers,timeout=timeout)
 def ask(part,q,post=low):
