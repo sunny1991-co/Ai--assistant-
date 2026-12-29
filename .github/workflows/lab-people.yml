@@ -1,0 +1,22 @@
+name: Lab · how people move in the model films (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/people.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        way: ['0/4', '1/4', '2/4', '3/4']
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+        run: python3 studio/lab/people.py ${{ matrix.way }}
