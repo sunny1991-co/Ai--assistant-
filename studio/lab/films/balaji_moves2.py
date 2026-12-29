@@ -1,0 +1,13 @@
+"""Movements of pictures 70-115: adds batches wW wX wY wZ w1..w9 w0 to khoj-cine.json and writes p/vNN.webp.  python balaji_moves2.py [picture folder names, best first]"""
+import glob,json,sys; sys.path[:0]=["/home/user/Ai--assistant-/studio/lab/films"]
+from PIL import Image
+from balaji_pics2 import P; from balaji_moves import HB,S,D
+HERO={72,73,74,75,79,87,88,91,97,107}; NAMES=["wW","wX","wY","wZ"]+[f"w{i}" for i in range(1,10)]+["w0"]
+ORDER=[k for k in P]; p=D+"khoj-cine.json"; J=json.load(open(p)); R=832/480; F=sys.argv[1:] or ["q3","q2","q1"]
+for k in ORDER:
+    f=[x for d in F for x in sorted(glob.glob(f"{S}{d}/c{k}-*.jpg"))]
+    if not f: print("no picture",k); continue
+    im=Image.open(f[0]).convert("RGB"); w,h=im.size
+    im=im.crop(((w-h*R)/2,0,(w+h*R)/2,h)) if w/h>R else im.crop((0,(h-w/R)/2,w,(h+w/R)/2)); im.resize((832,480),Image.LANCZOS).save(D+f"p/v{k}.webp",quality=94)
+for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for k in ORDER[i*3:i*3+3]}
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])

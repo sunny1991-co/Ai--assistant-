@@ -1,1 +1,1 @@
-{"match": "(?i)(sanatan-?cinek30|khoj-?cinew[A-V])", "need": ["everything until stopped"]}
+{"match": "(?i)(sanatan-?cinek3|khoj-?cinew[A-Z0-9])", "need": ["everything until stopped"]}
