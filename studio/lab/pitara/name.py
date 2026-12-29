@@ -13,3 +13,4 @@ for h in ():
 for i in ("UCk_Q1sKby8oobREQxUYb88g", "UCcv0yqDmdtASDcYO_lxkwcA", "UC4j5WbHnOIwqDapfiiZAqmg"):      # 29 Dec: what the page of each of our channels says now
     c = cr.get("channels", {"part": P, "id": i})["items"][0]; b = c.get("brandingSettings", {}).get("channel", {})
     print("PAGE", c["snippet"]["title"], json.dumps({k: b.get(k) for k in ("description", "keywords", "country", "defaultLanguage", "unsubscribedTrailer")}, ensure_ascii=False))
+# again 0651
