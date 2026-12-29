@@ -1,0 +1,22 @@
+name: Lab · how the model channels direct (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/direction.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        way: ['0/3', '1/3', '2/3']
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY_SANATAN: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+        run: python3 studio/lab/direction.py ${{ matrix.way }}
