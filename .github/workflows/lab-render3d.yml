@@ -21,7 +21,7 @@ jobs:
           python - <<'P'
           import json, subprocess, sys
           J = json.load(open("studio/lab/render3d.json"))
-          for n, f in J["shots"].items(): subprocess.run([sys.executable, J["script"], n, f"out/{n}", str(f), "1080", "1920", str(J["samples"]), "${{ matrix.k }}/10"], check=True, stdout=subprocess.DEVNULL)
+          for n, f in J["shots"].items(): subprocess.run([sys.executable, J["script"], n, f"out/{n}", str(f), *map(str, J.get("size", [1080, 1920])), str(J["samples"]), "${{ matrix.k }}/10"], check=True, stdout=subprocess.DEVNULL)
           P
       - if: always()
         uses: actions/upload-artifact@v4
@@ -37,5 +37,5 @@ jobs:
       - env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
-          cd out && for n in *; do ls $n | wc -l; ffmpeg -v error -y -framerate 15 -i $n/f%03d.png -c:v libx264 -crf 12 -preset fast -pix_fmt yuv420p r-$n.mp4; done
+          fps=$(python3 -c "import json;print(json.load(open('studio/lab/render3d.json')).get('fps',15))"); cd out && for n in *; do ls $n | wc -l; ffmpeg -v error -y -framerate $fps -i $n/f%03d.png -c:v libx264 -crf 12 -preset fast -pix_fmt yuv420p r-$n.mp4; done
           tar cf ../render3d.tar r-*.mp4 && gh release upload lab-channels ../render3d.tar --clobber -R "$GITHUB_REPOSITORY"
