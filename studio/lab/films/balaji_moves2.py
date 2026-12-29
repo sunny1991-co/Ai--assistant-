@@ -14,3 +14,7 @@ for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])
 J["w0"]["v37"]="The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."      # 29 Dec: first take broke and vanished
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
+Image.open(S+"v11f.png").convert("RGB").resize((832,480),Image.LANCZOS).save(D+"p/v11.webp",quality=96)       # first take lost the box on the shoulder: starts again from its own clean frame
+J["w8"]["v11"]="The three young men walk on away from us down the lane at an easy pace, the left one keeps his suitcase in his hand, dust hangs in the light. The camera follows them slowly from behind."+HB
+J["w9"]["v12"]="The two men stay in the doorway and slowly lower the heavy sack until it stands on the floor, their black hair and dark clothes keep their colour, the light behind stays soft and does not grow. The camera comes slowly nearer from behind."+HB
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
