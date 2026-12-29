@@ -24,6 +24,7 @@ for b,t in enumerate((2,2,1,2,1)):
         est=np.interp(p,[x[0] for x in m],[x[1] for x in m]); r=max((r for r in runs if abs((r[0]+r[1])/2-est)<1.3),key=lambda r:(r[1]-r[0])-.25*abs((r[0]+r[1])/2-est)); off.append(r[0]);on.append(r[1]); print(f,round(est,2),'silence',r,round(r[1]-r[0],2))
     off.append(runs[-1][0] if runs[-1][1]>len(q)/100-.05 else len(q)/100)
     for x,s,z in zip(L,on,off): C[x[1]]=(f,round(max(0,s-.05),2),round(z+.1,2),x[2]); print('  ',x[1],round(s,2),round(z,2),round(len(n(x[2]))/(z-s),1))
+C['28+2']=('bn4-1s',0,5.91,C['28+2'][3])        # the second take says अब twice
 old=json.load(open('/home/user/Ai--assistant-/studio/lab/films/balaji_seg_old.json')); print(old[0],len(old)); print('old rate',round(np.mean([len(n(x[-1]))/(x[2]-x[1]) for x in old]),1))
 E=[]
 for k,key,t in O:
