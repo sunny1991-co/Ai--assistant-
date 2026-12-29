@@ -80,14 +80,14 @@ girl with the framed photo of the old man|both hands hold the frame|she looks fr
 L=[[float(x) for x in l.split("|")[2:4]] for l in open(LST) if re.match(r"\| \d",l)]; assert len(L)==len(W)==76
 sc=[dict(**{"from":a},to=b,**dict(zip(("seen","hands","moves"),w.split("|"))),ok=True) for (a,b),w in zip(L,W)]
 m=lambda g,w:{"got":g,"why":w}; T=["बीच सड़क पर रुक गया देश का सोना! 😱 1991 की सच्ची घटना","जब भारत का 47 टन सोना गिरवी रखा गया | 1991 की सच्ची कहानी","गाड़ी ख़राब हुई... अंदर देश का सोना था! 1991"]
-yes="29 Dec, after he saw exactly this version (3:18) with this cover: 'Haan, sone wali public kar do aur Balaji script pakki karo'"
+yes="29 Dec, after he saw exactly this version (3:18) with this cover: 'Haan, sone wali public kar do aur Balaji script pakki karo'; 29 Dec 17:26 IST, after he saw the new cover: 'Ok aur 06.30 baje kr dena'"
 p={"long.mp4":{"kind":"story film","channel":"quiz","script":"2026-12-28-sona-1991.txt","seconds":198.3,"compared_with":"vRaUvlebMkA","sha256":hashlib.sha256(open(D+"/long.mp4","rb").read()).hexdigest(),
 "checks":{k:True for k in "watched_whole sound_heard background_ok text_ok facts_ok better_than_winner title_ok".split()},
 "kasauti":{"hook":True,"own_voice":False,"motion":True,"same_faces":True,"continuity":True,"feelings":True,"text":True,"honest":True,"ending":True,"owner_ok":{"points":["own_voice"],"words":"Voice background m bhi chalegi (27 Dec)"},
 "demand":{"id":"Kmq4xAkD2yg","views":167000},"hearing":9,"wrong_words":0,"duel":{"better":4,"of":6},"sources":["Reserve Bank of India, annual report and forex reserves report","Business Standard","The Quint"]},
 "model":{"better":4,"of":6},
 "owner_duel":{"told":"29 Dec 05:10 IST: 4 of 6 rounds won, 2 equal, none lost beside three films of Jayansh Insight; some scenes look a little AI-made","words":yes,"lost":0},
-"card":{"titles":T,"title":T[0],"thumbnails":["1991 देश का सोना गिरवी!","गाड़ी ख़राब... अंदर देश का सोना!"],"thumbnail":"1991 देश का सोना गिरवी!","rounds":2,
+"card":{"titles":T,"title":T[0],"thumbnails":["1991 देश का सोना गिरवी! पर क्यों?","1991 देश का सोना गिरवी!"],"thumbnail":"1991 देश का सोना गिरवी! पर क्यों?","rounds":2,
 "why_subject":"India's gold runs now: Kmq4xAkD2yg had 1.67 lakh views in 2 days from a channel of 2,550 subscribers, with the tag india gold 1991; true stories lead the trend of 29 Dec",
 "marks":{"hook":m(13,"a moment of confusion in the first seconds"),"story":m(14,"many facts close together near the end"),"picture":m(16,"some scenes look a little AI-made"),"voice":m(13,"the place name Tardeo is not quite clear"),"edit":m(9,"two short pictures come back"),"music":m(4,"own simple music"),"title":m(9,"gold and year, no number of tonnes"),"ending":m(9,"next film is not named")}},
 "scenes":sc,"owner":{
