@@ -59,3 +59,36 @@ c(20,.0,-5.4,"1982",1,100),c(20,2.2,-1.9,"लागत: 10,000 रुपये")
 c(32,1.1,.5,"जवाब: नहीं",1,100),c(33,2.6,.5,"साल की बिक्री: क़रीब 6,500 करोड़",1),c(34,3.2,.4,"क़रीब 7,000 घरों का चूल्हा"),c(35,.0,-9.8,"2026",1,100),c(35,3.2,-6.6,"सिर्फ़ 7% हिस्सा"),c(35,6.9,-3.6,"क़रीब 2,500 करोड़ रुपये",1),c(35,9.6,.5,"पूरी कंपनी: क़रीब 35,000 करोड़",1),
 c(38,2.9,.5,"भरोसा नहीं डूबा",1,88),c(40,.2,.6,"ऐसी कौन सी चीज़ है? नीचे लिखिए",1,80)]
 SCENE={k:dict(place=k,who={},voice_over=True) for k in {s[2] for s in SHOTS}}
+SR=48000
+def MUSIC(add,tone,D):
+    import subprocess
+    def snd(n,t0,d,g,at=0,fade=.35,low=0):          # a real sound: name, start in the film, length, level, start in the recording
+        x=np.frombuffer(subprocess.check_output(["ffmpeg","-v","error","-stream_loop","-1","-ss",str(at),"-t",str(d),"-i",f"../snd/{n}.mp3"]+(["-af",f"lowpass=f={low}"] if low else [])+["-ac","1","-ar",str(SR),"-f","f32le","-"]),np.float32).copy()
+        x=x/(np.sqrt(np.mean(x**2))+1e-6)*.06; x=np.clip(x,-.7,.7); k=min(int(fade*SR),len(x)//2); x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k); add(x,t0,g)
+    # own music, four moods: loss / the watching boy (quiet pulse) / building the shed (major, plucked, walking) / the offer (tension, silence, answer) then warm
+    LOSS=[(73.4,110,146.8,174.6),(58.3,116.5,146.8,174.6),(65.4,98,130.8,155.6),(55,110,138.6,164.8)]; HOPE=[(65.4,98,130.8,164.8),(87.3,130.8,174.6,220),(73.4,110,146.8,174.6),(98,146.8,196,246.9)]; OFFER=[(61.7,92.5,123.5,146.8),(55,110,130.8,164.8)]
+    def chord(t): return (HOPE if A[18]+4.4<t<A[29]-.4 or t>A[32]+1.0 or A[1]-.3<t<A[2] else OFFER if A[29]-.4<=t<=A[32]+1 else LOSS)
+    def pad(q,t,d,g):
+        for f in q[1:]: add(tone(f,d+1.2,.32,(1,.35,.12),a=1.0),t,g); add(tone(f*1.003,d+1.2,.32,(1,.2),a=1.2),t,g*.6)
+        add(tone(q[0],d,.7,(1,.5,.2),a=.06),t,g*1.5)
+    quiet=[(A[9]-.8,A[9]+.3),(A[17]+3.4,A[18]-.1),(A[32]-.6,A[32]+1.0)]; hush=lambda t:any(a<=t<=b for a,b in quiet)
+    t=0;k=0
+    while t<D-1:
+        c=chord(t); q=c[k%len(c)]
+        if not hush(t): pad(q,t,4.4,.05)
+        t+=4.4;k+=1
+    mel=[0,2,3,2,1,2,0,1]; t=A[1]-.2;k=0
+    while t<D-2:                                # a plucked tune: sparse in the sad part, walking while they build
+        c=chord(t); q=c[int(t/4.4)%len(c)]; walk=A[20]<t<A[29]-1 or t>A[33]
+        if not hush(t) and not A[29]-.5<t<A[32]+1: add(tone(q[1:][mel[k%8]%3]*2*(2 if mel[k%8]==3 else 1),1.8,2.8,(1,.4,.15)),t,.036 if walk else .028)
+        if walk and k%2==0 and not hush(t): add(tone(q[0],.5,9,(1,.5,.2),a=.004),t,.17)
+        t+=.55 if walk else 1.1;k+=1
+    for a,b,s in ((.1,A[1]-.2,.8),(A[2]-.2,A[3]-.6,.8),(A[16]-.2,A[17]+3.2,.72),(A[29],A[31]+4.6,.95)):    # heart beat where something hangs in the air
+        t=a
+        while t<b: add(tone(49,.6,8,(1,.5,.2),a=.004),t,.26); add(tone(47,.5,10,(1,.4),a=.004),t+.2,.15); t+=s
+    for m,g in ((1,.25),(4,.28),(9,.42),(10,.25),(17,.3),(20,.3),(26,.3),(29,.3),(33,.3),(36,.25)): add(tone(49,3.0,1.4,(1,.5,.25),a=.01),A[m]-.1,g)
+    for m,d in ((23,5.0),(32,1.15),(35,9.6),(38,3.0)):            # the bright moments
+        for i,f in enumerate((261.6,329.6,392,523.2)): add(tone(f,3.2,1.2,(1,.4,.15),a=.01),A[m]+d+i*.16,.05)
+    exec(open("sounds_map.py").read(),dict(snd=snd,A=A,E=E,D=D,at=lambda k,i:L_T[k][i]))
+L_T={}
+for s in SHOTS: L_T.setdefault(max([k for k in range(len(A)) if (max(0,A[k]-.3) if k else 0)<=s[0]+1e-6]),[]).append(s[0])
