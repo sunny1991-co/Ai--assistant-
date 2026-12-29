@@ -23,15 +23,15 @@ for c in sh("git", "log", "--since=2026-12-24", "--diff-filter=AM", "--format=%h
     for k in NAME:
         d = f"studio/lab/pub/{k}"
         if f"{d}/pass.json" not in sh("git", "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AMR", c).decode(): continue
-        t = sh("git", "show", f"{c}:{d}/youtube.txt").decode().splitlines()[0].split(":", 1)[1].strip(); films.setdefault((k, t[:28]), f"{c}:{d}/short.mp4")
+        t = sh("git", "show", f"{c}:{d}/youtube.txt").decode().splitlines()[0].split(":", 1)[1].strip(); files = sh("git", "show", "--name-only", "--format=", c).decode(); films.setdefault((k, t[:28]), f"{c}:{d}/" + ("long.mp4" if f"{d}/long.mp4" in files else "short.mp4"))
 def one(v):
     src = films.get((v["ch"], v["title"][:28])); png = out / "video" / f"{v['id']}.jpg"; txt = png.with_suffix(".txt")
     if not src: return False
     if png.exists() and txt.exists(): return True
     with tempfile.TemporaryDirectory() as t:
-        f = Path(t) / "a.mp4"; f.write_bytes(sh("git", "show", src)); subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(f), "-vf", "fps=1/2:start_time=0,scale=180:320", f"{t}/%03d.png"], check=True)
+        f = Path(t) / "a.mp4"; f.write_bytes(sh("git", "show", src)); subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(f), "-vf", "fps=1/6:start_time=0,scale=180:102,pad=180:320:0:100" if src.endswith("long.mp4") else "fps=1/2:start_time=0,scale=180:320", f"{t}/%03d.png"], check=True)
         g = sorted(Path(t).glob("*.png")); o = Image.new("RGB", (8 * 184, (len(g) + 7) // 8 * 324)); dr = ImageDraw.Draw(o); font = ImageFont.load_default(20)
-        for i, p in enumerate(g): o.paste(Image.open(p), (i % 8 * 184, i // 8 * 324)); dr.text((i % 8 * 184 + 5, i // 8 * 324 + 3), f"{i*2} s", fill="yellow", stroke_width=3, stroke_fill="black", font=font)
+        for i, p in enumerate(g): o.paste(Image.open(p), (i % 8 * 184, i // 8 * 324)); dr.text((i % 8 * 184 + 5, i // 8 * 324 + 3), f"{i*(6 if src.endswith('long.mp4') else 2)} s", fill="yellow", stroke_width=3, stroke_fill="black", font=font)
         o.save(png, quality=82); txt.write_text(sh(*tr, str(f)).decode() if tr else "(शब्द तस्वीरों में लिखे हैं)\n")
     return True
 with ThreadPoolExecutor(3) as e: ok = list(e.map(one, V))
