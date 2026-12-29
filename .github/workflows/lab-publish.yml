@@ -63,6 +63,7 @@ jobs:
           YOUTUBE_PRIVACY_STATUS: private
           YOUTUBE_DAILY_CAP: '5'
           YOUTUBE_VIDEO_FILE: ${{ env.FILE }}
+          YOUTUBE_CATEGORY: ${{ env.FILE == 'long.mp4' && '27' || '22' }}      # story films of true events: Education
         run: |
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$DONE" >/dev/null 2>&1; then echo "::error::already uploaded"; exit 1; fi
           python studio/final_check.py "$DIR" --short-max 175

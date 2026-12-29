@@ -117,6 +117,7 @@ p={"long.mp4":{"kind":"story film","channel":"quiz","script":"2026-12-28-sona-19
 "camera_second_look":"second look done 29 Dec: 18 new camera scenes put in, standing camera where guards and loaders come",
 "length_grows":"3:18 as he agreed for this film, next films begin at about 6 minutes",
 "suggest_first":yes,
+"cover_tells":"cover says 1991 and the gold in pledge, title and first line the same, first line names it a true story in Hindi; read at 168 px; 8 chapters; category Education",
 "curiosity":"why is the country's gold in a broken van, and did it ever come back",
 "sixty":"100 percent of the seconds are real motion clips, no still picture",
 "characters":"Sharma ji of this film was seen by him in both versions; storyteller voice as he allowed"}}}
