@@ -19,7 +19,7 @@ def call(url, body=None, headers=None):
 
 def main():
     rows = []
-    for name in ("SARVAM_1", "SARVAM_2"):
+    for name in ("SARVAM_1", "SARVAM_2", "SARVAM_3"):
         k = os.environ.get(name, "").strip()
         if not k:
             rows.append((name, "नहीं लगी", ""))

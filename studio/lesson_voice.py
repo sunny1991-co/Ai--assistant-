@@ -47,7 +47,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     book = f"{OUT}/times.json"
     times = json.load(open(book)) if os.path.exists(book) else {}
-    keys = list(dict.fromkeys(k for k in (os.environ.get("KEY_1"), os.environ.get("KEY_2")) if k))   # Exam Adda's own
+    keys = list(dict.fromkeys(k for k in (os.environ.get("KEY_1"), os.environ.get("KEY_2"), os.environ.get("KEY_3")) if k))   # Exam Adda's own
     used = made = 0
     try:
         for name, segs in parts():
@@ -64,7 +64,7 @@ def main():
                     audio = say(text, keys[0])
                 except urllib.error.HTTPError as e:
                     if e.code in (401, 402, 403):
-                        print(f"{name}: HTTP {e.code}, this key is finished")
+                        print(f"{name}: HTTP {e.code}, this key is finished, {len(keys) - 1} left")
                         keys.pop(0)
                         continue
                     print(f"{name}: HTTP {e.code} {e.read()[:200]!r}")

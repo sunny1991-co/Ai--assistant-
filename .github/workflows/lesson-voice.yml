@@ -18,6 +18,7 @@ jobs:
         env:
           KEY_1: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
           KEY_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
+          KEY_3: ${{ secrets.SARVAM_API_KEY_QUIZ_3 }}
         run: python3 studio/lesson_voice.py
       - name: Save
         if: always()

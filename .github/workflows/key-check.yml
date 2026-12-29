@@ -19,6 +19,7 @@ jobs:
         env:
           SARVAM_1: ${{ secrets.SARVAM_API_KEY_QUIZ || secrets.SARVAM_API_KEY }}
           SARVAM_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
+          SARVAM_3: ${{ secrets.SARVAM_API_KEY_QUIZ_3 }}
           GEMINI_1: ${{ secrets.GEMINI_API_KEY_QUIZ || secrets.GEMINI_API_KEY }}
           GEMINI_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_3: ${{ secrets.GEMINI_API_KEY_3 }}
