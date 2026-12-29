@@ -1,0 +1,20 @@
+name: Lab · description and keywords of our channel pages (only after the owner's yes)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/pages.py']
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {channel: [sanatan, khoj, quiz]}}
+    env:
+      YOUTUBE_CLIENT_ID: ${{ matrix.channel == 'quiz' && '565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com' || secrets.YT_UPLOAD_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ matrix.channel == 'quiz' && secrets.EXAMADDA_YT_SECRET || secrets.YT_UPLOAD_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ matrix.channel == 'quiz' && (secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN) || matrix.channel == 'khoj' && secrets.YT_REFRESH_TOKEN_KHOJ || matrix.channel == 'sanatan' && secrets.YT_TOKEN_OWNER || '' }}
+      SECRET_2: ${{ matrix.channel == 'quiz' && secrets.YT_EXAMADDA_CLIENT_SECRET || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 studio/lab/pages.py ${{ matrix.channel }}
