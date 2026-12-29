@@ -85,6 +85,15 @@ for x in [
 ('37+2',("v115",3.8,0),("v33",0,1.0,(1.25,1.3))),
 (40,("v59",2.4,0,(2.1,2.15),(.5,.8)),("v22",2.4,1.0,(2.3,2.35),(.5,.95)),("v56",0,0))]: SHOTS+=L(*x)
 SHOTS.sort(key=lambda s:s[0])
+# camera more than in the model films (owner, 29 Dec 19:20): where the clip's own camera stands, the picture is taken nearer, farther or sideways, never twice the same in a row
+import json as _j,re as _r
+_J=_j.load(open("/home/user/Ai--assistant-/studio/lab/day/khoj-cine.json")); _T={n:t.lower() for b,v in _J.items() if isinstance(v,dict) for n,t in v.items() if isinstance(t,str)}
+def _still(c):
+    if c[0]=="r": return True
+    cam=" ".join(x for x in _r.split(r"(?<=[.])\s",_T.get(c,"")) if "camera" in x); return not _r.search(r"follow|nearer|closer|forward|towards?|back|sideways|glides|slides|pan|along|rises|sinks|tilts|around|circles|travels|behind him",cam)
+_M=[((1.02,1.17),(.5,.42)),((1.15,1.15),("(.1+.8*on/FR)",.45)),((1.18,1.02),(.5,.42)),((1.15,1.15),("(.9-.8*on/FR)",.45))]; _i=0; MOVED=0
+for _k,_s in enumerate(SHOTS):
+    if _s[5]==(1.0,1.04) and _still(_s[2]): z,c=_M[_i%4]; _i+=1; MOVED+=1; SHOTS[_k]=_s[:5]+(z,c)+_s[7:]
 Y0=905
 c=lambda k,d,e,t,h=1,s=76:(A[k]+d,min(E(k)+e,D),t,h,Y0,s)       # few words, only what has to stay in the head
 CAP=[c(0,2.9,.5,"महीने की कमाई: 90 रुपये",1,84),c(1,3.6,.5,"7% हिस्सा = 2,500 करोड़ रुपये",1,84),c(2,1.6,-3.2,"बीच में हुआ क्या?",1,88),c(3,.2,-3.6,"जामनगर, गुजरात, 1970 का दशक"),c(4,3.6,.4,"ज़मीन बेच दी"),c(5,.1,-4.6,"20,000 रुपये",1,92),
