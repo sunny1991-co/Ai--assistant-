@@ -1229,6 +1229,546 @@
 "seconds": 25.99,
 "text": "d1b696182457"
 },
+"up-ancient-1": {
+"at": [
+0.0,
+6.14,
+11.92
+],
+"seconds": 16.64,
+"text": "a619990597d5"
+},
+"up-ancient-2": {
+"at": [
+0.0,
+5.61,
+11.29
+],
+"seconds": 19.52,
+"text": "c2194bd6b71b"
+},
+"up-ancient-3": {
+"at": [
+0.0,
+4.97,
+10.53
+],
+"seconds": 15.02,
+"text": "777ccb809245"
+},
+"up-ancient-4": {
+"at": [
+0.0,
+6.53,
+12.67
+],
+"seconds": 20.06,
+"text": "2bd82bf5546a"
+},
+"up-ancient-5": {
+"at": [
+0.0,
+6.01,
+12.03
+],
+"seconds": 17.98,
+"text": "34a260ce3f2a"
+},
+"up-ancient-6": {
+"at": [
+0.0,
+4.84,
+9.9
+],
+"seconds": 17.26,
+"text": "610b2afae8cd"
+},
+"up-culture-1": {
+"at": [
+0.0,
+4.37,
+9.86
+],
+"seconds": 15.11,
+"text": "57d99891cac5"
+},
+"up-culture-2": {
+"at": [
+0.0,
+6.89,
+12.5
+],
+"seconds": 19.24,
+"text": "574fa3b37a4f"
+},
+"up-culture-3": {
+"at": [
+0.0,
+7.85,
+13.42
+],
+"seconds": 19.69,
+"text": "f40219c2b030"
+},
+"up-culture-4": {
+"at": [
+0.0,
+4.45,
+8.88
+],
+"seconds": 14.03,
+"text": "b6f2524fb7ab"
+},
+"up-culture-5": {
+"at": [
+0.0,
+8.4,
+12.48
+],
+"seconds": 18.7,
+"text": "66708408f5c7"
+},
+"up-culture-6": {
+"at": [
+0.0,
+4.98,
+9.36
+],
+"seconds": 15.38,
+"text": "c5a52b206587"
+},
+"up-freedom-1": {
+"at": [
+0.0,
+5.03,
+9.76
+],
+"seconds": 15.83,
+"text": "c385e4d262e0"
+},
+"up-freedom-2": {
+"at": [
+0.0,
+5.25,
+11.72
+],
+"seconds": 17.53,
+"text": "ce2a30a02e00"
+},
+"up-freedom-3": {
+"at": [
+0.0,
+5.99,
+10.83
+],
+"seconds": 16.18,
+"text": "ffc962cfb552"
+},
+"up-freedom-4": {
+"at": [
+0.0,
+8.08,
+14.77
+],
+"seconds": 20.5,
+"text": "b13b3ab8d884"
+},
+"up-freedom-5": {
+"at": [
+0.0,
+6.9,
+13.87
+],
+"seconds": 17.89,
+"text": "d58999a3589f"
+},
+"up-freedom-6": {
+"at": [
+0.0,
+5.98,
+9.9
+],
+"seconds": 16.53,
+"text": "8aac841d4b49"
+},
+"up-geography-1": {
+"at": [
+0.0,
+5.11,
+10.96
+],
+"seconds": 14.12,
+"text": "43a77e1b6711"
+},
+"up-geography-2": {
+"at": [
+0.0,
+6.56,
+9.5
+],
+"seconds": 16.19,
+"text": "8b4411d8189e"
+},
+"up-geography-3": {
+"at": [
+0.0,
+4.74,
+8.69
+],
+"seconds": 13.85,
+"text": "bc3d880198ac"
+},
+"up-geography-4": {
+"at": [
+0.0,
+6.58,
+10.5
+],
+"seconds": 17.26,
+"text": "32c9800956bf"
+},
+"up-geography-5": {
+"at": [
+0.0,
+5.44,
+9.4
+],
+"seconds": 15.38,
+"text": "62d0a1ed5ddc"
+},
+"up-geography-6": {
+"at": [
+0.0,
+6.21,
+12.72
+],
+"seconds": 17.53,
+"text": "fa70975a38cc"
+},
+"up-government-1": {
+"at": [
+0.0,
+5.01,
+10.57
+],
+"seconds": 16.19,
+"text": "0099f8799406"
+},
+"up-government-2": {
+"at": [
+0.0,
+4.78,
+8.17
+],
+"seconds": 11.25,
+"text": "0363f33f269c"
+},
+"up-government-3": {
+"at": [
+0.0,
+5.53,
+11.5
+],
+"seconds": 17.17,
+"text": "3714f6bee60a"
+},
+"up-government-4": {
+"at": [
+0.0,
+5.7,
+11.05
+],
+"seconds": 17.98,
+"text": "ae032d025f39"
+},
+"up-government-5": {
+"at": [
+0.0,
+4.42,
+10.94
+],
+"seconds": 15.2,
+"text": "fcea182bf182"
+},
+"up-government-6": {
+"at": [
+0.0,
+6.7,
+15.51
+],
+"seconds": 24.64,
+"text": "5d41c79b7ecf"
+},
+"up-industry-1": {
+"at": [
+0.0,
+6.88,
+12.41
+],
+"seconds": 16.73,
+"text": "f85bfd089bd6"
+},
+"up-industry-2": {
+"at": [
+0.0,
+6.66,
+11.6
+],
+"seconds": 17.17,
+"text": "4e98ac91381d"
+},
+"up-industry-3": {
+"at": [
+0.0,
+5.54,
+11.56
+],
+"seconds": 17.26,
+"text": "d13823a4e5af"
+},
+"up-industry-4": {
+"at": [
+0.0,
+5.17,
+9.69
+],
+"seconds": 14.03,
+"text": "a75cfa0a76ec"
+},
+"up-industry-5": {
+"at": [
+0.0,
+4.39,
+9.57
+],
+"seconds": 13.4,
+"text": "f923e6c88dd2"
+},
+"up-industry-6": {
+"at": [
+0.0,
+6.03,
+10.69
+],
+"seconds": 17.81,
+"text": "46ebaddbcf3c"
+},
+"up-intro-1": {
+"at": [
+0.0,
+6.89,
+12.34
+],
+"seconds": 18.43,
+"text": "d59aa6015a0e"
+},
+"up-intro-2": {
+"at": [
+0.0,
+3.44,
+8.22
+],
+"seconds": 14.84,
+"text": "7fd2400fe4a8"
+},
+"up-intro-3": {
+"at": [
+0.0,
+6.24,
+9.42
+],
+"seconds": 16.9,
+"text": "486a13a7bf97"
+},
+"up-intro-4": {
+"at": [
+0.0,
+4.63,
+10.54
+],
+"seconds": 16.99,
+"text": "6428bb22cdbb"
+},
+"up-intro-5": {
+"at": [
+0.0,
+4.82,
+9.53
+],
+"seconds": 15.12,
+"text": "65d37ffeb588"
+},
+"up-intro-6": {
+"at": [
+0.0,
+6.5,
+11.56
+],
+"seconds": 17.89,
+"text": "8da0e7e2e74f"
+},
+"up-medieval-1": {
+"at": [
+0.0,
+7.35,
+12.1
+],
+"seconds": 17.71,
+"text": "5482edaba22f"
+},
+"up-medieval-2": {
+"at": [
+0.0,
+3.8,
+8.94
+],
+"seconds": 16.55,
+"text": "86109d891483"
+},
+"up-medieval-3": {
+"at": [
+0.0,
+5.27,
+12.32
+],
+"seconds": 18.98,
+"text": "3f0251255961"
+},
+"up-medieval-4": {
+"at": [
+0.0,
+6.13,
+11.75
+],
+"seconds": 18.34,
+"text": "eb0e18722529"
+},
+"up-medieval-5": {
+"at": [
+0.0,
+6.3,
+10.87
+],
+"seconds": 17.53,
+"text": "d98b6c31282b"
+},
+"up-medieval-6": {
+"at": [
+0.0,
+6.63,
+13.12
+],
+"seconds": 19.06,
+"text": "51c99cc04a0b"
+},
+"up-places-1": {
+"at": [
+0.0,
+3.82,
+10.12
+],
+"seconds": 16.46,
+"text": "eefe89ffd4cc"
+},
+"up-places-2": {
+"at": [
+0.0,
+4.57,
+10.45
+],
+"seconds": 14.66,
+"text": "158c6d3d2d01"
+},
+"up-places-3": {
+"at": [
+0.0,
+4.72,
+8.67
+],
+"seconds": 14.93,
+"text": "125691411e93"
+},
+"up-places-4": {
+"at": [
+0.0,
+4.37,
+8.05
+],
+"seconds": 12.95,
+"text": "897eddb11048"
+},
+"up-places-5": {
+"at": [
+0.0,
+3.91,
+10.31
+],
+"seconds": 16.11,
+"text": "c6cc324d3d5f"
+},
+"up-places-6": {
+"at": [
+0.0,
+6.93,
+13.03
+],
+"seconds": 20.68,
+"text": "9a19ee8e5072"
+},
+"up-rivers-1": {
+"at": [
+0.0,
+4.76,
+9.15
+],
+"seconds": 14.75,
+"text": "a050f936bd7f"
+},
+"up-rivers-2": {
+"at": [
+0.0,
+7.4,
+13.21
+],
+"seconds": 18.07,
+"text": "40d0605ac5fb"
+},
+"up-rivers-3": {
+"at": [
+0.0,
+7.47,
+13.71
+],
+"seconds": 18.35,
+"text": "a0d086d14b98"
+},
+"up-rivers-4": {
+"at": [
+0.0,
+5.65,
+12.34
+],
+"seconds": 18.07,
+"text": "7b434179f251"
+},
+"up-rivers-5": {
+"at": [
+0.0,
+7.16,
+14.8
+],
+"seconds": 18.97,
+"text": "223b4a5d9246"
+},
+"up-rivers-6": {
+"at": [
+0.0,
+5.36,
+10.9
+],
+"seconds": 17.35,
+"text": "5ef009307c5e"
+},
 "volume-1": {
 "at": [
 0.0,
