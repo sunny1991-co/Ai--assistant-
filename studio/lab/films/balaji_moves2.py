@@ -12,3 +12,5 @@ for k in ORDER:
     im=im.crop(((w-h*R)/2,0,(w+h*R)/2,h)) if w/h>R else im.crop((0,(h-w/R)/2,w,(h+w/R)/2)); im.resize((832,480),Image.LANCZOS).save(D+f"p/v{k}.webp",quality=94)
 for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for k in ORDER[i*3:i*3+3]}
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])
+J["w0"]["v37"]="The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."      # 29 Dec: first take broke and vanished
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
