@@ -35,6 +35,42 @@
 "seconds": 14.13,
 "text": "e6acca577084"
 },
+"area-1": {
+"at": [
+0.0,
+6.28,
+11.19
+],
+"seconds": 17.17,
+"text": "09c83382757f"
+},
+"area-2": {
+"at": [
+0.0,
+3.03,
+7.65
+],
+"seconds": 15.56,
+"text": "2bf6d6f51cb5"
+},
+"area-3": {
+"at": [
+0.0,
+4.63,
+9.78
+],
+"seconds": 17.72,
+"text": "1207588bf685"
+},
+"area-4": {
+"at": [
+0.0,
+5.78,
+12.13
+],
+"seconds": 21.04,
+"text": "db704a7bcb14"
+},
 "average-1": {
 "at": [
 0.0,
@@ -71,6 +107,42 @@
 "seconds": 19.96,
 "text": "e49d9e4b6d60"
 },
+"discount-1": {
+"at": [
+0.0,
+7.17,
+15.42
+],
+"seconds": 18.35,
+"text": "f7e39144b4cb"
+},
+"discount-2": {
+"at": [
+0.0,
+3.74,
+7.09
+],
+"seconds": 12.68,
+"text": "7a820aea07a9"
+},
+"discount-3": {
+"at": [
+0.0,
+8.8,
+12.44
+],
+"seconds": 20.41,
+"text": "375a5df4f9a1"
+},
+"discount-4": {
+"at": [
+0.0,
+6.93,
+11.01
+],
+"seconds": 15.2,
+"text": "8beccdd4f14d"
+},
 "fractions-1": {
 "at": [
 0.0,
@@ -106,6 +178,42 @@
 ],
 "seconds": 18.8,
 "text": "d0bb99ee386e"
+},
+"interest-1": {
+"at": [
+0.0,
+11.48,
+14.06
+],
+"seconds": 17.26,
+"text": "1f4d7015fd92"
+},
+"interest-2": {
+"at": [
+0.0,
+7.5,
+9.03
+],
+"seconds": 15.65,
+"text": "cd27ed6f0c84"
+},
+"interest-3": {
+"at": [
+0.0,
+4.71,
+8.53
+],
+"seconds": 13.31,
+"text": "841285f25900"
+},
+"interest-4": {
+"at": [
+0.0,
+4.98,
+9.71
+],
+"seconds": 17.89,
+"text": "0d4b9b92ebe4"
 },
 "lcm-hcf-1": {
 "at": [
@@ -281,6 +389,108 @@
 "seconds": 16.28,
 "text": "d521f09aa42f"
 },
+"percentage-4": {
+"at": [
+0.0,
+4.78,
+9.64,
+11.36
+],
+"seconds": 15.11,
+"text": "6c7e064253f6"
+},
+"percentage-5": {
+"at": [
+0.0,
+4.92,
+10.05,
+11.28
+],
+"seconds": 15.02,
+"text": "677750ae349d"
+},
+"percentage-6": {
+"at": [
+0.0,
+3.94,
+12.39,
+19.28
+],
+"seconds": 24.91,
+"text": "b0c9629079b3"
+},
+"pipes-1": {
+"at": [
+0.0,
+5.57,
+10.83
+],
+"seconds": 13.58,
+"text": "a0cc78769bfc"
+},
+"pipes-2": {
+"at": [
+0.0,
+8.78,
+12.85
+],
+"seconds": 19.42,
+"text": "7979531f592f"
+},
+"pipes-3": {
+"at": [
+0.0,
+7.22,
+12.32
+],
+"seconds": 18.79,
+"text": "28fe740a824b"
+},
+"pipes-4": {
+"at": [
+0.0,
+3.66,
+5.73
+],
+"seconds": 11.52,
+"text": "344b991e2afa"
+},
+"profit-loss-1": {
+"at": [
+0.0,
+5.25,
+8.57
+],
+"seconds": 13.22,
+"text": "181d5f3fff14"
+},
+"profit-loss-2": {
+"at": [
+0.0,
+4.27,
+6.24
+],
+"seconds": 11.16,
+"text": "4fbaa2a97976"
+},
+"profit-loss-3": {
+"at": [
+0.0,
+7.39,
+10.44
+],
+"seconds": 15.83,
+"text": "8c15852a2fe2"
+},
+"profit-loss-4": {
+"at": [
+0.0,
+6.19,
+10.3
+],
+"seconds": 14.48,
+"text": "78ba22194e9b"
+},
 "ratio-1": {
 "at": [
 0.0,
@@ -388,5 +598,185 @@
 ],
 "seconds": 22.29,
 "text": "e000dedc519b"
+},
+"tables-graphs-1": {
+"at": [
+0.0,
+10.56,
+14.35
+],
+"seconds": 17.8,
+"text": "df55a3c78385"
+},
+"tables-graphs-2": {
+"at": [
+0.0,
+5.26,
+10.76
+],
+"seconds": 16.55,
+"text": "3c35537f2c6d"
+},
+"tables-graphs-3": {
+"at": [
+0.0,
+6.68,
+10.1
+],
+"seconds": 17.98,
+"text": "c0cbe33eb141"
+},
+"tables-graphs-4": {
+"at": [
+0.0,
+6.05,
+12.19
+],
+"seconds": 18.88,
+"text": "4492ddc169f7"
+},
+"time-distance-1": {
+"at": [
+0.0,
+7.95,
+10.69
+],
+"seconds": 14.75,
+"text": "8f40796bd21f"
+},
+"time-distance-2": {
+"at": [
+0.0,
+5.26,
+9.55
+],
+"seconds": 14.21,
+"text": "d36558098a97"
+},
+"time-distance-3": {
+"at": [
+0.0,
+10.28,
+16.6
+],
+"seconds": 20.95,
+"text": "c063e6551c8d"
+},
+"time-distance-4": {
+"at": [
+0.0,
+8.49,
+15.25
+],
+"seconds": 21.67,
+"text": "84f3c7232333"
+},
+"time-work-1": {
+"at": [
+0.0,
+4.03,
+10.06
+],
+"seconds": 16.28,
+"text": "5c9ce2e2fda4"
+},
+"time-work-2": {
+"at": [
+0.0,
+4.82,
+12.88
+],
+"seconds": 18.7,
+"text": "6027f184bf9c"
+},
+"time-work-3": {
+"at": [
+0.0,
+11.89,
+13.59
+],
+"seconds": 18.88,
+"text": "c365dbf0ac82"
+},
+"time-work-4": {
+"at": [
+0.0,
+5.94,
+9.18
+],
+"seconds": 14.57,
+"text": "71aa00f381b7"
+},
+"trains-boats-1": {
+"at": [
+0.0,
+7.46,
+11.32
+],
+"seconds": 19.15,
+"text": "73c17f0136a6"
+},
+"trains-boats-2": {
+"at": [
+0.0,
+5.71,
+10.26
+],
+"seconds": 13.94,
+"text": "b6fdac3ddaae"
+},
+"trains-boats-3": {
+"at": [
+0.0,
+6.36,
+11.58
+],
+"seconds": 15.47,
+"text": "43e401fcfd6a"
+},
+"trains-boats-4": {
+"at": [
+0.0,
+12.24,
+20.06
+],
+"seconds": 25.99,
+"text": "d1b696182457"
+},
+"volume-1": {
+"at": [
+0.0,
+5.71,
+10.26
+],
+"seconds": 16.81,
+"text": "f50c08f166a9"
+},
+"volume-2": {
+"at": [
+0.0,
+6.51,
+10.43
+],
+"seconds": 15.11,
+"text": "16159504fe57"
+},
+"volume-3": {
+"at": [
+0.0,
+3.75,
+8.83
+],
+"seconds": 20.41,
+"text": "13b34438dc0b"
+},
+"volume-4": {
+"at": [
+0.0,
+4.73,
+9.32
+],
+"seconds": 15.2,
+"text": "54e1586cca50"
 }
 }
