@@ -1,6 +1,6 @@
 """A made clip turned into a moving painted picture, on the processor only (owner, 30 Dec: like the drawn films, little GPU).  python painted.py IN.mp4 OUT.mp4 [seconds]"""
 import cv2, subprocess, sys, numpy as np
-rng = np.random.default_rng(3); PAPER = cv2.GaussianBlur(rng.normal(0, 1, (1080, 1920)).astype(np.float32), (0, 0), 1.3); PAPER = 1 + .035 * PAPER / PAPER.std()
+rng = np.random.default_rng(3); PAPER = cv2.GaussianBlur(rng.normal(0, 1, (1080, 1920)).astype(np.float32), (0, 0), 1.3); PAPER = 1 + .016 * PAPER / PAPER.std()
 def paint(f, last=[None]):
     g = cv2.resize(f, (1280, 720), interpolation=cv2.INTER_AREA)
     for _ in range(4): g = cv2.bilateralFilter(g, 9, 26, 9)
