@@ -37,3 +37,6 @@ film watched slowly · every shot start, middle, end (smallfaults.py) · `python
 
 ## Nothing may look made by AI (owner, 29 Dec 2026, for both new channels)
 Order for every shot: real free footage or photo -> our own 3D -> a made clip only when no other way. A made clip is thrown out for: faces or things that appear, hair or clothes that change, strange fingers, too smooth skin, text that cannot be read, a look into the lens, a thing that floats, a voice that reads like a list. At most the good seconds are used. Sign film: sky, planets, temples, river, lamps, hands, streets = real footage and own 3D; no made talking face. Last look: whole film slowly, once with sound and once without. (The YouTube disclosure stays on.)
+
+## The start (owner, 29 Dec 2026: "not slack at all, or people switch to another video")
+First 20 s: no shot over 2.4 s; second 0 = the person in the deed; by second 10 the biggest number or loss; by 20 the open question. First hard blow of the story before 45 s. Pauses there under .4 s. No greeting, no channel name, no logo. The sign film: the one true event of the year in the first 5 s, not "namaskar".
