@@ -34,3 +34,6 @@ Wide first when the place changes · same room, same clothes, same light until t
 Each deed has its own sound · silence before the heaviest line.
 ## 8 Last look, once and whole
 film watched slowly · every shot start, middle, end (smallfaults.py) · `python studio/lab/tools/camcount.py FILE BATCH…` against the table · duel against BOTH channels · repair everything together, then show it once.
+
+## Nothing may look made by AI (owner, 29 Dec 2026, for both new channels)
+Order for every shot: real free footage or photo -> our own 3D -> a made clip only when no other way. A made clip is thrown out for: faces or things that appear, hair or clothes that change, strange fingers, too smooth skin, text that cannot be read, a look into the lens, a thing that floats, a voice that reads like a list. At most the good seconds are used. Sign film: sky, planets, temples, river, lamps, hands, streets = real footage and own 3D; no made talking face. Last look: whole film slowly, once with sound and once without. (The YouTube disclosure stays on.)
