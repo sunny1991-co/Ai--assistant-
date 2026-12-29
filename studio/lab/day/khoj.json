@@ -1,272 +1,295 @@
 {
  "todo": [
-  "bt1",
-  "bt2",
-  "bt3",
-  "bt4",
-  "bt5"
+  "c1",
+  "c2",
+  "c4",
+  "c5",
+  "c6",
+  "c7",
+  "c8",
+  "c9",
+  "c10",
+  "c11",
+  "c12",
+  "c13",
+  "c14",
+  "c15",
+  "c16",
+  "c17",
+  "c18",
+  "c19",
+  "c20",
+  "c21",
+  "c22",
+  "c23",
+  "c24",
+  "c25",
+  "c26",
+  "c27",
+  "c28",
+  "c29",
+  "c30",
+  "c31",
+  "c32",
+  "c33",
+  "c35",
+  "c36",
+  "c37",
+  "c38",
+  "c39",
+  "c40",
+  "c41",
+  "c42",
+  "c43",
+  "c44",
+  "c45",
+  "c46",
+  "c47",
+  "c48",
+  "c49",
+  "c50",
+  "c51",
+  "c52",
+  "c53",
+  "c54",
+  "c55",
+  "c56",
+  "c57",
+  "c58",
+  "c59"
  ],
  "seeds": [
-  9511,
-  9612
+  4101
  ],
- "tail": " Natural light, true anatomy, sharp skin detail, no text, no letters, no other animal. Vertical picture, the subject in the upper two thirds.",
+ "tail": " Photograph from a feature film, 35 mm, natural true colours, soft grain, real skin, correct hands with five fingers, nothing written anywhere, no letters, no logo, no watermark. Wide picture.",
  "pics": {
-  "k1": [
-   "dimaag.jpg",
-   "The same pink brain cartoon character with the black captain cap leans over the wooden counter of a warm tidy Indian kitchen, startled, mouth open, points with one hand at the big plain red domestic LPG gas cylinder that stands beside it in the foreground. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
-  ],
-  "k2": [
-   "",
-   "Close view of the top of a red domestic Indian LPG gas cylinder in a warm Indian kitchen: the round steel collar with three flat upright side plates around the brass valve, on the inner side of one plate the white painted marking \"D-26\" is clearly readable."
-  ],
-  "k3": [
-   "ungli.jpg",
-   "The same orange cartoon hand character with a face on the palm, white finger tips and blue wrist band leans curiously over the collar of a red Indian LPG gas cylinder in a warm Indian kitchen and looks into it, big curious eyes. No text, no letters."
-  ],
-  "k4": [
-   "dono.jpg",
-   "The same two cartoon characters behind a wooden kitchen counter of a warm Indian kitchen, a big plain red LPG gas cylinder in the foreground between them: on the right the orange hand with a face is scared with wide eyes and open mouth, on the left the pink brain with the black captain cap calms it with a raised palm and a kind smile. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
-  ],
-  "k5": [
-   "dimaag.jpg",
-   "The same pink brain cartoon character with the black captain cap behind the wooden counter of a warm Indian kitchen in the lower third of the picture, explains with a raised finger and a wise smile and open mouth; above it on the wall hangs one big empty dark green blackboard with wooden frame. The board is empty. The brain wears nothing but its black captain cap, exactly as in the reference picture, its pink round body is hidden below the chest by the counter. The gas cylinder is plain red. No text, no letters."
-  ],
-  "k6": [
-   "",
-   "Inside a clean LPG cylinder testing plant: a row of red Indian domestic gas cylinders on a conveyor, one cylinder is lowered into a glowing water tank for the pressure test, an Indian worker in a blue uniform, yellow helmet and gloves watches a gauge. No text, no letters."
-  ],
-  "k7": [
-   "",
-   "At the door of an Indian home a friendly delivery man in a khaki uniform has set down a red LPG gas cylinder, a smiling Indian woman in a yellow salwar suit bends over it and checks the inner side of its collar with her finger before she takes it. All hands with five fingers. No text, no letters."
-  ],
-  "k8": [
-   "dono.jpg",
-   "The same two cartoon characters, the pink brain with the black captain cap and the orange hand with a face, sit happily side by side on a kitchen counter in a warm Indian kitchen beside a red LPG gas cylinder and look at the viewer with big friendly smiles. No text, no letters."
-  ],
-  "k9": [
-   "ungli.jpg",
-   "Close view of the same orange cartoon hand character with a face on the palm, white finger tips and blue wrist band in a warm Indian kitchen, delighted, has just understood, big smile with open mouth. No text, no letters."
-  ],
-  "r1": [
-   "",
-   "Extreme close view: a man's hand wipes dust with a cloth from the upright steel collar plate of a red Indian LPG gas cylinder, under the dust the white stencilled marking \"D-26\" appears clearly, brass valve beside it, Indian kitchen. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r2": [
-   "",
-   "A red LPG gas cylinder cut open lengthwise like a technical cutaway, inside the thick steel wall the lower half is filled with clear glowing blue liquid that presses outwards against the wall, dark background. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r3": [
-   "",
-   "A red LPG gas cylinder stands inside a round transparent glass test chamber filled with bright water, thick hoses and a big round pressure gauge with a needle are connected on top, bubbles, dark industrial hall. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r4": [
-   "",
-   "Extreme close view: a gloved worker's hand sprays white paint through a metal stencil on the red steel collar plate of an LPG gas cylinder, the fresh white marking \"D-31\" is clearly readable, factory light. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r5": [
-   "",
-   "A long row of new red LPG gas cylinders on a factory conveyor, a robot welds the round seam of the first one with bright sparks. No text. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r6": [
-   "",
-   "Extreme close view: upright steel collar plate of an old scratched red LPG gas cylinder with the white stencilled marking \"A-26\" clearly readable, dim Indian kitchen, a finger points at it. Photorealistic 3D render like a high budget science documentary, razor sharp, dramatic studio light, macro detail, real materials, no cartoon characters."
-  ],
-  "r7": [
-   "",
-   "Four red Indian LPG gas cylinders stand in one row on a dark reflecting floor, dramatic studio light, on the steel collar of each one large white stencilled letter: \"A\" \"B\" \"C\" \"D\" from left to right, the last one with \"D\" glows brightest. Photorealistic cinematic photograph, razor sharp, real materials, natural light, shallow depth of field, no cartoon."
-  ],
-  "r8": [
-   "",
-   "A gas delivery man in a khaki shirt sets a red LPG gas cylinder down at the open door of an Indian home, a woman in a yellow kurta bends down and points at the marking on the steel collar plate, morning light. Photorealistic cinematic photograph, razor sharp, real materials, natural light, shallow depth of field, no cartoon."
-  ],
-  "r9": [
-   "",
-   "Extreme close view of the white stencilled marking \"D-26\" on the red steel collar plate of an LPG gas cylinder, a finger of a hand touches the letter D, warm kitchen light, dust in the light ray. Photorealistic cinematic photograph, razor sharp, real materials, natural light, shallow depth of field, no cartoon."
-  ],
-  "r10": [
-   "",
-   "A worker in a blue overall with yellow helmet and gloves rolls a red LPG gas cylinder away from a long line into a dark corner full of old dented cylinders marked with a big red painted cross, industrial hall. Photorealistic cinematic photograph, razor sharp, real materials, natural light, shallow depth of field, no cartoon."
-  ],
-  "r11": [
-   "",
-   "Low angle: a red LPG gas cylinder beside a burning blue gas stove in an Indian kitchen at evening, steel pots, steam, a family blurred in the background. Photorealistic cinematic photograph, razor sharp, real materials, natural light, shallow depth of field, no cartoon."
-  ],
   "c1": [
    "",
-   "Two people stand behind a wooden kitchen counter, both seen from the waist up: on the left a clever Indian grandmother of about seventy, silver hair in a bun, round steel glasses, maroon cotton saree, one finger raised, open mouth; on the right her grandson of about twenty, messy black hair, yellow t-shirt, startled wide eyes. In the foreground one plain red Indian domestic LPG gas cylinder with round steel collar. Warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive faces, real skin and cloth detail, razor sharp. All hands with five fingers. No text, no letters."
+   "Wide view from the last row over the dark backs of empty red seats of an old single-screen Indian cinema of the 1970s: far in front a thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers kneels between the rows, seen from behind, and sews a torn seat under one hanging bulb; the big white screen is dark behind. Mystery, deep shadows."
   ],
   "c2": [
    "",
-   "Two men stand behind a wooden kitchen counter, both seen from the waist up: on the left a jolly stout Indian gas delivery man of about forty-five with big black moustache, khaki shirt and red cap, explains with a raised finger, open mouth; on the right a thin worried Indian householder of about thirty-five with glasses and a sky blue kurta, wide eyes. In the foreground one plain red Indian domestic LPG gas cylinder with round steel collar. Warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive faces, real skin and cloth detail, razor sharp. All hands with five fingers. No text, no letters."
+   "Very near: two brown hands of a young Indian man, exactly two hands, one holds the torn red seat cover together, the other pulls a thick needle with white thread through it, sky-blue half-sleeve shirt out of focus behind."
   ],
-  "c3": [
+  "c4": [
    "",
-   "Two living cartoon characters stand side by side on a kitchen floor: on the left a round red Indian LPG gas cylinder that is alive, with big eyes, thick black moustache and a wide open talking mouth on its red steel body, brass valve on top like a little hat, short arms, one finger raised; on the right a small silver pressure cooker that is alive, with big surprised eyes and open mouth on its steel body, black handle, steam puffs from the whistle on its lid. In a warm tidy Indian kitchen, morning light, high budget 3D animated film look, glossy real materials, very expressive. No text, no letters."
+   "From behind over the shoulders of a crowd of six Indian cinema-goers of the 1970s, dark and out of focus on both sides, all look at the wooden snack counter of a 1970s Indian cinema lobby, pale green walls, one yellow bulb, round tin boxes on the counter; between them one open round tin box on the counter is lit by the bulb."
   ],
-  "g1": [
-   "gecko.jpg",
-   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, hangs upside down on a rough white ceiling of an Indian house at night, seen from below at an angle, warm bulb light from the side, its shadow on the ceiling. Exactly one gecko."
-  ],
-  "g1b": [
-   "gaswala2.jpg",
-   "The same stout Indian gas delivery man as in the reference picture with exactly the same light brown skin, big black curled moustache, red cap and khaki shirt, close view of head and chest, faces the viewer, tells an exciting secret: eyebrows raised, eyes wide, mouth slightly open, one raised finger beside his face; part of a plain red LPG gas cylinder at the lower right edge. Same bright warm kitchen, soft morning light on his face, his expression is friendly. High budget 3D animated film look, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g3": [
-   "gecko.jpg",
-   "Real macro photograph from the side: one front foot of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, pressed flat on a white wall, toes spread wide, the toe pads show fine ridges; the head with the big eye is out of focus behind."
-  ],
-  "g4": [
-   "gecko.jpg",
-   "Real macro photograph from the side: one front foot of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, just lifting from a white wall, the toe tips curl upward and backward away from the wall while the palm still touches it, warm side light."
-  ],
-  "g5": [
-   "gecko.jpg",
-   "Real wildlife macro portrait of the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, head and shoulders on a wall, looks at the camera with a big shining eye, warm light of a bulb, dark room behind."
-  ],
-  "g9": [
-   "grahak.jpg",
-   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, close view of head and chest, faces the viewer, thinks, one finger at his chin, one eyebrow raised, lips slightly open. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g9b": [
-   "grahak.jpg",
-   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, close view of head and chest, faces the viewer, a proud bright smile, one raised index finger, he has just understood it. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g9d": [
-   "grahak.jpg",
-   "The same thin young Indian man as in the reference picture, black hair, black rectangular glasses, clean shaven, sky blue kurta, alone, seen from the waist up, faces the viewer, clever happy smile, holds a brown leather wallet closed against his chest with one hand, the other hand raised with one finger. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g8": [
-   "gaswala.jpg",
-   "The same stout Indian gas delivery man as in the reference picture, big black curled moustache, red cap, khaki short sleeved shirt, alone, seen from the waist up, faces the viewer, friendly calming smile, both open palms gently held down in front of him, mouth slightly open. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g8b": [
-   "gas.jpg",
-   "The same two men as in the reference picture with the same clothes stand side by side behind the same red gas cylinder and both look straight at the viewer: the stout man with moustache, red cap and khaki shirt on the left speaks and invites with an open hand, the thin man with glasses and sky blue kurta on the right smiles. Both seen from the waist up. Same warm tidy Indian kitchen, morning light. High budget 3D animated film look, expressive face, real skin and cloth detail, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "g7": [
-   "gas.jpg",
-   "The same two men as in the reference picture with the same clothes at the open front door of an Indian home in morning light: the stout man with moustache, red cap and khaki shirt has set down one plain red LPG gas cylinder and stands on the left, the thin man with glasses and sky blue kurta on the right bends down and checks the steel collar with one finger. High budget 3D animated film look, razor sharp. All hands with five fingers. No other people. No text, no letters."
-  ],
-  "pinky": [
-   "grahak.jpg",
-   "A different person: a clever cheerful young Indian woman of about twenty-six, long dark braid over one shoulder, big bright curious eyes, small bindi, small round earrings, mustard yellow cotton kurta with a maroon dupatta neatly over both shoulders, one eyebrow raised, a knowing smile, one hand on her hip. No glasses, no gas cylinder. Same look as the reference picture: high quality 3D animated feature film character, soft warm window light, warm tidy Indian home with a plain wall, waist-up, facing the camera, two arms, two hands with five fingers each, only one person in the picture. No text, no letters."
-  ],
-  "gappu": [
-   "gaswala2.jpg",
-   "A different person: a thin funny Indian uncle of about sixty, neatly combed grey hair, round spectacles low on his nose, clean shaven chin with a thin white moustache, white kurta with a brown sleeveless Nehru waistcoat, chest out, one finger raised, very sure of himself, mouth open as if he explains something. No cap. Same look as the reference picture: high quality 3D animated feature film character, soft warm window light, warm tidy Indian home with a plain wall, waist-up, facing the camera, two arms, two hands with five fingers each, only one person in the picture. No text, no letters."
-  ],
-  "t1": [
+  "c5": [
    "",
-   "Close view from above and slightly behind the empty seat of a parked motorcycle: the fuel tank fills the picture, wide and rounded in front, clearly pressed in on both sides at the back just before the seat, like a waist. Handlebar out of focus behind. Nobody in the picture. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "Drought in a Gujarat village in the 1970s: a thin farmer in white turban, seen from behind, leads one thin white bullock over cracked grey earth towards a few mud houses, hot white sky, dust."
   ],
-  "t2": [
+  "c6": [
    "",
-   "Side view, close: an Indian man in blue jeans and closed shoes sits on the motorcycle, his bent knee rests exactly in the hollow at the back of the fuel tank and presses against it. Seen from the waist down to the foot, one leg visible, foot on the footrest. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "An old Indian farmer in a white turban, white kurta and dhoti, seen from behind, stands alone with a wooden stick at the edge of his dry field at sunset and looks over it, low warm light, long shadow."
   ],
-  "t3": [
+  "c7": [
    "",
-   "An Indian rider with full face helmet, jacket, jeans and gloves leans with his motorcycle into a bend of an empty hill road, seen from the front, both hands on the handlebar, both knees tight against the fuel tank, green hills behind. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "Very near: the wrinkled right hand of an old Indian farmer presses his inked thumb on an old yellow land paper on a wooden table, white kurta sleeve, an ink pad beside it, oil lamp light. No readable writing."
   ],
-  "t4": [
+  "c8": [
    "",
-   "At an Indian petrol station: a gloved hand holds a petrol nozzle in the open filler neck on top of the motorcycle's fuel tank, close view from above, the round open cap beside it. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "Very near: two wrinkled hands of an old Indian farmer in a white turban, white kurta and dhoti lay a small knotted red cloth bundle into the two open palms of a young man in a sky-blue shirt, warm lamp light in a mud house, faces not in the picture."
   ],
-  "t5": [
-   "tanki.jpg",
-   "The same dark red motorcycle fuel tank, seen from the side and slightly above, close, in burning midday sun on a street, a bright sun star reflected on the hot metal, heat haze over the grey asphalt behind. Nobody in the picture. Real photograph, documentary film still, 35 mm lens, no brand name, no letters. Vertical picture."
-  ],
-  "t6": [
+  "c9": [
    "",
-   "Very close: the round closed metal filler cap on top of the dark red fuel tank, a few drops of petrol have seeped out around the cap and shine in the sun. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "The same moment from farther away: an old Indian farmer in a white turban, white kurta and dhoti from the side in half shadow and three young Indian brothers with their backs to us stand in a mud house at a small oil lamp, the father holds out a small red cloth bundle."
   ],
-  "t7": [
+  "c10": [
    "",
-   "Morning in the parking place under an Indian apartment house: the motorcycle stands in front, seen from behind and above, the fuel tank with its pressed-in waist in the light, everything else in soft shadow. Nobody in the picture. Real photograph, not a drawing: documentary film still, 35 mm lens, natural Indian daylight, true metal reflections, fine dust and small scratches, shallow depth of field. A common Indian 150 cc commuter motorcycle, plain dark red, without any brand name, logo, sticker or letters. Vertical picture. No text."
+   "Very near: one brown hand of a farmer lets dry earth run through the fingers over a cracked field, low golden sun behind."
   ],
-  "tara": [
+  "c11": [
    "",
-   "A clever stone age young woman from ancient India, about 24, brown skin, soft Indian features, large dark curious eyes, long black hair in one loose braid over the shoulder, a modest high-necked dress of rough brown deer hide with short sleeves that covers her body completely, necklace of sea shells. She holds one rough flint stone in each hand before her. Stone age: nothing of metal, no buckle, no ring; the waist is tied with a rough twisted rope of plant fibre with a simple knot. Seen from the front, waist up, before a rock cave. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, dramatic warm firelight against cold blue night, rain mist, deep shadows, shallow depth of field, film grain. No text."
+   "Three young Indian brothers of the 1970s seen from behind, the one in the middle in a sky-blue shirt carries a tin trunk on his shoulder, walk into a busy street of an old Gujarati town, bicycles, old shop houses with wooden balconies, morning haze."
   ],
-  "shera": [
+  "c12": [
    "",
-   "A strong stone age hunter from ancient India, about 28, dark brown skin, long tangled black hair, short beard, brave restless eyes, a sleeved tunic of rough brown deer hide that covers his chest, belly and shoulders completely, necklace of small bones. In his right hand he holds upright a crooked wooden stick with a rough chipped dark grey flint stone tied to its top with cords; his left arm hangs down. Stone age: nothing of metal, no buckle, no ring; the waist is tied with a rough twisted rope of plant fibre with a simple knot. Seen from the front, waist up, before a rock cave. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, dramatic warm firelight against cold blue night, rain mist, deep shadows, shallow depth of field, film grain. No text."
+   "Two young Indian men, seen from behind, one in a sky-blue shirt, set down a big jute sack in a small empty shop with blue wooden doors, more jute sacks at the wall, sun rays with dust."
   ],
-  "dinu": [
+  "c13": [
    "",
-   "An old stone age man from ancient India, about 70, keeper of the fire, dark wrinkled skin, long white hair, long white beard, wise worried eyes, a thick brown bear fur wrapped around his whole body. In his right hand he holds a burning branch, his left hand is open and shields the flame from the wind. Stone age: nothing of metal, no buckle, no ring; the waist is tied with a rough twisted rope of plant fibre with a simple knot. Seen from the front, waist up, before a rock cave. Exactly one person, exactly two arms and two hands. Still frame of a big budget historical feature film, photographic, shot on 35 mm, natural Indian face, skin with pores and dust, dramatic warm firelight against cold blue night, rain mist, deep shadows, shallow depth of field, film grain. No text."
+   "Small Indian shop of the 1970s: an iron beam scale with two brass pans hangs in the middle in front, jute sacks stand in rows behind, soft morning light, a young man in sky-blue shirt out of focus behind."
   ],
-  "q1": [
+  "c14": [
    "",
-   "Extreme macro nature photograph inside an ant nest: a pile of tiny white oval ant eggs and small white legless larvae, two small reddish brown worker ants with six legs bend over them and lick them, dark damp soil around, soft light."
+   "From behind over the shoulder of a thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers: he has opened a jute sack and looks into it, both hands hold the edges of the sack, grey powder inside, a dim shop."
   ],
-  "q2": [
+  "c15": [
    "",
-   "Extreme macro nature photograph inside a dark ant nest: one small reddish brown worker ant bends down and holds a clear golden drop of food in its jaws to the tip of a smooth white maggot-like grub that lies on the soil. The grub is a plain soft white bean shape without legs, without eyes, without face."
+   "Very near: two brown palms side by side full of grey stony powder that crumbles and falls, open jute sack below, dim shop light."
   ],
-  "q3": [
+  "c16": [
    "",
-   "Extreme macro nature photograph inside a dark ant nest: five smooth white grubs like grains of rice lie side by side in a row on dark soil, four are tiny, the one in the middle is five times bigger, plump and curved like a bean. No legs, no eyes, no face. One small reddish brown worker ant stands beside them."
+   "A thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, seen from behind, pulls down the wooden shutter of a small empty shop at dusk in an old Indian street, empty jute sacks on the ground beside him."
   ],
-  "q4": [
-   "queen.jpg",
-   "The same reddish brown queen ant with the broad thorax and the big round abdomen as in the reference picture. She stands on dry brown soil after landing, bends her body and pushes a long transparent wing off with her hind leg, the wing is coming loose. Extreme macro nature photograph, six legs, low sun, dust."
-  ],
-  "q5": [
+  "c17": [
    "",
-   "Extreme macro nature photograph: four long transparent insect wings with fine brown veins lie torn off on dry brown soil, low golden sun shines through them, in the blurred background a wingless reddish brown ant walks away."
+   "A thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, seen from behind, walks alone along an old Indian town street at blue dusk with a small cloth bag on his shoulder, lamps go on, bicycles pass far away."
   ],
-  "q6": [
-   "queen.jpg",
-   "The same reddish brown queen ant with the broad thorax and the big round abdomen as in the reference picture. Without wings, she digs a small round hole into damp brown soil, head first, crumbs of earth around the hole. Extreme macro nature photograph, six legs."
-  ],
-  "q7": [
-   "queen2.jpg",
-   "The same reddish brown queen ant with big round abdomen as in the reference picture, but completely without wings. Side view of a vertical cut through the ground: a thin strip of green grass at the very top, below it solid brown soil that fills the picture, and in the middle of the soil one small closed oval cave. Inside the cave sits this one queen ant alone. No ant on the surface, no tunnel. Realistic nature documentary picture."
-  ],
-  "q8": [
-   "queen.jpg",
-   "The same reddish brown queen ant with the broad thorax and the big round abdomen as in the reference picture. Without wings, she sits alone in a tiny dark earth chamber and guards a small heap of white eggs in front of her. Extreme macro nature photograph, six legs, dim warm light."
-  ],
-  "q9": [
-   "queen2.jpg",
-   "The same reddish brown queen ant with big round abdomen as in the reference picture, but completely without wings. Side view of the whole ant on a plain dark blue background, scientific visualization: only the thorax, the middle part of the body where the legs begin, is transparent like glass and full of strong bright red muscle fibres; the head and the abdomen stay brown and opaque. Photorealistic."
-  ],
-  "q10": [
-   "queen.jpg",
-   "The same reddish brown queen ant with the broad thorax and the big round abdomen as in the reference picture. Without wings, huge, she sits in the middle of a crowd of hundreds of small reddish brown worker ants in a dark earth nest, white larvae between them, she is five times bigger than the workers. Extreme macro nature photograph."
-  ],
-  "m1": [
+  "c18": [
    "",
-   "Extreme macro photograph of one single horizontal strand of spider silk crossing the whole picture, thin and shining, with evenly spaced tiny round clear glue droplets strung along it like pearls, light refracting in each drop, soft dark green blurred background, a second plain thin thread without any drops crossing behind it."
+   "Front of an old single-screen Indian cinema of the 1970s at blue dusk with warm bulbs in rows and big painted film picture boards without any letters, a crowd before the door; in front, near and from behind, a young man in a sky-blue shirt looks up at it."
   ],
-  "m2": [
+  "c19": [
    "",
-   "Extreme macro photograph of the tip of one brown spider leg touching one silk thread, the leg covered with many fine stiff branching hairs, only the tips of the hairs touch a small clear round glue droplet on the thread, dark blurred background, side light, very sharp detail."
+   "A thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, seen from behind, stands on a small wooden ladder and smooths a big painted film poster of a hero and heroine, no letters, on an old street wall with a brush, glue bucket on the ladder, morning."
   ],
-  "m3": [
+  "c20": [
    "",
-   "Extreme macro photograph of one hairy brown spider leg crossing the picture diagonally, its surface has a very thin glossy transparent film that shimmers softly in the light, fine hairs, dark blurred background, nothing else in the picture."
+   "The wooden snack counter of a 1970s Indian cinema lobby, pale green walls, one yellow bulb, round tin boxes on the counter, seen from the side: the hands of a young man in a sky-blue shirt pass a small paper cone of snacks to the hand of a customer, faces out of the picture."
   ],
-  "m4": [
+  "c21": [
    "",
-   "Close view in a bright laboratory: a scientist's hand in a thin blue glove holds fine steel tweezers with one tiny thin spider leg above a small round glass dish of clear liquid, one clear drop falls, a microscope softly blurred behind. Only one hand and part of the forearm are visible."
+   "Dark hall of an old single-screen Indian cinema of the 1970s: a thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers stands at the side curtain in half shadow, seen from behind at the edge of the picture, and watches the rows of people whose faces are lit by the screen light."
   ],
-  "m5": [
+  "c22": [
    "",
-   "Extreme macro photograph of the tip of one thin hairy brown spider leg pulled away from a silk thread, a clear sticky glue strand is stretched long between the leg tip and the thread, dark blurred background, side light, very sharp detail."
+   "The wooden snack counter of a 1970s Indian cinema lobby, pale green walls, one yellow bulb, round tin boxes on the counter: many hands of customers of the 1970s stretch over the counter with coins and notes, seen from behind the counter, faces blurred, lively."
   ],
-  "m6": [
+  "c23": [
    "",
-   "Macro photograph of one common house fly caught in a round spider web, its wings and legs stuck to the fine silk threads that bend around it, small clear glue droplets on the threads, soft green blurred background, morning light."
+   "Very near: a round open tin box with only a few potato wafers left at the bottom on a wooden counter, one brown hand reaches into it, yellow bulb light."
   ],
-  "g2": [
-   "gecko.jpg",
-   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, climbs straight up a yellow painted old house wall beside a glowing tube light at night, tail curved, body pressed to the wall. Exactly one gecko."
+  "c24": [
+   "",
+   "Very near: the hand of an older Indian man in a white shirt gives an old iron key with a folded paper into the open hand of a young man in sky-blue sleeve, over a wooden counter."
   ],
-  "g6": [
-   "gecko.jpg",
-   "Real wildlife photograph. the same small Indian house gecko as in the reference picture: pale sandy pinkish skin, slim body, dark eye with a vertical pupil, wide flat toe pads, exactly four legs with five toes each, sits completely still on a white wall high in the corner under the ceiling of a dim Indian room, moonlight from a window, seen from below. Exactly one gecko."
+  "c25": [
+   "",
+   "From behind a thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, who stands with both hands on his own counter: before him the wooden snack counter of a 1970s Indian cinema lobby, pale green walls, one yellow bulb, round tin boxes on the counter with a crowd of cinema-goers coming towards him, warm light."
+  ],
+  "c26": [
+   "",
+   "Very near: thin golden round potato wafers fall into a small plain transparent bag held by two brown hands over a wooden counter, no label, yellow light."
+  ],
+  "c27": [
+   "",
+   "A thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, seen from behind, stands at the open door of an old single-screen Indian cinema of the 1970s by day and looks along a long empty street, one hand on the door frame, waiting."
+  ],
+  "c28": [
+   "",
+   "An old round brass electric bell high on the pale green wall of a 1970s Indian cinema lobby, near, a double door below out of focus just opens with light behind it."
+  ],
+  "c29": [
+   "",
+   "An old single-screen Indian cinema of the 1970s lobby at the interval: a dense crowd of Indian men and women of the 1970s walks fast out of the double door towards us, warm light, natural clothes, slightly out of focus."
+  ],
+  "c30": [
+   "",
+   "Very near: two brown hands turn an empty round tin box upside down over a wooden counter, only a few crumbs fall, yellow bulb light, waiting people blurred behind."
+  ],
+  "c31": [
+   "",
+   "A thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, seen from behind, sits alone at night on the steps of an old single-screen Indian cinema of the 1970s with an empty round tin box on his knees, one street lamp, wet street before him."
+  ],
+  "c32": [
+   "",
+   "Wide night view: an old single-screen Indian cinema of the 1970s dark and closed, only one small window with warm light, the small figure of a young man in sky-blue shirt walks away over the empty square, seen from behind."
+  ],
+  "c33": [
+   "",
+   "The inner courtyard of a simple Indian house, brick floor, a small open shed with a tin roof on one side, early 1980s, morning: a lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers, seen from behind, and another man fix a sheet of tin on the roof of the small wooden shed, tools on the ground."
+  ],
+  "c35": [
+   "",
+   "The inner courtyard of a simple Indian house, brick floor, a small open shed with a tin roof on one side at night: a lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers, seen from behind and from the side in shade, stands at a big black iron pan with hot oil on a wood fire and stirs with a long steel ladle, steam and orange fire light."
+  ],
+  "c36": [
+   "",
+   "Very near: a long steel ladle with holes lifts dark brown burnt potato wafers out of bubbling oil in a big black iron pan, steam, fire light."
+  ],
+  "c37": [
+   "",
+   "Very near: one brown hand holds a single burnt potato wafer against the lamp, a steel plate with uneven, half raw wafers below."
+  ],
+  "c38": [
+   "",
+   "A lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers, seen from behind with folded hands, stands before a small old Hindu stone temple with an orange flag and brass bell at dawn, the plain side wall of a cinema beside it. The shrine inside is dark, no statue seen."
+  ],
+  "c39": [
+   "",
+   "A lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers, seen from behind, rides an old black bicycle through a narrow lane of an old Gujarati town, big transparent bags full of small packets of wafers tied at the back carrier, morning sun rays."
+  ],
+  "c40": [
+   "",
+   "A small Indian grocery of the 1980s: an elderly shopkeeper with glasses and white moustache behind his counter takes a small plain transparent packet of wafers from the hand of a man in a checked cream shirt, seen from behind over the shoulder, and looks at it doubtfully."
+  ],
+  "c41": [
+   "",
+   "The inner courtyard of a simple Indian house, brick floor, a small open shed with a tin roof on one side in the late 1980s, full of work: five Indian women in sarees and two men sit and stand and cut potatoes into big steel tubs, heaps of potatoes, wet wafers dry on cloths, seen from above at an angle."
+  ],
+  "c42": [
+   "",
+   "Very near: the right hand of an Indian man in a cream checked sleeve signs a paper with a fountain pen on the desk of an old bank, brass stamp and ledgers beside, no readable writing."
+  ],
+  "c43": [
+   "",
+   "A plain new factory hall of brick with an iron roof frame is being built on a bare field outside an Indian town, late 1980s, a few workers on bamboo scaffolding, a lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers stands in front seen from behind, morning."
+  ],
+  "c44": [
+   "",
+   "A lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers, seen from behind and small, stands at dusk before the closed iron gate of a new plain factory with one lit window, long shadow, heavy clouds."
+  ],
+  "c45": [
+   "",
+   "Inside a clean Indian snack factory of the 1990s: a long steel conveyor belt full of golden potato wafers runs from the back towards us, two workers with white caps at the sides out of focus."
+  ],
+  "c46": [
+   "",
+   "Yard of a plain Indian factory in the 1990s: a black car stands at the open gate, three men in dark suits seen from behind walk from it to the entrance, where a lean Indian man of about thirty with short black hair, cream half-sleeve shirt with thin brown checks and dark brown trousers waits far away."
+  ],
+  "c47": [
+   "",
+   "A long polished wooden table seen from one end, on it a thick contract and a fountain pen in the middle; left three men in dark suits, right two Indian men in simple shirts, all with their backs or sides to us, serious silence, window light."
+  ],
+  "c48": [
+   "",
+   "Evening in a simple Indian family room of the 1990s: four men and two women of one family sit round a low table with one lamp, seen from behind and from the side, faces in shade, a thick paper lies on the table, nobody speaks."
+  ],
+  "c49": [
+   "",
+   "The inner courtyard of a simple Indian house, brick floor, a small open shed with a tin roof on one side at night, empty: a big old black iron frying pan leans on the wall of the small tin-roof shed in moonlight, one warm lamp."
+  ],
+  "c50": [
+   "",
+   "Very near: one brown hand of an Indian man in a simple checked sleeve pushes a thick contract with a fountain pen back over a polished table to a hand in a dark suit sleeve."
+  ],
+  "c51": [
+   "",
+   "A long row of plain white and yellow Indian lorries without any letters leaves the gate of a very big modern factory at sunrise, seen from above at an angle."
+  ],
+  "c52": [
+   "",
+   "Shift change at a modern Indian factory: many women and men workers in blue uniforms with lunch boxes walk out of the gate towards us in golden evening light, happy and tired, natural faces."
+  ],
+  "c53": [
+   "",
+   "Warm small Indian kitchen in the evening: a mother in a green saree puts a round flat bread on the gas stove, her two children sit at the side with school books and look at her, seen from the door."
+  ],
+  "c54": [
+   "",
+   "Modern glass office high above an Indian city at sunset: two men in suits seen from behind stand at the window, a paper and a pen lie on the table in front."
+  ],
+  "c55": [
+   "",
+   "The old wooden cinema counter in darkness, one yellow bulb above, on it a single empty round tin box with open lid, dust in the light, no people."
+  ],
+  "c56": [
+   "",
+   "The same old wooden cinema counter under one yellow bulb, on it the same round tin box now heaped full of golden potato wafers, no people."
+  ],
+  "c57": [
+   "",
+   "An old Indian farmer in a white turban, white kurta and dhoti, seen from behind, lays his hand on the shoulder of a thin young Indian man of about twenty with short black hair, faded sky-blue half-sleeve shirt and brown trousers, also seen from behind, both look over a dry field at sunrise, warm light."
+  ],
+  "c58": [
+   "",
+   "Lobby of a modern Indian cinema today: seen from behind a line of people waiting at a bright snack counter, a young Indian man in black cap and apron works behind it, soft lights, no letters."
+  ],
+  "c59": [
+   "",
+   "A young Indian woman in a black cap and apron behind the bright snack counter of a modern cinema holds out a paper box of popcorn with both hands and smiles kindly, soft lights behind, no letters."
   ]
  },
  "talks": [
@@ -316,5 +339,6 @@
    "text": "जिन हाथों ने कभी फटी कुर्सियाँ सिली थीं, उनकी कंपनी से आज क़रीब सात हज़ार घरों का चूल्हा जलता है।\nऔर दो हज़ार छब्बीस में एक विदेशी निवेशक ने इसका सिर्फ़ सात प्रतिशत हिस्सा लेने का सौदा किया। ख़बरों के मुताबिक़, क़रीब ढाई हज़ार करोड़ में। यानी पूरी कंपनी की क़ीमत, लगभग पैंतीस हज़ार करोड़।\nअब वो पहला सवाल। कौन सी चीज़ थी, जो समय पर नहीं मिल रही थी? बस, आलू के वेफ़र का एक डिब्बा।\nजिस कमी पर सब झुँझलाते हैं, उसी कमी में एक आदमी को अपना काम दिख गया।\nपिता ने खेत बेचकर जो बीस हज़ार दिए थे, वो डूब गए थे। पर वो भरोसा नहीं डूबा, जो उन्होंने हथेली पर रखा था।\nअगली बार किसी सिनेमा हॉल में इंटरवल हो, तो परदे से नज़र हटाकर काउंटर की तरफ़ भी देखिएगा। क्या पता, वहाँ कौन खड़ा हो।\nआपके आसपास ऐसी कौन सी चीज़ है, जो कभी समय पर नहीं मिलती? नीचे लिखिए, हम सब पढ़ेंगे।"
   }
  ],
- "run": "29 Dec Balaji voice"
+ "run": "Balaji pictures 4101",
+ "wide": true
 }
