@@ -1,0 +1,30 @@
+{
+ "28dec": {
+  "together": 3,
+  "group_stands": "between the short ones",
+  "long": 5,
+  "best_sign": "last",
+  "short_and_long": "short first"
+ },
+ "29dec": {
+  "together": 3,
+  "group_stands": "between the short ones",
+  "long": 5,
+  "best_sign": "last",
+  "short_and_long": "short first"
+ },
+ "30dec": {
+  "together": 3,
+  "group_stands": "between the short ones",
+  "long": 5,
+  "best_sign": "last",
+  "short_and_long": "short first"
+ },
+ "31dec": {
+  "together": 1,
+  "group_stands": "right after the opening",
+  "long": 6,
+  "best_sign": "first",
+  "short_and_long": "mixed"
+ }
+}
