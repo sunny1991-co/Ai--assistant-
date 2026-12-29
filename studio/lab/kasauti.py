@@ -8,21 +8,24 @@ YES = {"hook": "a question or surprise is seen and heard in the first two second
        "continuity": "studio/lab/tools/scene_check.py says ok (or no people talk in it): nobody vanishes, sits then stands, or speaks without being seen",
        "feelings": "face and voice fit the moment of the story", "text": "every caption right, no empty boxes, no face covered", "honest": "no fear, no false promise, title says what the video holds",
        "ending": "a question or a reason to comment and come back at the end"}
-def missing(k):
+def told(p):            # 29 Dec, gold film: 4 of 6 won, 2 equal, none lost (.67). He was told exactly that, before it went public, saw the film and said yes. Only then, only for that one film, never when a round was lost.
+    o = p.get("owner_duel") or {}; d = (p.get("kasauti") or {}).get("duel") or {}
+    return bool(o.get("told") and o.get("words") and o.get("lost") == 0 and d.get("better", 0) * 2 > d.get("of", 0) >= 4)
+def missing(k, seen=False):
     # The owner may wave own_voice and motion himself, for one video he has seen: "owner_ok": {"points": [...], "words": "what he wrote"}. Nothing else can be waved.
     o = k.get("owner_ok") or {}; waved = [p for p in o.get("points", []) if p in ("own_voice", "motion") and o.get("words")]
     bad = [f"{n}: {why}" for n, why in YES.items() if k.get(n) is not True and n not in waved]
     if (k.get("demand") or {}).get("views", 0) < 100_000 or not (k.get("demand") or {}).get("id"): bad.append("demand: a video of this kind with 100,000 views or more is named")
     if k.get("hearing", 0) < 9 or k.get("wrong_words", 1): bad.append("hearing: 9 of 10 or more and no wrong word")
     d = k.get("duel") or {}
-    if d.get("of", 0) < 4 or d.get("better", 0) / max(1, d.get("of", 0)) < .75: bad.append("duel: better in at least 3 of 4 blind rounds beside much seen videos")
+    if not seen and (d.get("of", 0) < 4 or d.get("better", 0) / max(1, d.get("of", 0)) < .75): bad.append("duel: better in at least 3 of 4 blind rounds beside much seen videos")
     if k.get("sources") != "own story" and len(k.get("sources") or []) < 2: bad.append("sources: two trusted sources (or \"own story\")")
     return bad
 def model(p):           # 27 Dec, owner: "why did you let two videos pass that were no match?" The spider film lost 1 of 6 beside the model channel and he was not told before it went public.
     if p.get("script") in BEFORE_CARD - {"2026-12-28-chhipkali.txt"} or p.get("channel") == "sanatan" and "rashifal" in str(p.get("kind", "")): return []      # the Rashifal stays as it is, his word
     m = p.get("model") or {}; n, of = m.get("better", 0), m.get("of", 0)
     if of < 4: return ["model: at least 4 blind rounds beside the channel he named (QUALITY.md), written as better/of"]
-    if n / of < .75: return [f"model: only {n} of {of} beside the channel he named; repair it. Owner, 27 Dec: no video may be weaker than theirs; nobody can wave this"]
+    if n / of < .75 and not told(p): return [f"model: only {n} of {of} beside the channel he named; repair it. Owner, 27 Dec: no video may be weaker than theirs; only he himself, after he was told the numbers (owner_duel)"]
     return []
 def scenes(p):          # 27 Dec, owner: "look at every single thing closely, which hand is raised and which is not": one line per scene, written after looking at its frames
     if p.get("script") in BEFORE_CARD - {"2026-12-28-chhipkali.txt"}: return []
@@ -70,8 +73,8 @@ def card(p):            # 27 Dec, owner said yes to five additions: marks of 100
     elif c["rounds"] > 2 and not c.get("rounds_owner"): bad.append("card, rounds: more than two only with the owner's words in rounds_owner")
     return bad
 if __name__ == "__main__":
-    p = json.loads((Path(sys.argv[1]) / "pass.json").read_text())["short.mp4"]; ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}) + card(p) + model(p) + scenes(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
-    f = Path(sys.argv[1]) / "short.mp4"      # 28 Dec: the title line was changed after the review and the pass still named the old file; found only at upload time
+    name, p = next(iter(json.loads((Path(sys.argv[1]) / "pass.json").read_text()).items())); ch = p.get("channel") or Path(sys.argv[1]).resolve().name; bad = missing(p.get("kasauti") or {}, told(p)) + card(p) + model(p) + scenes(p) + (owner(p, ch) if ch in ("sanatan", "khoj", "quiz") else ["channel: sanatan, khoj or quiz"])
+    f = Path(sys.argv[1]) / name      # 28 Dec: the title line was changed after the review and the pass still named the old file; found only at upload time
     if f.exists() and __import__("hashlib").sha256(f.read_bytes()).hexdigest() != p.get("sha256"): bad.append("sha256: the film was changed after the review; compare it with the reviewed one, look at the change, write it down")
     if bad: raise SystemExit("not public, the gate is not passed:\n- " + "\n- ".join(bad))
     print("gate passed", *([sum(x["got"] for x in p["card"]["marks"].values()), "of 100"] if p.get("card") else []))

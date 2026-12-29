@@ -50,10 +50,11 @@ jobs:
           python - <<'P'
           import hashlib, json, os, sys
           sys.path.insert(0, "studio"); import review_lock
-          d = os.environ["DIR"]; p = json.load(open(d + "/pass.json"))["short.mp4"]; h = hashlib.sha256(open(d + "/short.mp4", "rb").read()).hexdigest()
+          d = os.environ["DIR"]; f, p = next(iter(json.load(open(d + "/pass.json")).items())); h = hashlib.sha256(open(d + "/" + f, "rb").read()).hexdigest()      # short.mp4, or long.mp4 for a wide film (29 Dec)
+          if f not in ("short.mp4", "long.mp4"): raise SystemExit("file name")
           lacks = review_lock.missing(p)
           if lacks or p["sha256"] != h: raise SystemExit(f"no pass: {lacks or 'another file'}")
-          open(os.environ["GITHUB_ENV"], "a").write(f"DONE=yt-done/lab-{h[:16]}\n")
+          open(os.environ["GITHUB_ENV"], "a").write(f"DONE=yt-done/lab-{h[:16]}\nFILE={f}\n")
           P
       - name: The owner's gate, all points
         run: python studio/lab/kasauti.py "$DIR"
@@ -61,7 +62,7 @@ jobs:
         env:
           YOUTUBE_PRIVACY_STATUS: private
           YOUTUBE_DAILY_CAP: '5'
-          YOUTUBE_VIDEO_FILE: short.mp4
+          YOUTUBE_VIDEO_FILE: ${{ env.FILE }}
         run: |
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$DONE" >/dev/null 2>&1; then echo "::error::already uploaded"; exit 1; fi
           python studio/final_check.py "$DIR" --short-max 175
@@ -71,10 +72,10 @@ jobs:
           cat "$DIR/youtube-upload-result.json"
       - name: Public
         run: |
-          export REVIEW_VIDEO="$DIR/short.mp4"
+          export REVIEW_VIDEO="$DIR/$FILE"
           ID=$(python -c "import json,os; print(json.load(open(os.environ['DIR']+'/youtube-upload-result.json'))['video_id'])")
-          export PASSES=$(python -c "import json,os,sys; p=json.load(open(os.environ['DIR']+'/pass.json')); p['short.mp4']['video_id']=sys.argv[1]; print(json.dumps(p))" "$ID")
+          export PASSES=$(python -c "import json,os,sys; p=json.load(open(os.environ['DIR']+'/pass.json')); p[os.environ['FILE']]['video_id']=sys.argv[1]; print(json.dumps(p))" "$ID")
           python studio/review_lock.py passes "$DIR"
           python studio/youtube_upload.py --privacy "$ID" public
-          echo "PUBLISHED ${{ matrix.channel }} https://youtube.com/shorts/$ID"
+          echo "PUBLISHED ${{ matrix.channel }} https://youtu.be/$ID"
           python studio/lab/comment/after.py "${{ matrix.channel }}" "$ID" "$DIR/youtube.txt"
