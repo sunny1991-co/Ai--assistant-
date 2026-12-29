@@ -13,6 +13,7 @@ for k in ORDER:
 for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for k in ORDER[i*3:i*3+3]}
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])
 J["w0"]["v37"]="The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."      # 29 Dec: first take broke and vanished
+J["w0"]["v105"]="The old man keeps his eyes down on the packet in his hands the whole time, he looks into it, turns it a little, raises his eyebrows and nods to himself with closed lips. He never looks up. The camera comes slowly nearer from the side."      # 29 Dec: first take looked into the camera
 J["w0"]["v112"]="An empty dark table with stacks of old coins and one coin lying in front, nothing else in the picture until the end. A narrow beam of warm light travels slowly over the stacks and the metal glints, dust floats in the beam. The camera glides slowly sideways along the coins, close to the table."      # 29 Dec: first take let a strange man come up behind the coins
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
 Image.open(S+"v11f.png").convert("RGB").resize((832,480),Image.LANCZOS).save(D+"p/v11.webp",quality=96)       # first take lost the box on the shoulder: starts again from its own clean frame
@@ -21,5 +22,5 @@ J["w8"]["v11"]="The three young men walk on away from us down the lane at an eas
 J["w9"]["v12"]="The two men stay in the doorway and slowly lower the heavy sack until it stands on the floor, their black hair and dark clothes keep their colour, the light behind stays soft and does not grow. The camera comes slowly nearer from behind."+HB
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
 J["w7"]["v55"]="The empty tin box stands alone on the wooden counter in the light of the bulb, behind it there is only an empty dark wall, no person and no face comes into the picture. The bulb swings slowly and the shadow of the box moves. The camera glides slowly forward to the box."      # a ghostly man grew behind it
-J["tail"]=" Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes."      # "real human movement" made people grow in empty pictures
+J["tail"]=" Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes."      # "real human movement" made people grow in empty pictures
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)

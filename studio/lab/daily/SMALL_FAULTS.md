@@ -15,3 +15,4 @@ Ten questions for every shot:
 Faults found so far and never again: one crate only, two Sharma jis, another face when he wipes his eyes, bag melted into the handlebar, aeroplane of today in 1991, umbrella over the man's head, hands of two colours, a man in a sari at the sun offering, roti falling from the mouth.
 - Empty pictures (boxes, clock, counter): never write 'human movement' in the movement text; say 'no person, no face, nothing appears' (29 Dec, Balaji v55 v76 v77).
 - Cinema audience seen from the front: no screen behind them (29 Dec, Balaji v60).
+- NOBODY looks into the camera (owner, 29 Dec): people look at each other or at their work; talk like in a film, over the shoulder, listener reacts. Look at every clip at start, middle, end.
