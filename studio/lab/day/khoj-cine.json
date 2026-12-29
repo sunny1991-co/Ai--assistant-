@@ -106,7 +106,7 @@
  "wV": {
   "v67": "The belts run, the workers walk between the machines. The camera flies slowly forward high above the hall."
  },
- "now": "dA",
+ "now": "dB dC",
  "wW": {
   "v71": "The flame flickers, one man bows his head into his hand, the shadows move. The camera glides slowly and steadily forward to the lamp.",
   "v73": "He walks slowly down the steps, the beam of the torch runs over the steps in front of him. The camera follows behind him. The man in front is seen from behind the whole time, his face never comes into view.",
@@ -186,5 +186,14 @@
  "dA": {
   "dm1": "The old shopkeeper frowns, shakes his head and waves his open hand away twice: no. The young man lowers the packet slowly, his shoulders sink, he blinks and looks down. The camera glides slowly forward toward the two.",
   "dm2": "The old farmer lays the small white bundle into the young man's hands and lets go, then lays one hand on the young man's arm. The young man looks at the bundle and nods slowly. The two boys behind watch and blink. The camera moves slowly in a small arc around them."
+ },
+ "dB": {
+  "k1": "The man rides the bicycle slowly forward to the right to the shop, his legs push the pedals, both wheels turn, the bags of chips swing. The camera travels sideways with him to the right at the same speed.",
+  "k2": "The man walks with calm natural steps from the left right up to the wooden counter, his legs and arms swing, the bag of chips swings in his hand, he stops at the counter and lifts the bag onto it. The old shopkeeper turns his head to him. The camera follows close behind him.",
+  "k3": "The fat shopkeeper shakes the bag angrily, points at it with his finger and speaks loudly, his moustache moves, then he shakes his head. The man in the blue shirt blinks and slowly lowers his head. The camera moves slowly nearer to the two."
+ },
+ "dC": {
+  "k4": "The man slowly pulls his hand out of his trouser pocket and looks into his empty open palm, sighs, his shoulders sink. His hair moves in the wind. The camera glides slowly nearer to his face.",
+  "k5": "The man sits on the steps, rubs his forehead with one hand, then slowly lifts his head and looks ahead with new courage. The lamp light flickers a little. The camera moves slowly in a small arc nearer to him."
  }
 }
