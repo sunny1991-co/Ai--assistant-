@@ -15,36 +15,10 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {'farmer': 'indian farmer', 'plough': 'ox plough field', 'bull': 'bullock cart india', 'village': 'indian village', 'villwom': 'indian woman village', 'market': 'india market street', 'shop': 'indian shop', 'street': 'india street people', 'rick': 'auto rickshaw india', 'bike': 'bicycle india', 'train': 'india railway train', 'kitchen': 'indian woman cooking', 'streetfood': 'indian street food frying', 'wok': 'frying oil wok fire', 'fire': 'wood fire cooking pot', 'oillamp': 'diya oil lamp', 'temple': 'hindu temple india', 'pray': 'hands praying india', 'notes': 'indian rupees money', 'coins': 'coins counting hands', 'write': 'hand writing old paper pen', 'sew': 'sewing hands fabric', 'torch': 'flashlight dark', 'clock': 'old wall clock', 'bulb': 'light bulb hanging dark', 'lorry': 'truck night road', 'factory': 'food factory workers', 'aerial': 'factory aerial drone', 'field': 'green field india drone', 'ganga': 'ganges varanasi', 'ghat': 'varanasi ghat boat', 'aarti': 'ganga aarti', 'quill': 'quill ink writing', 'manuscript': 'old manuscript book', 'monk': 'sadhu india', 'storm': 'storm sea waves', 'cyclone': 'cyclone wind palm trees', 'ramesh': 'rameswaram', 'bridge': 'pamban bridge', 'ruins': 'ruins beach church', 'boat': 'fishing boat india sea', 'rain': 'monsoon rain india'}
-WIKI = ['Varanasi ghat video', 'Dhanushkodi', 'Pamban bridge train', 'India village 1930s film', 'India farmer ploughing oxen', 'India bazaar street film']
+CLIPS = {'hookah': 'hookah smoke old', 'well': 'water well rope bucket', 'dustroad': 'dusty road village india', 'factory': 'food factory conveyor'}
+WIKI = []
 EXACT = []
-IDS = {}          # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
-PICS = []
-
-
-def hear(path, key):
-    b = uuid.uuid4().hex
-    body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in (("model", "saarika:v2.5"), ("language_code", "hi-IN")))
-    body += f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + path.read_bytes() + f"\r\n--{b}--\r\n".encode()
-    return json.load(urllib.request.urlopen(urllib.request.Request("https://api.sarvam.ai/speech-to-text", body, {"api-subscription-key": key, "Content-Type": f"multipart/form-data; boundary={b}"}), timeout=90))["transcript"]
-
-
-def take(job):
-    ch, i, text, speaker, pace, temp, env = job
-    try:
-        key = os.environ[env]
-        d = media._post("https://api.sarvam.ai/text-to-speech", {"text": text, "target_language_code": "hi-IN", "speaker": speaker, "model": "bulbul:v3", "pace": pace, "temperature": temp, "speech_sample_rate": 24000}, {"api-subscription-key": key})
-        p = out / f"v-{ch}-{speaker}-{i}.wav"; p.write_bytes(base64.b64decode(d["audios"][0])); return f"HEARD {p.name} | {hear(p, key)}"
-    except Exception as exc:  # noqa: BLE001
-        return f"HEARD {ch}-{i} | {type(exc).__name__} {str(exc)[:120]}"
-
-
-def commons(q):          # real scientific films of Wikimedia Commons, free licences only; the licence is printed for the credit line
-    import time; got = []
-    try:
-        import urllib.parse; time.sleep(8)
-        u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 12, "gsrsearch": q + " filetype:video", "prop": "imageinfo", "iiprop": "url|size|extmetadata"})
-        H = {"User-Agent": "Mozilla/5.0 (free footage search; python-urllib)"}
+IDS = {'fire': 44469, 'fire2': 236711, 'mud': 133858, 'mud2': 133857, 'diya': 105828}
         for n, p in enumerate(json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60)).get("query", {}).get("pages", {}).values()):
             i = p["imageinfo"][0]; m = i.get("extmetadata", {}); f = out / f"w-{q.replace(' ', '_')}-{n}{Path(i['url'].split('?')[0]).suffix}"
             lic = m.get("LicenseShortName", {}).get("value", "?")
