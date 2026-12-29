@@ -1,7 +1,7 @@
 {
  "tail": " Live-action feature film, real human movement at natural speed, true physics, natural light, fine film grain, one continuous shot. Hands, clothes and things stay the same, nobody appears or vanishes.",
  "wA": {
-  "v1": "The camera glides slowly and steadily forward between the dark red seats towards the kneeling young man under the bulb; his right arm pulls the thread up in a wide stroke again and again, the bulb swings a little. The man in front is seen from behind the whole time, his face never comes into view.",
+  "v1": "The young man sits bent over the torn seat before him and sews with small calm movements of his right hand, only his right elbow moves, no thread is seen. The bulb swings a little, dust floats. The camera glides slowly and steadily forward between the dark red seats towards him. The man in front is seen from behind the whole time, his face never comes into view.",
   "v9": "The camera glides slowly and steadily forward between the two standing sons towards the old father who lifts the small red bundle and holds it out to them. The lamp flickers.",
   "v4": "The camera glides slowly and steadily forward between the backs of the waiting people towards the lit open tin box on the counter, the people move their heads and shoulders, the bulb swings."
  },
@@ -11,9 +11,9 @@
   "v29": "The dense crowd walks fast out of the hall towards the standing camera and passes it at both sides, clothes swing. Camera still."
  },
  "wC": {
-  "v30": "The hands turn the empty tin box upside down and tap its bottom, only a few crumbs fall; the waiting people behind look at each other and shake their heads. Camera still.",
-  "v31": "The young man takes the empty tin box in his hands, turns it slowly and looks into it, then lifts his head quickly as if he has an idea. The camera comes slowly nearer from behind. The man in front is seen from behind the whole time, his face never comes into view.",
-  "v35": "The man stirs the hot oil with the long ladle in slow circles, steam and sparks rise, fire light moves on the wall. The camera glides slowly round him. The man in front is seen from behind the whole time, his face never comes into view."
+  "v35": "The man stirs the hot oil with the long ladle in slow circles, steam and sparks rise, fire light moves on the wall. The camera glides slowly round him. The man in front is seen from behind the whole time, his face never comes into view.",
+  "v1": "The young man sits bent over the torn seat before him and sews with small calm movements of his right hand, only his right elbow moves, no thread is seen. The bulb swings a little, dust floats. The camera glides slowly and steadily forward between the dark red seats towards him. The man in front is seen from behind the whole time, his face never comes into view.",
+  "v2": "The right hand pulls the needle with the white thread out of the red cloth in one long steady stroke, the rip closes a little, then the needle goes in again. Camera still, very near."
  },
  "wD": {
   "v28": "The bell on the wall shakes fast and rings, the double door below opens and light falls out. Camera still.",
@@ -106,8 +106,7 @@
   "v64": "The golden packets ride on the conveyor belt towards us without a stop, light runs over the foil. The camera stays low."
  },
  "wV": {
-  "v67": "The belts run, the workers walk between the machines. The camera flies slowly forward high above the hall.",
-  "v2": "The right hand pulls the needle with the white thread out of the red cloth in one long steady stroke, the rip closes a little, then the needle goes in again. Camera still, very near."
+  "v67": "The belts run, the workers walk between the machines. The camera flies slowly forward high above the hall."
  },
- "now": "wA wB wC"
+ "now": " "
 }

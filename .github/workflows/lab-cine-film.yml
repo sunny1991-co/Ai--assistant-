@@ -1,4 +1,5 @@
 name: Lab · people scenes of one film, two batches at once on the idle GPU account (never YouTube)
+# Only the named account: the common one had used its 30 hours on 29 Dec and hid that ours was only busy; now a busy account is waited for.
 # At most SIX scenes a batch: gpu_clip ends each notebook after 60 minutes (27 Dec).
 # studio/lab/cine/film.txt: "quiz gA gB gC" (idle account) or "quiz@common gF" (shared account) or "quiz@own gF" (खुला पिटारा's own account) or "quiz@bhajan gF" (भजन और भाग्य's account, idle time) = channel whose day/X-cine.json holds the batches, then the batches
 on:
@@ -31,9 +32,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KAGGLE_USERNAME_CHANNEL: ${{ needs.which.outputs.acc == 'khoj' && secrets.KAGGLE_USERNAME_KHOJ || needs.which.outputs.acc == 'own' && secrets.KAGGLE_USERNAME_QUIZ || needs.which.outputs.acc == 'bhajan' && secrets.KAGGLE_USERNAME_SANATAN || '' }}
           KAGGLE_API_TOKEN_CHANNEL: ${{ needs.which.outputs.acc == 'khoj' && secrets.KAGGLE_API_TOKEN_KHOJ || needs.which.outputs.acc == 'own' && secrets.KAGGLE_API_TOKEN_QUIZ || needs.which.outputs.acc == 'bhajan' && secrets.KAGGLE_API_TOKEN_SANATAN || '' }}
-          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
-          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_USERNAME: ${{ needs.which.outputs.acc == 'common' && (secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME) || '' }}
+          KAGGLE_API_TOKEN: ${{ needs.which.outputs.acc == 'common' && (secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN) || '' }}
+          KAGGLE_KEY: ${{ needs.which.outputs.acc == 'common' && (secrets.KAGGLE_KEY) || '' }}
           CINE_DAY: ${{ needs.which.outputs.ch }}
           CINE_BATCH: ${{ matrix.b }}
           CINE_WAIT: '18000'

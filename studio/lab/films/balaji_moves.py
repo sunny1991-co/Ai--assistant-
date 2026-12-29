@@ -4,7 +4,7 @@ from PIL import Image
 S="/tmp/claude-0/s/645502887385/scratchpad/bala/"; D="/home/user/Ai--assistant-/studio/lab/day/"
 SL="The camera glides slowly and steadily"
 M={
-1:f"{SL} forward between the dark red seats towards the kneeling young man under the bulb; his right arm pulls the thread up in a wide stroke again and again, the bulb swings a little.",
+1:"The young man sits bent over the torn seat before him and sews with small calm movements of his right hand, only his right elbow moves, no thread is seen. The bulb swings a little, dust floats. The camera glides slowly and steadily forward between the dark red seats towards him.",
 2:"The right hand pulls the needle with the white thread out of the red cloth in one long steady stroke, the rip closes a little, then the needle goes in again. Camera still, very near.",
 4:f"{SL} forward between the backs of the waiting people towards the lit open tin box on the counter, the people move their heads and shoulders, the bulb swings.",
 5:"The farmer in white and the white bullock walk slowly away from us with natural steps, dust rises at their feet and drifts. The camera follows them from behind.",
@@ -85,4 +85,5 @@ if __name__=="__main__":
         im.resize((832,480),Image.LANCZOS).save(D+f"p/v{k}.webp",quality=94)
     p=D+"khoj-cine.json"; J={"tail":TAIL}
     for i in range(0,len(ORDER),3): J["w"+chr(65+i//3)]={f"v{k}":M[k]+(HB if k in HERO else "") for k in ORDER[i:i+3]}
+    J["wC"]={k:J[b][k] for b,k in (("wC","v35"),("wA","v1"),("wV","v2"))}; del J["wV"]["v2"]
     J["now"]=sys.argv[1] if len(sys.argv)>1 else "wA wB wC wD"; json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in J if b[0]=="w" and len(b)==2])
