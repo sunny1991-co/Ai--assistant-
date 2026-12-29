@@ -1,0 +1,36 @@
+# ONE SHEET FOR EVERY STORY FILM (owner, 29 Dec 2026)
+"Ek baar mein hi puri video ka review kar lo: script, thumbnail, movement, insaan kaise chal rahe hain, bheed, log baithe hain to kaise, camera, direction. Sab kuch ek baar mein dekhkar jab banao yah saari cheez fix kar do."
+Filled in BEFORE pictures are made, and the finished film is read against the same sheet once, whole, BEFORE he sees it.
+Measured on 12 parts of 75 s (3 films each of Rishi Docs and Jayansh Insight) and 2 parts of our gold film; counted by Gemini at 4 pictures a second, so near, not exact. Raw: direction-2026-12-29.txt, people-2026-12-29.txt.
+
+| | Rishi Docs | Jayansh | our gold film | our target |
+|---|---|---|---|---|
+| camera stands still | 40 % | 61 % | 79 % | at most 50 % |
+| camera follows a person | 13 % | 13 % | 3 % | at least 13 % |
+| wide shots (we see the place) | 41 % | 46 % | 24 % | about 40 % |
+| person looks into the lens | 1 % | 11 % | 16 % | 0 |
+| people look at each other | 15 % | 47 % | 19 % | at least 35 % |
+| middle length of a shot | 4 s | 2 s | 2.5 s | 2.5-4 s by feeling |
+Scenes where people talk are rare with both of them (3 in 12 parts): here we can be better.
+
+## 1 Script
+One question in the first 15 s, its answer near the end · one person we follow from the first minute · every line can be shown · a number only when the hero feels it · at least 4 talk scenes in a film of 9 minutes · three sources for every fact.
+## 2 Cover and title
+Same question as the film · one big face or thing, eyes on the thing · 3-5 words, readable on a phone · nothing in it that the film does not show.
+## 3 Every shot has seven entries; none may be empty
+who · what he does (one simple deed) · WHERE HE LOOKS · what the hands hold · what lives behind him · camera (from where to where) · light.
+## 4 People
+- Walk: from behind or from the side, feet on the ground (dust, wet, stone), pace fits age and mood; from the front only in a group that talks.
+- Crowd: never a row, never all alike; in front 2-3 people each with his own work (carries, bargains, sits, turns away), the rest blurred; different directions; cart, animal, smoke or cloth moving behind.
+- Sit: on something true to the time (mat, low stool, step, cot); poor or tired = bent back, official = straight; hands always busy (paper, cup, slate, bead, scale).
+- Talk: over the shoulder A, then over the shoulder B, then both from the side; listener nods, looks down or stops his hands; short, voice of the storyteller over it, mouths small.
+- Face: small signs only (eyes down, jaw, breath), no wide eyes, no staring.
+- Hands: five fingers, really hold the thing; the thing stays in the hand to the end of the shot.
+## 5 Camera
+Change by plan: follow from behind → still, person moves → push in to the hand or face → pull back and the place is seen. No two shots after one another with the same camera and size. Each part of 60 s has one uncovering (door, curtain, hill, lid) and one shot from above or far away. Steady and slow, fast only at the turn.
+## 6 Place and light
+Wide first when the place changes · same room, same clothes, same light until time passes · nothing of today in an old story.
+## 7 Sound
+Each deed has its own sound · silence before the heaviest line.
+## 8 Last look, once and whole
+film watched slowly · every shot start, middle, end (smallfaults.py) · `python studio/lab/tools/camcount.py FILE BATCH…` against the table · duel against BOTH channels · repair everything together, then show it once.

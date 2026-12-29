@@ -1,4 +1,5 @@
 # What kind of videos the owner wants (27 Dec 2026, 00:45 IST: "ise apni memory mein save kar lo ki mujhe kis prakar ki video banani hai")
+**Every story film: fill in and check with the one sheet `FILM_SHEET.md` (script, cover, people, crowd, sitting, talk, camera).**
 Read this before making anything. The models are channels he sent himself. Same quality as theirs, on all three channels; his yes before anything is public.
 | Channel | Model | Form |
 |---|---|---|
