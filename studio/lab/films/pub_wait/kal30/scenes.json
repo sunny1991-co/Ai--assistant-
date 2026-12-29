@@ -1,0 +1,338 @@
+[
+ {
+  "from": 0,
+  "to": 2.95,
+  "seen": "boat full of marigolds and lamps under the full moon",
+  "hands": "no people here",
+  "moves": "boat glides towards us, flames flicker",
+  "ok": true
+ },
+ {
+  "from": 2.95,
+  "to": 7.0,
+  "seen": "zodiac wheel",
+  "hands": "no people here",
+  "moves": "wheel turns",
+  "ok": true
+ },
+ {
+  "from": 7.0,
+  "to": 9.15,
+  "seen": "mountains at first light with clouds",
+  "hands": "no people here",
+  "moves": "clouds flow over the ridge",
+  "ok": true
+ },
+ {
+  "from": 9.15,
+  "to": 12.65,
+  "seen": "boat full of marigolds and lamps under the full moon",
+  "hands": "no people here",
+  "moves": "boat glides towards us, flames flicker",
+  "ok": true
+ },
+ {
+  "from": 12.65,
+  "to": 15.15,
+  "seen": "first morning light",
+  "hands": "no people here",
+  "moves": "light and clouds move",
+  "ok": true
+ },
+ {
+  "from": 15.15,
+  "to": 19.9,
+  "seen": "old man drinks tea at the river",
+  "hands": "right hand holds the glass, left on the knee",
+  "moves": "lifts the glass, drinks, lowers it",
+  "ok": true
+ },
+ {
+  "from": 19.9,
+  "to": 20.55,
+  "seen": "zodiac card number 7",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 20.55,
+  "to": 24.5,
+  "seen": "woman puts the phone into the drawer at bedtime",
+  "hands": "one hand at the drawer, other on her knee",
+  "moves": "closes the drawer, smiles sleepily",
+  "ok": true
+ },
+ {
+  "from": 24.5,
+  "to": 25.15,
+  "seen": "zodiac card number 1",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 25.15,
+  "to": 27.15,
+  "seen": "planet Saturn",
+  "hands": "no people here",
+  "moves": "camera flies past it",
+  "ok": true
+ },
+ {
+  "from": 27.15,
+  "to": 29.3,
+  "seen": "man with a shopping list at the vegetables",
+  "hands": "both hands hold the slip, bag on one arm",
+  "moves": "reads, looks up",
+  "ok": true
+ },
+ {
+  "from": 29.3,
+  "to": 29.95,
+  "seen": "zodiac card number 2",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 29.95,
+  "to": 34.5,
+  "seen": "travel seller with a toy aeroplane, woman says no",
+  "hands": "he holds the toy, her arms are folded",
+  "moves": "he lifts it, she shakes her head",
+  "ok": true
+ },
+ {
+  "from": 34.5,
+  "to": 35.15,
+  "seen": "zodiac card number 11",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 35.15,
+  "to": 38.05,
+  "seen": "woman with a finger at her lips",
+  "hands": "right finger at the lips, left arm folded",
+  "moves": "lowers the finger, smiles",
+  "ok": true
+ },
+ {
+  "from": 38.05,
+  "to": 38.62,
+  "seen": "zodiac card number 5",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 38.62,
+  "to": 39.2,
+  "seen": "zodiac card number 10",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 39.2,
+  "to": 39.85,
+  "seen": "zodiac card number 3",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 39.85,
+  "to": 43.1,
+  "seen": "grandmother pours ghee on khichdi",
+  "hands": "right hand with the spoon, left on the table",
+  "moves": "ghee runs down, spoon goes back",
+  "ok": true
+ },
+ {
+  "from": 43.1,
+  "to": 43.75,
+  "seen": "zodiac card number 4",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 43.75,
+  "to": 51.1,
+  "seen": "young man on the roof takes a phone call",
+  "hands": "right hand with the phone, left in the lap",
+  "moves": "lifts the phone, talks, laughs",
+  "ok": true
+ },
+ {
+  "from": 51.1,
+  "to": 54.1,
+  "seen": "mother cooks in a brass pot",
+  "hands": "right hand stirs, left hand at the pot side",
+  "moves": "stirs, steam rises",
+  "ok": true
+ },
+ {
+  "from": 54.1,
+  "to": 54.75,
+  "seen": "zodiac card number 8",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 54.75,
+  "to": 59.0,
+  "seen": "stars in the night sky",
+  "hands": "no people here",
+  "moves": "sky turns",
+  "ok": true
+ },
+ {
+  "from": 59.0,
+  "to": 63.85,
+  "seen": "young man talks with his old employer at the desk",
+  "hands": "his hands open, then folded; old man's hands folded",
+  "moves": "talks, old man nods",
+  "ok": true
+ },
+ {
+  "from": 63.85,
+  "to": 64.5,
+  "seen": "zodiac card number 9",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 64.5,
+  "to": 68.05,
+  "seen": "woman in gold saree hangs a marigold garland",
+  "hands": "both hands hold the garland",
+  "moves": "moves it to the window, laughs",
+  "ok": true
+ },
+ {
+  "from": 68.05,
+  "to": 71.25,
+  "seen": "woman in gold saree hangs a marigold garland",
+  "hands": "both hands hold the garland",
+  "moves": "moves it to the window, laughs",
+  "ok": true
+ },
+ {
+  "from": 71.25,
+  "to": 72.7,
+  "seen": "planet Jupiter",
+  "hands": "no people here",
+  "moves": "planet turns",
+  "ok": true
+ },
+ {
+  "from": 72.7,
+  "to": 74.55,
+  "seen": "small home shrine with lamp and garlands, no statue",
+  "hands": "no people here",
+  "moves": "flame flickers, smoke rises",
+  "ok": true
+ },
+ {
+  "from": 74.55,
+  "to": 75.2,
+  "seen": "zodiac card number 6",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 75.2,
+  "to": 78.75,
+  "seen": "student with a blue file before a door",
+  "hands": "both arms hold the file",
+  "moves": "breathes in, smiles",
+  "ok": true
+ },
+ {
+  "from": 78.75,
+  "to": 82.7,
+  "seen": "dark red planet with the sun behind its edge",
+  "hands": "no people here",
+  "moves": "sun comes round the edge",
+  "ok": true
+ },
+ {
+  "from": 82.7,
+  "to": 86.35,
+  "seen": "student puts the file in her bag",
+  "hands": "both hands hold the file",
+  "moves": "reads it, puts it in the bag",
+  "ok": true
+ },
+ {
+  "from": 86.35,
+  "to": 87.65,
+  "seen": "boat full of marigolds and lamps under the full moon",
+  "hands": "no people here",
+  "moves": "boat glides towards us, flames flicker",
+  "ok": true
+ },
+ {
+  "from": 87.65,
+  "to": 88.3,
+  "seen": "zodiac card number 12",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 88.3,
+  "to": 91.55,
+  "seen": "man in green kurta thanks at the ghat, the boat has come",
+  "hands": "both hands folded",
+  "moves": "bows, looks up with joy",
+  "ok": true
+ },
+ {
+  "from": 91.55,
+  "to": 94.35,
+  "seen": "zodiac wheel",
+  "hands": "no people here",
+  "moves": "wheel turns",
+  "ok": true
+ },
+ {
+  "from": 94.35,
+  "to": 97.4,
+  "seen": "man and woman agree on a partnership, red ledger",
+  "hands": "both shake right hands",
+  "moves": "they shake hands and smile",
+  "ok": true
+ },
+ {
+  "from": 97.4,
+  "to": 100.75,
+  "seen": "same man rows the boat with lamps",
+  "hands": "both hands on one paddle",
+  "moves": "paddle goes through the water",
+  "ok": true
+ },
+ {
+  "from": 100.75,
+  "to": 104.85,
+  "seen": "temple steps with durva grass, modak and lamp",
+  "hands": "no people here",
+  "moves": "flag waves, flame flickers",
+  "ok": true
+ },
+ {
+  "from": 104.85,
+  "to": 107.2,
+  "seen": "priests at the evening aarti, people sit and watch",
+  "hands": "far away, priests hold the lamps",
+  "moves": "flame is swung, smoke rises",
+  "ok": true
+ }
+]
