@@ -17,3 +17,7 @@ Shorts taken out of the films on the days between; daily Rashifal 18:00.
 
 ## After the Balaji film (owner's yes, 29 Dec 2026: "Haan, Balaji film ke baad race wala Short bana kar dikhao")
 - ONE sample Short, own 3D marble race (Blender on GitHub, real physics, own sounds, no game's name or picture). First look at the real views of such running channels. Shown to him only; no fourth channel and nothing public before his decision. The winner must come out of the physics, not be promised beforehand.
+
+## Real places (owner's yes, 29 Dec 2026, about 16:55: "Thk hai lekin lo")
+- Coming films (Ramcharitmanas, Dhanushkodi ...): real photos of India from Wikimedia Commons (CC0, public domain, CC BY only; no SA/NC/ND), with camera and movement put in; the photographer is named in the description. Old photos of real persons are not made to speak or act.
+- Looked at and no use: Internet Archive (15 subjects), Pexels gives no new keys, Mixkit only by hand.
