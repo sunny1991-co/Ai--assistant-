@@ -212,3 +212,9 @@ Things ordinary people see around them every day and do not know the reason of, 
 
 ## Small faults (29 Dec 2026)
 Every video, also the Rashifal and Shorts: before it is shown or published, daily/SMALL_FAULTS.md (tools/smallfaults.py), every shot, ten questions; finding `small_faults` in pass.json.
+
+## Out of ChatGPT's reports, checked (29 Dec 2026)
+- The TITLE alone must be true and must not frighten, also next month: "इसी महीने समय पूरा!" (cylinder) was explained in the film, but not for one who only reads the title.
+- A limit of a fact ("in most kinds", "sometimes also by descent") belongs into the voice too, not only into the description.
+- Question Shorts of सच समझो: one question, one answer, near 35 s (the two best ones were 34-35 s; not proven, to be tested).
+- Links given as proof of demand: look at the date and at the kind of video (trailers, old lessons are no proof).
