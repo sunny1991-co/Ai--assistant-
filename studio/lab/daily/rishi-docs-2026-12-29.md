@@ -1,5 +1,5 @@
 # Rishi Docs (@rishidocs-n8q), sent by the owner 29 Dec 2026, with Jayansh Insight beside it
-Numbers of all 37 videos, covers and 3 stills of each seen by me; films watched whole by Gemini: see the FILM lines in rishi-films.txt, the rest from 30 Dec (free daily limit): `studio/lab/rishi.py`.
+Numbers of all 37 videos, covers and 3 stills of each seen by me; films watched whole by Gemini: 14 asked, 12 with a usable answer, raw in rishi-films-2026-12-29.txt, the rest from 30 Dec (free daily limit): `studio/lab/rishi.py`.
 - 66 days, 11,300 subs, 69.5 lakh views. Middle video 30,646; 9 over 1 lakh, 14 under 10,000; five videos hold 79 percent of all views.
 - Ran: price of 1 rupee 19.0 lakh, Vaishno Devi 17.8, Badrinath 7.8, cooking in weeks of rain 6.6, floods 4.3, wedding 3.0. Not: market 0.016, debt 0.016, lockdown 0.020, rich people 0.032, soap 0.034, childhood 0.033, Kumbh 0.05, Chhath 0.08.
 - So: a thing everybody does or knows (rupee, pilgrimage, rain and food) + "how did they do it then?". Bad luck or a sad subject alone does not run. Same maker, same look: 1,600 or 19 lakh; the QUESTION decides.

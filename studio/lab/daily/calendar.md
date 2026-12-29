@@ -21,3 +21,4 @@ Shorts taken out of the films on the days between; daily Rashifal 18:00.
 ## Real places (owner's yes, 29 Dec 2026, about 16:55: "Thk hai lekin lo")
 - Coming films (Ramcharitmanas, Dhanushkodi ...): real photos of India from Wikimedia Commons (CC0, public domain, CC BY only; no SA/NC/ND), with camera and movement put in; the photographer is named in the description. Old photos of real persons are not made to speak or act.
 - Looked at and no use: Internet Archive (15 subjects), Pexels gives no new keys, Mixkit only by hand.
+- 30 Dec: Rishi Docs, the other 23 films (rishi.py, ten a day).
