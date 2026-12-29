@@ -40,3 +40,8 @@ Order for every shot: real free footage or photo -> our own 3D -> a made clip on
 
 ## The start (owner, 29 Dec 2026: "not slack at all, or people switch to another video")
 First 20 s: no shot over 2.4 s; second 0 = the person in the deed; by second 10 the biggest number or loss; by 20 the open question. First hard blow of the story before 45 s. Pauses there under .4 s. No greeting, no channel name, no logo. The sign film: the one true event of the year in the first 5 s, not "namaskar".
+
+## How the model channels make theirs (30 Dec 2026, read by Gemini; full text how-they-make-2026-12-30.txt)
+- AniMoney (Balaji 1.03 crore, Sumo 22.7 lakh): only drawn pictures, one same hero, camera pans and zooms, small movement (wheel, rain, blink); past in sepia with the year on screen; opens in the middle of a SCENE ("1982, Rajkot, a boy on a bicycle, the shopkeeper sends him away") with short dialogue; calm voice; few texts; shots 2-7 s.
+- HinExp (5.2 lakh): opens with the refused 4,000 crore, text on every sentence, stills up to 9 s.
+- One-sign channels: one god picture for the whole film with falling sparks; man's voice, slow, with pauses; "do not close the video", "tonight 9:30", enemies, promises. We take: speak to ONE person, name a day and hour, short sentences. We never take: fear, sure promises, invented signs, a famous preacher's face.
