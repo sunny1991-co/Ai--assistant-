@@ -1,5 +1,5 @@
 {
- "tail": " Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes.",
+ "tail": " Hand-drawn 2D animated film, clean ink outlines, flat painted colours, the drawing style stays exactly the same from the first to the last frame, smooth natural character animation, one continuous shot. Nobody looks into the camera. Faces, hands, clothes and things stay the same, nobody appears or vanishes.",
  "wA": {
   "v105": "The old man keeps his eyes down on the packet in his hands the whole time, he looks into it, turns it a little, raises his eyebrows and nods to himself with closed lips. He never looks up. The camera comes slowly nearer from the side.",
   "v11": "The three young men walk on away from us down the lane, their feet touch the dusty ground, the left one keeps his suitcase in his hand, the middle one turns his head to the right one while they talk. The camera follows them from behind at walking pace.",
@@ -106,7 +106,7 @@
  "wV": {
   "v67": "The belts run, the workers walk between the machines. The camera flies slowly forward high above the hall."
  },
- "now": "",
+ "now": "dA",
  "wW": {
   "v71": "The flame flickers, one man bows his head into his hand, the shadows move. The camera glides slowly and steadily forward to the lamp.",
   "v73": "He walks slowly down the steps, the beam of the torch runs over the steps in front of him. The camera follows behind him. The man in front is seen from behind the whole time, his face never comes into view.",
@@ -181,5 +181,10 @@
   "v106": "The hand sinks towards the pen, stops just above it, waits, and pulls slowly back. Camera still, very near.",
   "v109": "The golden crisps flow through the channel like a river, steam rises. The camera glides slowly along the channel.",
   "v37": "The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."
+ },
+ "tail_photo": " Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes.",
+ "dA": {
+  "dm1": "The old shopkeeper frowns, shakes his head and waves his open hand away twice: no. The young man lowers the packet slowly, his shoulders sink, he blinks and looks down. The camera glides slowly forward toward the two.",
+  "dm2": "The old farmer lays the small white bundle into the young man's hands and lets go, then lays one hand on the young man's arm. The young man looks at the bundle and nods slowly. The two boys behind watch and blink. The camera moves slowly in a small arc around them."
  }
 }
