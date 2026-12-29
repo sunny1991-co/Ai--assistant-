@@ -66,7 +66,7 @@
   ],
   "i17": [
    "",
-   "An Indian man of thirty-eight with short beard in a sea-green kurta sits in a small wooden rowing boat on a calm wide river at sunset and rows with two wooden oars, one in each hand, calm patient face, oil lamps glow in front of the boat. Exactly one person."
+   "Side view: an Indian man of thirty-eight with short black beard in a sea-green kurta sits in a small wooden rowing boat on a calm wide river at sunset and paddles, both of his hands grip one single wooden paddle whose blade dips into the water beside the boat, calm patient face; in the bow of the boat stand three burning oil lamps between marigolds. Exactly one person, exactly one paddle."
   ],
   "i18": [
    "",
@@ -74,30 +74,14 @@
   ]
  },
  "seeds": [
-  9503,
-  9604
+  9705,
+  9806,
+  9907
  ],
  "tail": " High-end 3D animated feature film look, true Indian faces, expressive, warm cinematic light, rich detail, everyone has exactly two arms and two hands with five fingers. Vertical picture, faces and action in the upper two thirds. No text, no letters, no clocks.",
  "talks": [],
  "todo": [
-  "i1",
-  "i2",
-  "i3",
-  "i4",
-  "i5",
-  "i6",
-  "i7",
-  "i8",
-  "i9",
-  "i10",
-  "i11",
-  "i12",
-  "i13",
-  "i14",
-  "i15",
-  "i16",
-  "i17",
-  "i18"
+  "i17"
  ],
  "run": "30 Dec Rashifal"
 }
