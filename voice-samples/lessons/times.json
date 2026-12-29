@@ -107,6 +107,546 @@
 "seconds": 19.96,
 "text": "e49d9e4b6d60"
 },
+"bihar-ancient-1": {
+"at": [
+0.0,
+6.68,
+11.95
+],
+"seconds": 18.36,
+"text": "0721bb7c5389"
+},
+"bihar-ancient-2": {
+"at": [
+0.0,
+5.13,
+10.71
+],
+"seconds": 17.26,
+"text": "962b363c5335"
+},
+"bihar-ancient-3": {
+"at": [
+0.0,
+5.7,
+11.01
+],
+"seconds": 16.2,
+"text": "e9c1b0315512"
+},
+"bihar-ancient-4": {
+"at": [
+0.0,
+4.69,
+11.04
+],
+"seconds": 13.58,
+"text": "d5bcfe938f6a"
+},
+"bihar-ancient-5": {
+"at": [
+0.0,
+3.71,
+7.96
+],
+"seconds": 14.12,
+"text": "3d7a38488507"
+},
+"bihar-ancient-6": {
+"at": [
+0.0,
+6.16,
+12.12
+],
+"seconds": 17.8,
+"text": "f0f95fdc1ea7"
+},
+"bihar-culture-1": {
+"at": [
+0.0,
+5.89,
+11.15
+],
+"seconds": 15.11,
+"text": "8a534b78fb25"
+},
+"bihar-culture-2": {
+"at": [
+0.0,
+3.94,
+9.73
+],
+"seconds": 14.93,
+"text": "4decad3a7c1f"
+},
+"bihar-culture-3": {
+"at": [
+0.0,
+7.55,
+12.45
+],
+"seconds": 18.88,
+"text": "2e2ef64f248a"
+},
+"bihar-culture-4": {
+"at": [
+0.0,
+5.4,
+9.38
+],
+"seconds": 14.66,
+"text": "69b43f24b370"
+},
+"bihar-culture-5": {
+"at": [
+0.0,
+5.08,
+9.51
+],
+"seconds": 13.76,
+"text": "b8bcc6bb08bd"
+},
+"bihar-culture-6": {
+"at": [
+0.0,
+4.96,
+10.81
+],
+"seconds": 16.28,
+"text": "d95d22acaa02"
+},
+"bihar-freedom-1": {
+"at": [
+0.0,
+7.84,
+15.0
+],
+"seconds": 22.31,
+"text": "0a9ed21716c5"
+},
+"bihar-freedom-2": {
+"at": [
+0.0,
+5.03,
+9.63
+],
+"seconds": 14.47,
+"text": "ae9106a33a30"
+},
+"bihar-freedom-3": {
+"at": [
+0.0,
+7.38,
+13.7
+],
+"seconds": 19.87,
+"text": "0d0c5201f524"
+},
+"bihar-freedom-4": {
+"at": [
+0.0,
+4.69,
+10.18
+],
+"seconds": 14.84,
+"text": "a7bcd2433c8b"
+},
+"bihar-freedom-5": {
+"at": [
+0.0,
+5.29,
+10.46
+],
+"seconds": 15.38,
+"text": "88f44ffb4c3e"
+},
+"bihar-freedom-6": {
+"at": [
+0.0,
+6.82,
+15.02
+],
+"seconds": 20.88,
+"text": "482dbd9bfa4f"
+},
+"bihar-geography-1": {
+"at": [
+0.0,
+2.79,
+10.28
+],
+"seconds": 14.75,
+"text": "ea6d36882bc9"
+},
+"bihar-geography-2": {
+"at": [
+0.0,
+4.66,
+9.28
+],
+"seconds": 14.74,
+"text": "b48ed2d808fd"
+},
+"bihar-geography-3": {
+"at": [
+0.0,
+3.69,
+9.17
+],
+"seconds": 15.83,
+"text": "31e48b1e750e"
+},
+"bihar-geography-4": {
+"at": [
+0.0,
+4.12,
+9.35
+],
+"seconds": 14.84,
+"text": "2c5151121619"
+},
+"bihar-geography-5": {
+"at": [
+0.0,
+3.77,
+10.14
+],
+"seconds": 15.2,
+"text": "9f3e89d436b2"
+},
+"bihar-geography-6": {
+"at": [
+0.0,
+3.78,
+8.76
+],
+"seconds": 14.21,
+"text": "7e145e8b510b"
+},
+"bihar-government-1": {
+"at": [
+0.0,
+8.14,
+14.47
+],
+"seconds": 19.24,
+"text": "86edf70d0794"
+},
+"bihar-government-2": {
+"at": [
+0.0,
+2.55,
+7.7
+],
+"seconds": 10.8,
+"text": "1b80f51e992d"
+},
+"bihar-government-3": {
+"at": [
+0.0,
+6.07,
+10.7
+],
+"seconds": 18.16,
+"text": "55c14aef140c"
+},
+"bihar-government-4": {
+"at": [
+0.0,
+5.44,
+10.71
+],
+"seconds": 16.55,
+"text": "ac8c8909dc02"
+},
+"bihar-government-5": {
+"at": [
+0.0,
+4.53,
+8.48
+],
+"seconds": 13.57,
+"text": "761861168acb"
+},
+"bihar-government-6": {
+"at": [
+0.0,
+3.75,
+9.38
+],
+"seconds": 16.9,
+"text": "55c9ec6a15bd"
+},
+"bihar-industry-1": {
+"at": [
+0.0,
+9.59,
+15.07
+],
+"seconds": 20.05,
+"text": "a731041c562b"
+},
+"bihar-industry-2": {
+"at": [
+0.0,
+4.41,
+8.18
+],
+"seconds": 13.04,
+"text": "66b4c8daa3f6"
+},
+"bihar-industry-3": {
+"at": [
+0.0,
+4.88,
+11.51
+],
+"seconds": 16.46,
+"text": "f2a8c0b98f27"
+},
+"bihar-industry-4": {
+"at": [
+0.0,
+2.69,
+7.75
+],
+"seconds": 12.49,
+"text": "5f2bf304d051"
+},
+"bihar-industry-5": {
+"at": [
+0.0,
+5.09,
+9.24
+],
+"seconds": 14.58,
+"text": "7661aae3a106"
+},
+"bihar-industry-6": {
+"at": [
+0.0,
+5.73,
+11.49
+],
+"seconds": 19.06,
+"text": "c4f073384fb1"
+},
+"bihar-intro-1": {
+"at": [
+0.0,
+7.81,
+11.82
+],
+"seconds": 17.53,
+"text": "12bad073c574"
+},
+"bihar-intro-2": {
+"at": [
+0.0,
+6.96,
+10.04
+],
+"seconds": 16.46,
+"text": "429f1b5af2be"
+},
+"bihar-intro-3": {
+"at": [
+0.0,
+4.51,
+9.87
+],
+"seconds": 14.85,
+"text": "d6d5e8e4080b"
+},
+"bihar-intro-4": {
+"at": [
+0.0,
+5.1,
+10.79
+],
+"seconds": 17.18,
+"text": "624e96b39adf"
+},
+"bihar-intro-5": {
+"at": [
+0.0,
+4.4,
+8.42
+],
+"seconds": 13.22,
+"text": "0bda9f632f9e"
+},
+"bihar-intro-6": {
+"at": [
+0.0,
+5.84,
+12.03
+],
+"seconds": 17.25,
+"text": "2398096d4e24"
+},
+"bihar-medieval-1": {
+"at": [
+0.0,
+5.24,
+10.52
+],
+"seconds": 16.64,
+"text": "3c0e4fa255dd"
+},
+"bihar-medieval-2": {
+"at": [
+0.0,
+4.3,
+9.73
+],
+"seconds": 15.63,
+"text": "9508b6fb7444"
+},
+"bihar-medieval-3": {
+"at": [
+0.0,
+5.06,
+10.35
+],
+"seconds": 15.11,
+"text": "afef3aa18279"
+},
+"bihar-medieval-4": {
+"at": [
+0.0,
+5.07,
+10.51
+],
+"seconds": 17.62,
+"text": "80bca8440451"
+},
+"bihar-medieval-5": {
+"at": [
+0.0,
+5.19,
+10.19
+],
+"seconds": 14.48,
+"text": "75f375a1a969"
+},
+"bihar-medieval-6": {
+"at": [
+0.0,
+5.12,
+11.63
+],
+"seconds": 17.8,
+"text": "599d9c02c957"
+},
+"bihar-places-1": {
+"at": [
+0.0,
+5.17,
+10.06
+],
+"seconds": 14.39,
+"text": "d4ebb54c6bb9"
+},
+"bihar-places-2": {
+"at": [
+0.0,
+4.94,
+11.36
+],
+"seconds": 15.74,
+"text": "8f93298dec32"
+},
+"bihar-places-3": {
+"at": [
+0.0,
+4.12,
+9.3
+],
+"seconds": 15.56,
+"text": "9e48565ea9d3"
+},
+"bihar-places-4": {
+"at": [
+0.0,
+5.19,
+10.24
+],
+"seconds": 18.34,
+"text": "b4d30459c778"
+},
+"bihar-places-5": {
+"at": [
+0.0,
+6.47,
+12.35
+],
+"seconds": 18.88,
+"text": "db10f80f35c7"
+},
+"bihar-places-6": {
+"at": [
+0.0,
+4.94,
+10.58
+],
+"seconds": 15.2,
+"text": "e38cd2c6fe55"
+},
+"bihar-rivers-1": {
+"at": [
+0.0,
+5.64,
+10.19
+],
+"seconds": 14.39,
+"text": "8493d81bd3c2"
+},
+"bihar-rivers-2": {
+"at": [
+0.0,
+6.55,
+12.09
+],
+"seconds": 14.84,
+"text": "69ebaaa82875"
+},
+"bihar-rivers-3": {
+"at": [
+0.0,
+5.31,
+11.61
+],
+"seconds": 18.16,
+"text": "56bdc078a188"
+},
+"bihar-rivers-4": {
+"at": [
+0.0,
+3.69,
+8.04
+],
+"seconds": 13.67,
+"text": "a3f3d03f52c9"
+},
+"bihar-rivers-5": {
+"at": [
+0.0,
+3.86,
+9.13
+],
+"seconds": 12.95,
+"text": "59ebd49beffc"
+},
+"bihar-rivers-6": {
+"at": [
+0.0,
+4.41,
+9.79
+],
+"seconds": 14.84,
+"text": "09fc06122e23"
+},
 "common-questions-1": {
 "at": [
 0.0,
