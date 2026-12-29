@@ -13,6 +13,7 @@ for k in ORDER:
 for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for k in ORDER[i*3:i*3+3]}
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])
 J["w0"]["v37"]="The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."      # 29 Dec: first take broke and vanished
+J["w0"]["v112"]="An empty dark table with stacks of old coins and one coin lying in front, nothing else in the picture until the end. A narrow beam of warm light travels slowly over the stacks and the metal glints, dust floats in the beam. The camera glides slowly sideways along the coins, close to the table."      # 29 Dec: first take let a strange man come up behind the coins
 json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
 Image.open(S+"v11f.png").convert("RGB").resize((832,480),Image.LANCZOS).save(D+"p/v11.webp",quality=96)       # first take lost the box on the shoulder: starts again from its own clean frame
 J["w7"]["v76"]="Three empty metal tin boxes stand on the shelf, they stay empty bare metal the whole time, nothing comes out of them and nothing appears in them, no person and no face anywhere. The bulb swings a little and the shadows move. The camera glides slowly forward to the middle box."
