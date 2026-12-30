@@ -43,7 +43,7 @@ def word(t,z,col):
 CP=[(round(c[0]*FPS),round(c[1]*FPS),word(c[2],c[5],(255,214,90) if c[3] else (255,255,255))) for c in g["CAP"]]
 def render(i,cam):
     s=SH[i]; c,p=clip(s[2]); f0,f1=T0[i],T0[i+1]; n=f1-f0; L=LIM.get(c,[0,4]); (z0,z1),a,b=cam
-    use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps(["v2",c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
+    use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps(["v3",c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
     if os.path.exists(dst): return
     for x in Path("../look/shots").glob(f"{i:03d}-*"): x.unlink()
     v=cv2.VideoCapture(big(p,c)); F=[]
