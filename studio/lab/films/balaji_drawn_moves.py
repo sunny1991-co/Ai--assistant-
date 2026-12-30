@@ -6,7 +6,9 @@ sys.path.insert(0,"/home/user/Ai--assistant-/studio/lab/films"); S="/tmp/claude-
 import balaji_moves as A, balaji_moves2 as B
 OLD={int(k):v for k,v in json.load(open(S+"oldmoves.json")).items()}
 OLD={**{k:v for k,v in A.M.items() if isinstance(v,str)},**{k:(v if isinstance(v,str) else v[-1]) for k,v in B.P.items() if str(k).isdigit() and isinstance(v if isinstance(v,str) else v[-1],str)},**OLD}
-MV={"cr1":"The man pedals: his legs push the two pedals round and round in an even rhythm, knees go up and down, his body sways a little, the bag of crisps trembles. The bicycle stays exactly in the middle of the picture at the same place, the green background stays plain green. The camera does not move at all.",
+MV={"rchips":"A brown hand comes in from the right, takes one crisp from the tray and goes out again, a few crisps slide after it. The camera comes slowly nearer from above.",
+"x15":"The two women on the left step up to the two others, they nod to each other and talk, one laughs and moves her hand, the steel boxes swing a little, their sarees sway. The camera glides slowly sideways.",
+"cr1":"The man pedals: his legs push the two pedals round and round in an even rhythm, knees go up and down, his body sways a little, the bag of crisps trembles. The bicycle stays exactly in the middle of the picture at the same place, the green background stays plain green. The camera does not move at all.",
 1:"The young man sits before the torn seat and sews with small calm movements of his right arm, his back moves a little. The bulb swings gently, dust floats. The camera glides slowly forward between the dark red seats towards him.",
 2:"The hand pulls the needle with the white thread upward out of the red cloth in one long steady stroke, then lowers it again to the seat. The camera comes slowly nearer.",
 4:"The young man lifts the lid, looks into the empty tin and lifts his head slowly to the waiting people, the people hold out their coins and move their heads. The bulb swings. The camera glides slowly forward to him.",
@@ -129,7 +131,7 @@ MV.update({      # third drawings (seed 5701)
 "x14":"The people push forward to the lit counter, wave their raised hands and move their heads, we see only their backs. The camera glides slowly forward behind them.",
 "x2":"The young man takes the round crisp from his lips, looks at it, chews and nods with a growing smile. The bulb swings a little. The camera comes slowly nearer to him.",
 "x8":"The shopkeeper pushes one bag to the boy, the boy takes it with both hands and smiles, the man and the woman behind him move nearer. The camera moves slowly sideways along the counter."})
-CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
+CROP={"x15":(.86,.75,1),1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
     return t
