@@ -49,7 +49,7 @@ def pick(F,q,e,x,swing):                       # the picture between two picture
         y=w-r/2-(w-y)**2/(2*r) if y>w-r else r/2+y*y/(2*r) if y<r and x>=w else y; x=y
     x=min(max(x,0),w); a=int(x); t=x-a
     return F[q+a] if t<.04 or a>=w else cv2.addWeighted(F[q+a],1-t,F[q+a+1],t,0)
-SWING={"n43","n84","x2","n36","n61","n64","n45","n89","n74","n110","n131","n30","n67","rfire","rmud","n15","rsteam","n23"}      # small handwork, steam, sitting: goes to and fro instead of crawling; never a walk
+SWING={"n43","n84","x2","n36","n61","n64","n45","n89","n74","n110","n131","n30","n67","rfire","rmud","n15","rsteam","n23","rdiya","n49","n55","n80","rseats"}      # small handwork, steam, sitting: goes to and fro instead of crawling; never a walk
 def render(i,cam):
     s=SH[i]; c,p=clip(s[2]); f0,f1=T0[i],T0[i+1]; n=f1-f0; L=LIM.get(c,[0,4]); (z0,z1),a,b=cam
     use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps((["v4"] if slow(c,L,n)<.98 else ["v3"])+[c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
