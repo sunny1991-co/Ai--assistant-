@@ -106,6 +106,10 @@ EXTRA.update({
 NEW.update({      # second try after looking at the clips: a box floated behind the shoulder; all workers looked at us
 11:"A narrow old Indian town street of the 1970s in dusty morning light: three brothers seen from behind walk away from us side by side. The left one in a white checked shirt has empty hands, the middle one in a sky-blue shirt carries one small tin trunk by its handle in his left hand, the right one in an olive shirt carries one cloth bag in his right hand. Nothing on their shoulders. Old houses with wooden balconies on both sides.",
 52:"Evening before the gate of an Indian factory, seen from the side: a long row of men and women workers in blue uniform walks from left to right through the picture, all in side view, looking ahead to the right and talking with each other, steel tiffin boxes in some hands, low orange sun behind the wall and trees."})
+NEW.update({      # crisps came as stars and cookies
+23:"Very near from above on a dark wooden counter under a yellow bulb: a round flat tin box half full of thin round golden yellow potato slices fried crisp, each one a plain round disc, a brown hand takes two of the round discs out with thumb and finger.",
+26:"Very near: two brown hands hold a clear plastic bag tied at the top, filled with thin round golden yellow potato slices fried crisp, each one a plain round disc, dark wooden counter behind, yellow bulb light.",
+37:"Very near at night in the light of an oil lamp: a brown hand holds one thin round potato slice, fried much too dark, brown at the edge, before the lamp; on a steel plate below lie more thin round dark slices."})
 def todo(): return [k for k in used if k in P and k not in HAVE]
 if __name__=="__main__":
     if sys.argv[1]=="list":

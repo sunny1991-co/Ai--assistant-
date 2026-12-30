@@ -61,6 +61,20 @@ MV={"cr1":"The man pedals: his legs push the two pedals round and round in an ev
 129:"The man in the sky-blue shirt walks through the door into the hall and looks round, the workers stir in the big vats, steam rises. The camera follows him from behind.",
 130:"The man at the left speaks and moves his open hand, the brother opposite lowers his head slowly and nods, the lantern flame flickers. The camera moves slowly in an arc nearer to the lantern.",
 131:"The old man turns the golden chip slowly against the light, looks at it closely, smiles and nods, the chips on the belt move on. The camera moves slowly nearer to his face."}
+MV.update({
+36:"The hand holds the ladle with the dark burnt crisps over the bubbling oil, oil drips down, the oil bubbles, steam rises. The camera comes slowly nearer.",
+41:"The women cut potatoes with quick small hand movements and talk with each other, one bends to the drying slices and turns them over. The camera glides slowly forward from above.",
+45:"The conveyor belt carries the round golden crisps towards us without a stop, the two workers sort with quick hands and look only at the belt. The camera glides low over the belt.",
+58:"The man behind the counter gives a box to the customer in front of him, the customer takes it and goes away to the side, the queue moves on one step. The camera glides slowly forward along the queue.",
+59:"The young woman looks down at the box of popcorn, smiles, turns to the left and reaches it to somebody at the side. The camera moves slowly in an arc around her.",
+61:"The knife peels a long strip of skin from the potato, the strip falls into the tub, the water ripples. Two hands only. The camera comes slowly nearer.",
+63:"The woman turns the drying potato slices over one after another with quick fingers, the cloths lift a little in the wind. The camera glides slowly forward from above.",
+64:"The golden packets ride on the conveyor belt without a stop, light runs over the foil, the workers at the sides pick up packets. The camera glides slowly sideways along the belt.",
+67:"The two belts run and carry the crisps, the workers walk between the machines. The camera flies slowly forward high through the hall.",
+76:"Dust floats, the bulb swings a little and the shadows of the three tins move over the wall. The camera glides slowly from left to right along the shelf.",
+101:"The white lorries drive on towards us one behind the other, the headlights glitter, dust rises. The camera moves slowly sideways.",
+105:"The old man looks into the small packet, raises his eyebrows, laughs with closed lips and nods to himself. The camera comes slowly nearer in an arc.",
+108:"The lorries move slowly away from the ramps, people carry boxes, mist drifts over the fields. The camera flies slowly forward from above."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
