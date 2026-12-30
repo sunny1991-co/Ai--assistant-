@@ -36,9 +36,13 @@ def ball(n):
         k=Image.new("RGBA",I.size,(0,0,0,0)); dd=ImageDraw.Draw(k); dd.ellipse((16,z-26,2*z-16,z+26),outline=(222,206,164,235),width=9); k=k.rotate(18,resample=Image.BICUBIC); top=np.array(k); ff=Image.fromarray(top); J2=Image.new("RGBA",I.size,(0,0,0,0)); J2.alpha_composite(ff); J2.alpha_composite(I); half=np.array(ff); hy=np.arange(z*2)[:,None]+(np.arange(z*2)[None]-z)*math.tan(math.radians(18)); half[hy<z]=0; J2.alpha_composite(Image.fromarray(half)); I=J2
     return I
 RM=(R1+R2)/2-14
-def put(im,n,a,rm=RM):
-    b=BL[n]; X,Y=CX+rm*math.cos(a),CY+rm*math.sin(a); im.alpha_composite(b,(int(X-b.width/2),int(Y-b.height/2))); text(ImageDraw.Draw(im),(X,Y+68),n,F(36),(255,255,255,255))
+def put(im,n,a,rm=RM):            # on the sides further in, so that the name of the sign stays free
+    b=BL[n]; a+=TW.get(n,0); rm-=34*abs(math.cos(a)); X,Y=CX+rm*math.cos(a),CY+rm*math.sin(a); im.alpha_composite(b,(int(X-b.width/2),int(Y-b.height/2))); up=TW.get(n,0)*math.cos(a)<-.09; text(ImageDraw.Draw(im),(X,Y+(-70 if up else 68)),n,F(36),(255,255,255,255))
 M=J["moves"]; BL={n:ball(n) for n in {m[0] for m in M}|{r[0] for r in J.get("rest",[])}}
+_e=[(m[0],m[2]) for m in M]+[tuple(r) for r in J.get("rest",[])]; TW={}      # two planets in one house stand side by side
+for n,s in _e:
+    g9=[x for x,y in _e if y==s]
+    if len(g9)>1: TW[n]=(g9.index(n)-(len(g9)-1)/2)*math.radians(13.5)
 for n,s in J.get("rest",[]): put(base,n,ang(s))
 dd=ImageDraw.Draw(base); text(dd,(330,520),J["title"],F(J.get("tz",104)),(*G,255),"lm")
 for k,t in enumerate(J["sub"].split("|")): text(dd,(334,650+k*84),t,F(56),(240,243,255,255),"lm")
