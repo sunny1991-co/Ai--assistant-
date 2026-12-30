@@ -23,6 +23,11 @@ for s in range(12):
     a=ang(s)+math.pi/12; d.line((CX+R1*math.cos(a),CY+R1*math.sin(a),CX+R2*math.cos(a),CY+R2*math.sin(a)),fill=(*G,170),width=3)
     a=ang(s); h=(s-LG)%12; e=R2-58-34*abs(math.cos(a)); text(d,(CX+e*math.cos(a),CY+e*math.sin(a)),SG[s],F(50),(255,240,205,255)); e=R1+38; text(d,(CX+e*math.cos(a),CY+e*math.sin(a)),str(h+1),F(34),(150,165,215,255))
 hub=None
+for h9 in J.get("hi",[]): base.alpha_composite(wedge((LG+h9-1)%12,(255,206,110),95))
+if J.get("hi"):
+    d=ImageDraw.Draw(base)
+    for h9 in J["hi"]:
+        a=ang((LG+h9-1)%12); e=(R1+R2)/2-10; text(d,(CX+e*math.cos(a),CY+e*math.sin(a)),str(h9),F(120),(255,232,170,255))
 def ball(n):
     z=112; im=np.zeros((z*2,z*2,4),np.float32); yy,xx=np.mgrid[-1:1:z*2j,-1:1:z*2j]; r=np.hypot(xx,yy); c=np.array(PC[n],np.float32); m=r<.46; nz=np.sqrt(np.clip(.46**2-r**2,0,1))/.46; l=np.clip(.25+.95*(nz*.62-xx/.46*.5-yy/.46*.5),.12,1.35)
     band=1+.10*np.sin(yy*46+np.sin(xx*7)) if n in("शनि","गुरु") else 1; im[...,:3]=(c*(l*band)[...,None]); im[...,3]=np.clip((.46-r)*z,0,1); gl=np.exp(-((r-.4)/.24)**2)*.42*(r>=.44); im[...,:3][~m]=c*1.25; im[...,3]=np.maximum(im[...,3],gl)
@@ -50,6 +55,12 @@ for i in range(N):
         g=min(1,max(0,(t-.56)/.12))*(.75+.25*math.sin(i/FPS*4)); al=hot[...,3:]/255.*g; im=im*(1-al)+hot[...,:3]*al
     k=min(1,max(0,(t-.5)/.1)) if HB is not None else 0; im=lay(im,HA,1-k) if k<1 else im; im=lay(im,HB,k) if k>0 else im
     im=Image.fromarray(im.clip(0,255).astype(np.uint8)).convert("RGBA")
+    if J.get("ray"):                                             # the look of a planet: a band of light to the own sign
+        g=min(1,max(0,(t-J.get("rt",.55))/.18))
+        if g>0:
+            q=Image.new("RGBA",(W,H),(0,0,0,0)); e=ImageDraw.Draw(q); a=ang(J["ray"][0]); b=ang(J["ray"][1]); p0=(CX+RM*math.cos(a),CY+RM*math.sin(a)); p1=(CX+(RM+60)*math.cos(b),CY+(RM+60)*math.sin(b)); p1=(p0[0]+(p1[0]-p0[0])*g,p0[1]+(p1[1]-p0[1])*g)
+            for w9,al9 in((90,22),(56,38),(24,80),(7,200)): e2=Image.new("RGBA",(W,H),(0,0,0,0)); ImageDraw.Draw(e2).line((*p0,*p1),fill=(255,214,120,al9),width=w9); q.alpha_composite(e2)
+            im.alpha_composite(q)
     for n,s0,s1 in M:
         dl=((s1-s0+6)%12)-6; put(im,n,ang(s0)-dl*math.pi/6*u)
     z=.75*(1+.07*es(t)); fx,fy=1280+30*es(t),720; A=np.float32([[z,0,960-fx*z],[0,z,540-fy*z]]); P.stdin.write(cv2.warpAffine(np.array(im.convert("RGB")),A,(1920,1080),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE).tobytes())
