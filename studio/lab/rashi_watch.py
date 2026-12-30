@@ -24,3 +24,4 @@ for v in RIVALS:
         def post(url, body, headers, timeout=300, a=a, b=b): return writer._post(url, dict(body, contents=[{"role": "user", "parts": [{"text": "FIRST:"}, a, {"text": "SECOND:"}, b, {"text": ASK}]}]), headers, timeout=timeout)
         go(f"DUEL {v} {order}", a, ASK, post); time.sleep(10)
 video_watch.forget(up, key[0])
+# run 1: our film as a small rough copy
