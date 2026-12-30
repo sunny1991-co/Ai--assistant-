@@ -15,7 +15,7 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {'tulsi': 'tulsi plant', 'basil': 'holy basil', 'jungle': 'forest night', 'fogtree': 'foggy forest winter', 'banyan': 'banyan tree', 'palace': 'india palace', 'raja': 'rajasthan palace', 'fruit': 'fruit basket', 'apple': 'apple hands', 'venusmoon': 'crescent moon', 'roof': 'dawn city sky', 'fan': 'ceiling fan', 'writing': 'writing notebook', 'homeless': 'homeless winter', 'water': 'water glass', 'suryaarghya': 'sunrise river prayer', 'campfire': 'campfire night', 'pathjungle': 'forest path fog', 'coldnight': 'snow night tree', 'phone': 'online shopping phone'}
+CLIPS = {'sealone': 'ocean waves night', 'moonsea': 'moon sea night', 'waves2': 'waves rocks sunset', 'shivling': 'shiva lingam', 'shivtemple': 'shiva temple india', 'abhishek': 'pouring milk ritual', 'somnath': 'temple sea india', 'rice': 'rice bowl hands', 'emailman': 'typing laptop morning', 'callsmile': 'man phone call smiling', 'keyopen': 'opening shop shutter', 'teakettle': 'tea kettle steam morning', 'oldmother': 'elderly woman smiling india', 'chestcold': 'warm water drink', 'queue': 'desk papers pile', 'moonwane': 'half moon night', 'cloudmoon': 'moon clouds night', 'bells': 'temple bell', 'handsold': 'elderly hands holding', 'sunfog': 'winter fog sunrise india'}
 WIKI = []
 EXACT = []
 IDS = {}      # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
