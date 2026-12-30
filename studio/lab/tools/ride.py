@@ -13,6 +13,7 @@ def key(f):
     """green -> clear; takes the green edge out of the colours"""
     g=f.astype(np.float32); b_,g_,r_=g[...,0],g[...,1],g[...,2]; d=g_-np.maximum(b_,r_); a=1-np.clip((d-18)/52,0,1); g[...,1]=np.minimum(g_,np.maximum(b_,r_)+6); 
     br=np.clip((g[...,2]-g[...,0]-25)/40,0,1); g[...,1]*=1-.09*br; g*=(1-.07*br)[...,None]      # skin and trousers warmer, as in the other shots
+    B,G,R_=g[...,0],g[...,1],g[...,2]; sk=np.clip((R_-150)/40,0,1)*np.clip((R_-B-55)/30,0,1)*np.clip((.70-G/np.maximum(R_,1))/.06,0,1); g*=1-sk[...,None]*np.float32([.27,.19,.25])      # skin brown as in the other shots, not orange
     return g,a
 def spokes(h,w,cx,cy,r,ang,n=32):
     """thin crossing spokes, hub and a valve, so that the eye sees the turn"""
@@ -28,7 +29,7 @@ F=frames(J["clip"]); fh,fw=F[0].shape[:2]; S=J.get("scale",1)*H/fh; bw,bh=round(
 WH=[[v*S for v in w] for w in J["wheels"]]; R=np.mean([w[3] for w in WH]); lo=max(w[1]+w[3] for w in WH); mx=np.mean([w[0] for w in WH]); X0=J.get("x",.5)*W-mx; Y0=J.get("ground",.9)*H-lo
 strip=[]
 for p in J["street"]:
-    im=cv2.imread(p); h,w=im.shape[:2]; cut=J.get("cut",.0); im=im[:,int(cut*w):int((1-cut)*w)]; k=H*J.get("street_scale",1.12)/h; im=cv2.resize(im,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC); strip.append(im)
+    im=cv2.imread(p); h,w=im.shape[:2]; cut=J.get("cut",.0); cut=cut[len(strip)] if isinstance(cut,list) else cut; im=im[:,int(cut*w):int((1-cut)*w)]; k=H*J.get("street_scale",1.12)/h; im=cv2.resize(im,None,fx=k,fy=k,interpolation=cv2.INTER_CUBIC); strip.append(im)
     if J.get("road"):       # the edge of the road (0..1 of each picture) and its colour the same in all pictures
         ry=J["road"][len(strip)-1]*im.shape[0]; dy=J["road"][0]*im.shape[0]-ry; im=cv2.warpAffine(im,np.float32([[1,0,0],[0,1,dy]]),(im.shape[1],im.shape[0]),borderMode=cv2.BORDER_REPLICATE); y=int(J["road"][0]*im.shape[0])+4
         if len(strip)>1:
@@ -51,10 +52,12 @@ def layer(i):
     if i in LAY: return LAY[i]
     LAY.clear(); c,a=key(cv2.resize(F[i],(bw,bh),interpolation=cv2.INTER_CUBIC)); inside=np.zeros((bh,bw),np.float32)
     for w in WH: cv2.circle(inside,(int(w[0]),int(w[1])),int(w[2]),1,-1,cv2.LINE_AA)
-    hard=(a>.5).astype(np.uint8); e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)); t=max(5,int(R/13)|1); thick=cv2.dilate(cv2.morphologyEx(hard,cv2.MORPH_OPEN,e(t)),e(3)).astype(np.float32)      # frame, legs, chain guard stay, painted spokes go
-    a=np.where(inside>.5,np.minimum(a,cv2.GaussianBlur(thick,(0,0),.8)),a); LAY[i]=(c,a); return LAY[i]
+    hard=(a>.5).astype(np.uint8); e=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n)); t=J.get("thick",max(5,int(R/13)|1)); thick=cv2.dilate(cv2.morphologyEx(hard,cv2.MORPH_OPEN,e(t)),e(3)).astype(np.float32)      # frame, legs, chain guard stay, painted spokes go
+    a=np.where(inside>.5,np.minimum(a,cv2.GaussianBlur(thick,(0,0),.8)),a)
+    for x1,y1,x2,y2,th in J.get("rods",[]): m=np.zeros((bh,bw),np.uint8); cv2.line(m,(int(x1*S),int(y1*S)),(int(x2*S),int(y2*S)),255,max(2,int(th*S)),cv2.LINE_AA); m=m[...,None]/255.; c=c*(1-m)+np.float32([24,24,26])*m; a=np.maximum(a,m[...,0].astype(np.float32))
+    LAY[i]=(c,a); return LAY[i]
 for n in range(N):
-    t=n/FPS; way=v*t; i=min(len(F)-1,int(t*16+1e-6)) if len(F)>1 else 0; c,a=layer(i)
+    t=n/FPS; way=v*t; q=int(t*16*J.get("play",1)+1e-6); i=(q%len(F) if J.get("loop") else min(len(F)-1,q)) if len(F)>1 else 0; c,a=layer(i)
     M=np.float32([[1,0,-way],[0,1,0]]); bg=cv2.warpAffine(st[:, :int(way)+W+4] if True else st,M,(W,H),flags=cv2.INTER_LINEAR).astype(np.float32); bl=max(3,int(v/FPS*.5)|1); bg=cv2.blur(bg,(bl,1))
     bob=1.2*math.sin(2*math.pi*t*1.7); y0=Y0+bob*.0
     sh=np.zeros((H,W),np.float32); 
