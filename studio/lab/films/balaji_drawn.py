@@ -73,6 +73,36 @@ EXTRA={"cy1":["bw-adult.jpg",CY%"A big full white cloth sack hangs at the rear c
 "cr2":["bw-ride.jpg","The man and the bicycle of the reference picture, unchanged, exact side view on flat green. On the rear carrier behind him lies a big full white cloth sack tied with a rope."+GR],
 "old1":["bw-adult.jpg","Character sheet picture, half body, turned a little to the side: the man of the reference picture forty years older, now sixty-five: same face and same nose, short grey hair, grey moustache, soft wrinkles round the eyes, a calm kind smile, a plain white shirt with fine blue checks, plain light background."+STYLE%"natural"],
 "old2":["bw-adult.jpg","Side view, half body: the man of the reference picture as an old man of sixty-five with white-grey hair, grey moustache, wrinkles, the same nose and face, simple sky-blue shirt, plain light background."+STYLE%"natural"]}
+def _x(ref,t,tone="natural"):
+    n={"bw-young.jpg":"The man in the sky-blue shirt is exactly the young man of the reference picture: same face, hair, shirt.","bw-adult.jpg":"The man in the sky-blue shirt is exactly the man of the reference picture: same face, moustache, hair, shirt.","bw-father.jpg":"The old farmer is exactly the one of the reference picture: same dark face, white beard, turban.","bw-old.jpg":"The old man is exactly the one of the reference picture.","bw-brother.jpg":"His brother is the man of the other reference picture in the white checked shirt."}
+    return [ref,t+" "+" ".join(n[r] for r in ref.split("+") if r)+STYLE%tone]
+OLDTONE="sepia and earthy brown"
+# drawn stand-ins for the ready photo scenes, and near pictures of faces so that no picture has to come twice
+EXTRA.update({
+"rcoins":_x("","Very near on a dark wooden table: many piles of golden Indian coins of growing height from left to right, warm lamp light, dust in the light."),
+"rcrack":_x("","Very near and low over deeply cracked grey dry earth, one withered small plant in a crack, the low red sun far behind, dust in the wind.",OLDTONE),
+"rproj":_x("","Dark small projection room of an old Indian cinema of the 1970s: a big old black film projector with two turning film reels seen from the side, a strong white beam of light with dust goes out to the right.",OLDTONE),
+"rdiya":_x("","Very near: one small burning clay oil lamp on a stone step in the dark, warm yellow flame, marigold petals beside it.",OLDTONE),
+"rpack":_x("","Modern snack factory, very near from the side: plain silver foil pillow packets, blown up and shining, ride one after another on a steel conveyor belt from left to right."),
+"rshake":_x("","Very near from the side: the brown hands of two men shake each other over a polished table, left a dark suit sleeve, right a sky-blue sleeve, bright window behind."),
+"rseats":_x("","Rows of empty dark red seats in an old single-screen Indian cinema of the 1970s, seen low from the side, light of the screen from the left, dust in the beam.",OLDTONE),
+"rfire":_x("","Very near: a small wood fire burns at night on dry earth, sparks fly up, dark village huts far behind.",OLDTONE),
+"rmud":_x("","Very near: a hand-built stove of red bricks and mud with a strong wood fire inside, the round black bottom of an iron kadhai above it, night courtyard."),
+"rchips":_x("","Very near: many flat round golden yellow potato crisps fall through the air on a big heap of crisps, dark warm background."),
+"rsteam":_x("","Thick white steam rises from a big black iron kadhai at night into the light of one yellow bulb, sparks of the wood fire below."),
+"x1":_x("bw-adult.jpg","Near picture of the face of the man of the reference picture at night, side view, lit by a lantern from the left: he thinks, his forehead in wrinkles, his chin on his folded hands."),
+"x2":_x("bw-young.jpg","Near picture of the young man of the reference picture behind a wooden counter, side view: he holds one flat round yellow potato crisp between two fingers before his eyes and an idea comes to him, eyes wide, the beginning of a smile, yellow bulb light.",OLDTONE),
+"x3":_x("bw-father.jpg","Near picture of the face of the old farmer of the reference picture, three-quarter side view, wet sad eyes look down, evening light, mud wall behind.",OLDTONE),
+"x4":_x("","Near picture: a stout Indian shopkeeper of fifty with a big grey moustache in a white shirt, side view, bites into a round yellow potato crisp and raises his eyebrows in happy surprise, wooden shelves with glass jars behind."),
+"x5":_x("bw-young.jpg","Night in a bare small room of the 1970s: the young man of the reference picture sits on the floor beside an oil lamp, side view, and counts a few old coins and small notes in his palm.",OLDTONE),
+"x6":_x("bw-adult.jpg+bw-brother.jpg","Night in the courtyard of a simple Indian house: the man of the reference picture and his brother sit on low stools beside a big tub and peel potatoes, they laugh with each other, one yellow bulb above."),
+"x7":_x("bw-adult.jpg","Rain in a narrow old Indian lane of the 1980s: the man of the reference picture, seen from behind, pushes his old black bicycle with a big sack under a plastic sheet through the rain, puddles, he is wet."),
+"x8":_x("","In front of a small Indian street shop of the 1980s: five customers, men, women and one boy, seen from the side, stand close together and all stretch their hands to the shopkeeper, who gives out clear bags of round yellow potato crisps with both hands."),
+"x9":_x("bw-adult.jpg","Near picture of the man of the reference picture at a long polished table, side view: he shakes his head calmly and lays his flat hand on a pile of papers, a bright window behind him."),
+"x10":_x("","Near picture of a foreign businessman of fifty with grey hair in a dark suit and tie, side view, at a long polished table; he smiles with confidence and pushes a pile of papers forward, bright window behind."),
+"x11":_x("bw-old.jpg","A big modern snack factory: the old man of the reference picture walks between the machines and greets three women workers in blue uniform with folded hands, they smile and greet back, side view."),
+"x12":_x("bw-old.jpg","Sunrise: the old man of the reference picture stands on a roof terrace, side view, and looks over a very big white factory with green trees, warm light on his face."),
+"x13":_x("bw-young.jpg","Side view in an old Indian cinema lobby of the 1970s: the young man of the reference picture carries a wooden tray with tea glasses and small paper cones on a strap before him and walks through a crowd of men and women.",OLDTONE)})
 def todo(): return [k for k in used if k in P and k not in HAVE]
 if __name__=="__main__":
     if sys.argv[1]=="list":
