@@ -121,6 +121,14 @@ MV.update({      # second drawings of 30 Dec (seed 5601)
 92:"The hand lifts the burnt crisp out of the tray and puts it aside, then takes the next one. The camera glides slowly over the tray.",
 109:"The belt carries the crisps slowly on, steam rises, the two workers turn crisps with their hands and look down at them. The camera travels slowly sideways along the belt.",
 124:"The young man walks to the right through the lobby with natural steps, the people behind talk and move slowly, the bulbs flicker a little. The camera travels sideways with him."})
+MV.update({      # third drawings (seed 5701)
+"rcrack":"Dust blows low over the cracked earth from left to right, the dry twigs tremble in the wind. The camera glides slowly low forward over the cracked ground.",
+"rfire":"The flames flicker and dance, sparks fly up to the stars, light moves on the mud walls. The camera moves slowly in an arc around the fire.",
+"rmud":"The oil boils and bubbles in the pan, the flames below flicker, thin smoke rises. The camera comes slowly nearer.",
+"x13":"The young man walks to the right with natural steps and holds the tray with the tea glasses level before him, the three people behind talk with each other. The camera travels sideways with him.",
+"x14":"The people push forward to the lit counter, wave their raised hands and move their heads, we see only their backs. The camera glides slowly forward behind them.",
+"x2":"The young man takes the round crisp from his lips, looks at it, chews and nods with a growing smile. The bulb swings a little. The camera comes slowly nearer to him.",
+"x8":"The shopkeeper pushes one bag to the boy, the boy takes it with both hands and smiles, the man and the woman behind him move nearer. The camera moves slowly sideways along the counter."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
@@ -128,7 +136,7 @@ def words(k):
 if __name__=="__main__":
     names=[]; J=json.load(open(D+"khoj-cine.json"))
     for g in sys.argv[2:]:
-        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3","5401":"d2","5501":"d3","5601":"d4"}.get(sd,sd)
+        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3","5401":"d2","5501":"d3","5601":"d4","5701":"d5"}.get(sd,sd)
         for x in l.split(","):
             k=int(x) if x.isdigit() else x; n=f"n{k}" if isinstance(k,int) else k; im=Image.open(f"{S}bala/look/{src}/{n}-{sd if sd.isdigit() else ''}.jpg").convert("RGB"); w,h=im.size
             z,lx,ty=CROP.get(k,(.96 if n!="cr1" else 1.0,.5,.5)); a=16/9; ch=h*z; cw=min(ch*a,w*(z if n!="cr1" else 1)); ch=cw/a; x0=(w-cw)*lx; y0=(h-ch)*(.5 if k not in CROP else (1 if ty else 0)); im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((1280,720),Image.LANCZOS).save(f"{D}p/{n}.webp",quality=94); names.append((n,words(k)))

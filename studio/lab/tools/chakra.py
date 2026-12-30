@@ -4,7 +4,7 @@ import sys,json,math,subprocess,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 OUT,SEC,LG,J=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),json.loads(sys.argv[4]); FPS=30; W,H=2560,1440; CX,CY,R1,R2=1660,720,290,640
 SG="मेष वृषभ मिथुन कर्क सिंह कन्या तुला वृश्चिक धनु मकर कुंभ मीन".split(); HM=["आप ख़ुद","धन, वाणी","साहस, भाई-बहन","घर, माता","संतान, पढ़ाई","क़र्ज़, होड़","जीवनसाथी","छिपी बातें","भाग्य, यात्रा","काम-काज","आमदनी","ख़र्च, नींद"]
-PC={"शनि":(96,112,168),"गुरु":(214,164,84),"मंगल":(205,84,58),"सूर्य":(255,190,70),"शुक्र":(236,226,206),"बुध":(120,190,140),"राहु":(110,96,120)}
+PC={"शनि":(96,112,168),"गुरु":(214,164,84),"मंगल":(205,84,58),"सूर्य":(255,190,70),"शुक्र":(236,226,206),"बुध":(120,190,140),"राहु":(110,96,120),"चंद्र":(226,230,240)}
 B="/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"; import os
 B=os.environ.get("FONTB",B); F=lambda z:ImageFont.truetype(B,z)
 ang=lambda s:-math.pi/2-((s-LG)%12)*math.pi/6                         # own sign on top, the houses run to the left as in the sky

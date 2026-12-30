@@ -18,9 +18,9 @@ P={
 "kb14":"Golden evening in the courtyard of an Indian village house: a grandson of twenty in a mustard shirt sits beside his grandfather with white beard and white turban on a string cot, both hold small steel tea glasses and talk with each other, side view.",
 }
 MV={
-"kb1":"The woman draws her hand back from the lamp and folds her hands, the flame flickers, leaves move. The camera glides slowly nearer behind her.",
+"kb1":"The woman draws her hand back from the lamp, folds both hands before her chest and bows her head, the flame flickers, leaves move. The camera glides slowly nearer.",
 "kb2":"The shopkeeper writes a line in the account book, turns the page over and writes on. The bulb swings a little. The camera moves slowly sideways along the counter.",
-"kb3":"The man breathes out, rubs his forehead slowly with one hand and lowers it again, the fan turns, the curtain moves. The camera comes slowly nearer.",
+"kb3":"The man breathes out, lowers his hands slowly from his face to his knees and lifts his head a little, light of the moon moves on the wall. The camera comes slowly nearer.",
 "kb4":"The needle runs up and down, the woman pushes the orange cloth slowly on with both hands. The camera moves slowly in an arc around the sewing machine.",
 "kb5":"The student writes on in his notebook with calm movements, stops, thinks and writes again. The camera glides slowly nearer past the lamp.",
 "kb6":"The grandmother listens to the phone, nods and laughs softly, the tulsi leaves move in the wind. The camera comes slowly nearer in an arc.",
