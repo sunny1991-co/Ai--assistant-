@@ -11,7 +11,8 @@ for _ in range(260):
     x,y=rng.integers(0,W-3),rng.integers(0,620); bg[y:y+2,x:x+2]+=rng.uniform(20,130)*(1-y/700)
 BASE=np.clip(bg,0,255)
 R=62*3; q=R+20; a=math.atan2(sy-my,sx-mx); yy2,xx2=np.mgrid[-q:q,-q:q].astype(np.float32)/R; u=xx2*math.cos(a)+yy2*math.sin(a); v=-xx2*math.sin(a)+yy2*math.cos(a); inn=u*u+v*v<1; lit=inn&(u>(1-2*ph)*np.sqrt(np.clip(1-v*v,0,1)))
-al=np.where(lit,255,np.where(inn,34,0)).astype(np.uint8); mo=np.zeros((*al.shape,4),np.uint8); mo[...,:3]=(255,246,220); mo[...,3]=al; MO=Image.fromarray(mo,"RGBA").resize((2*q//3,)*2,Image.LANCZOS)
+al=np.where(inn,255,0).astype(np.uint8); mo=np.zeros((*al.shape,4),np.uint8); mo[...,:3]=np.where(lit[...,None],(255,246,220),(48,56,96));      # no star shines through the dark part
+mo[~inn,:3]=(48,56,96); mo[...,3]=al; MO=Image.fromarray(mo,"RGBA").resize((2*q//3,)*2,Image.LANCZOS)
 RO=Image.new("RGBA",(W,H),(0,0,0,0)); d=ImageDraw.Draw(RO); x=-20
 while x<W: w=int(rng.integers(130,260)); h=int(rng.integers(70,190)); d.rectangle((x,1080-h-30,x+w,1080),fill=(9,11,24,255)); (rng.random()<.5) and d.rectangle((x+w*.3,1080-h-74,x+w*.3+46,1080-h-30),fill=(9,11,24,255)); x+=w
 RO=RO.filter(ImageFilter.GaussianBlur(1.2)); f=ImageFont.truetype(FB,50); E=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","16","-pix_fmt","yuv420p",OUT],stdin=subprocess.PIPE)
