@@ -1,0 +1,575 @@
+# Stories against one-sign channels, 30 Dec 2026, 13:45 IST (versus.py). 543 young channels (14-250 days) found by the SAME search, failed ones included; what no search shows is missing
+channels seen 1414 young 623 with three long films 543
+GROUP ONE-SIGN channels 139 | middle channel's median 2313 | median over 1,000: 113/139 = 81% | over 5,000: 34/139 = 24% | 1,000 subs: 102/139 = 73% | one film over 1 lakh: 7/139 = 5% | minutes 20 | films in 60 days 46
+GROUP ALL-SIGNS channels 65 | middle channel's median 1762 | median over 1,000: 40/65 = 61% | over 5,000: 19/65 = 29% | 1,000 subs: 42/65 = 64% | one film over 1 lakh: 2/65 = 3% | minutes 15 | films in 60 days 26
+GROUP business channels 183 | middle channel's median 518 | median over 1,000: 78/183 = 42% | over 5,000: 49/183 = 26% | 1,000 subs: 67/183 = 36% | one film over 1 lakh: 58/183 = 31% | minutes 14 | films in 60 days 10
+GROUP story channels 156 | middle channel's median 271 | median over 1,000: 50/156 = 32% | over 5,000: 23/156 = 14% | 1,000 subs: 37/156 = 23% | one film over 1 lakh: 40/156 = 25% | minutes 14 | films in 60 days 9
+SIGN मेष channels 15 | medians [25539, 7406, 6850, 5842, 4881, 3056, 2634, 2618, 2222, 2202, 1762, 1756, 1258, 755, 0]
+SIGN वृषभ channels 9 | medians [9968, 7429, 2853, 2340, 2196, 2068, 1950, 698, 85]
+SIGN मिथुन channels 12 | medians [8771, 3656, 3031, 2826, 2600, 2516, 2289, 2063, 1633, 1445, 1078, 226]
+SIGN कर्क channels 8 | medians [4134, 3916, 3586, 2060, 1782, 919, 204, 0]
+SIGN सिंह channels 8 | medians [13245, 9080, 2822, 2088, 2050, 1987, 1802, 867]
+SIGN कन्या channels 7 | medians [8478, 7862, 6686, 3293, 2597, 2486, 1417]
+SIGN तुला channels 21 | medians [27004, 22202, 9107, 7350, 4822, 4258, 3066, 2288, 2152, 2151, 1494, 1260, 1256, 1051, 884, 775, 648, 600, 523, 516, 498]
+SIGN वृश्चिक channels 10 | medians [10226, 5348, 5009, 2313, 2251, 1568, 1327, 1133, 478, 4]
+SIGN धनु channels 7 | medians [5818, 5640, 4570, 2702, 1633, 1274, 0]
+SIGN मकर channels 10 | medians [12171, 7050, 5505, 5239, 2972, 2394, 1642, 1540, 1080, 563]
+SIGN कुंभ channels 21 | medians [31648, 17974, 13353, 12825, 10361, 6672, 5435, 4492, 3415, 3348, 3166, 2864, 2362, 2127, 2025, 1784, 1558, 1038, 754, 306, 84]
+SIGN मीन channels 11 | medians [6704, 6312, 4726, 3250, 2456, 2427, 1553, 1153, 672, 510, 239]
+CH ALL-SIGNS  | HamTum Podcast @hamtumpodcast19 | age 143 subs 9340 | films 17 median 49065 low 10948 best 192727 | 34 min
+CH ALL-SIGNS  | The Healing Magic @thehealingmagic19 | age 190 subs 14900 | films 48 median 22232 low 6763 best 63125 | 19 min
+CH ALL-SIGNS  | Astro Bhind 2.0 @astrobhind2.0 | age 32 subs 15100 | films 42 median 20820 low 10435 best 110918 | 18 min
+CH ALL-SIGNS  | Bhagya Darshan TV @bhagyadarshantv | age 187 subs 27300 | films 38 median 16974 low 4953 best 44939 | 14 min
+CH ALL-SIGNS  | Real Talk99 @realtalk99-d9q | age 27 subs 988 | films 4 median 14188 low 143 best 57460 | 7 min
+CH ALL-SIGNS  | Astro Guru Amitachary Ji @astroguruamitacharyji | age 187 subs 61500 | films 42 median 12776 low 5219 best 51659 | 19 min
+CH ALL-SIGNS  | Gajendra Jyotish @gajendraijyotish | age 41 subs 1280 | films 18 median 12584 low 57 best 28901 | 8 min
+CH ALL-SIGNS  | Aacharya P.K Goswami  @aacharyapkgoswami | age 221 subs 25100 | films 38 median 9770 low 2426 best 28031 | 15 min
+CH ALL-SIGNS  | Kumbh Astro Update @kumbhastroupdate | age 202 subs 21200 | films 46 median 9652 low 2675 best 60342 | 29 min
+CH ALL-SIGNS  | Rstro Kanya  @rstrokanya | age 225 subs 9840 | films 46 median 8258 low 5524 best 14587 | 24 min
+CH ALL-SIGNS  | Grah Path @pathgrah | age 96 subs 21100 | films 32 median 7235 low 3529 best 37588 | 19 min
+CH ALL-SIGNS  | सुबह का राशिफल @सबहकाराशिफल | age 113 subs 1410 | films 6 median 7086 low 207 best 54077 | 32 min
+CH ALL-SIGNS  | Zee Marg @zeemarg01 | age 67 subs 1080 | films 21 median 7059 low 414 best 60556 | 12 min
+CH ALL-SIGNS  | Mata ka Vishwas 999 @mukeshkumar-b2h5z | age 127 subs 399 | films 4 median 7058 low 265 best 23319 | 13 min
+CH ALL-SIGNS  | मराठी दैनिक राशी @sumitnarnale-u9q | age 35 subs 1160 | films 49 median 6961 low 1772 best 59144 | 6 min
+CH ALL-SIGNS  | Kaalchakra Darshan @kaalchakradarshan | age 57 subs 7720 | films 26 median 6947 low 131 best 91933 | 18 min
+CH ALL-SIGNS  | Samast Pariwaar Astro @samastpariwaarastro | age 35 subs 5240 | films 45 median 6560 low 765 best 54370 | 9 min
+CH ALL-SIGNS  | Astro Gyan Rashifal
+CH ALL-SIGNS  | Astro Gyan Update @astrogyanupdate-b4l | age 22 subs 11000 | films 26 median 5294 low 2052 best 13074 | 8 min
+CH ALL-SIGNS  | Beyond witth Bankim @beyondwitthbankim | age 218 subs 1610 | films 11 median 4663 low 232 best 36284 | 18 min
+CH ALL-SIGNS  | Bhavishya Setu @bhavishyasetu | age 98 subs 7860 | films 41 median 3776 low 759 best 91797 | 9 min
+CH ALL-SIGNS  | Grah Nakshatra @grahnakshatra-u2l | age 58 subs 32100 | films 38 median 3502 low 566 best 50703 | 20 min
+CH ALL-SIGNS  | Nakshatra Darpan @nakshatradarpan42 | age 137 subs 7050 | films 38 median 3188 low 656 best 30735 | 8 min
+CH ALL-SIGNS  | Hindi rahifal dham @kumbhhindiprem | age 17 subs 631 | films 19 median 2975 low 1256 best 5208 | 22 min
+CH ALL-SIGNS  | Divine Soul with Aani @divinesoulwithaani | age 166 subs 36000 | films 45 median 2844 low 1297 best 7476 | 23 min
+CH ALL-SIGNS  | Bhagya Darpan Jyotish  @bhagyadarpanjyotish45 | age 39 subs 1460 | films 36 median 2799 low 258 best 53590 | 7 min
+CH ALL-SIGNS  | Astrologer_Shiva @astrologer_shiva | age 182 subs 2110 | films 18 median 2777 low 554 best 24562 | 19 min
+CH ALL-SIGNS  | Hidden Truth Tarot @hiddentruthtarot-l7b | age 65 subs 4250 | films 26 median 2658 low 1287 best 6103 | 30 min
+CH ALL-SIGNS  | Secret Soul Tarot  @secretsoultarot786 | age 86 subs 8820 | films 26 median 2650 low 1113 best 7035 | 29 min
+CH ALL-SIGNS  | Bhagya  lok @bhagyalok1 | age 20 subs 1340 | films 18 median 2220 low 130 best 49843 | 19 min
+CH ALL-SIGNS  | Astro Jyoti Gatha  @astrojyotigatha | age 79 subs 4400 | films 26 median 2190 low 1310 best 7042 | 10 min
+CH ALL-SIGNS  | dharm rahifal Prem RR @meenrahifalpeamrr | age 18 subs 557 | films 24 median 2068 low 605 best 6500 | 22 min
+CH ALL-SIGNS  | Astro Diva @astrodivahindi | age 138 subs 105 | films 6 median 1762 low 370 best 25164 | 12 min
+CH ALL-SIGNS  | Singh Ji Astrology @singhjiastrology | age 123 subs 7360 | films 26 median 1677 low 903 best 4924 | 21 min
+CH ALL-SIGNS  | Divya Jyotish Rashifal @divyajyotishrashifal | age 122 subs 1080 | films 41 median 1632 low 747 best 5977 | 5 min
+CH ALL-SIGNS  | Mesh Gyan Sagar @meshgyansagar | age 176 subs 6340 | films 22 median 1514 low 936 best 3430 | 13 min
+CH ALL-SIGNS  | Rashifal Dhamaka @rashifaldhamaka | age 123 subs 9420 | films 26 median 1378 low 601 best 4955 | 10 min
+CH ALL-SIGNS  | Singh Gyan Reality @singhgyanreality | age 144 subs 29500 | films 33 median 1359 low 344 best 6005 | 27 min
+CH ALL-SIGNS  | Jeetu Singh Rajput  @jeetusingghh | age 140 subs 796 | films 25 median 1156 low 56 best 2149 | 106 min
+CH ALL-SIGNS  | Pooja Didi @poojadidirashi | age 162 subs 13400 | films 41 median 1126 low 230 best 27342 | 12 min
+CH ALL-SIGNS  | Rashifal Kendra @rashifalkendra-t2k | age 14 subs 549 | films 28 median 914 low 222 best 19444 | 21 min
+CH ALL-SIGNS  | Billu Badmosh News @billubadmoshnews | age 77 subs 2450 | films 30 median 812 low 318 best 31764 | 18 min
+CH ALL-SIGNS  | Bhagya Jyoti @bhagyajyoti-o4b | age 85 subs 9670 | films 26 median 689 low 276 best 3213 | 18 min
+CH ALL-SIGNS  | Jagatguru Jyotish @jagatgurujyotish | age 40 subs 1840 | films 35 median 505 low 103 best 33832 | 26 min
+CH ALL-SIGNS  | Nakshatra Sansar @nakshatrasansar | age 94 subs 36300 | films 38 median 492 low 160 best 9711 | 15 min
+CH ALL-SIGNS  | Aniruddh tiwari sandesh @aniruddhtiwarisandesh | age 114 subs 1100 | films 30 median 480 low 32 best 69212 | 20 min
+CH ALL-SIGNS  | DeepKrishKitchen @deepkrishkitchen | age 164 subs 422 | films 28 median 436 low 23 best 70472 | 49 min
+CH ALL-SIGNS  | आज का नया राशिफल Today's New @hindidailyrashifal | age 159 subs 209 | films 12 median 430 low 19 best 6872 | 45 min
+CH ALL-SIGNS  | Astro Rashifal  @astrorashfal22 | age 196 subs 5590 | films 33 median 429 low 39 best 22345 | 6 min
+CH ALL-SIGNS  | उवाच @mishrajiuttarkashiwale | age 219 subs 74 | films 10 median 404 low 91 best 1341 | 13 min
+CH ALL-SIGNS  | TCR Clips @tcrclipss | age 112 subs 2360 | films 22 median 342 low 99 best 14761 | 13 min
+CH ALL-SIGNS  | pandit astro @anukumari-n3n4o | age 62 subs 476 | films 37 median 298 low 96 best 2484 | 12 min
+CH ALL-SIGNS  | astrosoul_ankita @ankitatripathi-c4f | age 20 subs 69 | films 12 median 230 low 16 best 1679 | 18 min
+CH ALL-SIGNS  | Jyovara8 @jyovara8 | age 36 subs 244 | films 5 median 133 low 22 best 219 | 11 min
+CH ALL-SIGNS  | The Astro Logic - ज्योतिष और @theastrologic-जयोतिषऔरविजञान | age 93 subs 87 | films 15 median 127 low 26 best 762 | 7 min
+CH ALL-SIGNS  | राशिभविष्य हिंदी  @राशिभविषय-हिदी | age 18 subs 10 | films 4 median 116 low 12 best 192 | 7 min
+CH ALL-SIGNS  | सनातन ज्योतिष दर्शन @सनातनजयोतिषदरशन | age 47 subs 58 | films 46 median 90 low 19 best 649 | 8 min
+CH ALL-SIGNS  | Navgrah Darbar @navgrahdarbar | age 17 subs 7 | films 4 median 84 low 18 best 153 | 7 min
+CH ALL-SIGNS  | 🦋 Royal A. R. M 🦋 @royalarm-u2f6q | age 188 subs 9490 | films 30 median 83 low 19 best 186 | 141 min
+CH ALL-SIGNS  | Astro Dev Dubey @astro.devdubey | age 191 subs 155 | films 41 median 63 low 27 best 638 | 10 min
+CH ALL-SIGNS  | grah,nakchatr,vani @grahnakchatravani-3s | age 159 subs 87 | films 19 median 62 low 40 best 128 | 11 min
+CH ALL-SIGNS  | Suresh Dhuliya @sureshdhuliyaofficial | age 96 subs 101 | films 11 median 62 low 42 best 118 | 10 min
+CH ALL-SIGNS  | Nirva Yogshala @nirvayogshala | age 181 subs 522 | films 12 median 60 low 42 best 142 | 41 min
+CH ALL-SIGNS  | भाग्य वाणी  @भागयवाणी | age 165 subs 537 | films 20 median 58 low 7 best 1005 | 8 min
+CH ALL-SIGNS  | AstroSakhi with Shruti  @astrosakhiwithshruti | age 18 subs 433 | films 19 median 13 low 6 best 6208 | 7 min
+CH ONE-SIGN कुंभ | Rashi gyan bhavishya  @kumbhrashi9 | age 72 subs 17600 | films 43 median 31648 low 13875 best 354529 | 34 min
+CH ONE-SIGN तुला | Astro Raaj Gyan @astroraajgyan | age 173 subs 28800 | films 48 median 27004 low 10446 best 58483 | 32 min
+CH ONE-SIGN मेष | Mesh Chakra @meshchakra | age 126 subs 14800 | films 48 median 25539 low 8954 best 167335 | 36 min
+CH ONE-SIGN तुला | Rashi bhagya darpan @rashibhagyadarpan | age 80 subs 7020 | films 25 median 22202 low 8238 best 214880 | 46 min
+CH ONE-SIGN कुंभ | कुंभ राशि भाग्योदय @कभराशिभागयोदय | age 20 subs 2990 | films 9 median 17974 low 1862 best 66986 | 29 min
+CH ONE-SIGN कुंभ | ज्योतिषी ज्ञान गुरु जी  @जयोतिषीजञानगरजी-1j | age 106 subs 9940 | films 31 median 13353 low 4713 best 155237 | 23 min
+CH ONE-SIGN सिंह | Singh Rashi Now @singhrashinow | age 187 subs 18800 | films 46 median 13245 low 4574 best 36903 | 29 min
+CH ONE-SIGN कुंभ | Rise With Rekha @risingwithrekha | age 110 subs 2750 | films 45 median 12825 low 1723 best 231855 | 7 min
+CH ONE-SIGN मकर | Makar Vaidik Tips @makarvaidiktips-e1e | age 78 subs 716 | films 6 median 12171 low 1933 best 35795 | 18 min
+CH ONE-SIGN कुंभ | Neha Astro Official @nehaastroofficial | age 234 subs 4340 | films 45 median 10361 low 3279 best 39829 | 8 min
+CH ONE-SIGN वृश्चिक | Har Din Rashi @hardinrashi | age 166 subs 9010 | films 28 median 10226 low 2315 best 55838 | 21 min
+CH ONE-SIGN वृषभ | Rstro Vrishabh  @rstrovrishabh | age 239 subs 9540 | films 48 median 9968 low 6800 best 21119 | 23 min
+CH ONE-SIGN तुला | तुला राशि टुडे  @तलाराशिटड | age 47 subs 3370 | films 19 median 9107 low 1418 best 58729 | 28 min
+CH ONE-SIGN सिंह | दिव्य भाग्य दर्शन  @divyabhagyadarshan | age 57 subs 2150 | films 42 median 9080 low 862 best 86761 | 5 min
+CH ONE-SIGN मिथुन | Mithun Guru Astro @mithunguruastro | age 177 subs 15900 | films 46 median 8771 low 4174 best 30806 | 29 min
+CH ONE-SIGN कन्या | Kanya Rashi Darpan  @kanyarashidarpan | age 31 subs 1460 | films 43 median 8478 low 1476 best 109384 | 5 min
+CH ONE-SIGN कन्या | Kanya Astro Today @kanyaastrotoday | age 181 subs 14500 | films 46 median 7862 low 3313 best 27382 | 29 min
+CH ONE-SIGN वृषभ | Vrishabha Astro jyoti @vrishabhaastrojyoti | age 202 subs 18500 | films 46 median 7429 low 3727 best 54949 | 29 min
+CH ONE-SIGN मेष | MP DHAM @mpdham | age 57 subs 1160 | films 50 median 7406 low 3247 best 24458 | 12 min
+CH ONE-SIGN तुला | Tula Astro Katha @tulaastrokatha | age 202 subs 17600 | films 46 median 7350 low 2727 best 44559 | 29 min
+CH ONE-SIGN मकर | Raghunandan Rashifal  @raghunandanrashifal | age 195 subs 4920 | films 48 median 7050 low 3572 best 17394 | 24 min
+CH ONE-SIGN मेष | Mesh gyan bhavishya  @meshrashi-l3w | age 149 subs 14600 | films 48 median 6850 low 3804 best 60983 | 34 min
+CH ONE-SIGN मीन | Meen Guru Gyan @meengurugyan-z9j | age 26 subs 4360 | films 30 median 6704 low 192 best 96477 | 43 min
+CH ONE-SIGN कन्या | panchang gyan dham @panchanggyandham | age 51 subs 945 | films 48 median 6686 low 2641 best 24361 | 12 min
+CH ONE-SIGN कुंभ | Kumbh Gyan  @kumbhgyan-v6m | age 91 subs 976 | films 35 median 6672 low 1711 best 86251 | 5 min
+CH ONE-SIGN मीन | Meen Astro Today @meenastrotoday | age 181 subs 11800 | films 46 median 6312 low 2327 best 25992 | 29 min
+CH ONE-SIGN मेष | Mesh Astro Update @meshastroupdate | age 187 subs 14600 | films 46 median 5842 low 2440 best 41117 | 29 min
+CH ONE-SIGN धनु | Dhanu Live Astro @dhanuliveastro | age 170 subs 10000 | films 46 median 5818 low 2253 best 27747 | 29 min
+CH ONE-SIGN धनु | Dhanu Rashifal Marg @dhanurashifalmarg | age 52 subs 996 | films 47 median 5640 low 3434 best 30933 | 13 min
+CH ONE-SIGN मकर | Makar Rashifal Samay @makarrashifalsamay | age 50 subs 1050 | films 47 median 5505 low 2603 best 38177 | 13 min
+CH ONE-SIGN कुंभ | Kumbh Astro Guru @kumbhastroguru | age 19 subs 1390 | films 13 median 5435 low 1852 best 29292 | 36 min
+CH ONE-SIGN वृश्चिक | Vrishchik Astro Point @vrishchikastropoint | age 200 subs 12600 | films 46 median 5348 low 1997 best 26286 | 29 min
+CH ONE-SIGN मकर | Makar Guru Astro @makarguruastro | age 177 subs 11100 | films 46 median 5239 low 2101 best 24087 | 29 min
+CH ONE-SIGN वृश्चिक | Vrishchik Prem Astrology @vrishchikpremastrology | age 52 subs 899 | films 46 median 5009 low 2648 best 45080 | 13 min
+CH ONE-SIGN मेष | Mesh Daily Update @meshdailyupdate | age 170 subs 33600 | films 48 median 4881 low 1792 best 52251 | 34 min
+CH ONE-SIGN तुला | Aaj ka tula rashifal  @aajkatularashifal-i1y | age 232 subs 10500 | films 46 median 4822 low 1627 best 28147 | 31 min
+CH ONE-SIGN मीन | Rashi Guruji Baba @rashigurujibaba | age 200 subs 5210 | films 48 median 4726 low 2993 best 8860 | 24 min
+CH ONE-SIGN धनु | GURU DARSHAN @gurudarshan-n1y | age 76 subs 1380 | films 44 median 4570 low 161 best 12196 | 11 min
+CH ONE-SIGN कुंभ | MAHA KUMBHRASHI @mahakumbhrashi1 | age 112 subs 9000 | films 46 median 4492 low 1602 best 55925 | 33 min
+CH ONE-SIGN तुला | Shree Jyotish Vidya @shreejyotishvidya-l9k | age 24 subs 764 | films 26 median 4258 low 749 best 16018 | 10 min
+CH ONE-SIGN कर्क | DHARAM ज्योतिष @dharamजयोतिष | age 108 subs 1110 | films 48 median 4134 low 1887 best 11418 | 12 min
+CH ONE-SIGN कर्क | Kark Rashi Prem @karkrashiprem | age 53 subs 790 | films 47 median 3916 low 2261 best 32935 | 13 min
+CH ONE-SIGN मिथुन | Mithun Rashi गुरु @mithunrashiगर | age 153 subs 3600 | films 47 median 3656 low 1205 best 17044 | 13 min
+CH ONE-SIGN कर्क | Kark Live Astro @karkliveastro | age 170 subs 6040 | films 46 median 3586 low 1556 best 14012 | 29 min
+CH ONE-SIGN कुंभ | Kumbh Gyan Update @kumbhgyanupdate | age 150 subs 2990 | films 48 median 3415 low 1085 best 31584 | 25 min
+CH ONE-SIGN कुंभ | कुंभ ज्योतिष संसार @कभजयोतिषससार | age 203 subs 5890 | films 45 median 3348 low 941 best 31861 | 21 min
+CH ONE-SIGN कन्या | Kanya Rashifal Jyotish  @kanyarashifaljyotish-l1e | age 153 subs 1630 | films 21 median 3293 low 1391 best 8012 | 24 min
+CH ONE-SIGN मीन | Meen rashi @meenrashi-q6x | age 149 subs 2300 | films 48 median 3250 low 1019 best 17669 | 13 min
+CH ONE-SIGN कुंभ | Kumbh Trikal Achary @kumbhtrikalachary | age 39 subs 3210 | films 48 median 3166 low 389 best 67583 | 20 min
+CH ONE-SIGN तुला | Jyotish Dhaam Maharaj @jyotishdhaammaharaj | age 94 subs 3610 | films 46 median 3066 low 702 best 46187 | 9 min
+CH ONE-SIGN मेष | Mesh Rashi Today @meshrashitoday-p4p | age 56 subs 1120 | films 46 median 3056 low 1375 best 12784 | 10 min
+CH ONE-SIGN मिथुन | Jyotish Rashifal Mithun  @jyotishrashifalmithun | age 178 subs 2070 | films 21 median 3031 low 1338 best 11011 | 24 min
+CH ONE-SIGN मकर | Makar Rashi @makarrashi-c1i | age 186 subs 2990 | films 46 median 2972 low 799 best 10207 | 10 min
+CH ONE-SIGN कुंभ | Kumbh Rashifal Daily  @parshuramyadav-m5k2g | age 195 subs 1450 | films 22 median 2864 low 451 best 17007 | 23 min
+CH ONE-SIGN वृषभ | वृषभ राशि मंत्र @वषभराशिमतर | age 165 subs 4390 | films 47 median 2853 low 1071 best 19037 | 13 min
+CH ONE-SIGN मिथुन | mithun jyotish rahasya @mithunjyotishrahasya | age 148 subs 2550 | films 34 median 2826 low 1797 best 11116 | 21 min
+CH ONE-SIGN सिंह | Singh Trikal Achary @singhtrikalachary | age 39 subs 2680 | films 48 median 2822 low 632 best 36272 | 20 min
+CH ONE-SIGN धनु | Dhanu Rashi @dhanurashi-s6h | age 186 subs 3090 | films 46 median 2702 low 801 best 10975 | 10 min
+CH ONE-SIGN मेष | मेष ज्योतिष संसार
+CH ONE-SIGN मेष | मेष आस्था @मषआसथा | age 187 subs 4770 | films 48 median 2618 low 944 best 36638 | 13 min
+CH ONE-SIGN मिथुन | Maha maya Mithun Gyan @mahamayamithungyan | age 110 subs 929 | films 48 median 2600 low 1246 best 7595 | 10 min
+CH ONE-SIGN कन्या | Vaidik jyotish Kanya Rashi  @vaidikjyotishkanyarashi | age 114 subs 1640 | films 45 median 2597 low 1293 best 7387 | 14 min
+CH ONE-SIGN मिथुन | Tara astrology tv @taraastrologytv | age 55 subs 983 | films 49 median 2516 low 88 best 40097 | 12 min
+CH ONE-SIGN कन्या | Kanya Trikal Achary @kanyatrikalachary | age 39 subs 2490 | films 48 median 2486 low 494 best 40365 | 20 min
+CH ONE-SIGN मीन | मीन राशि संदेश @मीनराशिसदश | age 163 subs 2880 | films 46 median 2456 low 641 best 10183 | 10 min
+CH ONE-SIGN मीन | Astro Bhavishya @dailyastrobhavishya | age 55 subs 649 | films 37 median 2427 low 785 best 10476 | 12 min
+CH ONE-SIGN मकर | मकर ज्योतिष संसार  @मकरजयोतिषससार | age 148 subs 1850 | films 35 median 2394 low 1279 best 18754 | 22 min
+CH ONE-SIGN कुंभ | Kumbh rashifal  @kumbhrashifal-r5z | age 75 subs 1970 | films 46 median 2362 low 707 best 15240 | 31 min
+CH ONE-SIGN वृषभ | vrishbh rashi  @vrishbhrashi-n3m | age 75 subs 2140 | films 46 median 2340 low 1060 best 20222 | 31 min
+CH ONE-SIGN वृश्चिक | वृश्चिक ज्योतिस संसार @वशचिकजयोतिसससार | age 148 subs 2330 | films 45 median 2313 low 1366 best 17507 | 21 min
+CH ONE-SIGN मिथुन | mithun rashi  @mithunrashi-g7i | age 75 subs 1900 | films 46 median 2289 low 736 best 13461 | 30 min
+CH ONE-SIGN तुला | Tula aacharan Yog @tulaaacharanyog | age 189 subs 5960 | films 48 median 2288 low 727 best 20216 | 13 min
+CH ONE-SIGN वृश्चिक | वृक्षिक राशिफल  ॐ @वकषिकराशिफल | age 141 subs 1950 | films 47 median 2251 low 700 best 12632 | 13 min
+CH ONE-SIGN मेष | Rashi Chakra Jyotish @rashichakrajyotis | age 166 subs 1030 | films 13 median 2222 low 1045 best 4559 | 7 min
+CH ONE-SIGN मेष | Mesh Jyotish Divya @meshjyotishdivya | age 84 subs 1420 | films 46 median 2202 low 645 best 36250 | 10 min
+CH ONE-SIGN वृषभ | वृषभ राशि दर्शण  @वषभराशिदरशण | age 154 subs 3270 | films 46 median 2196 low 561 best 14590 | 10 min
+CH ONE-SIGN तुला | Tula Rashi Suchana  @tularashisuchana | age 81 subs 1070 | films 46 median 2152 low 620 best 20531 | 18 min
+CH ONE-SIGN तुला | तुला राशि 333  @anilyadav-w4u1p | age 64 subs 639 | films 5 median 2151 low 152 best 39442 | 39 min
+CH ONE-SIGN कुंभ | Ott Picture @ottpicture | age 174 subs 769 | films 14 median 2127 low 73 best 22217 | 25 min
+CH ONE-SIGN सिंह | Singh Jivan Rath @singhjivanrath | age 173 subs 3760 | films 44 median 2088 low 1007 best 39787 | 21 min
+CH ONE-SIGN वृषभ | Vrishabh Trikal Achary @vrishabhtrikalachary | age 39 subs 3330 | films 48 median 2068 low 552 best 54574 | 20 min
+CH ONE-SIGN मिथुन | Mithun Trikal Achary @mithuntrikalachary | age 39 subs 2470 | films 48 median 2063 low 672 best 48687 | 20 min
+CH ONE-SIGN कर्क | कर्क महिमा राशिफल @करकमहिमाराशिफल | age 30 subs 360 | films 14 median 2060 low 350 best 13549 | 13 min
+CH ONE-SIGN सिंह | Singh Rashifal Gyan @singhrashifalgyan-j3i | age 34 subs 245 | films 20 median 2050 low 985 best 10774 | 13 min
+CH ONE-SIGN कुंभ | राशि दर्पण @राशिदरपण | age 36 subs 5770 | films 38 median 2025 low 315 best 1289724 | 29 min
+CH ONE-SIGN सिंह | सिंह विधाता @सिहविधाता | age 188 subs 5340 | films 47 median 1987 low 777 best 21663 | 13 min
+CH ONE-SIGN वृषभ | Vrishab rashi Dhyan dhara @vrishabrashidhyandhara | age 86 subs 1260 | films 48 median 1950 low 961 best 12424 | 14 min
+CH ONE-SIGN सिंह | Radhe Singh rashi  @radhesinghrashi | age 130 subs 1240 | films 10 median 1802 low 752 best 14371 | 23 min
+CH ONE-SIGN कुंभ | vaani kumbh rashi @vaanikumbhrashi | age 45 subs 3110 | films 46 median 1784 low 640 best 16481 | 35 min
+CH ONE-SIGN कर्क | Kark Rashifal Jyotish  @karkrashifaljyotish-i4e | age 165 subs 986 | films 21 median 1782 low 539 best 5478 | 23 min
+CH ONE-SIGN मेष | mesh rashi  @meshrashi-y9o | age 75 subs 1600 | films 46 median 1762 low 672 best 11666 | 30 min
+CH ONE-SIGN मेष | दिव्य मेष राशि  @दिवयमषराशि | age 163 subs 3430 | films 46 median 1756 low 685 best 19977 | 10 min
+CH ONE-SIGN मकर | Rashifal Jyotish Gyan  @rashifaljyotishgyan-r5i | age 136 subs 1240 | films 21 median 1642 low 504 best 5304 | 23 min
+CH ONE-SIGN मिथुन | Mithun Rashi Upachar  @mithunrashiupachar | age 170 subs 2570 | films 47 median 1633 low 863 best 6426 | 15 min
+CH ONE-SIGN धनु | धनु दिव्य शक्ति @धनदिवयशकति | age 35 subs 519 | films 27 median 1633 low 610 best 20312 | 10 min
+CH ONE-SIGN वृश्चिक | Vrishchik Trikal Achary @vrishchiktrikalachary | age 38 subs 1750 | films 48 median 1568 low 340 best 35343 | 19 min
+CH ONE-SIGN कुंभ | Kumbh Mahasagar @kumbhmahasagar | age 241 subs 2530 | films 46 median 1558 low 1063 best 5273 | 18 min
+CH ONE-SIGN मीन | Meen Trikal Achary @meentrikalachary | age 38 subs 1830 | films 48 median 1553 low 461 best 45919 | 19 min
+CH ONE-SIGN मकर | मकर ज्योतिष धाम @मकरजयोतिषधाम | age 119 subs 1840 | films 46 median 1540 low 645 best 14494 | 10 min
+CH ONE-SIGN तुला | Tula Rashi Today @tularashitoday8 | age 22 subs 74 | films 4 median 1494 low 65 best 4086 | 10 min
+CH ONE-SIGN मिथुन | Drishti Fal @drishtifal | age 67 subs 438 | films 48 median 1445 low 365 best 11578 | 8 min
+CH ONE-SIGN कन्या | Apna Kanya Rashi  @apnakanyarashi | age 197 subs 2750 | films 36 median 1417 low 460 best 6451 | 13 min
+CH ONE-SIGN वृश्चिक | Astro Hindi Gyan @astrohindigyan | age 186 subs 1460 | films 41 median 1327 low 561 best 3840 | 16 min
+CH ONE-SIGN धनु | Dev Kripa Rashifal  @devkriparashifal-i7r | age 220 subs 4690 | films 46 median 1274 low 752 best 3835 | 18 min
+CH ONE-SIGN तुला | Dharam Shakti @dharamshakti-q4b | age 96 subs 1570 | films 46 median 1260 low 327 best 11864 | 22 min
+CH ONE-SIGN मेष | Mesh Rashifal Daily  @meshrashifaldaily | age 195 subs 2000 | films 21 median 1258 low 674 best 7031 | 24 min
+CH ONE-SIGN तुला | Tula Trikal Achary @tulatrikalachary | age 39 subs 3360 | films 48 median 1256 low 325 best 56191 | 20 min
+CH ONE-SIGN मीन | Rashi Darpan  @rashidarpan-q5f | age 157 subs 2630 | films 46 median 1153 low 611 best 2982 | 18 min
+CH ONE-SIGN वृश्चिक | Vrishchik Rashi @vrishchikrashi-t6k | age 186 subs 2640 | films 46 median 1133 low 438 best 11183 | 10 min
+CH ONE-SIGN मकर | Bageshwar Jyotish Gyan  @bageshwarjyotishgyan-r5d | age 90 subs 2770 | films 45 median 1080 low 293 best 7739 | 27 min
+CH ONE-SIGN मिथुन | भविष्य का द्वार  @भविषयकादवार | age 220 subs 6490 | films 46 median 1078 low 663 best 3121 | 21 min
+CH ONE-SIGN तुला | Vedic Rashi - वैदिक राशि  @tularashi234 | age 110 subs 3280 | films 34 median 1051 low 340 best 11671 | 41 min
+CH ONE-SIGN कुंभ | Aaj Ka Rashifal @aajka-rashifal108 | age 135 subs 172 | films 4 median 1038 low 95 best 3831 | 10 min
+CH ONE-SIGN कर्क | कर्क दिव्य शक्ति @करकदिवयशकति | age 40 subs 333 | films 43 median 919 low 115 best 7518 | 8 min
+CH ONE-SIGN तुला | Gyan Tula News  @gyantulanews | age 207 subs 3200 | films 36 median 884 low 261 best 9571 | 13 min
+CH ONE-SIGN सिंह | सिंह राशि  333 @सिहराशि-द4ष | age 82 subs 1510 | films 47 median 867 low 247 best 7676 | 39 min
+CH ONE-SIGN तुला | Aaj ka Tula Rashi  @aajkatularashi | age 211 subs 20300 | films 43 median 775 low 272 best 5094 | 5 min
+CH ONE-SIGN मेष | Gyan Mesh News  @gyanmeshnews | age 197 subs 3380 | films 35 median 755 low 258 best 10938 | 14 min
+CH ONE-SIGN कुंभ | kumbh rashi gyan @kumbhrashigyan-s7e | age 24 subs 296 | films 24 median 754 low 149 best 5224 | 22 min
+CH ONE-SIGN वृषभ | Vrishabh Grah Yog @vrishabhgrahyog | age 16 subs 103 | films 7 median 698 low 13 best 3196 | 14 min
+CH ONE-SIGN मीन | Meen Rashi rr @meenrashirr | age 152 subs 2220 | films 48 median 672 low 360 best 5792 | 14 min
+CH ONE-SIGN तुला | MN Tula Rashi @mntularashi | age 16 subs 156 | films 12 median 648 low 13 best 11500 | 13 min
+CH ONE-SIGN तुला | Vaidik Tula Astro  @vaidiktulaastro | age 170 subs 3220 | films 32 median 600 low 268 best 4587 | 30 min
+CH ONE-SIGN मकर | Makar Trikal Achary @makartrikalachary | age 31 subs 683 | films 39 median 563 low 42 best 13044 | 20 min
+CH ONE-SIGN तुला | तुला♤राशि @tularashi920 | age 168 subs 527 | films 48 median 523 low 314 best 5361 | 12 min
+CH ONE-SIGN तुला | Tula Rashi शास्त्र  @tularashiशासतर | age 85 subs 430 | films 46 median 516 low 214 best 1722 | 13 min
+CH ONE-SIGN मीन | Narpat Tyre Center946 @narpattyrecenter946 | age 14 subs 211 | films 32 median 510 low 86 best 3498 | 12 min
+CH ONE-SIGN तुला | Guruji Rashifal  @gurujirashifal-all | age 118 subs 740 | films 30 median 498 low 37 best 12259 | 28 min
+CH ONE-SIGN वृश्चिक | Vrishchik Rashi Drishti @vrishchikrashidrishti | age 139 subs 1280 | films 14 median 478 low 152 best 9136 | 21 min
+CH ONE-SIGN कुंभ | Rashi Book @rashibook | age 60 subs 355 | films 48 median 306 low 51 best 11593 | 10 min
+CH ONE-SIGN मीन | RASHI DARPAN @rashidarpan-u | age 193 subs 339 | films 23 median 239 low 105 best 1603 | 11 min
+CH ONE-SIGN मिथुन | मिथुन दिव्य रहस्य @मिथनदिवयरहसय | age 40 subs 504 | films 46 median 226 low 25 best 13258 | 9 min
+CH ONE-SIGN कर्क | कर्क ज्योतिष दर्शन @करकजयोतिषदरशन | age 35 subs 174 | films 24 median 204 low 56 best 7953 | 10 min
+CH ONE-SIGN वृषभ | RK RASHIFAL TV @rkrashifaltv | age 29 subs 136 | films 25 median 85 low 24 best 8540 | 8 min
+CH ONE-SIGN कुंभ | Rashifal Jyotish @rashifaljyotish-n5n | age 135 subs 3820 | films 39 median 84 low 50 best 182 | 28 min
+CH ONE-SIGN वृश्चिक | vrishchik talk @vrishchiktalk | age 77 subs 0 | films 6 median 4 low 0 best 14 | 24 min
+CH ONE-SIGN मेष | Mesh Trikal Achary @meshtrikalachary | age 23 subs 0 | films 39 median 0 low 0 best 2 | 19 min
+CH ONE-SIGN कर्क | Kark Grah Yog @karkgrahyog | age 16 subs 0 | films 22 median 0 low 0 best 1 | 21 min
+CH ONE-SIGN धनु | Dhanu Trikal Achary @dhanutrikalachary | age 31 subs 2 | films 39 median 0 low 0 best 58 | 20 min
+CH business  | Kishan Story  @kishanstory1 | age 72 subs 4900 | films 4 median 496948 low 569 best 1338064 | 55 min
+CH business  | किस्से - कहानियों Ka सफ़र  @किसस-कहानियोkaसफर | age 103 subs 13400 | films 19 median 471221 low 83007 best 2227639 | 31 min
+CH business  | Radha AI6  @radhaai6-w3f | age 204 subs 109000 | films 17 median 347347 low 2207 best 2561584 | 51 min
+CH business  | AN Voice  @anvoice01 | age 28 subs 8170 | films 3 median 329101 low 212384 best 477714 | 25 min
+CH business  | Ani Explainer Hindi @aniexplainerhindi-1 | age 133 subs 19700 | films 17 median 326958 low 5884 best 1425203 | 19 min
+CH business  | Girls Magic Village @girlsmagicvillage-6 | age 183 subs 100000 | films 49 median 287083 low 66037 best 3229651 | 22 min
+CH business  | MR Story  @mrstory-n6d | age 40 subs 3790 | films 4 median 274071 low 211456 best 566240 | 66 min
+CH business  | VISTORA VAULT @vistoravault | age 44 subs 10800 | films 17 median 253284 low 1791 best 3765068 | 12 min
+CH business  | interested hindi story  @interestedhindistory-m4f | age 34 subs 1660 | films 3 median 231938 low 91147 best 253845 | 29 min
+CH business  | Amritva Explains @amritvaexplains | age 66 subs 10200 | films 4 median 197065 low 72181 best 269782 | 29 min
+CH business  | S2 STORY @s2story-z1f | age 58 subs 12200 | films 4 median 141863 low 991 best 1651498 | 77 min
+CH business  | Saransh Story @saranshstory-5m | age 43 subs 4670 | films 4 median 141748 low 36986 best 1687940 | 64 min
+CH business  | Kahani Mahal @kahanimahal_1m | age 188 subs 9570 | films 4 median 133916 low 12059 best 405089 | 51 min
+CH business  | Mannat voice story @mannatvoicestory-1 | age 65 subs 1930 | films 5 median 122672 low 38956 best 200455 | 26 min
+CH business  | Mitti Ki Kahani @desidastaan-54 | age 144 subs 13700 | films 28 median 115783 low 12362 best 891977 | 37 min
+CH business  | Adi Kahani TV @adikahanitv | age 96 subs 25700 | films 40 median 81712 low 16536 best 6314197 | 26 min
+CH business  | DOCU-PULSE @docu-pulse | age 212 subs 27000 | films 11 median 77299 low 20716 best 5747453 | 18 min
+CH business  | Universal Drama TV @universaldramatv | age 50 subs 3090 | films 7 median 75513 low 4290 best 376395 | 22 min
+CH business  | Explorer history @explorerhistory02 | age 212 subs 25000 | films 14 median 69612 low 14907 best 1035975 | 32 min
+CH business  | Neon Voice  @neonvoice | age 160 subs 37600 | films 17 median 60688 low 8133 best 477773 | 30 min
+CH business  | Romantic Hindi Story @romantichindistoryy | age 176 subs 13600 | films 33 median 44298 low 30477 best 67686 | 9 min
+CH business  | Rise Tales  @risetales-j3y | age 32 subs 538 | films 5 median 26996 low 1487 best 202484 | 45 min
+CH business  | KISSA KAAL @kissakaal-d8l | age 77 subs 4200 | films 5 median 26212 low 439 best 1603032 | 37 min
+CH business  | Dheer AI Story  @dheeraistory | age 107 subs 946 | films 7 median 24933 low 67 best 251415 | 19 min
+CH business  | Daisy tales @daisytales-e | age 87 subs 2790 | films 13 median 24748 low 896 best 650429 | 21 min
+CH business  | मीठा इश्क़ @मीठाइशक | age 111 subs 46400 | films 44 median 21159 low 8918 best 123443 | 161 min
+CH business  | Hitkar Ai creator  @aimaster-w7e | age 103 subs 2720 | films 19 median 18495 low 340 best 483172 | 20 min
+CH business  | RS STORY YT @rsstoryyt-h5i | age 126 subs 5120 | films 3 median 16923 low 1874 best 37466 | 28 min
+CH business  | Story Hero @storyhero500 | age 78 subs 7400 | films 14 median 13256 low 3436 best 3231679 | 26 min
+CH business  | Kahanibaaz @kahanibaazytt | age 211 subs 1090 | films 10 median 13213 low 2167 best 339209 | 23 min
+CH business  | Tagaari Manch @tagaarimanch | age 41 subs 820 | films 10 median 12518 low 3190 best 88827 | 34 min
+CH business  | zynix  @zynix132.58 | age 55 subs 172 | films 4 median 12398 low 4159 best 48822 | 19 min
+CH business  | Soni by Story @sonibystory-w4j | age 56 subs 1790 | films 5 median 12040 low 47 best 61005 | 21 min
+CH business  | Story by shashi @storybyshashi1 | age 41 subs 1820 | films 5 median 11712 low 3239 best 462642 | 16 min
+CH business  | MythProcess @mythprocesstudios | age 156 subs 7510 | films 9 median 11043 low 558 best 2153800 | 23 min
+CH business  | AnshuKatha @anshukatha1 | age 176 subs 2020 | films 5 median 10272 low 505 best 91173 | 28 min
+CH business  |  POV PAISA LIFE  @mrfinancewala-f1m | age 67 subs 2080 | films 20 median 9484 low 3708 best 116107 | 22 min
+CH business  | Anidox @anidox-m4c | age 121 subs 565 | films 12 median 9196 low 3797 best 34237 | 26 min
+CH business  | gibley cartoon  @gibleycartoon | age 142 subs 658 | films 18 median 9170 low 1959 best 104616 | 8 min
+CH business  | Dream Story Voice @dreamstoryvoice | age 127 subs 6120 | films 26 median 8694 low 520 best 674194 | 20 min
+CH business  | Nilima Toon @nilimatoon | age 128 subs 446 | films 5 median 8208 low 2861 best 15085 | 22 min
+CH business  | Ritesh Gupta 11th & 12th  @ritesh-12t | age 107 subs 3760 | films 26 median 7590 low 558 best 75056 | 62 min
+CH business  | Animora TV  @animora-tv-h5l | age 60 subs 1360 | films 17 median 7120 low 546 best 1140048 | 17 min
+CH business  | STORYGLOW @storyglow1234 | age 197 subs 4920 | films 10 median 6707 low 2274 best 21046 | 24 min
+CH business  | Rajan Kumar @storytoon-86 | age 153 subs 327 | films 5 median 6467 low 13 best 38462 | 20 min
+CH business  | sh finance  @shfinance22 | age 111 subs 345 | films 10 median 6056 low 339 best 111672 | 9 min
+CH business  | THE AURORA
+CH business  | kids cartoon @kidscartoon-d6vo | age 134 subs 3230 | films 5 median 5391 low 103 best 2789324 | 11 min
+CH business  | AJ SERIES  @aj_series26 | age 78 subs 2560 | films 11 median 5234 low 606 best 145416 | 29 min
+CH business  | Flying tales @flyingtales-01 | age 34 subs 121 | films 5 median 4483 low 2283 best 26193 | 22 min
+CH business  | Curious Balak  @curiousbalakofficial | age 101 subs 193 | films 6 median 4128 low 512 best 25074 | 11 min
+CH business  | Ak Story Ghar @akstoryghar | age 66 subs 15300 | films 6 median 3937 low 174 best 7551 | 15 min
+CH business  | Radhe Krishna Divine Stories @radhekrishnadivinestories | age 113 subs 8070 | films 46 median 3886 low 1408 best 339827 | 10 min
+CH business  | AzaadRise @azaadrise | age 189 subs 13000 | films 44 median 3762 low 479 best 116626 | 135 min
+CH business  | Wealth Investigated @wealthinvestigated | age 122 subs 2030 | films 9 median 3079 low 192 best 435050 | 13 min
+CH business  | SR TOONS @srtoonsstory | age 249 subs 313 | films 10 median 3055 low 946 best 137088 | 13 min
+CH business  | X DRAMA TV  @xdramatv-r5h | age 31 subs 118 | films 8 median 2782 low 336 best 29375 | 20 min
+CH business  | Radha Madhav Divine Stories @radhamadhavdivinestories | age 107 subs 8050 | films 46 median 2656 low 984 best 37599 | 11 min
+CH business  | Rashiya story  @rashiyastory | age 197 subs 1040 | films 15 median 2621 low 305 best 20500 | 10 min
+CH business  | FunToora @funtoora-e6r | age 142 subs 1360 | films 10 median 2237 low 236 best 9253 | 17 min
+CH business  | Loventra @loventra123 | age 176 subs 415 | films 9 median 2092 low 394 best 89517 | 7 min
+CH business  | Aynakiduniya @aynakiduniyaa | age 80 subs 982 | films 15 median 2068 low 139 best 319999 | 18 min
+CH business  | MANHWA FORG @manhwaforg | age 195 subs 497 | films 12 median 1775 low 791 best 22854 | 58 min
+CH business  | creationvedansh2M @creationvedansh2m | age 60 subs 882 | films 4 median 1768 low 16 best 2507 | 15 min
+CH business  | Ani Profit @aniprofit | age 64 subs 1400 | films 10 median 1675 low 640 best 397354 | 14 min
+CH business  | The Story Vault Doc @thestoryvaultdoc002 | age 34 subs 338 | films 5 median 1558 low 112 best 585638 | 18 min
+CH business  | m.m.choudhary official  @m.mchoudharyofficial | age 97 subs 90 | films 4 median 1482 low 247 best 27463 | 19 min
+CH business  | STORY DUNIYA  @storyduniya9935 | age 93 subs 29800 | films 23 median 1459 low 209 best 52404 | 25 min
+CH business  | Votrecx Explained @votrecxexplained | age 19 subs 57 | films 6 median 1430 low 1062 best 26832 | 10 min
+CH business  | Epic Tone @epictone-j1o | age 20 subs 54 | films 4 median 1381 low 88 best 47077 | 11 min
+CH business  | The Story Room @thestoryroom-23m | age 111 subs 631 | films 47 median 1331 low 218 best 104931 | 13 min
+CH business  | Decode This @decodethisdaily | age 43 subs 899 | films 21 median 1282 low 139 best 145644 | 14 min
+CH business  | KK STORY 4 @kkstory4 | age 45 subs 173 | films 41 median 1149 low 7 best 8202 | 7 min
+CH business  | Dhaka stories  @dhakastories1 | age 102 subs 132 | films 15 median 1146 low 114 best 11912 | 20 min
+CH business  | AI long Hindi vide @ailonghindivideo | age 106 subs 975 | films 9 median 1130 low 88 best 88291 | 27 min
+CH business  | Rakt Pipasa @raktpipasa | age 208 subs 195 | films 18 median 1118 low 121 best 48332 | 10 min
+CH business  | Tuni Animated @tunianimated | age 92 subs 37 | films 8 median 1032 low 194 best 5308 | 26 min
+CH business  | NAITIKKATHA TOONS @naitikkathatoons | age 19 subs 17 | films 3 median 1025 low 361 best 15452 | 19 min
+CH business  | Panoti Ki Duniya @panotikiduniya | age 35 subs 224 | films 7 median 991 low 92 best 123990 | 14 min
+CH business  | Hindi Upgrade @hindiupgrade | age 78 subs 2010 | films 14 median 884 low 358 best 1187828 | 17 min
+CH business  | Untold Dastan  @untolddastan-h5p | age 90 subs 2270 | films 10 median 802 low 289 best 1097213 | 21 min
+CH business  | Vikash Sharma @ai_with_vikash_vs | age 249 subs 384 | films 8 median 802 low 197 best 21350 | 36 min
+CH business  | MoneyBiz Files @moneybizfiles | age 47 subs 282 | films 6 median 786 low 230 best 2992 | 16 min
+CH business  | Story Moon 1.5 Million @storymoon1.5million-1 | age 62 subs 121 | films 13 median 766 low 18 best 24749 | 20 min
+CH business  | Best Story World @beststoryworld-1 | age 32 subs 108 | films 15 median 744 low 95 best 19030 | 10 min
+CH business  | AnGauriX @angaurix | age 158 subs 1690 | films 7 median 698 low 94 best 135907 | 14 min
+CH business  | Ai Story @aistory-s5w2f | age 72 subs 63 | films 6 median 690 low 3 best 2284 | 8 min
+CH business  | FR8 Hindi @frhindi | age 162 subs 1080 | films 16 median 648 low 291 best 12407 | 11 min
+CH business  | Kahani Ek Jazbat @kahaniekjazbat | age 39 subs 1460 | films 27 median 623 low 18 best 2544627 | 26 min
+CH business  | Hindi Story Hub @hindistoryhub-p3e | age 26 subs 109 | films 15 median 617 low 53 best 22512 | 14 min
+CH business  | The Story Diary @thestorydiary-y3d | age 31 subs 32 | films 7 median 587 low 188 best 4390 | 14 min
+CH business  | ai king world7m @aikingword7m | age 76 subs 63 | films 13 median 518 low 189 best 11527 | 10 min
+CH business  | Myra Choudhary @myrachoudhary-e5f | age 75 subs 1470 | films 13 median 511 low 247 best 300738 | 8 min
+CH business  | Zyvoraa @zyvoraa.1 | age 159 subs 936 | films 13 median 485 low 61 best 1401 | 5 min
+CH business  | Pandalal Toons @pandalaltoons | age 54 subs 57 | films 10 median 470 low 42 best 41220 | 6 min
+CH business  | StoryJunction @storyjunction174 | age 140 subs 181 | films 14 median 448 low 165 best 3945 | 13 min
+CH business  | Business Case Study Hindi @businesscasestudyinhindi | age 23 subs 162 | films 11 median 432 low 83 best 8886 | 12 min
+CH business  | Javary Toons  @javarytoons | age 67 subs 143 | films 17 median 414 low 24 best 75545 | 16 min
+CH business  | Rahat qawwali  @itsrahatqawwali | age 237 subs 8700 | films 11 median 394 low 163 best 1644 | 7 min
+CH business  | coroma fx  @newssupar24 | age 179 subs 86 | films 22 median 390 low 118 best 3284 | 9 min
+CH business  | As Explain Hindi  @asexplainhindi-i7q | age 20 subs 14 | films 5 median 382 low 135 best 1087 | 12 min
+CH business  | Bhakti Sagar01 @opsahu0 | age 203 subs 1440 | films 3 median 381 low 57 best 520 | 8 min
+CH business  | S.RISE_ENTERTAINMENT @s.rise_entertainment | age 93 subs 1570 | films 14 median 348 low 17 best 2562 | 8 min
+CH business  | Facto Strange  @factostrange3 | age 126 subs 26200 | films 11 median 344 low 149 best 1093884 | 9 min
+CH business  | Mahii Wealth @mahiiwealth | age 138 subs 84 | films 17 median 340 low 52 best 4347 | 8 min
+CH business  | The Story Zone @thestoryzone16 | age 21 subs 94 | films 4 median 334 low 17 best 881 | 6 min
+CH business  | KP Rahasya @kprahasyaofficial | age 52 subs 116 | films 5 median 325 low 60 best 1277 | 10 min
+CH business  | MahadevSays2.0 @mahadevsays2.0 | age 49 subs 778 | films 38 median 314 low 144 best 774121 | 9 min
+CH business  | Kisse Lok @kisselok59 | age 120 subs 60 | films 20 median 314 low 60 best 1367 | 5 min
+CH business  | WEALTHORA @wealthora_6 | age 132 subs 57 | films 28 median 310 low 17 best 5400 | 10 min
+CH business  | Business Ka Funda @businesskafunda-m6y | age 57 subs 1740 | films 25 median 290 low 144 best 866634 | 11 min
+CH business  | BharatKaal @bharatkaalofficial | age 245 subs 179 | films 7 median 284 low 3 best 607 | 22 min
+CH business  | GM Capital  @gmcapital_05 | age 208 subs 1300 | films 5 median 265 low 33 best 162346 | 11 min
+CH business  |   AI Cinema @aicreatort6q | age 99 subs 152 | films 15 median 263 low 31 best 9267 | 7 min
+CH business  | Kahaniseekh @kahaniseek | age 98 subs 1000 | films 5 median 261 low 11 best 4903 | 17 min
+CH business  | Village kitchen stories🌿🌱 @villagekitchenstoriesf-07 | age 125 subs 98 | films 3 median 260 low 84 best 534 | 6 min
+CH business  | ​Story Vault AI @storyvaultai_official1704 | age 103 subs 1510 | films 19 median 256 low 9 best 135095 | 8 min
+CH business  | Decode Desi @decodedesi-25 | age 98 subs 101 | films 23 median 251 low 65 best 106693 | 12 min
+CH business  | The Cat Mixa @thecatmixa | age 175 subs 714 | films 9 median 251 low 18 best 2043 | 9 min
+CH business  | DocMoney @docmoney2 | age 47 subs 6 | films 5 median 247 low 35 best 1951 | 10 min
+CH business  | Mythora Bharat @mythorabharat | age 84 subs 50 | films 12 median 201 low 68 best 3294 | 7 min
+CH business  | DP Wealth Wala @dpwealthwala | age 38 subs 16 | films 5 median 195 low 111 best 574 | 11 min
+CH business  | Dhan रहस्य  @dhan5288 | age 141 subs 18 | films 8 median 188 low 9 best 2142 | 19 min
+CH business  | Desi Business Kahani @desibusinesskahani | age 31 subs 37 | films 6 median 182 low 28 best 4101 | 10 min
+CH business  | Vishal Verma  @vishalvermaytdoc | age 68 subs 3 | films 6 median 170 low 12 best 3223 | 13 min
+CH business  | Business Decode Hindi @businessdecodehindi-z6m | age 33 subs 28 | films 9 median 163 low 22 best 414 | 6 min
+CH business  | Bussyness Stories @bussynessstories | age 63 subs 92 | films 15 median 161 low 32 best 3822 | 7 min
+CH business  | Voice With Mithlesh  @voicewithmithlesh | age 101 subs 44 | films 29 median 158 low 78 best 4438 | 6 min
+CH business  | Success Ki Kahani @successkikahani21 | age 115 subs 38 | films 4 median 157 low 30 best 241 | 5 min
+CH business  | Azal  Ai Creator  @azalaicreator | age 34 subs 5 | films 3 median 146 low 45 best 486 | 9 min
+CH business  | Brain Boost Facts @brainboostfactsofficial | age 24 subs 52 | films 3 median 140 low 49 best 156 | 11 min
+CH business  | TheRoyMaster @theroymaster-l7w | age 25 subs 11 | films 17 median 132 low 27 best 753 | 16 min
+CH business  | Idea Decode  @theideadecode | age 36 subs 6 | films 9 median 124 low 10 best 768 | 9 min
+CH business  | DK STORY  @dkstory-y3e | age 19 subs 7 | films 5 median 122 low 21 best 966 | 15 min
+CH business  | Kaal Darpan @mrafjal-m7n | age 22 subs 5 | films 9 median 119 low 8 best 226 | 10 min
+CH business  | Business Audit @businessaudit-k9l | age 24 subs 12 | films 18 median 112 low 17 best 886 | 20 min
+CH business  | Billion Dollar Stories @billiondollarstories_bds | age 148 subs 27 | films 8 median 108 low 18 best 1138 | 9 min
+CH business  | Jay Drama Hindi @jaydramahindi | age 103 subs 1010 | films 10 median 107 low 32 best 11897 | 25 min
+CH business  | All Story Hindi @trailertaleshq | age 204 subs 44 | films 45 median 98 low 10 best 1953 | 8 min
+CH business  | BizUpHindi @bizuphindi | age 68 subs 34 | films 39 median 94 low 13 best 574 | 8 min
+CH business  | BrandZoned @brandzonedofficial | age 41 subs 3 | films 4 median 72 low 66 best 205 | 13 min
+CH business  | Hindi Business World @hindibusinessworld | age 29 subs 109 | films 9 median 68 low 21 best 78649 | 10 min
+CH business  | सपनों की उड़ान – By Vaibhav  @sapnokiudaanbyvaibhavnaik | age 44 subs 151 | films 23 median 67 low 32 best 273 | 11 min
+CH business  | Munna Ai @munnaai-s9c | age 90 subs 23 | films 4 median 62 low 33 best 171 | 6 min
+CH business  | Rahasya Files @rahasyafiles-t3d | age 15 subs 3 | films 6 median 58 low 5 best 95 | 17 min
+CH business  | Shivi Pasi Kahaniya @shivipasikahaniya | age 24 subs 1 | films 23 median 57 low 14 best 213 | 14 min
+CH business  | VANTA-D              1.4M  1 @vanta-d | age 19 subs 6 | films 10 median 54 low 11 best 271 | 7 min
+CH business  | India's Untold Battles @indiasuntoldbattlestv | age 15 subs 1 | films 7 median 54 low 4 best 560 | 13 min
+CH business  | Muduli @muduli-6 | age 52 subs 67 | films 8 median 54 low 14 best 230 | 14 min
+CH business  | UNTOLD  HISTORY @untilhistory | age 150 subs 271 | films 38 median 42 low 16 best 1164 | 22 min
+CH business  | BrandLab @brandlab-t2j | age 22 subs 1 | films 10 median 42 low 3 best 123 | 11 min
+CH business  | Inside The Indian Brands wit @rushikesh_halnor | age 31 subs 15 | films 5 median 39 low 20 best 130 | 7 min
+CH business  | AYPStudios @aypstudiosofficial | age 46 subs 11 | films 4 median 38 low 3 best 246 | 7 min
+CH business  | Nishant cars and trains @nishant-k2f | age 112 subs 2200 | films 19 median 36 low 9 best 2366 | 10 min
+CH business  | MANU STORY LAB @manustorylab | age 18 subs 14 | films 15 median 36 low 3 best 251 | 6 min
+CH business  | MONEY DECODE HINDI @moneydecodehindi18 | age 47 subs 17 | films 9 median 34 low 14 best 169 | 6 min
+CH business  | APNA MONEY @apnamoneyofficial | age 34 subs 1330 | films 3 median 31 low 14 best 788 | 14 min
+CH business  | Quillconomics Hindi @quillconomicshindi | age 28 subs 6 | films 18 median 31 low 8 best 474 | 17 min
+CH business  | MumbaiLocalStories @mumbailocalstories-v1i | age 23 subs 28 | films 3 median 30 low 20 best 94 | 6 min
+CH business  | Bussines things  @bussinesthings | age 151 subs 7 | films 6 median 26 low 6 best 160 | 10 min
+CH business  | Mr. Margin Hub @mr.marginhub | age 71 subs 10 | films 13 median 26 low 12 best 85 | 16 min
+CH business  | BizTrue @biztrue | age 145 subs 13 | films 27 median 21 low 8 best 880 | 20 min
+CH business  | Crayon Billion @billioncrayon | age 18 subs 11 | films 4 median 21 low 5 best 43 | 5 min
+CH business  | Dramaticcartoons  @dramaticcartoons | age 55 subs 13 | films 4 median 20 low 2 best 83 | 10 min
+CH business  | StickTareekh @sticktareekh | age 55 subs 3 | films 23 median 20 low 8 best 606 | 21 min
+CH business  | Micro Tv Free Hindi Short dr @microtvorginals | age 81 subs 220 | films 5 median 19 low 3 best 205 | 10 min
+CH business  | Mystery World Hindi @mysteryworldhindi-004 | age 30 subs 3 | films 9 median 19 low 6 best 56 | 8 min
+CH business  | Abhi Wealth Story @abhiwealthstory | age 100 subs 521 | films 39 median 17 low 7 best 134 | 12 min
+CH business  | Dhandha Blueprint @dhandhablueprint | age 111 subs 35 | films 5 median 16 low 11 best 24 | 5 min
+CH business  | Official Shivam 4D @officialshivam4d | age 36 subs 37 | films 7 median 15 low 11 best 49 | 7 min
+CH business  | Coinzaa @coinzaa | age 205 subs 28 | films 3 median 14 low 7 best 364 | 5 min
+CH business  | Kitabi Kalesh gyaan @kitabikaleshgyaan | age 49 subs 5 | films 6 median 10 low 3 best 27 | 9 min
+CH business  | Bzkatha @bzkatha | age 53 subs 0 | films 3 median 7 low 6 best 25 | 21 min
+CH business  | Aditya Toons @adityatoons2 | age 69 subs 5 | films 3 median 5 low 5 best 615 | 13 min
+CH business  | SHADOW FF  @shadowff-s3e | age 201 subs 1740 | films 3 median 5 low 4 best 11 | 21 min
+CH business  | VP TOONS 9 @vptoons9 | age 248 subs 259 | films 9 median 4 low 2 best 10 | 17 min
+CH business  | Shivansh unscripted  @shivansh_unscripted | age 147 subs 12 | films 3 median 4 low 0 best 4 | 5 min
+CH business  | LOST EMPIRE  @lostempire-k2w | age 30 subs 0 | films 3 median 3 low 1 best 5 | 7 min
+CH business  | lackay_t1m @lackay-t1m | age 20 subs 0 | films 11 median 2 low 0 best 11 | 26 min
+CH business  | Kahaniyon Ki Duniya @kahaniyonkiduniya-m7g | age 92 subs 6 | films 48 median 2 low 1 best 251 | 16 min
+CH business  | ChillWithSmit @decodfilms | age 44 subs 0 | films 4 median 2 low 1 best 3 | 5 min
+CH business  |  Happy Little Toons @happylittletoons0807 | age 62 subs 2 | films 45 median 1 low 0 best 16 | 17 min
+CH business  | 2D Story World @2d_story_world | age 28 subs 6 | films 11 median 1 low 0 best 22 | 9 min
+CH story  | sez style  @sezstyle | age 88 subs 86600 | films 47 median 805365 low 75669 best 9590481 | 16 min
+CH story  | घर-आँगन के किस्से  @घर-आगनककिसस | age 134 subs 22600 | films 19 median 382952 low 91175 best 1904543 | 30 min
+CH story  | Dhanus Toons @dhanustoons | age 222 subs 12000 | films 10 median 77471 low 36996 best 792241 | 36 min
+CH story  | Bhootiya tv @bhootiyatv101 | age 121 subs 2690 | films 15 median 43019 low 6456 best 352991 | 22 min
+CH story  | KahaniMahal TV @thekahanimahaltv | age 225 subs 8650 | films 9 median 41806 low 5391 best 316381 | 37 min
+CH story  | The Suraj Documentary @thesurajdocumentary | age 15 subs 501 | films 6 median 38346 low 843 best 179539 | 20 min
+CH story  | Magic Lelaa  @magicleela6 | age 101 subs 2570 | films 10 median 33884 low 9264 best 249794 | 21 min
+CH story  | Rishi Docs @rishidocs-n8q | age 66 subs 11600 | films 36 median 33518 low 3213 best 1931996 | 26 min
+CH story  | Itihas Darpan @itihasdarpanofficial | age 206 subs 10900 | films 16 median 29498 low 819 best 491982 | 27 min
+CH story  | Itihaas इतिहास @itihaasइतिहास-n1v | age 48 subs 408 | films 3 median 22460 low 3524 best 633769 | 29 min
+CH story  | SS Facts @ssfactsytt | age 96 subs 2710 | films 17 median 15330 low 2536 best 655631 | 22 min
+CH story  | AniExp @aninewsexp | age 107 subs 7840 | films 12 median 15108 low 2731 best 2024768 | 19 min
+CH story  | Aakhari Safar @aakharisafar27 | age 56 subs 836 | films 3 median 13808 low 7335 best 552199 | 23 min
+CH story  | Lk MoriTales @lkmoritales | age 82 subs 4020 | films 26 median 10948 low 2578 best 830293 | 18 min
+CH story  | THE FACT-TREE @thefacttreeofficial | age 218 subs 125000 | films 15 median 10296 low 2178 best 1721124 | 13 min
+CH story  | Gaya Zamana  @gayazamana | age 53 subs 7880 | films 29 median 10027 low 1323 best 748600 | 28 min
+CH story  | Magic Village Girls @magicvillagegirls | age 118 subs 4860 | films 22 median 10000 low 961 best 2141004 | 19 min
+CH story  | msv ki duniya @msvkiduniya | age 56 subs 352 | films 14 median 9924 low 149 best 97236 | 17 min
+CH story  | Sitare Toons  @sitaretoons | age 138 subs 4820 | films 7 median 8822 low 710 best 1598454 | 27 min
+CH story  | Story Plug Studio @storyplugstudio | age 203 subs 27900 | films 27 median 7048 low 1229 best 6660079 | 25 min
+CH story  |  Jagan Shakti Lok @jaganshaktilok | age 137 subs 261 | films 6 median 5986 low 33 best 54131 | 20 min
+CH story  | AniAgents @aniagents | age 76 subs 352 | films 10 median 5082 low 454 best 97582 | 12 min
+CH story  | Guzra Zamana @guzrazamana-t6t | age 66 subs 5310 | films 48 median 5068 low 1174 best 705822 | 24 min
+CH story  | Checkmate History @checkmate-history-1 | age 203 subs 4580 | films 12 median 4753 low 1141 best 2017124 | 18 min
+CH story  | Ateetvritt @ateetvritt02 | age 18 subs 375 | films 13 median 4630 low 649 best 122350 | 28 min
+CH story  | Facts Ke Raaz @factskeraaz | age 63 subs 728 | films 6 median 4446 low 272 best 425911 | 17 min
+CH story  | Krishna Dco  @krishnadco | age 76 subs 164 | films 6 median 4230 low 480 best 73669 | 13 min
+CH story  | History is real  @historyisrealofficial | age 126 subs 1620 | films 22 median 3980 low 794 best 252749 | 24 min
+CH story  | Beyond The Book @beyondthebook25 | age 100 subs 3490 | films 5 median 3962 low 1169 best 187677 | 22 min
+CH story  | Zinda itihaas  @zindaitihaas | age 36 subs 945 | films 5 median 3762 low 1505 best 914968 | 19 min
+CH story  | The History Deco @thehistorydeco | age 89 subs 2840 | films 9 median 3296 low 1227 best 1820103 | 18 min
+CH story  | Retro Duniya @retroduniya0 | age 15 subs 21 | films 3 median 2934 low 1624 best 34775 | 26 min
+CH story  | Kama History @kamahistory-z8f | age 63 subs 7920 | films 40 median 2772 low 1040 best 3949684 | 18 min
+CH story  | Abhi Docs @abhidocs-j8l | age 27 subs 670 | films 11 median 2690 low 1148 best 566269 | 23 min
+CH story  | Unseen Dark File @unseendarkfile | age 118 subs 97 | films 4 median 2576 low 740 best 114596 | 16 min
+CH story  | Kahani Vistaar @kahani_vistaar | age 108 subs 498 | films 3 median 2260 low 1689 best 2501 | 15 min
+CH story  | Aviral Toons @aviraltoons2.0 | age 203 subs 1570 | films 8 median 2119 low 71 best 26628 | 23 min
+CH story  | MINA TOONS @miinaatoon | age 212 subs 1700 | films 10 median 2102 low 819 best 173076 | 24 min
+CH story  | Tale Walkers Official @talewalkers | age 23 subs 1800 | films 5 median 1921 low 60 best 2307 | 5 min
+CH story  | Kewal Explain @kewalexplain | age 188 subs 2600 | films 3 median 1914 low 1278 best 8829 | 11 min
+CH story  | lost chapters of bharat @lostchaptersofbharat | age 35 subs 69 | films 17 median 1855 low 708 best 16020 | 9 min
+CH story  | Easy Explainer Hindi @easyexplainerhindi2 | age 46 subs 787 | films 13 median 1699 low 360 best 359043 | 22 min
+CH story  | HistoryVerse SK @sunilgamit-m5x | age 130 subs 401 | films 9 median 1621 low 124 best 22373 | 17 min
+CH story  | Suspense Stories @officialsuspensestories | age 147 subs 16100 | films 18 median 1576 low 207 best 43417 | 16 min
+CH story  | Naukri Nishan @naukrinishan | age 147 subs 1500 | films 20 median 1402 low 157 best 39113 | 182 min
+CH story  | Mikku Story World @mikkustoryworld2106 | age 144 subs 101 | films 8 median 1357 low 124 best 18577 | 29 min
+CH story  | Origin Files @originfilesytube | age 157 subs 24 | films 6 median 1246 low 314 best 3589 | 17 min
+CH story  | Duniya Decoded @duniyaddecoded | age 68 subs 2350 | films 46 median 1112 low 244 best 1259072 | 24 min
+CH story  | Qti Toon TV @qti_toon_tv | age 47 subs 106 | films 16 median 1068 low 308 best 14309 | 26 min
+CH story  | Tenytoonstudios  @tenytoonstudios | age 76 subs 873 | films 18 median 1046 low 8 best 272603 | 13 min
+CH story  | ANCIENT DIARIES AI @ancientdiaries_ai | age 30 subs 45 | films 6 median 972 low 451 best 5968 | 10 min
+CH story  | Reactionby Khan99 @reactionbykhan99 | age 28 subs 738 | films 6 median 956 low 212 best 2528 | 17 min
+CH story  | Noorani Wakiat  @nooraniwakiat321 | age 91 subs 617 | films 15 median 902 low 102 best 603109 | 8 min
+CH story  | Manidoc @manidoc-t4j | age 31 subs 13 | films 5 median 836 low 349 best 9431 | 11 min
+CH story  | Beyond History @beyondhistory19 | age 68 subs 134 | films 6 median 748 low 401 best 23297 | 19 min
+CH story  | The branded devil show @thebrandeddevilshow | age 89 subs 447 | films 5 median 669 low 79 best 1927 | 14 min
+CH story  | Beete Yug @beeteyughindi | age 74 subs 1770 | films 24 median 620 low 257 best 1038129 | 20 min
+CH story  | T Itihas  @t.itihas-09 | age 51 subs 160 | films 27 median 617 low 103 best 104472 | 11 min
+CH story  | Wonder Sphere Facts @wonderspherefacts-j9f | age 121 subs 1010 | films 12 median 594 low 210 best 1193 | 14 min
+CH story  | Bharat Super Tv @bharatsupertv | age 34 subs 12 | films 5 median 582 low 10 best 2872 | 15 min
+CH story  | Vismay Duniya @vismay_duniya | age 100 subs 4040 | films 15 median 572 low 156 best 559696 | 10 min
+CH story  | Adju Documentary @adjudocs | age 22 subs 24 | films 4 median 546 low 40 best 769 | 18 min
+CH story  | Riyansh Doc 2D @riyanshdoc2d | age 26 subs 22 | films 3 median 533 low 38 best 10386 | 15 min
+CH story  | Documentary India @documentaryindia-k9t | age 234 subs 113 | films 13 median 512 low 38 best 33306 | 9 min
+CH story  | The Evidence Era  @theevidenceera | age 100 subs 102 | films 10 median 504 low 328 best 1575 | 12 min
+CH story  | knowledge Guru  @knowledgeguru-143 | age 138 subs 190 | films 30 median 474 low 139 best 80280 | 24 min
+CH story  | Md Junction History  @sunilkumar-m5q1g | age 125 subs 55 | films 18 median 436 low 12 best 2693 | 10 min
+CH story  | Nine Chairs Stories @ninechairsstories | age 28 subs 200 | films 4 median 428 low 5 best 4226 | 23 min
+CH story  | Cairn @cairn-d3m | age 62 subs 736 | films 8 median 414 low 17 best 266997 | 14 min
+CH story  | Un.Tol.d @untold.hindii | age 49 subs 3 | films 4 median 412 low 19 best 666 | 10 min
+CH story  | KRI$HNA @radhakrishna-z3r | age 193 subs 455 | films 4 median 394 low 40 best 796 | 5 min
+CH story  | Hidden History Files 2.0 @hiddenhistoryfiles2.0 | age 60 subs 94 | films 25 median 374 low 57 best 9538 | 19 min
+CH story  | Sachi Dharmik Kahaniya @sachidharmikkahaniya | age 109 subs 1740 | films 32 median 365 low 97 best 178397 | 8 min
+CH story  | Pramodsingh Gurjar @ciddocumentary8652 | age 77 subs 245 | films 18 median 365 low 94 best 94495 | 12 min
+CH story  | ThE IndiAn ChroNicleS @theindianchronicles08 | age 59 subs 148 | films 4 median 280 low 163 best 1100 | 11 min
+CH story  | History Talk @historytalk10 | age 94 subs 22 | films 10 median 278 low 89 best 1708 | 12 min
+CH story  | Itihasik duniya @itihasikduniya-s1y | age 37 subs 55 | films 6 median 274 low 127 best 95354 | 16 min
+CH story  | Almost True Tales @almosttruetaleshq | age 56 subs 67 | films 3 median 271 low 135 best 476 | 5 min
+CH story  | HISTOVERSE @histoverse-l7d | age 182 subs 61 | films 6 median 271 low 11 best 38231 | 64 min
+CH story  | ANDEKHA @official-andekha | age 25 subs 7 | films 5 median 266 low 147 best 433 | 5 min
+CH story  | Dheeraj Patil @dheeraj_patill | age 152 subs 217 | films 9 median 262 low 98 best 543 | 7 min
+CH story  | Story By MS 99 @mahaveersingh-d6o | age 149 subs 114 | films 6 median 256 low 0 best 550 | 8 min
+CH story  | R k Ghost yt @rkghostyt | age 14 subs 23 | films 12 median 252 low 65 best 1015 | 8 min
+CH story  | Antibird  @antibirdofficials | age 215 subs 220 | films 43 median 244 low 37 best 6032 | 18 min
+CH story  | Ek Nayi Nazar @eknayinazar | age 25 subs 30 | films 9 median 235 low 33 best 1795 | 10 min
+CH story  | Vartman kahaniyan @vartmankahaniyan | age 36 subs 232 | films 12 median 226 low 38 best 17078 | 14 min
+CH story  | Only Old History @onlyoldhistory | age 17 subs 57 | films 19 median 222 low 9 best 2981 | 23 min
+CH story  | OLD IS GOLD 100 @oldgoldworld | age 32 subs 75 | films 17 median 217 low 58 best 8443 | 8 min
+CH story  | Maahi Toonz @maahitoonz | age 52 subs 53 | films 19 median 209 low 50 best 7964 | 20 min
+CH story  | Kheti Se Crorepati @khetisecrorepati73 | age 16 subs 21 | films 5 median 198 low 102 best 685 | 12 min
+CH story  | AniDoc Jp @anidocjp | age 81 subs 7 | films 8 median 196 low 3 best 1163 | 13 min
+CH story  | JiyaDoc. @jiyadoc.official | age 57 subs 6 | films 5 median 185 low 8 best 1470 | 13 min
+CH story  | DOC DRISH @indoc-b2r | age 75 subs 7 | films 4 median 185 low 127 best 371 | 17 min
+CH story  | India Decoded @indiadecoded-10 | age 201 subs 70 | films 4 median 182 low 100 best 225 | 9 min
+CH story  | Rajveer History Point  @rajveer_history_point | age 172 subs 1170 | films 30 median 148 low 47 best 84011 | 8 min
+CH story  | Andekheafsaane @andekheafsaane | age 42 subs 35 | films 5 median 147 low 48 best 7055 | 16 min
+CH story  | झारखंड को जानो @jharkhandkojane | age 45 subs 5 | films 4 median 140 low 7 best 265 | 42 min
+CH story  | Ancient History Empires @ancienthistoryempires | age 121 subs 69 | films 12 median 140 low 73 best 3074 | 20 min
+CH story  | IQ History @iqhistory1 | age 231 subs 2520 | films 9 median 135 low 11 best 286 | 6 min
+CH story  | The Butterfly Effect of Tiny @thebutterflyeffectoftinymistak | age 23 subs 461 | films 16 median 132 low 32 best 88633 | 18 min
+CH story  | Ai Chunna Ansari  @aichunnaansari | age 19 subs 14 | films 8 median 130 low 7 best 690 | 9 min
+CH story  | Kahani Qube @kahaniqube-z5c | age 26 subs 4 | films 7 median 128 low 9 best 571 | 4 min
+CH story  | itihasLoom @itihasloom | age 20 subs 2 | films 6 median 124 low 42 best 232 | 10 min
+CH story  | VerySlow News @veryslowquestion | age 30 subs 26 | films 27 median 122 low 19 best 1791 | 20 min
+CH story  | XORIVIS  @xorivis | age 83 subs 150 | films 11 median 117 low 15 best 2716 | 9 min
+CH story  | Beeta Zamana @beetazamanahindi | age 30 subs 4 | films 11 median 106 low 2 best 491 | 17 min
+CH story  | Great Stories Hindi @greatstorieshindiofficial | age 178 subs 49 | films 9 median 103 low 25 best 177 | 13 min
+CH story  | Chetak Bhakti Tarang @chetakbhaktitarang | age 231 subs 1440 | films 8 median 100 low 4 best 366 | 5 min
+CH story  | RahasyaLok Docs @rahasyalokdocs | age 201 subs 7 | films 11 median 98 low 52 best 387 | 7 min
+CH story  | SUSHIL MESHRAM @sushilmeshram-s9r | age 99 subs 234 | films 8 median 95 low 43 best 182 | 7 min
+CH story  | History Uncovered @historyuncovered-z3x | age 21 subs 108 | films 6 median 94 low 22 best 799 | 9 min
+CH story  | PAST REPORT  @past-report | age 101 subs 7 | films 9 median 79 low 2 best 1127 | 6 min
+CH story  | Product Speaks @productspeaks-v7h | age 46 subs 4 | films 16 median 69 low 16 best 608 | 11 min
+CH story  | Mr. Archiver Master @mrarchivermaster | age 39 subs 20 | films 8 median 61 low 19 best 559 | 11 min
+CH story  | Aura AI Edits 45 @horrorso-f6j | age 250 subs 58 | films 11 median 60 low 7 best 256 | 16 min
+CH story  | me 24 @me24-e9d | age 84 subs 3 | films 5 median 55 low 2 best 116 | 7 min
+CH story  | Itihas Unfold @itihasunhold27 | age 25 subs 27 | films 23 median 53 low 2 best 658 | 15 min
+CH story  | Trivoki @trivoki | age 176 subs 681 | films 6 median 49 low 31 best 188 | 6 min
+CH story  | Hindi Cartoon Khan
+CH story  | Bharat Ki Virasat.4 @bharatkivirasat-g9d | age 88 subs 54 | films 26 median 46 low 14 best 318 | 6 min
+CH story  | ITIHAS KE RAAZ @itihaske-raaz | age 24 subs 2 | films 6 median 44 low 0 best 120 | 6 min
+CH story  | Freaky Tales @freakytalesyt | age 19 subs 6 | films 3 median 42 low 16 best 195 | 20 min
+CH story  | The Rise @therisedocs-4 | age 17 subs 4 | films 3 median 42 low 9 best 97 | 9 min
+CH story  | @KushBhagat-f6p @kushbhagat-f6p | age 24 subs 6 | films 11 median 36 low 17 best 380 | 7 min
+CH story  | HorrorVault @horrorvault-j3k | age 122 subs 29 | films 7 median 35 low 6 best 44 | 8 min
+CH story  | TOI HINDI  @toihindi-12 | age 91 subs 33 | films 29 median 29 low 16 best 105 | 8 min
+CH story  | Krishna @krishna-huntedtoon | age 43 subs 893 | films 8 median 28 low 3 best 6805 | 11 min
+CH story  | शीशे के पीछे @shishekepeeche | age 62 subs 12 | films 6 median 26 low 19 best 112 | 16 min
+CH story  | Ghost Signal Studios
+CH story  | KaalKhand @kaalkhand-11 | age 35 subs 18 | films 4 median 25 low 15 best 29 | 10 min
+CH story  | भूले बिसरे इतिहास | Bhule Bi @bhulebisreitihas | age 72 subs 65 | films 10 median 24 low 9 best 111 | 11 min
+CH story  | Anant Katha Gyan @anantkathagyan | age 17 subs 9 | films 9 median 23 low 4 best 133 | 9 min
+CH story  | Surya Yadav @cartoon_duniyaq1 | age 105 subs 359 | films 18 median 14 low 4 best 9821 | 8 min
+CH story  | Sea salt stories- Hindi @seasaltstories-hindi | age 215 subs 1290 | films 5 median 12 low 6 best 23 | 5 min
+CH story  | cartoonzytt @cartoonzytt | age 45 subs 27 | films 20 median 12 low 1 best 6578 | 7 min
+CH story  | ITIHAAS VAULT  @itihaas_vault | age 47 subs 9 | films 4 median 10 low 5 best 32 | 7 min
+CH story  | MSK Kalpanik Cartoon @kalpanikcartoon-82 | age 28 subs 6 | films 8 median 9 low 2 best 226 | 9 min
+CH story  | Apero Here @aperohere | age 75 subs 501 | films 6 median 8 low 0 best 233 | 9 min
+CH story  | Kids Cartoon  @kidscartoon23-4 | age 174 subs 52 | films 3 median 8 low 1 best 25 | 7 min
+CH story  | Dadi Ke Kisse @dadikekisse2dtoons | age 132 subs 237 | films 8 median 8 low 2 best 56 | 6 min
+CH story  | Knowledge Express  @knowledgeexpress-y7y | age 28 subs 75 | films 7 median 7 low 1 best 25 | 16 min
+CH story  | Mukesh Studios 2.0 @mukeshstudios2.0 | age 43 subs 161 | films 4 median 6 low 1 best 572 | 22 min
+CH story  | Dark Tales Hindi  @darktaleshindi55 | age 43 subs 7 | films 4 median 6 low 4 best 14 | 7 min
+CH story  | Ajeet Animation Studio @ajeetanimationstudio | age 22 subs 4 | films 3 median 5 low 3 best 47 | 15 min
+CH story  | Its Rok star  @itsrokstar | age 248 subs 16 | films 13 median 5 low 1 best 76 | 6 min
+CH story  | Darawani Duniya Horror story @darawaniduniyahorror | age 236 subs 69 | films 7 median 4 low 2 best 189 | 24 min
+CH story  | Beyond The Timeline @beyondthetimeline002 | age 38 subs 4 | films 5 median 4 low 1 best 36 | 18 min
+CH story  | Wisdom Beyond Time @wisdombeyondtime-f5t | age 103 subs 7 | films 37 median 3 low 1 best 46 | 22 min
+CH story  | heartheppy02 @heartheppy02 | age 181 subs 24 | films 9 median 2 low 0 best 812 | 33 min
+CH story  | Apna Itihaas @apnaitihaass | age 17 subs 0 | films 3 median 2 low 1 best 3 | 12 min
+CH story  | Amazing Knowledge Junction @amazingknowledgejunction | age 16 subs 0 | films 24 median 2 low 0 best 10 | 12 min
+CH story  |  WAR LEGENDS 90 @scaryworld3d | age 68 subs 9 | films 12 median 2 low 0 best 811 | 16 min
+CH story  | amazing mystery @suryanshh9111 | age 44 subs 4 | films 20 median 2 low 0 best 10 | 7 min
+CH story  | Sunil Solanki  @thexpresstv | age 48 subs 2 | films 3 median 1 low 0 best 7 | 10 min
+CH story  | Wildwave TV @wildwavetv22 | age 150 subs 79 | films 3 median 1 low 0 best 1 | 10 min
+CH story  | so_tv @sorv_33 | age 18 subs 3 | films 6 median 0 low 0 best 5 | 17 min
+TITLES frightening 1021 median 3034
+TITLES not frightening 4309 median 2647
+CALM 1289724 35 min कुंभ राशि 23 से 31 दिसंबर | न्यायाधीश शनिदेव भी रो पड़े! सच्चाई जानकर नींद उड़ जाएगी |Kumbh Rashifal
+CALM 231855 5 min कुंभ राशि ❤️ विधवा महिला से संबंध बनेगा! स्वर्ग का द्वार खुलेगा, चमकेगा भाग्य! शनिदेव की कृपा!
+CALM 214880 36 min तुला राशि वालों 30 दिसंबर बुधवार 2026 बेटा धन आने के ये 2 संकेत दिख रहे हैं.! | Tula Rashi
+CALM 155237 21 min कुंभ राशि वालों दिवाली से पहले तबाही शुरू! ध्यान से सुनो | 7 नवंबर 2026 | #kumbhrashifal
+CALM 109384 6 min कन्या राशि, 13, 14, 15 और 16 दिसंबर, इन चार दिनों में ये चार बातें सच होकर रहेंगी | Kanya Rashifal 
+CALM 105845 28 min कुंभ राशि 11 दिसंबर 2026 🚨 तूफान आने वाला है! सच्चाई जानकर चौंक जाओगे | Kumbh Rashi
+CALM 101518 38 min मेष राशि वालों 30 दिसंबर 2026 बेटा आपके नाम का पर्चा निकल चुका है जल्दी देख लो..#meshrashifal
+CALM 98260 34 min कुंभ राशि वालों 08 दिसंबर 2026 बेटा जीवन की सबसे बड़ी खुशखबरी मिलने वाली है..#Kumbh Rashi
+CALM 96477 36 min मीन राशि वालों 30 दिसंबर ये 2 लोग तुम्हें आगे नहीं बढ़ने दे रहे हैं! | Meen Rashi | Meen Rashifal
+CALM 92082 9 min कर्कराशि वालों ❤️ इस विधवा महिला से होगा संपर्क, स्वर्ग जैसा सुख मिलेगा 💖 भाग्य चमकेगा 😍
+CALM 90709 31 min कुंभ राशि वालों 16 दिसंबर 2026 शनिदेव का अंतिम संदेश आ चुका है..#Kumbh Rashi
+CALM 86761 10 min सिंह राशि वालों ⚠️ 28 दिसंबर के बाद टूटेंगे 3 रिश्ते! सच जानकर हिल जाओगे 😱 | Singh Rashi
