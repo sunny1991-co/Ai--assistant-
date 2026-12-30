@@ -183,21 +183,24 @@
   "dm2": "The old farmer lays the small white bundle into the young man's hands and lets go, then lays one hand on the young man's arm. The young man looks at the bundle and nods slowly. The two boys behind watch and blink. The camera moves slowly in a small arc around them."
  },
  "wd1": {
-  "k1": "The man rides the bicycle slowly forward to the right to the shop, his legs push the pedals, both wheels turn, the bags of chips swing. The camera travels sideways with him to the right at the same speed.",
-  "k2": "The man walks with calm natural steps from the left right up to the wooden counter, his legs and arms swing, the bag of chips swings in his hand, he stops at the counter and lifts the bag onto it. The old shopkeeper turns his head to him. The camera follows close behind him.",
-  "k3": "The fat shopkeeper shakes the bag angrily, points at it with his finger and speaks loudly, his moustache moves, then he shakes his head. The man in the blue shirt blinks and slowly lowers his head. The camera moves slowly nearer to the two."
+  "n27": "The young man pulls the door shut, stands a moment, then turns and walks away along the lane with slow steps. The camera glides slowly sideways with him.",
+  "n122": "The flames flicker, sparks rise, the old man at the left speaks and moves his open hand, the others nod. The camera moves slowly in an arc around the fire.",
+  "n82": "The oil bubbles strongly round the thin slices, the slices swim and turn, flames flicker under the pan, steam rises. The camera moves slowly in an arc around the pan."
  },
  "wd2": {
-  "k4": "The man slowly pulls his hand out of his trouser pocket and looks into his empty open palm, sighs, his shoulders sink. His hair moves in the wind. The camera glides slowly nearer to his face.",
-  "k5": "The man sits on the steps, rubs his forehead with one hand, then slowly lifts his head and looks ahead with new courage. The lamp light flickers a little. The camera moves slowly in a small arc nearer to him."
+  "n79": "The young man looks down at the empty tin, breathes out and shakes his head slowly, the people behind go into the dark hall one after another. The camera comes slowly nearer to him.",
+  "n94": "The shopkeeper takes the bag from the line and reaches it over the counter to the left, the hanging bags swing a little. The camera glides slowly sideways.",
+  "n98": "The silver packets come out of the machine one after another and ride down the belt to the right without a stop, the roller turns. The camera glides sideways with the packets."
  },
  "wd3": {
-  "k6": "The man stirs the hot oil in the big pan with the long skimmer in slow round strokes, then lifts the skimmer full of golden chips out of the oil, white steam rolls up, flames flicker, sparks fly. The camera moves slowly in a small arc around the pan nearer to him.",
-  "k7": "The old shopkeeper turns, takes one bag of chips from the hook and gives it into the hand of the boy, the boy takes the bag with both hands, smiles and looks up at his mother, she smiles. The camera glides slowly nearer to the counter."
+  "n96": "The three men sort the crisps on the trays with quick hands and talk with each other, the bulbs swing. The camera glides slowly down nearer to them.",
+  "n103": "The hand drops more round crisps into the jar one after another, the needle of the scale moves a little. The camera comes slowly nearer.",
+  "n125": "The young man pours tea into the glass, steam rises, his helper speaks to the customers and moves his hand, the woman nods. The camera glides slowly sideways along the counter."
  },
  "wd4": {
-  "k8": "The man in the middle hands the paper cup of chips over the counter into the open hand of the customer on the right, the customer takes it, the other people move their hands and talk with each other, the bulb swings a little. The camera moves slowly nearer.",
-  "k9": "The three young men walk away to the right along the dusty road with natural steps, their legs and arms swing, dust rises from their feet. The old father waves his raised hand slowly. The camera travels slowly to the right with the three men."
+  "n102": "The three brothers look up to the big bright board, one lifts his arm and shows to it, the others nod. The black and yellow taxi stands still. The camera glides slowly forward behind them.",
+  "n56": "Dust floats in the light, the bulb swings slowly and the shadows of the box move on the counter. The camera glides slowly in an arc nearer to the box full of crisps.",
+  "n104": "The two hands pull the packet open a little wider and tilt it, the crisps slide forward. The camera comes slowly nearer."
  },
  "wb0": {
   "cr1": "The man pedals: his legs push the two pedals round and round in an even rhythm, knees go up and down, his body sways a little, the bag of crisps trembles. The bicycle stays exactly in the middle of the picture at the same place, the green background stays plain green. The camera does not move at all.",
@@ -323,5 +326,13 @@
   "n77": "The pendulum under the clock swings, light flickers under the door. The camera rises slowly to the clock.",
   "n76": "Dust floats, the bulb swings a little and the shadows of the three tins move over the wall. The camera glides slowly from left to right along the shelf.",
   "n86": "Leaf shadows move over the basket and the bowl. The camera glides slowly from the big basket to the small bowl."
+ },
+ "wd0": {
+  "n123": "The old farmer waves slowly with one hand, the old bus drives away from us along the dusty road and gets smaller, dust rises. The camera comes slowly nearer behind him.",
+  "n107": "The old man walks to the right between the machines with calm natural steps and turns his head to a machine. The camera travels sideways with him.",
+  "n20": "The young man gives the small bag of crisps into the hand of the customer, the customer takes it, nods and smiles, the young man pulls his hand back. The bulb swings a little. The camera glides slowly nearer."
+ },
+ "wd5": {
+  "n99": "The two hands press the silver packet a little from both sides, it bulges and springs back, light runs over the foil. The camera comes slowly nearer."
  }
 }

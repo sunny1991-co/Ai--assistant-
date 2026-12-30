@@ -75,6 +75,23 @@ MV.update({
 101:"The white lorries drive on towards us one behind the other, the headlights glitter, dust rises. The camera moves slowly sideways.",
 105:"The old man looks into the small packet, raises his eyebrows, laughs with closed lips and nods to himself. The camera comes slowly nearer in an arc.",
 108:"The lorries move slowly away from the ramps, people carry boxes, mist drifts over the fields. The camera flies slowly forward from above."})
+MV.update({
+20:"The young man gives the small bag of crisps into the hand of the customer, the customer takes it, nods and smiles, the young man pulls his hand back. The bulb swings a little. The camera glides slowly nearer.",
+27:"The young man pulls the door shut, stands a moment, then turns and walks away along the lane with slow steps. The camera glides slowly sideways with him.",
+56:"Dust floats in the light, the bulb swings slowly and the shadows of the box move on the counter. The camera glides slowly in an arc nearer to the box full of crisps.",
+79:"The young man looks down at the empty tin, breathes out and shakes his head slowly, the people behind go into the dark hall one after another. The camera comes slowly nearer to him.",
+82:"The oil bubbles strongly round the thin slices, the slices swim and turn, flames flicker under the pan, steam rises. The camera moves slowly in an arc around the pan.",
+94:"The shopkeeper takes the bag from the line and reaches it over the counter to the left, the hanging bags swing a little. The camera glides slowly sideways.",
+96:"The three men sort the crisps on the trays with quick hands and talk with each other, the bulbs swing. The camera glides slowly down nearer to them.",
+98:"The silver packets come out of the machine one after another and ride down the belt to the right without a stop, the roller turns. The camera glides sideways with the packets.",
+99:"The two hands press the silver packet a little from both sides, it bulges and springs back, light runs over the foil. The camera comes slowly nearer.",
+102:"The three brothers look up to the big bright board, one lifts his arm and shows to it, the others nod. The black and yellow taxi stands still. The camera glides slowly forward behind them.",
+103:"The hand drops more round crisps into the jar one after another, the needle of the scale moves a little. The camera comes slowly nearer.",
+104:"The two hands pull the packet open a little wider and tilt it, the crisps slide forward. The camera comes slowly nearer.",
+107:"The old man walks to the right between the machines with calm natural steps and turns his head to a machine. The camera travels sideways with him.",
+122:"The flames flicker, sparks rise, the old man at the left speaks and moves his open hand, the others nod. The camera moves slowly in an arc around the fire.",
+123:"The old farmer waves slowly with one hand, the old bus drives away from us along the dusty road and gets smaller, dust rises. The camera comes slowly nearer behind him.",
+125:"The young man pours tea into the glass, steam rises, his helper speaks to the customers and moves his hand, the woman nods. The camera glides slowly sideways along the counter."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
@@ -82,7 +99,7 @@ def words(k):
 if __name__=="__main__":
     names=[]; J=json.load(open(D+"khoj-cine.json"))
     for g in sys.argv[2:]:
-        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3"}.get(sd,sd)
+        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3","5401":"d2"}.get(sd,sd)
         for x in l.split(","):
             k=int(x) if x.isdigit() else x; n=f"n{k}" if isinstance(k,int) else k; im=Image.open(f"{S}bala/look/{src}/{n}-{sd if sd.isdigit() else ''}.jpg").convert("RGB"); w,h=im.size
             z,lx,ty=CROP.get(k,(.96 if n!="cr1" else 1.0,.5,.5)); a=16/9; ch=h*z; cw=min(ch*a,w*(z if n!="cr1" else 1)); ch=cw/a; x0=(w-cw)*lx; y0=(h-ch)*(.5 if k not in CROP else (1 if ty else 0)); im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((1280,720),Image.LANCZOS).save(f"{D}p/{n}.webp",quality=94); names.append((n,words(k)))

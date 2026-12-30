@@ -110,6 +110,13 @@ NEW.update({      # crisps came as stars and cookies
 23:"Very near from above on a dark wooden counter under a yellow bulb: a round flat tin box half full of thin round golden yellow potato slices fried crisp, each one a plain round disc, a brown hand takes two of the round discs out with thumb and finger.",
 26:"Very near: two brown hands hold a clear plastic bag tied at the top, filled with thin round golden yellow potato slices fried crisp, each one a plain round disc, dark wooden counter behind, yellow bulb light.",
 37:"Very near at night in the light of an oil lamp: a brown hand holds one thin round potato slice, fried much too dark, brown at the edge, before the lamp; on a steel plate below lie more thin round dark slices."})
+NEW.update({      # third look: crowds stood facing us, one man was there twice, extra hands, dollar notes, breads instead of crisps
+25:"Cinema snack counter of the 1970s, pale green wall, seen from the side: the young man of the reference picture stands behind the counter at the left and gives a small clear bag of round yellow potato crisps to the first customer; behind this customer five more men and women stand in a queue one after another to the right, all in side view, all looking to the left at the counter.",
+73:"Dark hall of an old Indian cinema of the 1970s, side view: the young man of the reference picture walks alone in front to the right with a small torch in his right hand, its light falls on the floor; behind him follow one woman in a red saree and one man with a moustache in a brown shirt, both in side view. Three people only. Rows of dark red seats.",
+109:"Big modern snack factory: a wide steel belt full of thin round golden yellow potato crisps runs from left to right, white steam rises, two workers in white coats and white caps stand behind the belt in side view and look down at the crisps. No hands in front.",
+111:"Very near: the brown hands of an Indian woman with red and green glass bangles in an orange cotton saree put a few folded plain orange and violet paper notes without any print into a small brown cloth purse on her lap.",
+92:"Very near, from above at an angle: a big steel tray covered with hundreds of small thin round golden yellow potato crisps, one brown hand takes out one dark brown burnt crisp between thumb and finger. One hand only.",
+124:"Evening lobby of an old Indian cinema of the 1970s with strings of bulbs: the young man of the reference picture walks from left to right in the front, side view, thinking; far behind him men and women walk in all directions in small groups, seen from the side and from behind, nobody looks to us."})
 def todo(): return [k for k in used if k in P and k not in HAVE]
 if __name__=="__main__":
     if sys.argv[1]=="list":
