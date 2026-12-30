@@ -47,3 +47,4 @@ for g, ids in SEEDS.items():
 # daily look 28 Dec 09:25 IST
 # trend look 28 Dec 16:58 IST
 # trend look 29 Dec 09:25 IST
+# trend look 30 Dec 09:25 IST
