@@ -1,11 +1,5 @@
 {
  "todo": [
-  "ku1",
-  "ku2",
-  "ku3",
-  "ku4",
-  "ku5",
-  "ku6",
   "ku7"
  ],
  "seeds": [
@@ -120,7 +114,7 @@
    "voices": {
     "N": "Iapetus"
    },
-   "takes": 1
+   "takes": 2
   }
  ],
  "run": "Balaji drawn 5601 11",
