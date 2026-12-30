@@ -17,5 +17,30 @@ P={
 "kb13":"Morning at the gate of an Indian house: a woman of forty in an orange saree gives a folded plain violet paper note into the hand of a street sweeper, a man of fifty in a blue work shirt with a long broom in his other hand, side view, both smile at each other.",
 "kb14":"Golden evening in the courtyard of an Indian village house: a grandson of twenty in a mustard shirt sits beside his grandfather with white beard and white turban on a string cot, both hold small steel tea glasses and talk with each other, side view.",
 }
-if __name__=="__main__":
-    f="/home/user/Ai--assistant-/studio/lab/day/khoj.json"; J=json.load(open(f)); J["pics"].update({k:["",v+T] for k,v in P.items()}); J["todo"]=list(J["pics"]); J["seeds"]=[int(sys.argv[1])]; J["talks"]=[]; J["run"]=f"drawn redo and kumbh people {sys.argv[1]}"; json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(len(J["todo"]),J["todo"])
+MV={
+"kb1":"The woman sets the burning lamp down among the roots, draws her hands back and folds them, the flame flickers, leaves move. The camera glides slowly nearer behind her.",
+"kb2":"The shopkeeper writes a line in the account book, turns the page over and writes on. The bulb swings a little. The camera moves slowly sideways along the counter.",
+"kb3":"The man breathes out, rubs his forehead slowly with one hand and lowers it again, the fan turns, the curtain moves. The camera comes slowly nearer.",
+"kb4":"The needle runs up and down, the woman pushes the orange cloth slowly on with both hands. The camera moves slowly in an arc around the sewing machine.",
+"kb5":"The student writes on in his notebook with calm movements, stops, thinks and writes again. The camera glides slowly nearer past the lamp.",
+"kb6":"The grandmother listens to the phone, nods and laughs softly, the tulsi leaves move in the wind. The camera comes slowly nearer in an arc.",
+"kb7":"The man lays the blanket round the old man, the old man pulls it closer with one hand and nods thankfully. The camera comes slowly nearer.",
+"kb8":"The two brothers hold each other and one pats the back of the other. The camera moves slowly in an arc around them.",
+"kb9":"The family sits with folded hands and bows the heads slowly, the lamp flame flickers. The camera glides slowly forward over their shoulders to the lamp.",
+"kb10":"The two hands lay the folded notes into the steel box and press them down, then slowly close the lid. The camera comes slowly nearer.",
+"kb11":"The man turns one sheet of paper over, reads, leans back and rubs his neck. The camera moves slowly sideways past the pile of files.",
+"kb12":"The wife looks out of the window and breathes out, the husband lowers his head, neither looks at the other. The camera moves slowly away from them.",
+"kb13":"The woman puts the note into the hand of the sweeper, he closes his fingers over it, both nod and smile at each other. The camera comes slowly nearer.",
+"kb14":"The grandson says something, the grandfather laughs and nods, both hold their tea glasses, steam rises. The camera moves slowly in an arc nearer to them.",
+}
+B="/home/user/Ai--assistant-/studio/lab/day/"
+if __name__=="__main__" and sys.argv[1]=="moves":                           # python kumbh_pics.py moves FOLDER kb1:5601 ...: the chosen pictures become batches wk0..
+    from PIL import Image
+    n=[]
+    for a in sys.argv[3:]:
+        k,seed=a.split(":"); im=Image.open(f"{sys.argv[2]}/{k}-{seed}.jpg").convert("RGB"); w,h=im.size; c=int(w*9/16); y=max(0,(h-c)//2); im.crop((0,y,w,min(h,y+c))).resize((1280,720),Image.LANCZOS).save(f"{B}p/{k}.webp",quality=94); n.append(k)
+    f=B+"khoj-cine.json"; J=json.load(open(f)); b=[]
+    for i in range(0,len(n),3): q=f"wk{i//3}"; J[q]={k:MV[k] for k in n[i:i+3]}; b.append(q)
+    json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(*b)
+elif __name__=="__main__":
+    f=B+"khoj.json"; J=json.load(open(f)); J["pics"].update({k:["",v+T] for k,v in P.items()}); J["todo"]=list(J["pics"]); J["seeds"]=[int(sys.argv[1])]; J["talks"]=[]; J["run"]=f"drawn redo and kumbh people {sys.argv[1]}"; json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(len(J["todo"]),J["todo"])

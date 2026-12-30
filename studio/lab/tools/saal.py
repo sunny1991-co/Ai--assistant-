@@ -4,9 +4,9 @@ from PIL import Image,ImageDraw,ImageFont
 OUT,SEC,J=sys.argv[1],float(sys.argv[2]),json.loads(sys.argv[3]); W,H=1920,1080; F=lambda z:ImageFont.truetype(os.environ.get("FONTB","/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"),z)
 rng=np.random.default_rng(9); y,x=np.mgrid[0:H,0:W].astype(np.float32); q=np.hypot(x-960,y-430)/1100; bg=np.stack([12+26*np.exp(-q*2),13+26*np.exp(-q*2),34+58*np.exp(-q*1.8)],-1)
 for _ in range(500): a,b=rng.integers(0,W),rng.integers(0,H); bg[b,a]+=rng.uniform(60,190)
-B=Image.fromarray(bg.clip(0,255).astype(np.uint8)); G=(232,188,96); M="जन फर मार्च अप्रै मई जून जुला अग सित अक्टू नव दिस".split(); X=lambda m:130+m*(1660/12); Y0,Y1=470,590
+B=Image.fromarray(bg.clip(0,255).astype(np.uint8)); G=(232,188,96); M="जन फर मार्च अप्रै मई जून जुला अग सित अक्टू नव दिस".split(); X=lambda m:130+m*(1660/12); Y0,Y1=560,680
 def T(d,p,t,f,c,a="mm"): d.text((p[0]+3,p[1]+4),t,font=f,fill=(0,0,0),anchor=a); d.text(p,t,font=f,fill=c,anchor=a)
-d=ImageDraw.Draw(B); T(d,(960,190),J["title"],F(J.get("tz",96)),G); d.rounded_rectangle((X(0),Y0,X(12),Y1),26,fill=(28,32,66),outline=G,width=3)
+d=ImageDraw.Draw(B); T(d,(960,240),J["title"],F(J.get("tz",96)),G); d.rounded_rectangle((X(0),Y0,X(12),Y1),26,fill=(28,32,66),outline=G,width=3)
 for i,m in enumerate(M): T(d,(X(i+.5),Y1+44),m,F(36),(200,208,236))
 P=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s","1920x1080","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","16","-pix_fmt","yuv420p",OUT],stdin=subprocess.PIPE); N=int(SEC*30); es=lambda u:u*u*(3-2*u); cl=lambda u:min(1,max(0,u))
 for i in range(N):

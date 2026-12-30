@@ -91,14 +91,18 @@ def chunks(k):                                                             # wor
     ln=lambda p:sum(len(x) for x in p)+(3 if p[-1][-1] in "।?" else 1); T=sum(map(ln,q)); a,d=LN[k][1],LN[k][3]-.25; r=[]; u=a
     for p in q: v=u+d*ln(p)/T; r.append((u,v," ".join(p))); u=v
     return r
+def wrap(t,m=21):                                                          # beside the wheel the words stand in two or three short rows
+    r=[""]
+    for w in t.split(): r[-1:]=[(r[-1]+" "+w).strip()] if len(r[-1])+len(w)<m else [r[-1],w]
+    return "\n".join(r)
 def textim(t,z,col,st=5):
-    f=F(z); b=f.getbbox(t,stroke_width=st); im=Image.new("RGBA",(b[2]-b[0]+24,b[3]-b[1]+24),(0,0,0,0)); d=ImageDraw.Draw(im); d.text((12-b[0]+3,12-b[1]+4),t,font=f,fill=(0,0,0,150),stroke_width=st,stroke_fill=(0,0,0,150)); d.text((12-b[0],12-b[1]),t,font=f,fill=col,stroke_width=st,stroke_fill=(12,10,24)); return im
+    f=F(z); b=ImageDraw.Draw(Image.new('L',(8,8))).multiline_textbbox((0,0),t,font=f,stroke_width=st,spacing=14); im=Image.new("RGBA",(b[2]-b[0]+24,b[3]-b[1]+24),(0,0,0,0)); d=ImageDraw.Draw(im); d.text((12-b[0]+3,12-b[1]+4),t,font=f,fill=(0,0,0,150),stroke_width=st,stroke_fill=(0,0,0,150),spacing=14); d.text((12-b[0],12-b[1]),t,font=f,fill=col,stroke_width=st,stroke_fill=(12,10,24),spacing=14); return im
 def grade(im,c):
     if c[:2]=="g:": return im
     x=im.astype(np.float32)/255; x=x*(1.0-.10*x+.10) ; x[...,0]*=1.03; x[...,2]*=.97; return x
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); VG=(1-.28*np.clip(np.hypot((xx-960)/1100,(yy-540)/640)-.55,0,1))[...,None]; SHD=(1-.38*np.clip((yy-830)/250,0,1))[...,None]
 def render(i,p):
-    k,f0,f1,(c,w,q,z,ce,o)=p; n=f1-f0; src=path(c); key=hashlib.md5(json.dumps([p[0],f0,f1,c,q,z,ce,o,LN[k][2],os.path.getmtime(src)],ensure_ascii=False).encode()).hexdigest()[:10]; dst=f"s/{i:03d}-{key}.mp4"
+    k,f0,f1,(c,w,q,z,ce,o)=p; n=f1-f0; src=path(c); key=hashlib.md5(json.dumps((["w2"] if c[:2]=="g:" else [])+[p[0],f0,f1,c,q,z,ce,o,LN[k][2],os.path.getmtime(src)],ensure_ascii=False).encode()).hexdigest()[:10]; dst=f"s/{i:03d}-{key}.mp4"
     if os.path.exists(dst): return
     for x in Path("s").glob(f"{i:03d}-*"): x.unlink()
     m=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height:format=duration","-of","json",src])); sw,sh=m["streams"][0]["width"],m["streams"][0]["height"]; dur=float(m["format"]["duration"]); av=dur-q-.08; need=n/FPS; sp=o.get("sp",1.0)
@@ -107,7 +111,7 @@ def render(i,p):
     if sp<.45: print("TOO SLOW",i,c,round(sp,2))
     sc=max(W/sw,H/sh); a,b=int(np.ceil(sw*sc/2)*2),int(np.ceil(sh*sc/2)*2); fl=f"setpts=PTS/{sp:.4f},"+("minterpolate=fps=30:mi_mode=blend," if sp<.8 else "fps=30,")+f"scale={a}:{b}:flags=lanczos"
     D=subprocess.Popen(["ffmpeg","-nostdin","-v","error","-ss",str(q),"-i",src,"-vf",fl,"-frames:v",str(n+2),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE); E=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-g","30",dst+".t.mp4"],stdin=subprocess.PIPE)
-    CP=[(int(u*FPS),int(v*FPS),textim(t,56,(255,255,255))) for u,v,t in chunks(k)]; tg=[]
+    wh=c[:2]=="g:" and c[2]!="y"; CP=[(int(u*FPS),int(v*FPS),textim(wrap(t) if wh else t,46 if wh else 56,(255,255,255))) for u,v,t in chunks(k)]; tg=[]
     if o.get("tag"):
         if o.get("big"): tg=[(textim(o["tag"],190,G,8),None,430)]
         else: tg=[(textim(o["tag"],112 if len(o["tag"])>2 else 170,G,7),110,250)]+([(textim(o["sub"],58,(255,255,255)),114,390 if len(o["tag"])>2 else 420)] if o.get("sub") else [])
@@ -120,7 +124,7 @@ def render(i,p):
         if c[:2]!="g:": im=(grade(im,c)*VG*SHD*255).clip(0,255).astype(np.uint8)
         P=None; g=f0+j
         for u,v,tx in CP:
-            if u<=g<v: P=Image.fromarray(im); P.paste(tx,((W-tx.width)//2,975-tx.height//2),tx); break
+            if u<=g<v: P=Image.fromarray(im); P.paste(tx,(196,815-tx.height//2) if wh else ((W-tx.width)//2,975-tx.height//2),tx); break
         for tx,x0,y0 in tg:
             e=min(1,max(0,(j-4)/9)); e=e*e*(3-2*e); P=P or Image.fromarray(im)
             if e>0: al=tx if e>=1 else Image.fromarray((np.array(tx)*np.array([1,1,1,e])).astype(np.uint8),"RGBA"); P.paste(al,((W-tx.width)//2 if x0 is None else int(x0-46*(1-e)),y0),al)
