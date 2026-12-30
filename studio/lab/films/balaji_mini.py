@@ -4,8 +4,9 @@ from PIL import Image,ImageDraw,ImageFont
 SR=48000; J={str(x[0]):x for x in json.load(open("../../seg.json"))}; have=lambda k:os.path.exists(f"clips_hd/{k}.mp4")
 full=all(have(k) for k in ("k6","k7","k8","k9"))
 # (voice line, pause after, [(clip, start, seconds or 0 = until the line ends)])
-if full: PLAN=[("5",.45,[("dm2",0,2.6),("k9",0,0)]),("24",.45,[("k8",0,2.7),("k1",0,3.4),("k2",.2,0)]),("24+1",.5,[("k3",.2,2.1),("dm1",.2,1.9),("k4",.3,0)]),("24+2",.7,[("k5",0,0)]),("24+3",1.1,[("k6",0,3.0),("k7",0,0)])]
-else: PLAN=[("5",.45,[("dm2",0,2.6),("k1",0,0)]),("24",.45,[("k1",0,3.4),("k2",0,0)]),("24+1",.5,[("k3",.2,2.1),("dm1",.2,1.9),("k4",.3,0)]),("24+2",.7,[("k5",0,0)])]
+if full: PLAN=[("5",.45,[("dm2",0,2.6),("k9",0,0)]),("24",.45,[("k8",0,2.7),("k1",0,3.4),("k2",.2,0)]),("24+1",.5,[("k3",.1,3.6),("k4",.4,0)]),("24+2",.7,[("k5",0,0)]),("24+3",1.1,[("k6",0,3.0),("k7",0,0)])]
+else: PLAN=[("24",.45,[("k1",0,3.5),("k2",0,0)]),("24+1",.5,[("k3",.1,3.6),("k4",.4,0)]),("24+2",.9,[("k5",0,0)])]
+LIM=dict(k1=3.5,k4=3.0,k5=3.45,dm2=2.6)      # after this second something is wrong in the clip
 A={};t=.35;SH=[];V=[]
 for k,p,sh in PLAN:
     _,w,a,b,txt,_s=J[k]; A[k]=t; V.append((t,"../../"+w,a,b)); end=t+(b-a)+p; q=t-(.35 if not SH else 0); 
@@ -13,19 +14,19 @@ for k,p,sh in PLAN:
         d=d or end-q; SH.append((q,c,s,d)); q+=d
     t=end
 D=t; print("length",round(D,2),"shots",[(round(q,1),c,round(d,2)) for q,c,s,d in SH])
-FPS=30; tmp=[]
+FPS=48; tmp=[]      # the clips keep their own 16 drawings a second: in-between frames smear quick hands
 for i,(q,c,s,d) in enumerate(SH):
-    n=round((q+d)*FPS)-round(q*FPS); L=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f"clips_hd/{c}.mp4"])); sp=max(1.0,d/(L-s-.05)); o=f"s{i}.mp4"; tmp.append(o)
+    n=round((q+d)*FPS)-round(q*FPS); L=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f"clips_hd/{c[:3].rstrip(chr(122))}.mp4"])); L=min(L,LIM.get(c,9)); sp=max(1.0,d/(L-s-.05)); o=f"s{i}.mp4"; tmp.append(o)
     if sp>1.3: print("SLOW",c,round(sp,2))
-    subprocess.run(["ffmpeg","-v","error","-y","-ss",str(s),"-i",f"clips_hd/{c}.mp4","-vf",f"setpts={sp:.4f}*PTS,minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none,scale=1920:1108:flags=lanczos,crop=1920:1080,tpad=stop_mode=clone:stop_duration=1","-frames:v",str(n),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
+    subprocess.run(["ffmpeg","-v","error","-y","-ss",str(s),"-i",f"clips_hd/{c[:3].rstrip(chr(122))}.mp4","-vf",f"setpts={sp:.4f}*PTS,fps={FPS},scale=1920:1108:flags=lanczos,crop=1920:1080,"+("crop=1130:636:480:380,scale=1920:1080:flags=lanczos,unsharp=5:5:.5," if c.endswith("z") else "")+f"tpad=stop_mode=clone:stop_duration=1","-frames:v",str(n),"-an","-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",o],check=True)
 open("l.txt","w").write("".join(f"file {x}\n" for x in tmp))
 # words on the picture: only what has to stay
 F="/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"; ft=ImageFont.truetype(F,78,layout_engine=ImageFont.Layout.RAQM)
-CAP=[(A["5"]+.1,A["5"]+2.4,"20,000 रुपये"),(A["24"]+(2.8 if full else .2),A["24"]+(5.6 if full else 3.0),"राजकोट, 1980 का दशक")]
+CAP=([(A["5"]+.1,A["5"]+2.4,"20,000 रुपये")] if "5" in A else [])+[(A["24"]+(2.8 if full else .2),A["24"]+(5.6 if full else 3.0),"राजकोट, 1980 का दशक")]
 fl="[0:v]null[b0]"; inp=[]
 for i,(a,b,x) in enumerate(CAP):
     im=Image.new("RGBA",(1920,1080)); g=ImageDraw.Draw(im); w=g.textlength(x,font=ft); g.text(((1920-w)/2,900),x,font=ft,fill=(255,244,214,255),stroke_width=7,stroke_fill=(40,24,12,255)); im.save(f"cap{i}.png"); inp+=["-loop","1","-t",f"{D:.2f}","-i",f"cap{i}.png"]
-    fl+=f";[{i+1}:v]format=rgba,fade=in:st={a}:d=.25:alpha=1,fade=out:st={b-.25}:d=.25:alpha=1[c{i}];[b{i}][c{i}]overlay=enable='between(t,{a},{b})'[b{i+1}]"
+    fl+=f";[{i+1}:v]format=rgba,fade=in:st={a}:d=0.25:alpha=1,fade=out:st={b-.25}:d=0.25:alpha=1[c{i}];[b{i}][c{i}]overlay=enable='between(t,{a},{b})'[b{i+1}]"
 # sound
 X=np.zeros(int((D+1)*SR),np.float32)
 def rd(f,ss=0,d=None,af=None): return np.frombuffer(subprocess.check_output(["ffmpeg","-v","error"]+(["-stream_loop","-1"] if d else [])+["-ss",str(ss),"-i",f]+(["-t",str(d)] if d else [])+(["-af",af] if af else [])+["-ac","1","-ar",str(SR),"-f","f32le","-"]),np.float32).copy()
@@ -36,7 +37,7 @@ for t0,w,a,b in V:
     x=rd(w)[int((a-.03)*SR):int((b+.08)*SR)]; k=int(.02*SR); x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k); x*=.1/(np.sqrt(np.mean(x**2))+1e-6); i=int(t0*SR); voice[i:i+len(x)]+=x
 def snd(n,t0,d,g,at=0,low=0,fade=.3):
     x=rd(f"../../snd/{n}.mp3",at,d,f"lowpass=f={low}" if low else None); x=np.clip(x/(np.sqrt(np.mean(x**2))+1e-6)*.05,-.4,.4); k=min(int(fade*SR),len(x)//2); x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k); add(x,t0,g)
-AMB={"dm2":[("wind-0",.35)],"k9":[("wind-0",.3),("steps-0",.45)],"k8":[("crowdhall-0",.5),("chips-0",.35)],"k1":[("bicycle-0",.7),("bazaar-0",.28)],"k2":[("steps-0",.55),("bazaar-0",.22)],"k3":[("bazaar-0",.25),("chips-1",.6)],"dm1":[("bazaar-0",.3)],"k4":[("wind-0",.4)],"k5":[("crickets-0",.4)],"k6":[("frying-0",.7),("fire-0",.45)],"k7":[("bazaar-0",.25),("chips-0",.3)]}
+AMB={"dm2z":[("wind-0",.35)],"dm2":[("wind-0",.35)],"k9":[("wind-0",.3),("steps-0",.45)],"k8":[("crowdhall-0",.5),("chips-0",.35)],"k1":[("bicycle-0",.7),("bazaar-0",.28)],"k2":[("steps-0",.55),("bazaar-0",.22)],"k3":[("bazaar-0",.25),("chips-1",.6)],"dm1":[("bazaar-0",.3)],"k4":[("wind-0",.4)],"k5":[("crickets-0",.4)],"k6":[("frying-0",.7),("fire-0",.45)],"k7":[("bazaar-0",.25),("chips-0",.3)]}
 for q,c,s,d in SH:
     for n,g in AMB[c]: snd(n,q-.1,d+.2,g,low=5000 if n.startswith("bazaar") else 0,fade=.15)
 def tone(f,d,dec,h=(1,.4,.15),a=.005):
