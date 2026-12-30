@@ -4,9 +4,9 @@ from PIL import Image,ImageDraw,ImageFont
 SR=48000; J={str(x[0]):x for x in json.load(open("../../seg.json"))}; have=lambda k:os.path.exists(f"clips_hd/{k}.mp4")
 full=all(have(k) for k in ("k6","k7","k8","k9"))
 # (voice line, pause after, [(clip, start, seconds or 0 = until the line ends)])
-if full: PLAN=[("5",.45,[("dm2",0,2.6),("k9",0,0)]),("24",.45,[("k8",0,2.7),("k1",0,3.4),("k2",.2,0)]),("24+1",.5,[("k3",.1,3.6),("k4",.4,0)]),("24+2",.7,[("k5",0,0)]),("24+3",1.1,[("k6",0,3.0),("k7",0,0)])]
+if full: PLAN=[("5",.4,[("dm2",0,3.2),("k9",0,0)]),("24",.45,[("k8",0,2.5),("k1",0,3.5),("k2",.2,0)]),("24+1",.5,[("k3",.1,3.6),("k4",.4,0)]),("24+2",.6,[("k5",0,0)]),("24+3",.9,[("k6",0,2.9),("k7",1.5,0)])]
 else: PLAN=[("24",.45,[("k1",0,3.5),("k2",0,0)]),("24+1",.5,[("k3",.1,3.6),("k4",.4,0)]),("24+2",.9,[("k5",0,0)])]
-LIM=dict(k1=3.5,k4=3.0,k5=3.45,dm2=2.6)      # after this second something is wrong in the clip
+LIM=dict(k6=2.75,k8=2.15,k9=2.95,k1=3.5,k4=3.0,k5=3.45,dm2=2.6)      # after this second something is wrong in the clip
 A={};t=.35;SH=[];V=[]
 for k,p,sh in PLAN:
     _,w,a,b,txt,_s=J[k]; A[k]=t; V.append((t,"../../"+w,a,b)); end=t+(b-a)+p; q=t-(.35 if not SH else 0); 
@@ -22,7 +22,7 @@ for i,(q,c,s,d) in enumerate(SH):
 open("l.txt","w").write("".join(f"file {x}\n" for x in tmp))
 # words on the picture: only what has to stay
 F="/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"; ft=ImageFont.truetype(F,78,layout_engine=ImageFont.Layout.RAQM)
-CAP=([(A["5"]+.1,A["5"]+2.4,"20,000 रुपये")] if "5" in A else [])+[(A["24"]+(2.8 if full else .2),A["24"]+(5.6 if full else 3.0),"राजकोट, 1980 का दशक")]
+CAP=([(A["5"]+.1,A["5"]+2.4,"20,000 रुपये")] if "5" in A else [])+[(A["24"]+(2.4 if full else .2),A["24"]+(5.4 if full else 3.0),"राजकोट, 1980 का दशक")]
 fl="[0:v]null[b0]"; inp=[]
 for i,(a,b,x) in enumerate(CAP):
     im=Image.new("RGBA",(1920,1080)); g=ImageDraw.Draw(im); w=g.textlength(x,font=ft); g.text(((1920-w)/2,900),x,font=ft,fill=(255,244,214,255),stroke_width=7,stroke_fill=(40,24,12,255)); im.save(f"cap{i}.png"); inp+=["-loop","1","-t",f"{D:.2f}","-i",f"cap{i}.png"]
