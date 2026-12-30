@@ -1,5 +1,5 @@
 {
- "tail": " Hand-drawn 2D animated film, clean ink outlines, flat painted colours, the drawing style stays exactly the same from the first to the last frame, smooth natural character animation, one continuous shot. Nobody looks into the camera. Faces, hands, clothes and things stay the same, nobody appears or vanishes.",
+ "tail": " Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes.",
  "wA": {
   "v105": "The old man keeps his eyes down on the packet in his hands the whole time, he looks into it, turns it a little, raises his eyebrows and nods to himself with closed lips. He never looks up. The camera comes slowly nearer from the side.",
   "v11": "The three young men walk on away from us down the lane, their feet touch the dusty ground, the left one keeps his suitcase in his hand, the middle one turns his head to the right one while they talk. The camera follows them from behind at walking pace.",
@@ -160,27 +160,22 @@
  "w7": {
   "v115": "They walk on with natural steps side by side, dust rises golden, their shadows are long. The camera follows slowly and stays behind.",
   "v70": "The far farmer walks behind the two oxen, dust rises from the plough. The old man in front lowers his head slowly. The camera glides slowly and steadily nearer from behind.",
-  "v72": "He takes the ticket, looks at it, nods and lets the man pass in, the queue moves on one step. The camera glides slowly and steadily forward past his shoulder. The man in front is seen from behind the whole time, his face never comes into view.",
-  "v76": "Three empty metal tin boxes stand on the shelf, they stay empty bare metal the whole time, nothing comes out of them and nothing appears in them, no person and no face anywhere. The bulb swings a little and the shadows move. The camera glides slowly forward to the middle box.",
-  "v55": "The empty tin box stands alone on the wooden counter in the light of the bulb, behind it there is only an empty dark wall, no person and no face comes into the picture. The bulb swings slowly and the shadow of the box moves. The camera glides slowly forward to the box."
+  "v72": "He takes the ticket, looks at it, nods and lets the man pass in, the queue moves on one step. The camera glides slowly and steadily forward past his shoulder. The man in front is seen from behind the whole time, his face never comes into view."
  },
  "w8": {
   "v79": "The people go in through the door one after another, he lowers his head. The camera glides slowly and steadily away from him, backwards. The man in front is seen from behind the whole time, his face never comes into view.",
   "v81": "The fingers turn the slice slowly in the light, a drop runs down and falls. Camera still, very near.",
-  "v89": "He looks up shortly, shakes his head, looks down again and goes on writing. The camera comes slowly nearer over the counter.",
-  "v11": "The three young men walk on away from us down the lane at an easy pace, the left one keeps his suitcase in his hand, dust hangs in the light. The camera follows them slowly from behind. The man in front is seen from behind the whole time, his face never comes into view."
+  "v89": "He looks up shortly, shakes his head, looks down again and goes on writing. The camera comes slowly nearer over the counter."
  },
  "w9": {
   "v93": "The woman takes the bag from his hand, looks at it, nods and smiles, he lowers his arm. The camera comes slowly nearer.",
   "v99": "The thumbs press the packet, it gives in a little and springs back round. Camera still, very near.",
-  "v102": "The men look up and turn their heads to each other, cars pass with lights. The camera moves slowly away from them, the board grows bigger.",
-  "v12": "The two men stay in the doorway and slowly lower the heavy sack until it stands on the floor, their black hair and dark clothes keep their colour, the light behind stays soft and does not grow. The camera comes slowly nearer from behind. The man in front is seen from behind the whole time, his face never comes into view."
+  "v102": "The men look up and turn their heads to each other, cars pass with lights. The camera moves slowly away from them, the board grows bigger."
  },
  "w0": {
   "v104": "The hands pull the packet a little wider and tilt it towards us, the crisps shine and slide. Camera still, very near.",
   "v106": "The hand sinks towards the pen, stops just above it, waits, and pulls slowly back. Camera still, very near.",
-  "v109": "The golden crisps flow through the channel like a river, steam rises. The camera glides slowly along the channel.",
-  "v37": "The hand holds the burnt slice completely still between two fingers in the warm light, the slice stays whole and keeps its shape, thin steam rises from the plate. The camera comes slowly nearer to the slice."
+  "v109": "The golden crisps flow through the channel like a river, steam rises. The camera glides slowly along the channel."
  },
  "tail_photo": " Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes.",
  "dA": {
@@ -203,5 +198,85 @@
  "wd4": {
   "k8": "The man in the middle hands the paper cup of chips over the counter into the open hand of the customer on the right, the customer takes it, the other people move their hands and talk with each other, the bulb swings a little. The camera moves slowly nearer.",
   "k9": "The three young men walk away to the right along the dusty road with natural steps, their legs and arms swing, dust rises from their feet. The old father waves his raised hand slowly. The camera travels slowly to the right with the three men."
+ },
+ "wb0": {
+  "cr1": "The man pedals: his legs push the two pedals round and round in an even rhythm, knees go up and down, his body sways a little, the bag of crisps trembles. The bicycle stays exactly in the middle of the picture at the same place, the green background stays plain green. The camera does not move at all.",
+  "n9": "The old father steps forward and holds out the white bundle on both hands, the young man in the sky-blue shirt takes one step to him and takes it with both hands, the lamp flame flickers. The camera glides slowly nearer to the bundle.",
+  "n5": "The old farmer walks to the left with slow natural steps and pulls the white bullock on the rope behind him, the bullock walks too, dust rises at their feet. The camera travels sideways with them to the left."
+ },
+ "wb1": {
+  "n4": "The young man lifts the lid, looks into the empty tin and lifts his head slowly to the waiting people, the people hold out their coins and move their heads. The bulb swings. The camera glides slowly forward to him.",
+  "n24": "The old man gives the iron key into the hand of the young man, the young man takes it and closes his fingers round it, both nod and smile. The camera comes slowly nearer.",
+  "n35": "The man stirs the hot oil with the long skimmer in slow round strokes, flames flicker, smoke rises, he bends nearer and looks into the pan. The camera moves slowly in an arc around the fire."
+ },
+ "wb2": {
+  "n29": "The crowd of men and women walks out towards us with quick natural steps, arms swing, they talk with each other and pass at both sides of the standing camera.",
+  "n18": "The young man looks up at the big boards and turns his head slowly from one to the other, the rows of bulbs blink in turn like running lights. The camera glides slowly forward past his shoulder.",
+  "n30": "The two hands shake the empty round tin over the counter, the last crumbs fall, the waiting people behind look at each other and shake their heads. The camera comes slowly nearer."
+ },
+ "wb3": {
+  "n131": "The old man turns the golden chip slowly against the light, looks at it closely, smiles and nods, the chips on the belt move on. The camera moves slowly nearer to his face.",
+  "n71": "The flame flickers, the man in the sky-blue shirt bows his head into his hand, the brother beside him lays a hand on his shoulder, the shadows on the wall move. The camera glides slowly nearer to the lamp.",
+  "n126": "The man in front sets one more brick on the small stove and wipes his forehead, the brother comes walking from the right with the big black pan and sets it down on the stove. The camera glides slowly nearer."
+ },
+ "wb4": {
+  "n72": "The man in the white shirt gives the ticket, the young man at the door takes it, nods and lets him pass in, the queue moves on one step. The camera glides slowly nearer.",
+  "n60": "The people look up to the screen, laugh and clap, the silver-blue light flickers over their faces. The camera glides slowly sideways along the row.",
+  "n50": "The hand pushes the pile of papers slowly and firmly away over the table to the man in the dark suit and pulls back. The camera comes slowly nearer."
+ },
+ "wb5": {
+  "n1": "The young man sits before the torn seat and sews with small calm movements of his right arm, his back moves a little. The bulb swings gently, dust floats. The camera glides slowly forward between the dark red seats towards him.",
+  "n12": "The two men lift the heavy sack and carry it with short heavy steps into the room, dust floats in the sun rays. The camera moves slowly sideways with them.",
+  "n17": "The young man walks to the right along the evening street with natural steps, he turns his head to one shop and then to the next. The camera travels sideways with him."
+ },
+ "wb6": {
+  "n70": "The far farmer walks behind the two oxen that pull the plough, dust rises. The old man in front lowers his head slowly. The camera moves slowly in an arc around the old man.",
+  "n121": "The old man in white walks slowly with natural steps to the fire under the tree, the men at the fire turn their heads to him, sparks rise. The camera travels sideways with him.",
+  "n46": "The three men in dark suits walk from the car towards the man in front with quick natural steps, he stands and waits. The camera glides slowly sideways behind him."
+ },
+ "wb7": {
+  "n19": "The young man strokes the poster smooth on the wall with the brush in long strokes from top to bottom, people walk in the lane behind. The camera moves slowly sideways.",
+  "n16": "The young man pushes the two blue doors shut with both hands, then leans his forehead against them and stays so. The camera moves slowly away from him.",
+  "n6": "The old farmer looks over his dry field, lowers his head slowly and leans on his stick, his white clothes move in the wind. The camera moves slowly in an arc nearer to him."
+ },
+ "wo0": {
+  "n31": "The young man sits on the steps, breathes out, lets his head sink slowly and lays his hand over his eyes, the lamp light flickers on the wet ground. The camera moves slowly in an arc nearer to him.",
+  "n130": "The man at the left speaks and moves his open hand, the brother opposite lowers his head slowly and nods, the lantern flame flickers. The camera moves slowly in an arc nearer to the lantern.",
+  "n38": "The man lifts both folded hands to his forehead and bows his head before the temple, the orange flag flutters in the wind. The camera glides slowly forward past his shoulder."
+ },
+ "wo1": {
+  "n11": "The three brothers walk away from us down the street with natural steps, people and bicycles pass, dust floats in the light. The camera follows behind them.",
+  "n52": "The workers walk out of the gate towards us with natural steps, talk with each other and laugh, their arms swing. The camera moves slowly backward before them.",
+  "n97": "The man walks into the hall with calm natural steps and looks round to both sides, steam rises. The camera follows him from behind."
+ },
+ "wo2": {
+  "n89": "He writes, looks up shortly, shakes his head and waves with one hand, then goes on writing. The camera comes slowly nearer over the counter.",
+  "n32": "The young man walks slowly away to the dark house with natural steps, his shadow follows him, the lamp over the door flickers. The camera follows him slowly from behind.",
+  "n54": "The two men in suits turn to each other, one shows with his hand to the city, the other nods. The camera glides slowly forward."
+ },
+ "wo3": {
+  "n114": "The light of the screen flickers over the rows, the people laugh, the young man at the wall turns his head slowly from the screen to them. The camera glides slowly from the people to him.",
+  "n115": "The two brothers walk on away from us side by side with natural steps, dust rises golden. The camera follows them slowly from behind.",
+  "n91": "The man walks slowly away from us into the dark lane with tired steps, the bag swings in his hand. The camera follows him from behind."
+ },
+ "wo4": {
+  "n74": "The young man sweeps between the seats with calm long strokes and goes one step on, dust floats in the light. The camera glides slowly sideways along the seats.",
+  "n75": "The young man takes the round tin with both hands and turns with it to the door, the delivery man lets go and puts his foot on the pedal. The camera comes slowly nearer.",
+  "n48": "The man in the sky-blue shirt lifts his head slowly from the papers and looks at his brother, the brother shakes his head slowly, the lamp swings a little. The camera moves slowly nearer to the table."
+ },
+ "wo5": {
+  "n85": "Thick steam rises from the pan and rolls through the light, the fire flickers, the man stirs slowly and turns his face away from the heat. The camera glides slowly upward with the steam.",
+  "n87": "He bows his head slowly before the burning lamp, the smoke rises, the flame flickers. The camera moves slowly in an arc nearer to him.",
+  "n110": "The women walk towards us with natural steps, talk to each other and laugh, their sarees move in the wind. The camera moves slowly backward before them."
+ },
+ "wo6": {
+  "n44": "The man walks slowly to the closed gate with natural steps and lays his hand on the bars, clouds move fast. The camera follows him slowly from behind.",
+  "n43": "Workers on the scaffolding hammer and carry bricks, dust floats, the man in front turns his head slowly from left to right over the building. The camera moves slowly in an arc around him.",
+  "n33": "The man at the shed lifts the tin sheet and sets it up against the roof, the man in front walks to him and takes hold of the other end. The camera glides slowly forward."
+ },
+ "wo7": {
+  "n47": "The man in the middle of the three in suits pushes the paper over the table towards us, the man in the sky-blue shirt lifts his hand from the table and leans back. The camera glides slowly forward between the two men.",
+  "n57": "The old father presses his son's shoulder and pats it twice, both look at the field, their clothes move in the wind. The camera moves slowly away from them.",
+  "n53": "The mother turns the round bread on the pan, steam rises, the two children look up from their books and smile. The camera comes slowly nearer from the door."
  }
 }

@@ -1,0 +1,77 @@
+"""Movements of the drawn Balaji film: chosen pictures -> day/p/nNN.webp, words -> khoj-cine.json, batches of three (names begin with w = 65 drawings).
+python balaji_drawn_moves.py PREFIX SEED:names.. (e.g. b 5301:cr1,2,5 5101:1,6)  prints the batch names"""
+import json,re,sys
+from PIL import Image
+sys.path.insert(0,"/home/user/Ai--assistant-/studio/lab/films"); S="/tmp/claude-0/s/645502887385/scratchpad/"; D="/home/user/Ai--assistant-/studio/lab/day/"
+import balaji_moves as A, balaji_moves2 as B
+OLD={int(k):v for k,v in json.load(open(S+"oldmoves.json")).items()}
+OLD={**{k:v for k,v in A.M.items() if isinstance(v,str)},**{k:(v if isinstance(v,str) else v[-1]) for k,v in B.P.items() if str(k).isdigit() and isinstance(v if isinstance(v,str) else v[-1],str)},**OLD}
+MV={"cr1":"The man pedals: his legs push the two pedals round and round in an even rhythm, knees go up and down, his body sways a little, the bag of crisps trembles. The bicycle stays exactly in the middle of the picture at the same place, the green background stays plain green. The camera does not move at all.",
+1:"The young man sits before the torn seat and sews with small calm movements of his right arm, his back moves a little. The bulb swings gently, dust floats. The camera glides slowly forward between the dark red seats towards him.",
+2:"The hand pulls the needle with the white thread upward out of the red cloth in one long steady stroke, then lowers it again to the seat. The camera comes slowly nearer.",
+4:"The young man lifts the lid, looks into the empty tin and lifts his head slowly to the waiting people, the people hold out their coins and move their heads. The bulb swings. The camera glides slowly forward to him.",
+5:"The old farmer walks to the left with slow natural steps and pulls the white bullock on the rope behind him, the bullock walks too, dust rises at their feet. The camera travels sideways with them to the left.",
+6:"The old farmer looks over his dry field, lowers his head slowly and leans on his stick, his white clothes move in the wind. The camera moves slowly in an arc nearer to him.",
+7:"The old thumb presses down firmly on the paper, rolls a little from side to side and lifts slowly, a dark thumb print stays on the paper. The camera comes slowly nearer.",
+8:"The old hand lays the small white bundle into the young open palm and lets it go, the young fingers close round it slowly. The camera comes slowly nearer.",
+9:"The old father steps forward and holds out the white bundle on both hands, the young man in the sky-blue shirt takes one step to him and takes it with both hands, the lamp flame flickers. The camera glides slowly nearer to the bundle.",
+12:"The two men lift the heavy sack and carry it with short heavy steps into the room, dust floats in the sun rays. The camera moves slowly sideways with them.",
+14:"The young man pulls the sack open wider, puts one hand in and lifts grey powder, stops, and his shoulders sink. The camera comes slowly nearer over his shoulder.",
+16:"The young man pushes the two blue doors shut with both hands, then leans his forehead against them and stays so. The camera moves slowly away from him.",
+17:"The young man walks to the right along the evening street with natural steps, he turns his head to one shop and then to the next. The camera travels sideways with him.",
+18:"The young man looks up at the big boards and turns his head slowly from one to the other, the rows of bulbs blink in turn like running lights. The camera glides slowly forward past his shoulder.",
+19:"The young man strokes the poster smooth on the wall with the brush in long strokes from top to bottom, people walk in the lane behind. The camera moves slowly sideways.",
+21:"The young man at the curtain turns his head slowly from the screen to the rows of people, light flickers over all faces, the people laugh. The camera glides slowly past him to the people.",
+24:"The old man gives the iron key into the hand of the young man, the young man takes it and closes his fingers round it, both nod and smile. The camera comes slowly nearer.",
+29:"The crowd of men and women walks out towards us with quick natural steps, arms swing, they talk with each other and pass at both sides of the standing camera.",
+30:"The two hands shake the empty round tin over the counter, the last crumbs fall, the waiting people behind look at each other and shake their heads. The camera comes slowly nearer.",
+31:"The young man sits on the steps, breathes out, lets his head sink slowly and lays his hand over his eyes, the lamp light flickers on the wet ground. The camera moves slowly in an arc nearer to him.",
+32:"The young man walks slowly away to the dark house with natural steps, his shadow follows him, the lamp over the door flickers. The camera follows him slowly from behind.",
+33:"The man at the shed lifts the tin sheet and sets it up against the roof, the man in front walks to him and takes hold of the other end. The camera glides slowly forward.",
+35:"The man stirs the hot oil with the long skimmer in slow round strokes, flames flicker, smoke rises, he bends nearer and looks into the pan. The camera moves slowly in an arc around the fire.",
+38:"The man lifts both folded hands to his forehead and bows his head before the temple, the orange flag flutters in the wind. The camera glides slowly forward past his shoulder.",
+43:"Workers on the scaffolding hammer and carry bricks, dust floats, the man in front turns his head slowly from left to right over the building. The camera moves slowly in an arc around him.",
+44:"The man walks slowly to the closed gate with natural steps and lays his hand on the bars, clouds move fast. The camera follows him slowly from behind.",
+46:"The three men in dark suits walk from the car towards the man in front with quick natural steps, he stands and waits. The camera glides slowly sideways behind him.",
+47:"The man in the middle of the three in suits pushes the paper over the table towards us, the man in the sky-blue shirt lifts his hand from the table and leans back. The camera glides slowly forward between the two men.",
+48:"The man in the sky-blue shirt lifts his head slowly from the papers and looks at his brother, the brother shakes his head slowly, the lamp swings a little. The camera moves slowly nearer to the table.",
+50:"The hand pushes the pile of papers slowly and firmly away over the table to the man in the dark suit and pulls back. The camera comes slowly nearer.",
+51:"The white lorries drive one after another out along the road, people walk between the boxes, long shadows. The camera flies slowly forward from above.",
+52:"The workers walk out of the gate towards us with natural steps, talk with each other and laugh, their arms swing. The camera moves slowly backward before them.",
+54:"The two men in suits turn to each other, one shows with his hand to the city, the other nods. The camera glides slowly forward.",
+60:"The people look up to the screen, laugh and clap, the silver-blue light flickers over their faces. The camera glides slowly sideways along the row.",
+65:"The four women bend forward and look down into the dry well, one turns her head to the other and shakes it, their sarees move in the wind. The camera glides slowly forward to the well.",
+66:"Strong wind blows dust through the empty village square, the bare branches move. The camera glides slowly forward past the tree.",
+70:"The far farmer walks behind the two oxen that pull the plough, dust rises. The old man in front lowers his head slowly. The camera moves slowly in an arc around the old man.",
+71:"The flame flickers, the man in the sky-blue shirt bows his head into his hand, the brother beside him lays a hand on his shoulder, the shadows on the wall move. The camera glides slowly nearer to the lamp.",
+72:"The man in the white shirt gives the ticket, the young man at the door takes it, nods and lets him pass in, the queue moves on one step. The camera glides slowly nearer.",
+74:"The young man sweeps between the seats with calm long strokes and goes one step on, dust floats in the light. The camera glides slowly sideways along the seats.",
+75:"The young man takes the round tin with both hands and turns with it to the door, the delivery man lets go and puts his foot on the pedal. The camera comes slowly nearer.",
+81:"The fingers turn the thin slice slowly in the lamp light, a drop runs down and falls. The camera comes slowly nearer.",
+85:"Thick steam rises from the pan and rolls through the light, the fire flickers, the man stirs slowly and turns his face away from the heat. The camera glides slowly upward with the steam.",
+87:"He bows his head slowly before the burning lamp, the smoke rises, the flame flickers. The camera moves slowly in an arc nearer to him.",
+89:"He writes, looks up shortly, shakes his head and waves with one hand, then goes on writing. The camera comes slowly nearer over the counter.",
+91:"The man walks slowly away from us into the dark lane with tired steps, the bag swings in his hand. The camera follows him from behind.",
+97:"The man walks into the hall with calm natural steps and looks round to both sides, steam rises. The camera follows him from behind.",
+110:"The women walk towards us with natural steps, talk to each other and laugh, their sarees move in the wind. The camera moves slowly backward before them.",
+114:"The light of the screen flickers over the rows, the people laugh, the young man at the wall turns his head slowly from the screen to them. The camera glides slowly from the people to him.",
+115:"The two brothers walk on away from us side by side with natural steps, dust rises golden. The camera follows them slowly from behind.",
+121:"The old man in white walks slowly with natural steps to the fire under the tree, the men at the fire turn their heads to him, sparks rise. The camera travels sideways with him.",
+126:"The man in front sets one more brick on the small stove and wipes his forehead, the brother comes walking from the right with the big black pan and sets it down on the stove. The camera glides slowly nearer.",
+129:"The man in the sky-blue shirt walks through the door into the hall and looks round, the workers stir in the big vats, steam rises. The camera follows him from behind.",
+130:"The man at the left speaks and moves his open hand, the brother opposite lowers his head slowly and nods, the lantern flame flickers. The camera moves slowly in an arc nearer to the lantern.",
+131:"The old man turns the golden chip slowly against the light, looks at it closely, smiles and nods, the chips on the belt move on. The camera moves slowly nearer to his face."}
+CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
+def words(k):
+    t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
+    return t
+if __name__=="__main__":
+    names=[]; J=json.load(open(D+"khoj-cine.json"))
+    for g in sys.argv[2:]:
+        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3"}.get(sd,sd)
+        for x in l.split(","):
+            k=int(x) if x.isdigit() else x; n=f"n{k}" if isinstance(k,int) else k; im=Image.open(f"{S}bala/look/{src}/{n}-{sd if sd.isdigit() else ''}.jpg").convert("RGB"); w,h=im.size
+            z,lx,ty=CROP.get(k,(.96 if n!="cr1" else 1.0,.5,.5)); a=16/9; ch=h*z; cw=min(ch*a,w*(z if n!="cr1" else 1)); ch=cw/a; x0=(w-cw)*lx; y0=(h-ch)*(.5 if k not in CROP else (1 if ty else 0)); im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((1280,720),Image.LANCZOS).save(f"{D}p/{n}.webp",quality=94); names.append((n,words(k)))
+    b=[]
+    for i in range(0,len(names),3): q=f"w{sys.argv[1]}{i//3}"; J[q]=dict(names[i:i+3]); b.append(q)
+    json.dump(J,open(D+"khoj-cine.json","w"),ensure_ascii=False,indent=1); print(" ".join(b))
