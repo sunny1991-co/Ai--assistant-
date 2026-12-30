@@ -66,7 +66,7 @@ SH[54]=[s("kb14",5.4,0,I,up=1,tag="3. बुज़ुर्ग का साथ"
 SH[55]=[s("g:yend",9.7,0,C)]
 SH[56]=[s("road-2",2.6,4,I),s("bridge-2",2.7,0,O)]
 SH[57]=[s("ghat5",2.6,5,I,tag="आपकी सीख?",sub="नीचे लिखिए"),s("kb6",2.4,.8,(1.1,1.2)),s("ghat4",2.4,5,(1.2,1.1)),s("lampflower",2.2,5.6,I)]
-SH[58]=[s("diya1",2,1,I),s("dawn2",2,5,O)]
+SH[58]=[s("diya1",2,1,I)]
 END=2.6                                                                    # the last picture stays after the last word
 def path(c):
     if c[:2]=="g:": return f"g/{c[2:]}.mp4"
