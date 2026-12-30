@@ -41,9 +41,18 @@ def word(t,z,col):
     for dy,c in ((6,(0,0,0,140)),(0,(20,10,5,255))): d.text((30,8+dy),t,font=f,fill=c,stroke_width=8,stroke_fill=c)
     d.text((30,8),t,font=f,fill=col); return im
 CP=[(round(c[0]*FPS),round(c[1]*FPS),word(c[2],c[5],(255,214,90) if c[3] else (255,255,255))) for c in g["CAP"]]
+def slow(c,L,n): return (min(L[1],4.06)-L[0])*FPS/max(1,n-1)
+def pick(F,q,e,x,swing):                       # the picture between two pictures; to and fro with a soft turn
+    w=e-q
+    if swing and w>1:
+        y=(x%(2*w)); y=y if y<=w else 2*w-y; r=min(6,w/3)
+        y=w-r/2-(w-y)**2/(2*r) if y>w-r else r/2+y*y/(2*r) if y<r and x>=w else y; x=y
+    x=min(max(x,0),w); a=int(x); t=x-a
+    return F[q+a] if t<.04 or a>=w else cv2.addWeighted(F[q+a],1-t,F[q+a+1],t,0)
+SWING={"n43","n84","x2","n36","n61","n64","n45","n89","n74","n110","n131","n30"}      # small handwork, steam, sitting: goes to and fro instead of crawling; never a walk
 def render(i,cam):
     s=SH[i]; c,p=clip(s[2]); f0,f1=T0[i],T0[i+1]; n=f1-f0; L=LIM.get(c,[0,4]); (z0,z1),a,b=cam
-    use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps(["v3",c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
+    use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps((["v4"] if slow(c,L,n)<.98 else ["v3"])+[c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
     if os.path.exists(dst): return
     for x in Path("../look/shots").glob(f"{i:03d}-*"): x.unlink()
     v=cv2.VideoCapture(big(p,c)); F=[]
@@ -52,12 +61,14 @@ def render(i,cam):
         if not ok: break
         F.append(x)
     q=round(L[0]*FPS); e=min(round(L[1]*FPS),len(F)-1); av=e-q; sp=min(1,av/max(1,n-1))
+    swing=c in SWING and sp<.7
+    if swing: sp=min(.8,max(.62,2*av/max(1,n-1)))
     if use and av>n+6: q+=(av-n) if use%2 else (av-n)//2           # the second time another moment of it
     if sp<.7: print("SLOW",i,c,round(sp,2),flush=True)
     E=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-g","30",dst+".t.mp4"],stdin=subprocess.PIPE)
     for j in range(n):
         t=j/max(1,n-1); zz=z0+(z1-z0)*t; cx=(a[0]+(b[0]-a[0])*t)*W; cy=(a[1]+(b[1]-a[1])*t)*H; hw,hh=W/2/zz,H/2/zz; cx=min(max(cx,hw),W-hw); cy=min(max(cy,hh),H-hh)
-        im=cv2.warpAffine(F[min(e,q+int(j*sp))],np.float32([[zz,0,W/2-cx*zz],[0,zz,H/2-cy*zz]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); fr=f0+j; k=float(np.clip((NEW+1.6-fr/FPS)/1.6,0,1)) if fr/FPS>g["A"][3]-.3 else 0
+        im=cv2.warpAffine(pick(F,q,e,j*sp,swing),np.float32([[zz,0,W/2-cx*zz],[0,zz,H/2-cy*zz]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); fr=f0+j; k=float(np.clip((NEW+1.6-fr/FPS)/1.6,0,1)) if fr/FPS>g["A"][3]-.3 else 0
         im=((old(im,k,fr) if k else im)*VG).clip(0,255).astype(np.uint8)
         for u,w,tx in CP:
             if u<=fr<w:
