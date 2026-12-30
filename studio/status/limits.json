@@ -1,12 +1,19 @@
 {
- "updated": "2026-12-30T03:07+05:30",
+ "updated": "2026-12-30T15:26+05:30",
  "services": {
   "cloudflare": {
    "state": "ok",
    "detail": "1 pictures made",
-   "at": "2026-12-29T08:37:34Z",
-   "run": 52482896425,
+   "at": "2026-12-30T08:11:37Z",
+   "run": 52709093247,
    "video": "Daily Katha Series"
+  },
+  "gemini": {
+   "state": "used-up",
+   "detail": "Gemini said 429",
+   "at": "2026-12-30T07:43:29Z",
+   "run": 52697970233,
+   "video": "sanatan · एपिसोड · भक्त ध्रुव की कथा"
   }
  },
  "watchdog": []
