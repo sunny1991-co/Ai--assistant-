@@ -1,16 +1,6 @@
 {
  "todo": [
-  "n11",
-  "n52",
-  "n23",
-  "n26",
-  "n37",
-  "n25",
-  "n73",
-  "n109",
-  "n111",
-  "n92",
-  "n124"
+  "bn7"
  ],
  "seeds": [
   5601
@@ -62,7 +52,17 @@
    "Evening lobby of an old Indian cinema of the 1970s with strings of bulbs: the young man of the reference picture walks from left to right in the front, side view, thinking; far behind him men and women walk in all directions in small groups, seen from the side and from behind, nobody looks to us. The man in the sky-blue shirt is exactly the young man of the reference picture: same face, hair, shirt, brown trousers. Hand-drawn 2D animated film frame, clean dark ink outlines, soft flat painted colours, warm sepia and earthy brown palette, detailed painted background, fills the whole picture to all edges. Nobody looks at the viewer. Every hand has five fingers. India. Not a photograph. People have warm brown Indian skin. Calm uncluttered background with only the things that were named. Bare walls: no signs, no writing, no letters, no labels, no posters with words, no logo."
   ]
  },
- "talks": [],
+ "talks": [
+  {
+   "name": "bn7",
+   "takes": 2,
+   "voices": {
+    "N": "Charon"
+   },
+   "how": "# AUDIO PROFILE\nAn Indian man of about forty, deep clear warm voice, a master storyteller of true stories, natural everyday Hindi, never an announcer, never a news reader, never an advertisement.\n### DIRECTOR'S NOTES\nA true story of an ordinary man, told to one friend who leans closer. Brisk and lively, never slow, never sleepy. The voice lives with the story: curious at a question, heavy when the land is sold, hard and short when the cheat is found, a small smile when an idea comes, proud but quiet at the end. About one second of quiet after each line. Every number spoken clearly. Never shouting.\nHe stands inside the picture and shows a friend what he sees there, line by line: warm, near, every small thing visible, never listing. A clear pause between the lines.\n#### TRANSCRIPT\n",
+   "text": "साइकिल के पीछे वेफ़र की बड़ी सी थैली बँधी है। तंग गली, ऊबड़-खाबड़ रास्ता, और हर मोड़ पर एक नई दुकान।"
+  }
+ ],
  "run": "Balaji drawn 5601 11",
  "wide": true
 }
