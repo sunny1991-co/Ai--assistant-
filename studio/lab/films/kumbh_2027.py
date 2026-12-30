@@ -78,6 +78,7 @@ def plan():
         L=[x for x in SH[k] if x[1]>0]; T=sum(x[1] for x in L); a=max(0,a-.12) if k else 0; e=(LN[k+1][1]-.12) if k+1<len(LN) else a+d+END; u=a
         for x in L: v=u+(e-a)*x[1]/T; out.append((k,round(u*FPS),round(v*FPS),x)); u=v
     return out
+assert not [x for x in LN if any("a"<=c.lower()<="z" for c in x[2])],"Latin letters in the words: they come out as empty boxes"
 def chunks(k):                                                             # words on the screen: at most eight, cut at commas and stops
     t=LN[k][2]; w=t.split(); parts=[];cur=[]
     for x in w:
