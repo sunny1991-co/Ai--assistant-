@@ -15,10 +15,10 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {'hookah': 'hookah smoke old', 'well': 'water well rope bucket', 'dustroad': 'dusty road village india', 'factory': 'food factory conveyor'}
+CLIPS = {'peepal': 'banyan tree india', 'family': 'indian family', 'womanin': 'indian woman home', 'student': 'student studying night', 'shopin': 'indian shopkeeper', 'doctor': 'doctor patient check', 'sleep': 'sleepless man bed night', 'call': 'elderly phone call', 'office': 'office worker laptop india', 'bills': 'calculator bills money table', 'calendar': 'calendar pages', 'eclipse': 'solar eclipse', 'wedding': 'indian wedding fire', 'sweeper': 'street sweeper', 'hanuman': 'hanuman statue', 'dungeon': 'dark dungeon stone', 'oil': 'pouring oil', 'road': 'man walking road sunrise', 'door': 'door opening light', 'exam': 'writing exam', 'sewing': 'sewing machine woman', 'jar': 'coins jar saving', 'argue': 'couple argument', 'bridge': 'person climbing mountain sunrise', 'zodiac': 'zodiac constellation', 'sky3': 'dawn sky timelapse', 'drive': 'driving car night road', 'brothers': 'brothers hug', 'sign': 'signing document'}
 WIKI = []
 EXACT = []
-IDS = {'fire': 44469, 'fire2': 236711, 'mud': 133858, 'mud2': 133857, 'diya': 105828}      # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
+IDS = {'saturn1': 129938, 'saturn2': 133151, 'saturn3': 223676, 'saturn4': 74916, 'jup1': 118001, 'jup2': 160398, 'mars1': 149029, 'mars2': 65129, 'sun1': 374344, 'moon1': 23567, 'moon2': 219754, 'stars1': 119213, 'stars2': 104602, 'astro': 201293, 'diya1': 136381, 'diya2': 44740, 'diya3': 186931, 'diya4': 136504, 'aarti1': 1636, 'aarti2': 444, 'ghat1': 397352, 'ghat2': 260716, 'ghat3': 346724, 'ghat4': 86686, 'ghat5': 1647, 'ghat6': 396895, 'temple1': 110715, 'hanu': 320561, 'temple2': 200024, 'temple3': 442, 'dawn1': 175487, 'dawn2': 204006, 'dawn3': 22609, 'incense': 38137, 'book': 99964, 'rupee1': 253935, 'rupee2': 302977, 'street': 84223, 'village': 137059, 'rain': 212726, 'clock': 8897, 'old': 125430, 'pen': 107240, 'venus': 223486, 'lampflower': 51142}      # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
 PICS = []
 
 
@@ -75,7 +75,7 @@ def pics(q):
 def clips(job):
     name, q = job; got = []
     try:
-        for n, (page, url, w, h, s, tags) in enumerate(stock.videos(q, per_page=12, tags=True)[:4]):
+        for n, (page, url, w, h, s, tags) in enumerate(stock.videos(q, per_page=12, tags=True)[:3]):
             req = urllib.request.Request(url, headers={"User-Agent": stock.USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read(40_000_000)
