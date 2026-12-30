@@ -21,6 +21,9 @@ def one(n):
             for x in sorted(v,key=lambda x:-x["views"])[:6 if tag=="TOP" else 4]: r.append(f"{tag} {n} | {x['views']} | subs {subs.get(x['channel_id'])} | {x['seconds']}s | {str(x.get('published',''))[:10]} | {x['id']} | {x['channel']} | {x['title'][:100]}")
     except Exception as e: r.append(f"{n} {type(e).__name__} {str(e)[:150]}")
     return r
-with ThreadPoolExecutor(8) as p:
-    for o in p.map(one,Q): print("\n".join(o),flush=True)
-print("units",dict(cr.UNITS))
+for c in cr.get("channels",{"part":"snippet,brandingSettings,status","id":"UC6uozSv1Qtvj48G8AoVI9ZA"})["items"]:   # our own channel as YouTube shows it
+    s=c["snippet"]; b=c.get("brandingSettings",{}); print("OURS",s["title"],"|",s.get("customUrl"),"| banner",bool(b.get("image",{}).get("bannerExternalUrl")),"| country",s.get("country"),"| kids",c.get("status",{}).get("madeForKids"),"| keywords",b.get("channel",{}).get("keywords")); print("OURS-D",s["description"].replace("\n"," / ")); print("OURS-P",s["thumbnails"]["high"]["url"])
+if "all" in sys.argv:
+  with ThreadPoolExecutor(8) as p:
+      for o in p.map(one,Q): print("\n".join(o),flush=True)
+  print("units",dict(cr.UNITS))
