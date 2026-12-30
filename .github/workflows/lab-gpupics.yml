@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: lab-gpupics
+  group: lab-gpupics-b      # 30 Dec 14:30: the sign channel's own account, free as soon as its two film batches end
   cancel-in-progress: false
 jobs:
   film:
@@ -21,8 +21,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
       - env:
           GH_TOKEN: ${{ github.token }}
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME_QUIZ }}      # 30 Dec: the common account had used its 30 hours of the week; this one belongs to the stopped channel
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME_SANATAN }}      # 30 Dec: the common account had used its 30 hours of the week; this one belongs to the stopped channel
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           read -r CH _ GET < studio/lab/day/gpu-pics.txt
