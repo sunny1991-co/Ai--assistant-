@@ -37,8 +37,9 @@ def ball(n):
     return I
 RM=(R1+R2)/2-14
 def put(im,n,a,rm=RM):            # on the sides further in, so that the name of the sign stays free
-    b=BL[n]; a+=TW.get(n,0); rm-=34*abs(math.cos(a)); X,Y=CX+rm*math.cos(a),CY+rm*math.sin(a); im.alpha_composite(b,(int(X-b.width/2),int(Y-b.height/2))); up=TW.get(n,0)*math.cos(a)<-.09; text(ImageDraw.Draw(im),(X,Y+(-70 if up else 68)),n,F(36),(255,255,255,255))
+    b=BL[n]; a+=TW.get(n,0); rm-=34*abs(math.cos(a)); X,Y=CX+rm*math.cos(a),CY+rm*math.sin(a); im.alpha_composite(b,(int(X-b.width/2),int(Y-b.height/2))); low=math.sin(ang(END[n]))>.4; up=low or TW.get(n,0)*math.cos(a)<-.09; side=bool(J.get("ray")) and END[n]==J["ray"][0]; text(ImageDraw.Draw(im),(X+88,Y) if side else (X+(28*math.cos(a)*(abs(math.cos(a))>.2) if low else 0),Y+(-70 if up else 68)),n,F(36),(255,255,255,255))
 M=J["moves"]; BL={n:ball(n) for n in {m[0] for m in M}|{r[0] for r in J.get("rest",[])}}
+END={**{m[0]:m[2] for m in M},**dict(tuple(r) for r in J.get("rest",[]))}   # in the lower houses the planet's name stands above it, away from the sign's name
 _e=[(m[0],m[2]) for m in M]+[tuple(r) for r in J.get("rest",[])]; TW={}      # two planets in one house stand side by side
 for n,s in _e:
     g9=[x for x,y in _e if y==s]
