@@ -15,10 +15,10 @@ K = ["बाइक की टंकी, पीछे से दबी हुई 
 Q = ["ये पक्षी आगे ही नहीं... पीछे की तरफ़ भी उड़ सकता है!", "कौन है ये? बाज़, तोता, हमिंगबर्ड, या कबूतर?",
      "सही जवाब है, हमिंगबर्ड! इसका दिल, एक मिनट में, बारह सौ बार तक धड़क सकता है!",
      "अब आपकी बारी! दुनिया का सबसे बड़ा पक्षी कौन सा है? शुतुरमुर्ग, या एमू? कमेंट में लिखिए!"]
-CLIPS = {'indiatemple': 'hindu temple india', 'indiahouse': 'india village house', 'indiaman': 'indian man', 'indiaold': 'indian old woman', 'hands': 'praying hands india', 'bank': 'indian rupee'}
+CLIPS = {'tulsi': 'tulsi plant', 'basil': 'holy basil', 'jungle': 'forest night', 'fogtree': 'foggy forest winter', 'banyan': 'banyan tree', 'palace': 'india palace', 'raja': 'rajasthan palace', 'fruit': 'fruit basket', 'apple': 'apple hands', 'venusmoon': 'crescent moon', 'roof': 'dawn city sky', 'fan': 'ceiling fan', 'writing': 'writing notebook', 'homeless': 'homeless winter', 'water': 'water glass', 'suryaarghya': 'sunrise river prayer', 'campfire': 'campfire night', 'pathjungle': 'forest path fog', 'coldnight': 'snow night tree', 'phone': 'online shopping phone'}
 WIKI = []
 EXACT = []
-IDS = {'market1': 1643, 'market2': 89880, 'market3': 3175, 'chai1': 380732, 'chai2': 30329, 'jalebi': 71522, 'train': 89604, 'farmer': 127877, 'cow': 127878, 'fort': 37224, 'shiva1': 206414, 'shiva2': 44694, 'moonc': 218016, 'mumbai': 24544, 'well': 137239, 'dawn4': 46144, 'pots': 386723, 'ghat7': 396893, 'ghat8': 396891, 'rail': 236877, 'paddy': 390363, 'bazaar': 32287, 'boats': 107597, 'flag': 134471, 'smoke': 64873}      # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
+IDS = {}      # {"name": "63189"}: a clip of our store (footage.json), fetched again by its Pixabay number
 PICS = []
 
 
