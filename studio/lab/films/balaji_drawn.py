@@ -118,6 +118,7 @@ NEW.update({      # third look: crowds stood facing us, one man was there twice,
 92:"Very near, from above at an angle: a big steel tray covered with hundreds of small thin round golden yellow potato crisps, one brown hand takes out one dark brown burnt crisp between thumb and finger. One hand only.",
 124:"Evening lobby of an old Indian cinema of the 1970s with strings of bulbs: the young man of the reference picture walks from left to right in the front, side view, thinking; far behind him men and women walk in all directions in small groups, seen from the side and from behind, nobody looks to us."})
 NEW.update({38:"Early morning before a small old stone Hindu temple with an orange flag: the man of the reference picture stands at the left in side view, facing right to the temple door, both palms pressed together before his chest, head bowed, eyes closed. Warm low sun. One man only."})
+NEW.update({89:"Small old Indian grocery shop of the 1980s, seen from the side: a stout shopkeeper with spectacles in a brown shirt sits behind his counter at the left in side view, facing right, an open account book before him, and lifts one flat hand to refuse; at the right the man of the reference picture stands before the counter in side view with an empty bag in his hand and looks at him. Jars and brass tins on the shelves."})
 def todo(): return [k for k in used if k in P and k not in HAVE]
 if __name__=="__main__":
     if sys.argv[1]=="list":

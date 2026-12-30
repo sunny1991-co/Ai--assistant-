@@ -93,6 +93,7 @@ MV.update({
 123:"The old farmer waves slowly with one hand, the old bus drives away from us along the dusty road and gets smaller, dust rises. The camera comes slowly nearer behind him.",
 125:"The young man pours tea into the glass, steam rises, his helper speaks to the customers and moves his hand, the woman nods. The camera glides slowly sideways along the counter."})
 MV.update({38:"The man stands still with his palms pressed together and bows his head slowly a little deeper, then lifts it again. The orange flag flutters in the wind. Only this one man. The camera moves slowly nearer."})
+MV.update({89:"The shopkeeper shakes his head and waves with his flat hand, then bends over his account book and writes; the man before the counter lowers his head and his shoulders sink. They look only at each other and at the book. The camera comes slowly nearer from the side."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
