@@ -21,9 +21,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pillow numpy 'kaggle>=1.8.0' six
       - env:
           GH_TOKEN: ${{ github.token }}
-          KAGGLE_USERNAME: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}     # no own account yet: the common one, one run at a time
-          KAGGLE_API_TOKEN: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME_QUIZ }}      # 30 Dec: the common account had used its 30 hours of the week; this one belongs to the stopped channel
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
         run: |
           [[ -n "$KAGGLE_USERNAME" ]] && echo "::add-mask::$KAGGLE_USERNAME"
           read -r CH _ GET < studio/lab/day/gpu-pics.txt
