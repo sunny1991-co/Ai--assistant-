@@ -18,7 +18,7 @@ P={
 "kb14":"Golden evening in the courtyard of an Indian village house: a grandson of twenty in a mustard shirt sits beside his grandfather with white beard and white turban on a string cot, both hold small steel tea glasses and talk with each other, side view.",
 }
 MV={
-"kb1":"The woman sets the burning lamp down among the roots, draws her hands back and folds them, the flame flickers, leaves move. The camera glides slowly nearer behind her.",
+"kb1":"The woman draws her hand back from the lamp and folds her hands, the flame flickers, leaves move. The camera glides slowly nearer behind her.",
 "kb2":"The shopkeeper writes a line in the account book, turns the page over and writes on. The bulb swings a little. The camera moves slowly sideways along the counter.",
 "kb3":"The man breathes out, rubs his forehead slowly with one hand and lowers it again, the fan turns, the curtain moves. The camera comes slowly nearer.",
 "kb4":"The needle runs up and down, the woman pushes the orange cloth slowly on with both hands. The camera moves slowly in an arc around the sewing machine.",
@@ -27,12 +27,17 @@ MV={
 "kb7":"The man lays the blanket round the old man, the old man pulls it closer with one hand and nods thankfully. The camera comes slowly nearer.",
 "kb8":"The two brothers hold each other and one pats the back of the other. The camera moves slowly in an arc around them.",
 "kb9":"The family sits with folded hands and bows the heads slowly, the lamp flame flickers. The camera glides slowly forward over their shoulders to the lamp.",
-"kb10":"The two hands lay the folded notes into the steel box and press them down, then slowly close the lid. The camera comes slowly nearer.",
+"kb10":"The hand drops the coin into the clay pot, takes another coin from the heap and drops it in as well. The camera comes slowly nearer.",
 "kb11":"The man turns one sheet of paper over, reads, leans back and rubs his neck. The camera moves slowly sideways past the pile of files.",
 "kb12":"The wife looks out of the window and breathes out, the husband lowers his head, neither looks at the other. The camera moves slowly away from them.",
 "kb13":"The woman puts the note into the hand of the sweeper, he closes his fingers over it, both nod and smile at each other. The camera comes slowly nearer.",
 "kb14":"The grandson says something, the grandfather laughs and nods, both hold their tea glasses, steam rises. The camera moves slowly in an arc nearer to them.",
 }
+T2=" Real photograph taken in India today, film still, 35 mm lens, natural colours, soft light, fine skin and cloth detail. The rest of the picture is empty of people: no other person anywhere, not even far away. Two hands with five fingers. No letters, no signs, no text anywhere, no logo."
+REDO={      # 30 Dec 16:45: a crowd sat in the bedroom, the woman was there twice, paper cards instead of savings
+"kb1":"Dusk in an empty village place: one single Indian woman of fifty in a dark blue cotton saree kneels at the left in side view before the thick trunk of an old peepal tree at the right and holds her hand over one small burning clay oil lamp among the roots, warm lamp light on her face.",
+"kb3":"Night in a small simple Indian bedroom: one single man of forty in a white vest sits sleepless on the edge of his bed in side view, elbows on his knees, head lowered into his hands, blue moonlight from the window falls on him, bare wall behind.",
+"kb10":"Very near on a wooden table: the brown right hand of an Indian woman with red glass bangles drops a silver coin into the slot of a round red clay money pot, a small heap of silver coins lies beside it, warm lamp light, dark background."}
 B="/home/user/Ai--assistant-/studio/lab/day/"
 if __name__=="__main__" and sys.argv[1]=="moves":                           # python kumbh_pics.py moves FOLDER kb1:5601 ...: the chosen pictures become batches wk0..
     from PIL import Image
@@ -40,7 +45,8 @@ if __name__=="__main__" and sys.argv[1]=="moves":                           # py
     for a in sys.argv[3:]:
         k,seed=a.split(":"); im=Image.open(f"{sys.argv[2]}/{k}-{seed}.jpg").convert("RGB"); w,h=im.size; c=int(w*9/16); y=max(0,(h-c)//2); im.crop((0,y,w,min(h,y+c))).resize((1280,720),Image.LANCZOS).save(f"{B}p/{k}.webp",quality=94); n.append(k)
     f=B+"khoj-cine.json"; J=json.load(open(f)); b=[]
-    for i in range(0,len(n),3): q=f"wk{i//3}"; J[q]={k:MV[k] for k in n[i:i+3]}; b.append(q)
+    z=4 if "wk0" in J else 0
+    for i in range(0,len(n),3): q=f"wk{z+i//3}"; J[q]={k:MV[k] for k in n[i:i+3]}; b.append(q)
     json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(*b)
 elif __name__=="__main__":
-    f=B+"khoj.json"; J=json.load(open(f)); J["pics"].update({k:["",v+T] for k,v in P.items()}); J["todo"]=list(J["pics"]); J["seeds"]=[int(sys.argv[1])]; J["talks"]=[]; J["run"]=f"drawn redo and kumbh people {sys.argv[1]}"; json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(len(J["todo"]),J["todo"])
+    f=B+"khoj.json"; J=json.load(open(f)); J["pics"].update({k:["",v+T2] for k,v in REDO.items()}); J["todo"]=list(J["pics"]); J["seeds"]=[int(sys.argv[1])]; J["talks"]=[]; J["run"]=f"drawn redo and kumbh people {sys.argv[1]}"; json.dump(J,open(f,"w"),ensure_ascii=False,indent=1); print(len(J["todo"]),J["todo"])
