@@ -103,6 +103,9 @@ EXTRA.update({
 "x11":_x("bw-old.jpg","A big modern snack factory: the old man of the reference picture walks between the machines and greets three women workers in blue uniform with folded hands, they smile and greet back, side view."),
 "x12":_x("bw-old.jpg","Sunrise: the old man of the reference picture stands on a roof terrace, side view, and looks over a very big white factory with green trees, warm light on his face."),
 "x13":_x("bw-young.jpg","Side view in an old Indian cinema lobby of the 1970s: the young man of the reference picture carries a wooden tray with tea glasses and small paper cones on a strap before him and walks through a crowd of men and women.",OLDTONE)})
+NEW.update({      # second try after looking at the clips: a box floated behind the shoulder; all workers looked at us
+11:"A narrow old Indian town street of the 1970s in dusty morning light: three brothers seen from behind walk away from us side by side. The left one in a white checked shirt has empty hands, the middle one in a sky-blue shirt carries one small tin trunk by its handle in his left hand, the right one in an olive shirt carries one cloth bag in his right hand. Nothing on their shoulders. Old houses with wooden balconies on both sides.",
+52:"Evening before the gate of an Indian factory, seen from the side: a long row of men and women workers in blue uniform walks from left to right through the picture, all in side view, looking ahead to the right and talking with each other, steel tiffin boxes in some hands, low orange sun behind the wall and trees."})
 def todo(): return [k for k in used if k in P and k not in HAVE]
 if __name__=="__main__":
     if sys.argv[1]=="list":
