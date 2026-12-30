@@ -94,6 +94,22 @@ MV.update({
 125:"The young man pours tea into the glass, steam rises, his helper speaks to the customers and moves his hand, the woman nods. The camera glides slowly sideways along the counter."})
 MV.update({38:"The man stands still with his palms pressed together and bows his head slowly a little deeper, then lifts it again. The orange flag flutters in the wind. Only this one man. The camera moves slowly nearer."})
 MV.update({89:"The shopkeeper shakes his head and waves with his flat hand, then bends over his account book and writes; the man before the counter lowers his head and his shoulders sink. They look only at each other and at the book. The camera comes slowly nearer from the side."})
+MV.update({
+"rproj":"The two big film reels turn steadily, dust drifts through the white beam of light, the beam flickers. The camera moves slowly in an arc around the projector.",
+"rdiya":"The flame of the lamp dances in a light wind, its light moves over the stone and the petals, one petal is blown away. The camera comes slowly nearer.",
+"rseats":"The light of the screen flickers over the seats, dust drifts in the beam. The camera glides slowly low along the rows of seats.",
+"rpack":"The silver packets ride without a stop on the steel belt from left to right, light runs over the foil. The camera glides slowly sideways with them.",
+"rshake":"The two hands shake each other firmly up and down two times and stay together. The camera moves slowly in an arc nearer to the hands.",
+"rsteam":"Thick white steam rises from the black pot and drifts away, the wood fire flickers, small sparks fly, the bulb swings a little. The camera comes slowly nearer.",
+"x1":"The man thinks, breathes out slowly, his eyes move, then he lifts his head a little. The lantern flame flickers on his face. The camera comes slowly nearer to his face.",
+"x3":"The old farmer looks down with wet eyes, blinks slowly and shakes his head a little. The camera comes slowly nearer to his face.",
+"x4":"The stout man chews the round crisp, raises his eyebrows, nods and smiles with closed lips. The camera moves slowly in an arc nearer to him.",
+"x5":"The young man counts the notes in his hand slowly, lowers them and looks at the lamp. The lamp flame flickers, his shadow moves on the wall. The camera glides slowly nearer from the side.",
+"x6":"The two men peel potatoes with small knife movements, one says something, both laugh, a potato falls into the tub. The bulb swings a little. The camera moves slowly in an arc around them.",
+"x9":"The man shakes his head calmly two times and pushes the pile of papers slowly away from himself. The camera comes slowly nearer to him.",
+"x10":"The man in the suit smiles, pushes the pile of papers forward over the table and leans back. The camera glides slowly sideways past the window.",
+"x11":"The old man walks to the two women, folds his hands, they smile and bow their heads a little. The camera travels sideways with him.",
+"x12":"The old man looks into the distance, breathes in deeply and smiles a little, leaves move in the wind, birds fly far away. The camera moves slowly in an arc around him towards the sunrise."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
@@ -101,7 +117,7 @@ def words(k):
 if __name__=="__main__":
     names=[]; J=json.load(open(D+"khoj-cine.json"))
     for g in sys.argv[2:]:
-        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3","5401":"d2"}.get(sd,sd)
+        sd,l=g.split(":"); src={"5101":"cf1","5201":"cf2","5301":"cf3","5401":"d2","5501":"d3","5601":"d4"}.get(sd,sd)
         for x in l.split(","):
             k=int(x) if x.isdigit() else x; n=f"n{k}" if isinstance(k,int) else k; im=Image.open(f"{S}bala/look/{src}/{n}-{sd if sd.isdigit() else ''}.jpg").convert("RGB"); w,h=im.size
             z,lx,ty=CROP.get(k,(.96 if n!="cr1" else 1.0,.5,.5)); a=16/9; ch=h*z; cw=min(ch*a,w*(z if n!="cr1" else 1)); ch=cw/a; x0=(w-cw)*lx; y0=(h-ch)*(.5 if k not in CROP else (1 if ty else 0)); im.crop((int(x0),int(y0),int(x0+cw),int(y0+ch))).resize((1280,720),Image.LANCZOS).save(f"{D}p/{n}.webp",quality=94); names.append((n,words(k)))

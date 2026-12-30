@@ -334,5 +334,30 @@
  },
  "wd5": {
   "n99": "The two hands press the silver packet a little from both sides, it bulges and springs back, light runs over the foil. The camera comes slowly nearer."
+ },
+ "we0": {
+  "rpack": "The silver packets ride without a stop on the steel belt from left to right, light runs over the foil. The camera glides slowly sideways with them.",
+  "rshake": "The two hands shake each other firmly up and down two times and stay together. The camera moves slowly in an arc nearer to the hands.",
+  "rsteam": "Thick white steam rises from the black pot and drifts away, the wood fire flickers, small sparks fly, the bulb swings a little. The camera comes slowly nearer."
+ },
+ "we1": {
+  "x1": "The man thinks, breathes out slowly, his eyes move, then he lifts his head a little. The lantern flame flickers on his face. The camera comes slowly nearer to his face.",
+  "x3": "The old farmer looks down with wet eyes, blinks slowly and shakes his head a little. The camera comes slowly nearer to his face.",
+  "x4": "The stout man chews the round crisp, raises his eyebrows, nods and smiles with closed lips. The camera moves slowly in an arc nearer to him."
+ },
+ "we2": {
+  "x5": "The young man counts the notes in his hand slowly, lowers them and looks at the lamp. The lamp flame flickers, his shadow moves on the wall. The camera glides slowly nearer from the side.",
+  "x6": "The two men peel potatoes with small knife movements, one says something, both laugh, a potato falls into the tub. The bulb swings a little. The camera moves slowly in an arc around them.",
+  "x9": "The man shakes his head calmly two times and pushes the pile of papers slowly away from himself. The camera comes slowly nearer to him."
+ },
+ "we3": {
+  "x10": "The man in the suit smiles, pushes the pile of papers forward over the table and leans back. The camera glides slowly sideways past the window.",
+  "x11": "The old man walks to the two women, folds his hands, they smile and bow their heads a little. The camera travels sideways with him.",
+  "x12": "The old man looks into the distance, breathes in deeply and smiles a little, leaves move in the wind, birds fly far away. The camera moves slowly in an arc around him towards the sunrise."
+ },
+ "we4": {
+  "rproj": "The two big film reels turn steadily, dust drifts through the white beam of light, the beam flickers. The camera moves slowly in an arc around the projector.",
+  "rdiya": "The flame of the lamp dances in a light wind, its light moves over the stone and the petals, one petal is blown away. The camera comes slowly nearer.",
+  "rseats": "The light of the screen flickers over the seats, dust drifts in the beam. The camera glides slowly low along the rows of seats."
  }
 }
