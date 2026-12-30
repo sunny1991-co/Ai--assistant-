@@ -15,3 +15,6 @@ logo: dastan-logo.png, banner: dastan-banner.jpg
 Description:
 सच्ची भारतीय कहानियाँ, चलते चित्रों में। सिनेमा हॉल की कैंटीन से करोड़ों की कंपनी तक, एक साइकिल से पूरे देश के बाज़ार तक, और वो रातें जब देश का फ़ैसला बदल गया।
 हर हफ़्ते एक पूरी कहानी, शुरू से अंत तक। तारीख़ें और आँकड़े अख़बारों और किताबों से जाँचे जाते हैं, स्रोत हर video के नीचे लिखे होते हैं। चित्र काल्पनिक हैं, कहानी सच्ची है।
+
+## Upload का रास्ता (नए channel)
+Channel बन जाने पर vidIQ का जोड़ने वाला link (vidiq_connect_youtube_channel, मुफ़्त): मालिक एक बार Google से sign in करके नया channel चुनता है। फिर vidiq_social_account_list में canPublish देखकर draft → हाँ → publish। कोई key, password या OTP नहीं। न चले तो पहली film मालिक खुद upload करे।
