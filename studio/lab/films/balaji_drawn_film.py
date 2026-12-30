@@ -6,6 +6,9 @@ A=[];t=0
 for f,a,b,gap,*_ in g["SEG"]: t+=gap; A.append(t); t+=b-a
 SEG=g["SEG"]; g.update(A=A,E=lambda k:A[k]+SEG[k][2]-SEG[k][1],TEND=t); exec(src.split("#==")[1].split("# camera more than")[0],g); exec("Y0=905\n"+src.split("Y0=905\n")[1].split("SCENE={")[0],g); SH=g["SHOTS"]; D=g["D"]
 M="../look/mo/"
+SUB={18:"x3",33:"x5",47:"x13",68:"x14",70:"x14",72:"x2",82:"x6",121:"x8",153:"x10",160:"x1",162:"x9",172:"x11",174:"x15",185:"x2",195:"x12",197:"x14"}      # a clip that would come again or looks at us: another drawing, once it is there
+for _i,_n in SUB.items():
+    if any(os.path.exists(d+_n+".mp4") for d in (M+"clips_hd/",M)): SH[_i]=SH[_i][:2]+(_n,)+SH[_i][3:]
 def clip(c):
     n="n"+c[1:] if c[0]=="v" else c.rstrip("0123456789") if c in("rcrack0","rpack0") else c
     for d in (M+"clips_hd/",M,"../look/f/clips_hd/"):
@@ -67,7 +70,7 @@ if __name__=="__main__" and sys.argv[2]=="plan":
         e=SH[i+1][0] if i+1<len(SH) else D; n,p=clip(s[2]); d=e-s[0]; L=LIM.get(n,[0,4]); use[n]=use.get(n,0)+1
         if p is None or L is None: miss.setdefault(n,[]).append(round(s[0]))
         elif d>L[1]-L[0]+.05: need+=1; print(f"short: {n} at {s[0]:.0f}s needs {d:.1f}, good {L[1]-L[0]:.1f}")
-    print(len(SH),"shots",round(D,1),"s; ready",len(SH)-sum(map(len,miss.values())),"; clips missing",len(miss)); print(miss)
+    print(len(SH),"shots",round(D,1),"s; ready",len(SH)-sum(map(len,miss.values())),"; clips missing",len(miss)); print(miss); print("stand-ins to come",sorted(set(SUB.values())-{s[2] for s in SH}))
 
 if __name__=="__main__" and sys.argv[2]=="shots":
     a,n=map(int,sys.argv[3].split("/")); os.makedirs("../look/shots",exist_ok=True); C=cams(); cv2.setNumThreads(1); names=sorted({s[2] for s in SH})

@@ -110,6 +110,17 @@ MV.update({
 "x10":"The man in the suit smiles, pushes the pile of papers forward over the table and leans back. The camera glides slowly sideways past the window.",
 "x11":"The old man walks to the two women, folds his hands, they smile and bow their heads a little. The camera travels sideways with him.",
 "x12":"The old man looks into the distance, breathes in deeply and smiles a little, leaves move in the wind, birds fly far away. The camera moves slowly in an arc around him towards the sunrise."})
+MV.update({      # second drawings of 30 Dec (seed 5601)
+11:"The three young men walk away from us down the old lane with natural steps, their arms and bags swing a little, dust in the light. The camera follows slowly behind them.",
+23:"The hand takes the last round crisps out of the tin one after another, the bulb swings a little, the light moves on the table. The camera comes slowly nearer from above.",
+25:"The young man hands the small bag to the first customer, the customer takes it and gives a coin, the people in the queue move up and talk with each other. The camera glides slowly sideways along the queue.",
+26:"The two hands turn the clear bag slowly in the light, the crisps slide inside. The camera moves slowly in an arc around the bag.",
+37:"The hand turns the dark burnt crisp slowly between two fingers and lays it down on the plate. The camera comes slowly nearer.",
+52:"The workers walk one behind the other from left to right with natural steps, some talk with each other, their arms swing. The camera travels slowly sideways with them, the sun rises behind the trees.",
+73:"The young man walks to the right with a small torch in his hand, its beam moves over the seats, the couple follows him with natural steps. The camera travels sideways with them.",
+92:"The hand lifts the burnt crisp out of the tray and puts it aside, then takes the next one. The camera glides slowly over the tray.",
+109:"The belt carries the crisps slowly on, steam rises, the two workers turn crisps with their hands and look down at them. The camera travels slowly sideways along the belt.",
+124:"The young man walks to the right through the lobby with natural steps, the people behind talk and move slowly, the bulbs flicker a little. The camera travels sideways with him."})
 CROP={1:(.92,0,1),17:(.89,0,1),129:(.94,0,0)}      # letters at the edge cut away: (size, left.., top..)
 def words(k):
     t=MV.get(k) or OLD[k]; t=t.replace(" The man in front is seen from behind the whole time, his face never comes into view.","").replace("Camera still, very near from above.","The camera comes slowly nearer.").replace("Camera still, very near.","The camera comes slowly nearer.").replace("Camera still.","The camera moves slowly sideways.")
