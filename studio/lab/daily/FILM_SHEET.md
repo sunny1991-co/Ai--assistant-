@@ -52,3 +52,4 @@ Looked at slowly, picture by picture, whole clip; the second from which somethin
 Camera: never the same movement twice in a row; wide, middle, near change; the side of the persons stays the same within a scene (left stays left); at most 30 % of shots with a still camera; following shots at least 15 %; no shot longer than 5 s without something new.
 Two tries for a clip, then another picture or another angle. Then the whole film once in one piece with sound, and once more only for the hands and feet.
 - 31 दिसंबर, मालिक: दृश्य थोड़ी दूर से; पास सिर्फ़ वहाँ जहाँ कुछ ख़ास दिखाना हो। खड़े नाप में काटना नहीं।
+- 31 दिसंबर, मालिक: जो जिस चीज़ पर काम कर रहा है, उसका चेहरा और हाथ उसी की तरफ़ हों।

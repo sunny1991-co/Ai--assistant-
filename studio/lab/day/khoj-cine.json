@@ -418,9 +418,9 @@
   "kb10": "The hand drops the coin into the clay pot, takes another coin from the heap and drops it in as well. The camera comes slowly nearer."
  },
  "wh0": {
-  "n2": "The hand pulls the needle with the white thread upward out of the red cloth in one long steady stroke, then lowers it again to the seat. The camera comes slowly nearer.",
-  "n22": "The customers stretch their hands with notes and coins further over the counter, talk and push forward impatiently. The camera moves slowly backward.",
-  "n81": "The fingers turn the thin slice slowly in the lamp light, a drop runs down and falls. The camera comes slowly nearer."
+  "y1": "The young man sews the torn red seat before him: his right hand pulls the needle with the white thread up out of the seat in one long steady stroke and goes down to the seat again, his left hand holds the cloth. His face stays bent to the seat, his eyes on his hands. Nobody else. The camera moves slowly away from him.",
+  "n2": "The right hand pulls the needle with the white thread out of the red seat in one long steady stroke, then goes back to the rip; the other hand holds the cloth. The camera is almost still.",
+  "n22": "The customers stretch their hands with notes and coins further over the counter, talk and push forward impatiently. The camera moves slowly backward."
  },
  "wh1": {
   "n7": "The old thumb presses down firmly on the paper, rolls a little from side to side and lifts slowly, a dark thumb print stays on the paper. The camera comes slowly nearer.",
@@ -439,5 +439,9 @@
  },
  "wh4": {
   "x15": "The two women on the left step up to the two others, they nod to each other and talk, one laughs and moves her hand, the steel boxes swing a little, their sarees sway. The camera glides slowly sideways."
+ },
+ "wh5": {
+  "n81": "The fingers turn the thin slice slowly in the lamp light, a drop runs down and falls. The camera comes slowly nearer.",
+  "n74": "The young man sweeps the floor between the red seats with a long broom, he takes slow natural steps to the right. The hall is empty, only this one man, nobody else comes. The camera glides sideways with him."
  }
 }
