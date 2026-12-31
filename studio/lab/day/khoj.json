@@ -1,17 +1,12 @@
 {
  "todo": [
-  "q1",
-  "q2",
-  "q3",
-  "q4",
-  "q5",
-  "q6",
-  "pp2"
+  "q7",
+  "pp3"
  ],
  "seeds": [
-  6301,
-  6302,
-  6303
+  6401,
+  6402,
+  6403
  ],
  "tail": "",
  "pics": {
@@ -182,6 +177,10 @@
   "q6": [
    "",
    "Near view from above, evening: one small clay lamp with a golden flame stands on a flat stone, one right hand with a white sleeve comes from the left edge and lets go of the lamp; far behind at the right the thick roots of a huge old tree, clearly an arm length away from the flame. Only this one hand, no face. One big fallen leaf lies on the ground. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q7": [
+   "",
+   "Night sky over a dark quiet village: high up a big round golden medallion glows among the stars, inside it a golden Indian man, fully dressed in dhoti and shawl, kneels in side view and pours shining blue water from a large pot on his shoulder, the water bearer of Kumbh; beside it the golden planet Saturn with its ring. Below, small, a man in a white kurta stands on the flat roof of his house, seen from behind, and looks up, one small clay lamp burns beside him. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
   ]
  },
  "talks": [
@@ -191,10 +190,10 @@
     "N": "Iapetus"
    },
    "takes": 2,
-   "name": "pp2",
-   "text": "शनिवार की शाम पीपल के नीचे दीया जलाते हैं? तो एक गलती कभी मत करना। पर पहले सुनिए, ये दीया जलता क्यों है।\nएक बालक था, पिप्पलाद। महर्षि दधीचि का बेटा। माँ-बाप बचपन में ही चले गए। पीपल के नीचे पला, पीपल के फल खाकर बड़ा हुआ।\nएक दिन उसने पूछा, मेरे साथ ही ऐसा क्यों हुआ? जवाब मिला, ये शनि की दशा थी।\nबालक ने कठोर तप किया। इतना कठोर, कि स्वयं शनिदेव को उसके सामने आना पड़ा।\nऔर तब शनिदेव ने वचन दिया, जो शनिवार को पीपल की सेवा करेगा, उसे मैं कष्ट नहीं दूँगा। मान्यता है, तभी से ये दीया जलता है।\nअब वो गलती। दीया जड़ से सटाकर मत रखिए, पेड़ जल सकता है। ज़रा हटकर रखिए, सूरज ढलने के बाद, सरसों के तेल का।\nआप ये दीया किसके लिए जलाएँगे? नीचे लिखिए।"
+   "name": "pp3",
+   "text": "शनिवार की शाम पीपल के नीचे दीया जलाते हैं? तो एक गलती कभी मत करना। पर पहले सुनिए, ये दीया जलता क्यों है।\nएक बालक था, पिप्पलाद। महर्षि दधीचि का बेटा। माँ-बाप बचपन में ही चले गए। पीपल के नीचे पला, पीपल के फल खाकर बड़ा हुआ।\nएक दिन उसने पूछा, मेरे साथ ही ऐसा क्यों हुआ? जवाब मिला, ये शनि की दशा थी।\nबालक ने कठोर तप किया। इतना कठोर, कि स्वयं शनिदेव को उसके सामने आना पड़ा।\nऔर तब शनिदेव ने वचन दिया, जो शनिवार को पीपल की सेवा करेगा, उसे मैं कष्ट नहीं दूँगा। मान्यता है, तभी से ये दीया जलता है।\nऔर कुंभ राशि वालों, आपके तो स्वामी ही शनिदेव हैं। साढ़ेसाती का आख़िरी दौर चल रहा है, इसलिए ये दीया आपके लिए और भी ख़ास माना जाता है।\nअब वो गलती। दीया जड़ से सटाकर मत रखिए, पेड़ जल सकता है। ज़रा हटकर रखिए, सूरज ढलने के बाद, सरसों के तेल का।\nआप ये दीया किसके लिए जलाएँगे? नीचे लिखिए।"
   }
  ],
- "run": "Peepal lamp: new opening",
+ "run": "Peepal lamp: line for Kumbh",
  "wide": false
 }
