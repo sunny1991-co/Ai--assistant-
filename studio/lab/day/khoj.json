@@ -1,13 +1,13 @@
 {
  "todo": [
-  "y1",
-  "y2",
-  "y3"
+  "t1",
+  "t2",
+  "t3"
  ],
  "seeds": [
-  8101,
-  8102,
-  8103
+  9101,
+  9102,
+  9103
  ],
  "tail": "",
  "pics": {
@@ -98,9 +98,21 @@
   "y3": [
    "",
    "Very near from the side: the two brown hands of a young man with sky-blue sleeves sew a long rip in the dark red velvet cushion of an old cinema seat: the left hand presses the two edges of the cloth together, the right hand pulls a needle with white thread upward. Warm bulb light, dark hall behind. Hand-drawn 2D animated film frame, clean dark ink outlines, soft flat painted colours, warm sepia and earthy brown palette, detailed painted background, fills the whole picture to all edges. Nobody looks at the viewer. Every hand has five fingers. India. Not a photograph. The man in the sky-blue shirt is exactly the young man of the reference picture: same face, hair, shirt. Calm uncluttered background with only the things that were named. Bare walls: no signs, no writing, no letters, no logo."
+  ],
+  "t1": [
+   "",
+   "Rich devotional digital painting, very bright and high contrast: at the right half a large ornate golden Indian kalash water pot, tilted, pours a wide glowing stream of turquoise light and stars into the dark deep blue night sky, golden rays all round the pot. The left half is calm dark blue sky, empty. No text, no letters, no logo. Fills the whole picture to all edges."
+  ],
+  "t2": [
+   "",
+   "Rich devotional digital painting, very bright and high contrast: at the right half a huge golden planet Saturn with wide shining rings stands behind a large ornate golden Indian kalash water pot that glows from inside, orange and gold light against a dark purple night sky. The left half is calm dark sky, empty. No text, no letters, no logo. Fills the whole picture to all edges."
+  ],
+  "t3": [
+   "",
+   "Hand-drawn digital painting, very bright and high contrast: at the right half an Indian man in a plain white kurta seen from behind stands on a hill top with straight back and open arms before a huge golden rising sun, two broken iron chains fall from his wrists. The left half is dark blue dawn sky, empty. No text, no letters, no logo. Fills the whole picture to all edges."
   ]
  },
  "talks": [],
- "run": "Balaji: he sews the seat before him",
+ "run": "Kumbh thumbnail pictures",
  "wide": true
 }
