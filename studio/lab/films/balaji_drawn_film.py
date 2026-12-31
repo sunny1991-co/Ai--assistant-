@@ -19,13 +19,15 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 FPS=30; W,H=1920,1080; BIG="../look/big/"; NF=round(D*FPS); T0=[round(s[0]*FPS) for s in SH]+[NF]; NEW=g["A"][20]      # until 1982 the picture is brown and pale like an old film, then the colour comes
 # camera for a shot whose own words did not ask for one: near, far, sideways, never the same twice in a row; a clip seen again is seen from nearer and from another place
-MOVE=[((1.02,1.16),(.5,.5),(.5,.42)),((1.16,1.16),(.38,.5),(.62,.5)),((1.17,1.02),(.5,.42),(.5,.5)),((1.16,1.16),(.62,.5),(.38,.5))]
-AGAIN=[((1.42,1.55),(.36,.40),(.40,.42)),((1.55,1.38),(.64,.42),(.60,.45)),((1.34,1.46),(.5,.36),(.52,.40)),((1.6,1.6),(.40,.45),(.56,.45))]
+MOVE=[((1.0,1.07),(.5,.5),(.5,.47)),((1.08,1.08),(.46,.5),(.54,.5)),((1.12,1.0),(.5,.47),(.5,.5)),((1.08,1.08),(.54,.5),(.46,.5))]      # owner, 31 December: seen from a little way off
+AGAIN=[((1.14,1.22),(.44,.46),(.47,.47)),((1.24,1.12),(.55,.47),(.53,.48)),((1.12,1.2),(.5,.45),(.51,.46)),((1.2,1.2),(.45,.47),(.54,.47))]
+NEAR={"rcoins":(.6,.55),"n4":(.53,.46),"n30":(.58,.52),"x2":(.46,.36),"n131":(.5,.4),"n55":(.5,.75),"n105":(.45,.5),"n10":(.5,.5)}      # only here the camera goes near: this is what must be seen
 def cams():
     n={}; o=[]; a=b=0
     for s in SH:
         c=clip(s[2])[0]; k=n.get(c,0); n[c]=k+1
-        if k: o.append(AGAIN[b%4]); b+=1
+        if c in NEAR and not k: o.append(((1.0,1.3),(.5,.5),NEAR[c]))
+        elif k: o.append(AGAIN[b%4]); b+=1
         else: o.append(MOVE[a%4]); a+=1
     return o
 def big(p,c):                                    # 16 -> 30 pictures a second along the motion, once per clip
