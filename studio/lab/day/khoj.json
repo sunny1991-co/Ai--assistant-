@@ -1,12 +1,17 @@
 {
  "todo": [
-  "p9"
+  "q1",
+  "q2",
+  "q3",
+  "q4",
+  "q5",
+  "q6",
+  "pp2"
  ],
  "seeds": [
-  6201,
-  6202,
-  6203,
-  6204
+  6301,
+  6302,
+  6303
  ],
  "tail": "",
  "pics": {
@@ -153,9 +158,43 @@
   "p9": [
    "",
    "Dramatic scene: the Hindu god Shani Dev with dark blue skin, golden crown, golden ornaments and dark blue silk clothes falls down through the night sky, he is large in the upper half of the picture, his body lies slanted head downward in the air, arms stretched out for hold, his clothes and long black hair stream upward, face in side view, surprised, golden sparks and torn clouds behind him. At the very bottom, small, a ten year old Indian sage boy with a topknot and orange clothes stands on a hill beside a huge old peepal tree, seen from behind, and looks up. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q1": [
+   "",
+   "Evening after sunset, from a little way off: a huge old tree on a round brick platform, one single small clay lamp burns with a golden flame, a woman in a red saree kneels before it, side view, with folded hands. In front above, a branch with a few big leaves hangs into the picture. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q2": [
+   "",
+   "a ten year old Indian sage boy with a small topknot of black hair, orange dhoti and orange shawl over his shoulders, a string of wooden beads, sits alone at the foot of a huge old tree in a quiet forest at dawn, side view, and looks at a few tiny dark red round figs in his open hand. Soft mist, sun rays between the leaves, one branch with big leaves near above him. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q3": [
+   "",
+   "a ten year old Indian sage boy with a small topknot of black hair, orange dhoti and orange shawl over his shoulders, a string of wooden beads, sits cross-legged on a rock under a huge old tree in deep meditation with closed eyes, hands on his knees, a golden circle of light round him, a few big leaves whirl in the wind, dark storm sky. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q4": [
+   "",
+   "Night: the Hindu god Shani Dev with dark blue skin, golden crown, golden ornaments, dark blue silk clothes and a dark blue shawl over his chest, majestic and calm, comes down from bright golden clouds in the sky, large, side view, he looks down to a ten year old Indian sage boy with a small topknot of black hair, orange dhoti and orange shawl over his shoulders, a string of wooden beads, who sits in meditation at the bottom under a huge old tree, side view, small. Golden light between them. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q5": [
+   "",
+   "the Hindu god Shani Dev with dark blue skin, golden crown, golden ornaments, dark blue silk clothes and a dark blue shawl over his chest stands with one raised open palm of blessing before a ten year old Indian sage boy with a small topknot of black hair, orange dhoti and orange shawl over his shoulders, a string of wooden beads, who stands with folded hands, side view of both, they look at each other calmly; behind them only one huge old tree with golden light and dark blue night sky, nobody else. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "q6": [
+   "",
+   "Near view from above, evening: one small clay lamp with a golden flame stands on a flat stone, one right hand with a white sleeve comes from the left edge and lets go of the lamp; far behind at the right the thick roots of a huge old tree, clearly an arm length away from the flame. Only this one hand, no face. One big fallen leaf lies on the ground. The tree is a sacred peepal, Ficus religiosa: every leaf is heart shaped with one long thin pointed tip, the bark is pale grey and smooth. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
   ]
  },
- "talks": [],
- "run": "Peepal lamp: the fall",
+ "talks": [
+  {
+   "how": "# AUDIO PROFILE: a learned jyotishi of 55 from Ujjain\nDeep warm chest voice, clear Sanskrit words, natural everyday Hindi, educated, close to the listener like an elder of the family.\n## THE SCENE\nSaturday evening under an old peepal tree, one small lamp burns. Children and elders sit round him, he tells them an old legend. The first line is a warm question straight to the listener, the warning is said low and serious.\n### DIRECTOR'S NOTES\nStyle: calm certainty with real curiosity and warmth, a storyteller, never a preacher.  A short breath before every important word. Small smile in the homely pictures, tender at the lonely boy, full of awe when Shani comes, soft at the promise.\nPace: lively and flowing, never slow, very short pauses between two lines. Open clear voice, never muffled.\nNever: a news reader, an advertisement, an announcer, singing tone, shouting.\n#### TRANSCRIPT\n",
+   "voices": {
+    "N": "Iapetus"
+   },
+   "takes": 2,
+   "name": "pp2",
+   "text": "शनिवार की शाम पीपल के नीचे दीया जलाते हैं? तो एक गलती कभी मत करना। पर पहले सुनिए, ये दीया जलता क्यों है।\nएक बालक था, पिप्पलाद। महर्षि दधीचि का बेटा। माँ-बाप बचपन में ही चले गए। पीपल के नीचे पला, पीपल के फल खाकर बड़ा हुआ।\nएक दिन उसने पूछा, मेरे साथ ही ऐसा क्यों हुआ? जवाब मिला, ये शनि की दशा थी।\nबालक ने कठोर तप किया। इतना कठोर, कि स्वयं शनिदेव को उसके सामने आना पड़ा।\nऔर तब शनिदेव ने वचन दिया, जो शनिवार को पीपल की सेवा करेगा, उसे मैं कष्ट नहीं दूँगा। मान्यता है, तभी से ये दीया जलता है।\nअब वो गलती। दीया जड़ से सटाकर मत रखिए, पेड़ जल सकता है। ज़रा हटकर रखिए, सूरज ढलने के बाद, सरसों के तेल का।\nआप ये दीया किसके लिए जलाएँगे? नीचे लिखिए।"
+  }
+ ],
+ "run": "Peepal lamp: new opening",
  "wide": false
 }
