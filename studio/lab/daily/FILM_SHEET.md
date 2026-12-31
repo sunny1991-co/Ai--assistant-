@@ -53,3 +53,4 @@ Camera: never the same movement twice in a row; wide, middle, near change; the s
 Two tries for a clip, then another picture or another angle. Then the whole film once in one piece with sound, and once more only for the hands and feet.
 - 31 दिसंबर, मालिक: दृश्य थोड़ी दूर से; पास सिर्फ़ वहाँ जहाँ कुछ ख़ास दिखाना हो। खड़े नाप में काटना नहीं।
 - 31 दिसंबर, मालिक: जो जिस चीज़ पर काम कर रहा है, उसका चेहरा और हाथ उसी की तरफ़ हों।
+- 31 दिसंबर, मालिक: देवता को गिराने या नीचा दिखाने वाली शुरुआत नहीं, मानने वाले तुरंत चले जाते हैं।
