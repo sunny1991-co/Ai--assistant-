@@ -6,7 +6,7 @@ A=[];t=0
 for f,a,b,gap,*_ in g["SEG"]: t+=gap; A.append(t); t+=b-a
 SEG=g["SEG"]; g.update(A=A,E=lambda k:A[k]+SEG[k][2]-SEG[k][1],TEND=t); exec(src.split("#==")[1].split("# camera more than")[0],g); exec("Y0=905\n"+src.split("Y0=905\n")[1].split("SCENE={")[0],g); SH=g["SHOTS"]; D=g["D"]
 M="../look/mo/"
-SUB={0:"y1",2:"y1",18:"x3",33:"x5",47:"x13",68:"x14",70:"x14",72:"x2",82:"x6",99:"n32",121:"x8",153:"x10",160:"x1",162:"x9",172:"x11",174:"x15",185:"x2",195:"x12",197:"x14"}      # a clip that would come again or looks at us: another drawing, once it is there
+SUB={0:"y1",2:"y1",18:"x3",33:"x5",47:"x13",68:"x14",70:"x14",72:"x2",82:"x6",99:"x6",121:"x8",153:"x10",160:"x1",162:"x9",172:"x11",174:"x15",185:"x2",195:"x12",197:"x14"}      # a clip that would come again or looks at us: another drawing, once it is there
 for _i,_n in SUB.items():
     if any(os.path.exists(d+_n+".mp4") for d in (M+"clips_hd/",M)): SH[_i]=SH[_i][:2]+(_n,)+SH[_i][3:]
 def clip(c):
