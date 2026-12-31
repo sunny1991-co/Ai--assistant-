@@ -31,11 +31,3 @@ if "all" in sys.argv:
       for o in p.map(one,Q): print("\n".join(o),flush=True)
   print("units",dict(cr.UNITS))
 # views 31-1441
-S={}      # thumbnails of the Kumbh films that run now
-for q in ("कुंभ राशि 2027","kumbh rashi 2027 sadesati","कुंभ राशि जनवरी 2027"):
-    for i in cr.get("search",{"part":"id","q":q,"type":"video","order":"viewCount","maxResults":50,"regionCode":"IN","publishedAfter":iso(60)}).get("items",[]): S[i["id"]["videoId"]]=1
-V=[x for k in range(0,len(S),50) for x in cr.videos(list(S)[k:k+50]) if re.search("कुंभ|कुम्भ|kumbh|aquarius",x["title"],re.I) and x["seconds"]>180]; subs={}
-cs=list({x["channel_id"] for x in V})
-for k in range(0,len(cs),50):
-    for c in cr.get("channels",{"part":"statistics","id":",".join(cs[k:k+50])})["items"]: subs[c["id"]]=int(c["statistics"].get("subscriberCount",0))
-for x in sorted(V,key=lambda x:-x["views"])[:60]: print("TH",x["id"],x["views"],subs.get(x["channel_id"]),str(x.get("published",""))[:10],x["seconds"],x["channel"],"|",x["title"][:80])

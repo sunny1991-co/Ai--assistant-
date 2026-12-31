@@ -1,13 +1,12 @@
 {
  "todo": [
-  "t1",
-  "t2",
-  "t3"
+  "t4",
+  "t5"
  ],
  "seeds": [
-  9101,
-  9102,
-  9103
+  9201,
+  9202,
+  9203
  ],
  "tail": "",
  "pics": {
@@ -110,9 +109,17 @@
   "t3": [
    "",
    "Hand-drawn digital painting, very bright and high contrast: at the right half an Indian man in a plain white kurta seen from behind stands on a hill top with straight back and open arms before a huge golden rising sun, two broken iron chains fall from his wrists. The left half is dark blue dawn sky, empty. No text, no letters, no logo. Fills the whole picture to all edges."
+  ],
+  "t4": [
+   "",
+   "At the right third of the picture a big round golden medallion with a glowing orange rim: inside it a golden Indian man kneels, fully dressed in a dhoti and shawl, and pours blue shining water from a large pot on his shoulder, the water bearer Aquarius. Behind everything a huge faint golden zodiac wheel on a deep purple and dark blue night sky with stars. The left two thirds are dark and empty. Saturated colours, strong contrast, sharp golden light, Indian astrology poster style digital painting. No text, no letters, no logo. Fills the whole picture to all edges."
+  ],
+  "t5": [
+   "",
+   "At the right third of the picture the Hindu god Shani Dev, dignified and calm, dark blue skin, golden crown, golden ornaments, dark blue silk clothes, fully dressed, seen from the chest up, his head turned a little to the left, his eyes look to the left; behind him the golden planet Saturn with shining rings, a deep red and black sky with golden sparks. The left two thirds are dark red and black, empty. Saturated colours, strong contrast, sharp golden light, Indian astrology poster style digital painting. No text, no letters, no logo. Fills the whole picture to all edges."
   ]
  },
  "talks": [],
- "run": "Kumbh thumbnail pictures",
+ "run": "Kumbh thumbnail pictures 2",
  "wide": true
 }
