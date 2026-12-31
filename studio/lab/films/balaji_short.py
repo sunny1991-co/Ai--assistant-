@@ -12,8 +12,8 @@ PLAN=[("0",.3,[("n1",2.6,0,.54,.54,.5,1.0,1.1),("n1",0,2.2,.54,.54,.72,1.5,1.62)
 ("15",.35,[("n26",0,0,.5,.5,.5,1.0,1.1)]),
 ("17",.45,[("n28",1.5,0,.49,.49,.5,1.0,1.0),("x14",2.5,0,.32,.62,.6,1.05,1.05),("n30",0,.4,.60,.62,.55,1.0,1.1)]),
 ("18",.5,[("x2",3.0,0,.42,.42,.45,1.0,1.1),("n61",0,0,.52,.52,.6,1.15,1.0)]),
-("19",1.6,[("n32",0,0,.56,.56,.6,1.0,1.3)])]
-CP2=[("0",2.7,.3,"महीने के 90 रुपये",1),("1",3.7,.3,"7% हिस्सा = 2,500 करोड़",1),("2",1.4,-3.0,"बीच में हुआ क्या?",0),("17",3.5,.4,"डिब्बा ख़ाली!",1),("18",4.7,.4,"ख़ुद क्यों नहीं बना सकते?",1),("19",.9,1.3,"35,000 करोड़ का सवाल",1)]
+("19",1.6,[("n32",3.9,0,.56,.56,.6,1.0,1.22),("n33",0,1.2,.50,.62,.55,1.0,1.08)])]
+CP2=[("0",2.7,.3,"महीने के 90 रुपये",1),("1",3.7,.3,"7% हिस्सा = 2,500 करोड़",1),("2",1.4,-3.0,"बीच में हुआ क्या?",0),("17",3.5,.4,"डिब्बा ख़ाली!",1),("18",4.7,.4,"ख़ुद क्यों नहीं बना सकते?",1),("19",.9,-3.0,"35,000 करोड़ का सवाल",1)]
 SR=48000; t=.12; T={}; S2=[]
 for k,p,sh in PLAN:
     f,a,b,*_=SEGK[k]; T[k]=(t,t+b-a); end=t+b-a+p; q=0 if not S2 else t-.12
@@ -28,11 +28,11 @@ def old2(im,j,k=.8): x=im.astype(np.float32); y=x.mean(2,keepdims=True); x=x+(y*
 CA=[]
 for k,a,b,w,h in CP2:
     x0,x1=T[k]; z=92
-    while word(w,z,(255,255,255)).width>1000: z-=3
+    while word(w,z,(255,255,255)).width>940: z-=3
     CA.append((round((x0+a)*FPS),round((x1+b if b>0 else x0+a+(-b))*FPS),word(w,z,(255,214,90) if h else (255,255,255))))
 E=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{X}x{Y}","-r","30","-i","-","-c:v","libx264","-preset","veryfast","-crf","17","-pix_fmt","yuv420p","-g","30",OUT+"/v.mp4"],stdin=subprocess.PIPE)
 for q,e,c,s0,(ax,bx,cy,z0,z1),k in S2:
-    f0,f1=round(q*FPS),min(NN,round(e*FPS)); n=f1-f0; _,p=clip(c); L=list(LIM.get(c) or [0,4]); L[0]=s0 if s0 is not None else L[0]; vc=cv2.VideoCapture(big(p,c)); F=[]
+    f0,f1=round(q*FPS),min(NN,round(e*FPS)); n=f1-f0; _,p=clip(c); L=list(LIM.get(c) or [0,4]); L[1]=2.55 if c=="n32" else L[1]; L[0]=s0 if s0 is not None else L[0]; vc=cv2.VideoCapture(big(p,c)); F=[]
     while 1:
         ok,x=vc.read()
         if not ok: break
@@ -43,8 +43,8 @@ for q,e,c,s0,(ax,bx,cy,z0,z1),k in S2:
     for j in range(n):
         u=j/max(1,n-1); u=u*u*(3-2*u) if ax!=bx else u; zz=(z0+(z1-z0)*u)*Y/H; hw,hh=X/2/zz,Y/2/zz; x_=min(max((ax+(bx-ax)*u)*W,hw),W-hw); y_=min(max(cy*H,hh),H-hh)
         im=cv2.warpAffine(pick(F,a,b,j*sp,sw),np.float32([[zz,0,X/2-x_*zz],[0,zz,Y/2-y_*zz]]),(X,Y),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE); fr=f0+j
-        bl=cv2.GaussianBlur(im,(0,0),2); im=cv2.addWeighted(im,1.45,bl,-.45,0); im=((old2(im,fr) if k in("15","17","18","19") else im)*V2).clip(0,255).astype(np.uint8)
+        bl=cv2.GaussianBlur(im,(0,0),2); im=cv2.addWeighted(im,1.45,bl,-.45,0); im=((old2(im,fr) if k in("15","17","18","19") and c!="n33" else im)*V2).clip(0,255).astype(np.uint8)
         for u0,w0,tx in CA:
-            if u0<=fr<w0: al=min(1,(fr-u0+1)/6,(w0-fr)/5); P=Image.fromarray(im[...,::-1]); y=np.array(tx); y[...,3]=(y[...,3]*al).astype(np.uint8); y=Image.fromarray(y); P.paste(y,((X-y.width)//2,int(1185-y.height//2+16*(1-al))),y); im=np.asarray(P)[...,::-1]
+            if u0<=fr<w0: al=min(1,(fr-u0+1)/6,(w0-fr)/5); P=Image.fromarray(im[...,::-1]); y=np.array(tx); y[...,3]=(y[...,3]*al).astype(np.uint8); y=Image.fromarray(y); P.paste(y,((X-y.width)//2,int((800 if k=="19" else 1185)-y.height//2+16*(1-al))),y); im=np.asarray(P)[...,::-1]
         E.stdin.write(im.tobytes())
 E.stdin.close(); E.wait(); print("D",round(DD,2))
