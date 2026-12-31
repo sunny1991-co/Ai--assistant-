@@ -31,14 +31,3 @@ if "all" in sys.argv:
       for o in p.map(one,Q): print("\n".join(o),flush=True)
   print("units",dict(cr.UNITS))
 # views 31-1441
-W="पीपल|peepal|pipal|pipal"
-for q in ("पीपल के पेड़ के नीचे दीया जलाने के फायदे","पीपल पर दीपक जलाने का तरीका शनिवार"):
-    for d in ("medium","short","long"):
-        ids=[i["id"]["videoId"] for i in cr.get("search",{"part":"id","q":q,"type":"video","order":"relevance","maxResults":50,"regionCode":"IN","relevanceLanguage":"hi","videoDuration":d,"publishedAfter":iso(365),"publishedBefore":iso(3)}).get("items",[])]
-        v=[x for x in cr.videos(ids) if re.search(W,x["title"],re.I)]; subs={}; cs=list({x["channel_id"] for x in v})
-        for c in cr.get("channels",{"part":"statistics","id":",".join(cs)})["items"] if cs else []: subs[c["id"]]=int(c["statistics"].get("subscriberCount",0))
-        b={}
-        for x in v:
-            if subs.get(x["channel_id"],1e9)<100000: b.setdefault(x["channel_id"],x)
-        m=sorted((x["views"] for x in b.values()),reverse=True); print("PI",d,q[:22],"| all",len(v),"small",len(m),"median",st.median(m) if m else 0,m[:12],flush=True)
-        for x in sorted(v,key=lambda x:-x["views"])[:7]: print("PT",x["views"],subs.get(x["channel_id"]),x["seconds"],str(x["published"])[:10],x["channel"][:20],"|",x["title"][:85],flush=True)
