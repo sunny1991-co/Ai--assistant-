@@ -31,3 +31,17 @@ if "all" in sys.argv:
       for o in p.map(one,Q): print("\n".join(o),flush=True)
   print("units",dict(cr.UNITS))
 # views 31-1441
+import re as _r                     # the very first long film of young sign channels: views until now
+H=[(m[1],m[2]) for m in _r.finditer(r"^CH (ONE-SIGN|ALL-SIGNS) .*? (@\S+) \|",(Path(__file__).parent/"daily/versus-2026-12-30.txt").read_text(),_r.M)]
+def first(a):
+    try:
+        c=cr.get("channels",{"part":"contentDetails,statistics,snippet","forHandle":a[1]})["items"][0]; pl=c["contentDetails"]["relatedPlaylists"]["uploads"]; ids=[]; t=None
+        for _ in range(12):
+            r=cr.get("playlistItems",{"part":"contentDetails","playlistId":pl,"maxResults":50,**({"pageToken":t} if t else {})}); ids+=[i["contentDetails"]["videoId"] for i in r["items"]]; t=r.get("nextPageToken")
+            if not t: break
+        if t: return None
+        v=sorted(cr.videos(ids[-50:]),key=lambda x:x["published"]); l=[x for x in v if x["seconds"]>=240]
+        return a[0],c["snippet"]["title"][:26],a[1],c["statistics"].get("subscriberCount"),len(ids),[x["views"] for x in l[:12]],l[0]["published"][:10],l[0]["title"][:60]
+    except Exception as e: return "ERR",str(e)[:80]
+with ThreadPoolExecutor(8) as p:
+    for r in p.map(first,H): print("FIRST",r,flush=True)
