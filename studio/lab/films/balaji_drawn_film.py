@@ -6,7 +6,7 @@ A=[];t=0
 for f,a,b,gap,*_ in g["SEG"]: t+=gap; A.append(t); t+=b-a
 SEG=g["SEG"]; g.update(A=A,E=lambda k:A[k]+SEG[k][2]-SEG[k][1],TEND=t); exec(src.split("#==")[1].split("# camera more than")[0],g); exec("Y0=905\n"+src.split("Y0=905\n")[1].split("SCENE={")[0],g); SH=g["SHOTS"]; D=g["D"]
 M="../look/mo/"
-SUB={18:"x3",33:"x5",47:"x13",68:"x14",70:"x14",72:"x2",82:"x6",121:"x8",153:"x10",160:"x1",162:"x9",172:"x11",174:"x15",185:"x2",195:"x12",197:"x14"}      # a clip that would come again or looks at us: another drawing, once it is there
+SUB={18:"x3",33:"x5",47:"x13",68:"x14",70:"x14",72:"x2",82:"x6",99:"n32",121:"x8",153:"x10",160:"x1",162:"x9",172:"x11",174:"x15",185:"x2",195:"x12",197:"x14"}      # a clip that would come again or looks at us: another drawing, once it is there
 for _i,_n in SUB.items():
     if any(os.path.exists(d+_n+".mp4") for d in (M+"clips_hd/",M)): SH[_i]=SH[_i][:2]+(_n,)+SH[_i][3:]
 def clip(c):
@@ -49,7 +49,7 @@ def pick(F,q,e,x,swing):                       # the picture between two picture
         y=w-r/2-(w-y)**2/(2*r) if y>w-r else r/2+y*y/(2*r) if y<r and x>=w else y; x=y
     x=min(max(x,0),w); a=int(x); t=x-a
     return F[q+a] if t<.04 or a>=w else cv2.addWeighted(F[q+a],1-t,F[q+a+1],t,0)
-SWING={"n43","n84","x2","n36","n61","n64","n45","n89","n74","n110","n131","n30","n67","rfire","rmud","n15","rsteam","n23","rdiya","n49","n55","n80","rseats"}      # small handwork, steam, sitting: goes to and fro instead of crawling; never a walk
+SWING={"n43","n84","x2","n36","n61","n64","n45","n89","n74","n110","n131","n30","n67","rfire","rmud","n15","rsteam","n23","rdiya","n49","n55","n80","rseats","n76","n77","n86","n106"}      # small handwork, steam, sitting: goes to and fro instead of crawling; never a walk
 def render(i,cam):
     s=SH[i]; c,p=clip(s[2]); f0,f1=T0[i],T0[i+1]; n=f1-f0; L=LIM.get(c,[0,4]); (z0,z1),a,b=cam
     use=sum(clip(x[2])[0]==c for x in SH[:i]); key=hashlib.md5(json.dumps((["v4"] if slow(c,L,n)<.98 else ["v3"])+[c,f0,f1,L,cam,os.path.getmtime(p),[(x,y) for x,y,_ in CP if x<f1 and y>f0]]).encode()).hexdigest()[:10]; dst=f"../look/shots/{i:03d}-{key}.mp4"
