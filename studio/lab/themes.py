@@ -23,9 +23,10 @@ def one(n):
     return r
 for c in cr.get("channels",{"part":"snippet,brandingSettings,status","id":"UC6uozSv1Qtvj48G8AoVI9ZA"})["items"]:   # our own channel as YouTube shows it
     s=c["snippet"]; b=c.get("brandingSettings",{}); print("OURS",s["title"],"|",s.get("customUrl"),"| banner",bool(b.get("image",{}).get("bannerExternalUrl")),"| country",s.get("country"),"| kids",c.get("status",{}).get("madeForKids"),"| keywords",b.get("channel",{}).get("keywords")); print("OURS-D",s["description"].replace("\n"," / ")); print("OURS-P",s["thumbnails"]["high"]["url"])
-for cat in ("0",):      # what India watches most right now
+for x in cr.get("videos",{"part":"snippet,status,statistics","id":"rTFIdQhFIj8"})["items"]: print("FILM",x["status"].get("privacyStatus"),x["statistics"],x["snippet"]["publishedAt"],x["snippet"]["title"])
+for cat in ():      # what India watches most right now
   for x in cr.get("videos",{"part":"snippet,statistics","chart":"mostPopular","regionCode":"IN","maxResults":50})["items"]: print("HOT",x["statistics"].get("viewCount"),"|",x["snippet"]["channelTitle"],"|",x["snippet"]["title"][:90],"|",x["snippet"].get("defaultAudioLanguage"))
-if 1:
+if "all" in sys.argv:
   with ThreadPoolExecutor(8) as p:
       for o in p.map(one,Q): print("\n".join(o),flush=True)
   print("units",dict(cr.UNITS))
