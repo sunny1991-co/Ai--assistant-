@@ -45,6 +45,6 @@ for q,e,c,s0,(ax,bx,cy,z0,z1),k in S2:
         im=cv2.warpAffine(pick(F,a,b,j*sp,sw),np.float32([[zz,0,X/2-x_*zz],[0,zz,Y/2-y_*zz]]),(X,Y),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE); fr=f0+j
         im=((old2(im,fr) if k in("15","17","18","19") and c!="n33" else im)*V2).clip(0,255).astype(np.uint8)
         for u0,w0,tx in CA:
-            if u0<=fr<w0: al=min(1,(fr-u0+1)/6,(w0-fr)/5); P=Image.fromarray(im[...,::-1]); y=np.array(tx); y[...,3]=(y[...,3]*al).astype(np.uint8); y=Image.fromarray(y); P.paste(y,((X-y.width)//2,int(930-y.height//2+16*(1-al))),y); im=np.asarray(P)[...,::-1]
+            if u0<=fr<w0: al=min(1,(fr-u0+1)/6,(w0-fr)/5); P=Image.fromarray(im[...,::-1]); y=np.array(tx); y[...,3]=(y[...,3]*al).astype(np.uint8); y=Image.fromarray(y); P.paste(y,((X-y.width)//2,int((1015 if k=="19" else 930)-y.height//2+16*(1-al))),y); im=np.asarray(P)[...,::-1]
         E.stdin.write(im.tobytes())
 E.stdin.close(); E.wait(); print("D",round(DD,2))
