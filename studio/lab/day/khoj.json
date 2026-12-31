@@ -1,18 +1,12 @@
 {
  "todo": [
-  "p1",
-  "p2",
-  "p3",
-  "p4",
-  "p5",
-  "p6",
-  "p7",
-  "p8",
-  "pp1"
+  "p9"
  ],
  "seeds": [
-  6101,
-  6102
+  6201,
+  6202,
+  6203,
+  6204
  ],
  "tail": "",
  "pics": {
@@ -155,19 +149,13 @@
   "p8": [
    "",
    "Near view, evening: the hands of an Indian man in a white kurta set one small clay lamp with a golden flame on the ground on a flat stone, one arm length away from the thick roots of a huge old peepal tree; a small brass bottle of oil beside it. Deep blue dusk. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
+  ],
+  "p9": [
+   "",
+   "Dramatic scene: the Hindu god Shani Dev with dark blue skin, golden crown, golden ornaments and dark blue silk clothes falls down through the night sky, he is large in the upper half of the picture, his body lies slanted head downward in the air, arms stretched out for hold, his clothes and long black hair stream upward, face in side view, surprised, golden sparks and torn clouds behind him. At the very bottom, small, a ten year old Indian sage boy with a topknot and orange clothes stands on a hill beside a huge old peepal tree, seen from behind, and looks up. Rich hand-drawn Indian devotional digital painting, clean outlines, warm golden light, deep blue night colours, strong contrast. Tall picture, fills it to all edges. Nobody looks at the viewer. Every hand has five fingers. People have warm brown Indian skin, all are fully dressed. No text, no letters, no logo."
   ]
  },
- "talks": [
-  {
-   "how": "# AUDIO PROFILE: a learned jyotishi of 55 from Ujjain\nDeep warm chest voice, clear Sanskrit words, natural everyday Hindi, educated, close to the listener like an elder of the family.\n## THE SCENE\nSaturday evening under an old peepal tree, one small lamp burns. Children and elders sit round him, he tells them an old legend. The first line is said with quiet wonder, it must stop everyone.\n### DIRECTOR'S NOTES\nStyle: calm certainty with real curiosity and warmth, a storyteller, never a preacher.  A short breath before every important word. Small smile in the homely pictures, tender at the lonely boy, strong at the fall of Shani, soft at the promise.\nPace: lively and flowing, never slow, very short pauses between two lines. Open clear voice, never muffled.\nNever: a news reader, an advertisement, an announcer, singing tone, shouting.\n#### TRANSCRIPT\n",
-   "voices": {
-    "N": "Iapetus"
-   },
-   "takes": 2,
-   "name": "pp1",
-   "text": "एक बालक ने शनिदेव को आसमान से नीचे गिरा दिया था! और मान्यता है, तभी से शनिवार को पीपल के नीचे दीया जलता है।\nउस बालक का नाम था पिप्पलाद, महर्षि दधीचि का बेटा। माँ-बाप बचपन में ही चले गए। वो पीपल के नीचे पला, पीपल के फल खाकर बड़ा हुआ।\nएक दिन उसने पूछा, मेरे साथ ही ऐसा क्यों हुआ? जवाब मिला, ये शनि की दशा थी।\nबालक ने कठोर तप किया। फिर क्रोध में आँख उठाई, और शनिदेव आसमान से नीचे आ गिरे!\nदेवताओं ने उसे मनाया। तब शनिदेव ने वचन दिया, जो शनिवार को पीपल की सेवा करेगा, उसे मैं कष्ट नहीं दूँगा।\nइसीलिए शनिवार को, सूरज ढलने के बाद, सरसों के तेल का एक दीया। बस पेड़ से ज़रा हटकर, ताकि जड़ न जले।\nआप ये दीया किसके लिए जलाएँगे? नीचे लिखिए।"
-  }
- ],
- "run": "Peepal lamp Short",
+ "talks": [],
+ "run": "Peepal lamp: the fall",
  "wide": false
 }
