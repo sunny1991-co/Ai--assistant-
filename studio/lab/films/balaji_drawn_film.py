@@ -23,12 +23,15 @@ MOVE=[((1.0,1.07),(.5,.5),(.5,.47)),((1.08,1.08),(.46,.5),(.54,.5)),((1.12,1.0),
 AGAIN=[((1.14,1.22),(.44,.46),(.47,.47)),((1.24,1.12),(.55,.47),(.53,.48)),((1.12,1.2),(.5,.45),(.51,.46)),((1.2,1.2),(.45,.47),(.54,.47))]
 NEAR={"rcoins":(.6,.55),"n4":(.53,.46),"n30":(.58,.52),"x2":(.46,.36),"n131":(.5,.4),"n55":(.5,.75),"n105":(.45,.5),"n10":(.5,.5)}      # only here the camera goes near: this is what must be seen
 def cams():
-    n={}; o=[]; a=b=0
-    for s in SH:
+    HARD={"n13":(.5,.42),"n18":(.6,.36),"n42":(.56,.55),"n48":(.5,.5)}
+    n={}; o=[]; a=b=0; hard=0
+    for i,s in enumerate(SH):
         c=clip(s[2])[0]; k=n.get(c,0); n[c]=k+1
         if c in NEAR and not k: o.append(((1.0,1.3),(.5,.5),NEAR[c]))
+        elif k and i and clip(SH[i-1][2])[0]==c and not hard: o.append(((1.5,1.62),HARD.get(c,(.5,.5)),HARD.get(c,(.5,.5)))); hard=1; b+=1; continue      # twice in a row: wide, then clearly near, then wide again
         elif k: o.append(AGAIN[b%4]); b+=1
         else: o.append(MOVE[a%4]); a+=1
+        hard=0
     return o
 def big(p,c):                                    # 16 -> 30 pictures a second along the motion, once per clip
     import sys as _s; _s.path.insert(0,H_+"../tools"); import between; os.makedirs(BIG,exist_ok=True); o=BIG+c+".mp4"
