@@ -10,7 +10,7 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -qq ffmpeg >/dev/null
@@ -20,7 +20,9 @@ jobs:
           KEY_2: ${{ secrets.SARVAM_API_KEY_QUIZ_2 }}
           KEY_3: ${{ secrets.SARVAM_API_KEY_QUIZ_3 }}
           KEY_4: ${{ secrets.SARVAM_API_KEY_QUIZ_4 }}
-          KEY_5: ${{ secrets.SARVAM_API_KEY }}
+          KEY_5: ${{ secrets.SARVAM_API_KEY_QUIZ_5 }}
+          KEY_6: ${{ secrets.SARVAM_API_KEY_QUIZ_6 }}
+          KEY_7: ${{ secrets.SARVAM_API_KEY }}
         run: python3 studio/lesson_voice.py
       - name: Save
         if: always()
