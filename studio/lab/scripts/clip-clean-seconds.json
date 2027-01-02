@@ -22,5 +22,9 @@
 "n20": 4,
 "_": "seconds of the clip that are clean (afterwards: strangers appear, looks into the camera, things change shape); not listed = whole clip",
 "k31": 1.9,
-"k33": 1.6
+"k33": 1.6,
+"k08": 1.0,
+"k09": 0.5,
+"k10": 2.5,
+"k12": 2.2
 }
