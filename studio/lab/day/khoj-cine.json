@@ -361,23 +361,24 @@
   "rseats": "The light of the screen flickers over the seats, dust drifts in the beam. The camera glides slowly low along the rows of seats."
  },
  "wk0": {
-  "kb2": "The shopkeeper writes a line in the account book, turns the page over and writes on. The bulb swings a little. The camera moves slowly sideways along the counter.",
-  "kb11": "The man turns one sheet of paper over, reads, leans back and rubs his neck. The camera moves slowly sideways past the pile of files.",
-  "kb5": "The student writes on in his notebook with calm movements, stops, thinks and writes again. The camera glides slowly nearer past the lamp."
+  "k01": "The woman slowly bows her head to the lamp with folded hands, the flame flickers, heart shaped leaves sway. The camera glides slowly closer.",
+  "k02": "The three people walk steadily to the right towards the tree with their lamps, natural steps, flames flicker. The camera glides sideways with them.",
+  "k03": "Golden light glows and pulses behind the big tree, mist drifts over the forest. The camera glides slowly down towards the tree."
  },
  "wk1": {
-  "kb4": "The needle runs up and down, the woman pushes the orange cloth slowly on with both hands. The camera moves slowly in an arc around the sewing machine.",
-  "kb12": "The wife looks out of the window and breathes out, the husband lowers his head, neither looks at the other. The camera moves slowly away from them.",
-  "kb14": "The grandson says something, the grandfather laughs and nods, both hold their tea glasses, steam rises. The camera moves slowly in an arc nearer to them."
+  "k04": "The boy walks slowly with small steps through the forest, light ray shimmers, dust floats. The camera glides sideways with him.",
+  "k05": "The old sage breathes calmly with open hands, the river glitters, leaves sway, sunset light. The camera moves slowly in an arc.",
+  "k06": "The two gods bow their heads and speak pleadingly with folded hands, the old sage listens and slowly nods. The camera glides slowly closer."
  },
  "wk2": {
-  "kb6": "The grandmother listens to the phone, nods and laughs softly, the tulsi leaves move in the wind. The camera comes slowly nearer in an arc.",
-  "kb7": "The man lays the blanket round the old man, the old man pulls it closer with one hand and nods thankfully. The camera comes slowly nearer.",
-  "kb8": "The two brothers hold each other and one pats the back of the other. The camera moves slowly in an arc around them."
+  "k07": "Golden light grows round the sitting sage, golden sparks rise to the sky, the people at the right bow their heads. The camera glides slowly back.",
+  "k08": "The golden weapon shines and slowly turns, clouds roll, lightning flashes, light rays move. The camera rises slowly.",
+  "k09": "Two small flames flicker and grow weaker, the white cloth moves in the wind, nobody comes. The camera glides slowly back."
  },
  "wk3": {
-  "kb9": "The family sits with folded hands and bows the heads slowly, the lamp flame flickers. The camera glides slowly forward over their shoulders to the lamp.",
-  "kb13": "The woman puts the note into the hand of the sweeper, he closes his fingers over it, both nod and smile at each other. The camera comes slowly nearer."
+  "k10": "The mother gently rocks the baby in her arms and looks at it tenderly, leaves sway. The camera glides slowly closer.",
+  "k11": "The baby sleeps and breathes softly, spots of moonlight move over the roots, leaves sway. The camera glides slowly closer.",
+  "k12": "The boy sits in the shade and breathes calmly, leaves sway, spots of sunlight dance on the ground. The camera moves slowly in an arc."
  },
  "wf0": {
   "n11": "The three young men walk away from us down the old lane with natural steps, their arms and bags swing a little, dust in the light. The camera follows slowly behind them.",
@@ -413,9 +414,9 @@
   "x8": "The shopkeeper pushes one bag to the boy, the boy takes it with both hands and smiles, the man and the woman behind him move nearer. The camera moves slowly sideways along the counter."
  },
  "wk4": {
-  "kb1": "The woman draws her hand back from the lamp, folds both hands before her chest and bows her head, the flame flickers, leaves move. The camera glides slowly nearer.",
-  "kb3": "The man breathes out, lowers his hands slowly from his face to his knees and lifts his head a little, light of the moon moves on the wall. The camera comes slowly nearer.",
-  "kb10": "The hand drops the coin into the clay pot, takes another coin from the heap and drops it in as well. The camera comes slowly nearer."
+  "k13": "The boy stretches and plucks one small red berry from the twig, the branch swings. The camera rises slowly.",
+  "k14": "The boy sleeps and breathes softly, fireflies glow and float, moonlight. The camera glides slowly sideways.",
+  "k15": "The boy leans on the trunk with closed eyes and softly strokes the bark, sun rays shimmer. The camera glides slowly closer."
  },
  "wh0": {
   "y1": "The young man sews the torn red seat before him: his right hand pulls the needle with the white thread up out of the seat in one long steady stroke and goes down to the seat again, his left hand holds the cloth. His face stays bent to the seat, his eyes on his hands. Nobody else. The camera moves slowly away from him.",
@@ -467,5 +468,60 @@
   "pd13": "The blue god calmly speaks and gently nods, the boy with folded hands slowly bows his head. Leaves sway. The camera moves slowly in an arc around them.",
   "pd14": "The lamp flame flickers strongly in a light wind, a little smoke rises, golden light moves on the stone and the roots, the leaves sway, the hand draws back to the left. The camera glides slowly sideways.",
   "pd15": "Shining water pours steadily from the pot inside the golden medallion, the planet glows, stars twinkle, the lamp flame flickers, the man on the roof looks up. The camera glides slowly closer to the medallion."
+ },
+ "wk5": {
+  "k16": "The sage in yellow walks slowly to the right along the path, the boy turns his head to him. Leaves sway. The camera glides sideways.",
+  "k17": "The boy speaks sadly, the sage in yellow listens and slowly nods. Leaves sway. The camera moves slowly in an arc around them.",
+  "k18": "The sage points to the planet, the boy looks up, their clothes move in the wind, stars twinkle. The planet and its ring stay unchanged. The camera glides slowly closer."
+ },
+ "wk6": {
+  "k19": "The boy stands and looks up, his shawl moves in the wind, stars twinkle. The planet and its ring stay unchanged. The camera rises slowly.",
+  "k21": "Rain falls, drops splash on the water, the boy sits still in meditation with closed eyes. The camera glides slowly closer.",
+  "k22": "The god on the lotus raises one hand in blessing and speaks, clouds drift, light shines, the boy looks up with folded hands. The camera glides slowly sideways."
+ },
+ "wk7": {
+  "k23": "The eyes of the boy glow golden, his shawl and hair blow in the wind, lightning flashes in the clouds. The camera glides slowly closer.",
+  "k24": "The blue god stands calm, his clothes wave, clouds drift slowly. The planet and its ring stay unchanged. The camera moves slowly in an arc.",
+  "k25": "Warm golden light flows between them, the blue god stands calm and endures it, the boy looks at him firmly, leaves tremble. The camera glides slowly closer."
+ },
+ "wk8": {
+  "k26": "The god in orange speaks gently to the boy with his hand on his shoulder, the boy listens and lowers his eyes. The camera moves slowly in an arc.",
+  "k27": "The golden scales swing very slightly and come to rest, the flame flickers, stars twinkle. The camera glides slowly closer.",
+  "k29": "The blue god holds up his open palm in blessing, soft light shines from it, the boy bows his head with folded hands. The camera glides slowly closer."
+ },
+ "wk9": {
+  "k31": "The golden leaves shimmer and sway, the blue god keeps his hand on the trunk and speaks, the boy smiles. The camera rises slowly.",
+  "k32": "All the small flames flicker, the people stand with folded hands and bow their heads, leaves sway. The camera glides slowly sideways.",
+  "k33": "The grandmother softly strokes the boy, the boy leans on her, the flame flickers. The camera glides slowly closer."
+ },
+ "wk10": {
+  "k34": "Soft light moves over the lamp, the oil glitters. Nothing else moves. The camera moves slowly in an arc around the plate.",
+  "k35": "The hand pours golden oil in a thin steady stream into the clay lamp, the oil in the lamp ripples. The camera glides slowly closer.",
+  "k37": "The man and the woman walk slowly to the right along the tree with folded hands, leaves sway. The camera glides sideways with them."
+ },
+ "wk11": {
+  "k39": "The man and the woman stand with folded hands and slowly bow their heads, the lamp flame flickers. The camera glides slowly closer.",
+  "k40": "Leaves sway in the wind, a little dust and a small stone fall from the crack in the wall. The camera glides slowly closer.",
+  "k42": "The kneeling man pushes the dry leaves aside with his hand, the flame flickers, leaves above sway. The camera glides slowly closer."
+ },
+ "wk12": {
+  "k45": "Dry brown leaves fall slowly from the tree, small flames flicker, the dark oil glitters. The camera glides slowly along the ground.",
+  "k47": "The grandfather and the girl press the earth round the small tree with their hands, its leaves tremble. The camera moves slowly in an arc.",
+  "k48": "Water pours steadily inside the golden medallion, it glows, stars twinkle, the man on the roof looks up. The camera rises slowly."
+ },
+ "wk13": {
+  "k49": "The sky grows lighter, the river glitters, the clothes of the man move in the wind. The planet and its ring stay unchanged. The camera glides slowly closer.",
+  "k50": "The shopkeeper writes in the book with his pen, line by line, and nods. The camera glides slowly sideways.",
+  "k51": "The woman and the man talk gently and smile, steam rises from the tea. The camera moves slowly in an arc."
+ },
+ "wk14": {
+  "k53": "The shopkeeper lets a little more rice fall on the pan, the scale comes level, the customer nods. The camera glides slowly closer.",
+  "k54": "The man in white puts the money into the hand of the worker, the worker smiles and nods. The camera glides slowly closer.",
+  "k55": "Krishna points to the glowing tree and speaks, the warrior listens with folded hands, leaves shimmer in golden light. The camera glides slowly towards the tree."
+ },
+ "wk15": {
+  "k56": "The pilgrims in white walk slowly to the right with flowers, leaves sway. The camera rises slowly along the tree.",
+  "k57": "The two people sit and look up, stars twinkle, leaves sway softly. The camera rises slowly to the stars.",
+  "k59": "The small lamp flickers, its light moves on the tree, leaves sway. The planet and its ring stay unchanged. The camera glides slowly back."
  }
 }
