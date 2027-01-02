@@ -1,5 +1,5 @@
 """Own music for the sign film: a low string drone, soft pads, a slow flute, small bells. Everything calculated here, no recording, no known tune.
-python kumbh_music.py OUT.wav SECONDS '[[start,"mood"],...]'   moods: secret, plain, hope, story, calm"""
+python kumbh_music.py OUT.wav SECONDS '[[start,"mood"],...]'   moods: secret, plain, hope, story, calm, sad, storm, bhakti"""
 import sys,json,numpy as np,soundfile as sf
 from scipy.signal import fftconvolve,butter,sosfilt
 OUT,D,MO=sys.argv[1],float(sys.argv[2]),json.loads(sys.argv[3]); R=48000; N=int(D*R); rng=np.random.default_rng(2027); L=np.zeros(N,np.float32); Rr=np.zeros(N,np.float32); SA=138.59   # C#
@@ -19,6 +19,9 @@ def flute(f,d,f0=None):
 def bell(f,d=3.5):
     t=np.arange(int(d*R))/R; return sum(np.sin(2*np.pi*f*k*t)*np.exp(-t*q)*a for k,q,a in((1,1.1,1),(2.01,1.9,.5),(2.76,2.6,.4),(4.1,4,.2))).astype(np.float32)*np.minimum(1,t/.004).astype(np.float32)
 SC=dict(secret=[0,1,5,7,8,12],plain=[0,2,4,7,9,12],hope=[0,2,4,7,9,11,12,14],story=[0,2,3,5,7,8,12],calm=[0,2,4,7,9,12]); CH=dict(secret=[[0,7,12],[1,8,13],[0,7,12],[5,8,12]],plain=[[0,7,16],[5,9,12],[-3,4,12],[0,7,12]],hope=[[0,7,16],[5,12,16],[7,11,14],[0,7,16]],story=[[0,7,15],[8,12,15],[5,8,12],[0,7,12]],calm=[[0,7,16],[5,9,12],[0,7,12],[7,11,14]]); h=lambda s:SA*2**(s/12)
+SC.update(sad=[0,2,3,5,7,8],storm=[0,1,3,5,7,8],bhakti=[0,2,4,6,7,9,11,12]); CH.update(sad=[[0,7,15],[-4,3,12],[5,8,12],[0,7,15]],storm=[[-12,0,1],[-12,0,3],[-12,-4,1],[-12,0,1]],bhakti=[[0,7,16],[2,9,14],[7,11,14],[0,7,12]])      # the Peepal legend, 2 Jan: the music follows what is told
+def drum(f=62,d=1.1):
+    t=np.arange(int(d*R))/R; return (np.sin(2*np.pi*np.cumsum(f*(1+.9*np.exp(-t*26)))/R)*np.exp(-t*5.5)*np.minimum(1,t/.003)).astype(np.float32)
 t=0
 while t<D:                                                      # drone: pa sa sa Sa
     for k,s in enumerate((-5,0,0,-12)): add(string(h(s)),t+k*1.35,.055,(-.3,.2,.3,-.1)[k])
@@ -28,13 +31,17 @@ for (a,m),b in zip(MO,ends):
     t=a;k=0
     while t<b-1:
         d=min(8.5,b-t+1.5); add(pad([h(s) for s in CH[m][k%4]],d),t,.020 if m!="hope" else .026,.1*(-1)**k); t+=7.0;k+=1
-    t=a+(1.6 if m in("hope","story") else 3.4); s=rng.integers(2,4); last=None; dens={"secret":.35,"plain":.45,"hope":.8,"story":.7,"calm":.6}[m]
+    t=a+(1.6 if m in("hope","story") else 3.4); s=rng.integers(2,4); last=None; dens={"secret":.35,"plain":.45,"hope":.8,"story":.7,"calm":.6,"sad":.55,"storm":.2,"bhakti":.9}[m]
     while t<b-3.5:                                              # flute phrases with long rests: the voice stays in front
         for q in range(rng.integers(3,6)):
             s=int(np.clip(s+rng.choice([-1,1,-1,1,2,-2]),0,len(SC[m])-1)); f=h(SC[m][s]+12); d=float(rng.choice([.7,.9,1.4])) if q<3 else 2.3
             if t+d<b: add(flute(f,d,last),t,.030 if m!="secret" else .022,.15); last=f
             t+=d*.93
         t+=float(rng.uniform(3,5.5))/dens*.6; last=None
+    if m=="storm":                                              # a slow deep beat, like a heart
+        for q in np.arange(a+.5,b-.8,1.75): add(drum(),q,.10); add(drum(),q+.32,.055)
+    if m=="bhakti":
+        for q in np.arange(a+2,b-1,2.8): add(bell(h(24+7*(int(q)%2))),q,.013,.3*(-1)**int(q))
     add(bell(h(24)),a+.05,.022,-.3); add(bell(h(31)),a+.4,.012,.3)
 for t in (0.,): add(pad([h(-12),h(-5)],7),t,.06)
 ir=rng.normal(0,1,(int(2.6*R),2))*np.exp(-np.arange(int(2.6*R))/R*2.6)[:,None]; ir=sosfilt(butter(3,1500,"low",fs=R,output="sos"),ir,axis=0); ir/=np.sqrt((ir**2).sum(0))      # dark hall: a bright one hisses like rain (owner, 30 Dec)
