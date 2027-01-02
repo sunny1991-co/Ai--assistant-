@@ -1,0 +1,40 @@
+# Free photos of real places (Openverse/Wikimedia, 29 Dec 2026; look at the page and licence once more before use, name the photographer)
+- == dhanushkodi | 153 | wide and big on page one 2
+- 685e0dd9-84ad-4847-a728-61b06ef80fda | File:Dry Fish' business in Dhanushkodi fishing village..JPG | cc0 | 4608x3456 | Rudolph.A.furtado | wikimedia | https://commons.wikimedia.org/w/index.php?curid=39480982
+- 0e825026-8e85-4175-9352-6b4a506f2682 | Ruins of 1964 cyclone,dhanushkodi,tamilnadu - panoramio | by | 4320x3240 | rajaraman sundaram | wikimedia | https://commons.wikimedia.org/w/index.php?curid=56763007
+- == dhanushkodi church ruins | 15 | wide and big on page one 5
+- d5e73092-6664-4348-a9c7-71b2e19f783c | File:Ruins of an old church. Dhanushkodi. tamilnadu - panora | by | 3264x2448 | Suresh Babunair | wikimedia | https://commons.wikimedia.org/w/index.php?curid=57545633
+- db559b2e-5876-47ff-b5fd-27adbba5262e | Ruined Church at Dhanushkodi (10567409875) | by | 2048x1536 | Mike Prince from Bangalore, In | wikimedia | https://commons.wikimedia.org/w/index.php?curid=112398707
+- 1a1e3ef5-5d01-41fb-8375-1712d2f2b559 | Fishing Boats at Dhanushkodi (10567734553) | by | 2048x1152 | Mike Prince from Bangalore, In | wikimedia | https://commons.wikimedia.org/w/index.php?curid=112398695
+- 4df026b9-c197-469c-a1f6-dd800d38e9a3 | Fishing Boats at Dhanushkodi (10567456195) | by | 2048x1152 | Mike Prince from Bangalore, In | wikimedia | https://commons.wikimedia.org/w/index.php?curid=112398697
+- 4e1050fe-2b01-4b90-ada8-ab76b18dd9ea | Fishing Boat at Dhanushkodi (10567449205) | by | 2048x1258 | Mike Prince from Bangalore, In | wikimedia | https://commons.wikimedia.org/w/index.php?curid=112398696
+- == pamban bridge | 39 | wide and big on page one 11
+- 0f47e092-4a75-4e30-83c8-e350eff2cb89 | Pamban-bridge | by | 2272x1704 | Clt13 at English Wikipedia | wikimedia | https://commons.wikimedia.org/w/index.php?curid=6309388
+- 0b37f309-318c-4a24-b32e-27e31949d1d5 | Pamban Bridge connecting Rameshwaram Island | by | 3264x2448 | Arun from Taipei, Taiwan | wikimedia | https://commons.wikimedia.org/w/index.php?curid=15439298
+- a7ab396b-ad5e-4f60-8ee7-9242beb6c61c | Indian Railways New Pamban Bridge View | cc0 | 1600x989 | Vijaya nanthini | wikimedia | https://commons.wikimedia.org/w/index.php?curid=163353555
+- cc236b1b-71e5-43a2-be74-7a2f11b33871 | Pamban Bridge Rameswaram 2024 | by | 4000x1800 | Muralikrishna m | wikimedia | https://commons.wikimedia.org/w/index.php?curid=156915134
+- d6cbafa5-50f0-4777-85e0-b55a32344b96 | PAMBAN BRIDGE IN SINGLE FRAME ©️VTKT | by | 1920x1080 | V.T.K.Thamaraikani | wikimedia | https://commons.wikimedia.org/w/index.php?curid=175179279
+- == rameswaram temple | 24 | wide and big on page one 6
+- ed345cf4-82db-47e8-9553-3e5739a59383 | Rameswaram Temple Inside | by | 2288x1712 | Mathanagopal | wikimedia | https://commons.wikimedia.org/w/index.php?curid=4227217
+- 4a544aba-5f8a-49ab-96a8-da3f454b0543 | Rameswaram Gopuram | by | 2288x1712 | Mathanagopal | wikimedia | https://commons.wikimedia.org/w/index.php?curid=4227116
+- 195ad8d4-b41c-4881-b8e4-c1000735d84a | File:Pamban Island west MtGandhamadana.jpg | by | 2288x1712 | RavichandarMy coffee shop | wikimedia | https://commons.wikimedia.org/w/index.php?curid=7963453
+- f2bc1ec7-045d-4a71-8595-89c995c39fda | Lighthouse... @ Rameshwaram (6357870013) | by | 2478x1371 | BOMBMAN | wikimedia | https://commons.wikimedia.org/w/index.php?curid=95800164
+- 143664e0-feef-4ec0-8184-3f2c8053f58d | Hindu temple figures (4731312717) | by | 3133x2491 | Ryan from Toronto, Canada | wikimedia | https://commons.wikimedia.org/w/index.php?curid=76311571
+- == varanasi ghat | 240 | wide and big on page one 2
+- 6226192e-a824-4691-8a19-54822e84d468 | Varanasi ghats at the sunrise | by | 2228x1671 | Ilya Mauter | wikimedia | https://commons.wikimedia.org/w/index.php?curid=4046423
+- af53d389-89fa-4ff5-9c52-e9868cf5ed37 | Varanasi, India, Varanasi ghats, Cremation ceremony in progr | by | 3072x2048 | Vyacheslav Argenberg | wikimedia | https://commons.wikimedia.org/w/index.php?curid=106203634
+- == chitrakoot | 240 | wide and big on page one 9
+- 5c13b2e8-6b8f-4b11-95f9-bfe562afb9a9 | File:(Jabalpur - Lucknow) Chitrakoot Express.jpg | by | 2592x1944 | Abhinav Phangcho Choudhury | wikimedia | https://commons.wikimedia.org/w/index.php?curid=27348869
+- 0a21894b-02a8-4e9b-89ff-a7e9e250c942 | Boondi - Chitrakoot - Satna 2014-07-05 6406 | by | 6016x4000 | Biswarup Ganguly | wikimedia | https://commons.wikimedia.org/w/index.php?curid=36803589
+- 45d98170-da3e-4aab-aa03-fb24eb7e4f80 | Auditorium - Rawatpura Sarkar Ashram - Chitrakoot - Satna 20 | by | 6016x4000 | Biswarup Ganguly | wikimedia | https://commons.wikimedia.org/w/index.php?curid=36756011
+- 5cb275ed-51bb-4e2e-9fe4-d43979dceda3 | Government Polytechnic - Bargarh - Chitrakoot 2014-07-06 725 | by | 5877x3908 | Biswarup Ganguly | wikimedia | https://commons.wikimedia.org/w/index.php?curid=36675596
+- 7c2b1cae-d569-403e-b6d3-499291a53758 | River Mandakini - Chitrakoot - Satna - 2014-07-04 5738 | by | 6016x4000 | Biswarup Ganguly | wikimedia | https://commons.wikimedia.org/w/index.php?curid=61333362
+- == ayodhya | 239 | wide and big on page one 7
+- d03a9688-c5ca-49c2-884b-7ebc6255905f | Ram Mandir, Ayodhya | by | 1491x874 | Narendra Modi | wikimedia | https://commons.wikimedia.org/w/index.php?curid=144412090
+- 187b0cba-b898-45a1-84ff-d414886c49e6 | <div class='fn'> Ayodhya seen from the river Ghaghara, Uttar | by | 3271x2212 |  | wikimedia | https://commons.wikimedia.org/w/index.php?curid=36673078
+- b243489a-a3b2-44ec-9310-a4207c69976a | Bharata Carry Slippers of Rama to Ayodhya | cc0 | 4552x3269 | Gita Press Gorakhpur | wikimedia | https://commons.wikimedia.org/w/index.php?curid=66553803
+- c408f2c7-87e8-4473-a81d-9da04c2917ff | Sri Rama Become king of Ayodhya | cc0 | 4450x3106 | Tej Kumar Book Depo | wikimedia | https://commons.wikimedia.org/w/index.php?curid=67707988
+- 4bddec19-009e-4fea-946b-b3d67c2d9e0b | Poster Babri Masjid demolition in Ayodhya | by | 1280x800 | Kandukuru Nagarjun | wikimedia | https://commons.wikimedia.org/w/index.php?curid=83831365
+- == tulsi manas mandir | 2 | wide and big on page one 0
+- == old cinema hall india | 2 | wide and big on page one 0
+- == indian village house | 240 | wide and big on page one 0

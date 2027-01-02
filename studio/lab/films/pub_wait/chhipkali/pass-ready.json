@@ -1,0 +1,61 @@
+{
+ "short.mp4": {
+  "sha256": "e9c2031fb3350ea171411458f667a11c893b9cd354dacca57c62b5355d6ac0af",
+  "compared_with": "MQX17WN6mKk",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": true,
+   "motion": true,
+   "same_faces": true,
+   "continuity": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "MQX17WN6mKk",
+    "views": 49079640
+   },
+   "hearing": 9,
+   "wrong_words": 0,
+   "duel": {
+    "better": 4,
+    "of": 4
+   },
+   "sources": [
+    "https://newsarchive.berkeley.edu/news/media/releases/2002/08/26_gecko.html",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC129431",
+    "https://www.eurekalert.org/news-releases/796265"
+   ]
+  },
+  "channel": "khoj",
+  "script": "2026-12-28-chhipkali.txt",
+  "owner": {
+   "seen_by_owner": "shown 27 Dec 13:25 IST; his words: Haan, छिपकली wali video kal shaam 7 baje public kar do",
+   "clothes": "no people in the film, only real geckos and close 3D views of the hairs",
+   "hands_objects": "95 frames over 79 s looked at: every gecko is real footage or a real photograph, legs and toes right, no hand, nothing floats",
+   "no_repeat": "first film on geckos; all 21 lines new, kept in scripts/khoj/2026-12-28-chhipkali.txt",
+   "opening": "0-2.5 s a real gecko runs head down: 'ये उल्टी चल रही है और गिरती नहीं'; no greeting, no fault named",
+   "mouth": "nobody speaks on screen, one storyteller voice behind",
+   "voice": "heard 9 of 10, natural and clear, nothing wrong or unclear; -14.8 LUFS, no hiss at changes",
+   "expressions": "no human faces, no tears; wonder is carried by the voice",
+   "continuity": "scene_check ok; order gecko, foot, ridges, hairs, tips, wall, peeling, return",
+   "motion": "scene_check: real motion in 67% of the time, the rest are real photographs with a slow camera",
+   "trend": "same question MQX17WN6mKk 49,079,640 views; also HzDWMaAgQ6g 27,322,295",
+   "time": "19:00 IST on 28 Dec, the channel's evening slot, one film that day",
+   "captions_clear": "captions stand at y=1175 of 1920 and end above 1300",
+   "everyday": "a gecko is in every Indian home, few know why it does not fall",
+   "characters": "no characters at all, real footage, own 3D views and one clear voice behind",
+   "facts": "Autumn 2002 PNAS, Berkeley release, Stewart and Higham 2014 (tested up to 30 minutes after death); 5 lakh hairs said only of the tokay"
+  }
+ }
+}

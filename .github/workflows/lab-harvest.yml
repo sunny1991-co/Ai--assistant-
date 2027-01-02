@@ -1,0 +1,29 @@
+name: Lab · take the clips Kaggle finished late (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/cine/harvest.py, studio/lab/cine/harvest.txt]
+permissions:
+  contents: write
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q 'kaggle>=1.8.0' six
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KAGGLE_USERNAME_KHOJ: ${{ secrets.KAGGLE_USERNAME_KHOJ }}
+          KAGGLE_API_TOKEN_KHOJ: ${{ secrets.KAGGLE_API_TOKEN_KHOJ }}
+          KAGGLE_USERNAME_QUIZ: ${{ secrets.KAGGLE_USERNAME_QUIZ }}
+          KAGGLE_API_TOKEN_QUIZ: ${{ secrets.KAGGLE_API_TOKEN_QUIZ }}
+          KAGGLE_USERNAME_SANATAN: ${{ secrets.KAGGLE_USERNAME_SANATAN }}
+          KAGGLE_API_TOKEN_SANATAN: ${{ secrets.KAGGLE_API_TOKEN_SANATAN }}
+          KAGGLE_USERNAME_COMMON: ${{ secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN_COMMON: ${{ secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN || secrets.KAGGLE_KEY }}
+        run: |
+          for u in "$KAGGLE_USERNAME_KHOJ" "$KAGGLE_USERNAME_QUIZ" "$KAGGLE_USERNAME_SANATAN" "$KAGGLE_USERNAME_COMMON"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
+          python studio/lab/cine/harvest.py "$RUNNER_TEMP/h"

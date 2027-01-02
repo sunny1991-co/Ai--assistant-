@@ -1,0 +1,6 @@
+# पहली रोटी कैसे बनी? (खुला पिटारा, 40 s, film look) — owner's yes 26 Dec: "Haan, pehli roti wali video banao"
+Turn nobody guesses: everybody wants one more, but she believes the rain made it, and the rain has stopped. The viewer knows the answer before she does (water) and tells it in the comments.
+Shots: 1 teeth on hard grain, close · 2 hunter back with empty hands · 3 stone on stone, flour flies in the light · 4 hunter laughs · 5 thunder, water runs from the cave roof into the flour, wet lump on her fingers · 6 she throws it, it lands on the hot flat stone beside the fire · 7 the lump swells, steam · 8 all three jump back · 9 she comes near, smells · 10 old man tears it, steam, bites, long silence · 11 "ज़िंदा हो?" · 12 he grabs the rest: "एक और!" · 13 she holds her empty hand out of the cave, the last drop falls, moon.
+Last card, small: "सबसे पुरानी रोटी के निशान: जॉर्डन, लगभग 14,400 साल पहले"; description: imagined story, nobody knows the first baker.
+Facts: UCL news July 2018 + PNAS paper (PMC6077754): Shubayqa 1, Jordan, 14,400 years, 4,000 years before farming. Swelling = water turned to steam, held by the dough (America's Test Kitchen; Byju's).
+Voices: ra (Ladki Sulafat, Shikari Orus), rb (Baba Algenib, Shikari Orus).

@@ -1,0 +1,13 @@
+{
+ "_": "own 3D shots; lab-render3d.yml shares them over ten free machines -> render3d.tar. size, fps and script may change",
+ "script": "studio/lab/tools/coins3d.py",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "shots": {
+  "coins": 270
+ },
+ "samples": 28
+}

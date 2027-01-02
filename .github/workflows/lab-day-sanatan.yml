@@ -1,0 +1,27 @@
+name: Lab · pictures and voices of the day, sanatan (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/day/sanatan.json']
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pillow numpy gradio_client
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_SANATAN }}
+          GEMINI_API_KEY_COMMON: ${{ secrets.GEMINI_API_KEY }}
+          HF_TOKEN_CHANNEL: ${{ secrets.HF_TOKEN_SANATAN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python studio/lab/day/day.py sanatan "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf day-sanatan.tar * && gh release upload lab-channels day-sanatan.tar --clobber -R "$GITHUB_REPOSITORY"

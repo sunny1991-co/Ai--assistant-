@@ -1,0 +1,23 @@
+name: Lab · few videos, many subscribers, why (read only)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/small.py']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: studio, sparse-checkout-cone-mode: true}
+      - env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YT_UPLOAD_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YT_UPLOAD_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_KHOJ: ${{ secrets.YT_REFRESH_TOKEN_KHOJ }}
+          QUIZ_ID: 565196270710-6b06ep5a444og4m3v1ocvcm6e1d94k5m.apps.googleusercontent.com
+          QUIZ_SECRET: ${{ secrets.EXAMADDA_YT_SECRET }}
+          QUIZ_TOKEN: ${{ secrets.EXAMADDA_REFRESH_TOKEN || secrets.EXAMADDA_YT_TOKEN }}
+        run: python3 studio/lab/small.py

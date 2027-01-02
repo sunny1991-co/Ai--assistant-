@@ -1,0 +1,39 @@
+# Young channels that grow fast, 29 Dec 2026 (pitara/grow.py: 14 searches, 219 channels seen, younger than 270 days). subs/day | age | subs | views | videos | handle
+- 4657 | 14 | 65200 | 11328021 | 14 | @shreeyankthakur-m9f
+- 2756 | 45 | 124000 | 11544310 | 31 | @aicartoonhubhindi1
+- 2413 | 63 | 152000 | 36104176 | 26 | @sciencelab-hindi
+- 2310 | 58 | 134000 | 20896931 | 75 | @musaaid.official
+- 2171 | 82 | 178000 | 23310805 | 59 | @qabasanime
+- 1664 | 128 | 213000 | 129106336 | 275 | @aicreativeworld-v5o
+- 1647 | 36 | 59300 | 39328879 | 59 | @dhandhatales
+- 1593 | 91 | 145000 | 54483585 | 82 | @nozel_verse
+- 1384 | 99 | 137000 | 27393660 | 92 | @pastforwardindia-1
+- 1353 | 30 | 40600 | 46770797 | 29 | @wild_verse_05
+- 991 | 223 | 221000 | 21512823 | 13 | @reetu_shorts
+- 982 | 87 | 85400 | 93973028 | 48 | @sezstyle
+- 966 | 41 | 39600 | 29744639 | 66 | @harishankractt3
+- 950 | 94 | 89300 | 23361086 | 26 | @aheriyastory
+- 909 | 54 | 49100 | 13409104 | 59 | @instabhaktitv
+- 905 | 21 | 19000 | 20704094 | 30 | @howitworksfact
+- 892 | 63 | 56200 | 17352804 | 65 | @chaipterstories
+- 874 | 19 | 16600 | 9575344 | 18 | @ghibliblossom-1
+- 854 | 37 | 31600 | 1574618 | 162 | @dastaanlabhindiofficial
+- 802 | 118 | 94600 | 8196508 | 60 | @noor-ai-tales
+- 779 | 19 | 14800 | 1360166 | 9 | @x-genis-w5p
+- 739 | 261 | 193000 | 97075658 | 237 | @alokratupaa
+- 719 | 84 | 60400 | 128506631 | 234 | @onewildstory
+- 712 | 59 | 42000 | 28434531 | 50 | @histonixm
+- 712 | 34 | 24200 | 35304128 | 46 | @fact_by_kakashi
+- 687 | 138 | 94800 | 38927202 | 43 | @kabirtoonandbhakti
+- 616 | 242 | 149000 | 409870341 | 925 | @marblerunreal
+- 595 | 61 | 36300 | 20595311 | 30 | @neenuparadise-n4z
+- 576 | 217 | 125000 | 37039451 | 266 | @thefacttreeofficial
+- 571 | 31 | 17700 | 3382840 | 14 | @ganarth
+- 571 | 48 | 27400 | 45769472 | 81 | @marblemiitan
+- 546 | 134 | 73200 | 46771072 | 638 | @hanumansharma24g
+- 526 | 196 | 103000 | 44405013 | 160 | @dastoria-ap
+- 520 | 71 | 36900 | 14992640 | 99 | @ignicomeetssiren
+- 498 | 253 | 126000 | 32788426 | 95 | @hinexpofficial
+- 478 | 11 | 5260 | 2805895 | 17 | @mezutk
+
+Best fit for sach samjho: @dhandhatales, 36 days old: 2-3 minute business riddles in Hinglish. Duel of our gold film (whole) against QA4e5iNdt5s: 1 of 2, against Histonix U3877to6ymk: 1 of 2 (the film shown first won twice, no clear winner); PastForward 6mIQjdnr9z0 gave no result. Ours better in pictures and voice, theirs in hook, pace, riddle. Shreeyank Thakur (14 days, 65,200) and Science Lab Hindi: not known whether the pictures are their own.

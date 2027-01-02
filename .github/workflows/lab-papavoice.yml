@@ -1,0 +1,21 @@
+name: Lab · papa story voice (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ["studio/lab/papa/say.py"]
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q pillow numpy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY_QUIZ: ${{ secrets.GEMINI_API_KEY_QUIZ }}
+        run: |
+          python3 studio/lab/papa/say.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf papavoice.tar *.wav && gh release upload lab-channels papavoice.tar --clobber -R "$GITHUB_REPOSITORY"

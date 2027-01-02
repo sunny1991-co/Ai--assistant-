@@ -1,0 +1,21 @@
+name: Lab · voices of the laddoo Short (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/ladoo/voice.py]
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q pillow numpy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY_SANATAN }}
+        run: |
+          python3 studio/lab/ladoo/voice.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf ladoo.tar *.wav && gh release upload lab-channels ladoo.tar --clobber -R "$GITHUB_REPOSITORY"

@@ -1,0 +1,23 @@
+name: Lab · pictures by the free Hugging Face Space (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/day/hf.json']
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pillow gradio_client
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HF_A: ${{ secrets.HF_TOKEN_QUIZ }}
+          HF_B: ${{ secrets.HF_TOKEN }}
+        run: |
+          python studio/lab/day/hfpics.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf hfpics.tar *.jpg && gh release upload lab-channels hfpics.tar --clobber -R "$GITHUB_REPOSITORY"

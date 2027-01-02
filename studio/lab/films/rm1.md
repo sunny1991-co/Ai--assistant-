@@ -1,0 +1,11 @@
+# Ramcharitmanas part 1: script duel, Claude against ChatGPT (owner, 28 Dec 13:25 IST)
+Own script written BEFORE ChatGPT's was seen: `studio/lab/scripts/sanatan/2026-12-28-ramcharitmanas-1.txt`. Order for ChatGPT: branch ai-handoff, `handoff/SCRIPT-RM1.md`; answer expected in `handoff/inbox/2026-12-28-ramcharitmanas-1-script.md`.
+Comparison: the two texts without names (A, B) to a judge that does not know who wrote which, twice with the order turned, plus my own check of facts. Ten things, ten marks each, listed in the order file. The best of both may be joined; the owner decides.
+Tulsi's own words (by memory, places to be looked up in a Gita Press text before the voice): Kavitavali Uttarkand (parents, four grams of chickpea), Manas 1.30 (Sukarkhet, not understood), 1.31 (in the common tongue), 1.34 (Samvat 1631, Ramnavami, Ayodhya), 1.9 (no poet). Tradition only, said as "कहते हैं": Ratnavali, river at night, temple of Kashi. Priyadas wrote in 1712, long after him. Left out: corpse and snake.
+Not made before the gold film is finished. Faces wait for the owner's yes.
+
+Result 28 Dec 13:45 IST, four blind rounds (order turned, one judge model): own 93.5, ChatGPT 71.2 of 100. ChatGPT better only in truth marking (10 against 8.5); own better in the other nine. Fault found in the own text: "first written was Sati's question" is wrong (first come prayers and the introduction). Joined text `…ramcharitmanas-1b.txt`: that fault put right, folk tale said clearly as such, ChatGPT's best line (rain into dry earth) taken. Birthplace and UNESCO lines not taken: they stop the story. Waits for the owner's yes. The scores come from an AI judge, not from viewers.
+
+**28 Dec, owner: "Haan, jodi hui script pakki kar do".** Final text: `studio/lab/scripts/sanatan/2026-12-28-ramcharitmanas-1b.txt`. No line changes without his yes, except a proven wrong fact (tell him). Before the voice: look up the five places in the Manas and Kavitavali, run fresh.py. Next after the gold film: faces for his choice, then voice and scenes.
+
+28 Dec 13:50 IST, owner: "Lekin videos jayansh ki videos se better ho". Measure for this film and the gold film: duel against Jayansh Insight at least 3 of 4, every scene moving, watched whole and slowly; weaker = repaired, not shown as finished.

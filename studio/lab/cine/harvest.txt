@@ -1,0 +1,1 @@
+{"match": "(?i)khoj-?cinew[ek][0-9]", "need": ["kb6", "kb7", "kb8"], "run": "30 Dec 20:40 IST"}

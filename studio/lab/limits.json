@@ -1,0 +1,64 @@
+{
+ "_": "Owner 27 Dec: which work comes from which free service, and what is next when it is used up. Never ask him, never wait for one line while another is free. auto = the workflow changes over by itself. own = the channel's own account; common = shared by all three; another channel's own key is never used, except idle Kaggle GPU time, which the three channels may share (told to the owner 27 Dec).",
+ "pictures": {
+  "order": [
+   "Cloudflare own (new 05:30 IST)",
+   "Hugging Face own, then common: at most 6 pictures a job, because each picture eats a run that a clip needs",
+   "Kaggle GPU (day/gpu-pics.txt)"
+  ],
+  "auto": "first two; 'LEFT' in the log = start the third at once"
+ },
+ "voices": {
+  "order": [
+   "Gemini own (new 13:30 IST)",
+   "Gemini common"
+  ],
+  "auto": "all; Sarvam only by hand, because the voice of a known character would change"
+ },
+ "motion": {
+  "order": [
+   "Hugging Face own: 300 s a day AND a limit on the number of runs a day (error 'exceeded your ZeroGPU runs limit', 26 Dec, with 286 s still left): about 7 clips",
+   "Hugging Face common, at most 2 clips a run",
+   "Kaggle own, if it gives GPU and internet (tested each time)",
+   "Kaggle common"
+  ],
+  "auto": "all"
+ },
+ "checking by ear and eye": {
+  "order": [
+   "Gemini own",
+   "Groq whisper",
+   "Whisper on this machine"
+  ],
+  "auto": "no"
+ },
+ "real footage": {
+  "order": [
+   "Pixabay 1",
+   "Pixabay 2"
+  ],
+  "auto": "yes"
+ },
+ "sounds": {
+  "order": [
+   "Freesound"
+  ],
+  "auto": "-"
+ },
+ "joining, captions, sharpening": {
+  "order": [
+   "this machine, no limit"
+  ],
+  "auto": "-"
+ },
+ "never": [
+  "Modal (paid)",
+  "vidIQ generation (paid credits)"
+ ],
+ "own 3D shots": {
+  "order": [
+   "Blender on ten free machines of GitHub (lab-render3d.yml), no daily limit"
+  ],
+  "auto": "-"
+ }
+}

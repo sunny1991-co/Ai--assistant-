@@ -1,0 +1,19 @@
+name: Lab · real CC0 sounds for a film (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/sounds.json]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          FREESOUND_API_KEY: ${{ secrets.FREESOUND_API_KEY }}
+        run: |
+          python3 studio/lab/sounds.py "$RUNNER_TEMP/s"
+          cd "$RUNNER_TEMP/s" && tar cf ../sounds.tar . && gh release upload lab-channels ../sounds.tar --clobber -R "$GITHUB_REPOSITORY"

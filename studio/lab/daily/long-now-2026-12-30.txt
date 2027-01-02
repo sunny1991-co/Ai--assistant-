@@ -1,0 +1,128 @@
+# Long films of the last 30 days, 85 channels noted before (chosen because something of theirs ran: survivors), read 30 Dec 10:45 IST
+CH channels 85 with long films in 30 days 56
+CH sezstyle | subs 86400 | films 26 | median 688383 | best 9182095 | minutes 19
+CH nimbu_mirchi_studio | subs 11300 | films 1 | median 521878 | best 521878 | minutes 23
+CH qabasanime | subs 182000 | films 14 | median 513330 | best 2083127 | minutes 16
+CH animoneyteam | subs 19900 | films 7 | median 335533 | best 2615517 | minutes 21
+CH aakharisafar27 | subs 833 | films 2 | median 281287 | best 548782 | minutes 26
+CH explodedworks | subs 61100 | films 9 | median 220606 | best 1945401 | minutes 27
+CH ghibliblossom-1 | subs 16700 | films 18 | median 193995 | best 3613333 | minutes 8
+CH ignicomeetssiren | subs 37200 | films 3 | median 93658 | best 193370 | minutes 14
+CH reetu_shorts | subs 223000 | films 8 | median 86830 | best 2787143 | minutes 16
+CH jayanshinsight | subs 14100 | films 2 | median 80599 | best 115475 | minutes 23
+CH musaaid.official | subs 143000 | films 7 | median 68165 | best 255940 | minutes 17
+CH angad-p9z1v | subs 2020 | films 12 | median 59747 | best 128556 | minutes 12
+CH fakthanuman | subs 29900 | films 9 | median 48265 | best 581099 | minutes 65
+CH daisytales-e | subs 2780 | films 8 | median 46660 | best 650372 | minutes 22
+CH alokratupaa | subs 195000 | films 2 | median 41031 | best 81350 | minutes 7
+CH kissakaal-d8l | subs 4190 | films 4 | median 29244 | best 1600991 | minutes 42
+CH hinexpofficial | subs 127000 | films 15 | median 28136 | best 731923 | minutes 20
+CH meshchakra | subs 14800 | films 30 | median 25502 | best 166595 | minutes 37
+CH kumbhrashi9 | subs 17600 | films 29 | median 25205 | best 351100 | minutes 35
+CH gkstory-m9w | subs 3190 | films 16 | median 20524 | best 631625 | minutes 26
+CH storyindia-999 | subs 5360 | films 3 | median 20207 | best 537532 | minutes 25
+CH rishidocs-n8q | subs 11600 | films 19 | median 16105 | best 1851225 | minutes 27
+CH prachinhistoryfiles | subs 1300 | films 4 | median 9378 | best 154168 | minutes 18
+CH zindaitihaas | subs 945 | films 3 | median 9056 | best 914917 | minutes 26
+CH divyabhagyadarshan | subs 2130 | films 47 | median 8733 | best 85961 | minutes 5
+CH XAnimating | subs 53100 | films 1 | median 7727 | best 7727 | minutes 9
+CH marblerunreal | subs 149000 | films 4 | median 7324 | best 12298 | minutes 52
+CH grahnakshatra-u2l | subs 31900 | films 50 | median 6388 | best 58549 | minutes 19
+CH meshrashi-l3w | subs 14600 | films 30 | median 6034 | best 60868 | minutes 34
+CH realtalk99-d9q | subs 975 | films 5 | median 5909 | best 56031 | minutes 9
+CH marblemiitan | subs 27800 | films 7 | median 5759 | best 25835 | minutes 21
+CH thefacttreeofficial | subs 125000 | films 12 | median 4418 | best 1715689 | minutes 14
+CH dhandhatales | subs 60000 | films 5 | median 3974 | best 19594 | minutes 6
+CH robloxguy1826 | subs 17700 | films 2 | median 2187 | best 4336 | minutes 30
+CH easyexplainerhindi2 | subs 784 | films 13 | median 1698 | best 357050 | minutes 23
+CH chaipterstories | subs 56200 | films 1 | median 1616 | best 1616 | minutes 9
+CH aicartoonhubhindi1 | subs 124000 | films 1 | median 1314 | best 1314 | minutes 8
+CH gyan3dofficial | subs 2470 | films 23 | median 1179 | best 1506641 | minutes 7
+CH sanatankatha1994 | subs 149000 | films 2 | median 1130 | best 1342 | minutes 17
+CH natureengineering-y3x | subs 7820 | films 1 | median 1111 | best 1111 | minutes 8
+CH aicreativeworld-v5o | subs 213000 | films 2 | median 994 | best 1428 | minutes 5
+CH anjaanhistory5 | subs 225 | films 7 | median 983 | best 351571 | minutes 10
+CH sciencelab-hindi | subs 153000 | films 3 | median 590 | best 1721 | minutes 7
+CH tarot_with_vrinda | subs 925 | films 7 | median 352 | best 623 | minutes 37
+CH ganarth | subs 17800 | films 3 | median 348 | best 55276 | minutes 6
+CH bhuka_itihaas | subs 510 | films 7 | median 230 | best 756339 | minutes 14
+CH astrohemika | subs 1110 | films 5 | median 151 | best 528 | minutes 8
+CH astromysteryworld | subs 4050 | films 26 | median 140 | best 1485 | minutes 9
+CH astrovaani_12 | subs 290 | films 3 | median 130 | best 207 | minutes 7
+CH dastaanlabhindiofficial | subs 32000 | films 13 | median 124 | best 677 | minutes 9
+CH desikissabox-o3l | subs 9280 | films 7 | median 48 | best 112 | minutes 5
+CH mezutk | subs 5370 | films 2 | median 22 | best 35 | minutes 103
+CH CKRT_KidZ | subs 34 | films 3 | median 16 | best 25 | minutes 8
+CH Ckrt_kidZ | subs 34 | films 3 | median 16 | best 25 | minutes 8
+CH aperohere | subs 498 | films 6 | median 8 | best 233 | minutes 9
+CH RupeshRathod-w2i | subs 53 | films 3 | median 4 | best 186 | minutes 10
+TOP 762117/day | 762117 | 1d | 18m | reetu_shorts 223000 | 👻 40 साल बाद लौटा भूत 😱 | पाँच बहनों ने खोला दोस्ती का अनोखा राज | Hindi Story
+TOP 468206/day | 869187 | 2d | 8m | ghibliblossom-1 16700 | 😱 Wild Boars Attacked Our Farm at Midnight! Farmer's Life in Danger 🐗 | 90's indian  Village Life
+TOP 404259/day | 8059125 | 20d | 19m | sezstyle 86400 |  गरीब बहनों की अनोखी मेहनत 💪🥺 | झोपड़ी टूटने के बाद जमीन के नीचे बनाया खूबसूरत अंडरग्राउंड हाउस 🏡
+TOP 341087/day | 9182095 | 27d | 18m | sezstyle 86400 | 👻 आधी रात की बारात 😱 | भूतों की बारात का खौफ़नाक राज़ | 5 बहनों की डरावनी कहानी 🌑
+TOP 338831/day | 338831 | 1d | 20m | animoneyteam 19900 | Did Ananya Birla Take REVENGE on Isha Ambani After Jio Crushed IDEA? | Case Study | ANIMONEY
+TOP 281058/day | 3613333 | 13d | 8m | ghibliblossom-1 16700 | Mango Thieves Caught! 🥭🐒 | Sheru Saves the Farmer’s Orchard | Heartwarming Village Story | Ghibli
+TOP 244136/day | 7062503 | 29d | 16m | sezstyle 86400 | अनाथ बहनों ने पुराने ट्रेन के डिब्बे को बनाया अपना महल!😢 देखिये देसी जुगाड़ और मेहनत की अनोखी कहानी 
+TOP 234016/day | 2787143 | 12d | 16m | reetu_shorts 223000 | 🔥 2027 में आएगी भूतों की बारात 😱 ! पाँच बहनों ने बचाया पूरा गाँव |  Hindi Kahani
+TOP 182229/day | 2536737 | 14d | 24m | sezstyle 86400 | पाँच बहनों ने दादी के जमाने का पुराना पुल ठीक किया! 🌉✨ | पुरानी यादें, मेहनत और हिम्मत की कहानी
+TOP 177333/day | 2457209 | 14d | 8m | ghibliblossom-1 16700 | 1990s Village Flood 🌧️ | One Safe House, Warm Food & a Night of Survival | Ghibli Style
+TOP 175207/day | 335742 | 2d | 20m | sezstyle 86400 | गांव में बिना सिर वाले गोलगप्पे वाले का डर 😱 | लड़कियों के पर्दाफाश ने रुला दिया सबका दिल 😢
+TOP 165229/day | 1600991 | 10d | 69m | kissakaal-d8l 4190 | गरीब वेटर ने बचाई करोड़ों की कंपनी, बाद में निकला होटल का असली मालिक! 😱 | KISSA KAAL
+TOP 154686/day | 2424062 | 16d | 23m | animoneyteam 19900 | How a 60-Year-Old Woman Took On Isha Ambani and Ananya Birla | NYKAA vs TIRA | Case Study | ANIMONEY
+TOP 146771/day | 1715689 | 12d | 13m | thefacttreeofficial 125000 | ये पहाड़ 1,000 साल से क्या छिपा रहा है?😳जहाँ आज भी महिलाओं की No Entry!|  TheFactTree | Akshat Gupta
+TOP 135233/day | 1851225 | 14d | 30m | rishidocs-n8q 11600 | पहले वैष्णो देवी कैसे जाते थे? | 1926 का सफ़र || Rishi Docs
+TOP 132950/day | 2382848 | 18d | 25m | sezstyle 86400 | पाँच बहनों का सफेद ऊँट 'सुल्तान' 🐪✨ | चोरी, बंजारन का राज और सच्चाई की जीत! 🏆
+TOP 132623/day | 1945401 | 15d | 28m | explodedworks 61100 | How AI Actually Works (3D Animation)
+TOP 130750/day | 472908 | 4d | 17m | qabasanime 182000 | أقوى قوم (هود وقوم عاد) – أنمي إسلامي
+TOP 130357/day | 1251195 | 10d | 13m | qabasanime 182000 | قصة الإخوة الثلاثة – أنمي إسلامي
+TOP 112472/day | 747693 | 7d | 31m | thefacttreeofficial 125000 | Santa Claus असल में कौन था?😳4 Real Stories! | Christmas 2026🎄| Akshat Gupta
+TOP 101979/day | 1921136 | 19d | 20m | sezstyle 86400 | ​😱 पांच बहनों के आंगन से रातों-रात गायब हुआ रोड रोलर! 🚜 लगा 18 लाख का जुर्माना! 
+TOP 99926/day | 892539 | 9d | 20m | sezstyle 86400 | पाँच बहनें, सुनसान बस स्टैंड और बस वाली भूतनी का रहस्य! 🚌👻✨ | दादी अम्मा की असली सच्चाई
+TOP 99143/day | 756339 | 8d | 15m | bhuka_itihaas 510 | 1920 की पूस की रातः बिना स्वेटर के किसान खेत की रखवाली कैसे करता था? | 100 साल पहले की सर्दी
+TOP 98067/day | 2615517 | 27d | 22m | animoneyteam 19900 | A Poor Boy's Revenge on Mukesh Ambani | JIO vs AIRTEL story  | Business CASE STUDY | ANIMONEY |
+TOP 92992/day | 1573791 | 17d | 16m | sezstyle 86400 | झाड़ू पर उड़ती चुड़ैल का खौफ 😱🧹 या लालची की ड्रोन चाल? 🛸 | गांव का रहस्य और लड़कियों का पर्दाफाश
+TOP 92527/day | 1194762 | 13d | 18m | sezstyle 86400 | मां के इलाज के कर्जे में बिका घर! 5 बहनों ने एक ही विशाल बांस के अंदर बसाया नया संसार! 🎋 Desi Jugaad
+TOP 89213/day | 1421238 | 16d | 17m | sezstyle 86400 | बारिश में टूटी झोपड़ी तो पांच बहादुर बहनों ने कांच की बोतलों से बनाया शानदार अंडरग्राउंड घर! 🍾🏡✨ 
+TOP 86733/day | 512145 | 6d | 21m | sezstyle 86400 | सफेद साड़ी वाली रहस्यमयी लड़की का सच 😱 5 बहनों को मिली अपनी खोई हुई छठी बहन 😭✨ | Emotional story 
+TOP 80952/day | 1506641 | 19d | 6m | gyan3dofficial 2470 | एक ही ठंड में किसी को ज़्यादा और किसी को कम कंपकंपी क्यों होती है? (3D Animation)
+TOP 80717/day | 230119 | 3d | 18m | sezstyle 86400 | गांव में आधी रात को बारात और डोली का डर 😱👰 | सच्चाई जानकर फूट-फूट कर रो पड़ी लड़कियां 😢❤️
+TOP 78990/day | 2083127 | 26d | 14m | qabasanime 182000 | The Sacrifice of Prophet Ibrahim – Islamic Anime Story
+TOP 76121/day | 215163 | 3d | 16m | hinexpofficial 127000 | कोटा ख़ाली क्यों हो गया? | ₹7,000 करोड़ का Coaching Empire का The End | Business Case Study
+TOP 74004/day | 211387 | 3d | 8m | ghibliblossom-1 16700 | A Cat Chased Two Tiny Mice at Midnight.... But What Happened Next Was Unbelievable! 90s nostalgic
+TOP 73292/day | 722391 | 10d | 8m | ghibliblossom-1 16700 | 🐺 1990s Rainy Night In Indian Village 🌧️ | Hyena Attacks Hen & Five Little Chicks | Ghibli
+TOP 71955/day | 548782 | 8d | 23m | aakharisafar27 833 | 32 साल बाद...| गांव की डरावनी कार्टून कहानी | a Village Hindi Haunted Story | Last Night
+TOP 65871/day | 255940 | 4d | 15m | musaaid.official 143000 | Imam Abu Hanifa Outsmarted Everyone
+TOP 58382/day | 914917 | 16d | 26m | zindaitihaas 945 | दादा-दादी के ज़माने में ऐसी होती थी शादियां, जब 7 दिन तक रुकते थे बाराती | 1926 Hindi Documentary
+TOP 56851/day | 616783 | 11d | 8m | ghibliblossom-1 16700 | Building a Tree House to Protect Watermelons | Ghibli Village Life
+TOP 56572/day | 56572 | 1d | 20m | sezstyle 86400 | बिन सर वाला कुल्फी वाला! 🍦👻 जो भी खाए हो जाए गायब | 5 बहनों ने खोला खौफनाक राज 😱
+TOP 55389/day | 58549 | 1d | 18m | grahnakshatra-u2l 31900 | सिंह राशि 2027🔥राजाओं जैसी जिंदगी जीने का समय आ गया! एक ऐसी खुशखबरी मिलेगी जिसे सुनकर आपके विरोधियों
+TOP 53809/day | 724327 | 13d | 13m | qabasanime 182000 | الرجل الذي طلب أن يحرق – قصة إسلامية
+TOP 51310/day | 249036 | 5d | 8m | ghibliblossom-1 16700 | A Leopard Attacked Their Baby Goat at Night! 😱 And Traditional
+TOP 48855/day | 810316 | 17d | 17m | qabasanime 182000 | Umar ibn al-Khattab and the Man from Yemen – Islamic Anime Story
+TOP 47607/day | 794546 | 17d | 33m | rishidocs-n8q 11600 | 1924 की बदरीनाथ यात्रा | रस्सी के पुल, चट्टी और कंडी वाले लोग || Rishi Docs
+TOP 46914/day | 461220 | 10d | 20m | sezstyle 86400 | दादी अम्मा को बोलकर निकलीं बेटियां! जंगल के विशाल खोखले पेड़ के अंदर बना डाला अद्भुत देसी जुगाड़ घर!
+TOP 44295/day | 46966 | 1d | 20m | grahnakshatra-u2l 31900 | मेष राशि 2027 🔥 सब लोग देंगे धोखा, लेकिन यह 1 औरत कभी नहीं देगी साथ! नाम सुनकर खुशी से रो पड़ेंगे 😱
+TOP 43394/day | 650372 | 15d | 25m | daisytales-e 2780 | गरीब कमला ने छत पर उगे पेठे से शुरू किया मिठाई का बिजनेस, बन गई सफल बिजनेसवुमन | 3d animated stories
+TOP 43193/day | 731923 | 17d | 19m | hinexpofficial 127000 | ₹0 कमाई, करोड़ों का खर्च! आखिर Ambani क्यों चला रहे हैं Vantara?
+TOP 43085/day | 126701 | 3d | 24m | daisytales-e 2780 | बाढ़ के बाद पेड़ पर बनाया दो मंजिला घर, देखकर हैरान रह गए गाँव वाले | Hindi Story #3danimation
+TOP 42892/day | 631625 | 15d | 28m | gkstory-m9w 3190 | अनाथ बच्ची ने रोकी कलेक्टर की गाड़ी! बोली – साहब, मेरी मां जिंदा है! 😱😭 | Hindi Kahani
+TOP 42265/day | 1179717 | 28d | 20m | sezstyle 86400 | बाढ़ में मिली असली जलपरी! 5 बहादुर बहनों ने पुरानी बस को बना दिया कांच का महल 😱🚌 
+TOP 42018/day | 44316 | 1d | 19m | grahnakshatra-u2l 31900 | वृश्चिक राशि 2027 🔥 जिंदगी का सबसे बड़ा राज खुलने वाला है! अचानक मिलेगी ऐसी खुशखबरी, जिसकी आपने ? 
+TOP 41075/day | 357050 | 9d | 23m | easyexplainerhindi2 784 | 2001 का वो ज़माना! 😍 | तब कैसी थी भारत की जिंदगी? | पुरानी यादें
+TOP 40536/day | 1162105 | 29d | 25m | explodedworks 61100 | How WiFi Actually Works (3D Animation)
+TOP 39272/day | 85961 | 2d | 10m | divyabhagyadarshan 2130 | सिंह राशि वालों ⚠️ 28 दिसंबर के बाद टूटेंगे 3 रिश्ते! सच जानकर हिल जाओगे 😱 | Singh Rashi
+TOP 38429/day | 85698 | 2d | 20m | musaaid.official 143000 | Chained Him for Searching for Allah | The Full Story of Salman al-Farsi
+TOP 38304/day | 215082 | 6d | 34m | qabasanime 182000 | قصة خالد بن الوليد (الجزء الأول) – أنمي إسلامي
+TOP 38295/day | 38295 | 1d | 20m | hinexpofficial 127000 | How Pakistan's IPL Obsession Backfired | The PSL Story
+TOP 37341/day | 958505 | 26d | 31m | explodedworks 61100 | How Fuel Is Actually Made From Crude Oil (3D Animation)
+TOP 36593/day | 537532 | 15d | 27m | storyindia-999 5360 | 1528 में कैसे खड़ी हुई यह बाबरी मस्जिद ? यह जानकर आपका दिमाग हिल जाएगा! | Full 2D Documentary
+TOP 36124/day | 38129 | 1d | 19m | grahnakshatra-u2l 31900 | तुला राशि 2027 😱 क्या सच में बदलने वाली है आपकी किस्मत? सालों बाद मिलेगा ऐसा मौका, जिसे हाथ से जाने!
+TOP 35193/day | 128556 | 4d | 12m | angad-p9z1v 2020 | मेष राशि 27 से 31 दिसंबर | दो लोगों की एंट्री बदल देगी आपकी किस्मत, पहला चौंका देगा!
+TOP 34797/day | 521878 | 15d | 23m | nimbu_mirchi_studio 11300 | कामवाली | Kaamwali | Hindi Horror Story | psychological suspense story | Nimbu Mirchi Studio
+TOP 33750/day | 840259 | 25d | 16m | sezstyle 86400 | 🦆 गाँव की लड़कियों ने लकड़ी से बनाया विशाल बत्तख जहाज 😱 बाढ़ और तूफान से बचाया पूरा गाँव! 🌊🔥
+TOP 32999/day | 581099 | 18d | 64m | fakthanuman 29900 | "रावण को तुमने हरण करते समय भस्म क्यों नहीं किया?" माता सीता और त्रिजटा का संवाद ! fakt hanuman
+TOP 31038/day | 805090 | 26d | 16m | sezstyle 86400 | नानी की बात सच हुई! जब गांव की बहादुर बहनों ने बांस से बनाया विशालकाय मेंढक 🐸⛈️
+TOP 29479/day | 108129 | 4d | 13m | angad-p9z1v 2020 | वृषभ राशि: 27 से 31 दिसंबर 2 लोगों की एंट्री! खुलेगा बंद किस्मत का ताला!
+TOP 29041/day | 197113 | 7d | 17m | musaaid.official 143000 | Two Men Died on the Same Night. What Happened in Their Graves? Watch, Because...
+TOP 28767/day | 220606 | 8d | 31m | explodedworks 61100 | How Quantum Computers Actually Work (3D Animation)
+TOP 28262/day | 165514 | 6d | 8m | ghibliblossom-1 16700 | 90s Indian Village Life In Monsoon ⛈️ | They Protecting Ripe Peddy From Elephants | indian Village

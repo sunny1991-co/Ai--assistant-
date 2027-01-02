@@ -1,0 +1,346 @@
+[
+ {
+  "from": 0,
+  "to": 1.85,
+  "seen": "golden key on a palm under the moon at the river",
+  "hands": "one right hand, five fingers, carries the key",
+  "moves": "fingers close a little, lights glimmer on the water",
+  "ok": true
+ },
+ {
+  "from": 1.85,
+  "to": 2.95,
+  "seen": "real moon over hills",
+  "hands": "no people here",
+  "moves": "clouds drift",
+  "ok": true
+ },
+ {
+  "from": 2.95,
+  "to": 4.1,
+  "seen": "planet Mars",
+  "hands": "no people here",
+  "moves": "it turns",
+  "ok": true
+ },
+ {
+  "from": 4.1,
+  "to": 6.7,
+  "seen": "zodiac wheel with the sun",
+  "hands": "no people here",
+  "moves": "wheel turns, sparks fly",
+  "ok": true
+ },
+ {
+  "from": 6.7,
+  "to": 9.95,
+  "seen": "golden key on a palm under the moon at the river",
+  "hands": "one right hand, five fingers, carries the key",
+  "moves": "fingers close a little, lights glimmer on the water",
+  "ok": true
+ },
+ {
+  "from": 9.95,
+  "to": 12.8,
+  "seen": "brass incense burner",
+  "hands": "no people here",
+  "moves": "smoke rises",
+  "ok": true
+ },
+ {
+  "from": 12.8,
+  "to": 15.95,
+  "seen": "boat with people on the river, birds",
+  "hands": "people sit far away",
+  "moves": "boat glides, water moves",
+  "ok": true
+ },
+ {
+  "from": 15.95,
+  "to": 19.24,
+  "seen": "painted temple behind grass",
+  "hands": "no people here",
+  "moves": "grass waves, clouds pass",
+  "ok": true
+ },
+ {
+  "from": 19.24,
+  "to": 19.89,
+  "seen": "zodiac card number 4",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 19.89,
+  "to": 23.95,
+  "seen": "woman in blue saree with one red chilli over a plate",
+  "hands": "right hand holds the chilli, left hand on the table",
+  "moves": "looks down, smiles, lowers the chilli, stops above the plate",
+  "ok": true
+ },
+ {
+  "from": 23.95,
+  "to": 24.6,
+  "seen": "zodiac card number 9",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 24.6,
+  "to": 27.32,
+  "seen": "old father scolds, son sits at the table",
+  "hands": "father's one finger raised, other hand on the table; son's two hands on a cup",
+  "moves": "father lowers the finger, son looks down and stays quiet",
+  "ok": true
+ },
+ {
+  "from": 27.32,
+  "to": 27.97,
+  "seen": "zodiac card number 5",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 27.97,
+  "to": 32.28,
+  "seen": "young driver at a red light in the car",
+  "hands": "left hand on the wheel, right hand taps to the song",
+  "moves": "sings, moves his head",
+  "ok": true
+ },
+ {
+  "from": 32.28,
+  "to": 32.93,
+  "seen": "zodiac card number 1",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 32.93,
+  "to": 37.88,
+  "seen": "man refuses the cards and coins on a table",
+  "hands": "right palm raised as a no, left hand on the knee",
+  "moves": "lowers the hand, smiles",
+  "ok": true
+ },
+ {
+  "from": 37.88,
+  "to": 38.44,
+  "seen": "zodiac card number 2",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 38.44,
+  "to": 39.0,
+  "seen": "zodiac card number 10",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 39.0,
+  "to": 39.65,
+  "seen": "zodiac card number 6",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 39.65,
+  "to": 42.56,
+  "seen": "postman on a bicycle, woman sweeps at the door",
+  "hands": "he waves with one hand, holds the handlebar with the other; she holds the broom with both",
+  "moves": "he rides on and lowers the hand",
+  "ok": true
+ },
+ {
+  "from": 42.56,
+  "to": 43.21,
+  "seen": "zodiac card number 3",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 43.21,
+  "to": 50.2,
+  "seen": "young woman on the phone between marigolds",
+  "hands": "right hand holds the phone, left hand in the lap",
+  "moves": "laughs, talks, looks down",
+  "ok": true
+ },
+ {
+  "from": 50.2,
+  "to": 54.1,
+  "seen": "brother gives his sister a bowl of kheer",
+  "hands": "his two hands hold the bowl, hers take it",
+  "moves": "she takes the bowl and smiles",
+  "ok": true
+ },
+ {
+  "from": 54.1,
+  "to": 54.75,
+  "seen": "zodiac card number 12",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 54.75,
+  "to": 60.9,
+  "seen": "man pays an instalment to the old shopkeeper",
+  "hands": "he gives the note with both hands, the old man takes it; then his hand on the ledger",
+  "moves": "money changes hands, both smile",
+  "ok": true
+ },
+ {
+  "from": 60.9,
+  "to": 62.6,
+  "seen": "first sun on a snow mountain",
+  "hands": "no people here",
+  "moves": "light and clouds move",
+  "ok": true
+ },
+ {
+  "from": 62.6,
+  "to": 65.0,
+  "seen": "young man before a carved door with a file",
+  "hands": "right hand at the chin, left hand holds the file",
+  "moves": "thinks, looks up",
+  "ok": true
+ },
+ {
+  "from": 65.0,
+  "to": 65.65,
+  "seen": "zodiac card number 11",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 65.65,
+  "to": 70.2,
+  "seen": "surface of the sun",
+  "hands": "no people here",
+  "moves": "fire boils",
+  "ok": true
+ },
+ {
+  "from": 70.2,
+  "to": 72.35,
+  "seen": "cloth seller greets an old woman customer",
+  "hands": "both have folded hands",
+  "moves": "they bow to one another",
+  "ok": true
+ },
+ {
+  "from": 72.35,
+  "to": 75.66,
+  "seen": "planet Saturn",
+  "hands": "no people here",
+  "moves": "camera flies past it",
+  "ok": true
+ },
+ {
+  "from": 75.66,
+  "to": 76.31,
+  "seen": "zodiac card number 7",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 76.31,
+  "to": 80.1,
+  "seen": "old man advises a young man under a banyan",
+  "hands": "old man speaks with both hands, young man's hands on his knees",
+  "moves": "hands move, young man listens",
+  "ok": true
+ },
+ {
+  "from": 80.1,
+  "to": 84.15,
+  "seen": "planet Jupiter with a moon",
+  "hands": "no people here",
+  "moves": "moon passes, planet turns",
+  "ok": true
+ },
+ {
+  "from": 84.15,
+  "to": 87.3,
+  "seen": "woman in green saree before a mirror",
+  "hands": "both hands at the earrings, then she lowers them",
+  "moves": "turns her head and smiles",
+  "ok": true
+ },
+ {
+  "from": 87.3,
+  "to": 87.88,
+  "seen": "golden key on a palm under the moon at the river",
+  "hands": "one right hand, five fingers, carries the key",
+  "moves": "fingers close a little, lights glimmer on the water",
+  "ok": true
+ },
+ {
+  "from": 87.88,
+  "to": 88.53,
+  "seen": "zodiac card number 8",
+  "hands": "no people here",
+  "moves": "card shines and comes nearer",
+  "ok": true
+ },
+ {
+  "from": 88.53,
+  "to": 92.95,
+  "seen": "man in maroon kurta opens a carved door with a key",
+  "hands": "right hand on the key, other arm down",
+  "moves": "looks in with joy",
+  "ok": true
+ },
+ {
+  "from": 92.95,
+  "to": 96.9,
+  "seen": "temple at night, moon and Mars above",
+  "hands": "no people here",
+  "moves": "flag waves, torches flicker",
+  "ok": true
+ },
+ {
+  "from": 96.9,
+  "to": 100.1,
+  "seen": "same man planes a board",
+  "hands": "both hands on the plane",
+  "moves": "plane goes forward and back, shavings curl",
+  "ok": true
+ },
+ {
+  "from": 100.1,
+  "to": 103.1,
+  "seen": "same man with a glass of tea at sunset",
+  "hands": "both hands hold the glass",
+  "moves": "lifts the glass slowly",
+  "ok": true
+ },
+ {
+  "from": 103.1,
+  "to": 106.35,
+  "seen": "temple with sindoor, marigolds and a lamp",
+  "hands": "no people here",
+  "moves": "flag waves, flame flickers, mist",
+  "ok": true
+ },
+ {
+  "from": 106.35,
+  "to": 107.9,
+  "seen": "many lamps from above",
+  "hands": "no people here",
+  "moves": "flames move",
+  "ok": true
+ }
+]

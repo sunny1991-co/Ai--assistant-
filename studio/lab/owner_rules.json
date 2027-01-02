@@ -1,0 +1,55 @@
+{
+ "_": "Every parameter the owner has set, one line each. kasauti.py refuses the upload as long as one of them has no written finding in pass.json -> short.mp4 -> owner -> key. The finding says what was looked at and where (seconds, numbers), not just 'ok'. New wish of the owner = new line here the same minute.",
+ "all": {
+  "seen_by_owner": "he has seen exactly this version and said yes; write his words",
+  "clothes": "every person at full size: clothes right for man, woman, puja, season",
+  "hands_objects": "two arms, two hands, five fingers for each person; no stray hand; nothing floats; clocks, water, tools do what they should",
+  "no_repeat": "every sentence new: opening, middle, farewell (checked by machine too: script file)",
+  "opening": "first two seconds make curious; no fault of the viewer; no greeting",
+  "mouth": "mouth clear, no blur, shape fits the word: 24-frame sheet of every speaking shot (or: nobody speaks on screen)",
+  "voice": "clear, not muffled, not like AI, pace right, no wrong word",
+  "expressions": "face fits the sentence, few tears",
+  "continuity": "nobody vanishes, stands up or changes between two lines",
+  "motion": "real movement, not the feeling of photos",
+  "trend": "subject chosen from what runs now, named video with its views",
+  "time": "public between 18:00 and 20:00 IST; if later, why",
+  "captions_clear": "words on the screen end above y=1300 of 1920, so the channel name, title and AI mark of the Shorts player never lie over them; no face or hand covered",
+  "ready_footage": "owner, 28 Dec: for EVERY video first look for ready free scenes (Pixabay, Commons CC0/PD/CC BY, NASA, Internet Archive PD) that fit the story and use them; own pictures/GPU only for what is not found; never clips of other channels. Say how many were looked at and which are in",
+  "only_what_is_perfect": "owner, 28 Dec 16:10 IST: for now only movements we do perfectly (walk, turn, sit, write, lift, open, faces). A moving crowd is wished: take it from ready free real footage, or blurred behind one near person; never made by the machine as a sharp crowd. No running or eating made by the machine",
+  "camera_places": "owner, 28 Dec 16:15 IST: soft background with the person sharp (half the picture in focus); sometimes from behind, over the shoulder; at a scene of feeling or an important thing quite near (face, eyes, hands). Every film: at least 2-4 shots from behind and 25-30 percent near",
+  "footage_store": "owner, 28 Dec 16:20 IST: keep every free footage found, it may serve other videos. Store = studio/lab/footage.json (footage.py find WORD first, before a new search; after each lab-two run footage.py add LOG; star what was looked at and is good; used FILM ID). Same clip never in two films of one channel",
+  "for_whom": "owner, 28 Dec 16:50 IST: every description says in one or two natural sentences FOR WHOM the video is and names its subject, places and people in Hindi and once in English, so that YouTube can find its viewers; the first 2 lines are the most important. True words only; no bare list of tags inside the description (YouTube forbids it), 3-4 hashtags",
+  "running_subject": "owner, 28 Dec 17:00 IST: before ANY video look on YouTube what runs now (last 2 weeks, small channels with big views) and choose the subject from it; name the video, its views, age and subs",
+  "watched_slowly": "owner, 28 Dec: the finished video watched once whole and slowly by myself, every scene, before he sees it: write what was seen, second by second, and what was repaired",
+  "camera_draws_in": "owner, 28 Dec 23:30 IST: 'unki video mein camera chalta hua, thodi piche se, sab log dekh rahe hain, phir unke pass camera jata hai, yah attract karti hai ki aage kya hoga; is prakar ki kahani ki script likhiye'. Every story script gets such places, one of them in the first 15 s: people seen from behind all looking at something we do not see well, the camera goes slowly between them towards it, and only then it is shown; the spoken line there asks or holds back, the answer comes in the next scene. At least 2 a story film. No story with people: write so. His example: from a dark room past the door at the side to the vault, Sharma ji inside. Voice a little quick, never slow. And 29 Dec 00:10 IST: where somebody walks or pushes something towards us the camera STANDS STILL and he comes to it ('camera rok dete, vah aadmi chalta hua aata, achha lagta')",
+  "amount_fits": "owner, 28 Dec 23:55 IST: only one crate was seen although 47 tonnes of gold travelled ('peti ek hi dikhai ja rahi hai, gaadi mein kaafi petiyan honi chahiye thi, sone se bhari hui'). In every scene the number and size of things fit what is told: crates, vans, people, bars. One thing keeps one look through the whole film (same crate, same van, windows or none). Small things are looked at one by one before a picture becomes a clip",
+  "small_faults": "owner, 29 Dec 00:25 IST: after watching the whole video the small mistakes are caught by me, before he sees it. tools/smallfaults.py on the finished film, ten questions of daily/SMALL_FAULTS.md for every shot; write here: how many shots looked at, which faults found, what was repaired",
+  "camera_second_look": "owner, 29 Dec 01:00 IST: after the film is done look once more only at the camera, compare with Jayansh's films, better move where one is possible, always a second check; do not bring out half versions again and again; the story stays the strong part. Write here: count of still / follow / towards / sideways / away, and what was changed in the second look (QUALITY.md, Camera plan) | 29 Dec 11:50: the camera moves in as many scenes as possible, and well; still only where hands work",
+  "length_grows": "owner, 29 Dec 11:50 IST: 'videos 9 min se upar ki bane aur choti choti galti na ho aur apne according karna, camera ka movement jyada se jyada accha ho': every STORY film from now is longer than 9 minutes (the gold film of 29 Dec was already passed by him); longer only by more true story, never by slow talk; number of scenes and the day are mine to decide. Shorts and Rashifal keep their length",
+  "cover_tells": "owner, 29 Dec: 'description sahi rakhna aur thumbnail bhi, tabhi logon ko aur YouTube ko pata chalega ki kis tarah ki video hai'. Cover, title and the first two lines of the description name the same subject and the kind of film (true story, business story, Rashifal); cover readable at 168 px wide; story films with chapters; right YouTube category",
+  "suggest_first": "owner, 29 Dec: 'pehle kisi bhi cheez ko sujhav diya karo'. Before anything NEW is begun (subject, story, characters, series, change of course): a short suggestion with the reason, then his yes, then work. Write here his words of yes. Running work and repairs he asked for go on without asking; daily Rashifal as it is",
+  "nobody_looks_at_camera": "owner, 29 Dec 2026: 'koi bhi vyakti camere ki taraf dekhta na lage, aisa lage ki aapas mein baatcheet chal rahi hai jaisa movies mein hota hai'. In every picture text say WHERE each person looks (at the other person, at the thing in the hand, down the road), eyes never into the lens; talk scenes: over the shoulder, speaker and listener by turns, the listener reacts; in a group they look at each other, not in a row at us. Checked in every clip at start, middle and end.",
+  "small_things": "owner, same message: look at small things: hands whole (five fingers), both hands do what they should, legs really walk, things stay in the hand, nothing vanishes.",
+  "voice_tells_the_picture": "owner, 29 Dec 2026: what is seen is spoken of. Fire burns, people sit around it, a man walks past with a hookah: the voice says so. Every shot has its words, and the small things in it (smell, sound, dust, hands) are named.",
+  "camera_more_than_models": "owner, same message: share of moving camera higher than Rishi Docs and Jayansh (they stand still 40 / 61 percent): ours at most 30 percent still, follow at least 15 percent. The WHOLE sheet FILM_SHEET.md holds already for the Balaji film."
+ },
+ "sanatan": {
+  "language": "learned pandit language, clear advice; not chatty, not childishly easy; no 'achchhai / kami'",
+  "random_place": "planet or nakshatra at the beginning, middle or end by chance; signs begin differently",
+  "time_split": "good signs 9 to 14 s, others one short sentence; signs without yoga together",
+  "muhurt_clock": "muhurt with clock time in voice and on screen, checked with muhurt.py",
+  "facts": "every planet and house from gochar.py; no fear, no sure promise",
+  "gods_look": "gods only in the approved look, or none; pandit not shown",
+  "date_title": "owner, 28 Dec: a Rashifal never carries the written words 'कल का राशिफल', only its date (title, description, tags, screen, cover, Facebook). No Rashifal: write so"
+ },
+ "khoj": {
+  "everyday": "Shorts: a thing ordinary people see and do not know the reason of. Films from 29 Dec 2026: a TRUE business story of an ordinary person who left the village and built something big (owner: 'Sach samjho par ab business story, 5 minute ki poori story')",
+  "characters": "Shorts: no characters (owner 26 Dec night). Business story films: people like in the gold film (owner 29 Dec); a living real person is never shown with a made face: from behind, hands, invented actors for the scenes, said in the description",
+  "facts": "two trusted sources for every number and event; no promise of getting rich, no advice to invest"
+ },
+ "quiz": {
+  "curiosity": "a question from the first second, an end nobody guesses; no predictable lesson with tears",
+  "sixty": "at least 60% of the seconds are real motion clips; the number",
+  "characters": "characters approved by the owner by photo, they speak themselves"
+ }
+}

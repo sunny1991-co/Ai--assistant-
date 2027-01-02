@@ -1,0 +1,37 @@
+{
+ "short.mp4": {
+  "sha256": "dcc79c0027a18e7e424b0c535165a82ec20186b6abb55efee4f4057a12d9b5a1",
+  "compared_with": "HmxWe3-G8m8",
+  "checks": {
+   "watched_whole": true,
+   "sound_heard": true,
+   "background_ok": true,
+   "text_ok": true,
+   "facts_ok": true,
+   "better_than_winner": true,
+   "title_ok": true
+  },
+  "kasauti": {
+   "hook": true,
+   "own_voice": true,
+   "motion": true,
+   "same_faces": true,
+   "continuity": true,
+   "feelings": true,
+   "text": true,
+   "honest": true,
+   "ending": true,
+   "demand": {
+    "id": "HmxWe3-G8m8",
+    "views": 6825280
+   },
+   "hearing": 9,
+   "wrong_words": 0,
+   "duel": {
+    "better": 4,
+    "of": 4
+   },
+   "sources": "own story"
+  }
+ }
+}

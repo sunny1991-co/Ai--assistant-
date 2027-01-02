@@ -1,0 +1,26 @@
+name: Lab · pictures of Ganesh ji and Shiv ji to choose from (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: [studio/lab/gods.py]
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow numpy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_SANATAN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN_SANATAN }}
+          CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          python studio/lab/gods.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf gods.tar god-*.jpg && gh release upload lab-channels gods.tar --clobber -R "$GITHUB_REPOSITORY"

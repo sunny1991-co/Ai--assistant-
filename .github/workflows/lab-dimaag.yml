@@ -1,0 +1,21 @@
+name: Lab · brain and finger voices (never YouTube)
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ["studio/lab/dimaag/say.py"]
+permissions:
+  contents: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: pip install -q pillow numpy
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY_KHOJ: ${{ secrets.GEMINI_API_KEY_KHOJ }}
+        run: |
+          python3 studio/lab/dimaag/say.py "$RUNNER_TEMP/g"
+          cd "$RUNNER_TEMP/g" && tar cf dimaag.tar *.wav && gh release upload lab-channels dimaag.tar --clobber -R "$GITHUB_REPOSITORY"

@@ -235,7 +235,7 @@ def upload_video(token, video, title, description, tags, privacy):
             "title": title,
             "description": description,
             "tags": tags,
-            "categoryId": "22",
+            "categoryId": os.environ.get("YOUTUBE_CATEGORY") or "22",
             "defaultLanguage": "hi",
             "defaultAudioLanguage": "hi",
         },

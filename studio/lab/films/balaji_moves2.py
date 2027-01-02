@@ -1,0 +1,20 @@
+"""Movements of pictures 70-115: adds batches wW wX wY wZ w1..w9 w0 to khoj-cine.json and writes p/vNN.webp.  python balaji_moves2.py [picture folder names, best first]"""
+# 29 Dec 19:15: v105 v11 v55 / v12 v37 v112 / v76 were started again as wA wB wC; only what is still bad belongs in w0 tomorrow
+import glob,json,sys; sys.path[:0]=["/home/user/Ai--assistant-/studio/lab/films"]
+from PIL import Image
+from balaji_pics2 import P; from balaji_moves import HB,S,D
+HERO={72,73,74,75,79,87,88,91,97,107}; NAMES=["wW","wX","wY","wZ"]+[f"w{i}" for i in range(1,10)]+["w0"]
+AGAIN=[70,72,79,81,89,93,99,102,104,106,109]          # pictures made again on 30 Dec, their batches last
+ORDER=[k for k in P if k not in AGAIN]+AGAIN; p=D+"khoj-cine.json"; J=json.load(open(p)); R=832/480; F=sys.argv[1:] or ["q3","q2","q1"]
+for k in ORDER:
+    f=[x for d in F for x in sorted(glob.glob(f"{S}{d}/c{k}-*.jpg"))]
+    if not f: print("no picture",k); continue
+    im=Image.open(f[0]).convert("RGB"); w,h=im.size
+    im=im.crop(((w-h*R)/2,0,(w+h*R)/2,h)) if w/h>R else im.crop((0,(h-w/R)/2,w,(h+w/R)/2)); im.resize((832,480),Image.LANCZOS).save(D+f"p/v{k}.webp",quality=94)
+for i,b in enumerate(NAMES): J[b]={f"v{k}":P[k][1]+(HB if k in HERO else "") for k in ORDER[i*3:i*3+3]}
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1); print([(b,list(J[b])) for b in NAMES])
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
+Image.open(S+"v11f.png").convert("RGB").resize((832,480),Image.LANCZOS).save(D+"p/v11.webp",quality=96)       # first take lost the box on the shoulder: starts again from its own clean frame
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)
+J["tail"]=" Feature film look, natural speed, true physics, natural light, fine film grain, one continuous shot. Nobody looks into the camera, people look at each other or at their work. Hands, clothes and things stay the same, only what the picture already shows is seen, nobody appears or vanishes."      # "real human movement" made people grow in empty pictures
+json.dump(J,open(p,"w"),ensure_ascii=False,indent=1)

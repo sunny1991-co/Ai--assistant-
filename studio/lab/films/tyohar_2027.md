@@ -1,0 +1,5 @@
+# "2027 के बड़े त्योहार" Short, भजन और भाग्य, to be ready 30 Dec
+Follows FJL4oJOVuDA (12.8 lakh in 4 days, 13,600 subs) and Hww7IYjNqJw (8.7 lakh). Ours better: a turn at the start (Diwali in October), long weekends, own living scenes, clear dates.
+Dates: own calculation (tools/festival_check.py, Swiss Ephemeris, Delhi) AND search: Makar 15 Jan (Sun enters 14 Jan 21:11), Shivratri 6 Mar, Holi 22 Mar, Navratri 7 Apr, Ram Navami 15 Apr, Rakhi 17 Aug, Janmashtami 25 Aug, Ganesh 4 Sep, Sharad Navratri 30 Sep, Dussehra 9 Oct, Karwa Chauth 18 Oct, Diwali 29 Oct, Chhath 4 Nov. Dhanteras left out (sources differ 26-28 Oct); Chhath: one source says 3 Nov, our tithi 4 Nov the whole day.
+Sources: aajtak.in (new-year-2027-calendar), astrosage.com 2027, drikpanchang.com (Sankranti, Ganesh Chaturthi, Chaitra Navratri), navbharatlive.com, prokerala.com, officeholidays.com, jagannathhora.com. Description must say: by the Delhi panchang, a day's difference is possible elsewhere.
+Next: footage.py find (Holi, diya, Ganesh, Ganga), voice, pictures tomorrow 05:30 (Cloudflare), fresh.py before the voice, his look, his yes.

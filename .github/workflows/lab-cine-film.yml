@@ -1,0 +1,47 @@
+name: Lab · people scenes of one film, two batches at once on the idle GPU account (never YouTube)
+# Only the named account: the common one had used its 30 hours on 29 Dec and hid that ours was only busy; now a busy account is waited for.
+# At most SIX scenes a batch: gpu_clip ends each notebook after 60 minutes (27 Dec).
+# studio/lab/cine/film.txt: "quiz gA gB gC" (idle account) or "quiz@common gF" (shared account) or "quiz@own gF" (खुला पिटारा's own account) or "quiz@bhajan gF" (भजन और भाग्य's account, idle time) = channel whose day/X-cine.json holds the batches, then the batches
+on:
+  push:
+    branches: [claude/optimistic-pascal-fet9la]
+    paths: ['studio/lab/cine/film.txt']
+permissions:
+  contents: write
+jobs:
+  which:
+    runs-on: ubuntu-latest
+    outputs: {b: "${{ steps.w.outputs.b }}", ch: "${{ steps.w.outputs.ch }}", acc: "${{ steps.w.outputs.acc }}"}
+    steps:
+      - {uses: actions/checkout@v4, with: {sparse-checkout: studio/lab/cine}}
+      - id: w
+        run: python3 -c "import json; a=open('studio/lab/cine/film.txt').read().split(); print('ch='+a[0].split('@')[0]); print('acc='+(a[0].split('@')+['khoj'])[1]); print('b='+json.dumps(a[1:]))" >> "$GITHUB_OUTPUT"
+  film:
+    needs: which
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy: {fail-fast: false, max-parallel: 2, matrix: {b: "${{ fromJSON(needs.which.outputs.b) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: main, path: m}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q pillow numpy 'kaggle>=1.8.0' six
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KAGGLE_USERNAME_CHANNEL: ${{ needs.which.outputs.acc == 'khoj' && secrets.KAGGLE_USERNAME_KHOJ || needs.which.outputs.acc == 'own' && secrets.KAGGLE_USERNAME_QUIZ || needs.which.outputs.acc == 'bhajan' && secrets.KAGGLE_USERNAME_SANATAN || '' }}
+          KAGGLE_API_TOKEN_CHANNEL: ${{ needs.which.outputs.acc == 'khoj' && secrets.KAGGLE_API_TOKEN_KHOJ || needs.which.outputs.acc == 'own' && secrets.KAGGLE_API_TOKEN_QUIZ || needs.which.outputs.acc == 'bhajan' && secrets.KAGGLE_API_TOKEN_SANATAN || '' }}
+          KAGGLE_USERNAME: ${{ needs.which.outputs.acc == 'common' && (secrets.MUSIC_KAGGLE_USERNAME || secrets.KAGGLE_USERNAME) || '' }}
+          KAGGLE_API_TOKEN: ${{ needs.which.outputs.acc == 'common' && (secrets.MUSIC_KAGGLE_TOKEN || secrets.KAGGLE_API_TOKEN) || '' }}
+          KAGGLE_KEY: ${{ needs.which.outputs.acc == 'common' && (secrets.KAGGLE_KEY) || '' }}
+          CINE_DAY: ${{ needs.which.outputs.ch }}
+          CINE_BATCH: ${{ matrix.b }}
+          CINE_WAIT: '18000'
+          CINE_LIMIT: '9000'
+          CINE_TURNS: '150'
+          CINE_FRAMES: ${{ startsWith(matrix.b, 'y') && '81' || startsWith(matrix.b, 'w') && '65' || '49' }}      # y: five seconds, two a batch (1,150 s each); w: four seconds, three a batch; always played at real speed (28 Dec)
+        run: |
+          for u in "$KAGGLE_USERNAME_CHANNEL" "$KAGGLE_USERNAME"; do [[ -n "$u" ]] && echo "::add-mask::$u"; done
+          python studio/lab/cine/cine.py "$PWD/m/studio" "$RUNNER_TEMP/a"
+          cd "$RUNNER_TEMP/a" && ls k && tar cf cine-$CINE_DAY-$CINE_BATCH.tar -C k $(ls k | grep mp4) && gh release upload lab-channels cine-$CINE_DAY-$CINE_BATCH.tar --clobber -R "$GITHUB_REPOSITORY"
